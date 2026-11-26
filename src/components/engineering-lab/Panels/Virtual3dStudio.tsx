@@ -114,6 +114,15 @@ export function mapCircuitCompTo3DType(comp: CircuitComponent): string {
   if (type.includes('LDR')) return 'SENSOR_LDR';
   if (type.includes('INDUCTOR') || type.includes('CHOKE') || type.includes('FERRITE_BEAD')) return 'INDUCTOR';
   if (type.includes('TRANSFORMER')) return 'TRANSFORMER';
+  if (type.includes('BJT_NPN') || type.includes('TRANSISTOR_NPN')) return 'BJT_NPN';
+  if (type.includes('BJT_PNP') || type.includes('TRANSISTOR_PNP')) return 'BJT_PNP';
+  if (type.includes('MOSFET_N')) return 'MOSFET_N';
+  if (type.includes('MOSFET_P')) return 'MOSFET_P';
+  if (type.includes('JFET_N')) return 'JFET_N';
+  if (type.includes('JFET_P')) return 'JFET_P';
+  if (type.includes('IGBT')) return 'IGBT';
+  if (type.includes('PHOTOTRANSISTOR')) return 'PHOTOTRANSISTOR';
+  if (type.includes('UJT') || type.includes('PUT')) return 'UJT';
 
   return type;
 }
@@ -918,12 +927,26 @@ export function Virtual3dStudio({
       return `${boardPrefix}col_${Math.max(1, Math.min(63, col))}_${row}`;
     }
 
-    if (comp.type === 'BJT_NPN' || comp.type === 'BJT_PNP' || comp.type === 'TRANSISTOR_NPN' || comp.type === 'TRANSISTOR_PNP') {
+    if (
+      comp.type === 'BJT_NPN' ||
+      comp.type === 'BJT_PNP' ||
+      comp.type === 'TRANSISTOR_NPN' ||
+      comp.type === 'TRANSISTOR_PNP' ||
+      comp.type === 'MOSFET_N' ||
+      comp.type === 'MOSFET_P' ||
+      comp.type === 'JFET_N' ||
+      comp.type === 'JFET_P' ||
+      comp.type === 'IGBT' ||
+      comp.type === 'UJT' ||
+      comp.type === 'PUT' ||
+      comp.type === 'PHOTOTRANSISTOR' ||
+      comp.type === 'TRANSISTOR'
+    ) {
       const p = (pinId || '').trim().toLowerCase();
       let colOffset = 0;
-      if (p === 'e' || p === 'emitter' || p === '1') colOffset = -1;
-      else if (p === 'b' || p === 'base' || p === '2') colOffset = 0;
-      else if (p === 'c' || p === 'collector' || p === '3') colOffset = 1;
+      if (p === 'e' || p === 'emitter' || p === 's' || p === 'source' || p === 'b1' || p === '1') colOffset = -1;
+      else if (p === 'b' || p === 'base' || p === 'g' || p === 'gate' || p === '2') colOffset = 0;
+      else if (p === 'c' || p === 'collector' || p === 'd' || p === 'drain' || p === 'b2' || p === 'a' || p === '3') colOffset = 1;
       const col = centerCol + colOffset;
       return `${boardPrefix}col_${Math.max(1, Math.min(63, col))}_${row}`;
     }
@@ -1047,8 +1070,22 @@ export function Virtual3dStudio({
           const holeId = getBreadboardHoleForComponentPin(c3d, p);
           if (holeId) occupancy.occupy(holeId, { type: 'component_pin', ownerId: c3d.id, pinId: p });
         });
-      } else if (c3d.type === 'BJT_NPN' || c3d.type === 'BJT_PNP' || c3d.type === 'TRANSISTOR_NPN' || c3d.type === 'TRANSISTOR_PNP') {
-        ['e', 'b', 'c'].forEach((p) => {
+      } else if (
+        c3d.type === 'BJT_NPN' ||
+        c3d.type === 'BJT_PNP' ||
+        c3d.type === 'TRANSISTOR_NPN' ||
+        c3d.type === 'TRANSISTOR_PNP' ||
+        c3d.type === 'MOSFET_N' ||
+        c3d.type === 'MOSFET_P' ||
+        c3d.type === 'JFET_N' ||
+        c3d.type === 'JFET_P' ||
+        c3d.type === 'IGBT' ||
+        c3d.type === 'UJT' ||
+        c3d.type === 'PUT' ||
+        c3d.type === 'PHOTOTRANSISTOR' ||
+        c3d.type === 'TRANSISTOR'
+      ) {
+        ['1', '2', '3', 'e', 'b', 'c', 's', 'g', 'd'].forEach((p) => {
           const holeId = getBreadboardHoleForComponentPin(c3d, p);
           if (holeId) occupancy.occupy(holeId, { type: 'component_pin', ownerId: c3d.id, pinId: p });
         });
@@ -2000,6 +2037,16 @@ export function Virtual3dStudio({
     else if (c3d.type === 'SLIDE_SWITCH') catalogType = 'SWITCH_SPST';
     else if (c3d.type === 'INDUCTOR') catalogType = 'INDUCTOR';
     else if (c3d.type === 'TRANSFORMER') catalogType = 'TRANSFORMER';
+    else if (c3d.type === 'BJT_NPN') catalogType = 'BJT_NPN';
+    else if (c3d.type === 'BJT_PNP') catalogType = 'BJT_PNP';
+    else if (c3d.type === 'MOSFET_N') catalogType = 'MOSFET_N';
+    else if (c3d.type === 'MOSFET_P') catalogType = 'MOSFET_P';
+    else if (c3d.type === 'JFET_N') catalogType = 'JFET_N';
+    else if (c3d.type === 'JFET_P') catalogType = 'JFET_P';
+    else if (c3d.type === 'IGBT') catalogType = 'IGBT';
+    else if (c3d.type === 'PHOTOTRANSISTOR') catalogType = 'PHOTOTRANSISTOR';
+    else if (c3d.type === 'UJT' || c3d.type === 'PUT') catalogType = 'UJT';
+    else if (c3d.type === 'TRANSISTOR_ARRAY') catalogType = 'TRANSISTOR_ARRAY';
 
     // Resolve exact templateId first so subtypes keep pins/footprint/specs
     const tmpl =

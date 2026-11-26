@@ -97,8 +97,18 @@ export const FOOTPRINT_OPTIONS: FootprintOption[] = [
 
   // Transistors
   { value: 'Package_TO_SOT_THT:TO-92_Inline', label: 'TO-92 Transistor Package (BJT/Small Signal)', categories: ['transistor'] },
+  { value: 'Package_TO_SOT_THT:TO-126-3_Vertical', label: 'TO-126 Power Transistor (Medium Power)', categories: ['transistor'] },
   { value: 'Package_TO_SOT_THT:TO-220-3_Vertical', label: 'TO-220 Power Package (MOSFET/7805)', categories: ['transistor'] },
+  { value: 'Package_TO_SOT_THT:TO-247-3_Vertical', label: 'TO-247 High Power Transistor/MOSFET/IGBT', categories: ['transistor'] },
+  { value: 'Package_TO_SOT_THT:TO-3', label: 'TO-3 Metal Diamond Package (High Power)', categories: ['transistor'] },
+  { value: 'Package_TO_SOT_THT:TO-18-3', label: 'TO-18 Metal Can Package (Small Signal/RF)', categories: ['transistor'] },
+  { value: 'Package_TO_SOT_THT:TO-39-3', label: 'TO-39 Metal Can Package (Medium Power)', categories: ['transistor'] },
   { value: 'Package_TO_SOT_SMD:SOT-23', label: 'SOT-23 Surface Mount Transistor', categories: ['transistor'] },
+  { value: 'Package_TO_SOT_SMD:SOT-223-3_TabPin2', label: 'SOT-223 Surface Mount Transistor', categories: ['transistor'] },
+  { value: 'Package_TO_SOT_SMD:SOT-89-3', label: 'SOT-89 Surface Mount Power Transistor', categories: ['transistor'] },
+  { value: 'Package_TO_SOT_SMD:TO-252-2', label: 'TO-252 DPAK Surface Mount Transistor', categories: ['transistor'] },
+  { value: 'Package_TO_SOT_SMD:TO-263-3', label: 'TO-263 D2PAK Surface Mount Power Transistor', categories: ['transistor'] },
+  { value: 'Module:IGBT_Module_6Pack', label: 'Industrial 6-Pack IGBT Power Module', categories: ['transistor'] },
 
   // ICs / Logic / DIP
   { value: 'Package_DIP:DIP-8_W7.62mm', label: 'DIP-8 (Through-Hole, 7.62mm pitch)', categories: ['ic'] },
@@ -162,7 +172,15 @@ const MODEL_3D_OPTIONS: Model3DOption[] = [
 
   // Transistors
   { value: 'to92_transistor', label: 'TO-92 Small Signal Transistor', categories: ['transistor'] },
+  { value: 'to126_transistor', label: 'TO-126 Power Transistor', categories: ['transistor'] },
   { value: 'to220_mosfet', label: 'TO-220 Power Package (Metal Tab)', categories: ['transistor'] },
+  { value: 'to247_transistor', label: 'TO-247 High Power Package', categories: ['transistor'] },
+  { value: 'to3_metal_can', label: 'TO-3 Metal Diamond Package', categories: ['transistor'] },
+  { value: 'to18_metal_can', label: 'TO-18 Metal Can Transistor', categories: ['transistor'] },
+  { value: 'sot23_transistor', label: 'SOT-23 SMD Transistor', categories: ['transistor'] },
+  { value: 'sot223_transistor', label: 'SOT-223 SMD Power Transistor', categories: ['transistor'] },
+  { value: 'dpak_transistor', label: 'TO-252 DPAK SMD Transistor', categories: ['transistor'] },
+  { value: 'igbt_module', label: 'Industrial IGBT Power Module', categories: ['transistor'] },
 
   // ICs
   { value: 'dip8_integrated_circuit', label: 'DIP-8 Integrated Circuit (NE555/Op-Amp)', categories: ['ic'] },
@@ -253,7 +271,15 @@ const PHYSICAL_PACKAGES: PhysicalPackagePreset[] = [
 
   // Transistors
   { id: 'to92_inline', label: 'Through-Hole TO-92 Transistor Inline', category: 'transistor', packageType: 'THT', footprint: 'Package_TO_SOT_THT:TO-92_Inline', model3d: 'to92_transistor' },
+  { id: 'to126_power', label: 'Through-Hole TO-126 Medium Power', category: 'transistor', packageType: 'THT', footprint: 'Package_TO_SOT_THT:TO-126-3_Vertical', model3d: 'to126_transistor' },
   { id: 'to220_power', label: 'Through-Hole TO-220 Power Package', category: 'transistor', packageType: 'THT', footprint: 'Package_TO_SOT_THT:TO-220-3_Vertical', model3d: 'to220_mosfet' },
+  { id: 'to247_power', label: 'Through-Hole TO-247 High Power', category: 'transistor', packageType: 'THT', footprint: 'Package_TO_SOT_THT:TO-247-3_Vertical', model3d: 'to247_transistor' },
+  { id: 'to3_diamond', label: 'Through-Hole TO-3 Metal Diamond', category: 'transistor', packageType: 'THT', footprint: 'Package_TO_SOT_THT:TO-3', model3d: 'to3_metal_can' },
+  { id: 'to18_can', label: 'Through-Hole TO-18 Metal Can', category: 'transistor', packageType: 'THT', footprint: 'Package_TO_SOT_THT:TO-18-3', model3d: 'to18_metal_can' },
+  { id: 'sot23_smd', label: 'Surface Mount SOT-23 Transistor', category: 'transistor', packageType: 'SMD', footprint: 'Package_TO_SOT_SMD:SOT-23', model3d: 'sot23_transistor' },
+  { id: 'sot223_smd', label: 'Surface Mount SOT-223 Power Transistor', category: 'transistor', packageType: 'SMD', footprint: 'Package_TO_SOT_SMD:SOT-223-3_TabPin2', model3d: 'sot223_transistor' },
+  { id: 'dpak_smd', label: 'Surface Mount TO-252 DPAK Transistor', category: 'transistor', packageType: 'SMD', footprint: 'Package_TO_SOT_SMD:TO-252-2', model3d: 'dpak_transistor' },
+  { id: 'igbt_mod_6pack', label: 'Industrial 6-Pack IGBT Power Module', category: 'transistor', packageType: 'Module', footprint: 'Module:IGBT_Module_6Pack', model3d: 'igbt_module' },
 
   // Switches
   { id: 'sw_push_6mm', label: 'Tactile Pushbutton 6mm', category: 'switch', packageType: 'THT', footprint: 'Button_Switch_THT:SW_PUSH_6mm_H5mm', model3d: 'pushbutton_tactile_6mm' },
@@ -1629,8 +1655,8 @@ export function PropertiesInspector({
             </div>
           )}
 
-          {/* BJT TRANSISTOR */}
-          {(type === 'BJT_NPN' || type === 'TRANSISTOR_BJT_NPN') && (
+          {/* BJT TRANSISTOR (NPN / PNP) */}
+          {(type === 'BJT_NPN' || type === 'BJT_PNP' || type === 'TRANSISTOR_BJT_NPN' || type === 'TRANSISTOR_BJT_PNP' || type === 'TRANSISTOR_NPN' || type === 'TRANSISTOR_PNP') && (
             <div className="space-y-3">
               <div className="space-y-1">
                 <div className="flex items-center justify-between text-[10px] text-slate-400">
@@ -1643,6 +1669,146 @@ export function PropertiesInspector({
                   max="1000"
                   value={Number(parameters.beta ?? 100)}
                   onChange={(e) => updateParameter('beta', Math.max(10, parseInt(e.target.value) || 100))}
+                  className="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 text-slate-100 font-mono font-bold focus:outline-none focus:border-cyan-500"
+                />
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Max Collector Current (Ic)</span>
+                  <span className="font-mono text-amber-400 font-bold">{Number(parameters.maxIc ?? 0.8)} A</span>
+                </div>
+                <input
+                  type="number"
+                  step="0.05"
+                  min="0.01"
+                  value={Number(parameters.maxIc ?? 0.8)}
+                  onChange={(e) => updateParameter('maxIc', Math.max(0.01, parseFloat(e.target.value) || 0.8))}
+                  className="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 text-slate-100 font-mono font-bold focus:outline-none focus:border-cyan-500"
+                />
+              </div>
+            </div>
+          )}
+
+          {/* MOSFET (N-CHANNEL / P-CHANNEL) */}
+          {(type === 'MOSFET_N' || type === 'MOSFET_P' || type.includes('MOSFET')) && (
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Gate Threshold (VgsTh)</span>
+                  <span className="font-mono text-cyan-400 font-bold">{Number(parameters.vgsTh ?? 3.0).toFixed(1)} V</span>
+                </div>
+                <input
+                  type="number"
+                  step="0.1"
+                  value={Number(parameters.vgsTh ?? 3.0)}
+                  onChange={(e) => updateParameter('vgsTh', parseFloat(e.target.value) || 3.0)}
+                  className="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 text-slate-100 font-mono font-bold focus:outline-none focus:border-cyan-500"
+                />
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Drain-Source On-Resistance (RdsOn)</span>
+                  <span className="font-mono text-emerald-400 font-bold">{Number(parameters.rdsOn ?? 0.044)} Ω</span>
+                </div>
+                <input
+                  type="number"
+                  step="0.005"
+                  min="0.001"
+                  value={Number(parameters.rdsOn ?? 0.044)}
+                  onChange={(e) => updateParameter('rdsOn', Math.max(0.001, parseFloat(e.target.value) || 0.044))}
+                  className="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 text-slate-100 font-mono font-bold focus:outline-none focus:border-cyan-500"
+                />
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Max Drain Current (Id)</span>
+                  <span className="font-mono text-amber-400 font-bold">{Number(parameters.maxId ?? 10.0)} A</span>
+                </div>
+                <input
+                  type="number"
+                  step="0.5"
+                  min="0.1"
+                  value={Number(parameters.maxId ?? 10.0)}
+                  onChange={(e) => updateParameter('maxId', Math.max(0.1, parseFloat(e.target.value) || 10.0))}
+                  className="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 text-slate-100 font-mono font-bold focus:outline-none focus:border-cyan-500"
+                />
+              </div>
+            </div>
+          )}
+
+          {/* JFET (N-CHANNEL / P-CHANNEL) */}
+          {(type === 'JFET_N' || type === 'JFET_P') && (
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Pinch-off Voltage (VgsOff)</span>
+                  <span className="font-mono text-cyan-400 font-bold">{Number(parameters.vgsOff ?? -4.0).toFixed(1)} V</span>
+                </div>
+                <input
+                  type="number"
+                  step="0.1"
+                  value={Number(parameters.vgsOff ?? -4.0)}
+                  onChange={(e) => updateParameter('vgsOff', parseFloat(e.target.value) || -4.0)}
+                  className="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 text-slate-100 font-mono font-bold focus:outline-none focus:border-cyan-500"
+                />
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Saturation Drain Current (Idss)</span>
+                  <span className="font-mono text-emerald-400 font-bold">{(Number(parameters.idss ?? 0.01) * 1000).toFixed(1)} mA</span>
+                </div>
+                <input
+                  type="number"
+                  step="0.001"
+                  min="0.0001"
+                  value={Number(parameters.idss ?? 0.01)}
+                  onChange={(e) => updateParameter('idss', Math.max(0.0001, parseFloat(e.target.value) || 0.01))}
+                  className="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 text-slate-100 font-mono font-bold focus:outline-none focus:border-cyan-500"
+                />
+              </div>
+            </div>
+          )}
+
+          {/* IGBT */}
+          {type === 'IGBT' && (
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Gate Threshold (VgeTh)</span>
+                  <span className="font-mono text-cyan-400 font-bold">{Number(parameters.vgeTh ?? 4.5).toFixed(1)} V</span>
+                </div>
+                <input
+                  type="number"
+                  step="0.1"
+                  value={Number(parameters.vgeTh ?? 4.5)}
+                  onChange={(e) => updateParameter('vgeTh', parseFloat(e.target.value) || 4.5)}
+                  className="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 text-slate-100 font-mono font-bold focus:outline-none focus:border-cyan-500"
+                />
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Vce Saturation (VceSat)</span>
+                  <span className="font-mono text-emerald-400 font-bold">{Number(parameters.vceSat ?? 1.7).toFixed(2)} V</span>
+                </div>
+                <input
+                  type="number"
+                  step="0.05"
+                  value={Number(parameters.vceSat ?? 1.7)}
+                  onChange={(e) => updateParameter('vceSat', parseFloat(e.target.value) || 1.7)}
+                  className="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 text-slate-100 font-mono font-bold focus:outline-none focus:border-cyan-500"
+                />
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Max Collector Current (Ic)</span>
+                  <span className="font-mono text-amber-400 font-bold">{Number(parameters.maxIc ?? 40.0)} A</span>
+                </div>
+                <input
+                  type="number"
+                  step="1"
+                  min="1"
+                  value={Number(parameters.maxIc ?? 40.0)}
+                  onChange={(e) => updateParameter('maxIc', Math.max(1, parseFloat(e.target.value) || 40.0))}
                   className="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 text-slate-100 font-mono font-bold focus:outline-none focus:border-cyan-500"
                 />
               </div>

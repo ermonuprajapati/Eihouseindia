@@ -666,14 +666,18 @@ export function getComponentPinLabels(comp: Component3D | CircuitComponent | { i
   if (comp.templateId) {
     const tax = getTaxonomyEntryById(comp.templateId);
     if (tax && tax.pins && tax.pins.length > 0) {
-      // DIP-8 (e.g. MCP41010, MCP4551, X9C103, digital pots)
+      // DIP packages (DIP-4, DIP-6, DIP-8, DIP-14, DIP-16, DIP-18 arrays & ICs)
       if (
-        (tax.footprint?.includes('DIP-8') || (tax.packageType as string) === 'DIP-8' || (comp.type === 'POTENTIOMETER' && tax.pins.length === 8)) &&
-        !tax.footprint?.includes('SIP')
+        (tax.footprint?.includes('DIP') || (tax.packageType as string)?.includes('DIP') || comp.type === 'TRANSISTOR_ARRAY' || (comp.type === 'POTENTIOMETER' && tax.pins.length === 8)) &&
+        !tax.footprint?.includes('SIP') &&
+        tax.pins.length >= 4
       ) {
+        const pinCount = tax.pins.length;
+        const half = Math.ceil(pinCount / 2);
+        const startX = -((half - 1) * 2.54) / 2;
         return tax.pins.map((p, i) => {
-          const lx = (i < 4) ? -3.81 + i * 2.54 : 3.81 - (i - 4) * 2.54;
-          const lz = (i < 4) ? -3.34 : 3.34;
+          const lx = i < half ? startX + i * 2.54 : -startX - (i - half) * 2.54;
+          const lz = i < half ? -3.34 : 3.34;
           return { id: p.id, label: `${p.id}:${p.name || p.id}`, localPos: [lx, 0, lz] as [number, number, number] };
         });
       }
@@ -1861,18 +1865,18 @@ export function Studio3DCanvas({
       else lx = 5.08;
       ly = 0;
       lz = 0;
-    } else if (comp.type === 'BJT_NPN' || comp.type === 'BJT_PNP' || comp.type === 'TRANSISTOR_NPN' || comp.type === 'TRANSISTOR_PNP') {
+    } else if (comp.type === 'BJT_NPN' || comp.type === 'BJT_PNP' || comp.type === 'TRANSISTOR_NPN' || comp.type === 'TRANSISTOR_PNP' || comp.type === 'PHOTOTRANSISTOR') {
       const p = (pinId || '').toLowerCase();
       if (p === 'e' || p === 'emitter' || p === '1') lx = -2.54;
       else if (p === 'b' || p === 'base' || p === '2') lx = 0;
       else lx = 2.54; // 'c', 'collector', '3'
       ly = 0;
       lz = 0;
-    } else if (comp.type === 'MOSFET_N' || comp.type === 'MOSFET_P' || comp.type === 'REGULATOR_7805' || comp.type === 'REGULATOR_LM317') {
+    } else if (comp.type === 'MOSFET_N' || comp.type === 'MOSFET_P' || comp.type === 'JFET_N' || comp.type === 'JFET_P' || comp.type === 'IGBT' || comp.type === 'UJT' || comp.type === 'PUT' || comp.type === 'TRANSISTOR' || comp.type === 'REGULATOR_7805' || comp.type === 'REGULATOR_LM317') {
       const p = (pinId || '').toLowerCase();
-      if (p === 'g' || p === 'gate' || p === 'in' || p === '1') lx = -2.54;
-      else if (p === 'd' || p === 'drain' || p === 'gnd' || p === 'ground' || p === '2') lx = 0;
-      else lx = 2.54; // 's', 'source', 'out', '3'
+      if (p === 'g' || p === 'gate' || p === 'in' || p === 'e' || p === 'a' || p === '1') lx = -2.54;
+      else if (p === 'd' || p === 'drain' || p === 'c' || p === 'collector' || p === 'b2' || p === 'gnd' || p === 'ground' || p === '2') lx = 0;
+      else lx = 2.54; // 's', 'source', 'b1', 'k', 'out', '3'
       ly = 0;
       lz = 0.6;
     } else if (comp.type === 'POTENTIOMETER') {
@@ -3700,7 +3704,258 @@ export function Studio3DCanvas({
             );
           }
 
-          if (comp.type === 'BJT_NPN' || comp.type === 'BJT_PNP' || comp.type === 'TRANSISTOR_NPN' || comp.type === 'TRANSISTOR_PNP') {
+          // -------------------------------------------------------------------
+          // TRANSISTOR ARRAYS & MULTI-DEVICE PACKAGES (DIP-4, DIP-6, DIP-8, DIP-14, DIP-16, DIP-18)
+          // -------------------------------------------------------------------
+          const fpUpper = (comp.footprint || '').toUpperCase();
+          const isTransArray = comp.type === 'TRANSISTOR_ARRAY' || (comp.type.includes('TRANSISTOR') && (fpUpper.includes('DIP') || fpUpper.includes('SOIC')));
+          if (isTransArray || (fpUpper.includes('DIP-14') || fpUpper.includes('DIP-16') || fpUpper.includes('DIP-18') || (comp.type.includes('BJT') && fpUpper.includes('DIP')))) {
+            const pinCount = fpUpper.includes('DIP-18') ? 18 : fpUpper.includes('DIP-16') ? 16 : fpUpper.includes('DIP-14') ? 14 : fpUpper.includes('DIP-8') ? 8 : 6;
+            const part = String(comp.parameters?.partNumber || comp.value || comp.label || 'ULN2003A');
+            return (
+              <group
+                key={comp.id}
+                onPointerDown={handleCompPointerDown}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelectComponent(comp.id);
+                  onSelectWire(null);
+                }}
+              >
+                <DipPackage3D
+                  position={pos}
+                  rotation={rot}
+                  pinCount={pinCount}
+                  partName={part}
+                  isSelected={isSelected}
+                  hoveredPin={hoveredPinInfo?.compId === comp.id ? hoveredPinInfo.pinName : null}
+                  onHoverPin={(pinName) =>
+                    setHoveredPinInfo(pinName ? { compId: comp.id, pinName } : null)
+                  }
+                  onPinClick={(pinName, wPos) => handlePinClick(comp.id, pinName, wPos)}
+                />
+              </group>
+            );
+          }
+
+          // -------------------------------------------------------------------
+          // INDUSTRIAL IGBT / POWER MODULES (Dual-IGBT, 6Pack, EconoPACK, SEMITRANS)
+          // -------------------------------------------------------------------
+          const isIgbtModule = fpUpper.includes('MODULE') || fpUpper.includes('6PACK') || fpUpper.includes('ECONOPACK') || fpUpper.includes('SEMITRANS') || (comp as { packageType?: string }).packageType === 'Module' || (comp as { packageType?: string }).packageType === 'Chassis';
+          if (isIgbtModule && (comp.type === 'IGBT' || comp.type === 'TRANSISTOR' || comp.type === 'TRANSISTOR_ARRAY')) {
+            return (
+              <group
+                key={comp.id}
+                position={pos}
+                rotation={rot}
+                onPointerDown={handleCompPointerDown}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelectComponent(comp.id);
+                  onSelectWire(null);
+                }}
+              >
+                {/* Heavy-duty Industrial Baseplate & Molded Block */}
+                <mesh position={[0, 6.0, 0]}>
+                  <boxGeometry args={[45.0, 12.0, 28.0]} />
+                  <meshStandardMaterial color={isSelected ? '#38BDF8' : '#27272A'} roughness={0.4} />
+                </mesh>
+                <mesh position={[0, 0.5, 0]}>
+                  <boxGeometry args={[50.0, 1.2, 32.0]} />
+                  <meshStandardMaterial color="#CBD5E1" metalness={0.9} roughness={0.2} />
+                </mesh>
+                {/* Screw Terminal Blocks */}
+                {[-15.0, 0, 15.0].map((tx) => (
+                  <mesh key={tx} position={[tx, 12.2, 0]}>
+                    <cylinderGeometry args={[2.5, 2.5, 1.0, 16]} />
+                    <meshStandardMaterial color="#F59E0B" metalness={0.8} roughness={0.2} />
+                  </mesh>
+                ))}
+              </group>
+            );
+          }
+
+          // -------------------------------------------------------------------
+          // TO-3 METAL DIAMOND CAN PACKAGE (e.g. 2N3055, MJ2955)
+          // -------------------------------------------------------------------
+          const isTo3 = (fpUpper.includes('TO-3') && !fpUpper.includes('TO-3P')) || fpUpper.includes('DIAMOND');
+          if (isTo3 && (comp.type.includes('BJT') || comp.type.includes('TRANSISTOR'))) {
+            return (
+              <group
+                key={comp.id}
+                position={pos}
+                rotation={rot}
+                onPointerDown={handleCompPointerDown}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelectComponent(comp.id);
+                  onSelectWire(null);
+                }}
+              >
+                {/* Oval/Diamond Metal Flange Plate */}
+                <mesh position={[0, 1.0, 0]}>
+                  <cylinderGeometry args={[12.0, 12.0, 1.5, 32]} />
+                  <meshStandardMaterial color={isSelected ? '#38BDF8' : '#D1D5DB'} metalness={0.95} roughness={0.15} />
+                </mesh>
+                {/* Flange Mounting Ears */}
+                {[-15.0, 15.0].map((ex) => (
+                  <mesh key={ex} position={[ex, 1.0, 0]}>
+                    <cylinderGeometry args={[4.0, 4.0, 1.5, 16]} />
+                    <meshStandardMaterial color={isSelected ? '#38BDF8' : '#D1D5DB'} metalness={0.95} roughness={0.15} />
+                  </mesh>
+                ))}
+                {/* Cylindrical Metal Dome Can */}
+                <mesh position={[0, 5.0, 0]}>
+                  <cylinderGeometry args={[10.0, 10.0, 8.0, 32]} />
+                  <meshStandardMaterial color={isSelected ? '#38BDF8' : '#E2E8F0'} metalness={0.95} roughness={0.15} />
+                </mesh>
+                {/* Terminal Leads */}
+                {[-5.46, 5.46].map((lx) => (
+                  <mesh key={lx} position={[lx, -2.5, 0]}>
+                    <cylinderGeometry args={[0.5, 0.5, 5.0, 12]} />
+                    <meshStandardMaterial color="#F59E0B" metalness={0.9} roughness={0.2} />
+                  </mesh>
+                ))}
+              </group>
+            );
+          }
+
+          // -------------------------------------------------------------------
+          // TO-18 / TO-39 / TO-52 METAL CAN TRANSISTORS
+          // -------------------------------------------------------------------
+          const isMetalCan = fpUpper.includes('TO-18') || fpUpper.includes('TO-39') || fpUpper.includes('TO-52') || fpUpper.includes('CAN');
+          if (isMetalCan && (comp.type.includes('BJT') || comp.type.includes('TRANSISTOR') || comp.type.includes('UJT') || comp.type.includes('PHOTO'))) {
+            const is39 = fpUpper.includes('TO-39');
+            const r = is39 ? 4.5 : 2.7;
+            const h = is39 ? 6.5 : 5.0;
+            return (
+              <group
+                key={comp.id}
+                position={pos}
+                rotation={rot}
+                onPointerDown={handleCompPointerDown}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelectComponent(comp.id);
+                  onSelectWire(null);
+                }}
+              >
+                {/* Cylindrical Nickel Can Body */}
+                <mesh position={[0, h / 2 + 1.0, 0]}>
+                  <cylinderGeometry args={[r, r, h, 24]} />
+                  <meshStandardMaterial color={isSelected ? '#38BDF8' : '#CBD5E1'} metalness={0.95} roughness={0.15} />
+                </mesh>
+                {/* Bottom Lip Flange */}
+                <mesh position={[0, 1.2, 0]}>
+                  <cylinderGeometry args={[r + 0.4, r + 0.4, 0.6, 24]} />
+                  <meshStandardMaterial color={isSelected ? '#38BDF8' : '#CBD5E1'} metalness={0.95} roughness={0.15} />
+                </mesh>
+                {/* 3 Leads */}
+                {[-2.54, 0, 2.54].map((lx) => (
+                  <mesh key={lx} position={[lx, -2.0, 0]}>
+                    <cylinderGeometry args={[0.3, 0.3, 4.0, 8]} />
+                    <meshStandardMaterial color="#E2E8F0" metalness={0.9} roughness={0.2} />
+                  </mesh>
+                ))}
+              </group>
+            );
+          }
+
+          // -------------------------------------------------------------------
+          // PHOTOTRANSISTORS (Optical Dome Lens)
+          // -------------------------------------------------------------------
+          if (comp.type === 'PHOTOTRANSISTOR' || fpUpper.includes('DOME')) {
+            return (
+              <group
+                key={comp.id}
+                position={pos}
+                rotation={rot}
+                onPointerDown={handleCompPointerDown}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelectComponent(comp.id);
+                  onSelectWire(null);
+                }}
+              >
+                {/* Optical Epoxy Cylinder Body */}
+                <mesh position={[0, 4.0, 0]}>
+                  <cylinderGeometry args={[2.5, 2.5, 5.0, 24]} />
+                  <meshStandardMaterial color={isSelected ? '#38BDF8' : '#0284C7'} transparent opacity={0.65} roughness={0.1} />
+                </mesh>
+                {/* Hemispherical Optical Dome Lens */}
+                <mesh position={[0, 6.5, 0]}>
+                  <sphereGeometry args={[2.5, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
+                  <meshStandardMaterial color={isSelected ? '#38BDF8' : '#38BDF8'} transparent opacity={0.75} roughness={0.05} />
+                </mesh>
+                {/* Internal Silicon Photodiode Chip */}
+                <mesh position={[0, 4.5, 0]}>
+                  <boxGeometry args={[0.8, 0.8, 0.2]} />
+                  <meshStandardMaterial color="#0F172A" metalness={0.8} />
+                </mesh>
+                {/* 2 Leads */}
+                {[-1.27, 1.27].map((lx) => (
+                  <mesh key={lx} position={[lx, -2.0, 0]}>
+                    <cylinderGeometry args={[0.3, 0.3, 4.0, 8]} />
+                    <meshStandardMaterial color="#CBD5E1" metalness={0.9} roughness={0.2} />
+                  </mesh>
+                ))}
+              </group>
+            );
+          }
+
+          // -------------------------------------------------------------------
+          // SMD TRANSISTORS ON 2.54mm BREAKOUT CARRIER (SOT-23, SOT-223, DPAK, SOIC, GaNPX)
+          // -------------------------------------------------------------------
+          const isSmdTrans = (comp as unknown as { packageType?: string }).packageType === 'SMD' || fpUpper.includes('SOT-23') || fpUpper.includes('SOT-223') || fpUpper.includes('DPAK') || fpUpper.includes('TO-252') || fpUpper.includes('SOIC') || fpUpper.includes('GANPX') || fpUpper.includes('SOT-89') || fpUpper.includes('SOT-143');
+          if (isSmdTrans && (comp.type.includes('BJT') || comp.type.includes('MOSFET') || comp.type.includes('JFET') || comp.type.includes('IGBT') || comp.type.includes('TRANSISTOR'))) {
+            return (
+              <group
+                key={comp.id}
+                position={pos}
+                rotation={rot}
+                onPointerDown={handleCompPointerDown}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelectComponent(comp.id);
+                  onSelectWire(null);
+                }}
+              >
+                {/* Green SMD-to-DIP breakout adapter PCB */}
+                <mesh position={[0, 1.5, 0]}>
+                  <boxGeometry args={[8.5, 1.2, 5.0]} />
+                  <meshStandardMaterial color="#15803D" roughness={0.6} />
+                </mesh>
+                {/* Gold header pins plugging into breadboard */}
+                {[-2.54, 0, 2.54].map((hx) => (
+                  <mesh key={hx} position={[hx, -1.5, 0]}>
+                    <cylinderGeometry args={[0.35, 0.35, 5.0, 8]} />
+                    <meshStandardMaterial color="#F59E0B" metalness={0.9} roughness={0.2} />
+                  </mesh>
+                ))}
+                {/* SMD Transistor Package on top of carrier */}
+                <mesh position={[0, 2.6, 0]}>
+                  <boxGeometry args={[3.0, 1.0, 1.6]} />
+                  <meshStandardMaterial color={isSelected ? '#38BDF8' : '#18181B'} roughness={0.5} />
+                </mesh>
+                {/* Gullwing terminal tabs */}
+                {[-1.0, 1.0].map((tx) => (
+                  <mesh key={tx} position={[tx, 2.3, -1.1]}>
+                    <boxGeometry args={[0.4, 0.2, 0.6]} />
+                    <meshStandardMaterial color="#CBD5E1" metalness={0.9} roughness={0.2} />
+                  </mesh>
+                ))}
+                <mesh position={[0, 2.3, 1.1]}>
+                  <boxGeometry args={[0.6, 0.2, 0.6]} />
+                  <meshStandardMaterial color="#CBD5E1" metalness={0.9} roughness={0.2} />
+                </mesh>
+              </group>
+            );
+          }
+
+          // -------------------------------------------------------------------
+          // BJT / SMALL-SIGNAL / TO-92 / TO-126 TRANSISTORS
+          // -------------------------------------------------------------------
+          if (comp.type === 'BJT_NPN' || comp.type === 'BJT_PNP' || comp.type === 'TRANSISTOR_NPN' || comp.type === 'TRANSISTOR_PNP' || comp.type === 'JFET_N' || comp.type === 'JFET_P' || comp.type === 'UJT' || comp.type === 'PUT' || (comp.type === 'TRANSISTOR' && !fpUpper.includes('TO-220') && !fpUpper.includes('TO-247'))) {
             const isNpn = comp.type.includes('NPN');
             return (
               <group
@@ -3715,7 +3970,7 @@ export function Studio3DCanvas({
                 <TransistorTO92_3D
                   position={pos}
                   rotation={rot}
-                  partName={String(comp.parameters?.transistor || comp.value || (isNpn ? '2N2222' : '2N2907'))}
+                  partName={String(comp.parameters?.transistor || comp.parameters?.partNumber || comp.value || (isNpn ? '2N2222' : '2N2907'))}
                   isNpn={isNpn}
                   isSelected={isSelected}
                   hoveredPin={hoveredPinInfo?.compId === comp.id ? hoveredPinInfo.pinName : null}
@@ -3728,9 +3983,12 @@ export function Studio3DCanvas({
             );
           }
 
-          if (comp.type === 'MOSFET_N' || comp.type === 'MOSFET_P' || comp.type === 'REGULATOR_7805' || comp.type === 'REGULATOR_LM317') {
+          // -------------------------------------------------------------------
+          // POWER SEMICONDUCTORS (TO-220, TO-247, MOSFET, IGBT, REGULATORS)
+          // -------------------------------------------------------------------
+          if (comp.type === 'MOSFET_N' || comp.type === 'MOSFET_P' || comp.type === 'IGBT' || comp.type === 'REGULATOR_7805' || comp.type === 'REGULATOR_LM317' || fpUpper.includes('TO-220') || fpUpper.includes('TO-247') || fpUpper.includes('TO-264')) {
             const isRegulator = comp.type.startsWith('REGULATOR');
-            const pinLabels: [string, string, string] = isRegulator ? ['IN', 'GND', 'OUT'] : ['G', 'D', 'S'];
+            const pinLabels: [string, string, string] = isRegulator ? ['IN', 'GND', 'OUT'] : comp.type === 'IGBT' ? ['G', 'C', 'E'] : ['G', 'D', 'S'];
             return (
               <group
                 key={comp.id}
@@ -3744,7 +4002,7 @@ export function Studio3DCanvas({
                 <TransistorTO220_3D
                   position={pos}
                   rotation={rot}
-                  partName={String(comp.parameters?.part || comp.value || (isRegulator ? 'LM7805' : comp.type.includes('N') ? 'IRF540N' : 'IRF9540N'))}
+                  partName={String(comp.parameters?.part || comp.parameters?.partNumber || comp.value || (isRegulator ? 'LM7805' : comp.type === 'IGBT' ? 'IKW40N120' : comp.type.includes('N') ? 'IRF540N' : 'IRF9540N'))}
                   pinLabels={pinLabels}
                   isSelected={isSelected}
                   hoveredPin={hoveredPinInfo?.compId === comp.id ? hoveredPinInfo.pinName : null}

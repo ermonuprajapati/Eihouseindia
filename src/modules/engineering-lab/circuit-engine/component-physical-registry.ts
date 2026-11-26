@@ -61,6 +61,112 @@ export function buildSot23_6Pads(pins: Array<{ id: string }> = []): PadSpec[] {
   return padSpecs;
 }
 
+export function buildSot223Pads(pins: Array<{ id: string }> = []): PadSpec[] {
+  const p1 = pins[0]?.id || '1';
+  const p2 = pins[1]?.id || '2';
+  const p3 = pins[2]?.id || '3';
+  const p4 = pins[3]?.id || pins[1]?.id || '4'; // Tab / Collector / Drain
+  return [
+    { pinId: p1, pinNumber: 1, xMm: -2.3, yMm: -3.1, drillMm: 0, padDiameterMm: 1.0, shape: 'rect' },
+    { pinId: p2, pinNumber: 2, xMm: 0, yMm: -3.1, drillMm: 0, padDiameterMm: 1.0, shape: 'rect' },
+    { pinId: p3, pinNumber: 3, xMm: 2.3, yMm: -3.1, drillMm: 0, padDiameterMm: 1.0, shape: 'rect' },
+    { pinId: p4, pinNumber: 4, xMm: 0, yMm: 3.1, drillMm: 0, padDiameterMm: 3.2, shape: 'rect' },
+  ];
+}
+
+export function buildSot89Pads(pins: Array<{ id: string }> = []): PadSpec[] {
+  const p1 = pins[0]?.id || '1';
+  const p2 = pins[1]?.id || '2';
+  const p3 = pins[2]?.id || '3';
+  return [
+    { pinId: p1, pinNumber: 1, xMm: -1.5, yMm: -2.0, drillMm: 0, padDiameterMm: 0.9, shape: 'rect' },
+    { pinId: p2, pinNumber: 2, xMm: 0, yMm: -2.0, drillMm: 0, padDiameterMm: 0.9, shape: 'rect' },
+    { pinId: p3, pinNumber: 3, xMm: 1.5, yMm: -2.0, drillMm: 0, padDiameterMm: 0.9, shape: 'rect' },
+  ];
+}
+
+export function buildDpakPads(pins: Array<{ id: string }> = []): PadSpec[] {
+  const p1 = pins[0]?.id || '1';
+  const p2 = pins[1]?.id || '2';
+  const p3 = pins[2]?.id || '3';
+  return [
+    { pinId: p1, pinNumber: 1, xMm: -2.28, yMm: -3.0, drillMm: 0, padDiameterMm: 1.2, shape: 'rect' },
+    { pinId: p3, pinNumber: 3, xMm: 2.28, yMm: -3.0, drillMm: 0, padDiameterMm: 1.2, shape: 'rect' },
+    { pinId: p2, pinNumber: 2, xMm: 0, yMm: 2.2, drillMm: 0, padDiameterMm: 5.5, shape: 'rect' },
+  ];
+}
+
+export function buildSoic8Pads(pins: Array<{ id: string }> = []): PadSpec[] {
+  const padSpecs: PadSpec[] = [];
+  const startX = -1.905;
+  for (let i = 0; i < 4; i++) {
+    const p = pins[i]?.id || String(i + 1);
+    padSpecs.push({
+      pinId: p,
+      pinNumber: i + 1,
+      xMm: Math.round((startX + i * 1.27) * 1000) / 1000,
+      yMm: -2.7,
+      drillMm: 0,
+      padDiameterMm: 0.8,
+      shape: 'rect',
+    });
+  }
+  for (let i = 0; i < 4; i++) {
+    const p = pins[7 - i]?.id || String(8 - i);
+    padSpecs.push({
+      pinId: p,
+      pinNumber: 8 - i,
+      xMm: Math.round((startX + i * 1.27) * 1000) / 1000,
+      yMm: 2.7,
+      drillMm: 0,
+      padDiameterMm: 0.8,
+      shape: 'rect',
+    });
+  }
+  return padSpecs;
+}
+
+export function buildSoic16Pads(pins: Array<{ id: string }> = []): PadSpec[] {
+  const padSpecs: PadSpec[] = [];
+  const startX = -4.445;
+  for (let i = 0; i < 8; i++) {
+    const p = pins[i]?.id || String(i + 1);
+    padSpecs.push({
+      pinId: p,
+      pinNumber: i + 1,
+      xMm: Math.round((startX + i * 1.27) * 1000) / 1000,
+      yMm: -2.7,
+      drillMm: 0,
+      padDiameterMm: 0.8,
+      shape: 'rect',
+    });
+  }
+  for (let i = 0; i < 8; i++) {
+    const p = pins[15 - i]?.id || String(16 - i);
+    padSpecs.push({
+      pinId: p,
+      pinNumber: 16 - i,
+      xMm: Math.round((startX + i * 1.27) * 1000) / 1000,
+      yMm: 2.7,
+      drillMm: 0,
+      padDiameterMm: 0.8,
+      shape: 'rect',
+    });
+  }
+  return padSpecs;
+}
+
+export function buildTo3DiamondPads(pins: Array<{ id: string }> = []): PadSpec[] {
+  const p1 = pins[0]?.id || 'b';
+  const p2 = pins[1]?.id || 'e';
+  const p3 = pins[2]?.id || 'c';
+  return [
+    { pinId: p1, pinNumber: 1, xMm: -5.46, yMm: -1.8, drillMm: 1.2, padDiameterMm: 2.6, shape: 'circle' },
+    { pinId: p2, pinNumber: 2, xMm: 5.46, yMm: -1.8, drillMm: 1.2, padDiameterMm: 2.6, shape: 'circle' },
+    { pinId: p3, pinNumber: 3, xMm: 0, yMm: 8.5, drillMm: 3.8, padDiameterMm: 6.0, shape: 'circle' },
+  ];
+}
+
 export function buildBridgePads(pins: Array<{ id: string }> = [], footprint: string = 'DIP-4'): PadSpec[] {
   const p1 = pins[0]?.id || '1';
   const p2 = pins[1]?.id || '2';
@@ -613,6 +719,24 @@ function resolvePhysicalSpecRaw(comp: {
   const isCapacitor = upperType.includes('CAPACITOR') || comp.category25Id === 'capacitors' || upperName.includes('CAPACITOR');
   const isInductor = upperType.includes('INDUCTOR') || upperType.includes('CHOKE') || comp.category25Id === 'inductors_transformers' || upperName.includes('INDUCTOR') || upperName.includes('CHOKE') || upperName.includes('BEAD') || upperFp.startsWith('INDUCTOR');
   const isTransformer = upperType.includes('TRANSFORMER') || upperName.includes('TRANSFORMER') || upperFp.startsWith('TRANSFORMER') || upperFp.includes('TRANSFORMER');
+  const isDiode = upperType.includes('DIODE') || upperType.includes('BRIDGE') || comp.category25Id === 'diodes' || upperName.includes('DIODE') || upperName.includes('RECTIFIER');
+  const isTransistor =
+    !isDiode &&
+    comp.type !== 'THERMAL_HEATSINK' &&
+    !upperName.includes('HEATSINK') &&
+    (
+      comp.category25Id === 'transistors' ||
+      upperType.includes('BJT') ||
+      upperType.includes('MOSFET') ||
+      upperType.includes('JFET') ||
+      upperType.includes('IGBT') ||
+      upperType === 'TRANSISTOR' ||
+      upperType.includes('TRANSISTOR') ||
+      upperType.includes('UJT') ||
+      upperType.includes('PUT') ||
+      upperType.includes('PHOTOTRANSISTOR') ||
+      upperType.includes('HEMT')
+    );
   const isPassiveChip = isResistor || isCapacitor || isInductor || comp.packageType === 'SMD' || comp.mountingType === 'SMD' || (comp.footprint && comp.footprint.toUpperCase().includes('SMD'));
 
   // ========================================================================
@@ -1457,6 +1581,337 @@ function resolvePhysicalSpecRaw(comp: {
       bodyDimensionsMm: { width: 27.0, depth: 14.0, height: 14.0 },
       courtyardMm: { width: 38.0, depth: 18.0, margin: 1.0 },
       pads: buildAxialPads(p1, p2, 35.0, 2.0, 3.5),
+    };
+  }
+
+  // 1T. Transistors Physical Registry (Complete IPC/JEDEC Footprints for Batch 2D)
+  if (
+    !isDiode &&
+    comp.type !== 'THERMAL_HEATSINK' &&
+    !upperName.includes('HEATSINK') &&
+    !upperType.includes('ANTENNA') &&
+    !upperFp.includes('CONNECTOR') &&
+    !upperFp.includes('COAXIAL') &&
+    (
+      isTransistor ||
+      (
+        comp.category25Id === 'transistors' &&
+        (upperFp.includes('TO-') || upperFp.includes('SOT-') || upperFp.includes('DPAK') || upperFp.includes('D2PAK') || upperFp.includes('DIP-'))
+      )
+    )
+  ) {
+    // 1T.1 SOT-23 / SOT-323 / SC-70 (3-Pin SMD Transistors)
+    if (upperFp.includes('SOT-23') || upperFp.includes('SOT-323') || upperFp.includes('SC-70') || (comp.packageType === 'SMD' && pins.length === 3 && !upperFp.includes('223') && !upperFp.includes('DPAK') && !upperFp.includes('TO-252') && !upperFp.includes('89') && !upperFp.includes('143'))) {
+      const isSc70 = upperFp.includes('SC-70') || upperFp.includes('SOT-323');
+      const w = isSc70 ? 2.0 : 2.9;
+      const d = isSc70 ? 1.25 : 1.3;
+      const h = isSc70 ? 0.95 : 1.0;
+      return {
+        packageType: 'SMD',
+        packageCode: upperFp || (isSc70 ? 'SOT-323' : 'SOT-23'),
+        mountingType: 'SMD',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: isSc70 ? 1.3 : 1.9,
+        dimensionsMm: { width: w, height: h, depth: d },
+        bodyDimensionsMm: { width: w, depth: d, height: h },
+        courtyardMm: { width: w + 1.2, depth: d + 1.4, margin: 0.25 },
+        pads: buildSot23Pads(pins),
+      };
+    }
+
+    // 1T.2 SOT-89 (Medium Power SMD Transistors)
+    if (upperFp.includes('SOT-89') || upperFp.includes('SOT89')) {
+      return {
+        packageType: 'SMD',
+        packageCode: 'SOT-89',
+        mountingType: 'SMD',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 1.5,
+        dimensionsMm: { width: 4.5, height: 1.6, depth: 2.5 },
+        bodyDimensionsMm: { width: 4.5, depth: 2.5, height: 1.6 },
+        courtyardMm: { width: 5.5, depth: 4.5, margin: 0.5 },
+        pads: buildSot89Pads(pins),
+      };
+    }
+
+    // 1T.3 SOT-223 (4-Pin SMD with tab)
+    if (upperFp.includes('SOT-223') || upperFp.includes('SOT223')) {
+      return {
+        packageType: 'SMD',
+        packageCode: 'SOT-223',
+        mountingType: 'SMD',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 2.3,
+        dimensionsMm: { width: 6.5, height: 1.6, depth: 3.5 },
+        bodyDimensionsMm: { width: 6.5, depth: 3.5, height: 1.6 },
+        courtyardMm: { width: 7.5, depth: 7.5, margin: 0.5 },
+        pads: buildSot223Pads(pins),
+      };
+    }
+
+    // 1T.4 SOT-143 (4-Pin Dual-Gate RF MOSFETs / Mixers)
+    if (upperFp.includes('SOT-143') || upperFp.includes('SOT143')) {
+      return {
+        packageType: 'SMD',
+        packageCode: 'SOT-143',
+        mountingType: 'SMD',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 1.9,
+        dimensionsMm: { width: 2.9, height: 1.1, depth: 1.3 },
+        bodyDimensionsMm: { width: 2.9, depth: 1.3, height: 1.1 },
+        courtyardMm: { width: 3.5, depth: 3.0, margin: 0.25 },
+        pads: buildSmd4PinPads(pins, 1.9, 1.9),
+      };
+    }
+
+    // 1T.5 TO-252 / DPAK (SMD Power Transistor)
+    if (upperFp.includes('DPAK') || upperFp.includes('TO-252')) {
+      return {
+        packageType: 'SMD',
+        packageCode: 'TO-252_DPAK',
+        mountingType: 'SMD',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 4.56,
+        dimensionsMm: { width: 6.6, height: 2.3, depth: 6.1 },
+        bodyDimensionsMm: { width: 6.6, depth: 6.1, height: 2.3 },
+        courtyardMm: { width: 8.0, depth: 10.5, margin: 0.5 },
+        pads: buildDpakPads(pins),
+      };
+    }
+
+    // 1T.6 TO-263 / D2PAK (High-Power SMD Transistor)
+    if (upperFp.includes('D2PAK') || upperFp.includes('TO-263')) {
+      return {
+        packageType: 'SMD',
+        packageCode: 'TO-263_D2PAK',
+        mountingType: 'SMD',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 5.08,
+        dimensionsMm: { width: 10.2, height: 4.5, depth: 9.0 },
+        bodyDimensionsMm: { width: 10.2, depth: 9.0, height: 4.5 },
+        courtyardMm: { width: 11.5, depth: 15.5, margin: 0.5 },
+        pads: buildDpakPads(pins),
+      };
+    }
+
+    // 1T.7 6-Pin Multi-lead SMD (SOT-23-6 / SOT-363 / SC-88 / SuperSOT-6)
+    if (upperFp.includes('SOT-363') || upperFp.includes('SC-88') || upperFp.includes('SOT-26') || upperFp.includes('SUPERSOT-6') || upperFp.includes('SOT-23-6')) {
+      return {
+        packageType: 'SMD',
+        packageCode: upperFp || 'SOT-23-6',
+        mountingType: 'SMD',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 0.65,
+        dimensionsMm: { width: 2.0, height: 0.95, depth: 1.25 },
+        bodyDimensionsMm: { width: 2.0, depth: 1.25, height: 0.95 },
+        courtyardMm: { width: 2.8, depth: 2.8, margin: 0.25 },
+        pads: buildSot23_6Pads(pins),
+      };
+    }
+
+    // 1T.8 SOT-343 / CMPAK-4 (4-Pin RF Transistors)
+    if (upperFp.includes('SOT-343') || upperFp.includes('CMPAK-4')) {
+      return {
+        packageType: 'SMD',
+        packageCode: upperFp || 'SOT-343',
+        mountingType: 'SMD',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 1.3,
+        dimensionsMm: { width: 2.0, height: 0.95, depth: 1.25 },
+        bodyDimensionsMm: { width: 2.0, depth: 1.25, height: 0.95 },
+        courtyardMm: { width: 2.8, depth: 2.8, margin: 0.25 },
+        pads: buildSmd4PinPads(pins, 1.3, 1.8),
+      };
+    }
+
+    // 1T.9 SOIC-8 SMD Dual Transistor / Power MOSFET
+    if (upperFp.includes('SOIC-8') || upperFp.includes('SO-8') || upperFp === 'SO8' || (comp.packageType === 'SMD' && pins.length === 8)) {
+      return {
+        packageType: 'SMD',
+        packageCode: 'SOIC-8',
+        mountingType: 'SMD',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 1.27,
+        dimensionsMm: { width: 4.9, height: 1.5, depth: 3.9 },
+        bodyDimensionsMm: { width: 4.9, depth: 3.9, height: 1.5 },
+        courtyardMm: { width: 6.2, depth: 6.8, margin: 0.4 },
+        pads: buildSoic8Pads(pins),
+      };
+    }
+
+    // 1T.10 SOIC-16 / SOIC-14 SMD Transistor Arrays
+    if (upperFp.includes('SOIC-16') || upperFp.includes('SOIC-14') || upperFp.includes('TSDSO-14') || (comp.packageType === 'SMD' && pins.length >= 14 && pins.length <= 16)) {
+      const is16 = pins.length === 16 || upperFp.includes('16');
+      return {
+        packageType: 'SMD',
+        packageCode: is16 ? 'SOIC-16' : 'SOIC-14',
+        mountingType: 'SMD',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 1.27,
+        dimensionsMm: { width: is16 ? 9.9 : 8.65, height: 1.5, depth: 3.9 },
+        bodyDimensionsMm: { width: is16 ? 9.9 : 8.65, depth: 3.9, height: 1.5 },
+        courtyardMm: { width: (is16 ? 9.9 : 8.65) + 1.4, depth: 6.8, margin: 0.4 },
+        pads: is16 ? buildSoic16Pads(pins) : buildDipPads(pins, 14, 5.8, 1.27, 0, 0.8),
+      };
+    }
+
+    // 1T.11 GaNPX / High-Power RF / BGA / Die (Strictly 0 Drill SMD)
+    if (upperFp.includes('GANPX') || upperFp.includes('DIE') || upperFp.includes('BGA') || upperFp.includes('FPC') || comp.packageType === 'SMD' || comp.mountingType === 'SMD') {
+      const count = Math.max(pins.length, 3);
+      return {
+        packageType: 'SMD',
+        packageCode: upperFp || 'GaNPX',
+        mountingType: 'SMD',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 1.27,
+        dimensionsMm: { width: 5.0, height: 1.2, depth: 5.0 },
+        bodyDimensionsMm: { width: 5.0, depth: 5.0, height: 1.2 },
+        courtyardMm: { width: 6.5, depth: 6.5, margin: 0.3 },
+        pads: pins.map((p, idx) => ({
+          pinId: p.id,
+          pinNumber: idx + 1,
+          xMm: Math.round((-((count - 1) * 1.27) / 2 + idx * 1.27) * 100) / 100,
+          yMm: 0,
+          drillMm: 0,
+          padDiameterMm: 1.0,
+          shape: 'rect' as const,
+        })),
+      };
+    }
+
+    // 1T.12 TO-3 Metal Diamond Can (e.g. 2N3055, MJ2955)
+    if (upperFp.includes('TO-3') && !upperFp.includes('TO-3P')) {
+      return {
+        packageType: 'THT',
+        packageCode: 'TO-3',
+        mountingType: 'THT',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 10.92,
+        dimensionsMm: { width: 39.0, height: 8.6, depth: 25.4 },
+        bodyDimensionsMm: { width: 39.0, depth: 25.4, height: 8.6 },
+        courtyardMm: { width: 42.0, depth: 28.0, margin: 1.0 },
+        pads: buildTo3DiamondPads(pins),
+      };
+    }
+
+    // 1T.13 TO-247-3 / TO-3P / TO-247-4 / TO-264
+    if (upperFp.includes('TO-247') || upperFp.includes('TO-3P') || upperFp.includes('TO-264')) {
+      const isKelvin = upperFp.includes('TO-247-4') || upperFp.includes('KELVIN') || pins.length === 4;
+      const is264 = upperFp.includes('TO-264');
+      const w = is264 ? 20.0 : 15.8;
+      const h = is264 ? 26.0 : 20.8;
+      const drill = isKelvin ? 1.4 : 1.6;
+      const padDia = is264 ? 3.2 : 3.0;
+      const pitch = isKelvin ? 2.54 : 5.45;
+      return {
+        packageType: 'THT',
+        packageCode: isKelvin ? 'TO-247-4' : is264 ? 'TO-264' : 'TO-247-3',
+        mountingType: 'THT',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: pitch,
+        dimensionsMm: { width: w, height: h, depth: 5.0 },
+        bodyDimensionsMm: { width: w, depth: 5.0, height: h },
+        courtyardMm: { width: w + 2.0, depth: 6.5, margin: 0.8 },
+        pads: buildInlinePads(pins, pitch, 0, drill, padDia),
+      };
+    }
+
+    // 1T.14 TO-126 (Audio Driver / Medium Power)
+    if (upperFp.includes('TO-126')) {
+      return {
+        packageType: 'THT',
+        packageCode: 'TO-126',
+        mountingType: 'THT',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 2.29,
+        dimensionsMm: { width: 7.5, height: 11.0, depth: 2.7 },
+        bodyDimensionsMm: { width: 7.5, depth: 2.7, height: 11.0 },
+        courtyardMm: { width: 9.0, depth: 4.0, margin: 0.6 },
+        pads: buildInlinePads(pins, 2.29, 0, 0.9, 1.8),
+      };
+    }
+
+    // 1T.15 TO-18 / TO-39 / TO-52 / TO-71 / TO-78 Metal Can
+    if (upperFp.includes('TO-18') || upperFp.includes('TO-39') || upperFp.includes('TO-52') || upperFp.includes('TO-71') || upperFp.includes('TO-78') || upperFp.includes('CAN')) {
+      const is39 = upperFp.includes('TO-39');
+      const dia = is39 ? 9.4 : 5.4;
+      const h = is39 ? 6.6 : 5.3;
+      return {
+        packageType: 'THT',
+        packageCode: is39 ? 'TO-39' : (upperFp.includes('TO-78') ? 'TO-78' : upperFp.includes('TO-71') ? 'TO-71' : 'TO-18'),
+        mountingType: 'THT',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 2.54,
+        dimensionsMm: { width: dia, height: h, depth: dia },
+        bodyDimensionsMm: { width: dia, depth: dia, height: h },
+        courtyardMm: { width: dia + 1.6, depth: dia + 1.6, margin: 0.6 },
+        pads: buildTo92Pads(pins, 2.54, 0.8, 1.6),
+      };
+    }
+
+    // 1T.16 DIP Packages (DIP-6, DIP-8, DIP-14, DIP-16, DIP-18 Arrays / Couplers)
+    if (upperFp.includes('DIP-6') || upperFp.includes('DIP-8') || upperFp.includes('DIP-14') || upperFp.includes('DIP-16') || upperFp.includes('DIP-18') || (pins.length >= 4 && pins.length <= 18 && !upperFp.includes('TO-'))) {
+      const pinCount = pins.length === 18 || upperFp.includes('DIP-18') ? 18 :
+                       pins.length === 16 || upperFp.includes('DIP-16') ? 16 :
+                       pins.length === 14 || upperFp.includes('DIP-14') ? 14 :
+                       pins.length === 8 || upperFp.includes('DIP-8') ? 8 : 6;
+      const w = pinCount === 18 ? 23.0 : pinCount === 16 ? 20.0 : pinCount === 14 ? 19.0 : pinCount === 8 ? 9.6 : 7.6;
+      return {
+        packageType: 'THT',
+        packageCode: `DIP-${pinCount}`,
+        mountingType: 'THT',
+        placementClass: 'ic-dip',
+        pinPitchMm: 2.54,
+        dimensionsMm: { width: w, height: 4.5, depth: 6.4 },
+        bodyDimensionsMm: { width: w, depth: 6.4, height: 4.5 },
+        courtyardMm: { width: w + 2.0, depth: 8.5, margin: 0.5 },
+        pads: buildDipPads(pins, pinCount, 7.62, 2.54, 0.8, 1.6),
+      };
+    }
+
+    // 1T.17 Industrial IGBT Modules (IGBT_Module_6Pack, Dual-IGBT, EconoPACK, SEMITRANS)
+    if (upperFp.includes('MODULE') || upperFp.includes('ECONOPACK') || upperFp.includes('SEMITRANS') || upperFp.includes('FLANGED') || comp.packageType === 'Module' || comp.packageType === 'Chassis') {
+      return {
+        packageType: (comp.packageType as 'Module' | 'Chassis' | 'SMD' | 'THT') || 'Module',
+        packageCode: upperFp.includes('6PACK') || upperFp.includes('ECONOPACK') ? 'IGBT_Module_6Pack' : (upperFp || 'Power_Module'),
+        mountingType: 'Chassis',
+        placementClass: 'industrial-equipment',
+        pinPitchMm: 15.0,
+        dimensionsMm: { width: 94.0, height: 30.0, depth: 34.0 },
+        bodyDimensionsMm: { width: 94.0, depth: 34.0, height: 30.0 },
+        courtyardMm: { width: 100.0, depth: 40.0, margin: 2.0 },
+        pads: buildInlinePads(pins, 15.0, 0, 4.0, 7.0),
+      };
+    }
+
+    // 1T.18 TO-220 Power Package (Default for power MOSFET, IGBT, TO-220)
+    if (upperFp.includes('TO-220') || upperType.includes('MOSFET') || upperName.includes('IRLZ44N') || upperName.includes('IRF540')) {
+      const mosPins = pins.length === 3 ? pins : [{ id: 'g', name: 'G' }, { id: 'd', name: 'D' }, { id: 's', name: 'S' }];
+      return {
+        packageType: 'THT',
+        packageCode: 'TO-220',
+        mountingType: 'THT',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 2.54,
+        dimensionsMm: { width: 10.16, height: 15.88, depth: 4.7 },
+        bodyDimensionsMm: { width: 10.16, depth: 4.7, height: 15.88 },
+        courtyardMm: { width: 11.2, depth: 5.5, margin: 0.5 },
+        pads: buildTo220Pads(mosPins, 2.54, 1.0, 2.0),
+      };
+    }
+
+    // 1T.19 Standard TO-92 / TO-92-Inline (Default small-signal BJT, JFET, UJT)
+    const bjtPins = pins.length === 3 ? pins : [{ id: 'e' }, { id: 'b' }, { id: 'c' }];
+    return {
+      packageType: 'THT',
+      packageCode: upperFp.includes('INLINE') ? 'TO-92-Inline' : (upperFp || 'TO-92'),
+      mountingType: 'THT',
+      placementClass: 'single-semiconductor',
+      pinPitchMm: 2.54,
+      dimensionsMm: { width: 4.8, height: 4.8, depth: 3.8 },
+      bodyDimensionsMm: { width: 4.8, depth: 3.8, height: 4.8 },
+      courtyardMm: { width: 7.62, depth: 5.0, margin: 0.8 },
+      pads: buildTo92Pads(bjtPins, 2.54, 0.9, 1.8),
     };
   }
 

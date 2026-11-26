@@ -1218,7 +1218,7 @@ export class CircuitSolver {
             nodeVoltages[vPosPin] = vNeg + 24.0;
             fixedNodes.add(vPosPin);
           }
-        } else if (comp.type === 'BJT_NPN') {
+        } else if (comp.type === 'BJT_NPN' || comp.type === 'TRANSISTOR_NPN' || comp.type === 'TRANSISTOR') {
           const bPin = this.netMap.get(`${comp.id}:b`) || this.netMap.get(`${comp.id}:B`) || this.netMap.get(`${comp.id}:1`);
           const cPin = this.netMap.get(`${comp.id}:c`) || this.netMap.get(`${comp.id}:C`) || this.netMap.get(`${comp.id}:2`);
           const ePin = this.netMap.get(`${comp.id}:e`) || this.netMap.get(`${comp.id}:E`) || this.netMap.get(`${comp.id}:3`);
@@ -1258,7 +1258,7 @@ export class CircuitSolver {
             sumGV[ePin] += gce * (vc - 0.2);
             sumG[ePin] += gce;
           }
-        } else if (comp.type === 'BJT_PNP') {
+        } else if (comp.type === 'BJT_PNP' || comp.type === 'TRANSISTOR_PNP') {
           const bPin = this.netMap.get(`${comp.id}:b`) || this.netMap.get(`${comp.id}:B`) || this.netMap.get(`${comp.id}:1`);
           const cPin = this.netMap.get(`${comp.id}:c`) || this.netMap.get(`${comp.id}:C`) || this.netMap.get(`${comp.id}:2`);
           const ePin = this.netMap.get(`${comp.id}:e`) || this.netMap.get(`${comp.id}:E`) || this.netMap.get(`${comp.id}:3`);
@@ -1327,6 +1327,160 @@ export class CircuitSolver {
             sumG[dPin] += gds;
             sumGV[sPin] += gds * vd;
             sumG[sPin] += gds;
+          }
+        } else if (comp.type === 'MOSFET_P') {
+          const gPin = this.netMap.get(`${comp.id}:g`) || this.netMap.get(`${comp.id}:G`) || this.netMap.get(`${comp.id}:1`);
+          const dPin = this.netMap.get(`${comp.id}:d`) || this.netMap.get(`${comp.id}:D`) || this.netMap.get(`${comp.id}:2`);
+          const sPin = this.netMap.get(`${comp.id}:s`) || this.netMap.get(`${comp.id}:S`) || this.netMap.get(`${comp.id}:3`);
+          if (gPin && dPin && sPin) {
+            if (this.burnedComponents.has(comp.id)) {
+              sumG[gPin] += 1e-12;
+              sumG[dPin] += 1e-12;
+              sumG[sPin] += 1e-12;
+              continue;
+            }
+            const vg = nodeVoltages[gPin] || 0;
+            const vd = nodeVoltages[dPin] || 0;
+            const vs = nodeVoltages[sPin] || 0;
+            const vsg = vs - vg;
+            const vth = Math.abs(Number(comp.parameters?.vgsTh ?? 3.0));
+            const rdsOn = Math.max(Number(comp.parameters?.rdsOn ?? 0.05), 0.001);
+
+            const isConducting = vsg >= vth;
+            const gds = isConducting ? Math.min(1.0 / rdsOn, Math.max(0.1, (vsg - vth) * 10.0)) : 1e-9;
+
+            sumG[gPin] += 1e-9;
+            sumGV[dPin] += gds * vs;
+            sumG[dPin] += gds;
+            sumGV[sPin] += gds * vd;
+            sumG[sPin] += gds;
+          }
+        } else if (comp.type === 'JFET_N') {
+          const gPin = this.netMap.get(`${comp.id}:g`) || this.netMap.get(`${comp.id}:G`) || this.netMap.get(`${comp.id}:1`);
+          const dPin = this.netMap.get(`${comp.id}:d`) || this.netMap.get(`${comp.id}:D`) || this.netMap.get(`${comp.id}:2`);
+          const sPin = this.netMap.get(`${comp.id}:s`) || this.netMap.get(`${comp.id}:S`) || this.netMap.get(`${comp.id}:3`);
+          if (gPin && dPin && sPin) {
+            if (this.burnedComponents.has(comp.id)) {
+              sumG[gPin] += 1e-12;
+              sumG[dPin] += 1e-12;
+              sumG[sPin] += 1e-12;
+              continue;
+            }
+            const vg = nodeVoltages[gPin] || 0;
+            const vd = nodeVoltages[dPin] || 0;
+            const vs = nodeVoltages[sPin] || 0;
+            const vgs = vg - vs;
+            const vp = -Math.abs(Number(comp.parameters?.vgsOff ?? -4.0));
+            const idss = Math.max(Number(comp.parameters?.idss ?? 0.01), 0.0001);
+
+            const isConducting = vgs > vp;
+            const factor = isConducting ? Math.max(0, 1 - vgs / vp) : 0;
+            const gds = isConducting ? Math.min(2.0, Math.max(0.005, (2 * idss / Math.abs(vp)) * factor)) : 1e-9;
+
+            sumG[gPin] += 1e-9;
+            sumGV[dPin] += gds * vs;
+            sumG[dPin] += gds;
+            sumGV[sPin] += gds * vd;
+            sumG[sPin] += gds;
+          }
+        } else if (comp.type === 'JFET_P') {
+          const gPin = this.netMap.get(`${comp.id}:g`) || this.netMap.get(`${comp.id}:G`) || this.netMap.get(`${comp.id}:1`);
+          const dPin = this.netMap.get(`${comp.id}:d`) || this.netMap.get(`${comp.id}:D`) || this.netMap.get(`${comp.id}:2`);
+          const sPin = this.netMap.get(`${comp.id}:s`) || this.netMap.get(`${comp.id}:S`) || this.netMap.get(`${comp.id}:3`);
+          if (gPin && dPin && sPin) {
+            if (this.burnedComponents.has(comp.id)) {
+              sumG[gPin] += 1e-12;
+              sumG[dPin] += 1e-12;
+              sumG[sPin] += 1e-12;
+              continue;
+            }
+            const vg = nodeVoltages[gPin] || 0;
+            const vd = nodeVoltages[dPin] || 0;
+            const vs = nodeVoltages[sPin] || 0;
+            const vp = Math.abs(Number(comp.parameters?.vgsOff ?? 4.0));
+            const idss = Math.max(Number(comp.parameters?.idss ?? 0.01), 0.0001);
+
+            const isConducting = (vg - vs) < vp;
+            const factor = isConducting ? Math.max(0, 1 - (vg - vs) / vp) : 0;
+            const gds = isConducting ? Math.min(2.0, Math.max(0.005, (2 * idss / Math.abs(vp)) * factor)) : 1e-9;
+
+            sumG[gPin] += 1e-9;
+            sumGV[dPin] += gds * vs;
+            sumG[dPin] += gds;
+            sumGV[sPin] += gds * vd;
+            sumG[sPin] += gds;
+          }
+        } else if (comp.type === 'IGBT') {
+          const gPin = this.netMap.get(`${comp.id}:g`) || this.netMap.get(`${comp.id}:G`) || this.netMap.get(`${comp.id}:1`);
+          const cPin = this.netMap.get(`${comp.id}:c`) || this.netMap.get(`${comp.id}:C`) || this.netMap.get(`${comp.id}:2`);
+          const ePin = this.netMap.get(`${comp.id}:e`) || this.netMap.get(`${comp.id}:E`) || this.netMap.get(`${comp.id}:3`);
+          if (gPin && cPin && ePin) {
+            if (this.burnedComponents.has(comp.id)) {
+              sumG[gPin] += 1e-12;
+              sumG[cPin] += 1e-12;
+              sumG[ePin] += 1e-12;
+              continue;
+            }
+            const vg = nodeVoltages[gPin] || 0;
+            const vc = nodeVoltages[cPin] || 0;
+            const ve = nodeVoltages[ePin] || 0;
+            const vge = vg - ve;
+            const vce = vc - ve;
+            const vgeTh = Number(comp.parameters?.vgeTh ?? 4.5);
+            const vceSat = Number(comp.parameters?.vceSat ?? 1.7);
+
+            const isConducting = vge >= vgeTh && vce > vceSat;
+            const gce = isConducting ? Math.min(20.0, Math.max(0.01, (vge - vgeTh) * 5.0)) : 1e-9;
+
+            sumG[gPin] += 1e-9;
+            sumGV[cPin] += gce * (ve + vceSat);
+            sumG[cPin] += gce;
+            sumGV[ePin] += gce * (vc - vceSat);
+            sumG[ePin] += gce;
+          }
+        } else if (comp.type === 'PHOTOTRANSISTOR') {
+          const cPin = this.netMap.get(`${comp.id}:c`) || this.netMap.get(`${comp.id}:C`) || this.netMap.get(`${comp.id}:1`);
+          const ePin = this.netMap.get(`${comp.id}:e`) || this.netMap.get(`${comp.id}:E`) || this.netMap.get(`${comp.id}:2`);
+          if (cPin && ePin) {
+            if (this.burnedComponents.has(comp.id)) {
+              sumG[cPin] += 1e-12;
+              sumG[ePin] += 1e-12;
+              continue;
+            }
+            const vc = nodeVoltages[cPin] || 0;
+            const ve = nodeVoltages[ePin] || 0;
+            const light = Number(comp.parameters?.lightIntensity ?? 1.0);
+            const gce = Math.max(1e-7, light * 0.02);
+
+            sumGV[cPin] += gce * ve;
+            sumG[cPin] += gce;
+            sumGV[ePin] += gce * vc;
+            sumG[ePin] += gce;
+          }
+        } else if (comp.type === 'UJT' || comp.type === 'PUT') {
+          const b1Pin = this.netMap.get(`${comp.id}:b1`) || this.netMap.get(`${comp.id}:1`);
+          const b2Pin = this.netMap.get(`${comp.id}:b2`) || this.netMap.get(`${comp.id}:2`);
+          const ePin = this.netMap.get(`${comp.id}:e`) || this.netMap.get(`${comp.id}:3`) || this.netMap.get(`${comp.id}:a`);
+          if (b1Pin && b2Pin && ePin) {
+            const gbb = 1.0 / 6000.0;
+            sumGV[b1Pin] += gbb * (nodeVoltages[b2Pin] || 0);
+            sumG[b1Pin] += gbb;
+            sumGV[b2Pin] += gbb * (nodeVoltages[b1Pin] || 0);
+            sumG[b2Pin] += gbb;
+
+            const ve = nodeVoltages[ePin] || 0;
+            const vb1 = nodeVoltages[b1Pin] || 0;
+            const vb2 = nodeVoltages[b2Pin] || 0;
+            const vbb = vb2 - vb1;
+            const eta = Number(comp.parameters?.eta ?? 0.65);
+            const vp = vb1 + eta * vbb + 0.6;
+            const isFired = ve > vp;
+            const ge = isFired ? 0.05 : 1e-7;
+
+            sumGV[ePin] += ge * vb1;
+            sumG[ePin] += ge;
+            sumGV[b1Pin] += ge * ve;
+            sumG[b1Pin] += ge;
           }
         } else if (comp.type.startsWith('REGULATOR_')) {
           const inPin = this.netMap.get(`${comp.id}:in`);
@@ -2050,7 +2204,13 @@ export class CircuitSolver {
         } else if (comp.type === 'SWITCH_SPST') {
           on = comp.parameters?.closed !== false;
           current = on ? vDiff / 0.01 : 0;
-        } else if (comp.type === 'BJT_NPN' || comp.type === 'BJT_PNP') {
+        } else if (
+          comp.type === 'BJT_NPN' ||
+          comp.type === 'BJT_PNP' ||
+          comp.type === 'TRANSISTOR_NPN' ||
+          comp.type === 'TRANSISTOR_PNP' ||
+          comp.type === 'TRANSISTOR'
+        ) {
           if (this.burnedComponents.has(comp.id)) {
             current = 0;
             on = false;
@@ -2612,7 +2772,16 @@ export class CircuitSolver {
           const rLdr = Math.max(Number(comp.parameters?.lightResistance ?? 500), 10);
           current = vDiff / rLdr;
           on = true;
-        } else if (comp.type === 'MOSFET_N' || comp.type === 'MOSFET_P') {
+        } else if (
+          comp.type === 'MOSFET_N' ||
+          comp.type === 'MOSFET_P' ||
+          comp.type === 'JFET_N' ||
+          comp.type === 'JFET_P' ||
+          comp.type === 'IGBT' ||
+          comp.type === 'PHOTOTRANSISTOR' ||
+          comp.type === 'UJT' ||
+          comp.type === 'PUT'
+        ) {
           if (this.burnedComponents.has(comp.id)) {
             current = 0;
             on = false;
@@ -2623,37 +2792,80 @@ export class CircuitSolver {
             thermalStress = 1.5;
             fault = this.burnFaultReasons.get(comp.id);
           } else {
-            const gPin = this.netMap.get(`${comp.id}:g`) || this.netMap.get(`${comp.id}:1`);
-            const dPin = this.netMap.get(`${comp.id}:d`) || this.netMap.get(`${comp.id}:2`);
-            const sPin = this.netMap.get(`${comp.id}:s`) || this.netMap.get(`${comp.id}:3`);
+            const isPChannel = comp.type === 'MOSFET_P' || comp.type === 'JFET_P';
+            const isIgbt = comp.type === 'IGBT';
+            const isPhoto = comp.type === 'PHOTOTRANSISTOR';
+            const isUjt = comp.type === 'UJT' || comp.type === 'PUT';
+
+            const gPin = this.netMap.get(`${comp.id}:g`) || this.netMap.get(`${comp.id}:1`) || this.netMap.get(`${comp.id}:b1`);
+            const dPin = this.netMap.get(`${comp.id}:d`) || this.netMap.get(`${comp.id}:c`) || this.netMap.get(`${comp.id}:2`) || this.netMap.get(`${comp.id}:b2`);
+            const sPin = this.netMap.get(`${comp.id}:s`) || this.netMap.get(`${comp.id}:e`) || this.netMap.get(`${comp.id}:3`);
             const vg = gPin ? (nodeVoltages[gPin] || 0) : 0;
             const vd = dPin ? (nodeVoltages[dPin] || 0) : 0;
             const vs = sPin ? (nodeVoltages[sPin] || 0) : 0;
-            const vgs = vg - vs;
-            const vds = vd - vs;
-            const vth = Number(comp.parameters?.vgsTh ?? 3.0);
-            const rdsOn = Math.max(Number(comp.parameters?.rdsOn ?? 0.044), 0.001);
-            on = vgs >= vth;
-            current = on ? Math.abs(vds) / rdsOn : 0;
-            vDiff = Math.abs(vds);
-            const p = vDiff * current;
-            const maxId = Number(comp.parameters?.maxId ?? 10.0);
-            const maxVds = Number(comp.parameters?.maxVds ?? 60.0);
-            const maxPower = Number(comp.parameters?.maxPower ?? 20.0);
-            thermalStress = Math.max(current / maxId, p / maxPower, vDiff / maxVds);
+            const vDiffMain = Math.abs(vd - vs);
+            vDiff = vDiffMain;
 
-            if (current > maxId || vDiff > maxVds || p > maxPower) {
+            if (isPhoto) {
+              const light = Number(comp.parameters?.lightIntensity ?? 1.0);
+              on = light > 0.05;
+              current = on ? Math.max(0, vDiffMain * 0.02 * light) : 0;
+            } else if (isUjt) {
+              const eta = Number(comp.parameters?.eta ?? 0.65);
+              const vp = vs + eta * Math.abs(vd - vs) + 0.6;
+              on = vg > vp;
+              current = on ? Math.max(0, (vg - vs) * 0.05) : vDiffMain / 6000.0;
+            } else if (comp.type === 'JFET_N') {
+              const vp = -Math.abs(Number(comp.parameters?.vgsOff ?? -4.0));
+              const idss = Math.max(Number(comp.parameters?.idss ?? 0.01), 0.0001);
+              const vgs = vg - vs;
+              on = vgs > vp;
+              current = on ? Math.abs(vDiffMain) * Math.min(2.0, (2 * idss / Math.abs(vp)) * (1 - vgs / vp)) : 0;
+            } else if (comp.type === 'JFET_P') {
+              const vp = Math.abs(Number(comp.parameters?.vgsOff ?? 4.0));
+              const idss = Math.max(Number(comp.parameters?.idss ?? 0.01), 0.0001);
+              on = (vg - vs) < vp;
+              current = on ? Math.abs(vDiffMain) * Math.min(2.0, (2 * idss / Math.abs(vp)) * (1 - (vg - vs) / vp)) : 0;
+            } else if (isIgbt) {
+              const vge = vg - vs;
+              const vgeTh = Number(comp.parameters?.vgeTh ?? 4.5);
+              const vceSat = Number(comp.parameters?.vceSat ?? 1.7);
+              on = vge >= vgeTh && vDiffMain > vceSat;
+              current = on ? Math.max(0, (vDiffMain - vceSat) * Math.min(20.0, (vge - vgeTh) * 5.0)) : 0;
+            } else if (isPChannel) {
+              const vsg = vs - vg;
+              const vth = Math.abs(Number(comp.parameters?.vgsTh ?? 3.0));
+              const rdsOn = Math.max(Number(comp.parameters?.rdsOn ?? 0.05), 0.001);
+              on = vsg >= vth;
+              current = on ? vDiffMain / rdsOn : 0;
+            } else {
+              // MOSFET_N
+              const vgs = vg - vs;
+              const vth = Number(comp.parameters?.vgsTh ?? 3.0);
+              const rdsOn = Math.max(Number(comp.parameters?.rdsOn ?? 0.044), 0.001);
+              on = vgs >= vth;
+              current = on ? vDiffMain / rdsOn : 0;
+            }
+
+            const p = vDiffMain * current;
+            const maxI = Number(comp.parameters?.maxId ?? comp.parameters?.maxIc ?? 10.0);
+            const maxV = Number(comp.parameters?.maxVds ?? comp.parameters?.maxVce ?? 60.0);
+            const maxPower = Number(comp.parameters?.maxPower ?? 20.0);
+            thermalStress = Math.max(current / maxI, p / maxPower, vDiffMain / maxV);
+
+            if (current > maxI || vDiffMain > maxV || p > maxPower) {
               this.burnedComponents.add(comp.id);
               burned = true;
               isBurnedOut = true;
               status = 'BURNED';
               faultState = 'BURNED';
-              fault = `FAULT: ${comp.label || 'MOSFET'} burned out (${p.toFixed(2)}W or ${current.toFixed(1)}A exceeded rating).`;
+              const devName = comp.label || comp.type;
+              fault = `FAULT: ${devName} burned out (${p.toFixed(2)}W or ${current.toFixed(1)}A exceeded rating).`;
               this.burnFaultReasons.set(comp.id, fault);
               this.recordedFaults.push({
                 compId: comp.id,
-                compLabel: comp.label || 'MOSFET',
-                type: current > maxId ? 'OVERCURRENT' : 'OVERPOWER',
+                compLabel: devName,
+                type: current > maxI ? 'OVERCURRENT' : 'OVERPOWER',
                 message: fault,
                 timestamp: Date.now(),
               });
