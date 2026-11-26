@@ -2236,7 +2236,7 @@ export function PropertiesInspector({
                             {/* Real Plated Pads with Gold Copper Plating, Drills & Pin Numbers */}
                             {pads.map((pad: PadSpec, idx: number) => {
                               const dia = pad.padDiameterMm || 1.8;
-                              const hole = pad.drillMm || 0.9;
+                              const hole = pad.drillMm ?? (pad.shape === 'rect' ? 0 : 0.9);
                               const isSquare = pad.shape === 'rect' || idx === 0 || pad.pinNumber === 1 || pad.pinNumber === '1';
 
                               return (
@@ -2261,7 +2261,7 @@ export function PropertiesInspector({
                                       strokeWidth={dia * 0.08}
                                     />
                                   )}
-                                  <circle cx={pad.xMm} cy={pad.yMm} r={hole / 2} fill="#031E2A" />
+                                  {hole > 0 && <circle cx={pad.xMm} cy={pad.yMm} r={hole / 2} fill="#031E2A" />}
                                   <text
                                     x={pad.xMm}
                                     y={pad.yMm + dia * 0.18}

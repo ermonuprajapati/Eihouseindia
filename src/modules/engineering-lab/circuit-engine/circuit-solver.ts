@@ -1400,7 +1400,9 @@ export class CircuitSolver {
               continue;
             }
             const cVal = Number(comp.parameters?.capacitance ?? 0.0000001); // 100nF default
-            const gEq = cVal / Math.max(dt, 0.00001);
+            const esr = Number(comp.parameters?.esr ?? comp.parameters?.esrOhm ?? 0);
+            const effDt = Math.max(dt, 0.00001);
+            const gEq = esr > 0 ? 1 / (effDt / cVal + esr) : cVal / effDt;
             const prevVc = this.capacitorVoltages.get(comp.id) ?? 0;
             const iEq = gEq * prevVc;
 
@@ -1952,13 +1954,16 @@ export class CircuitSolver {
             fault = this.burnFaultReasons.get(comp.id);
           } else {
             const absVc = Math.abs(vDiff);
-            const vRated = Number(comp.parameters?.voltageRating ?? comp.parameters?.voltageRatingV ?? comp.parameters?.ratedVoltage ?? 16.0);
+            const vRated = Number(comp.parameters?.voltageRating ?? comp.parameters?.voltageRatingV ?? comp.parameters?.ratedVoltage ?? comp.parameters?.ratedVoltageDc ?? 16.0);
             thermalStress = absVc / vRated;
             const isPolarized = comp.parameters?.polarized === true ||
               comp.subCategory === 'electrolytic' ||
               comp.subCategory === 'tantalum' ||
+              comp.parameters?.isPolarized === true ||
               (comp.label || '').toLowerCase().includes('electrolytic') ||
-              (comp.value || '').toLowerCase().includes('electrolytic');
+              (comp.label || '').toLowerCase().includes('tantalum') ||
+              (comp.value || '').toLowerCase().includes('electrolytic') ||
+              (comp.value || '').toLowerCase().includes('tantalum');
 
             if (absVc > vRated) {
               this.burnedComponents.add(comp.id);
@@ -1997,7 +2002,9 @@ export class CircuitSolver {
             } else {
               const cVal = comp.parameters?.capacitance ? Number(comp.parameters.capacitance) : 0.0000001;
               const prevVc = prevCapacitorVoltages.get(comp.id) ?? 0;
-              current = (cVal * (vDiff - prevVc)) / Math.max(dt, 0.000001);
+              const esr = Number(comp.parameters?.esr ?? comp.parameters?.esrOhm ?? 0);
+              const effDt = Math.max(dt, 0.000001);
+              current = esr > 0 ? (vDiff - prevVc) / (effDt / cVal + esr) : (cVal * (vDiff - prevVc)) / effDt;
               on = Math.abs(current) > 0.00001;
               if (absVc > 0.85 * vRated) {
                 status = 'WARNING';

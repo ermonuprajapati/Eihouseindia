@@ -1967,6 +1967,7 @@ export function Virtual3dStudio({
     newComp.id = c3d.id;
     newComp.label = c3d.label;
     if (c3d.templateId) newComp.templateId = c3d.templateId;
+    if (c3d.footprint) newComp.footprint = c3d.footprint;
     if (c3d.value) newComp.value = c3d.value;
     newComp.x3d = c3d.x3d;
     newComp.y3d = c3d.y3d;
