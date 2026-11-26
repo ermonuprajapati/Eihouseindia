@@ -235,6 +235,12 @@ const PHYSICAL_PACKAGES: PhysicalPackagePreset[] = [
   { id: 'cap_tht_radial', label: 'Through-Hole Radial Can (Electrolytic)', category: 'capacitor', packageType: 'THT', footprint: 'Capacitor_THT:CP_Radial_D6.3mm_P2.50mm', model3d: 'capacitor_radial_can' },
   { id: 'cap_smd_0805', label: 'Surface Mount SMD 0805 Capacitor', category: 'capacitor', packageType: 'SMD', footprint: 'Capacitor_SMD:C_0805_2012Metric', model3d: 'capacitor_disc_ceramic' },
 
+  // Inductors & Transformers
+  { id: 'ind_tht_toroid', label: 'Through-Hole Toroidal Inductor (T25)', category: 'inductor', packageType: 'THT', footprint: 'Inductor_THT:L_Toroid_Vertical_D25.0mm_P10.00mm', model3d: 'inductor_toroid' },
+  { id: 'ind_tht_radial', label: 'Through-Hole Radial Drum Inductor (D8mm)', category: 'inductor', packageType: 'THT', footprint: 'Inductor_THT:L_Radial_D8.0mm_P5.00mm', model3d: 'inductor_drum' },
+  { id: 'ind_smd_0805', label: 'Surface Mount SMD 0805 Chip Inductor', category: 'inductor', packageType: 'SMD', footprint: 'Inductor_SMD:L_0805_2012Metric', model3d: 'inductor_smd_0805' },
+  { id: 'xfmr_tht_ei', label: 'Through-Hole Power Transformer EI-28', category: 'inductor', packageType: 'THT', footprint: 'Transformer_THT:Transformer_EI28_Vertical_P10.00mm', model3d: 'transformer_ei' },
+
   // Diodes
   { id: 'diode_do41', label: 'DO-41 Through-Hole Axial (1N4007)', category: 'diode', packageType: 'THT', footprint: 'Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal', model3d: 'diode_axial_do41' },
   { id: 'diode_do35', label: 'DO-35 Glass Axial (1N4148)', category: 'diode', packageType: 'THT', footprint: 'Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal', model3d: 'diode_axial_do41' },
@@ -276,6 +282,7 @@ function getCategoryForComponent(type: string, category?: string, subCategory?: 
   if (t.includes('LED') || sub.includes('led')) return 'led';
   if (t.includes('RESISTOR') || t.includes('POTENTIOMETER') || sub.includes('resistor')) return 'resistor';
   if (t.includes('CAPACITOR') || sub.includes('capacitor')) return 'capacitor';
+  if (t.includes('INDUCTOR') || t.includes('TRANSFORMER') || t.includes('CHOKE') || sub.includes('inductor') || sub.includes('magnetic')) return 'inductor';
   if (t.includes('DIODE') || sub.includes('diode')) return 'diode';
   if (t.includes('TRANSISTOR') || t.includes('BJT') || t.includes('MOSFET') || t.includes('TO92') || t.includes('TO220') || sub.includes('transistor')) return 'transistor';
   if (t.includes('RELAY') || sub.includes('relay')) return 'relay';
@@ -1042,6 +1049,133 @@ export function PropertiesInspector({
                     <option value="yes">Polarized (+/-)</option>
                   </select>
                 </div>
+              </div>
+            </div>
+          )}
+
+          {/* INDUCTOR */}
+          {type === 'INDUCTOR' && (
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Inductance</span>
+                  <span className="font-mono text-cyan-400 font-bold">{component.value}</span>
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  <input
+                    type="number"
+                    step="any"
+                    value={
+                      Number(parameters.inductance ?? 0.001) >= 1
+                        ? Number(parameters.inductance ?? 0.001)
+                        : Number(parameters.inductance ?? 0.001) >= 0.001
+                        ? Number(parameters.inductance ?? 0.001) * 1000
+                        : Number(parameters.inductance ?? 0.001) * 1000000
+                    }
+                    onChange={(e) => {
+                      const raw = parseFloat(e.target.value) || 0;
+                      const cur = Number(parameters.inductance ?? 0.001);
+                      let mult = 1e-3;
+                      if (cur >= 1) mult = 1;
+                      else if (cur < 1e-3) mult = 1e-6;
+                      const finalH = raw * mult;
+                      let unitStr = 'mH';
+                      if (mult === 1) unitStr = 'H';
+                      if (mult === 1e-6) unitStr = 'µH';
+                      updateParameter('inductance', finalH, `${raw}${unitStr}`);
+                    }}
+                    className="col-span-2 bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 text-slate-100 font-mono font-bold focus:outline-none focus:border-cyan-500"
+                  />
+                  <select
+                    value={
+                      Number(parameters.inductance ?? 0.001) >= 1
+                        ? 'H'
+                        : Number(parameters.inductance ?? 0.001) >= 0.001
+                        ? 'mH'
+                        : 'uH'
+                    }
+                    onChange={(e) => {
+                      const cur = Number(parameters.inductance ?? 0.001);
+                      let base = cur * 1e3;
+                      if (e.target.value === 'H') base = cur;
+                      if (e.target.value === 'uH') base = cur * 1e6;
+                      let mult = 1e-3;
+                      if (e.target.value === 'H') mult = 1;
+                      if (e.target.value === 'uH') mult = 1e-6;
+                      const raw = parseFloat(base.toFixed(3));
+                      updateParameter('inductance', raw * mult, `${raw}${e.target.value.replace('u', 'µ')}`);
+                    }}
+                    className="col-span-1 bg-slate-950 border border-slate-800 rounded px-2 py-1.5 text-slate-300 font-mono text-xs focus:outline-none focus:border-cyan-500"
+                  >
+                    <option value="uH">µH</option>
+                    <option value="mH">mH</option>
+                    <option value="H">H</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <div className="space-y-1">
+                  <label className="text-[10px] uppercase font-mono text-slate-400 font-semibold">DC Resistance (DCR Ω)</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0.001"
+                    value={Number(parameters.dcrOhm ?? 0.1)}
+                    onChange={(e) => updateParameter('dcrOhm', parseFloat(e.target.value) || 0.1)}
+                    className="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1.5 text-slate-300 font-mono text-xs"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[10px] uppercase font-mono text-slate-400 font-semibold">Max Current (Isat A)</label>
+                  <input
+                    type="number"
+                    step="0.1"
+                    min="0.01"
+                    value={Number(parameters.maxCurrentA ?? 1.0)}
+                    onChange={(e) => updateParameter('maxCurrentA', parseFloat(e.target.value) || 1.0)}
+                    className="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1.5 text-slate-300 font-mono text-xs"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TRANSFORMER */}
+          {type === 'TRANSFORMER' && (
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-2">
+                <div className="space-y-1">
+                  <label className="text-[10px] uppercase font-mono text-slate-400 font-semibold">Primary Voltage</label>
+                  <input
+                    type="number"
+                    step="1"
+                    value={Number(parameters.primaryV ?? 230)}
+                    onChange={(e) => updateParameter('primaryV', parseFloat(e.target.value) || 230)}
+                    className="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1.5 text-slate-300 font-mono text-xs"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[10px] uppercase font-mono text-slate-400 font-semibold">Secondary Voltage</label>
+                  <input
+                    type="number"
+                    step="0.5"
+                    value={Number(parameters.secondaryV ?? 12)}
+                    onChange={(e) => updateParameter('secondaryV', parseFloat(e.target.value) || 12)}
+                    className="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1.5 text-slate-300 font-mono text-xs"
+                  />
+                </div>
+              </div>
+              <div className="space-y-1">
+                <label className="text-[10px] uppercase font-mono text-slate-400 font-semibold">Turns Ratio (Np:Ns)</label>
+                <input
+                  type="number"
+                  step="0.1"
+                  min="0.01"
+                  value={Number(parameters.turnsRatio ?? (Number(parameters.primaryV ?? 230) / Math.max(0.1, Number(parameters.secondaryV ?? 12))))}
+                  onChange={(e) => updateParameter('turnsRatio', parseFloat(e.target.value) || 1)}
+                  className="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1.5 text-slate-300 font-mono text-xs"
+                />
               </div>
             </div>
           )}

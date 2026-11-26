@@ -710,6 +710,16 @@ export function getComponentPinLabels(comp: Component3D): PinLabelItem[] {
           { id: tax.pins[3].id, label: 'Force- (4)', localPos: [2.7, 0, -1.0] as [number, number, number] },
         ];
       }
+      // 4-pin Transformers & Common Mode Chokes
+      if (tax.pins.length === 4 && (comp.type === 'TRANSFORMER' || tax.type === 'TRANSFORMER' || tax.templateId.includes('trans_') || tax.templateId.includes('cmc') || tax.subCategory?.includes('Common Mode') || tax.footprint?.includes('Transformer') || tax.footprint?.includes('CMC') || tax.footprint?.includes('4Pin'))) {
+        const isTrans = comp.type === 'TRANSFORMER' || tax.type === 'TRANSFORMER' || tax.templateId.includes('trans_');
+        return [
+          { id: tax.pins[0].id, label: isTrans ? 'PRI 1' : (tax.pins[0].name || '1'), localPos: [-5.08, 0, -2.54] as [number, number, number] },
+          { id: tax.pins[1].id, label: isTrans ? 'PRI 2' : (tax.pins[1].name || '2'), localPos: [5.08, 0, -2.54] as [number, number, number] },
+          { id: tax.pins[2].id, label: isTrans ? 'SEC 1' : (tax.pins[2].name || '3'), localPos: [-5.08, 0, 2.54] as [number, number, number] },
+          { id: tax.pins[3].id, label: isTrans ? 'SEC 2' : (tax.pins[3].name || '4'), localPos: [5.08, 0, 2.54] as [number, number, number] },
+        ];
+      }
       // General taxonomy pins layout
       const count = tax.pins.length;
       const startX = -((count - 1) * 2.54) / 2;
@@ -3498,6 +3508,105 @@ export function Studio3DCanvas({
           }
 
           if (comp.type === 'INDUCTOR') {
+            const isToroid = comp.templateId?.includes('toroid') || comp.footprint?.includes('Toroid');
+            const isDrum = comp.templateId?.includes('drum') || comp.templateId?.includes('pk0810') || comp.templateId?.includes('pk1012') || comp.footprint?.includes('Radial');
+            const isSmd = (comp as unknown as { packageType?: string }).packageType === 'SMD' || comp.templateId?.includes('smd') || comp.templateId?.includes('ihlp') || comp.templateId?.includes('cd') || comp.templateId?.includes('bead');
+
+            if (isToroid) {
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  <mesh position={[0, 6, 0]} rotation={[Math.PI / 2, 0, 0]}>
+                    <torusGeometry args={[5.0, 2.2, 16, 32]} />
+                    <meshStandardMaterial color={isSelected ? '#38BDF8' : '#B45309'} metalness={0.7} roughness={0.3} />
+                  </mesh>
+                  <mesh position={[-2.54, 2.5, 0]}>
+                    <cylinderGeometry args={[0.4, 0.4, 5.0, 12]} />
+                    <meshStandardMaterial color="#CBD5E1" metalness={0.9} />
+                  </mesh>
+                  <mesh position={[2.54, 2.5, 0]}>
+                    <cylinderGeometry args={[0.4, 0.4, 5.0, 12]} />
+                    <meshStandardMaterial color="#CBD5E1" metalness={0.9} />
+                  </mesh>
+                </group>
+              );
+            }
+
+            if (isDrum) {
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  <mesh position={[0, 5, 0]}>
+                    <cylinderGeometry args={[3.8, 3.8, 8.0, 24]} />
+                    <meshStandardMaterial color={isSelected ? '#38BDF8' : '#1E293B'} roughness={0.6} />
+                  </mesh>
+                  <mesh position={[0, 5, 0]}>
+                    <cylinderGeometry args={[3.9, 3.9, 2.5, 24]} />
+                    <meshStandardMaterial color="#B45309" metalness={0.7} roughness={0.3} />
+                  </mesh>
+                  <mesh position={[-2.54, 1.0, 0]}>
+                    <cylinderGeometry args={[0.35, 0.35, 2.0, 12]} />
+                    <meshStandardMaterial color="#CBD5E1" metalness={0.9} />
+                  </mesh>
+                  <mesh position={[2.54, 1.0, 0]}>
+                    <cylinderGeometry args={[0.35, 0.35, 2.0, 12]} />
+                    <meshStandardMaterial color="#CBD5E1" metalness={0.9} />
+                  </mesh>
+                </group>
+              );
+            }
+
+            if (isSmd) {
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  <mesh position={[0, 0.8, 0]}>
+                    <boxGeometry args={[11.0, 1.6, 7.0]} />
+                    <meshStandardMaterial color="#065F46" roughness={0.4} />
+                  </mesh>
+                  <mesh position={[0, 3.2, 0]}>
+                    <boxGeometry args={[6.5, 3.2, 6.5]} />
+                    <meshStandardMaterial color={isSelected ? '#38BDF8' : '#334155'} roughness={0.7} metalness={0.2} />
+                  </mesh>
+                  <mesh position={[-3.3, 3.2, 0]}>
+                    <boxGeometry args={[0.6, 3.0, 5.0]} />
+                    <meshStandardMaterial color="#CBD5E1" metalness={0.9} />
+                  </mesh>
+                  <mesh position={[3.3, 3.2, 0]}>
+                    <boxGeometry args={[0.6, 3.0, 5.0]} />
+                    <meshStandardMaterial color="#CBD5E1" metalness={0.9} />
+                  </mesh>
+                </group>
+              );
+            }
+
             return (
               <group
                 key={comp.id}
@@ -3519,6 +3628,51 @@ export function Studio3DCanvas({
                   }
                   onPinClick={(pinName, wPos) => handlePinClick(comp.id, pinName, wPos)}
                 />
+              </group>
+            );
+          }
+
+          if (comp.type === 'TRANSFORMER') {
+            return (
+              <group
+                key={comp.id}
+                position={pos}
+                rotation={rot}
+                onPointerDown={handleCompPointerDown}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelectComponent(comp.id);
+                  onSelectWire(null);
+                }}
+              >
+                {/* Laminated Silicon Steel E-I Core */}
+                <mesh position={[0, 6.0, 0]}>
+                  <boxGeometry args={[16.0, 12.0, 14.0]} />
+                  <meshStandardMaterial color={isSelected ? '#38BDF8' : '#1E293B'} metalness={0.5} roughness={0.6} />
+                </mesh>
+                {/* Center Bobbin with Yellow Mylar Insulation Tape */}
+                <mesh position={[0, 6.0, 0]}>
+                  <cylinderGeometry args={[4.5, 4.5, 12.2, 24]} />
+                  <meshStandardMaterial color="#EAB308" roughness={0.3} />
+                </mesh>
+                {/* Primary Pins (Left: x = -5.08, z = ±2.54) */}
+                <mesh position={[-5.08, 1.0, -2.54]}>
+                  <cylinderGeometry args={[0.4, 0.4, 2.0, 12]} />
+                  <meshStandardMaterial color="#CBD5E1" metalness={0.9} />
+                </mesh>
+                <mesh position={[-5.08, 1.0, 2.54]}>
+                  <cylinderGeometry args={[0.4, 0.4, 2.0, 12]} />
+                  <meshStandardMaterial color="#CBD5E1" metalness={0.9} />
+                </mesh>
+                {/* Secondary Pins (Right: x = 5.08, z = ±2.54) */}
+                <mesh position={[5.08, 1.0, -2.54]}>
+                  <cylinderGeometry args={[0.4, 0.4, 2.0, 12]} />
+                  <meshStandardMaterial color="#CBD5E1" metalness={0.9} />
+                </mesh>
+                <mesh position={[5.08, 1.0, 2.54]}>
+                  <cylinderGeometry args={[0.4, 0.4, 2.0, 12]} />
+                  <meshStandardMaterial color="#CBD5E1" metalness={0.9} />
+                </mesh>
               </group>
             );
           }

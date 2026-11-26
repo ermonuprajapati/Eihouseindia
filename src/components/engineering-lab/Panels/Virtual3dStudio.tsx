@@ -112,6 +112,8 @@ export function mapCircuitCompTo3DType(comp: CircuitComponent): string {
   if (type.includes('BUZZER')) return 'BUZZER_ACTIVE';
   if (type.includes('DIODE')) return 'DIODE';
   if (type.includes('LDR')) return 'SENSOR_LDR';
+  if (type.includes('INDUCTOR') || type.includes('CHOKE') || type.includes('FERRITE_BEAD')) return 'INDUCTOR';
+  if (type.includes('TRANSFORMER')) return 'TRANSFORMER';
 
   return type;
 }
@@ -798,6 +800,23 @@ export function Virtual3dStudio({
       return `${boardPrefix}col_${Math.max(1, Math.min(63, col))}_${rowLetter}`;
     }
 
+    if (comp.type === 'INDUCTOR') {
+      const isPin1 = pinId === '1' || pinId === 'p1' || pinId.toLowerCase().includes('in');
+      let colOffset = isPin1 ? -1 : 1;
+      let rowLetter = row;
+      if (rotY === 180) {
+        colOffset = -colOffset;
+      } else if (rotY === 90) {
+        colOffset = 0;
+        rowLetter = isPin1 ? 'E' : 'F';
+      } else if (rotY === 270) {
+        colOffset = 0;
+        rowLetter = isPin1 ? 'F' : 'E';
+      }
+      const col = centerCol + colOffset;
+      return `${boardPrefix}col_${Math.max(1, Math.min(63, col))}_${rowLetter}`;
+    }
+
     if (comp.type === 'LED') {
       const p = pinId.toLowerCase();
       const isAnode = p === 'anode' || p === 'a' || p === '1' || p === '+';
@@ -957,6 +976,16 @@ export function Virtual3dStudio({
         });
       } else if (c3d.type === 'CAPACITOR' || c3d.type === 'CAPACITOR_ELECTROLYTIC') {
         ['1', '2'].forEach((p) => {
+          const holeId = getBreadboardHoleForComponentPin(c3d, p);
+          if (holeId) occupancy.occupy(holeId, { type: 'component_pin', ownerId: c3d.id, pinId: p });
+        });
+      } else if (c3d.type === 'INDUCTOR') {
+        ['1', '2'].forEach((p) => {
+          const holeId = getBreadboardHoleForComponentPin(c3d, p);
+          if (holeId) occupancy.occupy(holeId, { type: 'component_pin', ownerId: c3d.id, pinId: p });
+        });
+      } else if (c3d.type === 'TRANSFORMER') {
+        ['1', '2', '3', '4'].forEach((p) => {
           const holeId = getBreadboardHoleForComponentPin(c3d, p);
           if (holeId) occupancy.occupy(holeId, { type: 'component_pin', ownerId: c3d.id, pinId: p });
         });
@@ -1952,6 +1981,8 @@ export function Virtual3dStudio({
     else if (c3d.type === 'DIODE') catalogType = 'DIODE';
     else if (c3d.type === 'SENSOR_LDR') catalogType = 'SENSOR_LDR';
     else if (c3d.type === 'SLIDE_SWITCH') catalogType = 'SWITCH_SPST';
+    else if (c3d.type === 'INDUCTOR') catalogType = 'INDUCTOR';
+    else if (c3d.type === 'TRANSFORMER') catalogType = 'TRANSFORMER';
 
     // Resolve exact templateId first so subtypes keep pins/footprint/specs
     const tmpl =

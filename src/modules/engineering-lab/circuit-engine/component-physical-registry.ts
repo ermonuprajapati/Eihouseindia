@@ -83,6 +83,47 @@ export function buildSmdChipArrayPads(
   return pads;
 }
 
+export function build4PinTransformerPads(
+  pins: Array<{ id: string; num?: number | string }> = [],
+  pitchXMm: number = 20.0,
+  pitchYMm: number = 15.0,
+  drillMm: number = 1.0,
+  padDiaMm: number = 2.2
+): PadSpec[] {
+  const halfX = pitchXMm / 2;
+  const halfY = pitchYMm / 2;
+  const p1 = pins[0]?.id || 'p1';
+  const p2 = pins[1]?.id || 'p2';
+  const s1 = pins[2]?.id || 's1';
+  const s2 = pins[3]?.id || 's2';
+  return [
+    { pinId: p1, pinNumber: 1, xMm: -halfX, yMm: -halfY, drillMm, padDiameterMm: padDiaMm, shape: 'rect' },
+    { pinId: p2, pinNumber: 2, xMm: -halfX, yMm: halfY, drillMm, padDiameterMm: padDiaMm, shape: 'circle' },
+    { pinId: s1, pinNumber: 3, xMm: halfX, yMm: -halfY, drillMm, padDiameterMm: padDiaMm, shape: 'circle' },
+    { pinId: s2, pinNumber: 4, xMm: halfX, yMm: halfY, drillMm, padDiameterMm: padDiaMm, shape: 'circle' },
+  ];
+}
+
+export function buildSmd4PinPads(
+  pins: Array<{ id: string; num?: number | string }> = [],
+  spanXMm: number = 2.0,
+  pitchYMm: number = 1.2,
+  padDiaMm: number = 0.8
+): PadSpec[] {
+  const halfX = spanXMm / 2;
+  const halfY = pitchYMm / 2;
+  const p1 = pins[0]?.id || '1';
+  const p2 = pins[1]?.id || '2';
+  const p3 = pins[2]?.id || '3';
+  const p4 = pins[3]?.id || '4';
+  return [
+    { pinId: p1, pinNumber: 1, xMm: -halfX, yMm: -halfY, drillMm: 0, padDiameterMm: padDiaMm, shape: 'rect' },
+    { pinId: p2, pinNumber: 2, xMm: halfX, yMm: -halfY, drillMm: 0, padDiameterMm: padDiaMm, shape: 'rect' },
+    { pinId: p3, pinNumber: 3, xMm: -halfX, yMm: halfY, drillMm: 0, padDiameterMm: padDiaMm, shape: 'rect' },
+    { pinId: p4, pinNumber: 4, xMm: halfX, yMm: halfY, drillMm: 0, padDiameterMm: padDiaMm, shape: 'rect' },
+  ];
+}
+
 export function buildRadialPads(
   pin1Id: string = '1',
   pin2Id: string = '2',
@@ -501,7 +542,9 @@ function resolvePhysicalSpecRaw(comp: {
   const pins = comp.pins || [];
   const isResistor = upperType.includes('RESISTOR') || upperType.includes('POTENTIOMETER') || comp.category25Id === 'resistors' || upperName.includes('RESISTOR') || upperName.includes('SHUNT');
   const isCapacitor = upperType.includes('CAPACITOR') || comp.category25Id === 'capacitors' || upperName.includes('CAPACITOR');
-  const isPassiveChip = isResistor || isCapacitor || comp.packageType === 'SMD' || comp.mountingType === 'SMD' || (comp.footprint && comp.footprint.toUpperCase().includes('SMD'));
+  const isInductor = upperType.includes('INDUCTOR') || upperType.includes('CHOKE') || comp.category25Id === 'inductors_transformers' || upperName.includes('INDUCTOR') || upperName.includes('CHOKE') || upperName.includes('BEAD') || upperFp.startsWith('INDUCTOR');
+  const isTransformer = upperType.includes('TRANSFORMER') || upperName.includes('TRANSFORMER') || upperFp.startsWith('TRANSFORMER') || upperFp.includes('TRANSFORMER');
+  const isPassiveChip = isResistor || isCapacitor || isInductor || comp.packageType === 'SMD' || comp.mountingType === 'SMD' || (comp.footprint && comp.footprint.toUpperCase().includes('SMD'));
 
   // ========================================================================
   // 0. PACKAGE & FOOTPRINT-FIRST RESOLUTION (Guarantees exact geometry before substring fallback)
@@ -739,6 +782,213 @@ function resolvePhysicalSpecRaw(comp: {
       bodyDimensionsMm: { width: len, depth: dia, height: dia },
       courtyardMm: { width: pitch + 3, depth: dia + 2, margin: 0.5 },
       pads: buildAxialPads(p1, p2, pitch, 0.8, 1.8),
+    };
+  }
+
+  // ========================================================================
+  // INDUCTORS & TRANSFORMERS FOOTPRINTS
+  // ========================================================================
+
+  // 1. Toroidal Inductors & Power Chokes
+  if (upperFp.includes('TOROID') || (isInductor && upperFp.includes('TOROID'))) {
+    const is4Pin = pins.length === 4 || upperFp.includes('4PIN');
+    if (is4Pin) {
+      return {
+        packageType: 'THT',
+        packageCode: 'L_Toroid_4Pin',
+        mountingType: 'THT',
+        placementClass: 'single-passive',
+        pinPitchMm: 15.0,
+        dimensionsMm: { width: 22.0, height: 18.0, depth: 15.0 },
+        bodyDimensionsMm: { width: 22.0, depth: 15.0, height: 18.0 },
+        courtyardMm: { width: 25.0, depth: 18.0, margin: 1.0 },
+        pads: build4PinTransformerPads(pins, 15.0, 10.0, 1.0, 2.2),
+      };
+    }
+    const p1 = pins[0]?.id || '1';
+    const p2 = pins[1]?.id || '2';
+    const isHoriz = upperFp.includes('HORIZONTAL');
+    const pitch = upperFp.includes('P12.5') ? 12.5 : upperFp.includes('P10') ? 10.0 : 7.5;
+    const dia = upperFp.includes('D28') ? 28.0 : upperFp.includes('D24') ? 24.0 : upperFp.includes('D22') ? 22.0 : 20.0;
+    return {
+      packageType: 'THT',
+      packageCode: isHoriz ? `L_Toroid_Horiz_D${dia}mm` : `L_Toroid_Vert_D${dia}mm`,
+      mountingType: 'THT',
+      placementClass: 'single-passive',
+      pinPitchMm: pitch,
+      dimensionsMm: isHoriz ? { width: dia, height: 10.0, depth: dia } : { width: dia, height: dia, depth: 12.0 },
+      bodyDimensionsMm: isHoriz ? { width: dia, depth: dia, height: 10.0 } : { width: dia, depth: 12.0, height: dia },
+      courtyardMm: { width: dia + 3, depth: dia + 3, margin: 1.0 },
+      pads: buildRadialPads(p1, p2, pitch, 1.0, 2.2),
+    };
+  }
+
+  // 2. Radial Drum Core & Bobbin Inductors (PK0810, PK1012, etc.)
+  if (pins.length <= 2 && (upperFp.includes('PK0810') || upperFp.includes('PK1012') || (isInductor && (upperFp.includes('L_RADIAL') || upperFp.includes('BOBBIN') || upperFp.includes('DRUM'))))) {
+    const p1 = pins[0]?.id || '1';
+    const p2 = pins[1]?.id || '2';
+    const dia = upperFp.includes('D12') ? 12.0 : upperFp.includes('D10') ? 10.0 : 8.5;
+    const hgt = dia >= 10 ? 14.0 : 11.0;
+    const pitch = upperFp.includes('P5.0') ? 5.0 : 5.08;
+    return {
+      packageType: 'THT',
+      packageCode: `L_Radial_D${dia}mm_P${pitch}mm`,
+      mountingType: 'THT',
+      placementClass: 'single-passive',
+      pinPitchMm: pitch,
+      dimensionsMm: { width: dia, height: hgt, depth: dia },
+      bodyDimensionsMm: { width: dia, depth: dia, height: hgt },
+      courtyardMm: { width: dia + 2, depth: dia + 2, margin: 0.5 },
+      pads: buildRadialPads(p1, p2, pitch, 0.8, 1.8),
+    };
+  }
+
+  // 3. Axial RF Chokes & Hash Filters
+  if (pins.length <= 2 && isInductor && (upperFp.includes('L_AXIAL') || upperFp.includes('AL0307') || upperFp.includes('AL0410') || upperFp.includes('HASH'))) {
+    const p1 = pins[0]?.id || '1';
+    const p2 = pins[1]?.id || '2';
+    const isHeavyHash = upperFp.includes('30.0') || upperFp.includes('HASH');
+    const pitch = isHeavyHash ? 30.0 : upperFp.includes('P10.16') ? 10.16 : 7.62;
+    const dia = isHeavyHash ? 10.0 : upperFp.includes('D4') ? 4.0 : 3.3;
+    const len = isHeavyHash ? 25.0 : pitch - 3.0;
+    const drill = isHeavyHash ? 1.2 : 0.8;
+    return {
+      packageType: 'THT',
+      packageCode: `L_Axial_L${len}mm_P${pitch}mm`,
+      mountingType: 'THT',
+      placementClass: 'single-passive',
+      pinPitchMm: pitch,
+      dimensionsMm: { width: len, height: dia, depth: dia },
+      bodyDimensionsMm: { width: len, depth: dia, height: dia },
+      courtyardMm: { width: pitch + 3, depth: dia + 2, margin: 0.5 },
+      pads: buildAxialPads(p1, p2, pitch, drill, isHeavyHash ? 2.4 : 1.6),
+    };
+  }
+
+  // 4. SMD Molded / Composite / Drum Inductors (IHLP, MAPI, XAL, CD54, CDRH, DFE, XGL, Planar, AirCore)
+  if (
+    !isTransformer &&
+    (
+      upperFp.includes('IHLP') ||
+      upperFp.includes('CD54') ||
+      upperFp.includes('CDRH') ||
+      upperFp.includes('WE-MAPI') ||
+      upperFp.includes('XAL') ||
+      upperFp.includes('DFE') ||
+      upperFp.includes('XGL') ||
+      upperFp.includes('SRN') ||
+      upperFp.includes('AIRCORE') ||
+      (upperFp.includes('PLANAR') && pins.length <= 2) ||
+      (isInductor && upperFp.includes('SMD') && !upperFp.includes('CMC') && pins.length <= 2)
+    )
+  ) {
+    const p1 = pins[0]?.id || '1';
+    const p2 = pins[1]?.id || '2';
+    const span = upperFp.includes('15.0X15') ? 15.0 :
+      upperFp.includes('12.0X12') ? 12.0 :
+      upperFp.includes('10.0X10') ? 10.0 :
+      upperFp.includes('7.3X7.3') ? 7.3 :
+      upperFp.includes('2525') ? 6.8 :
+      upperFp.includes('CD54') || upperFp.includes('2020') ? 5.2 :
+      upperFp.includes('4.0X4.0') ? 4.0 :
+      upperFp.includes('2.5X2.0') ? 2.5 : 3.0;
+    const hgt = upperFp.includes('H10') ? 10.0 : upperFp.includes('H8') ? 8.0 : upperFp.includes('H4') ? 4.5 : 2.5;
+    return {
+      packageType: 'SMD',
+      packageCode: `L_SMD_${span.toFixed(1)}mm`,
+      mountingType: 'SMD',
+      placementClass: 'single-passive',
+      pinPitchMm: span * 0.7,
+      dimensionsMm: { width: span, height: hgt, depth: span },
+      bodyDimensionsMm: { width: span, depth: span, height: hgt },
+      courtyardMm: { width: span + 1.5, depth: span + 1.5, margin: 0.3 },
+      pads: buildSmdChipPads(p1, p2, span * 0.7, span * 0.35, span * 0.4),
+    };
+  }
+
+  // 5. Common Mode Chokes (Through-Hole UU9.8, ET20, SMD Data Line CMC)
+  if (upperFp.includes('CMC') || upperFp.includes('UU9.8') || upperFp.includes('ET20')) {
+    const isSmd = comp.packageType === 'SMD' || upperFp.includes('SMD') || upperFp.includes('0805') || upperFp.includes('1812');
+    if (isSmd) {
+      const span = upperFp.includes('1812') ? 4.5 : 2.0;
+      const pitchY = upperFp.includes('1812') ? 2.5 : 1.2;
+      return {
+        packageType: 'SMD',
+        packageCode: upperFp.includes('1812') ? 'L_CMC_1812' : 'L_CMC_0805',
+        mountingType: 'SMD',
+        placementClass: 'single-passive',
+        pinPitchMm: pitchY,
+        dimensionsMm: { width: span, height: 1.5, depth: span * 0.7 },
+        bodyDimensionsMm: { width: span, depth: span * 0.7, height: 1.5 },
+        courtyardMm: { width: span + 1.0, depth: span + 0.8, margin: 0.25 },
+        pads: buildSmd4PinPads(pins, span * 0.8, pitchY, 0.7),
+      };
+    }
+    const pitchX = upperFp.includes('ET20') ? 15.0 : 8.0;
+    const pitchY = upperFp.includes('ET20') ? 13.0 : 7.0;
+    return {
+      packageType: 'THT',
+      packageCode: upperFp.includes('ET20') ? 'L_ET20_CMC' : 'L_UU9.8_CMC',
+      mountingType: 'THT',
+      placementClass: 'single-passive',
+      pinPitchMm: pitchY,
+      dimensionsMm: { width: pitchX + 8, height: 20.0, depth: pitchY + 6 },
+      bodyDimensionsMm: { width: pitchX + 8, depth: pitchY + 6, height: 20.0 },
+      courtyardMm: { width: pitchX + 10, depth: pitchY + 8, margin: 0.5 },
+      pads: build4PinTransformerPads(pins, pitchX, pitchY, 0.8, 1.8),
+    };
+  }
+
+  // 6. Power & Audio Transformers (EI30, EI48, EE16, EFD25, ETD34, PQ2620, GDT, Audio 600R, CT)
+  if (isTransformer || upperFp.includes('TRANSFORMER') || ((isInductor || comp.type === 'INDUCTOR') && pins.length >= 4)) {
+    const isSmd = comp.packageType === 'SMD' || upperFp.includes('SMD') || upperFp.includes('EFD25') || upperFp.includes('GDT');
+    if (isSmd) {
+      const span = upperFp.includes('EFD25') ? 25.0 : 9.0;
+      return {
+        packageType: 'SMD',
+        packageCode: upperFp.includes('EFD25') ? 'Transformer_EFD25_SMD' : 'Transformer_GDT_SMD',
+        mountingType: 'SMD',
+        placementClass: 'single-passive',
+        pinPitchMm: 2.54,
+        dimensionsMm: { width: span, height: 10.0, depth: span * 0.8 },
+        bodyDimensionsMm: { width: span, depth: span * 0.8, height: 10.0 },
+        courtyardMm: { width: span + 2, depth: span + 2, margin: 0.5 },
+        pads: buildSmd4PinPads(pins, span * 0.8, 6.0, 1.2),
+      };
+    }
+    const isEI30 = upperFp.includes('EI30');
+    const isEI48 = upperFp.includes('EI48');
+    const width = isEI48 ? 48.0 : isEI30 ? 32.5 : 25.0;
+    const depth = isEI48 ? 40.0 : isEI30 ? 27.5 : 22.0;
+    const height = isEI48 ? 42.0 : isEI30 ? 27.0 : 20.0;
+    return {
+      packageType: 'THT',
+      packageCode: isEI48 ? 'Transformer_EI48' : isEI30 ? 'Transformer_EI30' : 'Transformer_THT',
+      mountingType: isEI48 ? 'Chassis' : 'THT',
+      placementClass: 'single-passive',
+      pinPitchMm: 15.0,
+      dimensionsMm: { width, height, depth },
+      bodyDimensionsMm: { width, depth, height },
+      courtyardMm: { width: width + 4, depth: depth + 4, margin: 1.0 },
+      pads: build4PinTransformerPads(pins, 20.0, 15.0, 1.0, 2.2),
+    };
+  }
+
+  // 7. Wireless Power Transfer (WPT) Coils & Transducers
+  if (upperFp.includes('COIL_WPT') || upperFp.includes('QI')) {
+    const p1 = pins[0]?.id || '1';
+    const p2 = pins[1]?.id || '2';
+    const dia = upperFp.includes('A11') ? 50.0 : 40.0;
+    return {
+      packageType: 'Chassis',
+      packageCode: 'Coil_WPT_Qi',
+      mountingType: 'Chassis',
+      placementClass: 'single-passive',
+      pinPitchMm: 5.08,
+      dimensionsMm: { width: dia, height: 2.5, depth: dia },
+      bodyDimensionsMm: { width: dia, depth: dia, height: 2.5 },
+      courtyardMm: { width: dia + 4, depth: dia + 4, margin: 1.0 },
+      pads: buildRadialPads(p1, p2, 5.08, 1.0, 2.2),
     };
   }
 

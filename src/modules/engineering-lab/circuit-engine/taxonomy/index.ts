@@ -1,14 +1,17 @@
 export * from './types';
 export * from './01-resistors';
 export * from './02-capacitors';
+export * from './03-inductors';
 
 import { ComponentTaxonomyEntry } from './types';
 import { RESISTOR_TAXONOMY_ENTRIES } from './01-resistors';
 import { CAPACITOR_TAXONOMY_ENTRIES } from './02-capacitors';
+import { INDUCTOR_TAXONOMY_ENTRIES } from './03-inductors';
 
 export const MASTER_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
   ...RESISTOR_TAXONOMY_ENTRIES,
   ...CAPACITOR_TAXONOMY_ENTRIES,
+  ...INDUCTOR_TAXONOMY_ENTRIES,
 ];
 
 const taxonomyIdMap = new Map<string, ComponentTaxonomyEntry>();
