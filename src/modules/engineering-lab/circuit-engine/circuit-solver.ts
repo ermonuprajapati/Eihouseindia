@@ -1418,7 +1418,13 @@ export class CircuitSolver {
         } else if (comp.type === 'DIODE' || comp.type === 'LED') {
           const aPin = this.netMap.get(`${comp.id}:a`) || this.netMap.get(`${comp.id}:1`) || this.netMap.get(`${comp.id}:anode`);
           const kPin = this.netMap.get(`${comp.id}:k`) || this.netMap.get(`${comp.id}:2`) || this.netMap.get(`${comp.id}:cathode`);
-          const vf = comp.type === 'LED' ? getLedForwardVoltage(comp) : 0.7;
+          const vf = comp.type === 'LED'
+            ? getLedForwardVoltage(comp)
+            : Number(comp.parameters?.forwardVoltage ?? comp.parameters?.forwardVoltageV ?? 0.7);
+          const vz = Number(comp.parameters?.zenerVoltage ?? comp.parameters?.zenerVoltageV ?? comp.parameters?.vz ?? 0);
+          const vbr = Number(comp.parameters?.clampingVoltage ?? comp.parameters?.vbr ?? 0);
+          const isBi = Boolean(comp.parameters?.bidirectional);
+
           if (aPin && kPin && aPin !== kPin) {
             if (this.burnedComponents.has(comp.id)) {
               // Burned out open circuit
@@ -1428,17 +1434,43 @@ export class CircuitSolver {
             } else {
               const va = nodeVoltages[aPin] || 0;
               const vk = nodeVoltages[kPin] || 0;
-              const isConducting = (va - vk) > vf;
-              // 15 ohm forward dynamic resistance
+              const vDiff = va - vk;
+
+              const isForwardConducting = vDiff > vf;
+              const isZenerBreakdown = vz > 0 && (-vDiff) > vz;
+              const isTvsClamping = vbr > 0 && (isBi ? Math.abs(vDiff) > vbr : (-vDiff) > vbr);
+
               const rd = 15;
-              const gDiode = isConducting ? (1.0 / rd) : 1e-6;
-              const vOffset = isConducting ? vf : 0;
-
-              sumGV[aPin] += gDiode * (vk + vOffset);
-              sumG[aPin] += gDiode;
-
-              sumGV[kPin] += gDiode * (va - vOffset);
-              sumG[kPin] += gDiode;
+              if (isForwardConducting) {
+                const gDiode = 1.0 / rd;
+                const vOffset = vf;
+                sumGV[aPin] += gDiode * (vk + vOffset);
+                sumG[aPin] += gDiode;
+                sumGV[kPin] += gDiode * (va - vOffset);
+                sumG[kPin] += gDiode;
+              } else if (isZenerBreakdown) {
+                const rz = 10;
+                const gZener = 1.0 / rz;
+                sumGV[aPin] += gZener * (vk - vz);
+                sumG[aPin] += gZener;
+                sumGV[kPin] += gZener * (va + vz);
+                sumG[kPin] += gZener;
+              } else if (isTvsClamping) {
+                const rtvs = 5;
+                const gTvs = 1.0 / rtvs;
+                const clampSign = vDiff > 0 ? 1 : -1;
+                const vOffset = clampSign * vbr;
+                sumGV[aPin] += gTvs * (vk + vOffset);
+                sumG[aPin] += gTvs;
+                sumGV[kPin] += gTvs * (va - vOffset);
+                sumG[kPin] += gTvs;
+              } else {
+                const gDiode = 1e-6;
+                sumGV[aPin] += gDiode * vk;
+                sumG[aPin] += gDiode;
+                sumGV[kPin] += gDiode * va;
+                sumG[kPin] += gDiode;
+              }
             }
           }
         } else if (comp.type === 'ACTUATOR_RGB_LED' || comp.type === 'LED_RGB') {
@@ -2303,8 +2335,16 @@ export class CircuitSolver {
             vDiff = forwardDrop;
             const maxI = Number(comp.parameters?.maxCurrent ?? 1.0);
             const maxVr = Number(comp.parameters?.maxReverseVoltage ?? 100.0);
+            const vf = Number(comp.parameters?.forwardVoltage ?? comp.parameters?.forwardVoltageV ?? 0.7);
+            const vz = Number(comp.parameters?.zenerVoltage ?? comp.parameters?.zenerVoltageV ?? comp.parameters?.vz ?? 0);
+            const vbr = Number(comp.parameters?.clampingVoltage ?? comp.parameters?.vbr ?? 0);
+            const isBi = Boolean(comp.parameters?.bidirectional);
+            const crdLimitA = comp.parameters?.pinchOffCurrentMa ? Number(comp.parameters.pinchOffCurrentMa) / 1000 : 0;
 
-            if (forwardDrop < -maxVr) {
+            const isZener = vz > 0;
+            const isTvs = vbr > 0;
+
+            if (forwardDrop < -maxVr && !isZener && !isTvs) {
               this.burnedComponents.add(comp.id);
               burned = true;
               isBurnedOut = true;
@@ -2321,8 +2361,11 @@ export class CircuitSolver {
               });
               current = 0;
               on = false;
-            } else if (forwardDrop > 0.7) {
-              current = (forwardDrop - 0.7) / 10;
+            } else if (forwardDrop > vf) {
+              current = (forwardDrop - vf) / 10;
+              if (crdLimitA > 0 && current > crdLimitA) {
+                current = crdLimitA;
+              }
               thermalStress = current / maxI;
               if (current > maxI) {
                 this.burnedComponents.add(comp.id);
@@ -2348,6 +2391,16 @@ export class CircuitSolver {
                   faultState = 'WARNING';
                 }
               }
+            } else if (isZener && -forwardDrop > vz) {
+              current = (-forwardDrop - vz) / 10;
+              const maxP = Number(comp.parameters?.maxPowerW ?? 1.0);
+              thermalStress = (current * vz) / maxP;
+              on = true;
+              status = 'NORMAL';
+            } else if (isTvs && (isBi ? Math.abs(forwardDrop) > vbr : -forwardDrop > vbr)) {
+              current = (Math.abs(forwardDrop) - vbr) / 5;
+              on = true;
+              status = 'NORMAL';
             } else {
               current = 0;
               on = false;

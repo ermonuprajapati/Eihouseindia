@@ -852,6 +852,17 @@ export function Virtual3dStudio({
       return `${boardPrefix}col_${Math.max(1, Math.min(63, col))}_${rowLetter}`;
     }
 
+    if (comp.type === 'BRIDGE_RECTIFIER' || comp.type.includes('BRIDGE')) {
+      let colOffset = 0;
+      let rowLetter = 'E';
+      if (pinId === '1' || pinId === '~1') { colOffset = -1; rowLetter = 'E'; }
+      else if (pinId === '2' || pinId === '~2') { colOffset = 1; rowLetter = 'E'; }
+      else if (pinId === '3' || pinId === '+') { colOffset = 1; rowLetter = 'F'; }
+      else if (pinId === '4' || pinId === '-') { colOffset = -1; rowLetter = 'F'; }
+      const col = centerCol + colOffset;
+      return `${boardPrefix}col_${Math.max(1, Math.min(63, col))}_${rowLetter}`;
+    }
+
     if (comp.type === 'LED_RGB' || comp.type === 'ACTUATOR_RGB_LED' || comp.parameters?.model3d === 'led_rgb_5mm') {
       const p = (pinId || '').trim().toLowerCase();
       let colOffset = 0;
@@ -1028,6 +1039,11 @@ export function Virtual3dStudio({
         });
       } else if (c3d.type === 'DIODE' || c3d.type === 'DIODE_1N4007') {
         ['1', '2'].forEach((p) => {
+          const holeId = getBreadboardHoleForComponentPin(c3d, p);
+          if (holeId) occupancy.occupy(holeId, { type: 'component_pin', ownerId: c3d.id, pinId: p });
+        });
+      } else if (c3d.type === 'BRIDGE_RECTIFIER' || c3d.type.includes('BRIDGE')) {
+        ['1', '2', '3', '4'].forEach((p) => {
           const holeId = getBreadboardHoleForComponentPin(c3d, p);
           if (holeId) occupancy.occupy(holeId, { type: 'component_pin', ownerId: c3d.id, pinId: p });
         });
@@ -1979,6 +1995,7 @@ export function Virtual3dStudio({
     else if (c3d.type === 'LCD_1602') catalogType = 'DISPLAY_LCD1602';
     else if (c3d.type === 'BUZZER_ACTIVE') catalogType = 'ACTUATOR_BUZZER_ACTIVE';
     else if (c3d.type === 'DIODE') catalogType = 'DIODE';
+    else if (c3d.type === 'BRIDGE_RECTIFIER') catalogType = 'BRIDGE_RECTIFIER';
     else if (c3d.type === 'SENSOR_LDR') catalogType = 'SENSOR_LDR';
     else if (c3d.type === 'SLIDE_SWITCH') catalogType = 'SWITCH_SPST';
     else if (c3d.type === 'INDUCTOR') catalogType = 'INDUCTOR';

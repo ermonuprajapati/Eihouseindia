@@ -661,7 +661,7 @@ export interface PinLabelItem {
   localPos: [number, number, number];
 }
 
-export function getComponentPinLabels(comp: Component3D): PinLabelItem[] {
+export function getComponentPinLabels(comp: Component3D | CircuitComponent | { id?: string; templateId?: string; footprint?: string; type?: string; pins?: Array<{ id: string; name: string }> }): PinLabelItem[] {
   // 1. Resolve exact taxonomy entry first if templateId is present
   if (comp.templateId) {
     const tax = getTaxonomyEntryById(comp.templateId);
@@ -823,9 +823,32 @@ export function getComponentPinLabels(comp: Component3D): PinLabelItem[] {
     ];
   }
   if (t === 'DIODE' || t === 'DIODE_1N4007') {
+    const taxEntry = comp ? getTaxonomyEntryById(comp.templateId || comp.id || '') : undefined;
+    if (taxEntry?.pins && taxEntry.pins.length === 3) {
+      return [
+        { id: taxEntry.pins[0].id, label: taxEntry.pins[0].name || 'A1', localPos: [-2.54, 0, -2.54] },
+        { id: taxEntry.pins[1].id, label: taxEntry.pins[1].name || 'A2', localPos: [2.54, 0, -2.54] },
+        { id: taxEntry.pins[2].id, label: taxEntry.pins[2].name || 'COM', localPos: [0, 0, 2.54] },
+      ];
+    }
+    if (taxEntry?.pins && taxEntry.pins.length >= 4) {
+      return taxEntry.pins.map((p, idx) => ({
+        id: p.id,
+        label: p.name,
+        localPos: [idx % 2 === 0 ? -3.81 : 3.81, 0, (Math.floor(idx / 2) - 0.5) * 2.54],
+      }));
+    }
     return [
       { id: '1', label: 'A (+)', localPos: [-5.08, 0, 0] },
       { id: '2', label: 'K (-)', localPos: [5.08, 0, 0] },
+    ];
+  }
+  if (t === 'BRIDGE_RECTIFIER' || t.includes('BRIDGE')) {
+    return [
+      { id: '1', label: '~ (AC1)', localPos: [-3.81, 0, -2.54] },
+      { id: '2', label: '~ (AC2)', localPos: [-3.81, 0, 2.54] },
+      { id: '3', label: '+ (DC+)', localPos: [3.81, 0, 2.54] },
+      { id: '4', label: '- (DC-)', localPos: [3.81, 0, -2.54] },
     ];
   }
   if (t === 'RESISTOR' || t === 'INDUCTOR') {
@@ -4141,8 +4164,360 @@ export function Studio3DCanvas({
             );
           }
 
-          if (comp.type === 'DIODE' || comp.type === 'DIODE_1N4007') {
+          if (comp.type === 'DIODE' || comp.type === 'DIODE_1N4007' || comp.type === 'BRIDGE_RECTIFIER') {
             const isBurned = Boolean(simState?.status === 'BURNED' || simState?.burned);
+            const taxEntry = getTaxonomyEntryById((comp as unknown as { templateId?: string }).templateId || comp.id);
+            const cadDesc = taxEntry?.cad3dDescriptor;
+            const fp = (taxEntry?.footprint || comp.footprint || '').toUpperCase();
+            const tmpl = (taxEntry?.templateId || comp.templateId || '').toLowerCase();
+            const isBridge = comp.type === 'BRIDGE_RECTIFIER' || taxEntry?.type === 'BRIDGE_RECTIFIER' || tmpl.includes('bridge') || fp.includes('DIP-4') || fp.includes('GBPC') || fp.includes('KBPC');
+            const isSmd = cadDesc?.smdBreakoutAdapter || cadDesc?.bodyShape === 'smd_chip' || fp.includes('SMA') || fp.includes('SMB') || fp.includes('SMC') || fp.includes('SOD-') || fp.includes('SOT-') || fp.includes('SC-79');
+            const isGlassDo35 = fp.includes('DO-35') || fp.includes('DO-34') || fp.includes('DO-7') || tmpl.includes('4148') || tmpl.includes('1n34') || cadDesc?.bodyColor === '#ea580c' || cadDesc?.bodyColor === '#f59e0b' || cadDesc?.bodyColor === '#d97706';
+            const isPowerPkg = fp.includes('TO-220') || fp.includes('TO-247') || fp.includes('DO-4') || fp.includes('DO-5') || fp.includes('DO-8') || fp.includes('STUD') || fp.includes('PRESSPACK');
+            const isPhotodiode = tmpl.includes('photo') || tmpl.includes('apd') || fp.includes('DIL-2') || fp.includes('RADIAL_5MM') || cadDesc?.bodyColor === '#3b0764';
+
+            // Custom rendered 3D meshes for variants with declarative mesh materials
+            if (isBridge) {
+              const isGbpc = fp.includes('GBPC') || fp.includes('KBPC');
+              const bWidth = isGbpc ? 16.0 : 9.5;
+              const bHeight = isGbpc ? 8.0 : 4.0;
+              const bDepth = isGbpc ? 16.0 : 7.62;
+              const bColor = isGbpc ? '#64748b' : '#18181b';
+              const bridgePinOffsets = [
+                { id: '1', pos: [-3.81, 0, -2.54] as [number, number, number] },
+                { id: '2', pos: [-3.81, 0, 2.54] as [number, number, number] },
+                { id: '3', pos: [3.81, 0, 2.54] as [number, number, number] },
+                { id: '4', pos: [3.81, 0, -2.54] as [number, number, number] },
+              ];
+
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  {isBurned && <BurnSmokeFX position={[0, 4, 0]} heightOffset={1} />}
+                  <mesh position={[0, bHeight / 2 + 1.0, 0]}>
+                    <boxGeometry args={[bWidth, bHeight, bDepth]} />
+                    <meshStandardMaterial color={isSelected ? '#38bdf8' : bColor} roughness={0.4} metalness={isGbpc ? 0.7 : 0.1} />
+                  </mesh>
+                  <mesh position={[-bWidth / 2 + 1.0, bHeight + 1.05, -bDepth / 2 + 1.0]}>
+                    <cylinderGeometry args={[0.8, 0.8, 0.2, 16]} />
+                    <meshStandardMaterial color="#94a3b8" />
+                  </mesh>
+                  {bridgePinOffsets.map(({ id, pos: pinP }) => {
+                    const isHovered = hoveredPinInfo?.compId === comp.id && hoveredPinInfo?.pinName === id;
+                    return (
+                      <group key={id} position={pinP}>
+                        <mesh position={[0, -2.0, 0]}>
+                          <cylinderGeometry args={[0.35, 0.35, 5.0, 8]} />
+                          <meshStandardMaterial color="#cbd5e1" metalness={0.9} />
+                        </mesh>
+                        <mesh
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handlePinClick(comp.id, id, new THREE.Vector3(pos[0] + pinP[0], pos[1], pos[2] + pinP[2]));
+                          }}
+                          onPointerOver={(e) => {
+                            e.stopPropagation();
+                            setHoveredPinInfo({ compId: comp.id, pinName: id });
+                          }}
+                          onPointerOut={(e) => {
+                            e.stopPropagation();
+                            setHoveredPinInfo(null);
+                          }}
+                        >
+                          <sphereGeometry args={[isHovered ? 0.9 : 0.6, 12, 12]} />
+                          <meshBasicMaterial color={isHovered ? '#38bdf8' : '#cbd5e1'} />
+                        </mesh>
+                      </group>
+                    );
+                  })}
+                </group>
+              );
+            }
+
+            if (isSmd) {
+              const is3Pin = taxEntry?.pins?.length === 3 || fp.includes('SOT-23');
+              const smdPinPositions: Array<{ id: string; p: [number, number, number] }> = is3Pin
+                ? [
+                    { id: '1', p: [-2.54, 0, -2.54] },
+                    { id: '2', p: [2.54, 0, -2.54] },
+                    { id: '3', p: [0, 0, 2.54] },
+                  ]
+                : [
+                    { id: '1', p: [-3.81, 0, 0] },
+                    { id: '2', p: [3.81, 0, 0] },
+                  ];
+
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  {isBurned && <BurnSmokeFX position={[0, 4, 0]} heightOffset={1} />}
+                  <mesh position={[0, 1.2, 0]}>
+                    <boxGeometry args={[12.0, 1.6, 6.0]} />
+                    <meshStandardMaterial color={isSelected ? '#22c55e' : '#15803d'} roughness={0.3} />
+                  </mesh>
+                  <mesh position={[0, 2.4, 0]}>
+                    <boxGeometry args={[4.0, 1.0, 2.2]} />
+                    <meshStandardMaterial color={isBurned ? '#09090b' : '#1e293b'} roughness={0.5} />
+                  </mesh>
+                  <mesh position={[1.4, 2.42, 0]}>
+                    <boxGeometry args={[0.6, 1.02, 2.22]} />
+                    <meshStandardMaterial color="#f8fafc" roughness={0.2} />
+                  </mesh>
+                  {smdPinPositions.map(({ id, p: pinP }) => {
+                    const isHovered = hoveredPinInfo?.compId === comp.id && hoveredPinInfo?.pinName === id;
+                    return (
+                      <group key={id} position={pinP}>
+                        <mesh position={[0, -2.5, 0]}>
+                          <cylinderGeometry args={[0.35, 0.35, 6.0, 8]} />
+                          <meshStandardMaterial color="#cbd5e1" metalness={0.9} />
+                        </mesh>
+                        <mesh
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handlePinClick(comp.id, id, new THREE.Vector3(pos[0] + pinP[0], pos[1], pos[2] + pinP[2]));
+                          }}
+                          onPointerOver={(e) => {
+                            e.stopPropagation();
+                            setHoveredPinInfo({ compId: comp.id, pinName: id });
+                          }}
+                          onPointerOut={(e) => {
+                            e.stopPropagation();
+                            setHoveredPinInfo(null);
+                          }}
+                        >
+                          <sphereGeometry args={[isHovered ? 0.9 : 0.6, 12, 12]} />
+                          <meshBasicMaterial color={isHovered ? '#38bdf8' : '#cbd5e1'} />
+                        </mesh>
+                      </group>
+                    );
+                  })}
+                </group>
+              );
+            }
+
+            if (isGlassDo35) {
+              const do35PinPositions: Array<{ id: string; p: [number, number, number] }> = [
+                { id: '1', p: [-5.08, 0, 0] },
+                { id: '2', p: [5.08, 0, 0] },
+              ];
+
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  {isBurned && <BurnSmokeFX position={[0, 4, 0]} heightOffset={1} />}
+                  <mesh position={[0, 3.5, 0]} rotation={[0, 0, Math.PI / 2]}>
+                    <cylinderGeometry args={[0.25, 0.25, 10.16, 8]} />
+                    <meshStandardMaterial color="#cbd5e1" metalness={0.9} />
+                  </mesh>
+                  <mesh position={[0, 3.5, 0]} rotation={[0, 0, Math.PI / 2]}>
+                    <cylinderGeometry args={[1.0, 1.0, 3.8, 16]} />
+                    <meshStandardMaterial color={isSelected ? '#38bdf8' : '#ea580c'} roughness={0.1} transparent opacity={0.85} />
+                  </mesh>
+                  <mesh position={[1.2, 3.5, 0]} rotation={[0, 0, Math.PI / 2]}>
+                    <cylinderGeometry args={[1.02, 1.02, 0.8, 16]} />
+                    <meshStandardMaterial color="#09090b" roughness={0.4} />
+                  </mesh>
+                  <mesh position={[-0.4, 3.5, 0]}>
+                    <boxGeometry args={[0.8, 0.8, 0.8]} />
+                    <meshStandardMaterial color="#b45309" metalness={0.7} />
+                  </mesh>
+                  {do35PinPositions.map(({ id, p: pinP }) => {
+                    const isHovered = hoveredPinInfo?.compId === comp.id && hoveredPinInfo?.pinName === id;
+                    return (
+                      <group key={id} position={pinP}>
+                        <mesh position={[0, 1.75, 0]}>
+                          <cylinderGeometry args={[0.25, 0.25, 3.5, 8]} />
+                          <meshStandardMaterial color="#cbd5e1" metalness={0.9} />
+                        </mesh>
+                        <mesh
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handlePinClick(comp.id, id, new THREE.Vector3(pos[0] + pinP[0], pos[1], pos[2] + pinP[2]));
+                          }}
+                          onPointerOver={(e) => {
+                            e.stopPropagation();
+                            setHoveredPinInfo({ compId: comp.id, pinName: id });
+                          }}
+                          onPointerOut={(e) => {
+                            e.stopPropagation();
+                            setHoveredPinInfo(null);
+                          }}
+                        >
+                          <sphereGeometry args={[isHovered ? 0.9 : 0.6, 12, 12]} />
+                          <meshBasicMaterial color={isHovered ? '#38bdf8' : '#cbd5e1'} />
+                        </mesh>
+                      </group>
+                    );
+                  })}
+                </group>
+              );
+            }
+
+            if (isPowerPkg) {
+              const isTo220 = fp.includes('TO-220') || fp.includes('TO-247');
+              const powerPins = [
+                { id: '1', p: [-2.54, 0, 0] as [number, number, number] },
+                { id: '2', p: [2.54, 0, 0] as [number, number, number] },
+              ];
+
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  {isBurned && <BurnSmokeFX position={[0, 4, 0]} heightOffset={1} />}
+                  {isTo220 ? (
+                    <>
+                      <mesh position={[0, 5.0, 0]}>
+                        <boxGeometry args={[10.0, 9.0, 4.5]} />
+                        <meshStandardMaterial color={isSelected ? '#38bdf8' : '#18181b'} roughness={0.5} />
+                      </mesh>
+                      <mesh position={[0, 11.5, -1.8]}>
+                        <boxGeometry args={[10.0, 6.0, 0.8]} />
+                        <meshStandardMaterial color="#94a3b8" metalness={0.9} roughness={0.2} />
+                      </mesh>
+                      <mesh position={[0, 12.0, -1.7]} rotation={[Math.PI / 2, 0, 0]}>
+                        <cylinderGeometry args={[1.6, 1.6, 1.2, 16]} />
+                        <meshStandardMaterial color="#0f172a" />
+                      </mesh>
+                    </>
+                  ) : (
+                    <>
+                      <mesh position={[0, 4.0, 0]}>
+                        <cylinderGeometry args={[5.0, 5.0, 4.0, 6]} />
+                        <meshStandardMaterial color="#d97706" metalness={0.8} roughness={0.3} />
+                      </mesh>
+                      <mesh position={[0, 9.0, 0]}>
+                        <cylinderGeometry args={[1.2, 1.2, 6.0, 8]} />
+                        <meshStandardMaterial color="#cbd5e1" metalness={0.9} />
+                      </mesh>
+                    </>
+                  )}
+                  {powerPins.map(({ id, p: pinP }) => {
+                    const isHovered = hoveredPinInfo?.compId === comp.id && hoveredPinInfo?.pinName === id;
+                    return (
+                      <group key={id} position={pinP}>
+                        <mesh position={[0, 0.5, 0]}>
+                          <cylinderGeometry args={[0.4, 0.4, 3.0, 8]} />
+                          <meshStandardMaterial color="#cbd5e1" metalness={0.9} />
+                        </mesh>
+                        <mesh
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handlePinClick(comp.id, id, new THREE.Vector3(pos[0] + pinP[0], pos[1], pos[2] + pinP[2]));
+                          }}
+                          onPointerOver={(e) => {
+                            e.stopPropagation();
+                            setHoveredPinInfo({ compId: comp.id, pinName: id });
+                          }}
+                          onPointerOut={(e) => {
+                            e.stopPropagation();
+                            setHoveredPinInfo(null);
+                          }}
+                        >
+                          <sphereGeometry args={[isHovered ? 0.9 : 0.6, 12, 12]} />
+                          <meshBasicMaterial color={isHovered ? '#38bdf8' : '#cbd5e1'} />
+                        </mesh>
+                      </group>
+                    );
+                  })}
+                </group>
+              );
+            }
+
+            if (isPhotodiode) {
+              const photoPins = [
+                { id: '1', p: [-1.27, 0, 0] as [number, number, number] },
+                { id: '2', p: [1.27, 0, 0] as [number, number, number] },
+              ];
+
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  {isBurned && <BurnSmokeFX position={[0, 4, 0]} heightOffset={1} />}
+                  <mesh position={[0, 5.0, 0]}>
+                    <cylinderGeometry args={[2.5, 2.5, 4.0, 16]} />
+                    <meshStandardMaterial color={isSelected ? '#38bdf8' : '#3b0764'} roughness={0.1} transparent opacity={0.9} />
+                  </mesh>
+                  <mesh position={[0, 7.0, 0]}>
+                    <sphereGeometry args={[2.5, 16, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
+                    <meshStandardMaterial color={isSelected ? '#38bdf8' : '#4c1d95'} roughness={0.1} transparent opacity={0.9} />
+                  </mesh>
+                  {photoPins.map(({ id, p: pinP }) => {
+                    const isHovered = hoveredPinInfo?.compId === comp.id && hoveredPinInfo?.pinName === id;
+                    return (
+                      <group key={id} position={pinP}>
+                        <mesh position={[0, 1.5, 0]}>
+                          <cylinderGeometry args={[0.3, 0.3, 3.0, 8]} />
+                          <meshStandardMaterial color="#cbd5e1" metalness={0.9} />
+                        </mesh>
+                        <mesh
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handlePinClick(comp.id, id, new THREE.Vector3(pos[0] + pinP[0], pos[1], pos[2] + pinP[2]));
+                          }}
+                          onPointerOver={(e) => {
+                            e.stopPropagation();
+                            setHoveredPinInfo({ compId: comp.id, pinName: id });
+                          }}
+                          onPointerOut={(e) => {
+                            e.stopPropagation();
+                            setHoveredPinInfo(null);
+                          }}
+                        >
+                          <sphereGeometry args={[isHovered ? 0.9 : 0.6, 12, 12]} />
+                          <meshBasicMaterial color={isHovered ? '#38bdf8' : '#cbd5e1'} />
+                        </mesh>
+                      </group>
+                    );
+                  })}
+                </group>
+              );
+            }
+
             return (
               <group
                 key={comp.id}

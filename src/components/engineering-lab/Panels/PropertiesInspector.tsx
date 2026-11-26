@@ -1180,8 +1180,8 @@ export function PropertiesInspector({
             </div>
           )}
 
-          {/* LED / DIODE */}
-          {(type === 'LED' || type === 'DIODE') && (
+          {/* LED / DIODE / BRIDGE_RECTIFIER */}
+          {(type === 'LED' || type === 'DIODE' || type === 'BRIDGE_RECTIFIER') && (
             <div className="space-y-3">
               <div className="grid grid-cols-2 gap-2">
                 <div className="space-y-1">
@@ -1190,11 +1190,15 @@ export function PropertiesInspector({
                   </label>
                   <input
                     type="number"
-                    step="0.1"
-                    min="0.2"
+                    step="0.05"
+                    min="0.1"
                     max="5.0"
-                    value={Number(parameters.forwardVoltageV ?? (type === 'LED' ? 2.0 : 0.7))}
-                    onChange={(e) => updateParameter('forwardVoltageV', parseFloat(e.target.value) || 2.0)}
+                    value={Number(parameters.forwardVoltageV ?? parameters.forwardVoltage ?? (type === 'LED' ? 2.0 : 0.7))}
+                    onChange={(e) => {
+                      const val = parseFloat(e.target.value) || 0.7;
+                      updateParameter('forwardVoltageV', val);
+                      updateParameter('forwardVoltage', val);
+                    }}
                     className="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 text-slate-100 font-mono text-xs"
                   />
                 </div>
@@ -1221,7 +1225,99 @@ export function PropertiesInspector({
                     </select>
                   </div>
                 )}
+
+                {(type === 'DIODE' || type === 'BRIDGE_RECTIFIER') && (
+                  <div className="space-y-1">
+                    <label className="text-[10px] uppercase font-mono text-slate-400 font-semibold">
+                      Max Current (If)
+                    </label>
+                    <input
+                      type="number"
+                      step="0.1"
+                      min="0.01"
+                      max="500"
+                      value={Number(parameters.maxCurrent ?? 1.0)}
+                      onChange={(e) => updateParameter('maxCurrent', parseFloat(e.target.value) || 1.0)}
+                      className="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 text-slate-100 font-mono text-xs"
+                    />
+                  </div>
+                )}
               </div>
+
+              {(type === 'DIODE' || type === 'BRIDGE_RECTIFIER') && (
+                <div className="space-y-2 pt-2 border-t border-slate-800">
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="space-y-1">
+                      <label className="text-[9px] uppercase font-mono text-slate-400 font-semibold">Peak Inverse (Vrrm)</label>
+                      <input
+                        type="number"
+                        step="10"
+                        min="5"
+                        max="35000"
+                        value={Number(parameters.maxReverseVoltage ?? parameters.vrrm ?? 100)}
+                        onChange={(e) => {
+                          const val = parseFloat(e.target.value) || 100;
+                          updateParameter('maxReverseVoltage', val);
+                          updateParameter('vrrm', val);
+                        }}
+                        className="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1 text-slate-100 font-mono text-xs"
+                      />
+                    </div>
+                    {/* Zener or TVS Voltage if configured */}
+                    {(parameters.zenerVoltage || parameters.vz) ? (
+                      <div className="space-y-1">
+                        <label className="text-[9px] uppercase font-mono text-amber-400 font-bold">Zener Vz (V)</label>
+                        <input
+                          type="number"
+                          step="0.1"
+                          value={Number(parameters.zenerVoltage ?? parameters.vz ?? 5.1)}
+                          onChange={(e) => {
+                            const val = parseFloat(e.target.value) || 5.1;
+                            updateParameter('zenerVoltage', val);
+                            updateParameter('zenerVoltageV', val);
+                            updateParameter('vz', val);
+                          }}
+                          className="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1 text-amber-300 font-mono text-xs"
+                        />
+                      </div>
+                    ) : (parameters.clampingVoltage || parameters.vbr) ? (
+                      <div className="space-y-1">
+                        <label className="text-[9px] uppercase font-mono text-cyan-400 font-bold">TVS Vbr (V)</label>
+                        <input
+                          type="number"
+                          step="0.5"
+                          value={Number(parameters.clampingVoltage ?? parameters.vbr ?? 6.8)}
+                          onChange={(e) => {
+                            const val = parseFloat(e.target.value) || 6.8;
+                            updateParameter('clampingVoltage', val);
+                            updateParameter('vbr', val);
+                          }}
+                          className="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1 text-cyan-300 font-mono text-xs"
+                        />
+                      </div>
+                    ) : (
+                      <div className="space-y-1">
+                        <label className="text-[9px] uppercase font-mono text-slate-400 font-semibold">Package Preset</label>
+                        <select
+                          value={String(parameters.footprint || 'DO-41')}
+                          onChange={(e) => {
+                            updateParameter('footprint', e.target.value);
+                            updateParameter('packageCode', e.target.value);
+                          }}
+                          className="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1 text-slate-300 font-mono text-xs"
+                        >
+                          <option value="DO-41">DO-41 (1N4007 THT)</option>
+                          <option value="DO-35">DO-35 (1N4148 / Zener)</option>
+                          <option value="DO-201AD">DO-201AD (1N5408 3A)</option>
+                          <option value="SMA_DO-214AC">SMA (DO-214AC SMD)</option>
+                          <option value="SOT-23">SOT-23 (BAT54 / BAV99)</option>
+                          <option value="DIP-4">DIP-4 (Bridge Rectifier)</option>
+                        </select>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
 
               {type === 'LED' && (() => {
                 const currentLed = resolveLedColor(parameters.color);
