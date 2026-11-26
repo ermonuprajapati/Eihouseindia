@@ -113,7 +113,17 @@ export interface CircuitComponent {
   label: string;
   designator?: string;
   category: ComponentCategory;
+  category25Id?: string;
+  familyType?: string;
   subCategory?: string;
+  subType?: string;
+  subSubType?: string;
+  series?: string;
+  templateId?: string;
+  operatingTempMinC?: number;
+  operatingTempMaxC?: number;
+  lockedDatasheetRatings?: boolean;
+  datasheetRatings?: Record<string, string | number | boolean>;
   componentName?: string;
   libraryTier?: LibraryTier;
   manufacturer?: string;
@@ -449,6 +459,8 @@ export interface Component3D {
   z3d: number;
   rotY: number;
   mountedOnHoleId?: string;
+  templateId?: string;
+  footprint?: string;
 }
 
 export interface Wire3D {

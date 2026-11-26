@@ -20,6 +20,69 @@ export function buildAxialPads(
   ];
 }
 
+export function buildSmdChipPads(
+  pin1Id: string = '1',
+  pin2Id: string = '2',
+  spanMm: number = 2.0,
+  padWidthMm: number = 1.0,
+  padLengthMm: number = 1.25
+): PadSpec[] {
+  const half = spanMm / 2;
+  return [
+    { pinId: pin1Id, pinNumber: 1, xMm: -half, yMm: 0, drillMm: 0, padDiameterMm: padWidthMm, shape: 'rect' },
+    { pinId: pin2Id, pinNumber: 2, xMm: half, yMm: 0, drillMm: 0, padDiameterMm: padWidthMm, shape: 'rect' },
+  ];
+}
+
+export function buildKelvin4PinPads(
+  pins: Array<{ id: string; num?: number | string }> = []
+): PadSpec[] {
+  const p1 = pins[0]?.id || '1';
+  const p2 = pins[1]?.id || '2';
+  const p3 = pins[2]?.id || '3';
+  const p4 = pins[3]?.id || '4';
+
+  return [
+    { pinId: p1, pinNumber: 1, xMm: -2.7, yMm: -1.0, drillMm: 0, padDiameterMm: 1.2, shape: 'rect' },
+    { pinId: p2, pinNumber: 2, xMm: -0.9, yMm: 1.0, drillMm: 0, padDiameterMm: 1.0, shape: 'rect' },
+    { pinId: p3, pinNumber: 3, xMm: 0.9, yMm: 1.0, drillMm: 0, padDiameterMm: 1.0, shape: 'rect' },
+    { pinId: p4, pinNumber: 4, xMm: 2.7, yMm: -1.0, drillMm: 0, padDiameterMm: 1.2, shape: 'rect' },
+  ];
+}
+
+export function buildSmdChipArrayPads(
+  pins: Array<{ id: string; num?: number | string }> = []
+): PadSpec[] {
+  const pads: PadSpec[] = [];
+  const pitch = 0.8;
+  const startX = -1.2;
+  for (let i = 0; i < 4; i++) {
+    const pin = pins[i] || { id: String(i + 1) };
+    pads.push({
+      pinId: pin.id,
+      pinNumber: i + 1,
+      xMm: Math.round((startX + i * pitch) * 100) / 100,
+      yMm: -1.0,
+      drillMm: 0,
+      padDiameterMm: 0.5,
+      shape: 'rect',
+    });
+  }
+  for (let i = 0; i < 4; i++) {
+    const pin = pins[4 + i] || { id: String(8 - i) };
+    pads.push({
+      pinId: pin.id,
+      pinNumber: 5 + i,
+      xMm: Math.round((startX + (3 - i) * pitch) * 100) / 100,
+      yMm: 1.0,
+      drillMm: 0,
+      padDiameterMm: 0.5,
+      shape: 'rect',
+    });
+  }
+  return pads;
+}
+
 export function buildRadialPads(
   pin1Id: string = '1',
   pin2Id: string = '2',
@@ -408,21 +471,26 @@ function resolvePhysicalSpecRaw(comp: {
   type: string;
   name?: string;
   category?: string;
+  category25Id?: string;
   subCategory?: string;
   footprint?: string;
   packageType?: string;
+  mountingType?: string;
   pins?: Array<{ id: string; name: string }>;
   parameters?: Record<string, unknown>;
   physicalSpec?: PhysicalSpec;
 }): PhysicalSpec {
-  // If already fully populated with pads and body dimensions, return it
+  // If already fully populated with pads and body dimensions, return it (unless SMD where exact 0-drill pads must be enforced)
   if (
     comp.physicalSpec &&
     comp.physicalSpec.packageCode &&
     comp.physicalSpec.pads &&
     comp.physicalSpec.pads.length > 0 &&
     comp.physicalSpec.bodyDimensionsMm &&
-    comp.physicalSpec.bodyDimensionsMm.width > 0
+    comp.physicalSpec.bodyDimensionsMm.width > 0 &&
+    comp.packageType !== 'SMD' &&
+    comp.mountingType !== 'SMD' &&
+    !(comp.footprint && comp.footprint.toUpperCase().includes('SMD'))
   ) {
     return comp.physicalSpec;
   }
@@ -431,6 +499,375 @@ function resolvePhysicalSpecRaw(comp: {
   const upperFp = (comp.footprint || '').toUpperCase();
   const upperName = (comp.name || '').toUpperCase();
   const pins = comp.pins || [];
+  const isResistor = upperType.includes('RESISTOR') || upperType.includes('POTENTIOMETER') || comp.category25Id === 'resistors' || upperName.includes('RESISTOR') || upperName.includes('SHUNT');
+
+  // ========================================================================
+  // 0. PACKAGE & FOOTPRINT-FIRST RESOLUTION (Guarantees exact geometry before substring fallback)
+  // ========================================================================
+  if (upperFp.includes('CONVEX') || upperFp.includes('YC164') || upperName.includes('YC164') || upperName.includes('CAY16')) {
+    return {
+      packageType: 'SMD',
+      packageCode: 'Array_4x0603',
+      mountingType: 'SMD',
+      placementClass: 'single-passive',
+      pinPitchMm: 0.8,
+      dimensionsMm: { width: 3.2, height: 0.6, depth: 1.6 },
+      bodyDimensionsMm: { width: 3.2, depth: 1.6, height: 0.6 },
+      courtyardMm: { width: 4.4, depth: 2.6, margin: 0.25 },
+      pads: buildSmdChipArrayPads(pins),
+    };
+  }
+
+  if (isResistor && (upperFp.includes('0402') || (comp.packageType === 'SMD' && (upperFp.includes('0402') || upperName.includes('0402'))))) {
+    const p1 = pins[0]?.id || '1';
+    const p2 = pins[1]?.id || '2';
+    return {
+      packageType: 'SMD',
+      packageCode: '0402',
+      mountingType: 'SMD',
+      placementClass: 'single-passive',
+      pinPitchMm: 1.0,
+      dimensionsMm: { width: 1.0, height: 0.35, depth: 0.5 },
+      bodyDimensionsMm: { width: 1.0, depth: 0.5, height: 0.35 },
+      courtyardMm: { width: 1.8, depth: 1.0, margin: 0.2 },
+      pads: buildSmdChipPads(p1, p2, 1.0, 0.6, 0.5),
+    };
+  }
+
+  if (isResistor && (upperFp.includes('0603') || (comp.packageType === 'SMD' && (upperFp.includes('0603') || upperName.includes('0603'))))) {
+    const p1 = pins[0]?.id || '1';
+    const p2 = pins[1]?.id || '2';
+    return {
+      packageType: 'SMD',
+      packageCode: '0603',
+      mountingType: 'SMD',
+      placementClass: 'single-passive',
+      pinPitchMm: 1.6,
+      dimensionsMm: { width: 1.6, height: 0.45, depth: 0.8 },
+      bodyDimensionsMm: { width: 1.6, depth: 0.8, height: 0.45 },
+      courtyardMm: { width: 2.6, depth: 1.4, margin: 0.2 },
+      pads: buildSmdChipPads(p1, p2, 1.6, 0.8, 0.8),
+    };
+  }
+
+  if (upperFp.includes('KELVIN') || upperFp.includes('WSK2512') || upperName.includes('KELVIN')) {
+    return {
+      packageType: 'SMD',
+      packageCode: 'Kelvin_2512',
+      mountingType: 'SMD',
+      placementClass: 'single-passive',
+      pinPitchMm: 1.8,
+      dimensionsMm: { width: 6.35, height: 0.89, depth: 3.18 },
+      bodyDimensionsMm: { width: 6.35, depth: 3.18, height: 0.89 },
+      courtyardMm: { width: 7.8, depth: 4.2, margin: 0.3 },
+      pads: buildKelvin4PinPads(pins),
+    };
+  }
+
+  if (upperFp.includes('SIP8') || upperFp.includes('SIP_8') || upperName.includes('4608X')) {
+    const sipPins = pins.length === 8 ? pins : Array.from({ length: 8 }, (_, i) => ({ id: String(i + 1) }));
+    return {
+      packageType: 'THT',
+      packageCode: 'SIP-8',
+      mountingType: 'THT',
+      placementClass: 'single-passive',
+      pinPitchMm: 2.54,
+      dimensionsMm: { width: 19.8, height: 5.0, depth: 2.5 },
+      bodyDimensionsMm: { width: 19.8, depth: 2.5, height: 5.0 },
+      courtyardMm: { width: 22.0, depth: 4.0, margin: 0.5 },
+      pads: buildInlinePads(sipPins, 2.54, 0, 0.8, 1.6),
+    };
+  }
+
+  if (upperFp.includes('SIP10') || upperFp.includes('SIP_10') || upperName.includes('4610X')) {
+    const sipPins = pins.length === 10 ? pins : Array.from({ length: 10 }, (_, i) => ({ id: String(i + 1) }));
+    return {
+      packageType: 'THT',
+      packageCode: 'SIP-10',
+      mountingType: 'THT',
+      placementClass: 'single-passive',
+      pinPitchMm: 2.54,
+      dimensionsMm: { width: 24.9, height: 5.0, depth: 2.5 },
+      bodyDimensionsMm: { width: 24.9, depth: 2.5, height: 5.0 },
+      courtyardMm: { width: 27.0, depth: 4.0, margin: 0.5 },
+      pads: buildInlinePads(sipPins, 2.54, 0, 0.8, 1.6),
+    };
+  }
+
+  if (upperName.includes('MCP41010') || upperName.includes('MCP4551') || upperName.includes('X9C103') || (isResistor && (upperFp.includes('DIP-8') || upperFp.includes('DIP_8')))) {
+    const dipPins = pins.length === 8 ? pins : Array.from({ length: 8 }, (_, i) => ({ id: String(i + 1) }));
+    return {
+      packageType: 'THT',
+      packageCode: 'DIP-8',
+      mountingType: 'THT',
+      placementClass: 'ic-dip',
+      pinPitchMm: 2.54,
+      dimensionsMm: { width: 9.6, height: 4.5, depth: 6.4 },
+      bodyDimensionsMm: { width: 9.6, depth: 6.4, height: 4.5 },
+      courtyardMm: { width: 11.5, depth: 9.0, margin: 0.6 },
+      pads: buildDipPads(dipPins, 8, 7.62, 2.54, 0.8, 1.6),
+    };
+  }
+
+  if (upperFp.includes('DISC_D14') || upperFp.includes('DISC_D15') || upperFp.includes('RV_DISC') || upperName.includes('S14K') || upperName.includes('SL15')) {
+    const p1 = pins[0]?.id || '1';
+    const p2 = pins[1]?.id || '2';
+    return {
+      packageType: 'THT',
+      packageCode: 'Radial_Disc_14mm',
+      mountingType: 'THT',
+      placementClass: 'single-passive',
+      pinPitchMm: 7.5,
+      dimensionsMm: { width: 14.5, height: 16.5, depth: 4.5 },
+      bodyDimensionsMm: { width: 14.5, depth: 4.5, height: 16.5 },
+      courtyardMm: { width: 16.5, depth: 6.5, margin: 0.5 },
+      pads: buildRadialPads(p1, p2, 7.5, 0.8, 1.8),
+    };
+  }
+
+  if (upperFp.includes('DISC_D5') || upperFp.includes('DISC_D7') || upperName.includes('NTCLE100') || upperName.includes('KTY81') || upperName.includes('RXEF050')) {
+    const p1 = pins[0]?.id || '1';
+    const p2 = pins[1]?.id || '2';
+    return {
+      packageType: 'THT',
+      packageCode: 'Radial_Disc_5mm',
+      mountingType: 'THT',
+      placementClass: 'single-passive',
+      pinPitchMm: 5.08,
+      dimensionsMm: { width: 7.5, height: 9.5, depth: 3.5 },
+      bodyDimensionsMm: { width: 7.5, depth: 3.5, height: 9.5 },
+      courtyardMm: { width: 9.0, depth: 5.0, margin: 0.5 },
+      pads: buildRadialPads(p1, p2, 5.08, 0.8, 1.6),
+    };
+  }
+
+  if (upperFp.includes('LDR_5MM') || upperName.includes('GL5528')) {
+    const p1 = pins[0]?.id || '1';
+    const p2 = pins[1]?.id || '2';
+    return {
+      packageType: 'THT',
+      packageCode: 'LDR_5mm',
+      mountingType: 'THT',
+      placementClass: 'single-passive',
+      pinPitchMm: 3.4,
+      dimensionsMm: { width: 5.0, height: 4.0, depth: 5.0 },
+      bodyDimensionsMm: { width: 5.0, depth: 5.0, height: 4.0 },
+      courtyardMm: { width: 6.5, depth: 6.5, margin: 0.4 },
+      pads: buildRadialPads(p1, p2, 3.4, 0.7, 1.5),
+    };
+  }
+
+  if (upperFp.includes('3386P')) {
+    const potPins = pins.length === 3 ? pins : [{ id: '1' }, { id: 'wiper' }, { id: '3' }];
+    return {
+      packageType: 'THT',
+      packageCode: 'Bourns_3386P',
+      mountingType: 'THT',
+      placementClass: 'single-passive',
+      pinPitchMm: 2.54,
+      dimensionsMm: { width: 9.53, height: 9.53, depth: 4.83 },
+      bodyDimensionsMm: { width: 9.53, depth: 4.83, height: 9.53 },
+      courtyardMm: { width: 11.0, depth: 6.5, margin: 0.5 },
+      pads: [
+        { pinId: potPins[0]?.id || '1', pinNumber: 1, xMm: -2.54, yMm: -2.54, drillMm: 0.8, padDiameterMm: 1.6, shape: 'rect' },
+        { pinId: potPins[1]?.id || 'wiper', pinNumber: 2, xMm: 0, yMm: 2.54, drillMm: 0.8, padDiameterMm: 1.6, shape: 'circle' },
+        { pinId: potPins[2]?.id || '3', pinNumber: 3, xMm: 2.54, yMm: -2.54, drillMm: 0.8, padDiameterMm: 1.6, shape: 'circle' },
+      ],
+    };
+  }
+
+  if (upperFp.includes('3362P')) {
+    const potPins = pins.length === 3 ? pins : [{ id: '1' }, { id: 'wiper' }, { id: '3' }];
+    return {
+      packageType: 'THT',
+      packageCode: 'Bourns_3362P',
+      mountingType: 'THT',
+      placementClass: 'single-passive',
+      pinPitchMm: 2.54,
+      dimensionsMm: { width: 6.6, height: 6.6, depth: 4.7 },
+      bodyDimensionsMm: { width: 6.6, depth: 4.7, height: 6.6 },
+      courtyardMm: { width: 8.0, depth: 6.0, margin: 0.5 },
+      pads: [
+        { pinId: potPins[0]?.id || '1', pinNumber: 1, xMm: -2.54, yMm: -2.54, drillMm: 0.8, padDiameterMm: 1.6, shape: 'rect' },
+        { pinId: potPins[1]?.id || 'wiper', pinNumber: 2, xMm: 0, yMm: 2.54, drillMm: 0.8, padDiameterMm: 1.6, shape: 'circle' },
+        { pinId: potPins[2]?.id || '3', pinNumber: 3, xMm: 2.54, yMm: -2.54, drillMm: 0.8, padDiameterMm: 1.6, shape: 'circle' },
+      ],
+    };
+  }
+
+  if (upperFp.includes('3314J')) {
+    const potPins = pins.length === 3 ? pins : [{ id: '1' }, { id: 'wiper' }, { id: '3' }];
+    return {
+      packageType: 'SMD',
+      packageCode: 'Bourns_3314J',
+      mountingType: 'SMD',
+      placementClass: 'single-passive',
+      pinPitchMm: 2.3,
+      dimensionsMm: { width: 4.5, height: 2.55, depth: 4.5 },
+      bodyDimensionsMm: { width: 4.5, depth: 4.5, height: 2.55 },
+      courtyardMm: { width: 5.5, depth: 5.5, margin: 0.3 },
+      pads: [
+        { pinId: potPins[0]?.id || '1', pinNumber: 1, xMm: -2.3, yMm: -1.5, drillMm: 0, padDiameterMm: 1.0, shape: 'rect' },
+        { pinId: potPins[1]?.id || 'wiper', pinNumber: 2, xMm: 0, yMm: 1.5, drillMm: 0, padDiameterMm: 1.2, shape: 'rect' },
+        { pinId: potPins[2]?.id || '3', pinNumber: 3, xMm: 2.3, yMm: -1.5, drillMm: 0, padDiameterMm: 1.0, shape: 'rect' },
+      ],
+    };
+  }
+
+  if (upperFp.includes('PTA4543') || upperFp.includes('SLIDE')) {
+    const potPins = pins.length === 3 ? pins : [{ id: '1' }, { id: 'wiper' }, { id: '3' }];
+    return {
+      packageType: 'THT',
+      packageCode: 'Slide_PTA4543',
+      mountingType: 'THT',
+      placementClass: 'single-passive',
+      pinPitchMm: 35.0,
+      dimensionsMm: { width: 60.0, height: 8.0, depth: 9.0 },
+      bodyDimensionsMm: { width: 60.0, depth: 9.0, height: 8.0 },
+      courtyardMm: { width: 65.0, depth: 12.0, margin: 0.5 },
+      pads: buildInlinePads(potPins, 17.5, 0, 1.0, 2.0),
+    };
+  }
+
+  if (upperFp.includes('3590S')) {
+    const potPins = pins.length === 3 ? pins : [{ id: '1' }, { id: 'wiper' }, { id: '3' }];
+    return {
+      packageType: 'THT',
+      packageCode: 'Bourns_3590S',
+      mountingType: 'THT',
+      placementClass: 'industrial-equipment',
+      pinPitchMm: 5.08,
+      dimensionsMm: { width: 22.0, height: 25.0, depth: 22.0 },
+      bodyDimensionsMm: { width: 22.0, depth: 22.0, height: 25.0 },
+      courtyardMm: { width: 26.0, depth: 26.0, margin: 1.0 },
+      pads: buildInlinePads(potPins, 5.08, 0, 1.2, 2.4),
+    };
+  }
+
+  if (upperFp.includes('RK09K') || upperFp.includes('RV24') || upperFp.includes('RHEOSTAT') || upperFp.includes('RT25')) {
+    const potPins = pins.length === 3 ? pins : [{ id: '1' }, { id: 'wiper' }, { id: '3' }];
+    return {
+      packageType: 'THT',
+      packageCode: 'Potentiometer_Rotary',
+      mountingType: 'THT',
+      placementClass: 'industrial-equipment',
+      pinPitchMm: 5.0,
+      dimensionsMm: { width: 16.0, height: 18.0, depth: 12.0 },
+      bodyDimensionsMm: { width: 16.0, depth: 12.0, height: 18.0 },
+      courtyardMm: { width: 19.0, depth: 15.0, margin: 0.8 },
+      pads: buildInlinePads(potPins, 5.0, 0, 1.2, 2.2),
+    };
+  }
+  if (isResistor && (upperFp.includes('0805') || (comp.packageType === 'SMD' && (upperFp.includes('0805') || upperName.includes('0805'))))) {
+    const p1 = pins[0]?.id || '1';
+    const p2 = pins[1]?.id || '2';
+    return {
+      packageType: 'SMD',
+      packageCode: '0805',
+      mountingType: 'SMD',
+      placementClass: 'single-passive',
+      pinPitchMm: 2.0,
+      dimensionsMm: { width: 2.0, height: 0.6, depth: 1.25 },
+      bodyDimensionsMm: { width: 2.0, depth: 1.25, height: 0.6 },
+      courtyardMm: { width: 3.2, depth: 2.0, margin: 0.25 },
+      pads: buildSmdChipPads(p1, p2, 2.0, 1.0, 1.25),
+    };
+  }
+
+  if (isResistor && (upperFp.includes('1206') || (comp.packageType === 'SMD' && (upperFp.includes('1206') || upperName.includes('1206'))))) {
+    const p1 = pins[0]?.id || '1';
+    const p2 = pins[1]?.id || '2';
+    return {
+      packageType: 'SMD',
+      packageCode: '1206',
+      mountingType: 'SMD',
+      placementClass: 'single-passive',
+      pinPitchMm: 3.2,
+      dimensionsMm: { width: 3.2, height: 0.8, depth: 1.6 },
+      bodyDimensionsMm: { width: 3.2, depth: 1.6, height: 0.8 },
+      courtyardMm: { width: 4.4, depth: 2.4, margin: 0.25 },
+      pads: buildSmdChipPads(p1, p2, 3.2, 1.2, 1.6),
+    };
+  }
+
+  if (isResistor && (upperFp.includes('2512') || (comp.packageType === 'SMD' && upperFp.includes('2512')))) {
+    const p1 = pins[0]?.id || '1';
+    const p2 = pins[1]?.id || '2';
+    return {
+      packageType: 'SMD',
+      packageCode: '2512',
+      mountingType: 'SMD',
+      placementClass: 'single-passive',
+      pinPitchMm: 5.6,
+      dimensionsMm: { width: 6.3, height: 0.9, depth: 3.2 },
+      bodyDimensionsMm: { width: 6.3, depth: 3.2, height: 0.9 },
+      courtyardMm: { width: 7.6, depth: 4.0, margin: 0.3 },
+      pads: buildSmdChipPads(p1, p2, 5.6, 2.0, 3.2),
+    };
+  }
+
+  if (upperFp.includes('MELF')) {
+    const p1 = pins[0]?.id || '1';
+    const p2 = pins[1]?.id || '2';
+    return {
+      packageType: 'SMD',
+      packageCode: 'MELF_0207',
+      mountingType: 'SMD',
+      placementClass: 'single-passive',
+      pinPitchMm: 5.0,
+      dimensionsMm: { width: 5.8, height: 2.2, depth: 2.2 },
+      bodyDimensionsMm: { width: 5.8, depth: 2.2, height: 2.2 },
+      courtyardMm: { width: 7.2, depth: 3.0, margin: 0.3 },
+      pads: buildSmdChipPads(p1, p2, 5.0, 1.6, 2.4),
+    };
+  }
+
+  if (upperFp.includes('3296W')) {
+    const potPins = pins.length === 3 ? pins : [{ id: 'A' }, { id: 'Wiper' }, { id: 'B' }];
+    return {
+      packageType: 'THT',
+      packageCode: 'Bourns_3296W',
+      mountingType: 'THT',
+      placementClass: 'single-passive',
+      pinPitchMm: 2.54,
+      dimensionsMm: { width: 9.53, height: 10.0, depth: 4.83 },
+      bodyDimensionsMm: { width: 9.53, depth: 4.83, height: 10.0 },
+      courtyardMm: { width: 11.0, depth: 6.0, margin: 0.5 },
+      pads: buildInlinePads(potPins, 2.54, 0, 0.9, 1.8),
+    };
+  }
+
+  if (upperFp.includes('POWER_L22') || upperFp.includes('SQP')) {
+    const p1 = pins[0]?.id || '1';
+    const p2 = pins[1]?.id || '2';
+    return {
+      packageType: 'THT',
+      packageCode: 'SQP5W_Ceramic',
+      mountingType: 'THT',
+      placementClass: 'single-passive',
+      pinPitchMm: 25.4,
+      dimensionsMm: { width: 22.0, height: 9.5, depth: 9.0 },
+      bodyDimensionsMm: { width: 22.0, depth: 9.0, height: 9.5 },
+      courtyardMm: { width: 27.0, depth: 11.0, margin: 0.8 },
+      pads: buildAxialPads(p1, p2, 25.4, 1.0, 2.2),
+    };
+  }
+
+  if (upperFp.includes('HS25') || upperFp.includes('POWER_L27')) {
+    const p1 = pins[0]?.id || '1';
+    const p2 = pins[1]?.id || '2';
+    return {
+      packageType: 'Chassis',
+      packageCode: 'HS25_Chassis',
+      mountingType: 'Chassis',
+      placementClass: 'industrial-equipment',
+      pinPitchMm: 35.0,
+      dimensionsMm: { width: 27.0, height: 14.0, depth: 14.0 },
+      bodyDimensionsMm: { width: 27.0, depth: 14.0, height: 14.0 },
+      courtyardMm: { width: 38.0, depth: 18.0, margin: 1.0 },
+      pads: buildAxialPads(p1, p2, 35.0, 2.0, 3.5),
+    };
+  }
 
   // 1. Core Real Parts (Infineon, ST, TI, Microchip)
   // 1A. IRLZ44N / IRF540N / Power MOSFET (TO-220, Infineon)
@@ -1101,9 +1538,11 @@ export function resolvePhysicalSpec(
         type: string;
         name?: string;
         category?: string;
+  category25Id?: string;
         subCategory?: string;
         footprint?: string;
         packageType?: string;
+  mountingType?: string;
         pins?: Array<{ id: string; name: string }>;
         parameters?: Record<string, unknown>;
         physicalSpec?: PhysicalSpec;
@@ -1155,6 +1594,7 @@ export function resolveComponentMetadata(comp: {
   type: string;
   name?: string;
   category?: string;
+  category25Id?: string;
   subCategory?: string;
 }): {
   libraryTier: LibraryTier;

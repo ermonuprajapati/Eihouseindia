@@ -31,15 +31,18 @@ import {
   Hand,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { Component3D, Wire3D, CircuitComponent, CircuitWire } from '@/modules/engineering-lab/types';
+import { Component3D, Wire3D, CircuitComponent, CircuitWire, ComponentPin } from '@/modules/engineering-lab/types';
 
 declare module '@/modules/engineering-lab/types' {
   interface Component3D {
     rotX?: number;
     rotZ?: number;
+    templateId?: string;
+    footprint?: string;
   }
 }
 import { COMPONENT_CATALOG } from '../circuit-engine/component-catalog';
+import { getTaxonomyEntryById } from '../circuit-engine/taxonomy';
 import {
   MASTER_25_CATEGORIES,
   getCategory25ForComponent,
@@ -919,7 +922,7 @@ export function getComponentPinLabels(comp: Component3D): PinLabelItem[] {
   if (catItem?.pins && catItem.pins.length > 0) {
     const pinCount = catItem.pins.length;
     const startX = -((pinCount - 1) * 2.54) / 2;
-    return catItem.pins.map((p, i) => ({
+    return catItem.pins.map((p: ComponentPin, i: number) => ({
       id: p.id,
       label: p.name || (p as unknown as { label?: string }).label || p.id,
       localPos: [startX + i * 2.54, 4.0, 0] as [number, number, number],
@@ -1324,6 +1327,7 @@ export function Studio3DCanvas({
   const [libSearch, setLibSearch] = useState('');
   const [libTier, setLibTier] = useState<'all' | 'generic' | 'real' | 'industrial'>('all');
   const [libCategory25, setLibCategory25] = useState<string>('all');
+  const [libFamilyType, setLibFamilyType] = useState<string>('all');
   const [libSubCategory, setLibSubCategory] = useState<string>('all');
   const [toolMode3D, setToolMode3D] = useState<'inspect' | 'wire'>('inspect');
   const [isPanMode, setIsPanMode] = useState<boolean>(false);
@@ -1397,27 +1401,47 @@ export function Studio3DCanvas({
     );
   }, [components3d, onToggleMcuUsb, onUpdateComponent3D]);
 
+  const available3DFamilyTypes = useMemo(() => {
+    const families = new Set<string>();
+    COMPONENT_CATALOG.forEach((item) => {
+      const cat25 = getCategory25ForComponent(item);
+      const matchCat = libCategory25 === 'all' || cat25.id === libCategory25;
+      const matchTier = libTier === 'all' || (item.libraryTier || 'generic') === libTier;
+      if (matchCat && matchTier && item.familyType) {
+        families.add(item.familyType);
+      }
+    });
+    return Array.from(families).sort();
+  }, [libCategory25, libTier]);
+
   const available3DSubCategories = useMemo(() => {
     const subs = new Set<string>();
     COMPONENT_CATALOG.forEach((item) => {
       const cat25 = getCategory25ForComponent(item);
       const matchCat = libCategory25 === 'all' || cat25.id === libCategory25;
       const matchTier = libTier === 'all' || (item.libraryTier || 'generic') === libTier;
+      const matchFam = libFamilyType === 'all' || item.familyType === libFamilyType;
       const q = libSearch.toLowerCase().trim();
       const matchSearch =
         !q ||
         item.name.toLowerCase().includes(q) ||
         item.type.toLowerCase().includes(q) ||
+        (item.defaultValue && item.defaultValue.toLowerCase().includes(q)) ||
+        (item.familyType && item.familyType.toLowerCase().includes(q)) ||
+        (item.subType && item.subType.toLowerCase().includes(q)) ||
+        (item.subSubType && item.subSubType.toLowerCase().includes(q)) ||
+        (item.series && item.series.toLowerCase().includes(q)) ||
         (item.description && item.description.toLowerCase().includes(q)) ||
         (item.partNumber && item.partNumber.toLowerCase().includes(q)) ||
         (item.manufacturer && item.manufacturer.toLowerCase().includes(q)) ||
         (item.physicalSpec?.packageCode && item.physicalSpec.packageCode.toLowerCase().includes(q));
-      if (matchCat && matchTier && matchSearch && item.subCategory) {
-        subs.add(item.subCategory);
+      const sub = item.subType || item.subCategory;
+      if (matchCat && matchTier && matchFam && matchSearch && sub) {
+        subs.add(sub);
       }
     });
     return Array.from(subs).sort();
-  }, [libCategory25, libTier, libSearch]);
+  }, [libCategory25, libTier, libFamilyType, libSearch]);
 
   const filteredLibrary = useMemo(() => {
     const q = libSearch.toLowerCase().trim();
@@ -1425,18 +1449,24 @@ export function Studio3DCanvas({
       const cat25 = getCategory25ForComponent(item);
       const matchCat = libCategory25 === 'all' || cat25.id === libCategory25;
       const matchTier = libTier === 'all' || (item.libraryTier || 'generic') === libTier;
-      const matchSub = libSubCategory === 'all' || item.subCategory === libSubCategory;
+      const matchFam = libFamilyType === 'all' || item.familyType === libFamilyType;
+      const matchSub = libSubCategory === 'all' || (item.subType || item.subCategory) === libSubCategory;
       const matchSearch =
         !q ||
         item.name.toLowerCase().includes(q) ||
         item.type.toLowerCase().includes(q) ||
+        (item.defaultValue && item.defaultValue.toLowerCase().includes(q)) ||
+        (item.familyType && item.familyType.toLowerCase().includes(q)) ||
+        (item.subType && item.subType.toLowerCase().includes(q)) ||
+        (item.subSubType && item.subSubType.toLowerCase().includes(q)) ||
+        (item.series && item.series.toLowerCase().includes(q)) ||
         (item.description && item.description.toLowerCase().includes(q)) ||
         (item.partNumber && item.partNumber.toLowerCase().includes(q)) ||
         (item.manufacturer && item.manufacturer.toLowerCase().includes(q)) ||
         (item.physicalSpec?.packageCode && item.physicalSpec.packageCode.toLowerCase().includes(q));
-      return matchCat && matchTier && matchSub && matchSearch;
+      return matchCat && matchTier && matchFam && matchSub && matchSearch;
     });
-  }, [libCategory25, libTier, libSubCategory, libSearch]);
+  }, [libCategory25, libTier, libFamilyType, libSubCategory, libSearch]);
 
   // Keyboard shortcut listener (R to rotate 45°, Arrows/Page to nudge, Delete to remove, Esc to cancel wire)
   useEffect(() => {
@@ -2326,6 +2356,317 @@ export function Studio3DCanvas({
 
           if (comp.type === 'RESISTOR') {
             const isBurned = Boolean(simState?.status === 'BURNED' || simState?.burned);
+            const taxEntry = comp.templateId ? getTaxonomyEntryById(comp.templateId) : undefined;
+            const cadDesc = taxEntry?.cad3dDescriptor;
+            const isSmd = cadDesc?.bodyShape === 'smd_chip' || cadDesc?.smdBreakoutAdapter || comp.templateId?.includes('smd') || comp.footprint?.includes('SMD') || comp.parameters?.packageType === 'SMD';
+            const isCement = cadDesc?.bodyShape === 'cement_block' || comp.templateId?.includes('sqp');
+            const isChassis = cadDesc?.bodyShape === 'chassis_finned' || comp.templateId?.includes('hs25') || comp.templateId?.includes('chassis');
+            const isMetalFilm = comp.templateId?.includes('mrs25') || comp.templateId?.includes('metal_film') || cadDesc?.bodyColor === '#0284c7';
+
+            if (isSmd) {
+              // 2-Pin SMD-to-DIP Carrier Board Breakout Adapter for Breadboard Seating
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  {/* Green PCB Carrier Board */}
+                  <mesh position={[0, 1.2, 0]}>
+                    <boxGeometry args={[12.0, 1.6, 6.0]} />
+                    <meshStandardMaterial color={isSelected ? '#22c55e' : '#15803d'} roughness={0.3} />
+                  </mesh>
+                  {/* Top SMD Resistor Chip */}
+                  <mesh position={[0, 2.4, 0]}>
+                    <boxGeometry args={[3.2, 0.8, 1.6]} />
+                    <meshStandardMaterial color={isBurned ? '#18181b' : '#1e293b'} roughness={0.6} />
+                  </mesh>
+                  {/* SMD Chip Silver End Caps */}
+                  <mesh position={[-1.4, 2.4, 0]}>
+                    <boxGeometry args={[0.5, 0.82, 1.62]} />
+                    <meshStandardMaterial color="#cbd5e1" metalness={0.9} roughness={0.2} />
+                  </mesh>
+                  <mesh position={[1.4, 2.4, 0]}>
+                    <boxGeometry args={[0.5, 0.82, 1.62]} />
+                    <meshStandardMaterial color="#cbd5e1" metalness={0.9} roughness={0.2} />
+                  </mesh>
+                  {/* 2 THT Header Pins (spaced 7.62mm apart for standard breadboard holes) */}
+                  {[-3.81, 3.81].map((px, i) => {
+                    const pinId = i === 0 ? '1' : '2';
+                    const isHovered = hoveredPinInfo?.compId === comp.id && hoveredPinInfo?.pinName === pinId;
+                    return (
+                      <group key={i} position={[px, 0, 0]}>
+                        <mesh position={[0, -2.5, 0]}>
+                          <cylinderGeometry args={[0.35, 0.35, 6.0, 8]} />
+                          <meshStandardMaterial color="#cbd5e1" metalness={0.9} />
+                        </mesh>
+                        <mesh material={new THREE.MeshBasicMaterial({ color: isHovered ? '#38bdf8' : '#cbd5e1' })}>
+                          <sphereGeometry args={[isHovered ? 0.9 : 0.6, 12, 12]} />
+                        </mesh>
+                        <mesh
+                          renderOrder={100}
+                          onPointerDown={(e) => e.stopPropagation()}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            const pPos = getPinWorld3D(comp.id, pinId);
+                            handlePinClick(comp.id, pinId, pPos);
+                          }}
+                          onPointerOver={(e) => {
+                            e.stopPropagation();
+                            setHoveredPinInfo({ compId: comp.id, pinName: pinId });
+                          }}
+                          onPointerOut={(e) => {
+                            e.stopPropagation();
+                            setHoveredPinInfo(null);
+                          }}
+                        >
+                          <sphereGeometry args={[2.0, 8, 8]} />
+                          <meshBasicMaterial visible={false} />
+                        </mesh>
+                      </group>
+                    );
+                  })}
+                </group>
+              );
+            }
+
+            if (isCement) {
+              // High-Power Ceramic Cement Block Resistor (e.g. SQP5W)
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  <mesh position={[0, 4.5, 0]}>
+                    <boxGeometry args={[18.0, 9.0, 9.0]} />
+                    <meshStandardMaterial color={isSelected ? '#38bdf8' : (isBurned ? '#27272a' : '#f8fafc')} roughness={0.9} />
+                  </mesh>
+                  {[-11.5, 11.5].map((px, i) => {
+                    const pinId = i === 0 ? '1' : '2';
+                    const isHovered = hoveredPinInfo?.compId === comp.id && hoveredPinInfo?.pinName === pinId;
+                    return (
+                      <group key={i} position={[px, 4.5, 0]}>
+                        <mesh position={[0, -3.5, 0]}>
+                          <cylinderGeometry args={[0.45, 0.45, 8.0, 8]} />
+                          <meshStandardMaterial color="#cbd5e1" metalness={0.9} />
+                        </mesh>
+                        <mesh material={new THREE.MeshBasicMaterial({ color: isHovered ? '#38bdf8' : '#cbd5e1' })}>
+                          <sphereGeometry args={[isHovered ? 1.0 : 0.7, 12, 12]} />
+                        </mesh>
+                        <mesh
+                          renderOrder={100}
+                          onPointerDown={(e) => e.stopPropagation()}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            const pPos = getPinWorld3D(comp.id, pinId);
+                            handlePinClick(comp.id, pinId, pPos);
+                          }}
+                          onPointerOver={(e) => {
+                            e.stopPropagation();
+                            setHoveredPinInfo({ compId: comp.id, pinName: pinId });
+                          }}
+                          onPointerOut={(e) => {
+                            e.stopPropagation();
+                            setHoveredPinInfo(null);
+                          }}
+                        >
+                          <sphereGeometry args={[2.5, 8, 8]} />
+                          <meshBasicMaterial visible={false} />
+                        </mesh>
+                      </group>
+                    );
+                  })}
+                </group>
+              );
+            }
+
+            if (isChassis) {
+              // Aluminum Finned Chassis Mount Power Resistor (e.g. HS25)
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  <mesh position={[0, 5.0, 0]}>
+                    <boxGeometry args={[22.0, 10.0, 12.0]} />
+                    <meshStandardMaterial color={isSelected ? '#38bdf8' : (isBurned ? '#3f3f46' : '#eab308')} metalness={0.7} roughness={0.3} />
+                  </mesh>
+                  {[-14.0, 14.0].map((px, i) => {
+                    const pinId = i === 0 ? '1' : '2';
+                    const isHovered = hoveredPinInfo?.compId === comp.id && hoveredPinInfo?.pinName === pinId;
+                    return (
+                      <group key={i} position={[px, 5.0, 0]}>
+                        <mesh position={[0, -4.0, 0]}>
+                          <cylinderGeometry args={[0.5, 0.5, 9.0, 8]} />
+                          <meshStandardMaterial color="#cbd5e1" metalness={0.9} />
+                        </mesh>
+                        <mesh material={new THREE.MeshBasicMaterial({ color: isHovered ? '#38bdf8' : '#cbd5e1' })}>
+                          <sphereGeometry args={[isHovered ? 1.0 : 0.7, 12, 12]} />
+                        </mesh>
+                        <mesh
+                          renderOrder={100}
+                          onPointerDown={(e) => e.stopPropagation()}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            const pPos = getPinWorld3D(comp.id, pinId);
+                            handlePinClick(comp.id, pinId, pPos);
+                          }}
+                          onPointerOver={(e) => {
+                            e.stopPropagation();
+                            setHoveredPinInfo({ compId: comp.id, pinName: pinId });
+                          }}
+                          onPointerOut={(e) => {
+                            e.stopPropagation();
+                            setHoveredPinInfo(null);
+                          }}
+                        >
+                          <sphereGeometry args={[2.5, 8, 8]} />
+                          <meshBasicMaterial visible={false} />
+                        </mesh>
+                      </group>
+                    );
+                  })}
+                </group>
+              );
+            }
+
+            if (isMetalFilm) {
+              // Precision Metal Film Resistor (Axial Blue Body #0284c7)
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  <mesh position={[0, 4.0, 0]} rotation={[0, 0, Math.PI / 2]}>
+                    <cylinderGeometry args={[1.6, 1.6, 6.8, 16]} />
+                    <meshStandardMaterial color={isSelected ? '#38bdf8' : (isBurned ? '#18181b' : '#0284c7')} roughness={0.4} />
+                  </mesh>
+                  {[-5.08, 5.08].map((px, i) => {
+                    const pinId = i === 0 ? '1' : '2';
+                    const isHovered = hoveredPinInfo?.compId === comp.id && hoveredPinInfo?.pinName === pinId;
+                    return (
+                      <group key={i} position={[px, 4.0, 0]}>
+                        <mesh position={[0, -3.0, 0]}>
+                          <cylinderGeometry args={[0.3, 0.3, 7.0, 8]} />
+                          <meshStandardMaterial color="#cbd5e1" metalness={0.9} />
+                        </mesh>
+                        <mesh material={new THREE.MeshBasicMaterial({ color: isHovered ? '#38bdf8' : '#cbd5e1' })}>
+                          <sphereGeometry args={[isHovered ? 0.9 : 0.6, 12, 12]} />
+                        </mesh>
+                        <mesh
+                          renderOrder={100}
+                          onPointerDown={(e) => e.stopPropagation()}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            const pPos = getPinWorld3D(comp.id, pinId);
+                            handlePinClick(comp.id, pinId, pPos);
+                          }}
+                          onPointerOver={(e) => {
+                            e.stopPropagation();
+                            setHoveredPinInfo({ compId: comp.id, pinName: pinId });
+                          }}
+                          onPointerOut={(e) => {
+                            e.stopPropagation();
+                            setHoveredPinInfo(null);
+                          }}
+                        >
+                          <sphereGeometry args={[2.0, 8, 8]} />
+                          <meshBasicMaterial visible={false} />
+                        </mesh>
+                      </group>
+                    );
+                  })}
+                </group>
+              );
+            }
+
+            const isRadialDisc = cadDesc?.bodyShape === 'radial_disc' || comp.templateId?.includes('ntc') || comp.templateId?.includes('mov') || comp.templateId?.includes('ptc') || comp.templateId?.includes('ldr');
+            if (isRadialDisc) {
+              const discColor = cadDesc?.bodyColor || (comp.templateId?.includes('mov') ? '#0284c7' : comp.templateId?.includes('ntc') ? '#0f172a' : comp.templateId?.includes('pptc') ? '#eab308' : '#fbbf24');
+              const pitch = comp.templateId?.includes('mov') ? 7.5 : 5.08;
+              const halfPitch = pitch / 2;
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  <mesh position={[0, 6.0, 0]} rotation={[Math.PI / 2, 0, 0]}>
+                    <cylinderGeometry args={[4.5, 4.5, 2.2, 24]} />
+                    <meshStandardMaterial color={isSelected ? '#38bdf8' : (isBurned ? '#18181b' : discColor)} roughness={0.6} />
+                  </mesh>
+                  {[-halfPitch, halfPitch].map((px, i) => {
+                    const pinId = i === 0 ? '1' : '2';
+                    const isHovered = hoveredPinInfo?.compId === comp.id && hoveredPinInfo?.pinName === pinId;
+                    return (
+                      <group key={i} position={[px, 6.0, 0]}>
+                        <mesh position={[0, -4.5, 0]}>
+                          <cylinderGeometry args={[0.3, 0.3, 8.0, 8]} />
+                          <meshStandardMaterial color="#cbd5e1" metalness={0.9} />
+                        </mesh>
+                        <mesh material={new THREE.MeshBasicMaterial({ color: isHovered ? '#38bdf8' : '#cbd5e1' })}>
+                          <sphereGeometry args={[isHovered ? 0.9 : 0.6, 12, 12]} />
+                        </mesh>
+                        <mesh
+                          renderOrder={100}
+                          onPointerDown={(e) => e.stopPropagation()}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            const pPos = getPinWorld3D(comp.id, pinId);
+                            handlePinClick(comp.id, pinId, pPos);
+                          }}
+                          onPointerOver={(e) => {
+                            e.stopPropagation();
+                            setHoveredPinInfo({ compId: comp.id, pinName: pinId });
+                          }}
+                          onPointerOut={(e) => {
+                            e.stopPropagation();
+                            setHoveredPinInfo(null);
+                          }}
+                        >
+                          <sphereGeometry args={[2.0, 8, 8]} />
+                          <meshBasicMaterial visible={false} />
+                        </mesh>
+                      </group>
+                    );
+                  })}
+                </group>
+              );
+            }
+
             return (
               <group
                 key={comp.id}
@@ -3904,25 +4245,49 @@ export function Studio3DCanvas({
             })}
           </div>
 
-          {/* 25 Master Engineering Categories Dropdown */}
-          <div className="relative">
-            <select
-              value={libCategory25}
-              onChange={(e) => {
-                setLibCategory25(e.target.value);
-                setLibSubCategory('all');
-              }}
-              className="w-full appearance-none bg-slate-950 border border-slate-700 hover:border-slate-600 rounded-md px-2 py-1.5 text-[11px] font-mono text-slate-200 focus:outline-none focus:border-cyan-500 cursor-pointer pr-6 truncate"
-              title="Filter by 25 Master Engineering Categories"
-            >
-              <option value="all">⚡ All Categories (25)</option>
-              {MASTER_25_CATEGORIES.map((cat) => (
-                <option key={cat.id} value={cat.id}>
-                  {cat.label}
-                </option>
-              ))}
-            </select>
-            <ChevronDown className="w-3 h-3 absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+          {/* Level 1 Category & Level 2 Family Type Dropdowns */}
+          <div className="grid grid-cols-2 gap-1.5">
+            <div className="relative">
+              <select
+                value={libCategory25}
+                onChange={(e) => {
+                  setLibCategory25(e.target.value);
+                  setLibFamilyType('all');
+                  setLibSubCategory('all');
+                }}
+                className="w-full appearance-none bg-slate-950 border border-slate-700 hover:border-slate-600 rounded-md px-2 py-1.5 text-[11px] font-mono text-slate-200 focus:outline-none focus:border-cyan-500 cursor-pointer pr-6 truncate"
+                title="Filter by 25 Master Engineering Categories (Level 1)"
+              >
+                <option value="all">⚡ All Categories (25)</option>
+                {MASTER_25_CATEGORIES.map((cat) => (
+                  <option key={cat.id} value={cat.id}>
+                    {cat.label}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="w-3 h-3 absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+            </div>
+
+            <div className="relative">
+              <select
+                value={libFamilyType}
+                onChange={(e) => {
+                  setLibFamilyType(e.target.value);
+                  setLibSubCategory('all');
+                }}
+                disabled={available3DFamilyTypes.length === 0}
+                className="w-full appearance-none bg-slate-950 border border-slate-700 hover:border-slate-600 disabled:opacity-50 disabled:cursor-not-allowed rounded-md px-2 py-1.5 text-[11px] font-mono text-slate-200 focus:outline-none focus:border-cyan-500 cursor-pointer pr-6 truncate"
+                title="Filter by Family Type (Level 2)"
+              >
+                <option value="all">📦 All Family Types</option>
+                {available3DFamilyTypes.map((fam) => (
+                  <option key={fam} value={fam}>
+                    {fam}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="w-3 h-3 absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+            </div>
           </div>
 
           {/* Subcategory Filter Pills when options exist */}
@@ -3959,7 +4324,8 @@ export function Studio3DCanvas({
             {filteredLibrary.map((item) => {
               const simInfo = getSimulationBadgeInfo(item.simulationStatus);
               const pkgCode = item.physicalSpec?.packageCode || item.packageType || 'THT';
-              const shortName = item.name
+              const displayName = item.subSubType || item.name;
+              const shortName = displayName
                 .replace(/\(ATmega2560\)/gi, '')
                 .replace(/\(ATmega328P\)/gi, '')
                 .replace(/R3|V3/gi, '')
@@ -3968,7 +4334,7 @@ export function Studio3DCanvas({
 
               return (
                 <button
-                  key={item.type + item.name}
+                  key={item.templateId || (item.type + item.name)}
                   onClick={() => {
                     const countOfType = components3d.filter((c) => c.type === item.type).length;
                     const offsetX = countOfType > 0 ? (countOfType % 2 === 1 ? countOfType * 35 : -countOfType * 35) : 0;
@@ -3977,7 +4343,7 @@ export function Studio3DCanvas({
                     let defPos: [number, number, number] = [0, 8.5, 0];
                     if (item.type.includes('MEGA') || item.type === 'ARDUINO_UNO') defPos = [0, 0, 65];
                     else if (item.type.includes('BATTERY')) defPos = [-95, 0, 0];
-                    else if (item.type === 'TIMER_555' || item.type.includes('74HC') || item.type.includes('DIP')) defPos = [-3.81, 8.5, 0];
+                    else if (item.type === 'TIMER_555' || item.type.includes('74HC') || item.type.includes('DIP') || item.footprint?.includes('DIP') || item.templateId?.includes('digital') || item.templateId?.includes('mcp') || item.templateId?.includes('x9c')) defPos = [-3.81, 8.5, 0];
                     else if (item.type.includes('PICO') || item.type.includes('NANO') || item.type.includes('ESP32')) defPos = [-5.08, 8.5, 0];
                     else if (item.type === 'RESISTOR' || item.type === 'DIODE' || item.type === 'LED' || item.type.includes('CAPACITOR')) defPos = [10, 8.5, -3.34];
 
@@ -3991,6 +4357,8 @@ export function Studio3DCanvas({
                       y3d: defPos[1],
                       z3d: defPos[2] + offsetZ,
                       rotY: 0,
+                      templateId: item.templateId,
+                      footprint: item.footprint,
                     };
                     onAddComponent3D(newComp);
                     setIsAddDrawerOpen(false);

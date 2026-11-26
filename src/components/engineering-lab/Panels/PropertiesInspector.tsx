@@ -1,13 +1,14 @@
 'use client';
 
 import React, { useRef, useEffect, useState } from 'react';
-import { CircuitComponent, CircuitWire, WireRoutingStyle } from '@/modules/engineering-lab/types';
+import { CircuitComponent, CircuitWire, WireRoutingStyle, PadSpec } from '@/modules/engineering-lab/types';
 import { COMPONENT_CATALOG } from '@/modules/engineering-lab/circuit-engine/component-catalog';
 import {
   resolvePhysicalSpec,
   resolveComponentMetadata,
 } from '@/modules/engineering-lab/circuit-engine/component-physical-registry';
 import { getSimulationBadgeInfo } from '@/modules/engineering-lab/circuit-engine/component-categories-25';
+import { getTaxonomyEntryById } from '@/modules/engineering-lab/circuit-engine/taxonomy';
 import { Sliders, RotateCw, Trash2, Zap, X, FlipHorizontal, ChevronLeft, ChevronRight, Copy, Cable, Check, Unplug, Cpu } from 'lucide-react';
 
 interface PropertiesInspectorProps {
@@ -2106,7 +2107,7 @@ export function PropertiesInspector({
                   let minY = -cdMm / 2;
                   let maxY = cdMm / 2;
 
-                  pads.forEach((p) => {
+                  pads.forEach((p: PadSpec) => {
                     const r = (p.padDiameterMm || 1.8) / 2;
                     if (p.xMm - r < minX) minX = p.xMm - r;
                     if (p.xMm + r > maxX) maxX = p.xMm + r;
@@ -2233,7 +2234,7 @@ export function PropertiesInspector({
                             </text>
 
                             {/* Real Plated Pads with Gold Copper Plating, Drills & Pin Numbers */}
-                            {pads.map((pad, idx) => {
+                            {pads.map((pad: PadSpec, idx: number) => {
                               const dia = pad.padDiameterMm || 1.8;
                               const hole = pad.drillMm || 0.9;
                               const isSquare = pad.shape === 'rect' || idx === 0 || pad.pinNumber === 1 || pad.pinNumber === '1';
@@ -2277,6 +2278,103 @@ export function PropertiesInspector({
                             })}
                           </svg>
                         </div>
+                      </div>
+                    </div>
+                  );
+                })()}
+
+                {/* 6. Datasheet & Package Specifications */}
+                {(() => {
+                  const tax = component.templateId ? getTaxonomyEntryById(component.templateId) : undefined;
+                  const family = component.familyType || tax?.familyType;
+                  const subType = component.subType || tax?.subType;
+                  const subSubType = component.subSubType || tax?.subSubType;
+                  const series = component.series || tax?.series;
+                  const mfr = component.manufacturer || tax?.manufacturer;
+                  const mpn = component.partNumber || component.manufacturerPartNumber || tax?.partNumber || tax?.manufacturerPartNumber;
+                  const tempMin = component.operatingTempMinC ?? tax?.operatingTempMinC;
+                  const tempMax = component.operatingTempMaxC ?? tax?.operatingTempMaxC;
+                  const ratings = tax?.datasheetRatings || {};
+                  const ratingEntries = Object.entries(ratings);
+
+                  if (!family && !subType && !subSubType && !series && ratingEntries.length === 0) {
+                    return null;
+                  }
+
+                  return (
+                    <div className="space-y-2 pt-2 border-t border-slate-800/80">
+                      <div className="flex items-center justify-between">
+                        <label className="text-[10px] uppercase font-mono text-cyan-400 font-semibold flex items-center gap-1">
+                          <span>📋 Datasheet &amp; Package Specifications</span>
+                        </label>
+                        {component.lockedDatasheetRatings && (
+                          <span className="text-[9px] font-mono text-amber-400 bg-amber-950/60 px-1.5 py-0.2 rounded border border-amber-800/40">
+                            Locked Ratings
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="bg-slate-950 border border-slate-800 rounded p-2 text-[10px] font-mono space-y-1.5">
+                        {family && (
+                          <div className="flex justify-between items-center text-slate-300">
+                            <span className="text-slate-500">Family Type:</span>
+                            <span className="font-semibold text-cyan-300">{family}</span>
+                          </div>
+                        )}
+                        {subType && (
+                          <div className="flex justify-between items-center text-slate-300">
+                            <span className="text-slate-500">Subtype:</span>
+                            <span className="font-semibold text-slate-200">{subType}</span>
+                          </div>
+                        )}
+                        {subSubType && (
+                          <div className="flex justify-between items-center text-slate-300">
+                            <span className="text-slate-500">Preset / Variant:</span>
+                            <span className="font-semibold text-emerald-400">{subSubType}</span>
+                          </div>
+                        )}
+                        {series && (
+                          <div className="flex justify-between items-center text-slate-300">
+                            <span className="text-slate-500">Series:</span>
+                            <span className="font-semibold text-purple-300">{series}</span>
+                          </div>
+                        )}
+                        {(mfr || mpn) && (
+                          <div className="flex justify-between items-center text-slate-300">
+                            <span className="text-slate-500">Part / MPN:</span>
+                            <span className="font-semibold text-slate-300 truncate max-w-[180px]" title={`${mfr || ''} ${mpn || ''}`}>
+                              {mfr ? `${mfr} ` : ''}{mpn || ''}
+                            </span>
+                          </div>
+                        )}
+                        {(tempMin !== undefined || tempMax !== undefined) && (
+                          <div className="flex justify-between items-center text-slate-300">
+                            <span className="text-slate-500">Operating Temp:</span>
+                            <span className="font-semibold text-amber-300">
+                              {tempMin !== undefined ? `${tempMin}°C` : '-55°C'} to {tempMax !== undefined ? `+${tempMax}°C` : '+125°C'}
+                            </span>
+                          </div>
+                        )}
+
+                        {ratingEntries.length > 0 && (
+                          <div className="pt-1.5 mt-1 border-t border-slate-800/80 space-y-1">
+                            <span className="text-slate-400 font-bold block text-[9px] uppercase tracking-wider">
+                              Electrical Ratings:
+                            </span>
+                            <div className="grid grid-cols-2 gap-1 text-[9px]">
+                              {ratingEntries.map(([k, v]) => (
+                                <div key={k} className="bg-slate-900/80 px-1.5 py-0.5 rounded border border-slate-800/60 flex justify-between gap-1">
+                                  <span className="text-slate-500 capitalize truncate" title={k}>
+                                    {k.replace(/([A-Z])/g, ' $1').toLowerCase()}:
+                                  </span>
+                                  <span className="text-slate-300 font-semibold shrink-0">
+                                    {String(v)}
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
                       </div>
                     </div>
                   );

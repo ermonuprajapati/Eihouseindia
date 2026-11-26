@@ -1,0 +1,25 @@
+export * from './types';
+export * from './01-resistors';
+
+import { ComponentTaxonomyEntry } from './types';
+import { RESISTOR_TAXONOMY_ENTRIES } from './01-resistors';
+
+export const MASTER_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
+  ...RESISTOR_TAXONOMY_ENTRIES,
+];
+
+const taxonomyIdMap = new Map<string, ComponentTaxonomyEntry>();
+MASTER_TAXONOMY_ENTRIES.forEach((entry) => {
+  taxonomyIdMap.set(entry.templateId, entry);
+});
+
+export function getTaxonomyEntryById(templateId?: string): ComponentTaxonomyEntry | undefined {
+  if (!templateId) return undefined;
+  const exact = taxonomyIdMap.get(templateId);
+  if (exact) return exact;
+  return MASTER_TAXONOMY_ENTRIES.find((e) => e.templateId.startsWith(templateId));
+}
+
+export function getTaxonomyEntriesByCategory(category25Id: string): ComponentTaxonomyEntry[] {
+  return MASTER_TAXONOMY_ENTRIES.filter((e) => e.category25Id === category25Id);
+}

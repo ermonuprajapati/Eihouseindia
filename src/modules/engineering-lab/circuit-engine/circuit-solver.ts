@@ -52,6 +52,40 @@ export function getLedForwardVoltage(comp: CircuitComponent): number {
   return 1.9; // Standard Red LED forward drop
 }
 
+export function computeEffectiveResistorResistance(comp: CircuitComponent, vDiff: number = 0): number {
+  let r = Math.max(Number(comp.parameters?.resistance ?? 1000), 0.01);
+  const templateId = comp.templateId || '';
+  const subType = comp.subType || '';
+  const familyType = comp.familyType || '';
+
+  // NTC Thermistor: R(T) = R25 * exp(beta * (1/(T + 273.15) - 1/298.15))
+  if (subType.includes('NTC') || templateId.includes('ntc') || familyType.includes('NTC')) {
+    const tempC = Number(comp.parameters?.temperatureC ?? 25);
+    const beta = Number(comp.parameters?.betaValueK ?? 3977);
+    const r25 = Number(comp.parameters?.nominalResistance ?? comp.parameters?.resistance ?? 10000);
+    const tK = tempC + 273.15;
+    const t0K = 298.15;
+    r = Math.max(0.1, r25 * Math.exp(beta * (1.0 / tK - 1.0 / t0K)));
+  }
+  // PTC Thermistor / PPTC Resettable Fuse
+  else if (subType.includes('PTC') || templateId.includes('ptc') || familyType.includes('PTC')) {
+    const tempC = Number(comp.parameters?.temperatureC ?? 25);
+    const tripTemp = Number(comp.parameters?.tripTemperatureC ?? 85);
+    const r0 = Number(comp.parameters?.nominalResistance ?? comp.parameters?.resistance ?? 0.38);
+    r = tempC >= tripTemp ? r0 * 1000 : r0;
+  }
+  // Metal Oxide Varistor (MOV) Clamping
+  else if (subType.includes('Varistor') || templateId.includes('varistor') || familyType.includes('Varistor')) {
+    const vClamp = Number(comp.parameters?.clampingVoltageV ?? comp.parameters?.varistorVoltageV ?? 430);
+    if (vDiff > vClamp) {
+      // Clamping state: low impedance
+      r = Math.max(0.01, 10.0 / (1.0 + (vDiff - vClamp) * 10.0));
+    }
+  }
+
+  return r;
+}
+
 export function getPotentiometerPins(comp: CircuitComponent, netMap: Map<string, string>): {
   pinA?: string;
   pinWiper?: string;
@@ -949,11 +983,11 @@ export class CircuitSolver {
               sumG[pin1] += g;
               sumG[pin2] += g;
             } else {
-              const r = Math.max(Number(comp.parameters?.resistance ?? 1000), 0.01);
-              const g = 1.0 / r;
-
               const v1 = nodeVoltages[pin1] || 0;
               const v2 = nodeVoltages[pin2] || 0;
+              const vDiff = Math.abs(v1 - v2);
+              const r = computeEffectiveResistorResistance(comp, vDiff);
+              const g = 1.0 / r;
 
               sumGV[pin1] += g * v2;
               sumG[pin1] += g;
@@ -1880,7 +1914,7 @@ export class CircuitSolver {
             thermalStress = 1.5;
             fault = this.burnFaultReasons.get(comp.id);
           } else {
-            const r = Math.max(Number(comp.parameters?.resistance ?? 1000), 0.01);
+            const r = computeEffectiveResistorResistance(comp, Math.abs(vDiff));
             current = vDiff / r;
             const p = Math.abs(vDiff * current);
             const pMax = Number(comp.parameters?.powerRating ?? comp.parameters?.powerRatingW ?? comp.parameters?.ratedPower ?? 0.25);

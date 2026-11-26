@@ -159,6 +159,7 @@ export function ComponentBrowser({
   const [search, setSearch] = useState('');
   const [selectedTier, setSelectedTier] = useState<'all' | 'generic' | 'real' | 'industrial'>('all');
   const [selectedGroup, setSelectedGroup] = useState<string>('all');
+  const [selectedFamilyType, setSelectedFamilyType] = useState<string>('all');
   const [selectedSubCategory, setSelectedSubCategory] = useState<string>('all');
   const [customCatalog, setCustomCatalog] = useState<ComponentTemplate[]>([]);
   const isResizingRef = useRef(false);
@@ -221,7 +222,7 @@ export function ComponentBrowser({
       });
     }
 
-    // 3. Multi-field search across Name, Type, Value, MPN, PartNumber, Manufacturer, Package, Category
+    // 3. Multi-field search across Name, Type, Value, Family, Subtype, Sub-Subtype, MPN, PartNumber, Manufacturer, Package, Category
     const q = search.toLowerCase().trim();
     if (q) {
       list = list.filter((item) => {
@@ -230,6 +231,10 @@ export function ComponentBrowser({
           item.name.toLowerCase().includes(q) ||
           item.type.toLowerCase().includes(q) ||
           item.defaultValue.toLowerCase().includes(q) ||
+          (item.familyType && item.familyType.toLowerCase().includes(q)) ||
+          (item.subType && item.subType.toLowerCase().includes(q)) ||
+          (item.subSubType && item.subSubType.toLowerCase().includes(q)) ||
+          (item.series && item.series.toLowerCase().includes(q)) ||
           (item.description && item.description.toLowerCase().includes(q)) ||
           (item.manufacturerPartNumber && item.manufacturerPartNumber.toLowerCase().includes(q)) ||
           (item.partNumber && item.partNumber.toLowerCase().includes(q)) ||
@@ -244,31 +249,48 @@ export function ComponentBrowser({
     return list;
   }, [allTemplates, selectedTier, selectedGroup, search]);
 
-  // Derived available subcategories dynamically from active filtered library
+  // Derived available Level 2 Family Types
+  const availableFamilyTypes = useMemo(() => {
+    const families = new Set<string>();
+    categoryFilteredTemplates.forEach((item) => {
+      if (item.familyType) families.add(item.familyType);
+    });
+    return Array.from(families).sort();
+  }, [categoryFilteredTemplates]);
+
+  // Templates filtered by Level 2 Family Type
+  const familyFilteredTemplates = useMemo(() => {
+    if (selectedFamilyType === 'all') return categoryFilteredTemplates;
+    return categoryFilteredTemplates.filter((item) => item.familyType === selectedFamilyType);
+  }, [categoryFilteredTemplates, selectedFamilyType]);
+
+  // Derived available Level 3 Subtypes dynamically from active family
   const availableSubCategories = useMemo(() => {
     const subs = new Set<string>();
-    categoryFilteredTemplates.forEach((item) => {
-      if (item.subCategory) subs.add(item.subCategory);
+    familyFilteredTemplates.forEach((item) => {
+      const sub = item.subType || item.subCategory;
+      if (sub) subs.add(sub);
     });
     return Array.from(subs).sort();
-  }, [categoryFilteredTemplates]);
+  }, [familyFilteredTemplates]);
 
   // Clean deduped electrical types for the component browser
   const displayTemplates = useMemo(() => {
-    let list = categoryFilteredTemplates;
+    let list = familyFilteredTemplates;
 
     if (selectedSubCategory !== 'all') {
-      list = list.filter((item) => item.subCategory === selectedSubCategory);
+      list = list.filter((item) => (item.subType || item.subCategory) === selectedSubCategory);
     }
 
     const q = search.toLowerCase().trim();
-    // Deduplicate duplicate fixed resistors & duplicate capacitors to prevent visual clutter
+    // Deduplicate duplicate fixed resistors & duplicate capacitors to prevent visual clutter,
+    // but preserve distinct taxonomy items (with templateId or distinct familyType/subType)
     const seenTypes = new Set<string>();
     const deduped: ComponentTemplate[] = [];
 
     list.forEach((item) => {
-      // If user is searching specifically or viewing a tier, don't deduplicate
-      if (q || selectedTier !== 'all') {
+      // If user is searching specifically, viewing a tier, or item is a taxonomy preset, preserve it
+      if (q || selectedTier !== 'all' || item.templateId) {
         deduped.push(item);
         return;
       }
@@ -286,11 +308,11 @@ export function ComponentBrowser({
     });
 
     return deduped;
-  }, [categoryFilteredTemplates, selectedSubCategory, search, selectedTier]);
+  }, [familyFilteredTemplates, selectedSubCategory, search, selectedTier]);
 
   const handleAdd = (template: ComponentTemplate) => {
     const randomOffset = () => Math.floor(Math.random() * 60) - 30;
-    const instance = createComponentInstance(template, 350 + randomOffset(), 250 + randomOffset(), existingComponents);
+    const instance = createComponentInstance(template.templateId || template, 350 + randomOffset(), 250 + randomOffset(), existingComponents);
     onAddComponent(instance);
     toast.success(`Placed ${instance.designator || instance.label}`);
   };
@@ -376,17 +398,18 @@ export function ComponentBrowser({
           })}
         </div>
 
-        {/* Category & SubCategory Row (Side-by-Side: No Extra Vertical Height) */}
+        {/* Level 1 Category & Level 2 Family Type Row */}
         <div className="grid grid-cols-2 gap-1.5">
           <div className="relative">
             <select
               value={selectedGroup}
               onChange={(e) => {
                 setSelectedGroup(e.target.value);
+                setSelectedFamilyType('all');
                 setSelectedSubCategory('all');
               }}
               className="w-full appearance-none bg-slate-950 border border-slate-800 hover:border-slate-700 rounded-md px-2 py-1 text-[11px] font-mono text-slate-200 focus:outline-none focus:border-emerald-500 cursor-pointer pr-5 truncate"
-              title="Filter by 25 Master Engineering Categories"
+              title="Filter by 25 Master Engineering Categories (Level 1)"
             >
               <option value="all">⚡ All Categories (25)</option>
               {MASTER_25_CATEGORIES.map((cat) => (
@@ -400,11 +423,34 @@ export function ComponentBrowser({
 
           <div className="relative">
             <select
+              value={selectedFamilyType}
+              onChange={(e) => {
+                setSelectedFamilyType(e.target.value);
+                setSelectedSubCategory('all');
+              }}
+              disabled={availableFamilyTypes.length === 0}
+              className="w-full appearance-none bg-slate-950 border border-slate-800 hover:border-slate-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-md px-2 py-1 text-[11px] font-mono text-slate-200 focus:outline-none focus:border-emerald-500 cursor-pointer pr-5 truncate"
+              title="Filter by Family Type (Level 2)"
+            >
+              <option value="all">📦 All Family Types</option>
+              {availableFamilyTypes.map((fam) => (
+                <option key={fam} value={fam}>
+                  {fam}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="w-3 h-3 absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+          </div>
+        </div>
+
+        {/* Level 3 Subtype Row (when subtypes exist) */}
+        {availableSubCategories.length > 0 && (
+          <div className="relative">
+            <select
               value={selectedSubCategory}
               onChange={(e) => setSelectedSubCategory(e.target.value)}
-              disabled={availableSubCategories.length <= 1}
-              className="w-full appearance-none bg-slate-950 border border-slate-800 hover:border-slate-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-md px-2 py-1 text-[11px] font-mono text-slate-200 focus:outline-none focus:border-emerald-500 cursor-pointer pr-5 truncate"
-              title="Filter by subcategory"
+              className="w-full appearance-none bg-slate-950 border border-slate-800 hover:border-slate-700 rounded-md px-2 py-1 text-[11px] font-mono text-slate-200 focus:outline-none focus:border-emerald-500 cursor-pointer pr-5 truncate"
+              title="Filter by Subtype (Level 3)"
             >
               <option value="all">🏷️ All Subtypes</option>
               {availableSubCategories.map((sub) => {
@@ -420,7 +466,7 @@ export function ComponentBrowser({
             </select>
             <ChevronDown className="w-3 h-3 absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
           </div>
-        </div>
+        )}
       </div>
 
       {/* STEP 1: PRO EDA COMPACT 2-COLUMN GRID DISPLAY */}
@@ -433,6 +479,7 @@ export function ComponentBrowser({
                 setSearch('');
                 setSelectedTier('all');
                 setSelectedGroup('all');
+                setSelectedFamilyType('all');
                 setSelectedSubCategory('all');
               }}
               className="text-emerald-400 hover:underline text-[11px]"
@@ -443,7 +490,8 @@ export function ComponentBrowser({
         ) : (
           <div className="grid grid-cols-2 gap-1.5">
             {displayTemplates.map((item) => {
-              const shortName = item.name
+              const displayName = item.subSubType || item.name;
+              const shortName = displayName
                 .replace(/\(ATmega2560\)/gi, '')
                 .replace(/\(ATmega328P\)/gi, '')
                 .replace(/R3|V3/gi, '')
@@ -455,10 +503,10 @@ export function ComponentBrowser({
 
               return (
                 <div
-                  key={item.type + item.name}
+                  key={item.templateId || (item.type + item.name)}
                   onClick={() => handleAdd(item)}
                   className="group bg-slate-900/70 hover:bg-slate-800/90 border border-slate-800/80 hover:border-emerald-500/70 rounded-lg p-2 transition-all flex flex-col justify-between gap-1 shadow-sm cursor-pointer select-none relative"
-                  title={`${item.name} (${item.defaultValue}) [${pkgCode}] — Click to place`}
+                  title={`${item.subSubType || item.name} (${item.defaultValue}) [${pkgCode}] — Click to place`}
                 >
                   {/* Top: IEEE Vector Symbol Glyph */}
                   <div className="h-7 w-full flex items-center justify-center bg-slate-950/60 rounded border border-slate-800/60 group-hover:border-emerald-500/40 transition-colors">

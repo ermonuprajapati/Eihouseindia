@@ -17,6 +17,7 @@ import {
 } from '@/modules/engineering-lab/studio-3d/breadboard-topology';
 import { resolve3DWireToSchematicConnections } from '@/modules/engineering-lab/studio-3d/breadboard-wire-resolver';
 import { createComponentInstance, COMPONENT_CATALOG } from '@/modules/engineering-lab/circuit-engine/component-catalog';
+import { getTaxonomyEntryById } from '@/modules/engineering-lab/circuit-engine/taxonomy';
 import { TEMPLATE_555_ASTABLE } from '@/modules/engineering-lab/templates/starter-templates';
 import { Box, FilePlus, RefreshCw, Save, RotateCcw, RotateCw, Sliders, FlipHorizontal, Usb } from 'lucide-react';
 
@@ -1952,7 +1953,9 @@ export function Virtual3dStudio({
     else if (c3d.type === 'SENSOR_LDR') catalogType = 'SENSOR_LDR';
     else if (c3d.type === 'SLIDE_SWITCH') catalogType = 'SWITCH_SPST';
 
+    // Resolve exact templateId first so subtypes keep pins/footprint/specs
     const tmpl =
+      (c3d.templateId ? (getTaxonomyEntryById(c3d.templateId) || COMPONENT_CATALOG.find((t) => t.templateId === c3d.templateId)) : undefined) ||
       COMPONENT_CATALOG.find((t) => t.type === c3d.type) ||
       COMPONENT_CATALOG.find((t) => t.type === catalogType) ||
       (catalogType === 'RASPBERRY_PI_PICO' ? COMPONENT_CATALOG.find((t) => t.type === 'ARDUINO_UNO') : undefined) ||
@@ -1960,9 +1963,10 @@ export function Virtual3dStudio({
       COMPONENT_CATALOG[0];
 
     const slot = findFreeSchematicSlot(components);
-    const newComp = createComponentInstance(tmpl, slot.x, slot.y, components);
+    const newComp = createComponentInstance(c3d.templateId || tmpl, slot.x, slot.y, components);
     newComp.id = c3d.id;
     newComp.label = c3d.label;
+    if (c3d.templateId) newComp.templateId = c3d.templateId;
     if (c3d.value) newComp.value = c3d.value;
     newComp.x3d = c3d.x3d;
     newComp.y3d = c3d.y3d;
