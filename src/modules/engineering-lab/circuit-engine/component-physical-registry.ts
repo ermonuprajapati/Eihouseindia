@@ -720,8 +720,28 @@ function resolvePhysicalSpecRaw(comp: {
   const isInductor = upperType.includes('INDUCTOR') || upperType.includes('CHOKE') || comp.category25Id === 'inductors_transformers' || upperName.includes('INDUCTOR') || upperName.includes('CHOKE') || upperName.includes('BEAD') || upperFp.startsWith('INDUCTOR');
   const isTransformer = upperType.includes('TRANSFORMER') || upperName.includes('TRANSFORMER') || upperFp.startsWith('TRANSFORMER') || upperFp.includes('TRANSFORMER');
   const isDiode = upperType.includes('DIODE') || upperType.includes('BRIDGE') || comp.category25Id === 'diodes' || upperName.includes('DIODE') || upperName.includes('RECTIFIER');
+  const isThyristor =
+    comp.category25Id === 'thyristors_power_semis' ||
+    upperType.includes('SCR') ||
+    upperType.includes('TRIAC') ||
+    upperType.includes('DIAC') ||
+    upperType.includes('SIDAC') ||
+    upperType.includes('QUADRAC') ||
+    upperType.includes('GTO') ||
+    upperType.includes('IGCT') ||
+    upperType.includes('ETO') ||
+    upperType.includes('MCT') ||
+    upperType.includes('SITH') ||
+    upperType.includes('LASCR') ||
+    upperType.includes('SCS') ||
+    upperType.includes('SHOCKLEY') ||
+    upperType.includes('SBS') ||
+    upperType.includes('AC_SWITCH') ||
+    upperType.includes('THYRISTOR') ||
+    upperFp.includes('THYRISTOR');
   const isTransistor =
     !isDiode &&
+    !isThyristor &&
     comp.type !== 'THERMAL_HEATSINK' &&
     !upperName.includes('HEATSINK') &&
     (
@@ -1912,6 +1932,268 @@ function resolvePhysicalSpecRaw(comp: {
       bodyDimensionsMm: { width: 4.8, depth: 3.8, height: 4.8 },
       courtyardMm: { width: 7.62, depth: 5.0, margin: 0.8 },
       pads: buildTo92Pads(bjtPins, 2.54, 0.9, 1.8),
+    };
+  }
+
+  // ========================================================================
+  // 1TH. 06. THYRISTORS & POWER SWITCHING SEMICONDUCTORS (SCR, TRIAC, DIAC, SIDAC, GTO, IGCT, ETO, MCT, SITH, MODULES)
+  // ========================================================================
+  if (isThyristor) {
+    // 1TH.1 Press-Pack Ceramic Disc / Hockey-Puk Power Thyristors
+    if (upperFp.includes('PRESSPACK') || upperFp.includes('DISC') || upperFp.includes('HOCKEY')) {
+      return {
+        packageType: 'Chassis',
+        packageCode: 'PressPack_Disc_Thyristor',
+        mountingType: 'BOARD_OFFBOARD',
+        placementClass: 'module-breadboard',
+        pinPitchMm: 20.0,
+        dimensionsMm: { width: 60.0, height: 26.0, depth: 60.0 },
+        bodyDimensionsMm: { width: 60.0, depth: 60.0, height: 26.0 },
+        courtyardMm: { width: 65.0, depth: 65.0, margin: 2.5 },
+        pads: buildInlinePads(pins, 20.0, 0, 4.0, 8.0),
+      };
+    }
+
+    // 1TH.2 Power Bridge Rectifier & High Voltage Stack Modules
+    if (upperFp.includes('SCR_BRIDGE') || upperFp.includes('BRIDGE_MODULE') || upperFp.includes('STACK') || upperFp.includes('PACK')) {
+      return {
+        packageType: 'Module',
+        packageCode: 'SCR_Bridge_Module',
+        mountingType: 'BOARD_OFFBOARD',
+        placementClass: 'module-breadboard',
+        pinPitchMm: 12.0,
+        dimensionsMm: { width: 100.0, height: 35.0, depth: 50.0 },
+        bodyDimensionsMm: { width: 100.0, depth: 50.0, height: 35.0 },
+        courtyardMm: { width: 108.0, depth: 58.0, margin: 2.0 },
+        pads: buildInlinePads(pins, 12.0, 0, 3.5, 6.0),
+      };
+    }
+
+    // 1TH.3 Dual & Single Thyristor Isolated Power Modules (SEMIPACK, TO-240AA, ADD-A-PAK)
+    if (upperFp.includes('SCR_MODULE') || upperFp.includes('MODULE') || upperFp.includes('SEMIPACK') || upperFp.includes('TO-240') || upperFp.includes('RD91')) {
+      return {
+        packageType: 'Module',
+        packageCode: 'SCR_Module_Dual',
+        mountingType: 'BOARD_OFFBOARD',
+        placementClass: 'module-breadboard',
+        pinPitchMm: 15.0,
+        dimensionsMm: { width: 94.0, height: 30.0, depth: 34.0 },
+        bodyDimensionsMm: { width: 94.0, depth: 34.0, height: 30.0 },
+        courtyardMm: { width: 100.0, depth: 40.0, margin: 2.0 },
+        pads: buildInlinePads(pins, 15.0, 0, 4.0, 7.0),
+      };
+    }
+
+    // 1TH.4 Stud-Mount Heavy Industrial Thyristor (TO-48, TO-65, TO-205, TO-208)
+    if (upperFp.includes('STUD') || upperFp.includes('TO-48') || upperFp.includes('TO-65') || upperFp.includes('TO-205') || upperFp.includes('TO-208')) {
+      return {
+        packageType: 'Chassis',
+        packageCode: 'Stud_TO-48',
+        mountingType: 'BOARD_OFFBOARD',
+        placementClass: 'module-breadboard',
+        pinPitchMm: 12.0,
+        dimensionsMm: { width: 22.0, height: 45.0, depth: 22.0 },
+        bodyDimensionsMm: { width: 22.0, depth: 22.0, height: 45.0 },
+        courtyardMm: { width: 25.0, depth: 25.0, margin: 1.5 },
+        pads: buildInlinePads(pins, 12.0, 0, 3.5, 6.0),
+      };
+    }
+
+    // 1TH.5 DO-35 Glass Axial DIAC / Shockley
+    if (upperFp.includes('DO-35') || upperFp.includes('DO35')) {
+      const p1 = pins[0]?.id || '1';
+      const p2 = pins[1]?.id || '2';
+      return {
+        packageType: 'THT',
+        packageCode: 'DO-35_DIAC',
+        mountingType: 'THT',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 7.62,
+        dimensionsMm: { width: 4.0, height: 2.0, depth: 2.0 },
+        bodyDimensionsMm: { width: 4.0, depth: 2.0, height: 2.0 },
+        courtyardMm: { width: 8.5, depth: 3.0, margin: 0.5 },
+        pads: buildAxialPads(p1, p2, 7.62, 0.8, 1.6),
+      };
+    }
+
+    // 1TH.6 DO-15 / DO-41 Epoxy Axial SIDAC
+    if (upperFp.includes('DO-15') || upperFp.includes('DO15') || upperFp.includes('DO-41') || upperFp.includes('DO41')) {
+      const p1 = pins[0]?.id || '1';
+      const p2 = pins[1]?.id || '2';
+      return {
+        packageType: 'THT',
+        packageCode: 'DO-15_SIDAC',
+        mountingType: 'THT',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 10.16,
+        dimensionsMm: { width: 7.6, height: 3.6, depth: 3.6 },
+        bodyDimensionsMm: { width: 7.6, depth: 3.6, height: 3.6 },
+        courtyardMm: { width: 11.5, depth: 4.5, margin: 0.5 },
+        pads: buildAxialPads(p1, p2, 10.16, 1.0, 2.0),
+      };
+    }
+
+    // 1TH.7 TO-18 4-Pin SCS / Optical LASCR (TO-18, TO-72)
+    if (upperFp.includes('TO-18') || upperFp.includes('TO-72') || pins.length === 4 && !upperFp.includes('DIP') && !upperFp.includes('SOT-223')) {
+      return {
+        packageType: 'THT',
+        packageCode: 'TO-18_4Pin_SCS',
+        mountingType: 'THT',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 2.54,
+        dimensionsMm: { width: 5.8, height: 5.3, depth: 5.8 },
+        bodyDimensionsMm: { width: 5.8, depth: 5.8, height: 5.3 },
+        courtyardMm: { width: 7.0, depth: 7.0, margin: 0.6 },
+        pads: buildInlinePads(pins, 2.54, 0, 0.8, 1.6),
+      };
+    }
+
+    // 1TH.8 SOT-223 SMD AC Switch & TRIAC (Strictly drillMm === 0)
+    if (upperFp.includes('SOT-223') || upperFp.includes('SOT223')) {
+      return {
+        packageType: 'SMD',
+        packageCode: 'SOT-223_TRIAC',
+        mountingType: 'SMD',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 2.3,
+        dimensionsMm: { width: 6.5, height: 1.6, depth: 3.5 },
+        bodyDimensionsMm: { width: 6.5, depth: 3.5, height: 1.6 },
+        courtyardMm: { width: 7.5, depth: 7.5, margin: 0.5 },
+        pads: buildSot223Pads(pins),
+      };
+    }
+
+    // 1TH.9 TO-252 DPAK SMD SCR & ACST (Strictly drillMm === 0)
+    if (upperFp.includes('TO-252') || upperFp.includes('DPAK')) {
+      return {
+        packageType: 'SMD',
+        packageCode: 'TO-252_DPAK_SCR',
+        mountingType: 'SMD',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 2.28,
+        dimensionsMm: { width: 6.6, height: 2.3, depth: 6.1 },
+        bodyDimensionsMm: { width: 6.6, depth: 6.1, height: 2.3 },
+        courtyardMm: { width: 7.5, depth: 10.5, margin: 0.5 },
+        pads: buildDpakPads(pins),
+      };
+    }
+
+    // 1TH.10 TO-263 D2PAK SMD Power SCR & TRIAC (Strictly drillMm === 0)
+    if (upperFp.includes('TO-263') || upperFp.includes('D2PAK')) {
+      return {
+        packageType: 'SMD',
+        packageCode: 'TO-263_D2PAK_SCR',
+        mountingType: 'SMD',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 2.54,
+        dimensionsMm: { width: 10.2, height: 4.5, depth: 9.0 },
+        bodyDimensionsMm: { width: 10.2, depth: 9.0, height: 4.5 },
+        courtyardMm: { width: 11.5, depth: 15.5, margin: 0.6 },
+        pads: buildDpakPads(pins),
+      };
+    }
+
+    // 1TH.11 SMA / SOT-23 / MiniMELF SMD SIDAC / DIAC (Strictly drillMm === 0)
+    if (upperFp.includes('SMA') || upperFp.includes('MINIMELF') || (comp.packageType === 'SMD' && pins.length === 2)) {
+      const p1 = pins[0]?.id || '1';
+      const p2 = pins[1]?.id || '2';
+      return {
+        packageType: 'SMD',
+        packageCode: 'SMA_SIDAC',
+        mountingType: 'SMD',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 4.0,
+        dimensionsMm: { width: 4.5, height: 2.2, depth: 2.6 },
+        bodyDimensionsMm: { width: 4.5, depth: 2.6, height: 2.2 },
+        courtyardMm: { width: 5.5, depth: 3.2, margin: 0.3 },
+        pads: buildSmdChipPads(p1, p2, 4.0, 1.5, 1.8),
+      };
+    }
+    if (upperFp.includes('SOT-23')) {
+      return {
+        packageType: 'SMD',
+        packageCode: 'SOT-23',
+        mountingType: 'SMD',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 1.9,
+        dimensionsMm: { width: 2.9, height: 1.0, depth: 1.3 },
+        bodyDimensionsMm: { width: 2.9, depth: 1.3, height: 1.0 },
+        courtyardMm: { width: 4.1, depth: 2.7, margin: 0.25 },
+        pads: buildSot23Pads(pins),
+      };
+    }
+
+    // 1TH.12 DIP-6 / SOIC-8 Arrays & Opto PNPN
+    if (upperFp.includes('DIP-6') || (upperFp.includes('DIP') && pins.length === 6)) {
+      return {
+        packageType: 'THT',
+        packageCode: 'DIP-6',
+        mountingType: 'THT',
+        placementClass: 'ic-dip',
+        pinPitchMm: 2.54,
+        dimensionsMm: { width: 8.5, height: 4.5, depth: 6.5 },
+        bodyDimensionsMm: { width: 8.5, depth: 6.5, height: 4.5 },
+        courtyardMm: { width: 9.5, depth: 8.5, margin: 0.5 },
+        pads: buildDipPads(pins, 6, 7.62, 2.54, 0.8, 1.6),
+      };
+    }
+    if (upperFp.includes('SOIC-8') || (comp.packageType === 'SMD' && pins.length === 8)) {
+      return {
+        packageType: 'SMD',
+        packageCode: 'SOIC-8',
+        mountingType: 'SMD',
+        placementClass: 'ic-dip',
+        pinPitchMm: 1.27,
+        dimensionsMm: { width: 4.9, height: 1.75, depth: 3.9 },
+        bodyDimensionsMm: { width: 4.9, depth: 3.9, height: 1.75 },
+        courtyardMm: { width: 6.2, depth: 6.0, margin: 0.5 },
+        pads: buildSoic8Pads(pins),
+      };
+    }
+
+    // 1TH.13 TO-247 High Power SCR / TRIAC / MCT / SITH
+    if (upperFp.includes('TO-247') || upperFp.includes('TOP-3')) {
+      return {
+        packageType: 'THT',
+        packageCode: 'TO-247-3_SCR',
+        mountingType: 'THT',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 5.44,
+        dimensionsMm: { width: 15.9, height: 20.8, depth: 5.0 },
+        bodyDimensionsMm: { width: 15.9, depth: 5.0, height: 20.8 },
+        courtyardMm: { width: 17.5, depth: 6.0, margin: 0.8 },
+        pads: buildInlinePads(pins, 5.44, 0, 1.6, 2.8),
+      };
+    }
+
+    // 1TH.14 TO-220 / TO-220AB Power SCR & TRIAC Package
+    if (upperFp.includes('TO-220') || upperFp.includes('TO-225')) {
+      const thyrPins = pins.length === 3 ? pins : [{ id: '1' }, { id: '2' }, { id: 'g' }];
+      return {
+        packageType: 'THT',
+        packageCode: upperFp.includes('TRIAC') ? 'TO-220AB_TRIAC' : 'TO-220-3_SCR',
+        mountingType: 'THT',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 2.54,
+        dimensionsMm: { width: 10.16, height: 15.88, depth: 4.7 },
+        bodyDimensionsMm: { width: 10.16, depth: 4.7, height: 15.88 },
+        courtyardMm: { width: 11.2, depth: 5.5, margin: 0.5 },
+        pads: buildTo220Pads(thyrPins, 2.54, 1.0, 2.0),
+      };
+    }
+
+    // 1TH.15 TO-92 Sensitive Gate SCR / SIDAC / SUS / SBS
+    const thyr92Pins = pins.length >= 2 ? pins : [{ id: 'a' }, { id: 'k' }, { id: 'g' }];
+    return {
+      packageType: 'THT',
+      packageCode: 'TO-92_Thyristor',
+      mountingType: 'THT',
+      placementClass: 'single-semiconductor',
+      pinPitchMm: 2.54,
+      dimensionsMm: { width: 4.8, height: 4.8, depth: 3.8 },
+      bodyDimensionsMm: { width: 4.8, depth: 3.8, height: 4.8 },
+      courtyardMm: { width: 7.62, depth: 5.0, margin: 0.8 },
+      pads: buildTo92Pads(thyr92Pins, 2.54, 0.9, 1.8),
     };
   }
 

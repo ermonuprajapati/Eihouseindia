@@ -310,6 +310,7 @@ function getCategoryForComponent(type: string, category?: string, subCategory?: 
   if (t.includes('CAPACITOR') || sub.includes('capacitor')) return 'capacitor';
   if (t.includes('INDUCTOR') || t.includes('TRANSFORMER') || t.includes('CHOKE') || sub.includes('inductor') || sub.includes('magnetic')) return 'inductor';
   if (t.includes('DIODE') || sub.includes('diode')) return 'diode';
+  if (t.includes('THYRISTOR') || t.includes('SCR') || t.includes('TRIAC') || t.includes('DIAC') || t.includes('SIDAC') || sub.includes('thyristor')) return 'thyristor';
   if (t.includes('TRANSISTOR') || t.includes('BJT') || t.includes('MOSFET') || t.includes('TO92') || t.includes('TO220') || sub.includes('transistor')) return 'transistor';
   if (t.includes('RELAY') || sub.includes('relay')) return 'relay';
   if (t.includes('CONNECTOR') || t.includes('TERMINAL') || t.includes('HEADER') || cat.includes('connector')) return 'connector';
@@ -1811,6 +1812,56 @@ export function PropertiesInspector({
                   onChange={(e) => updateParameter('maxIc', Math.max(1, parseFloat(e.target.value) || 40.0))}
                   className="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 text-slate-100 font-mono font-bold focus:outline-none focus:border-cyan-500"
                 />
+              </div>
+            </div>
+          )}
+
+          {/* THYRISTOR & POWER SWITCHING (SCR / TRIAC / DIAC / SIDAC / GTO / IGCT / MCT / ACS / MODULES) */}
+          {(type === 'SCR' || type === 'TRIAC' || type === 'DIAC' || type === 'SIDAC' || type === 'QUADRAC' || type === 'GTO' || type === 'IGCT' || type === 'ETO' || type === 'MCT' || type === 'SITH' || type === 'LASCR' || type === 'SCS' || type === 'SHOCKLEY_DIODE' || type === 'SBS' || type === 'AC_SWITCH' || type === 'THYRISTOR_MODULE' || component.category25Id === 'thyristors_power_semis') && (
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Repetitive Peak Off-State Voltage (VDRM / VRRM)</span>
+                  <span className="font-mono text-cyan-400 font-bold">{Number(parameters.vDrm ?? 600)} V</span>
+                </div>
+                <input
+                  type="number"
+                  step="50"
+                  value={Number(parameters.vDrm ?? 600)}
+                  onChange={(e) => updateParameter('vDrm', parseFloat(e.target.value) || 600)}
+                  className="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 text-slate-100 font-mono font-bold focus:outline-none focus:border-cyan-500"
+                />
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">RMS On-State Current (IT(RMS))</span>
+                  <span className="font-mono text-emerald-400 font-bold">{Number(parameters.iRms ?? 12.0)} A</span>
+                </div>
+                <input
+                  type="number"
+                  step="0.5"
+                  value={Number(parameters.iRms ?? 12.0)}
+                  onChange={(e) => updateParameter('iRms', parseFloat(e.target.value) || 12.0)}
+                  className="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 text-slate-100 font-mono font-bold focus:outline-none focus:border-cyan-500"
+                />
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Gate Trigger Voltage / Current (VGT / IGT)</span>
+                  <span className="font-mono text-amber-400 font-bold">{Number(parameters.vGt ?? 1.3)}V / {(Number(parameters.iGt ?? 0.015) * 1000).toFixed(1)}mA</span>
+                </div>
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Holding / Latching Current (IH / IL)</span>
+                  <span className="font-mono text-purple-400 font-bold">{(Number(parameters.iH ?? 0.02) * 1000).toFixed(1)}mA / {(Number(parameters.iL ?? 0.04) * 1000).toFixed(1)}mA</span>
+                </div>
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Critical Rate of Rise (dv/dt)</span>
+                  <span className="font-mono text-sky-400 font-bold">{Number(parameters.dvDt ?? 100)} V/µs</span>
+                </div>
               </div>
             </div>
           )}

@@ -136,6 +136,8 @@ export class CircuitSolver {
   private capacitorVoltages: Map<string, number> = new Map();
   private inductorCurrents: Map<string, number> = new Map();
   private bjtCurrents: Map<string, { ib: number; ic: number }> = new Map();
+  private thyristorLatched: Map<string, boolean> = new Map();
+  private thyristorCurrents: Map<string, number> = new Map();
   private timer555State: Map<string, { flipFlop: boolean; outV: number }> = new Map();
   private waveformHistory: Map<string, SimulationWaveformPoint[]> = new Map();
   private currentTime: number = 0;
@@ -154,6 +156,8 @@ export class CircuitSolver {
     this.capacitorVoltages.clear();
     this.inductorCurrents.clear();
     this.bjtCurrents.clear();
+    this.thyristorLatched.clear();
+    this.thyristorCurrents.clear();
     this.timer555State.clear();
     this.waveformHistory.clear();
     this.burnedComponents.clear();
@@ -1482,6 +1486,142 @@ export class CircuitSolver {
             sumGV[b1Pin] += ge * ve;
             sumG[b1Pin] += ge;
           }
+        } else if (
+          comp.type === 'SCR' ||
+          comp.type === 'LASCR' ||
+          comp.type === 'SCS' ||
+          comp.type === 'GTO' ||
+          comp.type === 'IGCT' ||
+          comp.type === 'ETO' ||
+          comp.type === 'MCT' ||
+          comp.type === 'SITH' ||
+          comp.type === 'THYRISTOR_MODULE'
+        ) {
+          const aPin = this.netMap.get(`${comp.id}:a`) || this.netMap.get(`${comp.id}:A`) || this.netMap.get(`${comp.id}:1`) || this.netMap.get(`${comp.id}:pos`);
+          const kPin = this.netMap.get(`${comp.id}:k`) || this.netMap.get(`${comp.id}:K`) || this.netMap.get(`${comp.id}:2`) || this.netMap.get(`${comp.id}:neg`);
+          const gPin = this.netMap.get(`${comp.id}:g`) || this.netMap.get(`${comp.id}:G`) || this.netMap.get(`${comp.id}:3`) || this.netMap.get(`${comp.id}:gate`);
+          if (aPin && kPin) {
+            const va = nodeVoltages[aPin] || 0;
+            const vk = nodeVoltages[kPin] || 0;
+            const vak = va - vk;
+            const vg = gPin ? (nodeVoltages[gPin] || 0) : 0;
+            const vgk = gPin ? vg - vk : 0;
+            const vgt = Number(comp.parameters?.vGt ?? 0.8);
+            const ih = Number(comp.parameters?.iH ?? 0.015);
+            const isGto = comp.type === 'GTO' || comp.type === 'IGCT' || comp.type === 'MCT';
+            const gtoTurnOff = isGto && vgk < -1.0;
+
+            const wasLatched = this.thyristorLatched.get(comp.id) ?? false;
+            const gateTriggered = (vgk >= vgt && vak > 0.5) || (comp.type === 'LASCR' && Number(comp.parameters?.opticalPower ?? 0) > 0.01);
+            let latched = wasLatched;
+
+            if (gateTriggered) {
+              latched = true;
+            }
+            if (gtoTurnOff || vak <= 0) {
+              latched = false;
+            } else if (wasLatched) {
+              const current = (vak - 1.2) * 20.0;
+              if (current < ih) {
+                latched = false;
+              }
+            }
+            this.thyristorLatched.set(comp.id, latched);
+
+            const gak = latched && vak > 1.2 ? 20.0 : 1e-7;
+            const iak = latched && vak > 1.2 ? (vak - 1.2) * gak : 0;
+            this.thyristorCurrents.set(comp.id, iak);
+
+            sumGV[aPin] += gak * (vk + 1.2);
+            sumG[aPin] += gak;
+            sumGV[kPin] += gak * (va - 1.2);
+            sumG[kPin] += gak;
+            if (gPin) {
+              sumG[gPin] += 1e-4;
+            }
+          }
+        } else if (comp.type === 'TRIAC' || comp.type === 'QUADRAC' || comp.type === 'AC_SWITCH') {
+          const t1Pin = this.netMap.get(`${comp.id}:mt1`) || this.netMap.get(`${comp.id}:1`) || this.netMap.get(`${comp.id}:out`);
+          const t2Pin = this.netMap.get(`${comp.id}:mt2`) || this.netMap.get(`${comp.id}:2`) || this.netMap.get(`${comp.id}:com`);
+          const gPin = this.netMap.get(`${comp.id}:g`) || this.netMap.get(`${comp.id}:3`) || this.netMap.get(`${comp.id}:gate`);
+          if (t1Pin && t2Pin) {
+            const v1 = nodeVoltages[t1Pin] || 0;
+            const v2 = nodeVoltages[t2Pin] || 0;
+            const v12 = v1 - v2;
+            const vg = gPin ? (nodeVoltages[gPin] || 0) : 0;
+            const vgt = Number(comp.parameters?.vGt ?? 0.8);
+
+            const wasLatched = this.thyristorLatched.get(comp.id) ?? false;
+            const gateTriggered = gPin ? Math.abs(vg - v1) >= vgt || Math.abs(vg - v2) >= vgt : false;
+            let latched = wasLatched;
+            if (gateTriggered && Math.abs(v12) > 1.0) {
+              latched = true;
+            }
+            if (latched && Math.abs(v12) < 0.5) {
+              latched = false;
+            }
+            this.thyristorLatched.set(comp.id, latched);
+
+            const g12 = latched && Math.abs(v12) > 1.2 ? 25.0 : 1e-7;
+            const i12 = latched ? Math.sign(v12) * Math.max(0, Math.abs(v12) - 1.2) * g12 : 0;
+            this.thyristorCurrents.set(comp.id, Math.abs(i12));
+
+            sumGV[t1Pin] += g12 * v2;
+            sumG[t1Pin] += g12;
+            sumGV[t2Pin] += g12 * v1;
+            sumG[t2Pin] += g12;
+            if (gPin) sumG[gPin] += 1e-4;
+          }
+        } else if (comp.type === 'DIAC' || comp.type === 'SIDAC' || comp.type === 'SBS') {
+          const p1Pin = this.netMap.get(`${comp.id}:1`);
+          const p2Pin = this.netMap.get(`${comp.id}:2`);
+          if (p1Pin && p2Pin) {
+            const v1 = nodeVoltages[p1Pin] || 0;
+            const v2 = nodeVoltages[p2Pin] || 0;
+            const vDiff = v1 - v2;
+            const vbo = Math.abs(Number(comp.parameters?.vDrm ?? (comp.type === 'DIAC' ? 32.0 : comp.type === 'SBS' ? 8.0 : 120.0)));
+            const wasLatched = this.thyristorLatched.get(comp.id) ?? false;
+            let latched = wasLatched;
+            if (Math.abs(vDiff) >= vbo) {
+              latched = true;
+            }
+            if (latched && Math.abs(vDiff) < 1.0) {
+              latched = false;
+            }
+            this.thyristorLatched.set(comp.id, latched);
+
+            const g12 = latched ? 30.0 : 1e-8;
+            this.thyristorCurrents.set(comp.id, Math.abs(vDiff) * g12);
+            sumGV[p1Pin] += g12 * v2;
+            sumG[p1Pin] += g12;
+            sumGV[p2Pin] += g12 * v1;
+            sumG[p2Pin] += g12;
+          }
+        } else if (comp.type === 'SHOCKLEY_DIODE' || comp.type === 'SUS') {
+          const aPin = this.netMap.get(`${comp.id}:a`) || this.netMap.get(`${comp.id}:1`);
+          const kPin = this.netMap.get(`${comp.id}:k`) || this.netMap.get(`${comp.id}:2`);
+          if (aPin && kPin) {
+            const va = nodeVoltages[aPin] || 0;
+            const vk = nodeVoltages[kPin] || 0;
+            const vak = va - vk;
+            const vbo = Math.abs(Number(comp.parameters?.vDrm ?? (comp.type === 'SUS' ? 8.0 : 15.0)));
+            const wasLatched = this.thyristorLatched.get(comp.id) ?? false;
+            let latched = wasLatched;
+            if (vak >= vbo) {
+              latched = true;
+            }
+            if (latched && vak < 0.8) {
+              latched = false;
+            }
+            this.thyristorLatched.set(comp.id, latched);
+
+            const gak = latched && vak > 0.8 ? 30.0 : 1e-8;
+            this.thyristorCurrents.set(comp.id, latched ? (vak - 0.8) * gak : 0);
+            sumGV[aPin] += gak * (vk + 0.8);
+            sumG[aPin] += gak;
+            sumGV[kPin] += gak * (va - 0.8);
+            sumG[kPin] += gak;
+          }
         } else if (comp.type.startsWith('REGULATOR_')) {
           const inPin = this.netMap.get(`${comp.id}:in`);
           const outPin = this.netMap.get(`${comp.id}:out`);
@@ -2253,6 +2393,26 @@ export class CircuitSolver {
               on = false;
             }
           }
+        } else if (
+          comp.type === 'SCR' ||
+          comp.type === 'TRIAC' ||
+          comp.type === 'DIAC' ||
+          comp.type === 'SIDAC' ||
+          comp.type === 'QUADRAC' ||
+          comp.type === 'GTO' ||
+          comp.type === 'IGCT' ||
+          comp.type === 'ETO' ||
+          comp.type === 'MCT' ||
+          comp.type === 'SITH' ||
+          comp.type === 'LASCR' ||
+          comp.type === 'SCS' ||
+          comp.type === 'SHOCKLEY_DIODE' ||
+          comp.type === 'SBS' ||
+          comp.type === 'AC_SWITCH' ||
+          comp.type === 'THYRISTOR_MODULE'
+        ) {
+          current = this.thyristorCurrents.get(comp.id) ?? 0;
+          on = (this.thyristorLatched.get(comp.id) ?? false) || current > 0.0001;
         } else if (comp.type.startsWith('REGULATOR_')) {
           current = Math.abs(vDiff) > 1.0 ? 0.02 : 0;
           on = Math.abs(vDiff) > 3.0;

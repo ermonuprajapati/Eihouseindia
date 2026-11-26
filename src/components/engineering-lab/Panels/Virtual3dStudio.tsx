@@ -2047,6 +2047,22 @@ export function Virtual3dStudio({
     else if (c3d.type === 'PHOTOTRANSISTOR') catalogType = 'PHOTOTRANSISTOR';
     else if (c3d.type === 'UJT' || c3d.type === 'PUT') catalogType = 'UJT';
     else if (c3d.type === 'TRANSISTOR_ARRAY') catalogType = 'TRANSISTOR_ARRAY';
+    else if (c3d.type === 'SCR') catalogType = 'SCR';
+    else if (c3d.type === 'TRIAC') catalogType = 'TRIAC';
+    else if (c3d.type === 'DIAC') catalogType = 'DIAC';
+    else if (c3d.type === 'SIDAC') catalogType = 'SIDAC';
+    else if (c3d.type === 'QUADRAC') catalogType = 'QUADRAC';
+    else if (c3d.type === 'GTO') catalogType = 'GTO';
+    else if (c3d.type === 'IGCT') catalogType = 'IGCT';
+    else if (c3d.type === 'ETO') catalogType = 'ETO';
+    else if (c3d.type === 'MCT') catalogType = 'MCT';
+    else if (c3d.type === 'SITH') catalogType = 'SITH';
+    else if (c3d.type === 'LASCR') catalogType = 'LASCR';
+    else if (c3d.type === 'SCS') catalogType = 'SCS';
+    else if (c3d.type === 'SHOCKLEY_DIODE') catalogType = 'SHOCKLEY_DIODE';
+    else if (c3d.type === 'SBS') catalogType = 'SBS';
+    else if (c3d.type === 'AC_SWITCH') catalogType = 'AC_SWITCH';
+    else if (c3d.type === 'THYRISTOR_MODULE') catalogType = 'THYRISTOR_MODULE';
 
     // Resolve exact templateId first so subtypes keep pins/footprint/specs
     const tmpl =
