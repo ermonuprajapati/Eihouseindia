@@ -2193,6 +2193,56 @@ export function PropertiesInspector({
             </div>
           )}
 
+          {/* CONNECTORS & INTERCONNECTION */}
+          {(component.category25Id === 'connectors_wiring' ||
+            type.startsWith('CONN_') ||
+            type.startsWith('HEADER_') ||
+            type.startsWith('TERMINAL_') ||
+            type.includes('CONNECTOR') ||
+            type.includes('SOCKET') ||
+            (component.templateId && component.templateId.startsWith('conn_'))) && (
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Positions / Pins</span>
+                  <span className="font-mono text-cyan-400 font-bold">
+                    {String(component.datasheetRatings?.pinCount || parameters.pinCount || component.pins.length || 4)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Pin Pitch</span>
+                  <span className="font-mono text-amber-400 font-bold">
+                    {String(component.datasheetRatings?.pitchMm ? component.datasheetRatings.pitchMm + ' mm' : parameters.pitchMm ? parameters.pitchMm + ' mm' : '2.54 mm')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Rated Current</span>
+                  <span className="font-mono text-purple-400 font-bold">
+                    {String(component.datasheetRatings?.currentRatingA ? component.datasheetRatings.currentRatingA + ' A' : parameters.currentRatingA ? parameters.currentRatingA + ' A' : '3 A')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Rated Voltage</span>
+                  <span className="font-mono text-emerald-400 font-bold">
+                    {String(component.datasheetRatings?.voltageRatingV ? component.datasheetRatings.voltageRatingV + ' V' : parameters.voltageRatingV ? parameters.voltageRatingV + ' V' : '250 V')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Contact Resistance</span>
+                  <span className="font-mono text-slate-300 font-bold text-[9px]">
+                    {String(component.datasheetRatings?.contactResistanceMOhm ? component.datasheetRatings.contactResistanceMOhm + ' mΩ' : '15 mΩ')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Mating Durability</span>
+                  <span className="font-mono text-slate-300 font-bold text-[9px]">
+                    {String(component.datasheetRatings?.matingCycles ? component.datasheetRatings.matingCycles + ' cycles' : '500 cycles')}
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* VOLTAGE REGULATORS */}
           {type.startsWith('REGULATOR_') && (
             <div className="space-y-3">

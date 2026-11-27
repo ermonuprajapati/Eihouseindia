@@ -4724,6 +4724,149 @@ export function Studio3DCanvas({
             );
           }
 
+          if (
+            comp.type?.startsWith('CONN_') ||
+            comp.type?.startsWith('HEADER_') ||
+            comp.type?.startsWith('TERMINAL_') ||
+            comp.type?.includes('CONNECTOR') ||
+            comp.type?.includes('SOCKET') ||
+            comp.templateId?.startsWith('conn_') ||
+            comp.footprint?.startsWith('CONN_') ||
+            comp.footprint?.startsWith('HEADER_') ||
+            comp.footprint?.startsWith('TERMINAL_') ||
+            comp.footprint?.startsWith('JST_') ||
+            comp.footprint?.startsWith('MOLEX_') ||
+            comp.footprint?.startsWith('USB_') ||
+            comp.footprint?.startsWith('RJ45_')
+          ) {
+            const isTerminal = comp.type?.includes('TERM') || comp.footprint?.includes('TERM') || comp.templateId?.includes('term');
+            const isUsbOrEth = comp.type?.includes('USB') || comp.type?.includes('RJ45') || comp.footprint?.includes('USB') || comp.footprint?.includes('RJ45');
+            const isJack = comp.type?.includes('JACK') || comp.type?.includes('AUDIO') || comp.footprint?.includes('JACK');
+
+            if (isTerminal) {
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  {/* Screw Terminal Block Body (Green) */}
+                  <mesh position={[0, 5.0, 0]}>
+                    <boxGeometry args={[10.0, 10.0, 8.0]} />
+                    <meshBasicMaterial color={isSelected ? '#60A5FA' : '#15803D'} />
+                  </mesh>
+                  {/* Screw Heads */}
+                  <mesh position={[-2.5, 10.1, 0]}>
+                    <cylinderGeometry args={[1.2, 1.2, 0.2, 12]} />
+                    <meshBasicMaterial color="#CBD5E1" />
+                  </mesh>
+                  <mesh position={[2.5, 10.1, 0]}>
+                    <cylinderGeometry args={[1.2, 1.2, 0.2, 12]} />
+                    <meshBasicMaterial color="#CBD5E1" />
+                  </mesh>
+                </group>
+              );
+            }
+
+            if (isUsbOrEth) {
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  {/* Metallic Shield */}
+                  <mesh position={[0, 5.5, 0]}>
+                    <boxGeometry args={[14.0, 7.0, 14.0]} />
+                    <meshBasicMaterial color={isSelected ? '#60A5FA' : '#94A3B8'} />
+                  </mesh>
+                  {/* Receptacle Interior Cavity */}
+                  <mesh position={[0, 5.5, 6.9]}>
+                    <boxGeometry args={[12.0, 5.0, 0.5]} />
+                    <meshBasicMaterial color="#0F172A" />
+                  </mesh>
+                </group>
+              );
+            }
+
+            if (isJack) {
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  {/* Jack Body */}
+                  <mesh position={[0, 4.0, 0]}>
+                    <boxGeometry args={[8.0, 8.0, 12.0]} />
+                    <meshBasicMaterial color={isSelected ? '#60A5FA' : '#1E293B'} />
+                  </mesh>
+                  {/* Barrel Opening */}
+                  <mesh position={[0, 4.0, 6.1]} rotation={[Math.PI / 2, 0, 0]}>
+                    <cylinderGeometry args={[2.5, 2.5, 0.4, 16]} />
+                    <meshBasicMaterial color="#334155" />
+                  </mesh>
+                </group>
+              );
+            }
+
+            // Standard Pin Header / Socket Strip
+            return (
+              <group
+                key={comp.id}
+                position={pos}
+                rotation={rot}
+                onPointerDown={handleCompPointerDown}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelectComponent(comp.id);
+                  onSelectWire(null);
+                }}
+              >
+                {/* Black Plastic Insulator Base */}
+                <mesh position={[0, 1.25, 0]}>
+                  <boxGeometry args={[10.16, 2.5, 2.54]} />
+                  <meshBasicMaterial color={isSelected ? '#60A5FA' : '#18181B'} />
+                </mesh>
+                {/* Gold Contact Pins */}
+                <mesh position={[-3.81, 4.5, 0]}>
+                  <boxGeometry args={[0.64, 6.0, 0.64]} />
+                  <meshBasicMaterial color="#F59E0B" />
+                </mesh>
+                <mesh position={[-1.27, 4.5, 0]}>
+                  <boxGeometry args={[0.64, 6.0, 0.64]} />
+                  <meshBasicMaterial color="#F59E0B" />
+                </mesh>
+                <mesh position={[1.27, 4.5, 0]}>
+                  <boxGeometry args={[0.64, 6.0, 0.64]} />
+                  <meshBasicMaterial color="#F59E0B" />
+                </mesh>
+                <mesh position={[3.81, 4.5, 0]}>
+                  <boxGeometry args={[0.64, 6.0, 0.64]} />
+                  <meshBasicMaterial color="#F59E0B" />
+                </mesh>
+              </group>
+            );
+          }
+
           if (comp.type === 'ARDUINO_NANO') {
             const isBurned = Boolean(simState?.status === 'BURNED' || simState?.burned);
             return (

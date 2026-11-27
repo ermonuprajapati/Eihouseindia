@@ -906,7 +906,25 @@ function resolvePhysicalSpecRaw(comp: {
     upperFp.startsWith('PIEZO_') ||
     upperFp.startsWith('SPEAKER_') ||
     upperFp.startsWith('MOTOR_VIBRATION_');
+  const isConnector =
+    comp.category25Id === 'connectors_wiring' ||
+    upperType.startsWith('CONN_') ||
+    upperType.startsWith('HEADER_') ||
+    upperType.startsWith('TERMINAL_') ||
+    upperType.includes('CONNECTOR') ||
+    upperType.includes('SOCKET') ||
+    upperFp.startsWith('CONN_') ||
+    upperFp.startsWith('HEADER_') ||
+    upperFp.startsWith('TERMINAL_') ||
+    upperFp.startsWith('JST_') ||
+    upperFp.startsWith('MOLEX_') ||
+    upperFp.startsWith('USB_') ||
+    upperFp.startsWith('RJ45_') ||
+    upperFp.startsWith('DSUB_') ||
+    upperFp.startsWith('SMA_') ||
+    upperFp.startsWith('BNC_');
   const isTransistor =
+    !isConnector &&
     !isElectromechanical &&
     !isDiode &&
     !isThyristor &&
@@ -3617,6 +3635,42 @@ function resolvePhysicalSpecRaw(comp: {
       bodyDimensionsMm: { width: 15.0, depth: 15.0, height: 10.0 },
       courtyardMm: { width: 18.0, depth: 18.0, margin: 0.5 },
       pads: buildPads(pCount),
+    };
+  }
+
+  // ========================================================================
+  // 1CONN. 12. CONNECTORS & INTERCONNECTION COMPONENTS
+  // ========================================================================
+  if (isConnector || comp.category25Id === 'connectors_wiring') {
+    const isSmd = comp.packageType === 'SMD' || comp.mountingType === 'SMD' || upperFp.includes('_SMD');
+    const drillMm = isSmd ? 0 : 0.8;
+    const padDia = isSmd ? 1.2 : 1.6;
+    const shape = isSmd ? ('rect' as const) : ('circle' as const);
+
+    const count = Math.max(pins.length, 1);
+    const pads = pins.map((p, idx) => {
+      const xMm = parseFloat(((idx - (count - 1) / 2) * 2.54).toFixed(2));
+      return {
+        pinId: p.id || String(idx + 1),
+        pinNumber: idx + 1,
+        xMm,
+        yMm: 0,
+        drillMm,
+        padDiameterMm: padDia,
+        shape,
+      };
+    });
+
+    return {
+      packageType: isSmd ? 'SMD' : (comp.packageType === 'Chassis' ? 'Module' : 'THT'),
+      packageCode: upperFp || 'CONN_GENERIC',
+      mountingType: isSmd ? 'SMD' : 'THT',
+      placementClass: isSmd ? 'single-semiconductor' : 'module-breadboard',
+      pinPitchMm: 2.54,
+      dimensionsMm: { width: Math.max(10, count * 2.54 + 4), height: 8.5, depth: 10.0 },
+      bodyDimensionsMm: { width: Math.max(10, count * 2.54 + 2), depth: 10.0, height: 8.5 },
+      courtyardMm: { width: Math.max(12, count * 2.54 + 6), depth: 12.0, margin: 0.5 },
+      pads,
     };
   }
 

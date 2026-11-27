@@ -1727,6 +1727,20 @@ export class CircuitSolver {
             sumGV[p2] += gSw * v1;
             sumG[p2] += gSw;
           }
+        } else if (comp.category25Id === 'connectors_wiring' || comp.type.startsWith('CONN_') || comp.type.startsWith('HEADER_') || comp.type.startsWith('TERMINAL_') || comp.type.includes('CONNECTOR')) {
+          // Safe additive evaluation for connectors, headers, terminal blocks (low contact resistance 0.015Ω)
+          const p1 = this.netMap.get(`${comp.id}:1`) || this.netMap.get(`${comp.id}:in`);
+          const p2 = this.netMap.get(`${comp.id}:2`) || this.netMap.get(`${comp.id}:out`);
+          if (p1 && p2 && p1 !== p2) {
+            const rConn = 0.015;
+            const gConn = 1.0 / rConn;
+            const v1 = nodeVoltages[p1] || 0;
+            const v2 = nodeVoltages[p2] || 0;
+            sumGV[p1] += gConn * v2;
+            sumG[p1] += gConn;
+            sumGV[p2] += gConn * v1;
+            sumG[p2] += gConn;
+          }
         } else if (comp.type === 'METER_AMMETER') {
           // Ammeter acts as an ultra-low resistance shunt (0.001Ω)
           const pinIn = this.netMap.get(`${comp.id}:in`);
