@@ -2066,6 +2066,7 @@ export function Virtual3dStudio({
     else if (c3d.type.includes('_IC') || c3d.type === 'OPAMP_IC' || c3d.type === 'COMPARATOR_IC' || c3d.type === 'TIMER_IC' || c3d.type === 'LOGIC_IC' || c3d.type === 'REGULATOR_IC') catalogType = c3d.type;
     else if (c3d.type.startsWith('MCU_') || c3d.type.startsWith('MPU_') || c3d.type === 'WIRELESS_MCU' || c3d.type === 'DSC' || c3d.type === 'DSP' || c3d.type === 'GPU_NPU' || c3d.type === 'CPLD' || c3d.type === 'FPGA' || c3d.type === 'SOC_FPGA') catalogType = c3d.type;
     else if (c3d.type === 'LED' || c3d.type === 'IR_EMITTER' || c3d.type === 'LASER_DIODE' || c3d.type === 'OPTOCOUPLER' || c3d.type === 'SOLID_STATE_RELAY' || c3d.type === 'OPTICAL_SENSOR' || c3d.type === 'OPTICAL_TRANSCEIVER' || c3d.type === 'LED_DISPLAY' || c3d.type === 'LCD_DISPLAY' || c3d.type === 'TFT_DISPLAY' || c3d.type === 'OLED_DISPLAY' || c3d.type === 'MICROLED_DISPLAY' || c3d.type === 'EPAPER_DISPLAY' || c3d.type === 'SPECIALTY_DISPLAY' || c3d.type === 'TOUCH_PANEL' || c3d.type === 'DISPLAY_ACCESSORY') catalogType = c3d.type;
+    else if (c3d.type.startsWith('SENSOR_') || c3d.type === 'SENSOR') catalogType = c3d.type;
 
     // Resolve exact templateId first so subtypes keep pins/footprint/specs
     const tmpl =

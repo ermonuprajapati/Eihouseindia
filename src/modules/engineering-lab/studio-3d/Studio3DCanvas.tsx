@@ -4394,6 +4394,164 @@ export function Studio3DCanvas({
             );
           }
 
+          if (comp.type.startsWith('SENSOR_') || comp.type === 'SENSOR' || comp.type.includes('TRANSDUCER') || comp.templateId?.startsWith('sensor_') || comp.templateId?.startsWith('mems_') || comp.footprint?.includes('SENSOR')) {
+            const isUltrasonic = comp.footprint?.includes('ULTRASONIC') || comp.templateId?.includes('ultra');
+            const isLoadCell = comp.footprint?.includes('LOADCELL') || comp.templateId?.includes('load_cell');
+            const isProbe = comp.footprint?.includes('RTD') || comp.footprint?.includes('THERMOCOUPLE') || comp.templateId?.includes('rtd') || comp.templateId?.includes('tc');
+            const isTo92 = comp.footprint?.includes('TO-92') || comp.footprint?.includes('TO92');
+
+            if (isUltrasonic) {
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  <mesh position={[0, 1.0, 0]}>
+                    <boxGeometry args={[45.0, 1.6, 20.0]} />
+                    <meshBasicMaterial color={isSelected ? '#60A5FA' : '#1D4ED8'} />
+                  </mesh>
+                  <mesh position={[-13.0, 7.0, 0]} rotation={[Math.PI / 2, 0, 0]}>
+                    <cylinderGeometry args={[8.0, 8.0, 12.0, 24]} />
+                    <meshBasicMaterial color="#94A3B8" />
+                  </mesh>
+                  <mesh position={[13.0, 7.0, 0]} rotation={[Math.PI / 2, 0, 0]}>
+                    <cylinderGeometry args={[8.0, 8.0, 12.0, 24]} />
+                    <meshBasicMaterial color="#94A3B8" />
+                  </mesh>
+                  <mesh position={[0, 2.5, 8.0]}>
+                    <boxGeometry args={[10.16, 2.5, 2.54]} />
+                    <meshBasicMaterial color="#111827" />
+                  </mesh>
+                </group>
+              );
+            }
+
+            if (isLoadCell) {
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  <mesh position={[0, 6.0, 0]}>
+                    <boxGeometry args={[50.0, 12.0, 12.0]} />
+                    <meshBasicMaterial color={isSelected ? '#60A5FA' : '#CBD5E1'} />
+                  </mesh>
+                  <mesh position={[0, 6.0, 0]} rotation={[0, 0, Math.PI / 2]}>
+                    <cylinderGeometry args={[3.0, 3.0, 50.2, 16]} />
+                    <meshBasicMaterial color="#475569" />
+                  </mesh>
+                  <mesh position={[-20.0, 6.0, 7.0]}>
+                    <boxGeometry args={[4.0, 2.0, 2.0]} />
+                    <meshBasicMaterial color="#EF4444" />
+                  </mesh>
+                </group>
+              );
+            }
+
+            if (isProbe) {
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  <mesh position={[0, 12.0, 0]}>
+                    <cylinderGeometry args={[2.0, 2.0, 24.0, 16]} />
+                    <meshBasicMaterial color={isSelected ? '#60A5FA' : '#94A3B8'} />
+                  </mesh>
+                  <mesh position={[0, 24.5, 0]}>
+                    <sphereGeometry args={[2.0, 16, 16]} />
+                    <meshBasicMaterial color="#64748B" />
+                  </mesh>
+                  {[-1.0, 1.0].map((lx, idx) => (
+                    <mesh key={idx} position={[lx, -2.0, 0]}>
+                      <cylinderGeometry args={[0.3, 0.3, 4.0, 8]} />
+                      <meshBasicMaterial color="#CBD5E1" />
+                    </mesh>
+                  ))}
+                </group>
+              );
+            }
+
+            if (isTo92) {
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  <mesh position={[0, 4.0, 0]}>
+                    <cylinderGeometry args={[2.3, 2.3, 4.8, 16, 1, false, 0, Math.PI * 1.5]} />
+                    <meshBasicMaterial color={isSelected ? '#60A5FA' : '#1E293B'} />
+                  </mesh>
+                  {[-2.0, 0, 2.0].map((lx, idx) => (
+                    <mesh key={idx} position={[lx, -1.5, 0]}>
+                      <cylinderGeometry args={[0.25, 0.25, 3.5, 8]} />
+                      <meshBasicMaterial color="#94A3B8" />
+                    </mesh>
+                  ))}
+                </group>
+              );
+            }
+
+            return (
+              <group
+                key={comp.id}
+                position={pos}
+                rotation={rot}
+                onPointerDown={handleCompPointerDown}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelectComponent(comp.id);
+                  onSelectWire(null);
+                }}
+              >
+                <mesh position={[0, 1.0, 0]}>
+                  <boxGeometry args={[24.0, 1.6, 16.0]} />
+                  <meshBasicMaterial color={isSelected ? '#60A5FA' : '#6B21A8'} />
+                </mesh>
+                <mesh position={[0, 2.2, 0]}>
+                  <boxGeometry args={[6.0, 1.2, 6.0]} />
+                  <meshBasicMaterial color="#94A3B8" />
+                </mesh>
+                <mesh position={[0, 2.9, 0]}>
+                  <cylinderGeometry args={[1.2, 1.2, 0.3, 16]} />
+                  <meshBasicMaterial color="#F59E0B" />
+                </mesh>
+                <mesh position={[0, 2.5, 6.0]}>
+                  <boxGeometry args={[12.0, 2.5, 2.54]} />
+                  <meshBasicMaterial color="#111827" />
+                </mesh>
+              </group>
+            );
+          }
+
           if (comp.type === 'ARDUINO_NANO') {
             const isBurned = Boolean(simState?.status === 'BURNED' || simState?.burned);
             return (

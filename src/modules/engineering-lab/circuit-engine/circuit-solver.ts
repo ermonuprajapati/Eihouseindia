@@ -1698,6 +1698,20 @@ export class CircuitSolver {
             sumGV[gndPin] += gQ * v1;
             sumG[gndPin] += gQ;
           }
+        } else if (comp.category25Id === 'sensors_transducers' || comp.type.startsWith('SENSOR_') || comp.type === 'SENSOR') {
+          // Safe additive quiescent bias & sensor signal evaluation for sensors and transducers
+          const vccPin = this.netMap.get(`${comp.id}:VCC`) || this.netMap.get(`${comp.id}:VDD`) || this.netMap.get(`${comp.id}:E+`) || this.netMap.get(`${comp.id}:1`);
+          const gndPin = this.netMap.get(`${comp.id}:GND`) || this.netMap.get(`${comp.id}:VSS`) || this.netMap.get(`${comp.id}:E-`) || this.netMap.get(`${comp.id}:3`) || this.netMap.get(`${comp.id}:2`);
+          if (vccPin && gndPin && vccPin !== gndPin) {
+            const rQuiescent = 25000;
+            const gQ = 1.0 / rQuiescent;
+            const v1 = nodeVoltages[vccPin] || 0;
+            const v2 = nodeVoltages[gndPin] || 0;
+            sumGV[vccPin] += gQ * v2;
+            sumG[vccPin] += gQ;
+            sumGV[gndPin] += gQ * v1;
+            sumG[gndPin] += gQ;
+          }
         } else if (comp.type === 'METER_AMMETER') {
           // Ammeter acts as an ultra-low resistance shunt (0.001Ω)
           const pinIn = this.netMap.get(`${comp.id}:in`);

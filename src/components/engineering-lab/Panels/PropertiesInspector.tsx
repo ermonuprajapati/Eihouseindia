@@ -2068,6 +2068,78 @@ export function PropertiesInspector({
             </div>
           )}
 
+          {/* SENSORS & TRANSDUCERS */}
+          {(component.category25Id === 'sensors_transducers' ||
+            type.startsWith('SENSOR_') ||
+            type === 'SENSOR') && (
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Sensing Principle</span>
+                  <span className="font-mono text-cyan-400 font-bold">
+                    {String(component.datasheetRatings?.sensingPrinciple || parameters.sensingPrinciple || 'Transducer')}
+                  </span>
+                </div>
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Measurement Parameter</span>
+                  <span className="font-mono text-emerald-400 font-bold">
+                    {String(component.datasheetRatings?.measurementParameter || parameters.measurementParameter || 'Physical Stimulus')}
+                  </span>
+                </div>
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Measurement Range</span>
+                  <span className="font-mono text-amber-400 font-bold">
+                    {String(component.datasheetRatings?.measurementRange || parameters.measurementRange || 'Nominal Range')}
+                  </span>
+                </div>
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Accuracy & Resolution</span>
+                  <span className="font-mono text-purple-400 font-bold">
+                    {String(component.datasheetRatings?.accuracy || '±0.5% FS')} / {String(component.datasheetRatings?.resolution || '16-bit')}
+                  </span>
+                </div>
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Sensitivity & Response</span>
+                  <span className="font-mono text-sky-400 font-bold">
+                    {String(component.datasheetRatings?.sensitivity || 'Standard')} ({String(component.datasheetRatings?.responseTime || '10ms')})
+                  </span>
+                </div>
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Supply & Output</span>
+                  <span className="font-mono text-rose-400 font-bold">
+                    {String(component.datasheetRatings?.supplyVoltageV || 3.3)}V ({String(component.datasheetRatings?.outputType || 'Analog / Digital')})
+                  </span>
+                </div>
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Operating Temp</span>
+                  <span className="font-mono text-indigo-400 font-bold">
+                    {String(component.datasheetRatings?.operatingTempMinC || -40)}°C to {String(component.datasheetRatings?.operatingTempMaxC || 125)}°C
+                  </span>
+                </div>
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Package & Footprint</span>
+                  <span className="font-mono text-slate-300 font-bold text-[9px]">
+                    {String(component.footprint || component.physicalSpec?.packageCode || 'Sensor')}
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* VOLTAGE REGULATORS */}
           {type.startsWith('REGULATOR_') && (
             <div className="space-y-3">
