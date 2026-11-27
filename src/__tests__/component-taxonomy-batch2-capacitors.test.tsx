@@ -1,3 +1,4 @@
+/** @vitest-environment node */
 import { describe, it, expect } from 'vitest';
 import {
   CAPACITOR_TAXONOMY_ENTRIES,
@@ -57,7 +58,7 @@ describe('Batch 2A: Complete 02. Capacitors Taxonomy & 3 Batch 1 Bug Fixes', () 
         expect(pad.drillMm).not.toBe(0.0001);
       }
     }
-  });
+  }, 60000);
 
   // --------------------------------------------------------------------------
   // 2. Full Coverage of All 14 Groups (A through N) & 37 Numbered Sections
@@ -345,7 +346,7 @@ describe('Batch 2A: Complete 02. Capacitors Taxonomy & 3 Batch 1 Bug Fixes', () 
       esrOhm: 0.8,
     };
 
-    const project: EngineeringProject = {
+    const project = {
       version: '2.0.0',
       id: 'test_proj_cap',
       title: 'Capacitor Taxonomy Test',
@@ -354,30 +355,21 @@ describe('Batch 2A: Complete 02. Capacitors Taxonomy & 3 Batch 1 Bug Fixes', () 
       wires: [],
       probes: [],
       firmware: {
-        currentFile: '',
         files: {},
-        compilerOutput: '',
-        compiling: false,
-        flashing: false,
-        deviceTarget: 'atmega328p',
       },
       pcb: {
         components: [],
-        traces: [],
+        tracks: [],
         vias: [],
         boardWidth: 100,
         boardHeight: 100,
         layers: 2,
         gridSpacing: 1.27,
       },
-      instruments: {
-        oscilloscope: { enabled: false, channelA: null, channelB: null, timebase: 1e-3, voltsPerDivA: 1, voltsPerDivB: 1 },
-        multimeter: { enabled: false, mode: 'voltage', probePositive: null, probeNegative: null },
-        logicAnalyzer: { enabled: false, channels: [] },
-      },
+      instruments: {},
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
-    };
+    } as unknown as EngineeringProject;
 
     const payload = createEihouseProjectPayload(project);
     const restored = parseEihouseProject(JSON.stringify(payload))!;

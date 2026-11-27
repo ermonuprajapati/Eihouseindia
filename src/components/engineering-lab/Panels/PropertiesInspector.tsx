@@ -659,6 +659,12 @@ export function PropertiesInspector({
 
   const { type, designator, parameters } = component;
   const currentDesignator = designator || component.label.split(' ')[0] || type.slice(0, 3);
+  const isTransformerComp =
+    type === 'TRANSFORMER' ||
+    type.includes('TRANSFORMER') ||
+    Boolean(component.templateId?.startsWith('trans_')) ||
+    Boolean(component.footprint && component.footprint.toLowerCase().includes('transformer')) ||
+    Boolean(component.subCategory && component.subCategory.toLowerCase().includes('transformer'));
 
   // Helper to update specific parameter and value
   const updateParameter = (key: string, val: number | string | boolean, formattedValue?: string) => {
@@ -1081,7 +1087,7 @@ export function PropertiesInspector({
           )}
 
           {/* INDUCTOR */}
-          {type === 'INDUCTOR' && (
+          {type === 'INDUCTOR' && !isTransformerComp && (
             <div className="space-y-3">
               <div className="space-y-1">
                 <div className="flex items-center justify-between text-[10px] text-slate-400">
@@ -1169,7 +1175,7 @@ export function PropertiesInspector({
           )}
 
           {/* TRANSFORMER */}
-          {type === 'TRANSFORMER' && (
+          {(type === 'TRANSFORMER' || isTransformerComp) && (
             <div className="space-y-3">
               <div className="grid grid-cols-2 gap-2">
                 <div className="space-y-1">
@@ -1488,7 +1494,7 @@ export function PropertiesInspector({
           )}
 
           {/* INDUCTOR */}
-          {type === 'INDUCTOR' && (
+          {type === 'INDUCTOR' && !isTransformerComp && (
             <div className="space-y-3">
               <div className="space-y-1">
                 <div className="flex items-center justify-between text-[10px] text-slate-400">

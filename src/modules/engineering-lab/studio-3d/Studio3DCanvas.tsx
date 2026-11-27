@@ -1878,6 +1878,23 @@ export function Studio3DCanvas({
       else lx = 5.08;
       ly = 0;
       lz = 0;
+    } else if (comp.type === 'TRANSFORMER' || comp.templateId?.startsWith('trans_') || comp.footprint?.toLowerCase().includes('transformer')) {
+      const taxTmpl = comp.templateId ? getTaxonomyEntryById(comp.templateId) : undefined;
+      const allPins: Array<{ id: string; name?: string; num?: number | string }> = taxTmpl?.pins || [{ id: '1' }, { id: '2' }, { id: '3' }, { id: '4' }];
+      const idx = allPins.findIndex((p: { id: string; name?: string; num?: number | string }) => p.id === pinId || String(p.num) === pinId || p.name === pinId);
+      const safeIdx = idx >= 0 ? idx : 0;
+      const nTotal = allPins.length;
+      const nLeft = Math.ceil(nTotal / 2);
+      const nRight = nTotal - nLeft;
+      if (safeIdx < nLeft) {
+        lx = -6.0;
+        lz = nLeft === 1 ? 0 : -3.81 + (safeIdx / (nLeft - 1)) * 7.62;
+      } else {
+        lx = 6.0;
+        const k = safeIdx - nLeft;
+        lz = nRight === 1 ? 0 : -3.81 + (k / (nRight - 1)) * 7.62;
+      }
+      ly = 1.0;
     } else if (comp.type === 'BJT_NPN' || comp.type === 'BJT_PNP' || comp.type === 'TRANSISTOR_NPN' || comp.type === 'TRANSISTOR_PNP' || comp.type === 'PHOTOTRANSISTOR') {
       const p = (pinId || '').toLowerCase();
       if (p === 'e' || p === 'emitter' || p === '1') lx = -2.54;
@@ -3500,7 +3517,7 @@ export function Studio3DCanvas({
             comp.type.includes('4017') ||
             comp.type.includes('2003') ||
             comp.type.includes('293') ||
-            comp.type.includes('DIP')
+            (comp.type.includes('DIP') && !comp.type.includes('SWITCH') && !comp.type.includes('RELAY') && !comp.type.includes('TRANSFORMER'))
           ) {
             const is16Pin = comp.type.includes('16') || comp.type.includes('595') || comp.type.includes('4017') || comp.type.includes('2003') || comp.type.includes('293');
             const is14Pin = !is16Pin && (comp.type.includes('14') || comp.type.includes('74HC') || comp.type.includes('324'));
@@ -3701,7 +3718,25 @@ export function Studio3DCanvas({
             );
           }
 
-          if (comp.type === 'TRANSFORMER') {
+          const taxTmpl = comp.templateId ? getTaxonomyEntryById(comp.templateId) : undefined;
+          const isTransformer =
+            comp.type === 'TRANSFORMER' ||
+            comp.type.includes('TRANSFORMER') ||
+            Boolean(comp.templateId?.startsWith('trans_')) ||
+            Boolean(comp.footprint && comp.footprint.toLowerCase().includes('transformer')) ||
+            Boolean(taxTmpl?.subCategory && taxTmpl.subCategory.toLowerCase().includes('transformer'));
+
+          if (isTransformer) {
+            const xfmrPins: Array<{ id: string; name?: string }> = taxTmpl?.pins || [
+              { id: '1', name: 'PRI 1' },
+              { id: '2', name: 'PRI 2' },
+              { id: '3', name: 'SEC 1' },
+              { id: '4', name: 'SEC 2' },
+            ];
+            const nTotal = xfmrPins.length;
+            const nLeft = Math.ceil(nTotal / 2);
+            const nRight = nTotal - nLeft;
+
             return (
               <group
                 key={comp.id}
@@ -3717,31 +3752,76 @@ export function Studio3DCanvas({
                 {/* Laminated Silicon Steel E-I Core */}
                 <mesh position={[0, 6.0, 0]}>
                   <boxGeometry args={[16.0, 12.0, 14.0]} />
-                  <meshStandardMaterial color={isSelected ? '#38BDF8' : '#1E293B'} metalness={0.5} roughness={0.6} />
+                  <meshStandardMaterial color={isSelected ? '#38BDF8' : '#1E293B'} metalness={0.6} roughness={0.5} />
                 </mesh>
-                {/* Center Bobbin with Yellow Mylar Insulation Tape */}
+                {/* Metallic Base Bracket & Clamps */}
+                <mesh position={[0, 0.8, 0]}>
+                  <boxGeometry args={[18.0, 1.6, 16.0]} />
+                  <meshStandardMaterial color="#475569" metalness={0.8} roughness={0.3} />
+                </mesh>
+                {/* Center Bobbin with Yellow Mylar / Kapton Insulation Tape */}
                 <mesh position={[0, 6.0, 0]}>
-                  <cylinderGeometry args={[4.5, 4.5, 12.2, 24]} />
+                  <cylinderGeometry args={[4.6, 4.6, 12.2, 24]} />
                   <meshStandardMaterial color="#EAB308" roughness={0.3} />
                 </mesh>
-                {/* Primary Pins (Left: x = -5.08, z = ±2.54) */}
-                <mesh position={[-5.08, 1.0, -2.54]}>
-                  <cylinderGeometry args={[0.4, 0.4, 2.0, 12]} />
-                  <meshStandardMaterial color="#CBD5E1" metalness={0.9} />
+                {/* Copper Winding Lip */}
+                <mesh position={[0, 6.0, 0]}>
+                  <cylinderGeometry args={[4.7, 4.7, 9.5, 24]} />
+                  <meshStandardMaterial color="#B45309" metalness={0.7} roughness={0.3} />
                 </mesh>
-                <mesh position={[-5.08, 1.0, 2.54]}>
-                  <cylinderGeometry args={[0.4, 0.4, 2.0, 12]} />
-                  <meshStandardMaterial color="#CBD5E1" metalness={0.9} />
+                {/* Top Label Plate */}
+                <mesh position={[0, 12.05, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+                  <planeGeometry args={[12.0, 9.0]} />
+                  <meshBasicMaterial color="#0F172A" />
                 </mesh>
-                {/* Secondary Pins (Right: x = 5.08, z = ±2.54) */}
-                <mesh position={[5.08, 1.0, -2.54]}>
-                  <cylinderGeometry args={[0.4, 0.4, 2.0, 12]} />
-                  <meshStandardMaterial color="#CBD5E1" metalness={0.9} />
-                </mesh>
-                <mesh position={[5.08, 1.0, 2.54]}>
-                  <cylinderGeometry args={[0.4, 0.4, 2.0, 12]} />
-                  <meshStandardMaterial color="#CBD5E1" metalness={0.9} />
-                </mesh>
+
+                {/* Dynamic Multi-Pin Terminals with Interactive Leads & Click Spheres */}
+                {xfmrPins.map((pin: { id: string; name?: string }, pIdx: number) => {
+                  let px = -6.0;
+                  let pz = 0;
+                  if (pIdx < nLeft) {
+                    px = -6.0;
+                    pz = nLeft === 1 ? 0 : -3.81 + (pIdx / (nLeft - 1)) * 7.62;
+                  } else {
+                    px = 6.0;
+                    const k = pIdx - nLeft;
+                    pz = nRight === 1 ? 0 : -3.81 + (k / (nRight - 1)) * 7.62;
+                  }
+                  const isPinHovered = hoveredPinInfo?.compId === comp.id && hoveredPinInfo.pinName === pin.id;
+
+                  return (
+                    <group key={`pin_${pin.id}_${pIdx}`} position={[px, 1.0, pz]}>
+                      {/* Metallic Pin Lead */}
+                      <mesh>
+                        <cylinderGeometry args={[0.45, 0.45, 2.0, 12]} />
+                        <meshStandardMaterial color={isPinHovered ? '#38BDF8' : '#CBD5E1'} metalness={0.9} roughness={0.2} />
+                      </mesh>
+                      {/* Interactive Hover / Click Hit-Target */}
+                      <mesh
+                        position={[0, 0.5, 0]}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handlePinClick(comp.id, pin.id, new THREE.Vector3(pos[0] + px, pos[1] + 1.5, pos[2] + pz));
+                        }}
+                        onPointerOver={(e) => {
+                          e.stopPropagation();
+                          setHoveredPinInfo({ compId: comp.id, pinName: pin.id });
+                        }}
+                        onPointerOut={() => setHoveredPinInfo(null)}
+                      >
+                        <sphereGeometry args={[1.8, 12, 12]} />
+                        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+                      </mesh>
+                      {/* Hover Highlight Sphere */}
+                      {isPinHovered && (
+                        <mesh position={[0, 0.5, 0]}>
+                          <sphereGeometry args={[1.1, 16, 16]} />
+                          <meshBasicMaterial color="#38BDF8" />
+                        </mesh>
+                      )}
+                    </group>
+                  );
+                })}
               </group>
             );
           }
@@ -3750,8 +3830,9 @@ export function Studio3DCanvas({
           // TRANSISTOR ARRAYS & MULTI-DEVICE PACKAGES (DIP-4, DIP-6, DIP-8, DIP-14, DIP-16, DIP-18)
           // -------------------------------------------------------------------
           const fpUpper = (comp.footprint || '').toUpperCase();
-          const isTransArray = comp.type === 'TRANSISTOR_ARRAY' || (comp.type.includes('TRANSISTOR') && (fpUpper.includes('DIP') || fpUpper.includes('SOIC')));
-          if (isTransArray || (fpUpper.includes('DIP-14') || fpUpper.includes('DIP-16') || fpUpper.includes('DIP-18') || (comp.type.includes('BJT') && fpUpper.includes('DIP')))) {
+          const isTransComp = comp.type.includes('TRANSISTOR') || comp.type === 'TRANSISTOR_ARRAY' || comp.type.startsWith('BJT_');
+          const isTransArray = comp.type === 'TRANSISTOR_ARRAY' || (isTransComp && (fpUpper.includes('DIP') || fpUpper.includes('SOIC')));
+          if (isTransArray || (isTransComp && (fpUpper.includes('DIP-14') || fpUpper.includes('DIP-16') || fpUpper.includes('DIP-18') || fpUpper.includes('DIP')))) {
             const pinCount = fpUpper.includes('DIP-18') ? 18 : fpUpper.includes('DIP-16') ? 16 : fpUpper.includes('DIP-14') ? 14 : fpUpper.includes('DIP-8') ? 8 : 6;
             const part = String(comp.parameters?.partNumber || comp.value || comp.label || 'ULN2003A');
             return (

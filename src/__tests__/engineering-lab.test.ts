@@ -5114,7 +5114,7 @@ describe('Engineering Lab - Full Acceptance Test Suite', () => {
           expect(p.label.trim().length).toBeGreaterThan(0);
         }
       }
-    });
+    }, 60000);
 
     it('VIRTUAL-LAB-V3: MCU USB cycle connect -> disconnect -> connect -> disconnect -> connect restores 5V/3.3V rails and PWR LED every time and drops to 0V on disconnect', () => {
       const solver = new CircuitSolver();

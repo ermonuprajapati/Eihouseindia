@@ -1200,6 +1200,32 @@ export class CircuitSolver {
             const newIl = prevIl + (v1 - v2) * gEq;
             this.inductorCurrents.set(comp.id, newIl * 0.999);
           }
+        } else if (comp.type === 'TRANSFORMER') {
+          // Primary winding: pin1 and pin2
+          const p1 = this.netMap.get(`${comp.id}:1`) || this.netMap.get(`${comp.id}:p1`) || this.netMap.get(`${comp.id}:pri1`);
+          const p2 = this.netMap.get(`${comp.id}:2`) || this.netMap.get(`${comp.id}:p2`) || this.netMap.get(`${comp.id}:pri2`);
+          const rp = Math.max(Number(comp.parameters?.primaryR ?? 2.5), 0.1);
+          const gp = 1.0 / rp;
+          if (p1 && p2 && p1 !== p2) {
+            sumG[p1] += gp;
+            sumG[p2] += gp;
+            sumGV[p1] += (nodeVoltages[p2] || 0) * gp;
+            sumGV[p2] += (nodeVoltages[p1] || 0) * gp;
+          }
+          // Secondary winding: pin3 and pin4
+          const s1 = this.netMap.get(`${comp.id}:3`) || this.netMap.get(`${comp.id}:s1`) || this.netMap.get(`${comp.id}:sec1`);
+          const s2 = this.netMap.get(`${comp.id}:4`) || this.netMap.get(`${comp.id}:s2`) || this.netMap.get(`${comp.id}:sec2`);
+          const rs = Math.max(Number(comp.parameters?.secondaryR ?? 0.5), 0.05);
+          const gs = 1.0 / rs;
+          const priV = (p1 && p2) ? (nodeVoltages[p1] || 0) - (nodeVoltages[p2] || 0) : 0;
+          const ratio = Number(comp.parameters?.turnsRatio ?? (Number(comp.parameters?.primaryV ?? 230) / Math.max(0.1, Number(comp.parameters?.secondaryV ?? 12)))) || 19.16;
+          const targetSecV = priV / ratio;
+          if (s1 && s2 && s1 !== s2) {
+            sumG[s1] += gs;
+            sumG[s2] += gs;
+            sumGV[s1] += ((nodeVoltages[s2] || 0) + targetSecV) * gs;
+            sumGV[s2] += ((nodeVoltages[s1] || 0) - targetSecV) * gs;
+          }
         } else if (comp.type === 'SWITCH_SPST') {
           const pin1 = this.netMap.get(`${comp.id}:1`);
           const pin2 = this.netMap.get(`${comp.id}:2`);
@@ -2563,6 +2589,13 @@ export class CircuitSolver {
         } else if (comp.type === 'INDUCTOR') {
           current = this.inductorCurrents.get(comp.id) ?? 0;
           on = Math.abs(current) > 0.0001;
+        } else if (comp.type === 'TRANSFORMER') {
+          const p1 = this.netMap.get(`${comp.id}:1`) || this.netMap.get(`${comp.id}:p1`);
+          const p2 = this.netMap.get(`${comp.id}:2`) || this.netMap.get(`${comp.id}:p2`);
+          vDiff = (p1 && p2) ? Math.abs((nodeVoltages[p1] || 0) - (nodeVoltages[p2] || 0)) : 0;
+          const rp = Math.max(Number(comp.parameters?.primaryR ?? 2.5), 0.1);
+          current = vDiff / rp;
+          on = vDiff > 0.5;
         } else if (
           comp.category25Id === 'circuit_protection' ||
           comp.type.startsWith('FUSE') ||

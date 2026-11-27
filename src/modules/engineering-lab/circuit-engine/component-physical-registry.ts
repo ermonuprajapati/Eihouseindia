@@ -366,16 +366,52 @@ export function build4PinTransformerPads(
 ): PadSpec[] {
   const halfX = pitchXMm / 2;
   const halfY = pitchYMm / 2;
-  const p1 = pins[0]?.id || 'p1';
-  const p2 = pins[1]?.id || 'p2';
-  const s1 = pins[2]?.id || 's1';
-  const s2 = pins[3]?.id || 's2';
-  return [
-    { pinId: p1, pinNumber: 1, xMm: -halfX, yMm: -halfY, drillMm, padDiameterMm: padDiaMm, shape: 'rect' },
-    { pinId: p2, pinNumber: 2, xMm: -halfX, yMm: halfY, drillMm, padDiameterMm: padDiaMm, shape: 'circle' },
-    { pinId: s1, pinNumber: 3, xMm: halfX, yMm: -halfY, drillMm, padDiameterMm: padDiaMm, shape: 'circle' },
-    { pinId: s2, pinNumber: 4, xMm: halfX, yMm: halfY, drillMm, padDiameterMm: padDiaMm, shape: 'circle' },
-  ];
+  const count = pins.length;
+  if (count === 0) {
+    return [
+      { pinId: 'p1', pinNumber: 1, xMm: -halfX, yMm: -halfY, drillMm, padDiameterMm: padDiaMm, shape: 'rect' },
+      { pinId: 'p2', pinNumber: 2, xMm: -halfX, yMm: halfY, drillMm, padDiameterMm: padDiaMm, shape: 'circle' },
+      { pinId: 's1', pinNumber: 3, xMm: halfX, yMm: -halfY, drillMm, padDiameterMm: padDiaMm, shape: 'circle' },
+      { pinId: 's2', pinNumber: 4, xMm: halfX, yMm: halfY, drillMm, padDiameterMm: padDiaMm, shape: 'circle' },
+    ];
+  }
+  if (count === 4) {
+    return [
+      { pinId: pins[0]?.id || '1', pinNumber: 1, xMm: -halfX, yMm: -halfY, drillMm, padDiameterMm: padDiaMm, shape: 'rect' },
+      { pinId: pins[1]?.id || '2', pinNumber: 2, xMm: -halfX, yMm: halfY, drillMm, padDiameterMm: padDiaMm, shape: 'circle' },
+      { pinId: pins[2]?.id || '3', pinNumber: 3, xMm: halfX, yMm: -halfY, drillMm, padDiameterMm: padDiaMm, shape: 'circle' },
+      { pinId: pins[3]?.id || '4', pinNumber: 4, xMm: halfX, yMm: halfY, drillMm, padDiameterMm: padDiaMm, shape: 'circle' },
+    ];
+  }
+  const nLeft = Math.ceil(count / 2);
+  const nRight = count - nLeft;
+  const pads: PadSpec[] = [];
+  for (let i = 0; i < nLeft; i++) {
+    const y = nLeft === 1 ? 0 : -halfY + (i / (nLeft - 1)) * (2 * halfY);
+    pads.push({
+      pinId: pins[i].id,
+      pinNumber: i + 1,
+      xMm: -halfX,
+      yMm: Math.round(y * 100) / 100,
+      drillMm,
+      padDiameterMm: padDiaMm,
+      shape: i === 0 ? 'rect' : 'circle',
+    });
+  }
+  for (let j = 0; j < nRight; j++) {
+    const idx = nLeft + j;
+    const y = nRight === 1 ? 0 : -halfY + (j / (nRight - 1)) * (2 * halfY);
+    pads.push({
+      pinId: pins[idx].id,
+      pinNumber: idx + 1,
+      xMm: halfX,
+      yMm: Math.round(y * 100) / 100,
+      drillMm,
+      padDiameterMm: padDiaMm,
+      shape: 'circle',
+    });
+  }
+  return pads;
 }
 
 export function buildSmd4PinPads(
@@ -386,16 +422,52 @@ export function buildSmd4PinPads(
 ): PadSpec[] {
   const halfX = spanXMm / 2;
   const halfY = pitchYMm / 2;
-  const p1 = pins[0]?.id || '1';
-  const p2 = pins[1]?.id || '2';
-  const p3 = pins[2]?.id || '3';
-  const p4 = pins[3]?.id || '4';
-  return [
-    { pinId: p1, pinNumber: 1, xMm: -halfX, yMm: -halfY, drillMm: 0, padDiameterMm: padDiaMm, shape: 'rect' },
-    { pinId: p2, pinNumber: 2, xMm: halfX, yMm: -halfY, drillMm: 0, padDiameterMm: padDiaMm, shape: 'rect' },
-    { pinId: p3, pinNumber: 3, xMm: -halfX, yMm: halfY, drillMm: 0, padDiameterMm: padDiaMm, shape: 'rect' },
-    { pinId: p4, pinNumber: 4, xMm: halfX, yMm: halfY, drillMm: 0, padDiameterMm: padDiaMm, shape: 'rect' },
-  ];
+  const count = pins.length;
+  if (count === 0) {
+    return [
+      { pinId: '1', pinNumber: 1, xMm: -halfX, yMm: -halfY, drillMm: 0, padDiameterMm: padDiaMm, shape: 'rect' },
+      { pinId: '2', pinNumber: 2, xMm: halfX, yMm: -halfY, drillMm: 0, padDiameterMm: padDiaMm, shape: 'rect' },
+      { pinId: '3', pinNumber: 3, xMm: -halfX, yMm: halfY, drillMm: 0, padDiameterMm: padDiaMm, shape: 'rect' },
+      { pinId: '4', pinNumber: 4, xMm: halfX, yMm: halfY, drillMm: 0, padDiameterMm: padDiaMm, shape: 'rect' },
+    ];
+  }
+  if (count === 4) {
+    return [
+      { pinId: pins[0]?.id || '1', pinNumber: 1, xMm: -halfX, yMm: -halfY, drillMm: 0, padDiameterMm: padDiaMm, shape: 'rect' },
+      { pinId: pins[1]?.id || '2', pinNumber: 2, xMm: halfX, yMm: -halfY, drillMm: 0, padDiameterMm: padDiaMm, shape: 'rect' },
+      { pinId: pins[2]?.id || '3', pinNumber: 3, xMm: -halfX, yMm: halfY, drillMm: 0, padDiameterMm: padDiaMm, shape: 'rect' },
+      { pinId: pins[3]?.id || '4', pinNumber: 4, xMm: halfX, yMm: halfY, drillMm: 0, padDiameterMm: padDiaMm, shape: 'rect' },
+    ];
+  }
+  const nLeft = Math.ceil(count / 2);
+  const nRight = count - nLeft;
+  const pads: PadSpec[] = [];
+  for (let i = 0; i < nLeft; i++) {
+    const y = nLeft === 1 ? 0 : -halfY + (i / (nLeft - 1)) * (2 * halfY);
+    pads.push({
+      pinId: pins[i].id,
+      pinNumber: i + 1,
+      xMm: -halfX,
+      yMm: Math.round(y * 100) / 100,
+      drillMm: 0,
+      padDiameterMm: padDiaMm,
+      shape: 'rect',
+    });
+  }
+  for (let j = 0; j < nRight; j++) {
+    const idx = nLeft + j;
+    const y = nRight === 1 ? 0 : -halfY + (j / (nRight - 1)) * (2 * halfY);
+    pads.push({
+      pinId: pins[idx].id,
+      pinNumber: idx + 1,
+      xMm: halfX,
+      yMm: Math.round(y * 100) / 100,
+      drillMm: 0,
+      padDiameterMm: padDiaMm,
+      shape: 'rect',
+    });
+  }
+  return pads;
 }
 
 export function buildRadialPads(

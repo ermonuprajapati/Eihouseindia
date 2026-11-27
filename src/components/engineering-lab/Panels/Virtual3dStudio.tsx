@@ -76,6 +76,9 @@ interface Studio3DHistoryState {
 export function mapCircuitCompTo3DType(comp: CircuitComponent): string {
   const type = comp.type || '';
   const model3d = comp.model3d || '';
+  const tmplId = comp.templateId || '';
+
+  if (tmplId.startsWith('trans_') || type.includes('TRANSFORMER') || model3d.includes('transformer')) return 'TRANSFORMER';
 
   if (type.includes('MEGA') || model3d.includes('mega')) return 'ARDUINO_MEGA';
   if (type.includes('ARDUINO_NANO') || model3d.includes('nano')) return 'ARDUINO_NANO';
@@ -1019,7 +1022,9 @@ export function Virtual3dStudio({
           if (holeId) occupancy.occupy(holeId, { type: 'component_pin', ownerId: c3d.id, pinId: p });
         });
       } else if (c3d.type === 'TRANSFORMER') {
-        ['1', '2', '3', '4'].forEach((p) => {
+        const tTax = c3d.templateId ? getTaxonomyEntryById(c3d.templateId) : undefined;
+        const pList = tTax?.pins?.map((p) => p.id) || ['1', '2', '3', '4'];
+        pList.forEach((p) => {
           const holeId = getBreadboardHoleForComponentPin(c3d, p);
           if (holeId) occupancy.occupy(holeId, { type: 'component_pin', ownerId: c3d.id, pinId: p });
         });

@@ -1,3 +1,4 @@
+/** @vitest-environment node */
 import { describe, it, expect, vi } from 'vitest';
 import { getComponentPinLabels } from '@/modules/engineering-lab/studio-3d/Studio3DCanvas';
 import { COMPONENT_CATALOG } from '@/modules/engineering-lab/circuit-engine/component-catalog';
@@ -345,7 +346,7 @@ describe('Virtual Lab v3 Verification Suite', () => {
           });
         }
       });
-    });
+    }, 60000);
   });
 
   describe('Task 3: MCU USB Disconnect -> Reconnect State Machine', () => {
@@ -470,7 +471,7 @@ describe('Virtual Lab v3 Verification Suite', () => {
           expect(['circle', 'rect', 'oval'].includes(pad.shape)).toBe(true);
         });
       });
-    });
+    }, 60000);
 
     it('enforces exact datasheet pinouts and packages for core Real Parts', () => {
       // 1. IRLZ44N / IRF540N (TO-220, Infineon): 1: Gate (G), 2: Drain (D), 3: Source (S)

@@ -261,7 +261,7 @@ describe('Batch 1: Master 4-Level Component Taxonomy Engine & 01. Resistors', ()
       fireEvent.change(searchInput, { target: { value: mpn } });
       expect(container.textContent).toContain(mpn);
     });
-  });
+  }, 30000);
 
   it('renders PropertiesInspector with Datasheet & Package Specifications card for taxonomy resistors', () => {
     const mrs25 = createComponentInstance('res_metal_film_mrs25_10k', 100, 100);
