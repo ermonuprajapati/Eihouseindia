@@ -1909,6 +1909,67 @@ export function PropertiesInspector({
             </div>
           )}
 
+          {/* MICROCONTROLLERS & PROCESSORS (MCU, MPU, DSP, DSC, GPU/NPU, FPGA, CPLD) */}
+          {(component.category25Id === 'microcontrollers_processors' || type.startsWith('MCU_') || type.startsWith('MPU_') || type === 'WIRELESS_MCU' || type === 'DSC' || type === 'DSP' || type === 'GPU_NPU' || type === 'CPLD' || type === 'FPGA' || type === 'SOC_FPGA') && (
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Architecture & Core</span>
+                  <span className="font-mono text-cyan-400 font-bold">
+                    {String(parameters.cpuArchitecture || '32-Bit RISC')} ({String(parameters.dataWidthBits ?? 32)}-bit, {Number(parameters.coreCount ?? 1)} core)
+                  </span>
+                </div>
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Clock Frequency</span>
+                  <span className="font-mono text-emerald-400 font-bold">
+                    {Number(parameters.clockMhz ?? 16)} MHz
+                  </span>
+                </div>
+                <input
+                  type="number"
+                  step="1"
+                  value={Number(parameters.clockMhz ?? 16)}
+                  onChange={(e) => updateParameter('clockMhz', parseFloat(e.target.value) || 16)}
+                  className="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 text-slate-100 font-mono font-bold focus:outline-none focus:border-cyan-500"
+                />
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Memory (Flash / SRAM)</span>
+                  <span className="font-mono text-amber-400 font-bold">
+                    {Number(parameters.flashKb ?? 32)} KB Flash / {Number(parameters.sramKb ?? 2)} KB SRAM
+                  </span>
+                </div>
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">GPIO & Peripherals</span>
+                  <span className="font-mono text-purple-400 font-bold">
+                    {Number(parameters.gpioCount ?? 20)} GPIOs | ADC: {Number(parameters.adcChannels ?? 8)}ch | PWM: {Number(parameters.pwmChannels ?? 6)}ch
+                  </span>
+                </div>
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Operating Voltage / I/O</span>
+                  <span className="font-mono text-sky-400 font-bold">
+                    {Number(parameters.operatingVoltageV ?? 3.3)}V ({String(parameters.debugInterface || 'SWD/JTAG')})
+                  </span>
+                </div>
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Package & Emulation</span>
+                  <span className="font-mono text-slate-300 font-bold text-[9px]">
+                    {String(parameters.package || component.footprint || 'QFN')} | {String(parameters.emulationStatus || 'Active Logic State')}
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* VOLTAGE REGULATORS */}
           {type.startsWith('REGULATOR_') && (
             <div className="space-y-3">

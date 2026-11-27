@@ -1655,6 +1655,20 @@ export class CircuitSolver {
               fixedNodes.add(outPin);
             }
           }
+        } else if (comp.category25Id === 'microcontrollers_processors' || comp.type.startsWith('MCU_') || comp.type.startsWith('MPU_') || comp.type === 'WIRELESS_MCU' || comp.type === 'DSC' || comp.type === 'DSP' || comp.type === 'GPU_NPU' || comp.type === 'CPLD' || comp.type === 'FPGA' || comp.type === 'SOC_FPGA') {
+          // Safe additive quiescent & power rail bias for MCU/DSP/MPU/FPGA components
+          const vccPin = this.netMap.get(`${comp.id}:VCC`) || this.netMap.get(`${comp.id}:1`) || this.netMap.get(`${comp.id}:VDD`);
+          const gndPin = this.netMap.get(`${comp.id}:GND`) || this.netMap.get(`${comp.id}:VSS`);
+          if (vccPin && gndPin && vccPin !== gndPin) {
+            const rQuiescent = 10000;
+            const gQ = 1.0 / rQuiescent;
+            const v1 = nodeVoltages[vccPin] || 0;
+            const v2 = nodeVoltages[gndPin] || 0;
+            sumGV[vccPin] += gQ * v2;
+            sumG[vccPin] += gQ;
+            sumGV[gndPin] += gQ * v1;
+            sumG[gndPin] += gQ;
+          }
         } else if (comp.type === 'METER_AMMETER') {
           // Ammeter acts as an ultra-low resistance shunt (0.001Ω)
           const pinIn = this.netMap.get(`${comp.id}:in`);

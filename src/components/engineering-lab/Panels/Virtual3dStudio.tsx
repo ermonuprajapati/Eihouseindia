@@ -2064,6 +2064,7 @@ export function Virtual3dStudio({
     else if (c3d.type === 'AC_SWITCH') catalogType = 'AC_SWITCH';
     else if (c3d.type === 'THYRISTOR_MODULE') catalogType = 'THYRISTOR_MODULE';
     else if (c3d.type.includes('_IC') || c3d.type === 'OPAMP_IC' || c3d.type === 'COMPARATOR_IC' || c3d.type === 'TIMER_IC' || c3d.type === 'LOGIC_IC' || c3d.type === 'REGULATOR_IC') catalogType = c3d.type;
+    else if (c3d.type.startsWith('MCU_') || c3d.type.startsWith('MPU_') || c3d.type === 'WIRELESS_MCU' || c3d.type === 'DSC' || c3d.type === 'DSP' || c3d.type === 'GPU_NPU' || c3d.type === 'CPLD' || c3d.type === 'FPGA' || c3d.type === 'SOC_FPGA') catalogType = c3d.type;
 
     // Resolve exact templateId first so subtypes keep pins/footprint/specs
     const tmpl =

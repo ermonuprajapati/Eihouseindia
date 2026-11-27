@@ -227,6 +227,34 @@ export function buildGenericQuadPads(
   return padSpecs;
 }
 
+export function buildGenericBgaPads(
+  pins: Array<{ id: string; num?: number | string }> = [],
+  pinCount: number = 256,
+  pitchMm: number = 1.0
+): PadSpec[] {
+  const padSpecs: PadSpec[] = [];
+  const side = Math.ceil(Math.sqrt(pinCount));
+  const offset = ((side - 1) * pitchMm) / 2;
+  let pNum = 1;
+  for (let r = 0; r < side; r++) {
+    for (let c = 0; c < side; c++) {
+      if (pNum <= pinCount) {
+        const p = pins[pNum - 1]?.id || String(pNum);
+        padSpecs.push({
+          pinId: p,
+          pinNumber: pNum++,
+          xMm: Math.round((-offset + c * pitchMm) * 100) / 100,
+          yMm: Math.round((-offset + r * pitchMm) * 100) / 100,
+          drillMm: 0,
+          padDiameterMm: 0.5,
+          shape: 'circle',
+        });
+      }
+    }
+  }
+  return padSpecs;
+}
+
 export function buildTo3DiamondPads(pins: Array<{ id: string }> = []): PadSpec[] {
   const p1 = pins[0]?.id || 'b';
   const p2 = pins[1]?.id || 'e';
@@ -813,10 +841,26 @@ function resolvePhysicalSpecRaw(comp: {
   const isIC =
     comp.category25Id === 'integrated_circuits' ||
     (upperType.endsWith('_IC') && !upperType.includes('REGULATOR_LM7805') && !upperType.includes('OPAMP_LM358'));
+  const isMCU =
+    comp.category25Id === 'microcontrollers_processors' ||
+    (
+      (upperType.startsWith('MCU_') ||
+       upperType === 'WIRELESS_MCU' ||
+       upperType === 'DSC' ||
+       upperType === 'DSP' ||
+       upperType.startsWith('MPU_') ||
+       upperType === 'GPU_NPU' ||
+       upperType === 'CPLD' ||
+       upperType === 'FPGA' ||
+       upperType === 'SOC_FPGA') &&
+      !upperType.includes('ARDUINO_UNO') &&
+      !upperType.includes('BOARD_')
+    );
   const isTransistor =
     !isDiode &&
     !isThyristor &&
     !isIC &&
+    !isMCU &&
     comp.type !== 'THERMAL_HEATSINK' &&
     !upperName.includes('HEATSINK') &&
     (
@@ -2431,6 +2475,97 @@ function resolvePhysicalSpecRaw(comp: {
     return {
       packageType: 'THT',
       packageCode: upperFp.includes('DIP') ? upperFp : `DIP-${dipCount}`,
+      mountingType: 'THT',
+      placementClass: 'ic-dip',
+      pinPitchMm: 2.54,
+      dimensionsMm: { width: bodyLen, height: 4.5, depth: rowSpan },
+      bodyDimensionsMm: { width: bodyLen, depth: rowSpan, height: 4.5 },
+      courtyardMm: { width: bodyLen + 2.0, depth: rowSpan + 2.0, margin: 0.5 },
+      pads: buildDipPads(pins, dipCount, rowSpan, 2.54, 0.8, 1.6),
+    };
+  }
+
+  // ========================================================================
+  // 1MCU. 08. MICROCONTROLLERS & PROCESSORS (DIP-20/28/40, QFN-24/32/48/64, LQFP-32/48/64/100/144, BGA-100/256, LGA-144)
+  // ========================================================================
+  if (isMCU) {
+    const pCount = pins.length || 32;
+
+    // 1MCU.1 BGA Packages (BGA-100/256)
+    if (upperFp.includes('BGA')) {
+      const bgaCount = upperFp.includes('100') ? 100 : (upperFp.includes('256') ? 256 : (pCount >= 100 ? pCount : 256));
+      const pitch = bgaCount >= 256 ? 1.0 : 0.8;
+      const dim = bgaCount >= 256 ? 17.0 : 10.0;
+      return {
+        packageType: 'SMD',
+        packageCode: `BGA-${bgaCount}`,
+        mountingType: 'SMD',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: pitch,
+        dimensionsMm: { width: dim, height: 1.5, depth: dim },
+        bodyDimensionsMm: { width: dim, depth: dim, height: 1.5 },
+        courtyardMm: { width: dim + 2.0, depth: dim + 2.0, margin: 1.0 },
+        pads: buildGenericBgaPads(pins, bgaCount, pitch),
+      };
+    }
+
+    // 1MCU.2 LGA Packages (LGA-144)
+    if (upperFp.includes('LGA')) {
+      const lgaCount = upperFp.includes('144') ? 144 : (pCount >= 48 ? pCount : 144);
+      const dim = 12.0;
+      return {
+        packageType: 'SMD',
+        packageCode: `LGA-${lgaCount}`,
+        mountingType: 'SMD',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 0.8,
+        dimensionsMm: { width: dim, height: 1.2, depth: dim },
+        bodyDimensionsMm: { width: dim, depth: dim, height: 1.2 },
+        courtyardMm: { width: dim + 2.0, depth: dim + 2.0, margin: 1.0 },
+        pads: buildGenericQuadPads(pins, lgaCount, 0.8, dim - 1.0),
+      };
+    }
+
+    // 1MCU.3 Quad Flat & QFN Packages (QFN-24/32/48/64, LQFP-32/48/64/100/144)
+    if (upperFp.includes('QFN') || upperFp.includes('LQFP') || upperFp.includes('TQFP') || upperFp.includes('QFP') || upperFp.includes('UFQFPN') || upperFp.includes('VQFN') || upperFp.includes('EQFP') || upperFp.includes('PQFP')) {
+      const qPinCount = upperFp.includes('144') ? 144 : (upperFp.includes('100') ? 100 : (upperFp.includes('80') ? 80 : (upperFp.includes('64') ? 64 : (upperFp.includes('48') ? 48 : (upperFp.includes('32') ? 32 : (upperFp.includes('28') ? 28 : (upperFp.includes('24') ? 24 : pCount)))))));
+      const dim = qPinCount >= 144 ? 20.0 : (qPinCount >= 100 ? 14.0 : (qPinCount >= 80 ? 12.0 : (qPinCount >= 64 ? 10.0 : (qPinCount >= 48 ? 7.0 : 5.0))));
+      return {
+        packageType: 'SMD',
+        packageCode: upperFp.includes('QFN') ? `QFN-${qPinCount}` : `LQFP-${qPinCount}`,
+        mountingType: 'SMD',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 0.5,
+        dimensionsMm: { width: dim, height: 1.4, depth: dim },
+        bodyDimensionsMm: { width: dim, depth: dim, height: 1.4 },
+        courtyardMm: { width: dim + 2.0, depth: dim + 2.0, margin: 0.8 },
+        pads: buildGenericQuadPads(pins, qPinCount, 0.5, dim - 1.0),
+      };
+    }
+
+    // 1MCU.4 Dual SMD Packages (TSSOP-20, SOIC, MSOP)
+    if (upperFp.includes('SO') || upperFp.includes('SSOP') || upperFp.includes('MSOP') || (comp.mountingType === 'SMD' && !upperFp.includes('DIP'))) {
+      const soCount = upperFp.includes('28') ? 28 : (upperFp.includes('24') ? 24 : (upperFp.includes('20') ? 20 : (upperFp.includes('16') ? 16 : (upperFp.includes('14') ? 14 : (pCount >= 8 ? pCount : 20)))));
+      return {
+        packageType: 'SMD',
+        packageCode: `TSSOP-${soCount}`,
+        mountingType: 'SMD',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 0.65,
+        dimensionsMm: { width: 6.5, height: 1.1, depth: 6.4 },
+        bodyDimensionsMm: { width: 6.5, depth: 4.4, height: 1.1 },
+        courtyardMm: { width: 7.5, depth: 7.0, margin: 0.5 },
+        pads: buildGenericSmdDualRowPads(pins, soCount, 0.65, 6.4),
+      };
+    }
+
+    // 1MCU.5 DIP Packages (DIP-20, DIP-28, DIP-40)
+    const dipCount = upperFp.includes('48') ? 48 : (upperFp.includes('40') ? 40 : (upperFp.includes('28') ? 28 : (upperFp.includes('20') ? 20 : (upperFp.includes('18') ? 18 : (upperFp.includes('14') ? 14 : (pCount >= 8 ? pCount : 28))))));
+    const rowSpan = dipCount >= 24 ? 15.24 : 7.62;
+    const bodyLen = (dipCount / 2) * 2.54 + 2.0;
+    return {
+      packageType: 'THT',
+      packageCode: `DIP-${dipCount}`,
       mountingType: 'THT',
       placementClass: 'ic-dip',
       pinPitchMm: 2.54,
