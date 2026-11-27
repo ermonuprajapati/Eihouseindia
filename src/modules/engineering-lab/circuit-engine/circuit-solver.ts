@@ -1622,10 +1622,10 @@ export class CircuitSolver {
             sumGV[kPin] += gak * (va - 0.8);
             sumG[kPin] += gak;
           }
-        } else if (comp.type.startsWith('REGULATOR_')) {
-          const inPin = this.netMap.get(`${comp.id}:in`);
-          const outPin = this.netMap.get(`${comp.id}:out`);
-          const gndPin = this.netMap.get(`${comp.id}:gnd`) || this.netMap.get(`${comp.id}:adj`);
+        } else if (comp.type.startsWith('REGULATOR_') || comp.type === 'REGULATOR_IC' || comp.type === 'DC_DC_IC') {
+          const inPin = this.netMap.get(`${comp.id}:in`) || this.netMap.get(`${comp.id}:1`) || this.netMap.get(`${comp.id}:VIN`);
+          const outPin = this.netMap.get(`${comp.id}:out`) || this.netMap.get(`${comp.id}:3`) || this.netMap.get(`${comp.id}:VOUT`);
+          const gndPin = this.netMap.get(`${comp.id}:gnd`) || this.netMap.get(`${comp.id}:2`) || this.netMap.get(`${comp.id}:GND`) || this.netMap.get(`${comp.id}:adj`);
           const vIn = inPin ? (nodeVoltages[inPin] || 0) : 0;
           const vGnd = gndPin ? (nodeVoltages[gndPin] || 0) : 0;
 
@@ -1815,7 +1815,7 @@ export class CircuitSolver {
               }
             }
           }
-        } else if (comp.type.startsWith('OPAMP_')) {
+        } else if (comp.type.startsWith('OPAMP_') || comp.type === 'OPAMP_IC' || comp.type === 'COMPARATOR_IC') {
           // Operational Amplifier (Single, Dual LM358, or Quad LM324)
           const openGain = Number(comp.parameters?.openLoopGain ?? 100000);
 
@@ -1900,7 +1900,7 @@ export class CircuitSolver {
               fixedNodes.add(outPin);
             }
           }
-        } else if (comp.type.startsWith('LOGIC_')) {
+        } else if (comp.type.startsWith('LOGIC_') || comp.type === 'LOGIC_IC') {
           // Digital Logic Gates: 74HC series
           const aPin = this.netMap.get(`${comp.id}:a`);
           const bPin = this.netMap.get(`${comp.id}:b`);
@@ -2055,7 +2055,7 @@ export class CircuitSolver {
               }
             }
           }
-        } else if (comp.type === 'TIMER_555') {
+        } else if (comp.type === 'TIMER_555' || comp.type === 'TIMER_IC') {
           // NE555 Timer Simulation
           const vccPin = this.netMap.get(`${comp.id}:8`);
           const gndPin = this.netMap.get(`${comp.id}:1`);
@@ -2726,7 +2726,7 @@ export class CircuitSolver {
               on = false;
             }
           }
-        } else if (comp.type === 'TIMER_555') {
+        } else if (comp.type === 'TIMER_555' || comp.type === 'TIMER_IC') {
           if (this.burnedComponents.has(comp.id)) {
             on = false;
             status = 'BURNED';
@@ -2780,7 +2780,7 @@ export class CircuitSolver {
               on = false;
             }
           }
-        } else if (comp.type.startsWith('OPAMP_')) {
+        } else if (comp.type.startsWith('OPAMP_') || comp.type === 'OPAMP_IC' || comp.type === 'COMPARATOR_IC') {
           if (this.burnedComponents.has(comp.id)) {
             current = 0;
             on = false;
@@ -2906,7 +2906,7 @@ export class CircuitSolver {
               faultState = 'NORMAL';
             }
           }
-        } else if (comp.type.startsWith('LOGIC_')) {
+        } else if (comp.type.startsWith('LOGIC_') || comp.type === 'LOGIC_IC') {
           const outPin = this.netMap.get(`${comp.id}:out`);
           const outV = outPin ? (nodeVoltages[outPin] || 0) : 0;
           on = outV > 2.0;

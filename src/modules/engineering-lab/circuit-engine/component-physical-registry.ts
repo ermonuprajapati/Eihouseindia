@@ -156,6 +156,77 @@ export function buildSoic16Pads(pins: Array<{ id: string }> = []): PadSpec[] {
   return padSpecs;
 }
 
+export function buildGenericSmdDualRowPads(
+  pins: Array<{ id: string; num?: number | string }> = [],
+  pinCount: number = 8,
+  pitchMm: number = 1.27,
+  spanMm: number = 5.4,
+  padWidthMm: number = 0.6,
+  padLengthMm: number = 1.5
+): PadSpec[] {
+  const padSpecs: PadSpec[] = [];
+  const pinsPerSide = Math.floor(pinCount / 2);
+  const startX = -((pinsPerSide - 1) * pitchMm) / 2;
+  const halfSpan = spanMm / 2;
+
+  for (let i = 0; i < pinsPerSide; i++) {
+    const p = pins[i]?.id || String(i + 1);
+    padSpecs.push({
+      pinId: p,
+      pinNumber: i + 1,
+      xMm: Math.round((startX + i * pitchMm) * 1000) / 1000,
+      yMm: -halfSpan,
+      drillMm: 0,
+      padDiameterMm: padLengthMm,
+      shape: 'rect',
+    });
+  }
+  for (let i = 0; i < pinsPerSide; i++) {
+    const pNum = pinCount - i;
+    const p = pins[pNum - 1]?.id || String(pNum);
+    padSpecs.push({
+      pinId: p,
+      pinNumber: pNum,
+      xMm: Math.round((startX + i * pitchMm) * 1000) / 1000,
+      yMm: halfSpan,
+      drillMm: 0,
+      padDiameterMm: padLengthMm,
+      shape: 'rect',
+    });
+  }
+  return padSpecs;
+}
+
+export function buildGenericQuadPads(
+  pins: Array<{ id: string; num?: number | string }> = [],
+  pinCount: number = 32,
+  pitchMm: number = 0.5,
+  spanMm: number = 7.0
+): PadSpec[] {
+  const padSpecs: PadSpec[] = [];
+  const pinsPerSide = Math.floor(pinCount / 4);
+  const halfSpan = spanMm / 2;
+  const step = spanMm / (pinsPerSide + 1);
+  let pNum = 1;
+  for (let i = 0; i < pinsPerSide; i++) {
+    const p = pins[pNum - 1]?.id || String(pNum);
+    padSpecs.push({ pinId: p, pinNumber: pNum++, xMm: -halfSpan, yMm: halfSpan - (i + 1) * step, drillMm: 0, padDiameterMm: 0.8, shape: 'rect' });
+  }
+  for (let i = 0; i < pinsPerSide; i++) {
+    const p = pins[pNum - 1]?.id || String(pNum);
+    padSpecs.push({ pinId: p, pinNumber: pNum++, xMm: -halfSpan + (i + 1) * step, yMm: -halfSpan, drillMm: 0, padDiameterMm: 0.8, shape: 'rect' });
+  }
+  for (let i = 0; i < pinsPerSide; i++) {
+    const p = pins[pNum - 1]?.id || String(pNum);
+    padSpecs.push({ pinId: p, pinNumber: pNum++, xMm: halfSpan, yMm: -halfSpan + (i + 1) * step, drillMm: 0, padDiameterMm: 0.8, shape: 'rect' });
+  }
+  for (let i = 0; i < pinsPerSide; i++) {
+    const p = pins[pNum - 1]?.id || String(pNum);
+    padSpecs.push({ pinId: p, pinNumber: pNum++, xMm: halfSpan - (i + 1) * step, yMm: halfSpan, drillMm: 0, padDiameterMm: 0.8, shape: 'rect' });
+  }
+  return padSpecs;
+}
+
 export function buildTo3DiamondPads(pins: Array<{ id: string }> = []): PadSpec[] {
   const p1 = pins[0]?.id || 'b';
   const p2 = pins[1]?.id || 'e';
@@ -739,9 +810,13 @@ function resolvePhysicalSpecRaw(comp: {
     upperType.includes('AC_SWITCH') ||
     upperType.includes('THYRISTOR') ||
     upperFp.includes('THYRISTOR');
+  const isIC =
+    comp.category25Id === 'integrated_circuits' ||
+    (upperType.endsWith('_IC') && !upperType.includes('REGULATOR_LM7805') && !upperType.includes('OPAMP_LM358'));
   const isTransistor =
     !isDiode &&
     !isThyristor &&
+    !isIC &&
     comp.type !== 'THERMAL_HEATSINK' &&
     !upperName.includes('HEATSINK') &&
     (
@@ -2194,6 +2269,175 @@ function resolvePhysicalSpecRaw(comp: {
       bodyDimensionsMm: { width: 4.8, depth: 3.8, height: 4.8 },
       courtyardMm: { width: 7.62, depth: 5.0, margin: 0.8 },
       pads: buildTo92Pads(thyr92Pins, 2.54, 0.9, 1.8),
+    };
+  }
+
+  // ========================================================================
+  // 1IC. 07. INTEGRATED CIRCUITS (ICs) (DIP, SOIC, TSSOP, MSOP, SOT, QFN, LQFP, TO-220, DPAK)
+  // ========================================================================
+  if (isIC) {
+    const pCount = pins.length || 8;
+
+    // 1IC.1 Quad Flat Packages (QFN-16/24/32, LQFP-32/48)
+    if (upperFp.includes('QFN') || upperFp.includes('LQFP') || upperFp.includes('TQFP')) {
+      const qPinCount = upperFp.includes('48') ? 48 : upperFp.includes('32') ? 32 : upperFp.includes('24') ? 24 : 16;
+      const dim = qPinCount >= 48 ? 9.0 : qPinCount >= 32 ? 7.0 : 5.0;
+      return {
+        packageType: 'SMD',
+        packageCode: upperFp || `QFN-${qPinCount}`,
+        mountingType: 'SMD',
+        placementClass: 'ic-dip',
+        pinPitchMm: 0.5,
+        dimensionsMm: { width: dim, height: 1.0, depth: dim },
+        bodyDimensionsMm: { width: dim, depth: dim, height: 1.0 },
+        courtyardMm: { width: dim + 1.2, depth: dim + 1.2, margin: 0.4 },
+        pads: buildGenericQuadPads(pins, qPinCount, 0.5, dim),
+      };
+    }
+
+    // 1IC.2 Small Outline Transistor / Regulator Packages (SOT-23-5, SOT-23-6, SOT-223, TO-252, TO-220)
+    if (upperFp.includes('SOT-23-5') || upperFp === 'SOT-23-5') {
+      return {
+        packageType: 'SMD',
+        packageCode: 'SOT-23-5',
+        mountingType: 'SMD',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 0.95,
+        dimensionsMm: { width: 2.9, height: 1.1, depth: 1.6 },
+        bodyDimensionsMm: { width: 2.9, depth: 1.6, height: 1.1 },
+        courtyardMm: { width: 3.5, depth: 3.0, margin: 0.25 },
+        pads: [
+          { pinId: pins[0]?.id || '1', pinNumber: 1, xMm: -0.95, yMm: -1.2, drillMm: 0, padDiameterMm: 0.8, shape: 'rect' },
+          { pinId: pins[1]?.id || '2', pinNumber: 2, xMm: 0, yMm: -1.2, drillMm: 0, padDiameterMm: 0.8, shape: 'rect' },
+          { pinId: pins[2]?.id || '3', pinNumber: 3, xMm: 0.95, yMm: -1.2, drillMm: 0, padDiameterMm: 0.8, shape: 'rect' },
+          { pinId: pins[3]?.id || '4', pinNumber: 4, xMm: 0.95, yMm: 1.2, drillMm: 0, padDiameterMm: 0.8, shape: 'rect' },
+          { pinId: pins[4]?.id || '5', pinNumber: 5, xMm: -0.95, yMm: 1.2, drillMm: 0, padDiameterMm: 0.8, shape: 'rect' },
+        ],
+      };
+    }
+    if (upperFp.includes('SOT-23-6') || upperFp === 'SOT-23-6') {
+      return {
+        packageType: 'SMD',
+        packageCode: 'SOT-23-6',
+        mountingType: 'SMD',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 0.95,
+        dimensionsMm: { width: 2.9, height: 1.1, depth: 1.6 },
+        bodyDimensionsMm: { width: 2.9, depth: 1.6, height: 1.1 },
+        courtyardMm: { width: 3.5, depth: 3.0, margin: 0.25 },
+        pads: [
+          { pinId: pins[0]?.id || '1', pinNumber: 1, xMm: -0.95, yMm: -1.2, drillMm: 0, padDiameterMm: 0.8, shape: 'rect' },
+          { pinId: pins[1]?.id || '2', pinNumber: 2, xMm: 0, yMm: -1.2, drillMm: 0, padDiameterMm: 0.8, shape: 'rect' },
+          { pinId: pins[2]?.id || '3', pinNumber: 3, xMm: 0.95, yMm: -1.2, drillMm: 0, padDiameterMm: 0.8, shape: 'rect' },
+          { pinId: pins[3]?.id || '4', pinNumber: 4, xMm: 0.95, yMm: 1.2, drillMm: 0, padDiameterMm: 0.8, shape: 'rect' },
+          { pinId: pins[4]?.id || '5', pinNumber: 5, xMm: 0, yMm: 1.2, drillMm: 0, padDiameterMm: 0.8, shape: 'rect' },
+          { pinId: pins[5]?.id || '6', pinNumber: 6, xMm: -0.95, yMm: 1.2, drillMm: 0, padDiameterMm: 0.8, shape: 'rect' },
+        ],
+      };
+    }
+    if (upperFp.includes('SOT-223')) {
+      return {
+        packageType: 'SMD',
+        packageCode: 'SOT-223',
+        mountingType: 'SMD',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 2.3,
+        dimensionsMm: { width: 6.5, height: 1.6, depth: 3.5 },
+        bodyDimensionsMm: { width: 6.5, depth: 3.5, height: 1.6 },
+        courtyardMm: { width: 7.5, depth: 7.5, margin: 0.5 },
+        pads: buildSot223Pads(pins),
+      };
+    }
+    if (upperFp.includes('TO-252') || upperFp.includes('DPAK')) {
+      return {
+        packageType: 'SMD',
+        packageCode: 'TO-252_DPAK',
+        mountingType: 'SMD',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 2.28,
+        dimensionsMm: { width: 6.6, height: 2.3, depth: 6.1 },
+        bodyDimensionsMm: { width: 6.6, depth: 6.1, height: 2.3 },
+        courtyardMm: { width: 7.5, depth: 10.5, margin: 0.5 },
+        pads: buildDpakPads(pins),
+      };
+    }
+    if (upperFp.includes('TO-220-5')) {
+      return {
+        packageType: 'THT',
+        packageCode: 'TO-220-5',
+        mountingType: 'THT',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 1.7,
+        dimensionsMm: { width: 10.16, height: 15.88, depth: 4.7 },
+        bodyDimensionsMm: { width: 10.16, depth: 4.7, height: 15.88 },
+        courtyardMm: { width: 11.2, depth: 5.5, margin: 0.5 },
+        pads: buildInlinePads(pins, 1.7, 0, 0.9, 1.8),
+      };
+    }
+    if (upperFp.includes('TO-220')) {
+      return {
+        packageType: 'THT',
+        packageCode: 'TO-220-3',
+        mountingType: 'THT',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 2.54,
+        dimensionsMm: { width: 10.16, height: 15.88, depth: 4.7 },
+        bodyDimensionsMm: { width: 10.16, depth: 4.7, height: 15.88 },
+        courtyardMm: { width: 11.2, depth: 5.5, margin: 0.5 },
+        pads: buildTo220Pads(pins, 2.54, 1.0, 2.0),
+      };
+    }
+
+    // 1IC.3 TSSOP & MSOP SMD Packages
+    if (upperFp.includes('TSSOP') || upperFp.includes('MSOP')) {
+      const pinCount = upperFp.includes('20') ? 20 : upperFp.includes('16') ? 16 : upperFp.includes('14') ? 14 : 8;
+      const pitch = 0.65;
+      const width = (pinCount / 2) * pitch + 1.5;
+      return {
+        packageType: 'SMD',
+        packageCode: upperFp,
+        mountingType: 'SMD',
+        placementClass: 'ic-dip',
+        pinPitchMm: pitch,
+        dimensionsMm: { width, height: 1.1, depth: 4.4 },
+        bodyDimensionsMm: { width, depth: 4.4, height: 1.1 },
+        courtyardMm: { width: width + 1.0, depth: 6.0, margin: 0.3 },
+        pads: buildGenericSmdDualRowPads(pins, pinCount, pitch, 5.0, 0.4, 1.2),
+      };
+    }
+
+    // 1IC.4 SOIC SMD Dual Row Packages (SOIC-8, SOIC-14, SOIC-16, SOIC-20, SOIC-28)
+    if (upperFp.includes('SOIC') || upperFp.includes('SO-') || upperFp.includes('SOP')) {
+      const pinCount = upperFp.includes('28') ? 28 : upperFp.includes('20') ? 20 : upperFp.includes('16') ? 16 : upperFp.includes('14') ? 14 : 8;
+      const width = (pinCount / 2) * 1.27 + 1.5;
+      const span = pinCount >= 20 ? 9.0 : 5.8;
+      return {
+        packageType: 'SMD',
+        packageCode: upperFp,
+        mountingType: 'SMD',
+        placementClass: 'ic-dip',
+        pinPitchMm: 1.27,
+        dimensionsMm: { width, height: 1.75, depth: span },
+        bodyDimensionsMm: { width, depth: span, height: 1.75 },
+        courtyardMm: { width: width + 1.2, depth: span + 1.5, margin: 0.4 },
+        pads: buildGenericSmdDualRowPads(pins, pinCount, 1.27, span, 0.6, 1.4),
+      };
+    }
+
+    // 1IC.5 DIP Through-Hole Packages (DIP-8, DIP-14, DIP-16, DIP-18, DIP-20, DIP-24, DIP-28)
+    const dipCount = upperFp.includes('28') ? 28 : upperFp.includes('24') ? 24 : upperFp.includes('20') ? 20 : upperFp.includes('18') ? 18 : upperFp.includes('16') ? 16 : upperFp.includes('14') ? 14 : (pCount >= 4 ? pCount : 8);
+    const rowSpan = dipCount >= 24 ? (upperFp.includes('WIDE') ? 15.24 : 7.62) : 7.62;
+    const bodyLen = (dipCount / 2) * 2.54 + 2.0;
+    return {
+      packageType: 'THT',
+      packageCode: upperFp.includes('DIP') ? upperFp : `DIP-${dipCount}`,
+      mountingType: 'THT',
+      placementClass: 'ic-dip',
+      pinPitchMm: 2.54,
+      dimensionsMm: { width: bodyLen, height: 4.5, depth: rowSpan },
+      bodyDimensionsMm: { width: bodyLen, depth: rowSpan, height: 4.5 },
+      courtyardMm: { width: bodyLen + 2.0, depth: rowSpan + 2.0, margin: 0.5 },
+      pads: buildDipPads(pins, dipCount, rowSpan, 2.54, 0.8, 1.6),
     };
   }
 

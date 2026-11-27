@@ -1866,6 +1866,49 @@ export function PropertiesInspector({
             </div>
           )}
 
+          {/* INTEGRATED CIRCUITS (ICs) (OP-AMP, COMPARATOR, LOGIC, TIMER, ADC/DAC, PMIC, DRIVERS, MEMORY) */}
+          {(type.includes('_IC') || component.category25Id === 'integrated_circuits') && (
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Supply Voltage Range (VCC)</span>
+                  <span className="font-mono text-cyan-400 font-bold">
+                    {Number(parameters.supplyVoltageMinV ?? 3.0)}V – {Number(parameters.supplyVoltageMaxV ?? 18.0)}V
+                  </span>
+                </div>
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Quiescent Current (IQ)</span>
+                  <span className="font-mono text-emerald-400 font-bold">
+                    {Number(parameters.quiescentCurrentMa ?? 2.5).toFixed(2)} mA
+                  </span>
+                </div>
+                <input
+                  type="number"
+                  step="0.1"
+                  value={Number(parameters.quiescentCurrentMa ?? 2.5)}
+                  onChange={(e) => updateParameter('quiescentCurrentMa', parseFloat(e.target.value) || 2.5)}
+                  className="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 text-slate-100 font-mono font-bold focus:outline-none focus:border-cyan-500"
+                />
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Operating Temperature</span>
+                  <span className="font-mono text-amber-400 font-bold">
+                    {Number(parameters.operatingTempMinC ?? -40)}°C to {Number(parameters.operatingTempMaxC ?? 85)}°C
+                  </span>
+                </div>
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Package Footprint / Pins</span>
+                  <span className="font-mono text-purple-400 font-bold">{component.footprint || 'DIP-8'} ({component.pins?.length || 8}-pin)</span>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* VOLTAGE REGULATORS */}
           {type.startsWith('REGULATOR_') && (
             <div className="space-y-3">

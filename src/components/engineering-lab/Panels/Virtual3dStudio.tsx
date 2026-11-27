@@ -2063,6 +2063,7 @@ export function Virtual3dStudio({
     else if (c3d.type === 'SBS') catalogType = 'SBS';
     else if (c3d.type === 'AC_SWITCH') catalogType = 'AC_SWITCH';
     else if (c3d.type === 'THYRISTOR_MODULE') catalogType = 'THYRISTOR_MODULE';
+    else if (c3d.type.includes('_IC') || c3d.type === 'OPAMP_IC' || c3d.type === 'COMPARATOR_IC' || c3d.type === 'TIMER_IC' || c3d.type === 'LOGIC_IC' || c3d.type === 'REGULATOR_IC') catalogType = c3d.type;
 
     // Resolve exact templateId first so subtypes keep pins/footprint/specs
     const tmpl =

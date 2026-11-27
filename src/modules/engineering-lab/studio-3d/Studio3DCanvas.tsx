@@ -3906,8 +3906,8 @@ export function Studio3DCanvas({
           // -------------------------------------------------------------------
           // SMD TRANSISTORS & THYRISTORS ON 2.54mm BREAKOUT CARRIER
           // -------------------------------------------------------------------
-          const isSmdTrans = (comp as unknown as { packageType?: string }).packageType === 'SMD' || fpUpper.includes('SOT-23') || fpUpper.includes('SOT-223') || fpUpper.includes('DPAK') || fpUpper.includes('TO-252') || fpUpper.includes('SOIC') || fpUpper.includes('GANPX') || fpUpper.includes('SOT-89') || fpUpper.includes('SOT-143') || fpUpper.includes('SMA');
-          if (isSmdTrans && (comp.type.includes('BJT') || comp.type.includes('MOSFET') || comp.type.includes('JFET') || comp.type.includes('IGBT') || comp.type.includes('TRANSISTOR') || comp.type.includes('SCR') || comp.type.includes('TRIAC') || comp.type.includes('DIAC') || comp.type.includes('SIDAC') || comp.type.includes('AC_SWITCH'))) {
+          const isSmdTrans = (comp as unknown as { packageType?: string }).packageType === 'SMD' || fpUpper.includes('SOT-23') || fpUpper.includes('SOT-223') || fpUpper.includes('DPAK') || fpUpper.includes('TO-252') || fpUpper.includes('SOIC') || fpUpper.includes('GANPX') || fpUpper.includes('SOT-89') || fpUpper.includes('SOT-143') || fpUpper.includes('SMA') || fpUpper.includes('TSSOP') || fpUpper.includes('MSOP') || fpUpper.includes('QFN') || fpUpper.includes('LQFP');
+          if (isSmdTrans && (comp.type.includes('BJT') || comp.type.includes('MOSFET') || comp.type.includes('JFET') || comp.type.includes('IGBT') || comp.type.includes('TRANSISTOR') || comp.type.includes('SCR') || comp.type.includes('TRIAC') || comp.type.includes('DIAC') || comp.type.includes('SIDAC') || comp.type.includes('AC_SWITCH') || comp.type.includes('_IC') || (comp as unknown as { category25Id?: string }).category25Id === 'integrated_circuits')) {
             return (
               <group
                 key={comp.id}

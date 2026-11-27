@@ -5,6 +5,7 @@ export * from './03-inductors';
 export * from './04-diodes';
 export * from './05-transistors';
 export * from './06-thyristors';
+export * from './07-integrated-circuits';
 
 import { ComponentTaxonomyEntry } from './types';
 import { RESISTOR_TAXONOMY_ENTRIES } from './01-resistors';
@@ -13,6 +14,7 @@ import { INDUCTOR_TAXONOMY_ENTRIES } from './03-inductors';
 import { DIODE_TAXONOMY_ENTRIES } from './04-diodes';
 import { TRANSISTOR_TAXONOMY_ENTRIES } from './05-transistors';
 import { THYRISTOR_TAXONOMY_ENTRIES } from './06-thyristors';
+import { IC_TAXONOMY_ENTRIES } from './07-integrated-circuits';
 
 export const MASTER_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
   ...RESISTOR_TAXONOMY_ENTRIES,
@@ -21,6 +23,7 @@ export const MASTER_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
   ...DIODE_TAXONOMY_ENTRIES,
   ...TRANSISTOR_TAXONOMY_ENTRIES,
   ...THYRISTOR_TAXONOMY_ENTRIES,
+  ...IC_TAXONOMY_ENTRIES,
 ];
 
 const taxonomyIdMap = new Map<string, ComponentTaxonomyEntry>();
