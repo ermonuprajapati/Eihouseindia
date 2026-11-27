@@ -1051,6 +1051,58 @@ export class CircuitSolver {
               sumG[pin2] += g;
             }
           }
+        } else if (
+          comp.category25Id === 'circuit_protection' ||
+          comp.type.startsWith('FUSE') ||
+          comp.type.startsWith('PPTC') ||
+          comp.type.startsWith('TVS') ||
+          comp.type.startsWith('MOV') ||
+          comp.type.startsWith('GDT') ||
+          comp.type.startsWith('ESD') ||
+          comp.type.startsWith('TCO') ||
+          comp.type.startsWith('INRUSH') ||
+          comp.type.startsWith('EFUSE') ||
+          comp.type.startsWith('CROWBAR') ||
+          comp.type.startsWith('SPD') ||
+          (comp.templateId && comp.templateId.startsWith('prot_'))
+        ) {
+          const pin1 = this.netMap.get(`${comp.id}:1`) || this.netMap.get(`${comp.id}:a`) || this.netMap.get(`${comp.id}:in`);
+          const pin2 = this.netMap.get(`${comp.id}:2`) || this.netMap.get(`${comp.id}:k`) || this.netMap.get(`${comp.id}:out`);
+          if (pin1 && pin2 && pin1 !== pin2) {
+            if (this.burnedComponents.has(comp.id)) {
+              const g = 1e-12;
+              sumG[pin1] += g;
+              sumG[pin2] += g;
+            } else {
+              const v1 = nodeVoltages[pin1] || 0;
+              const v2 = nodeVoltages[pin2] || 0;
+              const vDiff = Math.abs(v1 - v2);
+
+              let r = 0.05;
+              if (
+                comp.type.startsWith('TVS') ||
+                comp.type.startsWith('MOV') ||
+                comp.type.startsWith('GDT') ||
+                comp.type.startsWith('ESD') ||
+                comp.type.startsWith('SPD') ||
+                comp.type.startsWith('CROWBAR')
+              ) {
+                const clampV = Number(comp.parameters?.clampingVoltageV ?? comp.parameters?.breakdownVoltageV ?? 30.0);
+                r = vDiff > clampV ? 0.5 : 1e7;
+              } else if (comp.type.startsWith('PPTC')) {
+                const isTripped = comp.parameters?.tripped === true;
+                r = isTripped ? 10000 : 0.1;
+              } else if (comp.type.startsWith('INRUSH')) {
+                r = Number(comp.parameters?.resistance25C ?? 10.0);
+              }
+
+              const g = 1.0 / Math.max(r, 0.001);
+              sumGV[pin1] += g * v2;
+              sumG[pin1] += g;
+              sumGV[pin2] += g * v1;
+              sumG[pin2] += g;
+            }
+          }
         } else if (comp.type === 'POTENTIOMETER') {
           // Robust 3-terminal Potentiometer resolution: Terminal A (0%), Wiper, and Terminal B (100%)
           const { pinA, pinWiper, pinB } = getPotentiometerPins(comp, this.netMap);
@@ -2463,6 +2515,53 @@ export class CircuitSolver {
         } else if (comp.type === 'INDUCTOR') {
           current = this.inductorCurrents.get(comp.id) ?? 0;
           on = Math.abs(current) > 0.0001;
+        } else if (
+          comp.category25Id === 'circuit_protection' ||
+          comp.type.startsWith('FUSE') ||
+          comp.type.startsWith('PPTC') ||
+          comp.type.startsWith('TVS') ||
+          comp.type.startsWith('MOV') ||
+          comp.type.startsWith('GDT') ||
+          comp.type.startsWith('ESD') ||
+          comp.type.startsWith('TCO') ||
+          comp.type.startsWith('INRUSH') ||
+          comp.type.startsWith('EFUSE') ||
+          comp.type.startsWith('CROWBAR') ||
+          comp.type.startsWith('SPD') ||
+          (comp.templateId && comp.templateId.startsWith('prot_'))
+        ) {
+          if (this.burnedComponents.has(comp.id)) {
+            current = 0;
+            on = false;
+            status = 'BURNED';
+            faultState = 'BURNED';
+            burned = true;
+            isBurnedOut = true;
+            thermalStress = 1.5;
+            fault = this.burnFaultReasons.get(comp.id) || 'Protection Open / Fuse Blown';
+          } else {
+            let r = 0.05;
+            if (
+              comp.type.startsWith('TVS') ||
+              comp.type.startsWith('MOV') ||
+              comp.type.startsWith('GDT') ||
+              comp.type.startsWith('ESD') ||
+              comp.type.startsWith('SPD') ||
+              comp.type.startsWith('CROWBAR')
+            ) {
+              const clampV = Number(comp.parameters?.clampingVoltageV ?? comp.parameters?.breakdownVoltageV ?? 30.0);
+              r = Math.abs(vDiff) > clampV ? 0.5 : 1e7;
+            } else if (comp.type.startsWith('PPTC')) {
+              const isTripped = comp.parameters?.tripped === true;
+              r = isTripped ? 10000 : 0.1;
+            } else if (comp.type.startsWith('INRUSH')) {
+              r = Number(comp.parameters?.resistance25C ?? 10.0);
+            }
+            current = vDiff / Math.max(r, 0.001);
+            on = Math.abs(current) > 1e-4;
+            status = 'NORMAL';
+            faultState = 'NORMAL';
+          }
         } else if (comp.type === 'SWITCH_SPST') {
           on = comp.parameters?.closed !== false;
           current = on ? vDiff / 0.01 : 0;

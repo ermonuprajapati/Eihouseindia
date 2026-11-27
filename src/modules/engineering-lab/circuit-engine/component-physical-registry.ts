@@ -945,7 +945,32 @@ function resolvePhysicalSpecRaw(comp: {
     upperFp.startsWith('SIM_') ||
     upperFp.startsWith('TEST_EQUIP_') ||
     upperFp.startsWith('POWER_');
+  const isProtection =
+    comp.category25Id === 'circuit_protection' ||
+    upperType.startsWith('FUSE') ||
+    upperType.startsWith('PPTC') ||
+    upperType.startsWith('TVS') ||
+    upperType.startsWith('MOV') ||
+    upperType.startsWith('GDT') ||
+    upperType.startsWith('ESD') ||
+    upperType.startsWith('TCO') ||
+    upperType.startsWith('INRUSH') ||
+    upperType.startsWith('EFUSE') ||
+    upperType.startsWith('CROWBAR') ||
+    upperType.startsWith('SPD') ||
+    upperFp.startsWith('FUSE_') ||
+    upperFp.startsWith('PPTC_') ||
+    upperFp.startsWith('TVS_') ||
+    upperFp.startsWith('MOV_') ||
+    upperFp.startsWith('GDT_') ||
+    upperFp.startsWith('ESD_') ||
+    upperFp.startsWith('TCO_') ||
+    upperFp.startsWith('INRUSH_') ||
+    upperFp.startsWith('EFUSE_') ||
+    upperFp.startsWith('CROWBAR_') ||
+    upperFp.startsWith('SPD_');
   const isTransistor =
+    !isProtection &&
     !isBattery &&
     !isConnector &&
     !isElectromechanical &&
@@ -3729,6 +3754,82 @@ function resolvePhysicalSpecRaw(comp: {
       dimensionsMm: { width: Math.max(25, count * 5.08 + 10), height: 15.0, depth: 20.0 },
       bodyDimensionsMm: { width: Math.max(22, count * 5.08 + 6), depth: 18.0, height: 14.0 },
       courtyardMm: { width: Math.max(28, count * 5.08 + 14), depth: 22.0, margin: 0.5 },
+      pads,
+    };
+  }
+
+  // ========================================================================
+  // 1PROT. 14. ELECTRICAL PROTECTION DEVICES
+  // ========================================================================
+  if (isProtection || comp.category25Id === 'circuit_protection') {
+    const isSmd =
+      comp.packageType === 'SMD' ||
+      comp.mountingType === 'SMD' ||
+      upperFp.includes('SMD') ||
+      upperFp.includes('0402') ||
+      upperFp.includes('0603') ||
+      upperFp.includes('0805') ||
+      upperFp.includes('1206') ||
+      upperFp.includes('1210') ||
+      upperFp.includes('1812') ||
+      upperFp.includes('2410') ||
+      upperFp.includes('2920') ||
+      upperFp.includes('SMA') ||
+      upperFp.includes('SMB') ||
+      upperFp.includes('SMC') ||
+      upperFp.includes('SOD_') ||
+      upperFp.includes('DFN') ||
+      upperFp.includes('QFN') ||
+      upperFp.includes('SOIC') ||
+      upperFp.includes('SOT23') ||
+      upperFp.includes('DO218');
+
+    const drillMm = isSmd ? 0 : 0.9;
+    const padDia = isSmd ? 1.4 : 1.8;
+    const shape = isSmd ? ('rect' as const) : ('circle' as const);
+
+    const count = Math.max(pins.length, 2);
+    let pitchMm = 5.08;
+    if (upperFp.includes('5X20') || upperFp.includes('5X20MM')) pitchMm = 22.5;
+    else if (upperFp.includes('6.3X32') || upperFp.includes('3AG')) pitchMm = 32.0;
+    else if (upperFp.includes('ATO') || upperFp.includes('ATC')) pitchMm = 14.5;
+    else if (upperFp.includes('MINI_BLADE')) pitchMm = 11.0;
+    else if (upperFp.includes('RADIAL') || upperFp.includes('MOV_') || upperFp.includes('DISC') || upperFp.includes('INRUSH')) pitchMm = 7.5;
+    else if (upperFp.includes('TE5') || upperFp.includes('TR5')) pitchMm = 5.08;
+    else if (isSmd) {
+      if (upperFp.includes('0402')) pitchMm = 1.0;
+      else if (upperFp.includes('0603')) pitchMm = 1.6;
+      else if (upperFp.includes('0805')) pitchMm = 2.0;
+      else if (upperFp.includes('1206')) pitchMm = 3.2;
+      else if (upperFp.includes('SMA')) pitchMm = 4.2;
+      else if (upperFp.includes('SMB')) pitchMm = 4.8;
+      else if (upperFp.includes('SMC')) pitchMm = 6.6;
+      else pitchMm = 2.54;
+    }
+
+    const pads = pins.map((p, idx) => {
+      const xMm = parseFloat(((idx - (count - 1) / 2) * pitchMm).toFixed(2));
+      return {
+        pinId: p.id || String(idx + 1),
+        pinNumber: idx + 1,
+        xMm,
+        yMm: 0,
+        drillMm,
+        padDiameterMm: padDia,
+        shape,
+      };
+    });
+
+    const isChassis = comp.packageType === 'Chassis' || upperFp.includes('DIN_') || upperFp.includes('BLOCK');
+    return {
+      packageType: isSmd ? 'SMD' : (isChassis ? 'Module' : 'THT'),
+      packageCode: upperFp || 'PROTECTION_DEVICE_GENERIC',
+      mountingType: isSmd ? 'SMD' : (isChassis ? 'PANEL_DIN' : 'THT'),
+      placementClass: isSmd ? 'single-passive' : 'module-breadboard',
+      pinPitchMm: pitchMm,
+      dimensionsMm: { width: Math.max(12, count * pitchMm + 6), height: 10.0, depth: 10.0 },
+      bodyDimensionsMm: { width: Math.max(10, count * pitchMm + 2), depth: 9.0, height: 9.0 },
+      courtyardMm: { width: Math.max(14, count * pitchMm + 8), depth: 12.0, margin: 0.5 },
       pads,
     };
   }

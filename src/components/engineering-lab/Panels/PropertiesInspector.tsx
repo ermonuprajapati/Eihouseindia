@@ -2306,6 +2306,62 @@ export function PropertiesInspector({
             </div>
           )}
 
+          {/* ELECTRICAL PROTECTION DEVICES */}
+          {(component.category25Id === 'circuit_protection' ||
+            type.startsWith('FUSE') ||
+            type.startsWith('PPTC') ||
+            type.startsWith('TVS') ||
+            type.startsWith('MOV') ||
+            type.startsWith('GDT') ||
+            type.startsWith('ESD') ||
+            type.startsWith('TCO') ||
+            type.startsWith('INRUSH') ||
+            type.startsWith('EFUSE') ||
+            type.startsWith('CROWBAR') ||
+            type.startsWith('SPD') ||
+            (component.templateId && component.templateId.startsWith('prot_'))) && (
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Protection Class</span>
+                  <span className="font-mono text-cyan-400 font-bold truncate max-w-[120px]">
+                    {String(component.datasheetRatings?.protectionCategory || parameters.protectionCategory || 'Circuit Protection')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Rated Voltage</span>
+                  <span className="font-mono text-amber-400 font-bold">
+                    {String(component.datasheetRatings?.voltageMaxV ? component.datasheetRatings.voltageMaxV + ' V' : parameters.voltageMaxV ? parameters.voltageMaxV + ' V' : '250 V')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Rated / Trip Current</span>
+                  <span className="font-mono text-emerald-400 font-bold">
+                    {String(component.datasheetRatings?.currentMaxA ? component.datasheetRatings.currentMaxA + ' A' : parameters.currentRatingA ? parameters.currentRatingA + ' A' : component.value || '1 A')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Clamping / Sparkover</span>
+                  <span className="font-mono text-purple-400 font-bold">
+                    {String(component.datasheetRatings?.clampingVoltageV ? component.datasheetRatings.clampingVoltageV + ' V' : parameters.clampingVoltageV ? parameters.clampingVoltageV + ' V' : 'N/A')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Surge / Energy Rating</span>
+                  <span className="font-mono text-slate-300 font-bold text-[9px]">
+                    {String(component.datasheetRatings?.surgeCurrentA ? component.datasheetRatings.surgeCurrentA + ' A' : parameters.energyJoule ? parameters.energyJoule + ' J' : 'Standard')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Response Speed</span>
+                  <span className="font-mono text-slate-300 font-bold text-[9px]">
+                    {String(component.datasheetRatings?.responseSpeed || parameters.responseSpeed || '< 1 ns')}
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* VOLTAGE REGULATORS */}
           {type.startsWith('REGULATOR_') && (
             <div className="space-y-3">

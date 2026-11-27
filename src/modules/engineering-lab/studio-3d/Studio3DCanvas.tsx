@@ -5018,6 +5018,157 @@ export function Studio3DCanvas({
             );
           }
 
+          if (
+            comp.templateId?.startsWith('prot_') ||
+            comp.type?.startsWith('FUSE') ||
+            comp.type?.startsWith('PPTC') ||
+            comp.type?.startsWith('TVS') ||
+            comp.type?.startsWith('MOV') ||
+            comp.type?.startsWith('GDT') ||
+            comp.type?.startsWith('ESD') ||
+            comp.type?.startsWith('TCO') ||
+            comp.type?.startsWith('INRUSH') ||
+            comp.type?.startsWith('EFUSE') ||
+            comp.type?.startsWith('CROWBAR') ||
+            comp.type?.startsWith('SPD')
+          ) {
+            const isCartridge = comp.type?.includes('CARTRIDGE') || comp.footprint?.includes('5X20') || comp.footprint?.includes('3AG');
+            const isBlade = comp.type?.includes('BLADE') || comp.footprint?.includes('ATO') || comp.footprint?.includes('ATC');
+            const isRadialDisc = comp.type?.includes('MOV') || comp.type?.includes('INRUSH') || comp.type?.includes('PPTC_RADIAL') || comp.footprint?.includes('RADIAL') || comp.footprint?.includes('DISC');
+
+            if (isCartridge) {
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  {/* Cartridge Glass Body */}
+                  <mesh position={[0, 4.0, 0]} rotation={[0, 0, Math.PI / 2]}>
+                    <cylinderGeometry args={[2.5, 2.5, 14.0, 16]} />
+                    <meshBasicMaterial color={isSelected ? '#93C5FD' : '#E2E8F0'} transparent opacity={0.7} />
+                  </mesh>
+                  {/* Metal Cap Left */}
+                  <mesh position={[-8.5, 4.0, 0]} rotation={[0, 0, Math.PI / 2]}>
+                    <cylinderGeometry args={[2.6, 2.6, 4.0, 16]} />
+                    <meshBasicMaterial color="#94A3B8" />
+                  </mesh>
+                  {/* Metal Cap Right */}
+                  <mesh position={[8.5, 4.0, 0]} rotation={[0, 0, Math.PI / 2]}>
+                    <cylinderGeometry args={[2.6, 2.6, 4.0, 16]} />
+                    <meshBasicMaterial color="#94A3B8" />
+                  </mesh>
+                  {/* Internal Fuse Filament */}
+                  <mesh position={[0, 4.0, 0]} rotation={[0, 0, Math.PI / 2]}>
+                    <cylinderGeometry args={[0.2, 0.2, 13.0, 8]} />
+                    <meshBasicMaterial color="#F59E0B" />
+                  </mesh>
+                </group>
+              );
+            }
+
+            if (isBlade) {
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  {/* Blade Fuse Plastic Body */}
+                  <mesh position={[0, 8.0, 0]}>
+                    <boxGeometry args={[14.0, 10.0, 4.0]} />
+                    <meshBasicMaterial color={isSelected ? '#60A5FA' : '#EF4444'} />
+                  </mesh>
+                  {/* Left Blade Pin */}
+                  <mesh position={[-4.5, 2.0, 0]}>
+                    <boxGeometry args={[1.5, 5.0, 0.8]} />
+                    <meshBasicMaterial color="#CBD5E1" />
+                  </mesh>
+                  {/* Right Blade Pin */}
+                  <mesh position={[4.5, 2.0, 0]}>
+                    <boxGeometry args={[1.5, 5.0, 0.8]} />
+                    <meshBasicMaterial color="#CBD5E1" />
+                  </mesh>
+                </group>
+              );
+            }
+
+            if (isRadialDisc) {
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  {/* Radial Disc Body */}
+                  <mesh position={[0, 7.5, 0]}>
+                    <cylinderGeometry args={[5.0, 5.0, 2.5, 24]} />
+                    <meshBasicMaterial color={isSelected ? '#60A5FA' : '#0284C7'} />
+                  </mesh>
+                  {/* Left Lead */}
+                  <mesh position={[-2.5, 2.5, 0]}>
+                    <cylinderGeometry args={[0.35, 0.35, 5.0, 8]} />
+                    <meshBasicMaterial color="#94A3B8" />
+                  </mesh>
+                  {/* Right Lead */}
+                  <mesh position={[2.5, 2.5, 0]}>
+                    <cylinderGeometry args={[0.35, 0.35, 5.0, 8]} />
+                    <meshBasicMaterial color="#94A3B8" />
+                  </mesh>
+                </group>
+              );
+            }
+
+            // SMD / Generic Protection Device
+            return (
+              <group
+                key={comp.id}
+                position={pos}
+                rotation={rot}
+                onPointerDown={handleCompPointerDown}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelectComponent(comp.id);
+                  onSelectWire(null);
+                }}
+              >
+                {/* Chip Center Body */}
+                <mesh position={[0, 1.5, 0]}>
+                  <boxGeometry args={[6.0, 2.5, 3.5]} />
+                  <meshBasicMaterial color={isSelected ? '#60A5FA' : '#1E293B'} />
+                </mesh>
+                {/* Silver End Cap Left */}
+                <mesh position={[-3.0, 1.5, 0]}>
+                  <boxGeometry args={[1.0, 2.6, 3.6]} />
+                  <meshBasicMaterial color="#E2E8F0" />
+                </mesh>
+                {/* Silver End Cap Right */}
+                <mesh position={[3.0, 1.5, 0]}>
+                  <boxGeometry args={[1.0, 2.6, 3.6]} />
+                  <meshBasicMaterial color="#E2E8F0" />
+                </mesh>
+              </group>
+            );
+          }
+
           if (comp.type === 'ARDUINO_NANO') {
             const isBurned = Boolean(simState?.status === 'BURNED' || simState?.burned);
             return (
@@ -7071,6 +7222,21 @@ export function Studio3DCanvas({
           pinLabel = pin === '1' ? 'Lead 1 · Photocell Terminal' : 'Lead 2 · Photocell Terminal';
         } else if (comp?.type === 'PUSHBUTTON') {
           pinLabel = `Terminal ${pin} · SPST Momentary Contact`;
+        } else if (
+          comp?.type?.startsWith('FUSE') ||
+          comp?.type?.startsWith('PPTC') ||
+          comp?.type?.startsWith('TVS') ||
+          comp?.type?.startsWith('MOV') ||
+          comp?.type?.startsWith('GDT') ||
+          comp?.type?.startsWith('ESD') ||
+          comp?.type?.startsWith('TCO') ||
+          comp?.type?.startsWith('INRUSH') ||
+          comp?.type?.startsWith('EFUSE') ||
+          comp?.type?.startsWith('CROWBAR') ||
+          comp?.type?.startsWith('SPD') ||
+          comp?.templateId?.startsWith('prot_')
+        ) {
+          pinLabel = pin === '1' ? 'Lead 1 · Protection Terminal' : 'Lead 2 · Protection Terminal';
         }
 
         // 2. Resolve Breadboard Hole Placement:
