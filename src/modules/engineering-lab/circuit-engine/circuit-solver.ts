@@ -1712,6 +1712,21 @@ export class CircuitSolver {
             sumGV[gndPin] += gQ * v1;
             sumG[gndPin] += gQ;
           }
+        } else if (comp.category25Id === 'switches_relays_electromechanical' || comp.type.startsWith('SWITCH_') || comp.type.startsWith('RELAY_') || comp.type.startsWith('SSR_') || comp.type.startsWith('SOLENOID_') || comp.type.startsWith('BUZZER_')) {
+          // Safe additive evaluation for electromechanical switches, relays, SSRs, solenoids, buzzers
+          const isClosed = comp.parameters?.closed !== false && !comp.parameters?.tripped;
+          const rConduct = isClosed ? 0.01 : 1e7;
+          const gSw = 1.0 / rConduct;
+          const p1 = this.netMap.get(`${comp.id}:1`) || this.netMap.get(`${comp.id}:COM`) || this.netMap.get(`${comp.id}:com`) || this.netMap.get(`${comp.id}:COIL1`) || this.netMap.get(`${comp.id}:coil1`);
+          const p2 = this.netMap.get(`${comp.id}:2`) || this.netMap.get(`${comp.id}:NO`) || this.netMap.get(`${comp.id}:no`) || this.netMap.get(`${comp.id}:COIL2`) || this.netMap.get(`${comp.id}:coil2`);
+          if (p1 && p2 && p1 !== p2) {
+            const v1 = nodeVoltages[p1] || 0;
+            const v2 = nodeVoltages[p2] || 0;
+            sumGV[p1] += gSw * v2;
+            sumG[p1] += gSw;
+            sumGV[p2] += gSw * v1;
+            sumG[p2] += gSw;
+          }
         } else if (comp.type === 'METER_AMMETER') {
           // Ammeter acts as an ultra-low resistance shunt (0.001Ω)
           const pinIn = this.netMap.get(`${comp.id}:in`);

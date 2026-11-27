@@ -2140,6 +2140,59 @@ export function PropertiesInspector({
             </div>
           )}
 
+          {/* SWITCHES, RELAYS & ELECTROMECHANICAL */}
+          {(component.category25Id === 'switches_relays_electromechanical' ||
+            type.startsWith('SWITCH_') ||
+            type.startsWith('RELAY_') ||
+            type.startsWith('SSR_') ||
+            type.startsWith('SOLENOID_') ||
+            type.startsWith('ELECTROMAGNET_') ||
+            type.startsWith('BUZZER_') ||
+            type.startsWith('SPEAKER_') ||
+            type.includes('HAPTIC') ||
+            (component.templateId && component.templateId.startsWith('switch_'))) && (
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Contact Form / Type</span>
+                  <span className="font-mono text-cyan-400 font-bold">
+                    {String(component.datasheetRatings?.contactForm || parameters.contactForm || 'Standard')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Contact / Load Rating</span>
+                  <span className="font-mono text-amber-400 font-bold">
+                    {String(component.datasheetRatings?.contactRating || parameters.contactRating || '10A 250VAC')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Coil / Control Voltage</span>
+                  <span className="font-mono text-purple-400 font-bold">
+                    {String(component.datasheetRatings?.coilVoltageV ? component.datasheetRatings.coilVoltageV + ' VDC' : parameters.coilVoltageV ? parameters.coilVoltageV + ' VDC' : '5 VDC')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Coil Resistance</span>
+                  <span className="font-mono text-emerald-400 font-bold">
+                    {String(component.datasheetRatings?.coilResistanceOhm ? component.datasheetRatings.coilResistanceOhm + ' Ω' : '70 Ω')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Dielectric Isolation</span>
+                  <span className="font-mono text-slate-300 font-bold text-[9px]">
+                    {String(component.datasheetRatings?.dielectricStrengthVac ? component.datasheetRatings.dielectricStrengthVac + ' VAC' : '1500 VAC')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Mechanical / Electrical Life</span>
+                  <span className="font-mono text-slate-300 font-bold text-[9px]">
+                    {String(component.datasheetRatings?.lifeCycles ? component.datasheetRatings.lifeCycles + ' ops' : '100,000 ops')}
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* VOLTAGE REGULATORS */}
           {type.startsWith('REGULATOR_') && (
             <div className="space-y-3">

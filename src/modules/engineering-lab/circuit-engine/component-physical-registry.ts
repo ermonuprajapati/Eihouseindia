@@ -881,7 +881,33 @@ function resolvePhysicalSpecRaw(comp: {
     upperFp.startsWith('THERMOCOUPLE_') ||
     upperFp.startsWith('LGA-') ||
     upperFp.startsWith('QFN-');
+  const isElectromechanical =
+    comp.category25Id === 'switches_relays_electromechanical' ||
+    upperType.startsWith('SWITCH_') ||
+    upperType.startsWith('RELAY_') ||
+    upperType.startsWith('SSR_') ||
+    upperType.startsWith('SOLENOID_') ||
+    upperType.startsWith('ELECTROMAGNET_') ||
+    upperType.startsWith('BUZZER_') ||
+    upperType.startsWith('SPEAKER_') ||
+    upperType.includes('HAPTIC') ||
+    upperFp.startsWith('SW_') ||
+    upperFp.startsWith('RELAY_') ||
+    upperFp.startsWith('SSR_') ||
+    upperFp.startsWith('SOLENOID_') ||
+    upperFp.startsWith('BUZZER_') ||
+    upperFp.startsWith('KEYPAD_') ||
+    upperFp.startsWith('DIP_SW_') ||
+    upperFp.startsWith('REED_SWITCH_') ||
+    upperFp.startsWith('THERMAL_SWITCH_') ||
+    upperFp.startsWith('FLOAT_SWITCH_') ||
+    upperFp.startsWith('PRESSURE_SWITCH_') ||
+    upperFp.startsWith('ELECTROMAGNET_') ||
+    upperFp.startsWith('PIEZO_') ||
+    upperFp.startsWith('SPEAKER_') ||
+    upperFp.startsWith('MOTOR_VIBRATION_');
   const isTransistor =
+    !isElectromechanical &&
     !isDiode &&
     !isThyristor &&
     !isIC &&
@@ -3444,6 +3470,154 @@ function resolvePhysicalSpecRaw(comp: {
         ],
       };
     }
+  }
+
+  // ========================================================================
+  // 1EM. 11. SWITCHES, RELAYS & ELECTROMECHANICAL COMPONENTS
+  // ========================================================================
+  if (isElectromechanical || comp.category25Id === 'switches_relays_electromechanical') {
+    const isSmd = comp.packageType === 'SMD' || comp.mountingType === 'SMD' || upperFp.includes('_SMD');
+    const drillMm = isSmd ? 0 : 0.8;
+    const padDia = isSmd ? 1.2 : 1.6;
+    const shape = isSmd ? ('rect' as const) : ('circle' as const);
+
+    // Build pads helper
+    const buildPads = (pinCount: number) => {
+      const pads = [];
+      for (let i = 1; i <= pinCount; i++) {
+        pads.push({
+          pinId: pins[i - 1]?.id || String(i),
+          pinNumber: i,
+          xMm: parseFloat(((i - (pinCount + 1) / 2) * 2.54).toFixed(2)),
+          yMm: 0,
+          drillMm,
+          padDiameterMm: padDia,
+          shape,
+        });
+      }
+      return pads;
+    };
+
+    // 1EM.1 Tactile Switches 4-Pin
+    if (upperFp.includes('SW_TACT_6X6') || upperFp.includes('SW_TACT_12X12') || upperFp.includes('SW_TACT_4X4')) {
+      const p1 = pins[0]?.id || '1';
+      const p2 = pins[1]?.id || '2';
+      const p3 = pins[2]?.id || '3';
+      const p4 = pins[3]?.id || '4';
+      return {
+        packageType: isSmd ? 'SMD' : 'THT',
+        packageCode: upperFp,
+        mountingType: isSmd ? 'SMD' : 'THT',
+        placementClass: isSmd ? 'single-semiconductor' : 'module-breadboard',
+        pinPitchMm: 2.54,
+        dimensionsMm: { width: 6.0, height: 5.0, depth: 6.0 },
+        bodyDimensionsMm: { width: 6.0, depth: 6.0, height: 5.0 },
+        courtyardMm: { width: 8.0, depth: 8.0, margin: 0.5 },
+        pads: [
+          { pinId: p1, pinNumber: 1, xMm: -2.5, yMm: -2.5, drillMm, padDiameterMm: padDia, shape },
+          { pinId: p2, pinNumber: 2, xMm: 2.5, yMm: -2.5, drillMm, padDiameterMm: padDia, shape },
+          { pinId: p3, pinNumber: 3, xMm: -2.5, yMm: 2.5, drillMm, padDiameterMm: padDia, shape },
+          { pinId: p4, pinNumber: 4, xMm: 2.5, yMm: 2.5, drillMm, padDiameterMm: padDia, shape },
+        ],
+      };
+    }
+
+    // 1EM.2 SPDT Power Relay (Songle SRD-05VDC 5-pin)
+    if (upperFp.includes('RELAY_SPDT_SRD') || upperFp.includes('RELAY_SPDT')) {
+      return {
+        packageType: 'THT',
+        packageCode: 'RELAY_SPDT_SRD',
+        mountingType: 'THT',
+        placementClass: 'module-breadboard',
+        pinPitchMm: 2.54,
+        dimensionsMm: { width: 19.0, height: 15.0, depth: 15.5 },
+        bodyDimensionsMm: { width: 19.0, depth: 15.5, height: 15.0 },
+        courtyardMm: { width: 21.0, depth: 17.5, margin: 0.5 },
+        pads: [
+          { pinId: pins[0]?.id || 'coil1', pinNumber: 1, xMm: -6.0, yMm: -4.0, drillMm: 1.0, padDiameterMm: 2.0, shape: 'circle' as const },
+          { pinId: pins[1]?.id || 'coil2', pinNumber: 2, xMm: -6.0, yMm: 4.0, drillMm: 1.0, padDiameterMm: 2.0, shape: 'circle' as const },
+          { pinId: pins[2]?.id || 'com', pinNumber: 3, xMm: 6.0, yMm: 0, drillMm: 1.0, padDiameterMm: 2.0, shape: 'circle' as const },
+          { pinId: pins[3]?.id || 'no', pinNumber: 4, xMm: 0, yMm: -4.0, drillMm: 1.0, padDiameterMm: 2.0, shape: 'circle' as const },
+          { pinId: pins[4]?.id || 'nc', pinNumber: 5, xMm: 0, yMm: 4.0, drillMm: 1.0, padDiameterMm: 2.0, shape: 'circle' as const },
+        ],
+      };
+    }
+
+    // 1EM.3 Automotive Relay (JD1914 / ISO 5-pin)
+    if (upperFp.includes('RELAY_AUTO') || upperFp.includes('JD1914') || upperFp.includes('JD1912')) {
+      const count = pins.length >= 5 ? 5 : 4;
+      return {
+        packageType: 'THT',
+        packageCode: 'RELAY_AUTO_ISO',
+        mountingType: 'THT',
+        placementClass: 'module-breadboard',
+        pinPitchMm: 6.3,
+        dimensionsMm: { width: 28.0, height: 25.0, depth: 28.0 },
+        bodyDimensionsMm: { width: 28.0, depth: 28.0, height: 25.0 },
+        courtyardMm: { width: 32.0, depth: 32.0, margin: 1.0 },
+        pads: buildPads(count),
+      };
+    }
+
+    // 1EM.4 Solid-State Relay (Panel Hockey Puck / PCB SIP-4 / PhotoMOS DIP-4)
+    if (upperFp.includes('SSR_PANEL') || upperFp.includes('SSR_PCB') || upperFp.includes('SSR_PHOTOMOS')) {
+      const pCount = pins.length >= 4 ? pins.length : 4;
+      return {
+        packageType: isSmd ? 'SMD' : (upperFp.includes('SSR_PANEL') ? 'Module' : 'THT'),
+        packageCode: upperFp,
+        mountingType: isSmd ? 'SMD' : 'THT',
+        placementClass: isSmd ? 'single-semiconductor' : 'module-breadboard',
+        pinPitchMm: 2.54,
+        dimensionsMm: { width: 45.0, height: 22.0, depth: 58.0 },
+        bodyDimensionsMm: { width: 45.0, depth: 58.0, height: 22.0 },
+        courtyardMm: { width: 48.0, depth: 62.0, margin: 0.5 },
+        pads: buildPads(pCount),
+      };
+    }
+
+    // 1EM.5 Solenoid & Electromagnet
+    if (upperFp.includes('SOLENOID') || upperFp.includes('ELECTROMAGNET')) {
+      return {
+        packageType: 'Module',
+        packageCode: upperFp,
+        mountingType: 'THT',
+        placementClass: 'module-breadboard',
+        pinPitchMm: 2.54,
+        dimensionsMm: { width: 20.0, height: 25.0, depth: 35.0 },
+        bodyDimensionsMm: { width: 20.0, depth: 35.0, height: 25.0 },
+        courtyardMm: { width: 24.0, depth: 40.0, margin: 1.0 },
+        pads: buildPads(2),
+      };
+    }
+
+    // 1EM.6 Acoustic & Haptic Transducers (Buzzer, Speaker, Vibration Motor)
+    if (upperFp.includes('BUZZER') || upperFp.includes('PIEZO') || upperFp.includes('SPEAKER') || upperFp.includes('MOTOR_VIBRATION')) {
+      return {
+        packageType: isSmd ? 'SMD' : 'THT',
+        packageCode: upperFp,
+        mountingType: isSmd ? 'SMD' : 'THT',
+        placementClass: isSmd ? 'single-semiconductor' : 'module-breadboard',
+        pinPitchMm: 2.54,
+        dimensionsMm: { width: 12.0, height: 9.5, depth: 12.0 },
+        bodyDimensionsMm: { width: 12.0, depth: 12.0, height: 9.5 },
+        courtyardMm: { width: 14.0, depth: 14.0, margin: 0.5 },
+        pads: buildPads(pins.length || 2),
+      };
+    }
+
+    // 1EM.7 Generic Switch / Electromechanical Fallback
+    const pCount = Math.max(pins.length, 2);
+    return {
+      packageType: isSmd ? 'SMD' : (comp.packageType === 'Chassis' ? 'Module' : 'THT'),
+      packageCode: upperFp || 'ELECTROMECHANICAL_GENERIC',
+      mountingType: isSmd ? 'SMD' : 'THT',
+      placementClass: isSmd ? 'single-semiconductor' : 'module-breadboard',
+      pinPitchMm: 2.54,
+      dimensionsMm: { width: 15.0, height: 10.0, depth: 15.0 },
+      bodyDimensionsMm: { width: 15.0, depth: 15.0, height: 10.0 },
+      courtyardMm: { width: 18.0, depth: 18.0, margin: 0.5 },
+      pads: buildPads(pCount),
+    };
   }
 
   // 1. Core Real Parts (Infineon, ST, TI, Microchip)

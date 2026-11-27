@@ -4552,6 +4552,178 @@ export function Studio3DCanvas({
             );
           }
 
+          if (
+            comp.type?.startsWith('SWITCH_') ||
+            comp.type?.startsWith('RELAY_') ||
+            comp.type?.startsWith('SSR_') ||
+            comp.type?.startsWith('SOLENOID_') ||
+            comp.type?.startsWith('ELECTROMAGNET_') ||
+            comp.type?.startsWith('BUZZER_') ||
+            comp.type?.startsWith('SPEAKER_') ||
+            comp.type?.includes('HAPTIC') ||
+            comp.templateId?.startsWith('switch_') ||
+            comp.footprint?.startsWith('SW_') ||
+            comp.footprint?.startsWith('RELAY_') ||
+            comp.footprint?.startsWith('SSR_') ||
+            comp.footprint?.startsWith('BUZZER_')
+          ) {
+            const isRelay = comp.type?.includes('RELAY') || comp.footprint?.includes('RELAY') || comp.templateId?.includes('relay');
+            const isSsr = comp.type?.includes('SSR') || comp.footprint?.includes('SSR') || comp.templateId?.includes('ssr');
+            const isSolenoid = comp.type?.includes('SOLENOID') || comp.type?.includes('ELECTROMAGNET') || comp.footprint?.includes('SOLENOID');
+            const isBuzzer = comp.type?.includes('BUZZER') || comp.type?.includes('SPEAKER') || comp.type?.includes('PIEZO') || comp.footprint?.includes('BUZZER');
+
+            if (isRelay) {
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  {/* Relay Cube Body */}
+                  <mesh position={[0, 7.5, 0]}>
+                    <boxGeometry args={[19.0, 15.0, 15.5]} />
+                    <meshBasicMaterial color={isSelected ? '#60A5FA' : '#1E40AF'} />
+                  </mesh>
+                  {/* Top Label Marking */}
+                  <mesh position={[0, 15.1, 0]}>
+                    <boxGeometry args={[14.0, 0.2, 10.0]} />
+                    <meshBasicMaterial color="#FFFFFF" />
+                  </mesh>
+                </group>
+              );
+            }
+
+            if (isSsr) {
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  {/* SSR Hockey Puck / Block Body */}
+                  <mesh position={[0, 11.0, 0]}>
+                    <boxGeometry args={[44.0, 22.0, 58.0]} />
+                    <meshBasicMaterial color={isSelected ? '#60A5FA' : '#1F2937'} />
+                  </mesh>
+                  {/* Metal Base Plate */}
+                  <mesh position={[0, 1.0, 0]}>
+                    <boxGeometry args={[46.0, 2.0, 60.0]} />
+                    <meshBasicMaterial color="#94A3B8" />
+                  </mesh>
+                  {/* Terminals */}
+                  <mesh position={[-16.0, 22.5, -20.0]}>
+                    <cylinderGeometry args={[2.5, 2.5, 2.0, 12]} />
+                    <meshBasicMaterial color="#E2E8F0" />
+                  </mesh>
+                  <mesh position={[16.0, 22.5, -20.0]}>
+                    <cylinderGeometry args={[2.5, 2.5, 2.0, 12]} />
+                    <meshBasicMaterial color="#E2E8F0" />
+                  </mesh>
+                  <mesh position={[-16.0, 22.5, 20.0]}>
+                    <cylinderGeometry args={[2.0, 2.0, 2.0, 12]} />
+                    <meshBasicMaterial color="#E2E8F0" />
+                  </mesh>
+                  <mesh position={[16.0, 22.5, 20.0]}>
+                    <cylinderGeometry args={[2.0, 2.0, 2.0, 12]} />
+                    <meshBasicMaterial color="#E2E8F0" />
+                  </mesh>
+                </group>
+              );
+            }
+
+            if (isSolenoid) {
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  {/* Solenoid Frame */}
+                  <mesh position={[0, 12.5, 0]}>
+                    <boxGeometry args={[20.0, 25.0, 35.0]} />
+                    <meshBasicMaterial color={isSelected ? '#60A5FA' : '#475569'} />
+                  </mesh>
+                  {/* Plunger Shaft */}
+                  <mesh position={[0, 12.5, 22.0]} rotation={[Math.PI / 2, 0, 0]}>
+                    <cylinderGeometry args={[3.0, 3.0, 15.0, 16]} />
+                    <meshBasicMaterial color="#CBD5E1" />
+                  </mesh>
+                </group>
+              );
+            }
+
+            if (isBuzzer) {
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  {/* Buzzer Cylindrical Body */}
+                  <mesh position={[0, 4.75, 0]}>
+                    <cylinderGeometry args={[6.0, 6.0, 9.5, 24]} />
+                    <meshBasicMaterial color={isSelected ? '#60A5FA' : '#111827'} />
+                  </mesh>
+                  {/* Top Sound Aperture */}
+                  <mesh position={[0, 9.6, 0]}>
+                    <cylinderGeometry args={[1.5, 1.5, 0.4, 16]} />
+                    <meshBasicMaterial color="#000000" />
+                  </mesh>
+                </group>
+              );
+            }
+
+            // General Switch (Tactile, Pushbutton, Toggle, Rocker, DIP)
+            return (
+              <group
+                key={comp.id}
+                position={pos}
+                rotation={rot}
+                onPointerDown={handleCompPointerDown}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelectComponent(comp.id);
+                  onSelectWire(null);
+                }}
+              >
+                {/* Switch Base Body */}
+                <mesh position={[0, 2.5, 0]}>
+                  <boxGeometry args={[8.0, 5.0, 8.0]} />
+                  <meshBasicMaterial color={isSelected ? '#60A5FA' : '#334155'} />
+                </mesh>
+                {/* Switch Actuator / Button */}
+                <mesh position={[0, 6.0, 0]}>
+                  <cylinderGeometry args={[2.0, 2.0, 2.5, 16]} />
+                  <meshBasicMaterial color="#DC2626" />
+                </mesh>
+              </group>
+            );
+          }
+
           if (comp.type === 'ARDUINO_NANO') {
             const isBurned = Boolean(simState?.status === 'BURNED' || simState?.burned);
             return (

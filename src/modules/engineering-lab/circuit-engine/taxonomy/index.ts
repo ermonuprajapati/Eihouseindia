@@ -9,6 +9,7 @@ export * from './07-integrated-circuits';
 export * from './08-microcontrollers';
 export * from './09-optoelectronics';
 export * from './10-sensors';
+export * from './11-electromechanical';
 
 import { ComponentTaxonomyEntry } from './types';
 import { RESISTOR_TAXONOMY_ENTRIES } from './01-resistors';
@@ -21,6 +22,7 @@ import { IC_TAXONOMY_ENTRIES } from './07-integrated-circuits';
 import { MCU_TAXONOMY_ENTRIES } from './08-microcontrollers';
 import { OPTO_TAXONOMY_ENTRIES } from './09-optoelectronics';
 import { SENSOR_TAXONOMY_ENTRIES } from './10-sensors';
+import { ELECTROMECHANICAL_TAXONOMY_ENTRIES } from './11-electromechanical';
 
 export const MASTER_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
   ...RESISTOR_TAXONOMY_ENTRIES,
@@ -33,6 +35,7 @@ export const MASTER_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
   ...MCU_TAXONOMY_ENTRIES,
   ...OPTO_TAXONOMY_ENTRIES,
   ...SENSOR_TAXONOMY_ENTRIES,
+  ...ELECTROMECHANICAL_TAXONOMY_ENTRIES,
 ];
 
 const taxonomyIdMap = new Map<string, ComponentTaxonomyEntry>();
