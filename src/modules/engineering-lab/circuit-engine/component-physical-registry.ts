@@ -969,7 +969,51 @@ function resolvePhysicalSpecRaw(comp: {
     upperFp.startsWith('EFUSE_') ||
     upperFp.startsWith('CROWBAR_') ||
     upperFp.startsWith('SPD_');
+  const isSwitchgear =
+    comp.category25Id === 'switchgear_controlgear' ||
+    upperType.startsWith('CONTACTOR') ||
+    upperType.startsWith('STARTER') ||
+    upperType.startsWith('SOFTSTARTER') ||
+    upperType.startsWith('VFD') ||
+    upperType.startsWith('ISOLATOR') ||
+    upperType.startsWith('CHANGEOVER') ||
+    upperType.startsWith('ATS') ||
+    upperType.startsWith('STS') ||
+    upperType.startsWith('CAM_SWITCH') ||
+    upperType.startsWith('PUSHBUTTON') ||
+    upperType.startsWith('KEY_SELECTOR') ||
+    upperType.startsWith('PILOT_LIGHT') ||
+    upperType.startsWith('CONTROL_STATION') ||
+    upperType.startsWith('PENDANT_STATION') ||
+    upperType.startsWith('TERMINAL_BLOCK') ||
+    upperType.startsWith('POWER_DISTRIBUTION') ||
+    upperType.startsWith('TRANSFORMER_CONTROL') ||
+    upperType.startsWith('PSU_DIN') ||
+    upperType.startsWith('SAFETY_') ||
+    upperType.startsWith('ESTOP') ||
+    upperType.startsWith('SWITCHGEAR_') ||
+    upperFp.startsWith('CONTACTOR_') ||
+    upperFp.startsWith('STARTER_') ||
+    upperFp.startsWith('SOFTSTARTER_') ||
+    upperFp.startsWith('VFD_') ||
+    upperFp.startsWith('ISOLATOR_') ||
+    upperFp.startsWith('CHANGEOVER_') ||
+    upperFp.startsWith('ATS_') ||
+    upperFp.startsWith('STS_') ||
+    upperFp.startsWith('CAM_SWITCH_') ||
+    upperFp.startsWith('PUSHBUTTON_') ||
+    upperFp.startsWith('PILOT_LIGHT_') ||
+    upperFp.startsWith('CONTROL_STATION_') ||
+    upperFp.startsWith('PENDANT_STATION_') ||
+    upperFp.startsWith('TERMINAL_BLOCK_') ||
+    upperFp.startsWith('POWER_DISTRIBUTION_') ||
+    upperFp.startsWith('TRANSFORMER_CONTROL_') ||
+    upperFp.startsWith('PSU_DIN_') ||
+    upperFp.startsWith('SAFETY_') ||
+    upperFp.startsWith('ESTOP_') ||
+    upperFp.startsWith('SWITCHGEAR_');
   const isTransistor =
+    !isSwitchgear &&
     !isProtection &&
     !isBattery &&
     !isConnector &&
@@ -3830,6 +3874,45 @@ function resolvePhysicalSpecRaw(comp: {
       dimensionsMm: { width: Math.max(12, count * pitchMm + 6), height: 10.0, depth: 10.0 },
       bodyDimensionsMm: { width: Math.max(10, count * pitchMm + 2), depth: 9.0, height: 9.0 },
       courtyardMm: { width: Math.max(14, count * pitchMm + 8), depth: 12.0, margin: 0.5 },
+      pads,
+    };
+  }
+
+  // ========================================================================
+  // 1SWG. 15. SWITCHGEAR & CONTROLGEAR
+  // ========================================================================
+  if (isSwitchgear || comp.category25Id === 'switchgear_controlgear') {
+    const isSmd = comp.packageType === 'SMD' || comp.mountingType === 'SMD' || upperFp.includes('SMD');
+    const drillMm = isSmd ? 0 : 1.0;
+    const padDia = isSmd ? 1.6 : 2.2;
+    const shape = isSmd ? ('rect' as const) : ('circle' as const);
+
+    const count = Math.max(pins.length, 2);
+    const pitchMm = isSmd ? 2.54 : 5.08;
+
+    const pads = pins.map((p, idx) => {
+      const xMm = parseFloat(((idx - (count - 1) / 2) * pitchMm).toFixed(2));
+      return {
+        pinId: p.id || String(idx + 1),
+        pinNumber: idx + 1,
+        xMm,
+        yMm: 0,
+        drillMm,
+        padDiameterMm: padDia,
+        shape,
+      };
+    });
+
+    const isChassis = comp.packageType === 'Chassis' || upperFp.includes('DIN_') || upperFp.includes('FRAME') || upperFp.includes('CHASSIS');
+    return {
+      packageType: isSmd ? 'SMD' : (isChassis ? 'Module' : 'THT'),
+      packageCode: upperFp || 'SWITCHGEAR_GENERIC',
+      mountingType: isSmd ? 'SMD' : (isChassis ? 'PANEL_DIN' : 'THT'),
+      placementClass: isSmd ? 'single-passive' : 'module-breadboard',
+      pinPitchMm: pitchMm,
+      dimensionsMm: { width: Math.max(16, count * pitchMm + 8), height: 25.0, depth: 30.0 },
+      bodyDimensionsMm: { width: Math.max(14, count * pitchMm + 4), depth: 28.0, height: 24.0 },
+      courtyardMm: { width: Math.max(18, count * pitchMm + 12), depth: 32.0, margin: 1.0 },
       pads,
     };
   }

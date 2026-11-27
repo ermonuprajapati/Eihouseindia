@@ -1103,6 +1103,54 @@ export class CircuitSolver {
               sumG[pin2] += g;
             }
           }
+        } else if (
+          comp.category25Id === 'switchgear_controlgear' ||
+          comp.type.startsWith('CONTACTOR') ||
+          comp.type.startsWith('STARTER') ||
+          comp.type.startsWith('SOFTSTARTER') ||
+          comp.type.startsWith('VFD') ||
+          comp.type.startsWith('ISOLATOR') ||
+          comp.type.startsWith('CHANGEOVER') ||
+          comp.type.startsWith('ATS') ||
+          comp.type.startsWith('STS') ||
+          comp.type.startsWith('CAM_SWITCH') ||
+          comp.type.startsWith('SAFETY_') ||
+          comp.type.startsWith('SWITCHGEAR_') ||
+          (comp.templateId && comp.templateId.startsWith('swg_'))
+        ) {
+          const coilA1 = this.netMap.get(`${comp.id}:a1`);
+          const coilA2 = this.netMap.get(`${comp.id}:a2`);
+          const vA1 = coilA1 ? nodeVoltages[coilA1] || 0 : 0;
+          const vA2 = coilA2 ? nodeVoltages[coilA2] || 0 : 0;
+          const coilEnergized = Math.abs(vA1 - vA2) > 12.0 || comp.parameters?.energized === true || comp.parameters?.closed !== false;
+
+          const contactPairs = [
+            ['1', '2'],
+            ['3', '4'],
+            ['5', '6'],
+            ['13', '14'],
+          ];
+
+          const gContact = coilEnergized ? 100.0 : 1e-9;
+          for (const [pA, pB] of contactPairs) {
+            const pinA = this.netMap.get(`${comp.id}:${pA}`);
+            const pinB = this.netMap.get(`${comp.id}:${pB}`);
+            if (pinA && pinB && pinA !== pinB) {
+              const vA = nodeVoltages[pinA] || 0;
+              const vB = nodeVoltages[pinB] || 0;
+              sumGV[pinA] += gContact * vB;
+              sumG[pinA] += gContact;
+              sumGV[pinB] += gContact * vA;
+              sumG[pinB] += gContact;
+            }
+          }
+          if (coilA1 && coilA2 && coilA1 !== coilA2) {
+            const gCoil = 1.0 / 250.0;
+            sumGV[coilA1] += gCoil * vA2;
+            sumG[coilA1] += gCoil;
+            sumGV[coilA2] += gCoil * vA1;
+            sumG[coilA2] += gCoil;
+          }
         } else if (comp.type === 'POTENTIOMETER') {
           // Robust 3-terminal Potentiometer resolution: Terminal A (0%), Wiper, and Terminal B (100%)
           const { pinA, pinWiper, pinB } = getPotentiometerPins(comp, this.netMap);
@@ -2562,6 +2610,30 @@ export class CircuitSolver {
             status = 'NORMAL';
             faultState = 'NORMAL';
           }
+        } else if (
+          comp.category25Id === 'switchgear_controlgear' ||
+          comp.type.startsWith('CONTACTOR') ||
+          comp.type.startsWith('STARTER') ||
+          comp.type.startsWith('SOFTSTARTER') ||
+          comp.type.startsWith('VFD') ||
+          comp.type.startsWith('ISOLATOR') ||
+          comp.type.startsWith('CHANGEOVER') ||
+          comp.type.startsWith('ATS') ||
+          comp.type.startsWith('STS') ||
+          comp.type.startsWith('CAM_SWITCH') ||
+          comp.type.startsWith('SAFETY_') ||
+          comp.type.startsWith('SWITCHGEAR_') ||
+          (comp.templateId && comp.templateId.startsWith('swg_'))
+        ) {
+          const coilA1 = this.netMap.get(`${comp.id}:a1`);
+          const coilA2 = this.netMap.get(`${comp.id}:a2`);
+          const vA1 = coilA1 ? nodeVoltages[coilA1] || 0 : 0;
+          const vA2 = coilA2 ? nodeVoltages[coilA2] || 0 : 0;
+          const isEnergized = Math.abs(vA1 - vA2) > 12.0 || comp.parameters?.energized === true || comp.parameters?.closed !== false;
+          on = isEnergized;
+          current = isEnergized ? Math.abs(vDiff) / 0.01 : 0;
+          status = 'NORMAL';
+          faultState = 'NORMAL';
         } else if (comp.type === 'SWITCH_SPST') {
           on = comp.parameters?.closed !== false;
           current = on ? vDiff / 0.01 : 0;

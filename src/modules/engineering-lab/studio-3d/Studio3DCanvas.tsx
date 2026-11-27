@@ -5169,6 +5169,129 @@ export function Studio3DCanvas({
             );
           }
 
+          if (
+            comp.templateId?.startsWith('swg_') ||
+            comp.type?.startsWith('CONTACTOR') ||
+            comp.type?.startsWith('STARTER') ||
+            comp.type?.startsWith('SOFTSTARTER') ||
+            comp.type?.startsWith('VFD') ||
+            comp.type?.startsWith('ISOLATOR') ||
+            comp.type?.startsWith('CHANGEOVER') ||
+            comp.type?.startsWith('ATS') ||
+            comp.type?.startsWith('STS') ||
+            comp.type?.startsWith('CAM_SWITCH') ||
+            comp.type?.startsWith('SAFETY_') ||
+            comp.type?.startsWith('SWITCHGEAR_')
+          ) {
+            const isVfd = comp.type?.includes('VFD') || comp.type?.includes('DRIVE');
+            const isIsolator = comp.type?.includes('ISOLATOR') || comp.type?.includes('CAM_SWITCH') || comp.type?.includes('DISCONNECTOR');
+
+            if (isVfd) {
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  {/* VFD Drive Enclosure */}
+                  <mesh position={[0, 16.0, 0]}>
+                    <boxGeometry args={[22.0, 32.0, 18.0]} />
+                    <meshBasicMaterial color={isSelected ? '#60A5FA' : '#1E293B'} />
+                  </mesh>
+                  {/* Keypad Display Frame */}
+                  <mesh position={[0, 22.0, 9.2]}>
+                    <boxGeometry args={[14.0, 10.0, 1.0]} />
+                    <meshBasicMaterial color="#0F172A" />
+                  </mesh>
+                  {/* 7-Segment Screen */}
+                  <mesh position={[0, 23.0, 9.8]}>
+                    <planeGeometry args={[10.0, 4.0]} />
+                    <meshBasicMaterial color="#10B981" />
+                  </mesh>
+                  {/* Potentiometer / Control Dial */}
+                  <mesh position={[0, 18.0, 10.0]} rotation={[Math.PI / 2, 0, 0]}>
+                    <cylinderGeometry args={[2.5, 2.5, 1.5, 16]} />
+                    <meshBasicMaterial color="#3B82F6" />
+                  </mesh>
+                </group>
+              );
+            }
+
+            if (isIsolator) {
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  {/* Isolator Base Enclosure */}
+                  <mesh position={[0, 12.0, 0]}>
+                    <boxGeometry args={[20.0, 24.0, 16.0]} />
+                    <meshBasicMaterial color={isSelected ? '#60A5FA' : '#F1F5F9'} />
+                  </mesh>
+                  {/* Yellow Warning Ring */}
+                  <mesh position={[0, 12.0, 8.2]} rotation={[Math.PI / 2, 0, 0]}>
+                    <cylinderGeometry args={[6.0, 6.0, 0.8, 24]} />
+                    <meshBasicMaterial color="#EAB308" />
+                  </mesh>
+                  {/* Red Padlockable Rotary Handle */}
+                  <mesh position={[0, 12.0, 10.0]}>
+                    <boxGeometry args={[14.0, 4.0, 3.0]} />
+                    <meshBasicMaterial color="#EF4444" />
+                  </mesh>
+                </group>
+              );
+            }
+
+            // AC/DC Contactor / Motor Starter / DIN-Rail Module
+            return (
+              <group
+                key={comp.id}
+                position={pos}
+                rotation={rot}
+                onPointerDown={handleCompPointerDown}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelectComponent(comp.id);
+                  onSelectWire(null);
+                }}
+              >
+                {/* Contactor Main Body */}
+                <mesh position={[0, 14.0, 0]}>
+                  <boxGeometry args={[22.0, 28.0, 24.0]} />
+                  <meshBasicMaterial color={isSelected ? '#60A5FA' : '#334155'} />
+                </mesh>
+                {/* Center Plunger State Indicator */}
+                <mesh position={[0, 14.0, 12.2]}>
+                  <boxGeometry args={[8.0, 8.0, 1.5]} />
+                  <meshBasicMaterial color="#3B82F6" />
+                </mesh>
+                {/* Top Power Terminal Bar */}
+                <mesh position={[0, 26.0, 4.0]}>
+                  <boxGeometry args={[18.0, 4.0, 14.0]} />
+                  <meshBasicMaterial color="#475569" />
+                </mesh>
+                {/* Bottom Power Terminal Bar */}
+                <mesh position={[0, 2.0, 4.0]}>
+                  <boxGeometry args={[18.0, 4.0, 14.0]} />
+                  <meshBasicMaterial color="#475569" />
+                </mesh>
+              </group>
+            );
+          }
+
           if (comp.type === 'ARDUINO_NANO') {
             const isBurned = Boolean(simState?.status === 'BURNED' || simState?.burned);
             return (
@@ -7237,6 +7360,23 @@ export function Studio3DCanvas({
           comp?.templateId?.startsWith('prot_')
         ) {
           pinLabel = pin === '1' ? 'Lead 1 · Protection Terminal' : 'Lead 2 · Protection Terminal';
+        } else if (
+          comp?.type?.startsWith('CONTACTOR') ||
+          comp?.type?.startsWith('STARTER') ||
+          comp?.type?.startsWith('SOFTSTARTER') ||
+          comp?.type?.startsWith('VFD') ||
+          comp?.type?.startsWith('ISOLATOR') ||
+          comp?.type?.startsWith('CHANGEOVER') ||
+          comp?.type?.startsWith('ATS') ||
+          comp?.type?.startsWith('CAM_SWITCH') ||
+          comp?.type?.startsWith('SAFETY_') ||
+          comp?.templateId?.startsWith('swg_')
+        ) {
+          pinLabel = pin.toLowerCase().includes('a1')
+            ? 'Coil Terminal A1 (+)'
+            : pin.toLowerCase().includes('a2')
+            ? 'Coil Terminal A2 (-)'
+            : `Terminal ${pin} · Power / Auxiliary Contact`;
         }
 
         // 2. Resolve Breadboard Hole Placement:

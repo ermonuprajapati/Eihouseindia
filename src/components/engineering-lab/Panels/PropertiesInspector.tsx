@@ -2362,6 +2362,62 @@ export function PropertiesInspector({
             </div>
           )}
 
+          {/* SWITCHGEAR & CONTROLGEAR */}
+          {(component.category25Id === 'switchgear_controlgear' ||
+            type.startsWith('CONTACTOR') ||
+            type.startsWith('STARTER') ||
+            type.startsWith('SOFTSTARTER') ||
+            type.startsWith('VFD') ||
+            type.startsWith('ISOLATOR') ||
+            type.startsWith('CHANGEOVER') ||
+            type.startsWith('ATS') ||
+            type.startsWith('STS') ||
+            type.startsWith('CAM_SWITCH') ||
+            type.startsWith('SAFETY_') ||
+            type.startsWith('SWITCHGEAR_') ||
+            (component.templateId && component.templateId.startsWith('swg_'))) && (
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Control Category</span>
+                  <span className="font-mono text-cyan-400 font-bold truncate max-w-[120px]">
+                    {String(component.datasheetRatings?.controlCategory || parameters.controlCategory || 'Industrial Switchgear')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Rated Operational Voltage</span>
+                  <span className="font-mono text-amber-400 font-bold">
+                    {String(component.datasheetRatings?.voltageMaxV ? component.datasheetRatings.voltageMaxV + ' V' : parameters.voltageRating ? parameters.voltageRating + ' V' : '400 V')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Thermal Current (Ith / AC-3)</span>
+                  <span className="font-mono text-emerald-400 font-bold">
+                    {String(component.datasheetRatings?.currentMaxA ? component.datasheetRatings.currentMaxA + ' A' : parameters.currentRating ? parameters.currentRating + ' A' : component.value || '9 A')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Motor Power Rating</span>
+                  <span className="font-mono text-purple-400 font-bold">
+                    {String(component.datasheetRatings?.powerRatingKw ? component.datasheetRatings.powerRatingKw + ' kW' : parameters.powerKw ? parameters.powerKw + ' kW' : '4.0 kW')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Control Coil Voltage</span>
+                  <span className="font-mono text-slate-300 font-bold text-[9px]">
+                    {String(component.datasheetRatings?.coilVoltageV ? component.datasheetRatings.coilVoltageV + ' V' : parameters.coilVoltageV ? parameters.coilVoltageV + ' V' : '24 VDC / 230 VAC')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Standard / Utilization</span>
+                  <span className="font-mono text-slate-300 font-bold text-[9px]">
+                    {String(component.datasheetRatings?.standard || parameters.standard || 'IEC/EN 60947-4-1 (AC-3)')}
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* VOLTAGE REGULATORS */}
           {type.startsWith('REGULATOR_') && (
             <div className="space-y-3">
