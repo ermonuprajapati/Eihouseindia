@@ -1005,7 +1005,20 @@ export function getComponentPinLabels(comp: Component3D | CircuitComponent | { i
     }));
   }
 
-  // Universal Fallback: Check COMPONENT_CATALOG for any board / sensor / module pins!
+  // Universal Fallback: Check taxonomy entry first, then COMPONENT_CATALOG for any board / sensor / module pins!
+  if (comp.templateId) {
+    const taxItem = getTaxonomyEntryById(comp.templateId);
+    if (taxItem?.pins && taxItem.pins.length > 0) {
+      const pinCount = taxItem.pins.length;
+      const startX = -((pinCount - 1) * 2.54) / 2;
+      return taxItem.pins.map((p, i) => ({
+        id: p.id,
+        label: p.name || p.id,
+        localPos: [startX + i * 2.54, 4.0, 0] as [number, number, number],
+      }));
+    }
+  }
+
   const catItem = COMPONENT_CATALOG.find((c) => {
     const ct = (c.type || '').toUpperCase();
     if (ct === t) return true;
@@ -2439,10 +2452,27 @@ export function Studio3DCanvas({
             );
           }
 
-          if (comp.type === 'LED') {
+          if (comp.type === 'LED' || comp.type === 'IR_EMITTER') {
             const isBurned = Boolean(simState?.status === 'BURNED' || simState?.burned);
             const isPowered = Boolean(isSimulating && (simState?.on || (simState?.current && Math.abs(simState.current) > 0.001)));
             const brightness = isSimulating && isPowered ? (simState?.brightness ?? 1.0) : 0;
+            const tax = comp.templateId ? getTaxonomyEntryById(comp.templateId) : undefined;
+            const rawWl = Number(tax?.datasheetRatings?.wl || comp.parameters?.wl || 0);
+            let ledColor = String(comp.parameters?.color || tax?.datasheetRatings?.color || comp.value || '');
+            if (!ledColor || ledColor.startsWith('opto_') || ledColor.includes('Indicator') || ledColor.includes('Standard')) {
+              if (rawWl > 0) {
+                if (rawWl < 400) ledColor = '#9333EA';
+                else if (rawWl < 460) ledColor = '#3B82F6';
+                else if (rawWl < 500) ledColor = '#06B6D4';
+                else if (rawWl < 570) ledColor = '#22C55E';
+                else if (rawWl < 595) ledColor = '#EAB308';
+                else if (rawWl < 620) ledColor = '#F97316';
+                else if (rawWl < 750) ledColor = '#EF4444';
+                else ledColor = '#991B1B';
+              } else {
+                ledColor = '#EF4444';
+              }
+            }
             return (
               <group
                 key={comp.id}
@@ -2456,7 +2486,7 @@ export function Studio3DCanvas({
                 <Led3D
                   position={pos}
                   rotation={rot}
-                  color={String(comp.parameters?.color || comp.value || '#EF4444')}
+                  color={ledColor}
                   isPowered={isPowered}
                   brightness={brightness}
                   isBurned={isBurned}
@@ -3452,6 +3482,8 @@ export function Studio3DCanvas({
           if (
             comp.type === 'TIMER_555' ||
             comp.type === 'DIP_IC' ||
+            comp.type === 'OPTOCOUPLER' ||
+            comp.type === 'SOLID_STATE_RELAY' ||
             comp.type.includes('OPAMP') ||
             comp.type.includes('74HC') ||
             comp.type.includes('595') ||
@@ -4208,6 +4240,156 @@ export function Studio3DCanvas({
                   }
                   onPinClick={(pinName, wPos) => handlePinClick(comp.id, pinName, wPos)}
                 />
+              </group>
+            );
+          }
+
+          if (comp.type === 'LASER_DIODE') {
+            return (
+              <group
+                key={comp.id}
+                position={pos}
+                rotation={rot}
+                onPointerDown={handleCompPointerDown}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelectComponent(comp.id);
+                  onSelectWire(null);
+                }}
+              >
+                {/* TO-56 Metal Can Body */}
+                <mesh position={[0, 3.5, 0]}>
+                  <cylinderGeometry args={[2.8, 2.8, 4.5, 24]} />
+                  <meshBasicMaterial color={isSelected ? '#60A5FA' : '#C0C0C0'} />
+                </mesh>
+                {/* Brass Rim Flange */}
+                <mesh position={[0, 1.0, 0]}>
+                  <cylinderGeometry args={[3.2, 3.2, 0.8, 24]} />
+                  <meshBasicMaterial color="#D4AF37" />
+                </mesh>
+                {/* Glass Optical Window / Emitter Aperture */}
+                <mesh position={[0, 5.8, 0]}>
+                  <cylinderGeometry args={[1.2, 1.2, 0.4, 16]} />
+                  <meshBasicMaterial color={isSimulating ? '#EF4444' : '#1E293B'} />
+                </mesh>
+                {/* Gold Lead Pins */}
+                {[-1.0, 1.0, 0].map((px, idx) => (
+                  <mesh key={idx} position={[px, -1.5, idx === 2 ? 1.0 : -0.7]}>
+                    <cylinderGeometry args={[0.2, 0.2, 3.0, 8]} />
+                    <meshBasicMaterial color="#EAB308" />
+                  </mesh>
+                ))}
+              </group>
+            );
+          }
+
+          if (comp.type === 'OPTICAL_SENSOR') {
+            return (
+              <group
+                key={comp.id}
+                position={pos}
+                rotation={rot}
+                onPointerDown={handleCompPointerDown}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelectComponent(comp.id);
+                  onSelectWire(null);
+                }}
+              >
+                {/* U-Fork Plastic Body */}
+                <mesh position={[0, 5.0, 0]}>
+                  <boxGeometry args={[12.0, 10.0, 6.0]} />
+                  <meshBasicMaterial color={isSelected ? '#60A5FA' : '#1E293B'} />
+                </mesh>
+                {/* Slotted Center Gap */}
+                <mesh position={[0, 6.5, 0]}>
+                  <boxGeometry args={[3.5, 7.0, 6.2]} />
+                  <meshBasicMaterial color="#0F172A" />
+                </mesh>
+                {/* 4 Leads */}
+                {[-3.0, 3.0].map((lx) =>
+                  [-1.27, 1.27].map((lz, idx) => (
+                    <mesh key={`${lx}-${lz}-${idx}`} position={[lx, -1.0, lz]}>
+                      <cylinderGeometry args={[0.25, 0.25, 2.5, 8]} />
+                      <meshBasicMaterial color="#94A3B8" />
+                    </mesh>
+                  ))
+                )}
+              </group>
+            );
+          }
+
+          if (comp.type === 'LED_DISPLAY') {
+            const isBarGraph = comp.footprint?.includes('BARGRAPH');
+            const isMatrix = comp.footprint?.includes('DOTMATRIX');
+            const is4Digit = comp.footprint?.includes('4DIGIT');
+            return (
+              <group
+                key={comp.id}
+                position={pos}
+                rotation={rot}
+                onPointerDown={handleCompPointerDown}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelectComponent(comp.id);
+                  onSelectWire(null);
+                }}
+              >
+                {/* Display Housing */}
+                <mesh position={[0, 4.0, 0]}>
+                  <boxGeometry args={is4Digit ? [50.0, 8.5, 19.0] : isMatrix ? [32.0, 8.0, 32.0] : isBarGraph ? [25.4, 8.0, 10.16] : [12.6, 8.0, 19.0]} />
+                  <meshBasicMaterial color={isSelected ? '#60A5FA' : '#111827'} />
+                </mesh>
+                {/* Display Face */}
+                <mesh position={[0, 8.3, 0]}>
+                  <boxGeometry args={is4Digit ? [48.0, 0.2, 17.0] : isMatrix ? [30.0, 0.2, 30.0] : isBarGraph ? [23.4, 0.2, 8.16] : [11.0, 0.2, 17.0]} />
+                  <meshBasicMaterial color={isSimulating ? '#EF4444' : '#1F2937'} />
+                </mesh>
+              </group>
+            );
+          }
+
+          if (
+            comp.type === 'OLED_DISPLAY' ||
+            comp.type === 'TFT_DISPLAY' ||
+            comp.type === 'LCD_DISPLAY' ||
+            comp.type === 'EPAPER_DISPLAY' ||
+            comp.type === 'MICROLED_DISPLAY' ||
+            comp.type === 'SPECIALTY_DISPLAY' ||
+            comp.type === 'TOUCH_PANEL' ||
+            comp.type === 'DISPLAY_ACCESSORY'
+          ) {
+            const isOled = comp.type === 'OLED_DISPLAY' || comp.footprint?.includes('OLED');
+            const isTft = comp.type === 'TFT_DISPLAY' || comp.footprint?.includes('TFT');
+            const pcbW = isOled ? 27.0 : isTft ? 35.0 : 80.0;
+            const pcbD = isOled ? 27.0 : isTft ? 58.0 : 36.0;
+            return (
+              <group
+                key={comp.id}
+                position={pos}
+                rotation={rot}
+                onPointerDown={handleCompPointerDown}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelectComponent(comp.id);
+                  onSelectWire(null);
+                }}
+              >
+                {/* Blue/Black Breakout PCB */}
+                <mesh position={[0, 1.0, 0]}>
+                  <boxGeometry args={[pcbW, 1.6, pcbD]} />
+                  <meshBasicMaterial color={isOled ? '#1E3A8A' : isTft ? '#1E293B' : '#047857'} />
+                </mesh>
+                {/* Display Glass Screen */}
+                <mesh position={[0, 2.5, 0]}>
+                  <boxGeometry args={[pcbW - 4.0, 1.2, pcbD - 6.0]} />
+                  <meshBasicMaterial color={isSimulating ? (isOled ? '#0284C7' : '#0EA5E9') : '#0F172A'} />
+                </mesh>
+                {/* Header Strip */}
+                <mesh position={[0, 3.0, (pcbD / 2) - 2.0]}>
+                  <boxGeometry args={[isOled ? 10.16 : isTft ? 20.32 : 40.64, 2.5, 2.54]} />
+                  <meshBasicMaterial color="#111827" />
+                </mesh>
               </group>
             );
           }

@@ -43,7 +43,22 @@ export function getLedForwardVoltage(comp: CircuitComponent): number {
     const val = parseFloat(String(comp.parameters.forwardVoltageV));
     if (!isNaN(val) && val > 0) return val;
   }
-  const colorStr = String(comp.parameters?.color || comp.value || 'Red').toLowerCase();
+  if (comp.datasheetRatings?.vf) {
+    const val = Number(comp.datasheetRatings.vf);
+    if (!isNaN(val) && val > 0) return val;
+  }
+  const wl = Number(comp.datasheetRatings?.wl || comp.parameters?.wl || 0);
+  if (wl > 0) {
+    if (wl < 400) return 3.4; // UV
+    if (wl < 460) return 3.2; // Royal Blue
+    if (wl < 500) return 3.0; // Cyan
+    if (wl < 570) return 2.2; // Green
+    if (wl < 595) return 2.1; // Yellow
+    if (wl < 620) return 2.0; // Orange
+    if (wl < 750) return 1.9; // Red
+    return 1.4; // Near IR
+  }
+  const colorStr = String(comp.parameters?.color || comp.datasheetRatings?.color || comp.value || 'Red').toLowerCase();
   if (colorStr.includes('blue') || colorStr.includes('white')) return 3.1;
   if (colorStr.includes('cyan')) return 3.0;
   if (colorStr.includes('purple') || colorStr.includes('violet')) return 3.2;
@@ -1669,6 +1684,20 @@ export class CircuitSolver {
             sumGV[gndPin] += gQ * v1;
             sumG[gndPin] += gQ;
           }
+        } else if (comp.category25Id === 'optoelectronics_displays' || comp.type === 'OPTOCOUPLER' || comp.type === 'SOLID_STATE_RELAY' || comp.type === 'LED_DISPLAY' || comp.type === 'LCD_DISPLAY' || comp.type === 'TFT_DISPLAY' || comp.type === 'OLED_DISPLAY') {
+          // Safe additive quiescent & power rail bias for optoelectronic modules & displays
+          const vccPin = this.netMap.get(`${comp.id}:VCC`) || this.netMap.get(`${comp.id}:VDD`) || this.netMap.get(`${comp.id}:8`) || this.netMap.get(`${comp.id}:2`) || this.netMap.get(`${comp.id}:1`);
+          const gndPin = this.netMap.get(`${comp.id}:GND`) || this.netMap.get(`${comp.id}:VSS`) || this.netMap.get(`${comp.id}:5`) || this.netMap.get(`${comp.id}:4`);
+          if (vccPin && gndPin && vccPin !== gndPin) {
+            const rQuiescent = 20000;
+            const gQ = 1.0 / rQuiescent;
+            const v1 = nodeVoltages[vccPin] || 0;
+            const v2 = nodeVoltages[gndPin] || 0;
+            sumGV[vccPin] += gQ * v2;
+            sumG[vccPin] += gQ;
+            sumGV[gndPin] += gQ * v1;
+            sumG[gndPin] += gQ;
+          }
         } else if (comp.type === 'METER_AMMETER') {
           // Ammeter acts as an ultra-low resistance shunt (0.001Ω)
           const pinIn = this.netMap.get(`${comp.id}:in`);
@@ -1723,10 +1752,10 @@ export class CircuitSolver {
             sumGV[pin2] += gEq * v1 - iEq;
             sumG[pin2] += gEq;
           }
-        } else if (comp.type === 'DIODE' || comp.type === 'LED') {
+        } else if (comp.type === 'DIODE' || comp.type === 'LED' || comp.type === 'IR_EMITTER' || comp.type === 'LASER_DIODE') {
           const aPin = this.netMap.get(`${comp.id}:a`) || this.netMap.get(`${comp.id}:1`) || this.netMap.get(`${comp.id}:anode`);
           const kPin = this.netMap.get(`${comp.id}:k`) || this.netMap.get(`${comp.id}:2`) || this.netMap.get(`${comp.id}:cathode`);
-          const vf = comp.type === 'LED'
+          const vf = (comp.type === 'LED' || comp.type === 'IR_EMITTER' || comp.type === 'LASER_DIODE')
             ? getLedForwardVoltage(comp)
             : Number(comp.parameters?.forwardVoltage ?? comp.parameters?.forwardVoltageV ?? 0.7);
           const vz = Number(comp.parameters?.zenerVoltage ?? comp.parameters?.zenerVoltageV ?? comp.parameters?.vz ?? 0);

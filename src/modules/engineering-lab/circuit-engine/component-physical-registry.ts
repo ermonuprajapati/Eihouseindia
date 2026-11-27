@@ -856,11 +856,25 @@ function resolvePhysicalSpecRaw(comp: {
       !upperType.includes('ARDUINO_UNO') &&
       !upperType.includes('BOARD_')
     );
+  const isOpto =
+    comp.category25Id === 'optoelectronics_displays' ||
+    upperFp.includes('_OPTO') ||
+    upperFp.startsWith('LED_') ||
+    upperFp.startsWith('LASER_') ||
+    upperFp.startsWith('7SEG_') ||
+    upperFp.startsWith('BARGRAPH_') ||
+    upperFp.startsWith('DOTMATRIX_') ||
+    upperFp.startsWith('OLED_') ||
+    upperFp.startsWith('TFT_') ||
+    upperFp.startsWith('LCD_HEADER') ||
+    upperFp.startsWith('SLOTTED_') ||
+    upperFp.startsWith('SFP_');
   const isTransistor =
     !isDiode &&
     !isThyristor &&
     !isIC &&
     !isMCU &&
+    !isOpto &&
     comp.type !== 'THERMAL_HEATSINK' &&
     !upperName.includes('HEATSINK') &&
     (
@@ -2574,6 +2588,535 @@ function resolvePhysicalSpecRaw(comp: {
       courtyardMm: { width: bodyLen + 2.0, depth: rowSpan + 2.0, margin: 0.5 },
       pads: buildDipPads(pins, dipCount, rowSpan, 2.54, 0.8, 1.6),
     };
+  }
+
+  // ========================================================================
+  // 1OPTO. 09. OPTOELECTRONIC COMPONENTS & DISPLAYS
+  // ========================================================================
+  if (
+    !upperType.includes('RGB') &&
+    !upperFp.includes('RGB') &&
+    !upperFp.includes('THT-5MM-4PIN') &&
+    (isOpto || comp.category25Id === 'optoelectronics_displays')
+  ) {
+    // 1OPTO.1 Discrete Radial LEDs (LED_D3.0mm, LED_D5.0mm, LED_D10.0mm)
+    if (upperFp.includes('LED_D3') || upperFp === 'LED_D3.0MM') {
+      const p1 = pins[0]?.id || '1';
+      const p2 = pins[1]?.id || '2';
+      return {
+        packageType: 'THT',
+        packageCode: 'LED_D3.0mm',
+        mountingType: 'THT',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 2.54,
+        dimensionsMm: { width: 3.2, height: 5.0, depth: 3.2 },
+        bodyDimensionsMm: { width: 3.0, depth: 3.0, height: 5.0 },
+        courtyardMm: { width: 4.0, depth: 4.0, margin: 0.5 },
+        pads: [
+          { pinId: p1, pinNumber: 1, xMm: -1.27, yMm: 0, drillMm: 0.8, padDiameterMm: 1.6, shape: 'circle' },
+          { pinId: p2, pinNumber: 2, xMm: 1.27, yMm: 0, drillMm: 0.8, padDiameterMm: 1.6, shape: 'circle' },
+        ],
+      };
+    }
+    if (upperFp.includes('LED_D10') || upperFp === 'LED_D10.0MM') {
+      const p1 = pins[0]?.id || '1';
+      const p2 = pins[1]?.id || '2';
+      return {
+        packageType: 'THT',
+        packageCode: 'LED_D10.0mm',
+        mountingType: 'THT',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 5.08,
+        dimensionsMm: { width: 10.2, height: 13.5, depth: 10.2 },
+        bodyDimensionsMm: { width: 10.0, depth: 10.0, height: 13.5 },
+        courtyardMm: { width: 11.0, depth: 11.0, margin: 0.5 },
+        pads: [
+          { pinId: p1, pinNumber: 1, xMm: -2.54, yMm: 0, drillMm: 0.9, padDiameterMm: 1.8, shape: 'circle' },
+          { pinId: p2, pinNumber: 2, xMm: 2.54, yMm: 0, drillMm: 0.9, padDiameterMm: 1.8, shape: 'circle' },
+        ],
+      };
+    }
+    if (upperFp.includes('LED_D5') || upperFp === 'LED_D5.0MM' || (upperFp.includes('LED') && !upperFp.includes('0603') && !upperFp.includes('0805') && !upperFp.includes('PLCC') && !upperFp.includes('WS2812') && !upperFp.includes('STAR') && comp.packageType !== 'SMD')) {
+      const p1 = pins[0]?.id || '1';
+      const p2 = pins[1]?.id || '2';
+      return {
+        packageType: 'THT',
+        packageCode: 'LED_D5.0mm',
+        mountingType: 'THT',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 2.54,
+        dimensionsMm: { width: 5.2, height: 8.6, depth: 5.2 },
+        bodyDimensionsMm: { width: 5.0, depth: 5.0, height: 8.6 },
+        courtyardMm: { width: 6.0, depth: 6.0, margin: 0.5 },
+        pads: [
+          { pinId: p1, pinNumber: 1, xMm: -1.27, yMm: 0, drillMm: 0.8, padDiameterMm: 1.6, shape: 'circle' },
+          { pinId: p2, pinNumber: 2, xMm: 1.27, yMm: 0, drillMm: 0.8, padDiameterMm: 1.6, shape: 'circle' },
+        ],
+      };
+    }
+
+    // 1OPTO.2 SMD Chip LEDs (LED_0603, LED_0805, LED_PLCC2_3528 - strictly drillMm === 0)
+    if (upperFp.includes('0603') || upperFp === 'LED_0603') {
+      const p1 = pins[0]?.id || '1';
+      const p2 = pins[1]?.id || '2';
+      return {
+        packageType: 'SMD',
+        packageCode: 'LED_0603',
+        mountingType: 'SMD',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 1.5,
+        dimensionsMm: { width: 1.6, height: 0.8, depth: 0.8 },
+        bodyDimensionsMm: { width: 1.6, depth: 0.8, height: 0.8 },
+        courtyardMm: { width: 2.2, depth: 1.2, margin: 0.25 },
+        pads: [
+          { pinId: p1, pinNumber: 1, xMm: -0.75, yMm: 0, drillMm: 0, padDiameterMm: 0.8, shape: 'rect' },
+          { pinId: p2, pinNumber: 2, xMm: 0.75, yMm: 0, drillMm: 0, padDiameterMm: 0.8, shape: 'rect' },
+        ],
+      };
+    }
+    if (upperFp.includes('0805') || upperFp === 'LED_0805') {
+      const p1 = pins[0]?.id || '1';
+      const p2 = pins[1]?.id || '2';
+      return {
+        packageType: 'SMD',
+        packageCode: 'LED_0805',
+        mountingType: 'SMD',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 1.9,
+        dimensionsMm: { width: 2.0, height: 0.9, depth: 1.25 },
+        bodyDimensionsMm: { width: 2.0, depth: 1.25, height: 0.9 },
+        courtyardMm: { width: 2.7, depth: 1.7, margin: 0.3 },
+        pads: [
+          { pinId: p1, pinNumber: 1, xMm: -0.95, yMm: 0, drillMm: 0, padDiameterMm: 1.0, shape: 'rect' },
+          { pinId: p2, pinNumber: 2, xMm: 0.95, yMm: 0, drillMm: 0, padDiameterMm: 1.0, shape: 'rect' },
+        ],
+      };
+    }
+    if (upperFp.includes('PLCC2') || upperFp.includes('3528') || upperFp === 'LED_PLCC2_3528') {
+      const p1 = pins[0]?.id || '1';
+      const p2 = pins[1]?.id || '2';
+      return {
+        packageType: 'SMD',
+        packageCode: 'LED_PLCC2_3528',
+        mountingType: 'SMD',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 2.8,
+        dimensionsMm: { width: 3.5, height: 1.9, depth: 2.8 },
+        bodyDimensionsMm: { width: 3.5, depth: 2.8, height: 1.9 },
+        courtyardMm: { width: 4.2, depth: 3.4, margin: 0.35 },
+        pads: [
+          { pinId: p1, pinNumber: 1, xMm: -1.4, yMm: 0, drillMm: 0, padDiameterMm: 1.4, shape: 'rect' },
+          { pinId: p2, pinNumber: 2, xMm: 1.4, yMm: 0, drillMm: 0, padDiameterMm: 1.4, shape: 'rect' },
+        ],
+      };
+    }
+
+    // 1OPTO.3 SMD 5050 & Smart LEDs (LED_PLCC4_5050, LED_WS2812B_5050 - strictly drillMm === 0)
+    if (upperFp.includes('WS2812') || upperFp === 'LED_WS2812B_5050') {
+      return {
+        packageType: 'SMD',
+        packageCode: 'LED_WS2812B_5050',
+        mountingType: 'SMD',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 3.2,
+        dimensionsMm: { width: 5.0, height: 1.6, depth: 5.0 },
+        bodyDimensionsMm: { width: 5.0, depth: 5.0, height: 1.6 },
+        courtyardMm: { width: 6.0, depth: 6.0, margin: 0.5 },
+        pads: [
+          { pinId: pins[0]?.id || '1', pinNumber: 1, xMm: -2.0, yMm: -1.5, drillMm: 0, padDiameterMm: 1.2, shape: 'rect' },
+          { pinId: pins[1]?.id || '2', pinNumber: 2, xMm: -2.0, yMm: 1.5, drillMm: 0, padDiameterMm: 1.2, shape: 'rect' },
+          { pinId: pins[2]?.id || '3', pinNumber: 3, xMm: 2.0, yMm: 1.5, drillMm: 0, padDiameterMm: 1.2, shape: 'rect' },
+          { pinId: pins[3]?.id || '4', pinNumber: 4, xMm: 2.0, yMm: -1.5, drillMm: 0, padDiameterMm: 1.2, shape: 'rect' },
+        ],
+      };
+    }
+    if (upperFp.includes('PLCC4') || upperFp.includes('5050') || upperFp === 'LED_PLCC4_5050') {
+      return {
+        packageType: 'SMD',
+        packageCode: 'LED_PLCC4_5050',
+        mountingType: 'SMD',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 3.2,
+        dimensionsMm: { width: 5.0, height: 1.6, depth: 5.0 },
+        bodyDimensionsMm: { width: 5.0, depth: 5.0, height: 1.6 },
+        courtyardMm: { width: 6.0, depth: 6.0, margin: 0.5 },
+        pads: [
+          { pinId: pins[0]?.id || '1', pinNumber: 1, xMm: -2.0, yMm: -1.5, drillMm: 0, padDiameterMm: 1.2, shape: 'rect' },
+          { pinId: pins[1]?.id || '2', pinNumber: 2, xMm: -2.0, yMm: 1.5, drillMm: 0, padDiameterMm: 1.2, shape: 'rect' },
+          { pinId: pins[2]?.id || '3', pinNumber: 3, xMm: 2.0, yMm: 1.5, drillMm: 0, padDiameterMm: 1.2, shape: 'rect' },
+          { pinId: pins[3]?.id || '4', pinNumber: 4, xMm: 2.0, yMm: -1.5, drillMm: 0, padDiameterMm: 1.2, shape: 'rect' },
+        ],
+      };
+    }
+
+    // 1OPTO.4 High-Power Star LED (LED_Star_20mm - strictly drillMm === 0)
+    if (upperFp.includes('STAR') || upperFp === 'LED_STAR_20MM') {
+      const p1 = pins[0]?.id || '1';
+      const p2 = pins[1]?.id || '2';
+      return {
+        packageType: 'SMD',
+        packageCode: 'LED_Star_20mm',
+        mountingType: 'SMD',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 14.0,
+        dimensionsMm: { width: 20.0, height: 3.5, depth: 20.0 },
+        bodyDimensionsMm: { width: 20.0, depth: 20.0, height: 3.5 },
+        courtyardMm: { width: 22.0, depth: 22.0, margin: 1.0 },
+        pads: [
+          { pinId: p1, pinNumber: 1, xMm: -7.0, yMm: 0, drillMm: 0, padDiameterMm: 2.5, shape: 'circle' },
+          { pinId: p2, pinNumber: 2, xMm: 7.0, yMm: 0, drillMm: 0, padDiameterMm: 2.5, shape: 'circle' },
+        ],
+      };
+    }
+
+    // 1OPTO.5 TO-56 3-Pin Laser Diode Can (Laser_TO56_3Pin - drillMm: 0.8)
+    if (upperFp.includes('TO56') || upperFp.includes('LASER') || upperFp === 'LASER_TO56_3PIN') {
+      const p1 = pins[0]?.id || '1';
+      const p2 = pins[1]?.id || '2';
+      const p3 = pins[2]?.id || '3';
+      return {
+        packageType: 'THT',
+        packageCode: 'Laser_TO56_3Pin',
+        mountingType: 'THT',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 2.0,
+        dimensionsMm: { width: 5.6, height: 6.5, depth: 5.6 },
+        bodyDimensionsMm: { width: 5.6, depth: 5.6, height: 6.5 },
+        courtyardMm: { width: 6.8, depth: 6.8, margin: 0.6 },
+        pads: [
+          { pinId: p1, pinNumber: 1, xMm: -1.0, yMm: -0.7, drillMm: 0.8, padDiameterMm: 1.6, shape: 'circle' },
+          { pinId: p2, pinNumber: 2, xMm: 1.0, yMm: -0.7, drillMm: 0.8, padDiameterMm: 1.6, shape: 'circle' },
+          { pinId: p3, pinNumber: 3, xMm: 0, yMm: 1.0, drillMm: 0.8, padDiameterMm: 1.6, shape: 'circle' },
+        ],
+      };
+    }
+
+    // 1OPTO.6 Optocouplers: DIP-4, DIP-6, DIP-8, DIP-16, SOP-4, SOP-6, SOIC-8
+    if (upperFp.includes('SOP-4') || upperFp === 'SOP-4_OPTO') {
+      return {
+        packageType: 'SMD',
+        packageCode: 'SOP-4_Opto',
+        mountingType: 'SMD',
+        placementClass: 'ic-dip',
+        pinPitchMm: 2.54,
+        dimensionsMm: { width: 4.58, height: 2.0, depth: 7.0 },
+        bodyDimensionsMm: { width: 4.58, depth: 4.4, height: 2.0 },
+        courtyardMm: { width: 5.5, depth: 8.0, margin: 0.4 },
+        pads: [
+          { pinId: pins[0]?.id || '1', pinNumber: 1, xMm: -3.5, yMm: -1.27, drillMm: 0, padDiameterMm: 1.2, shape: 'rect' },
+          { pinId: pins[1]?.id || '2', pinNumber: 2, xMm: -3.5, yMm: 1.27, drillMm: 0, padDiameterMm: 1.2, shape: 'rect' },
+          { pinId: pins[2]?.id || '3', pinNumber: 3, xMm: 3.5, yMm: 1.27, drillMm: 0, padDiameterMm: 1.2, shape: 'rect' },
+          { pinId: pins[3]?.id || '4', pinNumber: 4, xMm: 3.5, yMm: -1.27, drillMm: 0, padDiameterMm: 1.2, shape: 'rect' },
+        ],
+      };
+    }
+    if (upperFp.includes('DIP-4') || upperFp === 'DIP-4_OPTO') {
+      return {
+        packageType: 'THT',
+        packageCode: 'DIP-4_Opto',
+        mountingType: 'THT',
+        placementClass: 'ic-dip',
+        pinPitchMm: 2.54,
+        dimensionsMm: { width: 4.58, height: 4.5, depth: 7.62 },
+        bodyDimensionsMm: { width: 4.58, depth: 6.5, height: 3.5 },
+        courtyardMm: { width: 6.0, depth: 8.5, margin: 0.5 },
+        pads: [
+          { pinId: pins[0]?.id || '1', pinNumber: 1, xMm: -3.81, yMm: -1.27, drillMm: 0.8, padDiameterMm: 1.6, shape: 'circle' },
+          { pinId: pins[1]?.id || '2', pinNumber: 2, xMm: -3.81, yMm: 1.27, drillMm: 0.8, padDiameterMm: 1.6, shape: 'circle' },
+          { pinId: pins[2]?.id || '3', pinNumber: 3, xMm: 3.81, yMm: 1.27, drillMm: 0.8, padDiameterMm: 1.6, shape: 'circle' },
+          { pinId: pins[3]?.id || '4', pinNumber: 4, xMm: 3.81, yMm: -1.27, drillMm: 0.8, padDiameterMm: 1.6, shape: 'circle' },
+        ],
+      };
+    }
+    if (upperFp.includes('SOP-6') || upperFp === 'SOP-6_OPTO') {
+      return {
+        packageType: 'SMD',
+        packageCode: 'SOP-6_Opto',
+        mountingType: 'SMD',
+        placementClass: 'ic-dip',
+        pinPitchMm: 1.27,
+        dimensionsMm: { width: 4.4, height: 2.0, depth: 7.0 },
+        bodyDimensionsMm: { width: 4.4, depth: 4.4, height: 2.0 },
+        courtyardMm: { width: 5.5, depth: 8.0, margin: 0.4 },
+        pads: [
+          { pinId: pins[0]?.id || '1', pinNumber: 1, xMm: -3.5, yMm: -1.27, drillMm: 0, padDiameterMm: 1.0, shape: 'rect' },
+          { pinId: pins[1]?.id || '2', pinNumber: 2, xMm: -3.5, yMm: 0, drillMm: 0, padDiameterMm: 1.0, shape: 'rect' },
+          { pinId: pins[2]?.id || '3', pinNumber: 3, xMm: -3.5, yMm: 1.27, drillMm: 0, padDiameterMm: 1.0, shape: 'rect' },
+          { pinId: pins[3]?.id || '4', pinNumber: 4, xMm: 3.5, yMm: 1.27, drillMm: 0, padDiameterMm: 1.0, shape: 'rect' },
+          { pinId: pins[4]?.id || '5', pinNumber: 5, xMm: 3.5, yMm: 0, drillMm: 0, padDiameterMm: 1.0, shape: 'rect' },
+          { pinId: pins[5]?.id || '6', pinNumber: 6, xMm: 3.5, yMm: -1.27, drillMm: 0, padDiameterMm: 1.0, shape: 'rect' },
+        ],
+      };
+    }
+    if (upperFp.includes('DIP-6') || upperFp === 'DIP-6_OPTO') {
+      return {
+        packageType: 'THT',
+        packageCode: 'DIP-6_Opto',
+        mountingType: 'THT',
+        placementClass: 'ic-dip',
+        pinPitchMm: 2.54,
+        dimensionsMm: { width: 7.12, height: 4.5, depth: 7.62 },
+        bodyDimensionsMm: { width: 7.12, depth: 6.5, height: 3.5 },
+        courtyardMm: { width: 8.5, depth: 8.5, margin: 0.5 },
+        pads: [
+          { pinId: pins[0]?.id || '1', pinNumber: 1, xMm: -3.81, yMm: -2.54, drillMm: 0.8, padDiameterMm: 1.6, shape: 'circle' },
+          { pinId: pins[1]?.id || '2', pinNumber: 2, xMm: -3.81, yMm: 0, drillMm: 0.8, padDiameterMm: 1.6, shape: 'circle' },
+          { pinId: pins[2]?.id || '3', pinNumber: 3, xMm: -3.81, yMm: 2.54, drillMm: 0.8, padDiameterMm: 1.6, shape: 'circle' },
+          { pinId: pins[3]?.id || '4', pinNumber: 4, xMm: 3.81, yMm: 2.54, drillMm: 0.8, padDiameterMm: 1.6, shape: 'circle' },
+          { pinId: pins[4]?.id || '5', pinNumber: 5, xMm: 3.81, yMm: 0, drillMm: 0.8, padDiameterMm: 1.6, shape: 'circle' },
+          { pinId: pins[5]?.id || '6', pinNumber: 6, xMm: 3.81, yMm: -2.54, drillMm: 0.8, padDiameterMm: 1.6, shape: 'circle' },
+        ],
+      };
+    }
+    if (upperFp.includes('SOIC-8') || upperFp === 'SOIC-8_OPTO') {
+      return {
+        packageType: 'SMD',
+        packageCode: 'SOIC-8_Opto',
+        mountingType: 'SMD',
+        placementClass: 'ic-dip',
+        pinPitchMm: 1.27,
+        dimensionsMm: { width: 4.9, height: 1.75, depth: 5.8 },
+        bodyDimensionsMm: { width: 4.9, depth: 3.9, height: 1.75 },
+        courtyardMm: { width: 6.0, depth: 7.0, margin: 0.4 },
+        pads: buildGenericSmdDualRowPads(pins, 8, 1.27, 5.8, 0.6, 1.4),
+      };
+    }
+    if (upperFp.includes('DIP-8') || upperFp === 'DIP-8_OPTO') {
+      return {
+        packageType: 'THT',
+        packageCode: 'DIP-8_Opto',
+        mountingType: 'THT',
+        placementClass: 'ic-dip',
+        pinPitchMm: 2.54,
+        dimensionsMm: { width: 9.66, height: 4.5, depth: 7.62 },
+        bodyDimensionsMm: { width: 9.66, depth: 6.5, height: 3.5 },
+        courtyardMm: { width: 11.0, depth: 8.5, margin: 0.5 },
+        pads: buildDipPads(pins, 8, 7.62, 2.54, 0.8, 1.6),
+      };
+    }
+    if (upperFp.includes('DIP-16') || upperFp === 'DIP-16_OPTO') {
+      return {
+        packageType: 'THT',
+        packageCode: 'DIP-16_Opto',
+        mountingType: 'THT',
+        placementClass: 'ic-dip',
+        pinPitchMm: 2.54,
+        dimensionsMm: { width: 19.8, height: 4.5, depth: 7.62 },
+        bodyDimensionsMm: { width: 19.8, depth: 6.5, height: 3.5 },
+        courtyardMm: { width: 21.5, depth: 8.5, margin: 0.5 },
+        pads: buildDipPads(pins, 16, 7.62, 2.54, 0.8, 1.6),
+      };
+    }
+
+    // 1OPTO.7 Slotted Optical Interrupter (Slotted_Interrupter_4Pin - drillMm: 0.8)
+    if (upperFp.includes('SLOTTED') || upperFp === 'SLOTTED_INTERRUPTER_4PIN') {
+      return {
+        packageType: 'THT',
+        packageCode: 'Slotted_Interrupter_4Pin',
+        mountingType: 'THT',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 2.54,
+        dimensionsMm: { width: 12.0, height: 10.0, depth: 6.0 },
+        bodyDimensionsMm: { width: 12.0, depth: 6.0, height: 10.0 },
+        courtyardMm: { width: 14.0, depth: 8.0, margin: 0.5 },
+        pads: [
+          { pinId: pins[0]?.id || '1', pinNumber: 1, xMm: -3.0, yMm: -1.27, drillMm: 0.8, padDiameterMm: 1.6, shape: 'circle' },
+          { pinId: pins[1]?.id || '2', pinNumber: 2, xMm: -3.0, yMm: 1.27, drillMm: 0.8, padDiameterMm: 1.6, shape: 'circle' },
+          { pinId: pins[2]?.id || '3', pinNumber: 3, xMm: 3.0, yMm: -1.27, drillMm: 0.8, padDiameterMm: 1.6, shape: 'circle' },
+          { pinId: pins[3]?.id || '4', pinNumber: 4, xMm: 3.0, yMm: 1.27, drillMm: 0.8, padDiameterMm: 1.6, shape: 'circle' },
+        ],
+      };
+    }
+
+    // 1OPTO.8 Optical Transceiver Module (SFP_Transceiver - strictly drillMm === 0)
+    if (upperFp.includes('SFP') || upperFp === 'SFP_TRANSCEIVER') {
+      const pads = [];
+      for (let i = 1; i <= 20; i++) {
+        const isTop = i <= 10;
+        const x = (i - 10.5) * 0.8;
+        pads.push({
+          pinId: pins[i - 1]?.id || String(i),
+          pinNumber: i,
+          xMm: parseFloat(x.toFixed(2)),
+          yMm: isTop ? -4.0 : 4.0,
+          drillMm: 0,
+          padDiameterMm: 0.6,
+          shape: 'rect' as const,
+        });
+      }
+      return {
+        packageType: 'SMD',
+        packageCode: 'SFP_Transceiver',
+        mountingType: 'SMD',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 0.8,
+        dimensionsMm: { width: 13.7, height: 8.5, depth: 56.5 },
+        bodyDimensionsMm: { width: 13.7, depth: 56.5, height: 8.5 },
+        courtyardMm: { width: 15.0, depth: 60.0, margin: 1.0 },
+        pads,
+      };
+    }
+
+    // 1OPTO.9 7-Segment Displays (7Seg_1Digit_DIP10, 7Seg_4Digit_DIP12 - drillMm: 0.8)
+    if (upperFp.includes('7SEG_1DIGIT') || upperFp === '7SEG_1DIGIT_DIP10') {
+      const pads = [];
+      for (let i = 1; i <= 10; i++) {
+        const isLeft = i <= 5;
+        const rowIdx = isLeft ? i - 1 : 10 - i;
+        pads.push({
+          pinId: pins[i - 1]?.id || String(i),
+          pinNumber: i,
+          xMm: isLeft ? -7.62 : 7.62,
+          yMm: parseFloat(((rowIdx - 2) * 2.54).toFixed(2)),
+          drillMm: 0.8,
+          padDiameterMm: 1.6,
+          shape: 'circle' as const,
+        });
+      }
+      return {
+        packageType: 'THT',
+        packageCode: '7Seg_1Digit_DIP10',
+        mountingType: 'THT',
+        placementClass: 'module-breadboard',
+        pinPitchMm: 2.54,
+        dimensionsMm: { width: 12.6, height: 8.0, depth: 19.0 },
+        bodyDimensionsMm: { width: 12.6, depth: 19.0, height: 8.0 },
+        courtyardMm: { width: 14.0, depth: 21.0, margin: 0.5 },
+        pads,
+      };
+    }
+    if (upperFp.includes('7SEG_4DIGIT') || upperFp === '7SEG_4DIGIT_DIP12') {
+      const pads = [];
+      for (let i = 1; i <= 12; i++) {
+        const isLeft = i <= 6;
+        const rowIdx = isLeft ? i - 1 : 12 - i;
+        pads.push({
+          pinId: pins[i - 1]?.id || String(i),
+          pinNumber: i,
+          xMm: isLeft ? -7.62 : 7.62,
+          yMm: parseFloat(((rowIdx - 2.5) * 2.54).toFixed(2)),
+          drillMm: 0.8,
+          padDiameterMm: 1.6,
+          shape: 'circle' as const,
+        });
+      }
+      return {
+        packageType: 'THT',
+        packageCode: '7Seg_4Digit_DIP12',
+        mountingType: 'THT',
+        placementClass: 'module-breadboard',
+        pinPitchMm: 2.54,
+        dimensionsMm: { width: 50.3, height: 8.5, depth: 19.0 },
+        bodyDimensionsMm: { width: 50.3, depth: 19.0, height: 8.5 },
+        courtyardMm: { width: 52.0, depth: 21.0, margin: 0.5 },
+        pads,
+      };
+    }
+
+    // 1OPTO.10 Bar Graph & Dot Matrix Displays (BarGraph_10Seg_DIP20, DotMatrix_8x8_DIP16 - drillMm: 0.8)
+    if (upperFp.includes('BARGRAPH') || upperFp === 'BARGRAPH_10SEG_DIP20') {
+      return {
+        packageType: 'THT',
+        packageCode: 'BarGraph_10Seg_DIP20',
+        mountingType: 'THT',
+        placementClass: 'module-breadboard',
+        pinPitchMm: 2.54,
+        dimensionsMm: { width: 25.4, height: 8.0, depth: 10.16 },
+        bodyDimensionsMm: { width: 25.4, depth: 10.16, height: 8.0 },
+        courtyardMm: { width: 27.0, depth: 12.0, margin: 0.5 },
+        pads: buildDipPads(pins, 20, 7.62, 2.54, 0.8, 1.6),
+      };
+    }
+    if (upperFp.includes('DOTMATRIX') || upperFp === 'DOTMATRIX_8X8_DIP16') {
+      return {
+        packageType: 'THT',
+        packageCode: 'DotMatrix_8x8_DIP16',
+        mountingType: 'THT',
+        placementClass: 'module-breadboard',
+        pinPitchMm: 2.54,
+        dimensionsMm: { width: 32.0, height: 8.0, depth: 32.0 },
+        bodyDimensionsMm: { width: 32.0, depth: 32.0, height: 8.0 },
+        courtyardMm: { width: 34.0, depth: 34.0, margin: 0.5 },
+        pads: buildDipPads(pins, 16, 15.24, 2.54, 0.8, 1.6),
+      };
+    }
+
+    // 1OPTO.11 Display Modules Header (OLED_I2C_4Pin, TFT_SPI_8Pin, LCD_Header_1x16 - drillMm: 0.8)
+    if (upperFp.includes('OLED_I2C') || upperFp === 'OLED_I2C_4PIN') {
+      const pads = [];
+      for (let i = 1; i <= 4; i++) {
+        pads.push({
+          pinId: pins[i - 1]?.id || String(i),
+          pinNumber: i,
+          xMm: parseFloat(((i - 2.5) * 2.54).toFixed(2)),
+          yMm: 0,
+          drillMm: 0.8,
+          padDiameterMm: 1.6,
+          shape: 'circle' as const,
+        });
+      }
+      return {
+        packageType: 'THT',
+        packageCode: 'OLED_I2C_4Pin',
+        mountingType: 'THT',
+        placementClass: 'module-breadboard',
+        pinPitchMm: 2.54,
+        dimensionsMm: { width: 27.0, height: 4.0, depth: 27.0 },
+        bodyDimensionsMm: { width: 27.0, depth: 27.0, height: 4.0 },
+        courtyardMm: { width: 29.0, depth: 29.0, margin: 0.5 },
+        pads,
+      };
+    }
+    if (upperFp.includes('TFT_SPI') || upperFp === 'TFT_SPI_8PIN') {
+      const pads = [];
+      for (let i = 1; i <= 8; i++) {
+        pads.push({
+          pinId: pins[i - 1]?.id || String(i),
+          pinNumber: i,
+          xMm: parseFloat(((i - 4.5) * 2.54).toFixed(2)),
+          yMm: 0,
+          drillMm: 0.8,
+          padDiameterMm: 1.6,
+          shape: 'circle' as const,
+        });
+      }
+      return {
+        packageType: 'THT',
+        packageCode: 'TFT_SPI_8Pin',
+        mountingType: 'THT',
+        placementClass: 'module-breadboard',
+        pinPitchMm: 2.54,
+        dimensionsMm: { width: 35.0, height: 5.0, depth: 58.0 },
+        bodyDimensionsMm: { width: 35.0, depth: 58.0, height: 5.0 },
+        courtyardMm: { width: 37.0, depth: 60.0, margin: 0.5 },
+        pads,
+      };
+    }
+    if (upperFp.includes('LCD_HEADER') || upperFp === 'LCD_HEADER_1X16') {
+      const pads = [];
+      for (let i = 1; i <= 16; i++) {
+        pads.push({
+          pinId: pins[i - 1]?.id || String(i),
+          pinNumber: i,
+          xMm: parseFloat(((i - 8.5) * 2.54).toFixed(2)),
+          yMm: 0,
+          drillMm: 0.8,
+          padDiameterMm: 1.6,
+          shape: 'circle' as const,
+        });
+      }
+      return {
+        packageType: 'THT',
+        packageCode: 'LCD_Header_1x16',
+        mountingType: 'THT',
+        placementClass: 'module-breadboard',
+        pinPitchMm: 2.54,
+        dimensionsMm: { width: 80.0, height: 11.0, depth: 36.0 },
+        bodyDimensionsMm: { width: 80.0, depth: 36.0, height: 11.0 },
+        courtyardMm: { width: 82.0, depth: 38.0, margin: 0.5 },
+        pads,
+      };
+    }
   }
 
   // 1. Core Real Parts (Infineon, ST, TI, Microchip)

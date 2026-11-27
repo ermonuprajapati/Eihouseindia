@@ -1970,6 +1970,104 @@ export function PropertiesInspector({
             </div>
           )}
 
+          {/* OPTOELECTRONICS & DISPLAYS */}
+          {(component.category25Id === 'optoelectronics_displays' ||
+            type === 'LED' ||
+            type === 'IR_EMITTER' ||
+            type === 'LASER_DIODE' ||
+            type === 'OPTOCOUPLER' ||
+            type === 'SOLID_STATE_RELAY' ||
+            type === 'OPTICAL_SENSOR' ||
+            type === 'OPTICAL_TRANSCEIVER' ||
+            type === 'LED_DISPLAY' ||
+            type === 'LCD_DISPLAY' ||
+            type === 'TFT_DISPLAY' ||
+            type === 'OLED_DISPLAY' ||
+            type === 'MICROLED_DISPLAY' ||
+            type === 'EPAPER_DISPLAY' ||
+            type === 'SPECIALTY_DISPLAY' ||
+            type === 'TOUCH_PANEL' ||
+            type === 'DISPLAY_ACCESSORY') && (
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Opto / Display Spec</span>
+                  <span className="font-mono text-cyan-400 font-bold">
+                    {String(parameters.color || parameters.displayType || type)}
+                  </span>
+                </div>
+              </div>
+              {Boolean(parameters.wl) && (
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between text-[10px] text-slate-400">
+                    <span className="font-semibold uppercase font-mono">Wavelength</span>
+                    <span className="font-mono text-emerald-400 font-bold">
+                      {Number(parameters.wl)} nm
+                    </span>
+                  </div>
+                </div>
+              )}
+              {Boolean(parameters.vf) && (
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between text-[10px] text-slate-400">
+                    <span className="font-semibold uppercase font-mono">Forward Voltage (Vf)</span>
+                    <span className="font-mono text-amber-400 font-bold">
+                      {Number(parameters.vf).toFixed(2)} V
+                    </span>
+                  </div>
+                </div>
+              )}
+              {Boolean(parameters.if) && (
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between text-[10px] text-slate-400">
+                    <span className="font-semibold uppercase font-mono">Forward Current (If)</span>
+                    <span className="font-mono text-purple-400 font-bold">
+                      {Number(parameters.if)} mA
+                    </span>
+                  </div>
+                </div>
+              )}
+              {Boolean(parameters.mcd) && (
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between text-[10px] text-slate-400">
+                    <span className="font-semibold uppercase font-mono">Luminous Intensity</span>
+                    <span className="font-mono text-yellow-400 font-bold">
+                      {Number(parameters.mcd)} mcd
+                    </span>
+                  </div>
+                </div>
+              )}
+              {Boolean(parameters.visolVrms) && (
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between text-[10px] text-slate-400">
+                    <span className="font-semibold uppercase font-mono">Isolation Voltage</span>
+                    <span className="font-mono text-rose-400 font-bold">
+                      {Number(parameters.visolVrms)} Vrms
+                    </span>
+                  </div>
+                </div>
+              )}
+              {Boolean(parameters.ctrPercent) && (
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between text-[10px] text-slate-400">
+                    <span className="font-semibold uppercase font-mono">CTR (Current Transfer Ratio)</span>
+                    <span className="font-mono text-sky-400 font-bold">
+                      {Number(parameters.ctrPercent)} %
+                    </span>
+                  </div>
+                </div>
+              )}
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Package & Footprint</span>
+                  <span className="font-mono text-slate-300 font-bold text-[9px]">
+                    {String(component.footprint || parameters.package || 'Opto')}
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* VOLTAGE REGULATORS */}
           {type.startsWith('REGULATOR_') && (
             <div className="space-y-3">
