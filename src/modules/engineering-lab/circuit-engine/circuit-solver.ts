@@ -484,7 +484,23 @@ export class CircuitSolver {
             foundGnd = true;
             break;
           }
-        } else if (c.type === 'DC_VOLTAGE' || c.type.includes('BATTERY')) {
+        } else if (
+          c.type === 'DC_VOLTAGE' ||
+          c.type.includes('BATTERY') ||
+          c.type.startsWith('POWER_SOURCE') ||
+          c.type.startsWith('POWER_SUPPLY') ||
+          c.type.startsWith('DCDC_') ||
+          c.type.startsWith('BENCH_SUPPLY') ||
+          c.type.startsWith('SUPERCAPACITOR_') ||
+          c.type.startsWith('SUPERCAP_') ||
+          c.type.startsWith('SOLAR_') ||
+          c.type.startsWith('FUEL_CELL_') ||
+          c.type.startsWith('HARVESTER_') ||
+          c.type.startsWith('SIM_') ||
+          c.type.startsWith('TEST_EQUIP_') ||
+          c.category25Id === 'batteries_power_sources' ||
+          (c.templateId && c.templateId.startsWith('batt_'))
+        ) {
           const nPin =
             this.netMap.get(`${c.id}:-`) ||
             this.netMap.get(`${c.id}:n`) ||
@@ -598,7 +614,17 @@ export class CircuitSolver {
     const dcSources: Array<{ comp: CircuitComponent; pNet: string; nNet: string; vVal: number }> = [];
 
     for (const comp of components) {
-      if (comp.type === 'DC_VOLTAGE' || comp.type.includes('BATTERY')) {
+      if (
+        comp.type === 'DC_VOLTAGE' ||
+        comp.type.includes('BATTERY') ||
+        comp.type.startsWith('POWER_SOURCE') ||
+        comp.type.startsWith('POWER_SUPPLY') ||
+        comp.type.startsWith('DCDC_') ||
+        comp.type.startsWith('BENCH_SUPPLY') ||
+        comp.type.startsWith('SUPERCAPACITOR_') ||
+        comp.category25Id === 'batteries_power_sources' ||
+        (comp.templateId && comp.templateId.startsWith('batt_'))
+      ) {
         const pNet =
           this.netMap.get(`${comp.id}:+`) ||
           this.netMap.get(`${comp.id}:p`) ||
@@ -928,7 +954,17 @@ export class CircuitSolver {
       }
 
       for (const comp of components) {
-        if (comp.type === 'DC_VOLTAGE' || comp.type.includes('BATTERY')) {
+        if (
+          comp.type === 'DC_VOLTAGE' ||
+          comp.type.includes('BATTERY') ||
+          comp.type.startsWith('POWER_SOURCE') ||
+          comp.type.startsWith('POWER_SUPPLY') ||
+          comp.type.startsWith('DCDC_') ||
+          comp.type.startsWith('BENCH_SUPPLY') ||
+          comp.type.startsWith('SUPERCAPACITOR_') ||
+          comp.category25Id === 'batteries_power_sources' ||
+          (comp.templateId && comp.templateId.startsWith('batt_'))
+        ) {
           const pNet =
             this.netMap.get(`${comp.id}:+`) ||
             this.netMap.get(`${comp.id}:p`) ||
@@ -3119,7 +3155,17 @@ export class CircuitSolver {
               on = false;
             }
           }
-        } else if (comp.type.includes('BATTERY') || comp.type === 'DC_VOLTAGE') {
+        } else if (
+          comp.type.includes('BATTERY') ||
+          comp.type === 'DC_VOLTAGE' ||
+          comp.type.startsWith('POWER_SOURCE') ||
+          comp.type.startsWith('POWER_SUPPLY') ||
+          comp.type.startsWith('DCDC_') ||
+          comp.type.startsWith('BENCH_SUPPLY') ||
+          comp.type.startsWith('SUPERCAPACITOR_') ||
+          comp.category25Id === 'batteries_power_sources' ||
+          (comp.templateId && comp.templateId.startsWith('batt_'))
+        ) {
           current = Math.abs(vDiff) / 1000;
         }
 
@@ -3162,11 +3208,31 @@ export class CircuitSolver {
       const vB = netB ? (nodeVoltages[netB] || 0) : 0;
 
       let iVal = vA - vB;
-      if (fromComp.type.includes('BATTERY') || fromComp.type === 'DC_VOLTAGE') {
+      if (
+        fromComp.type.includes('BATTERY') ||
+        fromComp.type === 'DC_VOLTAGE' ||
+        fromComp.type.startsWith('POWER_SOURCE') ||
+        fromComp.type.startsWith('POWER_SUPPLY') ||
+        fromComp.type.startsWith('DCDC_') ||
+        fromComp.type.startsWith('BENCH_SUPPLY') ||
+        fromComp.type.startsWith('SUPERCAPACITOR_') ||
+        fromComp.category25Id === 'batteries_power_sources' ||
+        (fromComp.templateId && fromComp.templateId.startsWith('batt_'))
+      ) {
         const isPosPin = wire.fromPinId === 'p' || wire.fromPinId === '1' || wire.fromPinId === '+' || wire.fromPinId.toLowerCase().includes('pos');
         const vBat = Number(fromComp.parameters?.voltage ?? 9.0);
         iVal = isPosPin ? (vBat >= 0 ? 1 : -1) : (vBat >= 0 ? -1 : 1);
-      } else if (toComp.type.includes('BATTERY') || toComp.type === 'DC_VOLTAGE') {
+      } else if (
+        toComp.type.includes('BATTERY') ||
+        toComp.type === 'DC_VOLTAGE' ||
+        toComp.type.startsWith('POWER_SOURCE') ||
+        toComp.type.startsWith('POWER_SUPPLY') ||
+        toComp.type.startsWith('DCDC_') ||
+        toComp.type.startsWith('BENCH_SUPPLY') ||
+        toComp.type.startsWith('SUPERCAPACITOR_') ||
+        toComp.category25Id === 'batteries_power_sources' ||
+        (toComp.templateId && toComp.templateId.startsWith('batt_'))
+      ) {
         const isPosPin = wire.toPinId === 'p' || wire.toPinId === '1' || wire.toPinId === '+' || wire.toPinId.toLowerCase().includes('pos');
         const vBat = Number(toComp.parameters?.voltage ?? 9.0);
         iVal = isPosPin ? (vBat >= 0 ? -1 : 1) : (vBat >= 0 ? 1 : -1);

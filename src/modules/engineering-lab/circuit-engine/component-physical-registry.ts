@@ -923,7 +923,30 @@ function resolvePhysicalSpecRaw(comp: {
     upperFp.startsWith('DSUB_') ||
     upperFp.startsWith('SMA_') ||
     upperFp.startsWith('BNC_');
+  const isBattery =
+    comp.category25Id === 'batteries_power_sources' ||
+    upperType.startsWith('BATTERY') ||
+    upperType.startsWith('POWER_SOURCE') ||
+    upperType.startsWith('POWER_SUPPLY') ||
+    upperType.startsWith('DCDC_') ||
+    upperType.startsWith('BENCH_SUPPLY') ||
+    upperType.startsWith('SUPERCAPACITOR_') ||
+    upperType.startsWith('SUPERCAP_') ||
+    upperType.startsWith('SOLAR_') ||
+    upperType.startsWith('FUEL_CELL_') ||
+    upperType.startsWith('HARVESTER_') ||
+    upperType.startsWith('SIM_') ||
+    upperType.startsWith('TEST_EQUIP_') ||
+    upperFp.startsWith('BATTERY_') ||
+    upperFp.startsWith('SUPERCAP_') ||
+    upperFp.startsWith('SOLAR_') ||
+    upperFp.startsWith('FUEL_CELL_') ||
+    upperFp.startsWith('ENERGY_HARVESTER_') ||
+    upperFp.startsWith('SIM_') ||
+    upperFp.startsWith('TEST_EQUIP_') ||
+    upperFp.startsWith('POWER_');
   const isTransistor =
+    !isBattery &&
     !isConnector &&
     !isElectromechanical &&
     !isDiode &&
@@ -3670,6 +3693,42 @@ function resolvePhysicalSpecRaw(comp: {
       dimensionsMm: { width: Math.max(10, count * 2.54 + 4), height: 8.5, depth: 10.0 },
       bodyDimensionsMm: { width: Math.max(10, count * 2.54 + 2), depth: 10.0, height: 8.5 },
       courtyardMm: { width: Math.max(12, count * 2.54 + 6), depth: 12.0, margin: 0.5 },
+      pads,
+    };
+  }
+
+  // ========================================================================
+  // 1BATT. 13. BATTERIES & POWER SOURCES
+  // ========================================================================
+  if (isBattery || comp.category25Id === 'batteries_power_sources') {
+    const isSmd = comp.packageType === 'SMD' || comp.mountingType === 'SMD' || upperFp.includes('_SMD');
+    const drillMm = isSmd ? 0 : 1.0;
+    const padDia = isSmd ? 1.6 : 2.2;
+    const shape = isSmd ? ('rect' as const) : ('circle' as const);
+
+    const count = Math.max(pins.length, 2);
+    const pads = pins.map((p, idx) => {
+      const xMm = parseFloat(((idx - (count - 1) / 2) * 5.08).toFixed(2));
+      return {
+        pinId: p.id || (idx === 0 ? 'pos' : 'neg'),
+        pinNumber: idx + 1,
+        xMm,
+        yMm: 0,
+        drillMm,
+        padDiameterMm: padDia,
+        shape,
+      };
+    });
+
+    return {
+      packageType: isSmd ? 'SMD' : (comp.packageType === 'Chassis' || comp.packageType === 'Module' ? 'Module' : 'THT'),
+      packageCode: upperFp || 'POWER_SOURCE_GENERIC',
+      mountingType: isSmd ? 'SMD' : 'THT',
+      placementClass: isSmd ? 'single-semiconductor' : 'module-breadboard',
+      pinPitchMm: 5.08,
+      dimensionsMm: { width: Math.max(25, count * 5.08 + 10), height: 15.0, depth: 20.0 },
+      bodyDimensionsMm: { width: Math.max(22, count * 5.08 + 6), depth: 18.0, height: 14.0 },
+      courtyardMm: { width: Math.max(28, count * 5.08 + 14), depth: 22.0, margin: 0.5 },
       pads,
     };
   }

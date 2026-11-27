@@ -2069,6 +2069,7 @@ export function Virtual3dStudio({
     else if (c3d.type.startsWith('SENSOR_') || c3d.type === 'SENSOR') catalogType = c3d.type;
     else if (c3d.type.startsWith('SWITCH_') || c3d.type.startsWith('RELAY_') || c3d.type.startsWith('SSR_') || c3d.type.startsWith('SOLENOID_') || c3d.type.startsWith('ELECTROMAGNET_') || c3d.type.startsWith('BUZZER_') || c3d.type.startsWith('SPEAKER_') || c3d.type.includes('HAPTIC') || (c3d.templateId && c3d.templateId.startsWith('switch_'))) catalogType = c3d.type;
     else if (c3d.type.startsWith('CONN_') || c3d.type.startsWith('HEADER_') || c3d.type.startsWith('TERMINAL_') || c3d.type.includes('CONNECTOR') || c3d.type.includes('SOCKET') || (c3d.templateId && c3d.templateId.startsWith('conn_'))) catalogType = c3d.type;
+    else if (c3d.type.startsWith('BATTERY') || c3d.type.startsWith('POWER_SOURCE') || c3d.type.startsWith('POWER_SUPPLY') || c3d.type.startsWith('DCDC_') || c3d.type.startsWith('BENCH_SUPPLY') || c3d.type.startsWith('SUPERCAPACITOR_') || c3d.type.startsWith('SUPERCAP_') || c3d.type.startsWith('SOLAR_') || c3d.type.startsWith('FUEL_CELL_') || c3d.type.startsWith('HARVESTER_') || c3d.type.startsWith('SIM_') || c3d.type.startsWith('TEST_EQUIP_') || (c3d.templateId && c3d.templateId.startsWith('batt_'))) catalogType = c3d.type;
 
     // Resolve exact templateId first so subtypes keep pins/footprint/specs
     const tmpl =

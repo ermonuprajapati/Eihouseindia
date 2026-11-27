@@ -2243,6 +2243,69 @@ export function PropertiesInspector({
             </div>
           )}
 
+          {/* BATTERIES & POWER SOURCES */}
+          {(component.category25Id === 'batteries_power_sources' ||
+            type.startsWith('BATTERY') ||
+            type.startsWith('POWER_SOURCE') ||
+            type.startsWith('POWER_SUPPLY') ||
+            type.startsWith('DCDC_') ||
+            type.startsWith('BENCH_SUPPLY') ||
+            type.startsWith('SUPERCAPACITOR_') ||
+            type.startsWith('SUPERCAP_') ||
+            type.startsWith('SOLAR_') ||
+            type.startsWith('FUEL_CELL_') ||
+            type.startsWith('HARVESTER_') ||
+            type.startsWith('SIM_') ||
+            type.startsWith('TEST_EQUIP_') ||
+            (component.templateId && component.templateId.startsWith('batt_'))) && (
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Chemistry / Tech</span>
+                  <span className="font-mono text-cyan-400 font-bold truncate max-w-[120px]">
+                    {String(component.datasheetRatings?.chemistry || parameters.chemistry || 'Electrochemical Cell')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Cell Format / Pack</span>
+                  <span className="font-mono text-slate-300 font-bold">
+                    {String(component.datasheetRatings?.cellFormat || parameters.cellFormat || 'Standard Cell')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Nominal Voltage</span>
+                  <span className="font-mono text-amber-400 font-bold">
+                    {String(component.datasheetRatings?.nominalVoltageV ? component.datasheetRatings.nominalVoltageV + ' V' : parameters.voltage ? parameters.voltage + ' V' : component.value || '3.7 V')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Rated Capacity</span>
+                  <span className="font-mono text-emerald-400 font-bold">
+                    {String(component.datasheetRatings?.capacityMah ? component.datasheetRatings.capacityMah + ' mAh' : parameters.capacityMah ? parameters.capacityMah + ' mAh' : '2600 mAh')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Internal ESR</span>
+                  <span className="font-mono text-purple-400 font-bold">
+                    {String(component.datasheetRatings?.internalResistanceMOhm ? component.datasheetRatings.internalResistanceMOhm + ' mΩ' : parameters.esrMilliOhm ? parameters.esrMilliOhm + ' mΩ' : '35 mΩ')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Max Discharge</span>
+                  <span className="font-mono text-slate-300 font-bold text-[9px]">
+                    {String(component.datasheetRatings?.maxDischargeCurrentMa ? component.datasheetRatings.maxDischargeCurrentMa + ' mA' : parameters.maxDischargeCurrentMa ? parameters.maxDischargeCurrentMa + ' mA' : '5000 mA')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Cycle Life</span>
+                  <span className="font-mono text-slate-300 font-bold text-[9px]">
+                    {String(component.datasheetRatings?.cycleLife ? component.datasheetRatings.cycleLife + ' cycles' : '500 cycles')}
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* VOLTAGE REGULATORS */}
           {type.startsWith('REGULATOR_') && (
             <div className="space-y-3">

@@ -11,6 +11,7 @@ export * from './09-optoelectronics';
 export * from './10-sensors';
 export * from './11-electromechanical';
 export * from './12-connectors';
+export * from './13-batteries-power-sources';
 
 import { ComponentTaxonomyEntry } from './types';
 import { RESISTOR_TAXONOMY_ENTRIES } from './01-resistors';
@@ -25,6 +26,7 @@ import { OPTO_TAXONOMY_ENTRIES } from './09-optoelectronics';
 import { SENSOR_TAXONOMY_ENTRIES } from './10-sensors';
 import { ELECTROMECHANICAL_TAXONOMY_ENTRIES } from './11-electromechanical';
 import { CONNECTOR_TAXONOMY_ENTRIES } from './12-connectors';
+import { BATTERY_POWER_SOURCE_TAXONOMY_ENTRIES } from './13-batteries-power-sources';
 
 export const MASTER_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
   ...RESISTOR_TAXONOMY_ENTRIES,
@@ -39,6 +41,7 @@ export const MASTER_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
   ...SENSOR_TAXONOMY_ENTRIES,
   ...ELECTROMECHANICAL_TAXONOMY_ENTRIES,
   ...CONNECTOR_TAXONOMY_ENTRIES,
+  ...BATTERY_POWER_SOURCE_TAXONOMY_ENTRIES,
 ];
 
 const taxonomyIdMap = new Map<string, ComponentTaxonomyEntry>();

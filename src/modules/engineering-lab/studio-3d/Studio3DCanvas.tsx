@@ -1946,7 +1946,17 @@ export function Studio3DCanvas({
         lz = 3.34;  // Row F for pins 5..8
       }
       ly = 0;
-    } else if (comp.type === 'BATTERY_9V' || comp.type === 'BATTERY') {
+    } else if (
+      comp.type === 'BATTERY_9V' ||
+      comp.type === 'BATTERY' ||
+      comp.type?.startsWith('BATTERY_') ||
+      comp.type?.startsWith('POWER_SOURCE') ||
+      comp.type?.startsWith('POWER_SUPPLY') ||
+      comp.type?.startsWith('DCDC_') ||
+      comp.type?.startsWith('BENCH_SUPPLY') ||
+      comp.type?.startsWith('SUPERCAPACITOR_') ||
+      comp.templateId?.startsWith('batt_')
+    ) {
       const p = (pinId || '').toLowerCase();
       if (p === '+' || p === 'p' || p === 'pos' || p === '1') lx = -6.5;
       else lx = 6.5;
@@ -4867,6 +4877,147 @@ export function Studio3DCanvas({
             );
           }
 
+          if (
+            comp.templateId?.startsWith('batt_') ||
+            comp.type?.startsWith('BATTERY_') ||
+            comp.type?.startsWith('POWER_SOURCE') ||
+            comp.type?.startsWith('POWER_SUPPLY') ||
+            comp.type?.startsWith('DCDC_') ||
+            comp.type?.startsWith('BENCH_SUPPLY') ||
+            comp.type?.startsWith('SUPERCAPACITOR_')
+          ) {
+            const isCoin = comp.type?.includes('COIN') || comp.footprint?.includes('CR2032') || comp.footprint?.includes('CR1220');
+            const isSolar = comp.type?.includes('SOLAR') || comp.footprint?.includes('SOLAR');
+            const isModuleOrSmps = comp.type?.includes('SUPPLY') || comp.type?.includes('DCDC') || comp.type?.includes('BENCH');
+
+            if (isCoin) {
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  {/* Coin Cell Holder Body */}
+                  <mesh position={[0, 1.5, 0]}>
+                    <cylinderGeometry args={[10.5, 10.5, 3.0, 24]} />
+                    <meshBasicMaterial color={isSelected ? '#60A5FA' : '#1E293B'} />
+                  </mesh>
+                  {/* Metal Disc Top */}
+                  <mesh position={[0, 3.1, 0]}>
+                    <cylinderGeometry args={[9.5, 9.5, 0.4, 24]} />
+                    <meshBasicMaterial color="#E2E8F0" />
+                  </mesh>
+                  {/* Positive Retaining Clip */}
+                  <mesh position={[0, 3.4, -6.0]}>
+                    <boxGeometry args={[4.0, 0.8, 3.0]} />
+                    <meshBasicMaterial color="#F59E0B" />
+                  </mesh>
+                </group>
+              );
+            }
+
+            if (isSolar) {
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  {/* Solar Panel Frame */}
+                  <mesh position={[0, 1.0, 0]}>
+                    <boxGeometry args={[32.0, 2.0, 24.0]} />
+                    <meshBasicMaterial color={isSelected ? '#60A5FA' : '#334155'} />
+                  </mesh>
+                  {/* Photovoltaic Cells (Dark Blue) */}
+                  <mesh position={[0, 2.1, 0]}>
+                    <boxGeometry args={[30.0, 0.4, 22.0]} />
+                    <meshBasicMaterial color="#1E3A8A" />
+                  </mesh>
+                  {/* Silver Grid Lines */}
+                  <mesh position={[0, 2.35, 0]}>
+                    <boxGeometry args={[0.4, 0.1, 22.0]} />
+                    <meshBasicMaterial color="#E2E8F0" />
+                  </mesh>
+                </group>
+              );
+            }
+
+            if (isModuleOrSmps) {
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  {/* Power Module PCB / Enclosure */}
+                  <mesh position={[0, 5.0, 0]}>
+                    <boxGeometry args={[26.0, 10.0, 18.0]} />
+                    <meshBasicMaterial color={isSelected ? '#60A5FA' : '#0F172A'} />
+                  </mesh>
+                  {/* Inductor / Transformer Core */}
+                  <mesh position={[-4.0, 10.5, 0]}>
+                    <cylinderGeometry args={[4.5, 4.5, 3.0, 16]} />
+                    <meshBasicMaterial color="#475569" />
+                  </mesh>
+                  {/* Terminal / Potentiometer Accent */}
+                  <mesh position={[7.0, 10.5, 3.0]}>
+                    <boxGeometry args={[3.5, 3.0, 3.5]} />
+                    <meshBasicMaterial color="#3B82F6" />
+                  </mesh>
+                </group>
+              );
+            }
+
+            // Cylindrical Battery Cell (18650, AA, AAA)
+            return (
+              <group
+                key={comp.id}
+                position={pos}
+                rotation={rot}
+                onPointerDown={handleCompPointerDown}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelectComponent(comp.id);
+                  onSelectWire(null);
+                }}
+              >
+                {/* Holder Base */}
+                <mesh position={[0, 2.0, 0]}>
+                  <boxGeometry args={[28.0, 4.0, 12.0]} />
+                  <meshBasicMaterial color={isSelected ? '#60A5FA' : '#18181B'} />
+                </mesh>
+                {/* Cylindrical Battery Cell */}
+                <mesh position={[0, 6.0, 0]} rotation={[0, 0, Math.PI / 2]}>
+                  <cylinderGeometry args={[4.5, 4.5, 24.0, 20]} />
+                  <meshBasicMaterial color="#0284C7" />
+                </mesh>
+                {/* Positive Terminal Button */}
+                <mesh position={[-12.5, 6.0, 0]} rotation={[0, 0, Math.PI / 2]}>
+                  <cylinderGeometry args={[2.0, 2.0, 1.2, 16]} />
+                  <meshBasicMaterial color="#F59E0B" />
+                </mesh>
+              </group>
+            );
+          }
+
           if (comp.type === 'ARDUINO_NANO') {
             const isBurned = Boolean(simState?.status === 'BURNED' || simState?.burned);
             return (
@@ -6901,9 +7052,20 @@ export function Studio3DCanvas({
           pinLabel = pin === '+' || pin === '1'
             ? 'Positive (+) · DC VCC Terminal'
             : 'Negative (-) · GND Ground Terminal';
-        } else if (comp?.type === 'BATTERY_9V' || comp?.type === 'BATTERY') {
+        } else if (
+          comp?.type === 'BATTERY_9V' ||
+          comp?.type === 'BATTERY' ||
+          comp?.type?.startsWith('BATTERY_') ||
+          comp?.type?.startsWith('POWER_SOURCE') ||
+          comp?.type?.startsWith('POWER_SUPPLY') ||
+          comp?.type?.startsWith('DCDC_') ||
+          comp?.type?.startsWith('BENCH_SUPPLY') ||
+          comp?.type?.startsWith('SUPERCAPACITOR_') ||
+          comp?.templateId?.startsWith('batt_')
+        ) {
+          const vStr = comp?.value || 'DC';
           pinLabel = pin === '+' || pLower.includes('pos') || pin === '1'
-            ? '+9V · High-Potential Positive Rail Terminal'
+            ? `+${vStr} · High-Potential Positive Rail Terminal`
             : '0V · System Ground (GND) Negative Terminal';
         } else if (comp?.type === 'SENSOR_LDR') {
           pinLabel = pin === '1' ? 'Lead 1 · Photocell Terminal' : 'Lead 2 · Photocell Terminal';
