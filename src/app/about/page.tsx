@@ -10,7 +10,6 @@ import {
   Building2,
   Mail,
   ShieldCheck,
-  Check,
   Quote,
   Compass,
   Zap,
@@ -24,6 +23,7 @@ import {
   GitBranch,
   Activity,
   Award,
+  ChevronRight,
 } from 'lucide-react';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
@@ -57,6 +57,16 @@ export const metadata: Metadata = {
   alternates: { canonical: `${SITE_CONFIG.url}/about` },
 };
 
+const SECTION_NAV = [
+  { href: '#mandate', label: '01 Mandate' },
+  { href: '#divisions', label: '02 Divisions' },
+  { href: '#capabilities', label: '03 Capabilities' },
+  { href: '#founder', label: '04 Leadership' },
+  { href: '#lifecycle', label: '05 Lifecycle' },
+  { href: '#governance', label: '06 Governance' },
+  { href: '#vision', label: '07 Vision' },
+];
+
 const MANDATE_PILLARS = [
   {
     number: '01',
@@ -87,8 +97,11 @@ const MANDATE_PILLARS = [
 const ENTERPRISE_DIVISIONS = [
   {
     number: '01',
+    code: 'DIV-01 // DIGITAL EDA',
     accent: 'border-t-blue-600',
     badgeColor: 'text-blue-700 bg-blue-50 border-blue-200',
+    image: '/images/hero-semiconductor.jpg',
+    imageAlt: 'Semiconductor architecture and digital EDA intelligence at Engineering Innovation House',
     title: 'Digital Engineering Platforms & Parametric Intelligence',
     description:
       'EI House engineers cloud-accessible software tools and structured technical repositories built to accelerate hardware and systems design workflows globally:',
@@ -112,8 +125,11 @@ const ENTERPRISE_DIVISIONS = [
   },
   {
     number: '02',
+    code: 'DIV-02 // TURNKEY R&D',
     accent: 'border-t-[#0B1528]',
     badgeColor: 'text-slate-700 bg-slate-100 border-slate-200',
+    image: '/images/embedded-sensors.jpg',
+    imageAlt: 'Embedded systems hardware, sensor arrays, and multi-layer PCB R&D',
     title: 'Turnkey R&D & Multi-Disciplinary Product Engineering',
     description:
       'Anchored by deep Electronics R&D expertise, our Research and Development division partners with enterprises, startups, and research bodies to take mission-critical concepts from feasibility studies to production-ready prototypes:',
@@ -145,8 +161,11 @@ const ENTERPRISE_DIVISIONS = [
   },
   {
     number: '03',
+    code: 'DIV-03 // ENGINEERED HARDWARE',
     accent: 'border-t-amber-500',
     badgeColor: 'text-amber-700 bg-amber-50 border-amber-200',
+    image: '/images/robotics-actuator.jpg',
+    imageAlt: 'Precision robotics actuator, 3D additive assemblies, and engineered hardware systems',
     title: 'Engineered Products, Hardware Kits & Modular Technical Systems',
     description:
       'EI House designs, manufactures, and distributes standardized hardware platforms and technical systems engineered to strict tolerances:',
@@ -174,8 +193,11 @@ const ENTERPRISE_DIVISIONS = [
   },
   {
     number: '04',
+    code: 'DIV-04 // LABS & PUBLISHING',
     accent: 'border-t-emerald-600',
     badgeColor: 'text-emerald-700 bg-emerald-50 border-emerald-200',
+    image: '/images/learn/embedded-systems-dev.jpg',
+    imageAlt: 'Institutional embedded systems laboratory and engineering training infrastructure',
     title: 'Institutional Infrastructure, Technical Publishing & Collaborative Network',
     description:
       'EI House strengthens national and global engineering capability through physical laboratory infrastructure, peer-reviewed literature, and an active practitioner network:',
@@ -312,7 +334,7 @@ const LIFECYCLE_STAGES = [
 
 const GOVERNANCE_FACTS = [
   { label: 'Corporate Entity', value: 'Engineering Innovation House (EI House / EI HOUSE INDIA)' },
-  { label: 'Enterprise Classification', value: 'Deep-Tech Engineering & R&D Enterprise, India' },
+  { label: 'Legal Registration', value: 'MSME / Udyam Registered Enterprise, Government of India' },
   {
     label: 'Founder & Principal Architect',
     value: 'Er. Monu Prajapati (Electronics R&D Engineer & Proprietor)',
@@ -373,50 +395,50 @@ export default function AboutPage() {
       <SiteHeader />
 
       <main className="flex-1">
-        {/* HERO SECTION */}
-        <section className="relative overflow-hidden border-b border-slate-200 bg-[#FAFBFD] py-20 sm:py-24">
-          {/* Subtle Engineering Blueprint Grid Overlay */}
+        {/* HERO SECTION — High-Authority Architectural Split */}
+        <section className="relative overflow-hidden border-b border-slate-200 bg-[#0B1528] text-white py-16 sm:py-24">
+          {/* Technical Blueprint Grid */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 opacity-[0.35]"
+            className="pointer-events-none absolute inset-0 opacity-[0.12]"
             style={{
               backgroundImage:
-                'linear-gradient(to right, #e2e8f0 1px, transparent 1px), linear-gradient(to bottom, #e2e8f0 1px, transparent 1px)',
+                'linear-gradient(to right, #94a3b8 1px, transparent 1px), linear-gradient(to bottom, #94a3b8 1px, transparent 1px)',
               backgroundSize: '48px 48px',
-              maskImage: 'radial-gradient(ellipse 80% 70% at 50% 30%, #000 40%, transparent 100%)',
+              maskImage: 'radial-gradient(ellipse 85% 75% at 60% 35%, #000 35%, transparent 100%)',
               WebkitMaskImage:
-                'radial-gradient(ellipse 80% 70% at 50% 30%, #000 40%, transparent 100%)',
+                'radial-gradient(ellipse 85% 75% at 60% 35%, #000 35%, transparent 100%)',
             }}
           />
 
           <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-              {/* Main Typographic Hero */}
-              <div className="lg:col-span-8 space-y-6">
-                <div className="inline-flex items-center gap-2 border border-slate-300 bg-white px-3.5 py-1.5 text-[11px] font-mono font-semibold uppercase tracking-[0.14em] text-slate-700 shadow-xs">
-                  <span className="h-2 w-2 rounded-full bg-[#1D4ED8]" />
-                  <span>Engineering &amp; Deep-Tech Enterprise · India &amp; Global</span>
+              {/* Left: Authoritative Typographic Core */}
+              <div className="lg:col-span-7 space-y-6">
+                <div className="inline-flex items-center gap-2 border border-blue-400/30 bg-blue-500/10 px-3.5 py-1.5 text-[11px] font-mono font-semibold uppercase tracking-[0.14em] text-blue-300">
+                  <span className="h-2 w-2 rounded-full bg-amber-400" />
+                  <span>MSME / UDYAM REGISTERED ENTERPRISE · INDIA &amp; GLOBAL</span>
                 </div>
 
-                <div className="space-y-2.5">
-                  <h1 className="font-display text-4xl sm:text-5xl lg:text-[52px] font-bold tracking-tight text-[#0B1528] leading-[1.08]">
+                <div className="space-y-3">
+                  <h1 className="font-display text-4xl sm:text-5xl lg:text-[50px] font-bold tracking-tight text-white leading-[1.08]">
                     Engineering Innovation House (EI House)
                   </h1>
-                  <p className="font-mono text-sm sm:text-base font-semibold uppercase tracking-[0.14em] text-[#1D4ED8]">
+                  <p className="font-mono text-sm sm:text-base font-semibold uppercase tracking-[0.16em] text-amber-400">
                     Where Ideas Become Things.
                   </p>
                 </div>
 
-                <p className="text-lg sm:text-xl font-medium text-[#0B1528] leading-snug">
+                <p className="text-lg sm:text-xl font-medium text-slate-200 leading-snug">
                   A Full-Spectrum Deep-Tech, Multi-Disciplinary R&amp;D, Digital EDA &amp; Precision
                   Hardware Engineering Enterprise.
                 </p>
 
-                <div className="space-y-4 text-base text-slate-600 leading-relaxed">
+                <div className="space-y-4 text-sm sm:text-base text-slate-300 leading-relaxed">
                   <p>
                     Engineering Innovation House (EI House) is an integrated, research-driven
                     engineering and technology enterprise operating at the convergence of{' '}
-                    <strong className="text-[#0B1528] font-semibold">
+                    <strong className="text-white font-semibold">
                       Electronics, Electrical, Mechanical, Civil, Computer Science, and Information
                       Technology
                     </strong>
@@ -438,7 +460,7 @@ export default function AboutPage() {
                   <Button
                     asChild
                     size="lg"
-                    className="bg-[#0B1528] hover:bg-[#172D4D] text-white rounded-md px-6 font-medium shadow-sm"
+                    className="bg-white text-[#0B1528] hover:bg-slate-100 rounded-md px-6 font-semibold shadow-sm"
                   >
                     <Link href="/engineering-lab">
                       <span>Explore Ecosystem</span>
@@ -449,42 +471,47 @@ export default function AboutPage() {
                     asChild
                     variant="outline"
                     size="lg"
-                    className="border-slate-300 text-slate-800 hover:bg-slate-100 rounded-md px-6 font-medium bg-white"
+                    className="border-slate-600 text-white hover:bg-slate-800 hover:text-white rounded-md px-6 font-medium bg-transparent"
                   >
                     <Link href="/contact">Consult R&amp;D Desk</Link>
                   </Button>
                 </div>
               </div>
 
-              {/* Right Column: Enterprise Architecture Spec Card */}
-              <div className="lg:col-span-4">
-                <div className="border border-slate-200 bg-white shadow-sm">
-                  <div className="bg-[#0B1528] text-white px-5 py-3.5 flex items-center justify-between">
-                    <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-blue-300">
-                      Enterprise Telemetry
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 text-[10px] font-mono text-emerald-400">
+              {/* Right Column: Hardware R&D Instrument Frame */}
+              <div className="lg:col-span-5">
+                <div className="border border-slate-700/80 bg-[#0F1D36] shadow-2xl overflow-hidden">
+                  <div className="px-4 py-2.5 border-b border-slate-700/80 flex items-center justify-between text-[10px] font-mono text-slate-400">
+                    <span>HARDWARE R&amp;D LAB · PCB VALIDATION BENCH</span>
+                    <span className="inline-flex items-center gap-1.5 text-emerald-400">
                       <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
                       ACTIVE
                     </span>
                   </div>
-                  <div className="divide-y divide-slate-100">
+                  <div className="relative aspect-[16/10] w-full bg-slate-900 overflow-hidden">
+                    <Image
+                      src="/images/pcb-workbench.jpg"
+                      alt="Electronics R&D workbench with populated PCB, oscilloscope diagnostics, and hardware prototyping at EI House"
+                      width={1200}
+                      height={750}
+                      priority
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 divide-x divide-y divide-slate-800 border-t border-slate-800 text-xs">
                     {[
-                      { k: 'Engineering Disciplines', v: '06 Core Branches' },
-                      { k: 'Operating Divisions', v: '04 Integrated Pillars' },
+                      { k: 'Engineering Branches', v: '06 Core Domains' },
+                      { k: 'Enterprise Divisions', v: '04 Integrated' },
                       { k: 'R&D Methodology', v: '06-Stage Lifecycle' },
-                      { k: 'Digital Platform', v: 'Browser-Native 3D EDA' },
-                      { k: 'Jurisdiction', v: 'Pan-India & Global' },
-                    ].map((row) => (
-                      <div key={row.k} className="px-5 py-3.5 flex items-center justify-between text-xs">
-                        <span className="text-slate-500 font-medium">{row.k}</span>
-                        <span className="font-mono font-semibold text-[#0B1528]">{row.v}</span>
+                      { k: 'Digital Platform', v: '3D Online EDA' },
+                    ].map((stat) => (
+                      <div key={stat.k} className="p-3.5 space-y-0.5">
+                        <p className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
+                          {stat.k}
+                        </p>
+                        <p className="font-mono text-xs font-semibold text-white">{stat.v}</p>
                       </div>
                     ))}
-                  </div>
-                  <div className="bg-[#FAFBFD] border-t border-slate-200 px-5 py-3 flex items-center justify-between text-[11px]">
-                    <span className="font-mono text-slate-500">DOMAIN</span>
-                    <span className="font-mono font-semibold text-[#1D4ED8]">{SITE_CONFIG.domain}</span>
                   </div>
                 </div>
               </div>
@@ -492,11 +519,31 @@ export default function AboutPage() {
           </div>
         </section>
 
+        {/* STICKY ENTERPRISE SECTION NAVIGATION BAR */}
+        <nav
+          aria-label="About page sections"
+          className="sticky top-16 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-sm"
+        >
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            <div className="flex items-center gap-1 overflow-x-auto py-2.5 no-scrollbar">
+              {SECTION_NAV.map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  className="shrink-0 px-3 py-1.5 text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-600 hover:text-[#0B1528] hover:bg-slate-100 rounded transition-colors"
+                >
+                  {item.label}
+                </a>
+              ))}
+            </div>
+          </div>
+        </nav>
+
         {/* SECTION 1: Institutional Mandate & Engineering Philosophy */}
-        <section className="border-b border-slate-200 bg-white py-20 sm:py-24">
+        <section id="mandate" className="scroll-mt-28 border-b border-slate-200 bg-white py-20 sm:py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
-              {/* Left: Narrative Prose */}
+              {/* Left: Narrative + Visual Continuum */}
               <div className="lg:col-span-5 space-y-6">
                 <div className="space-y-2.5">
                   <p className="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#1D4ED8]">
@@ -525,12 +572,18 @@ export default function AboutPage() {
                   </p>
                 </div>
 
-                <div className="border border-slate-200 bg-[#FAFBFD] p-4 flex items-center gap-3 text-xs text-slate-600">
-                  <ShieldCheck className="h-5 w-5 text-[#1D4ED8] shrink-0" />
-                  <span>
-                    Unified execution from <strong>browser-based simulation</strong> to{' '}
-                    <strong>bench-validated hardware</strong>.
-                  </span>
+                {/* Continuum Flow Bar */}
+                <div className="border border-slate-200 bg-[#FAFBFD] p-4 space-y-2.5">
+                  <p className="text-[10px] font-mono font-semibold uppercase tracking-widest text-slate-500">
+                    Vertically Integrated Continuum
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#0B1528]">
+                    <span className="bg-white border border-slate-200 px-2.5 py-1">Digital EDA</span>
+                    <ChevronRight className="h-3.5 w-3.5 text-[#1D4ED8]" />
+                    <span className="bg-white border border-slate-200 px-2.5 py-1">Turnkey R&amp;D</span>
+                    <ChevronRight className="h-3.5 w-3.5 text-[#1D4ED8]" />
+                    <span className="bg-white border border-slate-200 px-2.5 py-1">Hardware Mfg.</span>
+                  </div>
                 </div>
               </div>
 
@@ -572,8 +625,8 @@ export default function AboutPage() {
           </div>
         </section>
 
-        {/* SECTION 2: Core Enterprise Divisions (2x2 Grid) */}
-        <section className="border-b border-slate-200 bg-[#FAFBFD] py-20 sm:py-24">
+        {/* SECTION 2: Core Enterprise Divisions (2x2 Architectural Grid) */}
+        <section id="divisions" className="scroll-mt-28 border-b border-slate-200 bg-[#FAFBFD] py-20 sm:py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-12">
             <div className="max-w-3xl space-y-2.5">
               <p className="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#1D4ED8]">
@@ -594,47 +647,58 @@ export default function AboutPage() {
                 return (
                   <div
                     key={div.number}
-                    className={`group flex flex-col justify-between border border-slate-200 border-t-4 ${div.accent} bg-white p-7 sm:p-8 transition-all hover:shadow-md`}
+                    className={`group flex flex-col justify-between border border-slate-200 border-t-4 ${div.accent} bg-white overflow-hidden transition-all hover:shadow-md`}
                   >
-                    <div className="space-y-5">
-                      <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-                        <span
-                          className={`font-mono text-xs font-bold px-2.5 py-1 border ${div.badgeColor}`}
-                        >
-                          DIVISION {div.number}
-                        </span>
-                        <div className="h-9 w-9 border border-slate-200 bg-[#FAFBFD] flex items-center justify-center text-[#0B1528]">
-                          <Icon className="h-4 w-4" />
+                    <div>
+                      <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-slate-200 bg-slate-900">
+                        <Image
+                          src={div.image}
+                          alt={div.imageAlt}
+                          width={960}
+                          height={540}
+                          loading="lazy"
+                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                        />
+                        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0B1528]/90 via-[#0B1528]/40 to-transparent px-6 py-3 flex items-center justify-between">
+                          <span className="font-mono text-[11px] font-semibold tracking-wider text-white">
+                            {div.code}
+                          </span>
+                          <div className="h-7 w-7 bg-white/10 backdrop-blur-xs border border-white/20 flex items-center justify-center text-white">
+                            <Icon className="h-3.5 w-3.5" />
+                          </div>
                         </div>
                       </div>
 
-                      <div className="space-y-2">
-                        <h3 className="font-display text-xl font-bold text-[#0B1528] leading-snug">
-                          {div.title}
-                        </h3>
-                        <p className="text-sm text-slate-600 leading-relaxed">{div.description}</p>
-                      </div>
-
-                      <ul className="space-y-3 pt-1">
-                        {div.items.map((item) => (
-                          <li
-                            key={item.label}
-                            className="flex items-start gap-2.5 text-sm text-slate-600 leading-relaxed"
+                      <div className="p-7 sm:p-8 space-y-5">
+                        <div className="space-y-2">
+                          <span
+                            className={`inline-block font-mono text-[11px] font-bold px-2.5 py-0.5 border ${div.badgeColor}`}
                           >
-                            <Check className="h-4 w-4 text-[#1D4ED8] shrink-0 mt-1" />
-                            <span>
-                              <strong className="text-[#0B1528] font-semibold">{item.label}:</strong>{' '}
-                              {item.text}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
+                            DIVISION {div.number}
+                          </span>
+                          <h3 className="font-display text-xl font-bold text-[#0B1528] leading-snug">
+                            {div.title}
+                          </h3>
+                          <p className="text-sm text-slate-600 leading-relaxed">{div.description}</p>
+                        </div>
+
+                        <div className="divide-y divide-slate-100 border-t border-slate-100">
+                          {div.items.map((item) => (
+                            <div key={item.label} className="py-3 text-sm text-slate-600 leading-relaxed">
+                              <strong className="text-[#0B1528] font-semibold block mb-0.5">
+                                {item.label}
+                              </strong>
+                              <span>{item.text}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
                     </div>
 
-                    <div className="pt-6 mt-6 border-t border-slate-100">
+                    <div className="px-7 sm:px-8 py-4 bg-[#FAFBFD] border-t border-slate-200">
                       <Link
                         href={div.href}
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#0B1528] hover:text-[#1D4ED8] transition-colors"
+                        className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold uppercase tracking-wider text-[#0B1528] hover:text-[#1D4ED8] transition-colors"
                       >
                         <span>{div.cta}</span>
                         <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -648,7 +712,7 @@ export default function AboutPage() {
         </section>
 
         {/* SECTION 3: Multi-Disciplinary Capability Matrix */}
-        <section className="border-b border-slate-200 bg-white py-20 sm:py-24">
+        <section id="capabilities" className="scroll-mt-28 border-b border-slate-200 bg-white py-20 sm:py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-10">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div className="max-w-2xl space-y-2.5">
@@ -713,7 +777,7 @@ export default function AboutPage() {
         </section>
 
         {/* SECTION 4: Founder & Principal R&D Leadership */}
-        <section id="founder" className="border-b border-slate-200 bg-[#FAFBFD] py-20 sm:py-24">
+        <section id="founder" className="scroll-mt-28 border-b border-slate-200 bg-[#FAFBFD] py-20 sm:py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-10">
             <div className="max-w-2xl space-y-2.5">
               <p className="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#1D4ED8]">
@@ -725,66 +789,64 @@ export default function AboutPage() {
             </div>
 
             <div className="border border-slate-200 bg-white shadow-sm overflow-hidden">
-              {/* Executive Dark Accent Strip */}
-              <div className="bg-[#0B1528] px-7 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-white">
-                <div className="flex items-center gap-2.5">
-                  <span className="h-2 w-2 rounded-full bg-amber-400" />
-                  <span className="font-mono text-xs uppercase tracking-widest text-slate-200">
-                    Principal Leadership &amp; Technical Governance
-                  </span>
-                </div>
-                <span className="font-mono text-[11px] text-blue-300">
-                  Electronics R&amp;D Engineer | Hardware &amp; Systems Architect | Technology Entrepreneur
-                </span>
-              </div>
+              <div className="grid grid-cols-1 lg:grid-cols-12">
+                {/* Dark Executive Identity Sidebar */}
+                <div className="lg:col-span-4 bg-[#0B1528] text-white p-7 sm:p-8 flex flex-col justify-between space-y-8">
+                  <div className="space-y-6">
+                    <div className="inline-flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-amber-400">
+                      <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+                      <span>Principal R&amp;D Dossier</span>
+                    </div>
 
-              <div className="p-7 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-                {/* Identity Column */}
-                <div className="lg:col-span-4 space-y-6">
-                  <div className="flex items-center gap-4">
-                    <div className="h-24 w-24 shrink-0 overflow-hidden border-2 border-slate-200 bg-slate-100 shadow-xs">
-                      <Image
-                        src={SITE_CONFIG.founder.avatarImage}
-                        alt="Er. Monu Prajapati — Founder, Proprietor & Principal R&D Architect"
-                        width={192}
-                        height={192}
-                        className="h-full w-full object-cover object-top"
-                      />
+                    <div className="flex items-center gap-4">
+                      <div className="h-24 w-24 shrink-0 overflow-hidden border-2 border-slate-600 bg-slate-800">
+                        <Image
+                          src={SITE_CONFIG.founder.avatarImage}
+                          alt="Er. Monu Prajapati — Founder, Proprietor & Principal R&D Architect"
+                          width={192}
+                          height={192}
+                          className="h-full w-full object-cover object-top"
+                        />
+                      </div>
+                      <div>
+                        <h3 className="font-display text-2xl font-bold text-white leading-tight">
+                          Er. Monu Prajapati
+                        </h3>
+                        <p className="text-xs text-slate-300 mt-1 leading-relaxed">
+                          Founder, Proprietor &amp; Principal R&amp;D Architect · Engineering
+                          Innovation House
+                        </p>
+                      </div>
                     </div>
-                    <div>
-                      <h3 className="font-display text-2xl font-bold text-[#0B1528] leading-tight">
-                        Er. Monu Prajapati
-                      </h3>
-                      <p className="text-xs font-medium text-slate-600 mt-1 leading-relaxed">
-                        Founder, Proprietor &amp; Principal R&amp;D Architect · Engineering
-                        Innovation House
-                      </p>
-                    </div>
+
+                    <p className="text-[11px] font-mono font-medium uppercase tracking-wider text-blue-300 border-y border-slate-700/80 py-3 leading-relaxed">
+                      Electronics R&amp;D Engineer | Hardware &amp; Systems Architect | Technology Entrepreneur
+                    </p>
                   </div>
 
-                  <div className="border border-slate-200 bg-[#FAFBFD] p-4 space-y-2.5 text-xs">
+                  <div className="space-y-3 text-xs border-t border-slate-800 pt-5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-slate-500">Executive Desk</span>
+                      <span className="text-slate-400">Executive Desk</span>
                       <a
                         href={`mailto:${SITE_CONFIG.founder.email}`}
-                        className="font-mono font-semibold text-[#1D4ED8] hover:underline"
+                        className="font-mono font-semibold text-amber-400 hover:underline"
                       >
                         {SITE_CONFIG.founder.email}
                       </a>
                     </div>
-                    <div className="flex items-center justify-between gap-2 border-t border-slate-200 pt-2">
-                      <span className="text-slate-500">Primary Domain</span>
-                      <span className="font-medium text-[#0B1528]">Electronics &amp; Embedded R&amp;D</span>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-slate-400">Primary Domain</span>
+                      <span className="font-medium text-slate-200">Electronics &amp; Embedded R&amp;D</span>
                     </div>
-                    <div className="flex items-center justify-between gap-2 border-t border-slate-200 pt-2">
-                      <span className="text-slate-500">Jurisdiction</span>
-                      <span className="font-medium text-[#0B1528]">India &amp; Global</span>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-slate-400">Jurisdiction</span>
+                      <span className="font-medium text-slate-200">India &amp; Global</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Biography + Executive Quote + 2x2 Core Technical Command */}
-                <div className="lg:col-span-8 space-y-8">
+                <div className="lg:col-span-8 p-7 sm:p-10 space-y-8">
                   <div className="space-y-4 text-sm sm:text-base text-slate-600 leading-relaxed">
                     <p>
                       Er. Monu Prajapati is a seasoned{' '}
@@ -873,38 +935,38 @@ export default function AboutPage() {
           </div>
         </section>
 
-        {/* SECTION 5: The EI House Engineering Lifecycle (01 to 06) */}
-        <section className="border-b border-slate-200 bg-white py-20 sm:py-24">
+        {/* SECTION 5: The EI House Engineering Lifecycle (Dark Navy Architectural Pipeline) */}
+        <section id="lifecycle" className="scroll-mt-28 border-b border-slate-800 bg-[#0B1528] text-white py-20 sm:py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-12">
             <div className="max-w-3xl space-y-2.5">
-              <p className="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#1D4ED8]">
+              <p className="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-blue-300">
                 05 · Methodology
               </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0B1528]">
+              <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-white">
                 The EI House Engineering Lifecycle
               </h2>
-              <p className="text-base text-slate-600">
+              <p className="text-base text-slate-300">
                 Every internal product, enterprise R&amp;D engagement, and institutional laboratory
                 deployment adheres to a disciplined six-stage engineering methodology:
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-slate-200 border border-slate-200">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-slate-800 border border-slate-800">
               {LIFECYCLE_STAGES.map((stage) => {
                 const StageIcon = stage.icon;
                 return (
                   <div
                     key={stage.step}
-                    className="bg-white p-6 sm:p-7 space-y-3 hover:bg-[#FAFBFD] transition-colors"
+                    className="bg-[#0F1D36] p-6 sm:p-7 space-y-3 hover:bg-[#132544] transition-colors"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="inline-block font-mono text-xs font-bold text-[#1D4ED8] border border-blue-200 bg-blue-50 px-2.5 py-0.5">
+                      <span className="inline-block font-mono text-xs font-bold text-amber-400 border border-amber-400/30 bg-amber-400/10 px-2.5 py-0.5">
                         STAGE {stage.step}
                       </span>
                       <StageIcon className="h-4 w-4 text-slate-400" />
                     </div>
-                    <h3 className="font-display text-lg font-bold text-[#0B1528]">{stage.title}</h3>
-                    <p className="text-sm text-slate-600 leading-relaxed">{stage.desc}</p>
+                    <h3 className="font-display text-lg font-bold text-white">{stage.title}</h3>
+                    <p className="text-sm text-slate-300 leading-relaxed">{stage.desc}</p>
                   </div>
                 );
               })}
@@ -913,7 +975,7 @@ export default function AboutPage() {
         </section>
 
         {/* SECTION 6: Corporate Fact Sheet & Governance Table */}
-        <section className="border-b border-slate-200 bg-[#FAFBFD] py-20 sm:py-24">
+        <section id="governance" className="scroll-mt-28 border-b border-slate-200 bg-[#FAFBFD] py-20 sm:py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-8">
             <div className="max-w-2xl space-y-2.5">
               <p className="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#1D4ED8]">
@@ -953,7 +1015,7 @@ export default function AboutPage() {
         </section>
 
         {/* SECTION 7: Strategic Vision & Institutional Principles */}
-        <section className="border-b border-slate-200 bg-white py-20 sm:py-24">
+        <section id="vision" className="scroll-mt-28 border-b border-slate-200 bg-white py-20 sm:py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-12">
             <div className="relative overflow-hidden border border-slate-800 bg-[#0B1528] text-white p-8 sm:p-12 space-y-4">
               <div
@@ -968,7 +1030,7 @@ export default function AboutPage() {
               <div className="relative z-10 space-y-4">
                 <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.14em] text-blue-300">
                   <Compass className="h-4 w-4" />
-                  <span>Strategic Vision</span>
+                  <span>07 · Strategic Vision</span>
                 </div>
                 <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight max-w-4xl leading-snug">
                   &ldquo;To establish Engineering Innovation House among India&apos;s foremost
