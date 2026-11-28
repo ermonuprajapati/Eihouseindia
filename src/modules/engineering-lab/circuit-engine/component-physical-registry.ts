@@ -1126,7 +1126,14 @@ function resolvePhysicalSpecRaw(comp: {
     upperFp.startsWith('SAFETY_') ||
     upperFp.startsWith('ESTOP_') ||
     upperFp.startsWith('SWITCHGEAR_');
+  const isMeasuringInstrument =
+    comp.category25Id === 'measuring_instruments' ||
+    comp.category === 'instruments' ||
+    upperType.startsWith('METER_') ||
+    upperFp.startsWith('METER_') ||
+    Boolean((comp as { templateId?: string }).templateId?.startsWith('meas_'));
   const isTransistor =
+    !isMeasuringInstrument &&
     !isSwitchgear &&
     !isProtection &&
     !isBattery &&
@@ -4060,6 +4067,45 @@ function resolvePhysicalSpecRaw(comp: {
     };
   }
 
+  // ========================================================================
+  // 1MEAS. 16. ELECTRICAL MEASURING INSTRUMENTS
+  // ========================================================================
+  if (isMeasuringInstrument || comp.category25Id === 'measuring_instruments') {
+    const isSmd = comp.packageType === 'SMD' || comp.mountingType === 'SMD' || upperFp.includes('SMD');
+    const drillMm = isSmd ? 0 : 1.0;
+    const padDia = isSmd ? 1.6 : 2.2;
+    const shape = isSmd ? ('rect' as const) : ('circle' as const);
+
+    const count = Math.max(pins.length, 2);
+    const pitchMm = isSmd ? 2.54 : 5.08;
+
+    const pads = pins.map((p, idx) => {
+      const xMm = parseFloat(((idx - (count - 1) / 2) * pitchMm).toFixed(2));
+      return {
+        pinId: p.id || String(idx + 1),
+        pinNumber: idx + 1,
+        xMm,
+        yMm: 0,
+        drillMm,
+        padDiameterMm: padDia,
+        shape,
+      };
+    });
+
+    const isChassis = comp.packageType === 'Chassis' || upperFp.includes('BENCHTOP') || upperFp.includes('PANEL') || upperFp.includes('DIN') || upperFp.includes('DMM');
+    return {
+      packageType: isSmd ? 'SMD' : (isChassis ? 'Module' : 'THT'),
+      packageCode: upperFp || 'MEASURING_INSTRUMENT_GENERIC',
+      mountingType: isSmd ? 'SMD' : (isChassis ? 'PANEL_DIN' : 'THT'),
+      placementClass: isSmd ? 'single-passive' : 'module-breadboard',
+      pinPitchMm: pitchMm,
+      dimensionsMm: { width: Math.max(16, count * pitchMm + 8), height: 25.0, depth: 30.0 },
+      bodyDimensionsMm: { width: Math.max(14, count * pitchMm + 4), depth: 28.0, height: 24.0 },
+      courtyardMm: { width: Math.max(18, count * pitchMm + 12), depth: 32.0, margin: 1.0 },
+      pads,
+    };
+  }
+
   // 1. Core Real Parts (Infineon, ST, TI, Microchip)
   // 1A. IRLZ44N / IRF540N / Power MOSFET (TO-220, Infineon)
   // Verified Pinout: 1: Gate (G), 2: Drain (D), 3: Source (S)
@@ -5122,14 +5168,16 @@ export function resolveComponentMetadata(comp: {
     t.includes('SOFT_STARTER') ||
     t.includes('CONTROL_TRANSFORMER') ||
     t.includes('SWITCH_ISOLATOR') ||
-    t.includes('SWITCH_CHANGEOVER')
+    t.includes('SWITCH_CHANGEOVER') ||
+    t.startsWith('METER_') ||
+    comp.category25Id === 'measuring_instruments'
   ) {
     return {
       libraryTier: 'industrial',
-      manufacturer: 'Schneider Electric / Siemens / ABB',
+      manufacturer: 'Schneider Electric / Siemens / ABB / Fluke',
       partNumber: comp.type,
       datasheetUrl: 'https://www.se.com/datasheets',
-      source: 'IEC 60947 Industrial Automation Library',
+      source: 'IEC 60947 / IEC 61010-1 Instrumentation Library',
       simulationModel: 'Transient Behavioral & Thermal Companion Model',
       placementClass: 'industrial-equipment',
     };

@@ -1918,12 +1918,18 @@ export class CircuitSolver {
             sumGV[pinOut] += g * v1;
             sumG[pinOut] += g;
           }
-        } else if (comp.type === 'METER_VOLTMETER' || comp.type === 'METER_MULTIMETER') {
-          // Voltmeter acts as very high 10MΩ impedance
-          const pinP = this.netMap.get(`${comp.id}:p`) || this.netMap.get(`${comp.id}:red`);
-          const pinN = this.netMap.get(`${comp.id}:n`) || this.netMap.get(`${comp.id}:black`);
+        } else if (
+          comp.type === 'METER_VOLTMETER' ||
+          comp.type === 'METER_MULTIMETER' ||
+          comp.type.startsWith('METER_') ||
+          (comp.templateId && comp.templateId.startsWith('meas_'))
+        ) {
+          // Measuring instrument impedance: ammeter/shunt is 0.001Ω, voltmeters/scopes are 10MΩ
+          const isAmmeter = comp.type.includes('AMMETER') || comp.type.includes('SHUNT') || comp.type.includes('CLAMP');
+          const pinP = this.netMap.get(`${comp.id}:pos`) || this.netMap.get(`${comp.id}:p`) || this.netMap.get(`${comp.id}:red`) || this.netMap.get(`${comp.id}:1`) || this.netMap.get(`${comp.id}:in`);
+          const pinN = this.netMap.get(`${comp.id}:neg`) || this.netMap.get(`${comp.id}:n`) || this.netMap.get(`${comp.id}:black`) || this.netMap.get(`${comp.id}:2`) || this.netMap.get(`${comp.id}:com`) || this.netMap.get(`${comp.id}:out`);
           if (pinP && pinN && pinP !== pinN) {
-            const r = 10000000;
+            const r = isAmmeter ? 0.001 : 10000000;
             const g = 1.0 / r;
             sumGV[pinP] += g * (nodeVoltages[pinN] || 0);
             sumG[pinP] += g;
@@ -2742,9 +2748,15 @@ export class CircuitSolver {
         } else if (comp.type.startsWith('REGULATOR_')) {
           current = Math.abs(vDiff) > 1.0 ? 0.02 : 0;
           on = Math.abs(vDiff) > 3.0;
-        } else if (comp.type === 'METER_VOLTMETER' || comp.type === 'METER_MULTIMETER') {
-          current = vDiff / 10000000;
-          on = Math.abs(vDiff) > 0.05;
+        } else if (
+          comp.type === 'METER_VOLTMETER' ||
+          comp.type === 'METER_MULTIMETER' ||
+          comp.type.startsWith('METER_') ||
+          (comp.templateId && comp.templateId.startsWith('meas_'))
+        ) {
+          const isAmmeter = comp.type.includes('AMMETER') || comp.type.includes('SHUNT') || comp.type.includes('CLAMP');
+          current = isAmmeter ? vDiff / 0.001 : vDiff / 10000000;
+          on = Math.abs(current) > 0.0001 || Math.abs(vDiff) > 0.05;
         } else if (comp.type === 'METER_AMMETER') {
           current = vDiff / 0.001;
           on = Math.abs(current) > 0.0001;

@@ -14,6 +14,7 @@ export * from './12-connectors';
 export * from './13-batteries-power-sources';
 export * from './14-protection-devices';
 export * from './15-switchgear-controlgear';
+export * from './16-measuring-instruments';
 
 import { ComponentTaxonomyEntry } from './types';
 import { RESISTOR_TAXONOMY_ENTRIES } from './01-resistors';
@@ -31,6 +32,7 @@ import { CONNECTOR_TAXONOMY_ENTRIES } from './12-connectors';
 import { BATTERY_POWER_SOURCE_TAXONOMY_ENTRIES } from './13-batteries-power-sources';
 import { PROTECTION_DEVICE_TAXONOMY_ENTRIES } from './14-protection-devices';
 import { SWITCHGEAR_CONTROLGEAR_TAXONOMY_ENTRIES } from './15-switchgear-controlgear';
+import { MEASURING_INSTRUMENT_TAXONOMY_ENTRIES } from './16-measuring-instruments';
 
 export const MASTER_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
   ...RESISTOR_TAXONOMY_ENTRIES,
@@ -48,6 +50,7 @@ export const MASTER_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
   ...BATTERY_POWER_SOURCE_TAXONOMY_ENTRIES,
   ...PROTECTION_DEVICE_TAXONOMY_ENTRIES,
   ...SWITCHGEAR_CONTROLGEAR_TAXONOMY_ENTRIES,
+  ...MEASURING_INSTRUMENT_TAXONOMY_ENTRIES,
 ];
 
 const taxonomyIdMap = new Map<string, ComponentTaxonomyEntry>();

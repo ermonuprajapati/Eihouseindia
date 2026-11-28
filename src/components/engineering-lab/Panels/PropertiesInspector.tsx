@@ -2365,6 +2365,89 @@ export function PropertiesInspector({
             </div>
           )}
 
+          {/* ELECTRICAL MEASURING INSTRUMENTS */}
+          {(component.category25Id === 'measuring_instruments' ||
+            component.category === 'instruments' ||
+            type.startsWith('METER_') ||
+            (component.templateId && component.templateId.startsWith('meas_'))) && (
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Instrument Type</span>
+                  <span className="font-mono text-cyan-400 font-bold truncate max-w-[140px]">
+                    {String(component.datasheetRatings?.instrument_type || parameters.instrument_type || component.type)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Function</span>
+                  <span className="font-mono text-cyan-300 font-bold truncate max-w-[140px]">
+                    {String(component.datasheetRatings?.measurement_function || parameters.measurement_function || component.subCategory || 'Electrical Measuring Instrument')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Range</span>
+                  <span className="font-mono text-amber-400 font-bold truncate max-w-[140px]">
+                    {String(component.datasheetRatings?.measurement_range || parameters.measurement_range || component.value || '600V / 10A')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Accuracy</span>
+                  <span className="font-mono text-purple-400 font-bold">
+                    {String(component.datasheetRatings?.accuracy || parameters.accuracy || (component.datasheetRatings?.accuracyClass ? 'Class ' + component.datasheetRatings.accuracyClass : 'Class 0.5'))}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Resolution</span>
+                  <span className="font-mono text-emerald-400 font-bold">
+                    {String(component.datasheetRatings?.resolution || parameters.resolution || '1 mV / 1 mA')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Category Rating</span>
+                  <span className="font-mono text-rose-400 font-bold">
+                    {String(component.datasheetRatings?.measurement_category || parameters.measurement_category || 'CAT III 600V / CAT IV 300V')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Input Impedance</span>
+                  <span className="font-mono text-blue-400 font-bold">
+                    {String(component.datasheetRatings?.input_impedance || parameters.input_impedance || '10 MΩ')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Display Type</span>
+                  <span className="font-mono text-slate-300 font-bold text-[9px] truncate max-w-[140px]">
+                    {String(component.datasheetRatings?.display_type || parameters.display_type || 'Digital LCD')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Interface</span>
+                  <span className="font-mono text-slate-300 font-bold text-[9px] truncate max-w-[140px]">
+                    {String(component.datasheetRatings?.communication_interface || parameters.communication_interface || 'USB / RS485')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Calibration</span>
+                  <span className="font-mono text-emerald-300 font-bold text-[9px]">
+                    {String(component.datasheetRatings?.calibration_status || parameters.calibration_status || 'Factory Calibrated (NIST Traceable)')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Simulation Model</span>
+                  <span className="font-mono text-teal-300 font-bold text-[9px]">
+                    {Boolean(component.datasheetRatings?.simulation_model_available ?? true) ? 'Available (Behavioral MNA)' : 'None'}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Datasheet</span>
+                  <span className="font-mono text-indigo-400 font-bold text-[9px] truncate max-w-[140px]">
+                    {String(component.datasheetRatings?.datasheet_url || parameters.datasheet_url || 'Available online')}
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* VOLTAGE REGULATORS */}
           {type.startsWith('REGULATOR_') && (
             <div className="space-y-3">

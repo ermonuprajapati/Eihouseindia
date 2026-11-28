@@ -6118,6 +6118,179 @@ export function Studio3DCanvas({
             );
           }
 
+          if (
+            comp.templateId?.startsWith('meas_') ||
+            comp.type?.startsWith('METER_')
+          ) {
+            const isBenchtop = comp.type?.includes('BENCHTOP') || comp.type?.includes('DSO') || comp.type?.includes('MSO') || comp.type?.includes('SCOPE') || comp.type?.includes('GENERATOR') || comp.type?.includes('SPECTRUM') || comp.type?.includes('VNA') || comp.type?.includes('ANALYZER') || comp.type?.includes('CALIBRATOR');
+            const isClamp = comp.type?.includes('CLAMP');
+            const isPanel = comp.type?.includes('PANEL') || comp.type?.includes('ANALOG') || comp.type?.includes('DIGITAL_PANEL');
+
+            if (isClamp) {
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  {/* Clamp Meter Main Body */}
+                  <mesh position={[0, 10.0, 0]}>
+                    <boxGeometry args={[14.0, 22.0, 8.0]} />
+                    <meshBasicMaterial color={isSelected ? '#60A5FA' : '#EAB308'} />
+                  </mesh>
+                  {/* Clamp Top Jaw Loop */}
+                  <mesh position={[0, 24.0, 0]} rotation={[0, 0, 0]}>
+                    <cylinderGeometry args={[7.0, 7.0, 3.0, 16]} />
+                    <meshBasicMaterial color="#DC2626" />
+                  </mesh>
+                  {/* Clamp Jaw Center Cutout */}
+                  <mesh position={[0, 24.0, 0]} rotation={[0, 0, 0]}>
+                    <cylinderGeometry args={[4.5, 4.5, 3.2, 16]} />
+                    <meshBasicMaterial color="#0F172A" />
+                  </mesh>
+                  {/* LCD Display */}
+                  <mesh position={[0, 12.0, 4.2]}>
+                    <planeGeometry args={[9.0, 5.0]} />
+                    <meshBasicMaterial color="#10B981" />
+                  </mesh>
+                  {/* Rotary Dial */}
+                  <mesh position={[0, 5.0, 4.3]} rotation={[Math.PI / 2, 0, 0]}>
+                    <cylinderGeometry args={[3.0, 3.0, 1.0, 16]} />
+                    <meshBasicMaterial color="#1E293B" />
+                  </mesh>
+                  {renderInteractivePins(-1.0, 3.0, '#CBD5E1')}
+                </group>
+              );
+            }
+
+            if (isBenchtop) {
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  {/* Benchtop Main Chassis */}
+                  <mesh position={[0, 12.0, 0]}>
+                    <boxGeometry args={[34.0, 22.0, 18.0]} />
+                    <meshBasicMaterial color={isSelected ? '#60A5FA' : '#F8FAFC'} />
+                  </mesh>
+                  {/* Dark Front Bezel */}
+                  <mesh position={[0, 12.0, 9.2]}>
+                    <boxGeometry args={[32.0, 20.0, 1.0]} />
+                    <meshBasicMaterial color="#1E293B" />
+                  </mesh>
+                  {/* 7-Inch Color Display */}
+                  <mesh position={[-5.0, 13.0, 9.8]}>
+                    <planeGeometry args={[18.0, 12.0]} />
+                    <meshBasicMaterial color="#0284C7" />
+                  </mesh>
+                  {/* Channel BNC Input Jacks */}
+                  <mesh position={[9.0, 6.0, 10.2]} rotation={[Math.PI / 2, 0, 0]}>
+                    <cylinderGeometry args={[1.6, 1.6, 1.5, 12]} />
+                    <meshBasicMaterial color="#E2E8F0" />
+                  </mesh>
+                  <mesh position={[13.0, 6.0, 10.2]} rotation={[Math.PI / 2, 0, 0]}>
+                    <cylinderGeometry args={[1.6, 1.6, 1.5, 12]} />
+                    <meshBasicMaterial color="#E2E8F0" />
+                  </mesh>
+                  {renderInteractivePins(-1.0, 3.0, '#CBD5E1')}
+                </group>
+              );
+            }
+
+            if (isPanel) {
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  {/* Square Panel Meter Housing */}
+                  <mesh position={[0, 12.0, 0]}>
+                    <boxGeometry args={[22.0, 22.0, 12.0]} />
+                    <meshBasicMaterial color={isSelected ? '#60A5FA' : '#1E293B'} />
+                  </mesh>
+                  {/* Dial Face / Screen */}
+                  <mesh position={[0, 12.0, 6.2]}>
+                    <planeGeometry args={[18.0, 18.0]} />
+                    <meshBasicMaterial color="#F8FAFC" />
+                  </mesh>
+                  {/* Needle / Readout bar */}
+                  <mesh position={[0, 10.0, 6.3]}>
+                    <planeGeometry args={[12.0, 1.5]} />
+                    <meshBasicMaterial color="#DC2626" />
+                  </mesh>
+                  {renderInteractivePins(-1.0, 3.0, '#CBD5E1')}
+                </group>
+              );
+            }
+
+            // Default Handheld DMM Model
+            return (
+              <group
+                key={comp.id}
+                position={pos}
+                rotation={rot}
+                onPointerDown={handleCompPointerDown}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelectComponent(comp.id);
+                  onSelectWire(null);
+                }}
+              >
+                {/* Yellow Shock-Absorbing Holster */}
+                <mesh position={[0, 15.0, 0]}>
+                  <boxGeometry args={[18.0, 30.0, 8.0]} />
+                  <meshBasicMaterial color={isSelected ? '#60A5FA' : '#F59E0B'} />
+                </mesh>
+                {/* Dark Inner Instrument Case */}
+                <mesh position={[0, 15.0, 0.5]}>
+                  <boxGeometry args={[15.0, 27.0, 7.5]} />
+                  <meshBasicMaterial color="#334155" />
+                </mesh>
+                {/* Digital Backlit LCD Screen */}
+                <mesh position={[0, 22.0, 4.4]}>
+                  <planeGeometry args={[11.0, 6.5]} />
+                  <meshBasicMaterial color="#34D399" />
+                </mesh>
+                {/* Center Rotary Range Switch Knob */}
+                <mesh position={[0, 13.0, 4.5]} rotation={[Math.PI / 2, 0, 0]}>
+                  <cylinderGeometry args={[3.2, 3.2, 1.2, 16]} />
+                  <meshBasicMaterial color="#0F172A" />
+                </mesh>
+                {/* Positive (Red) & COM (Black) Banana Terminals */}
+                <mesh position={[3.5, 4.0, 4.5]} rotation={[Math.PI / 2, 0, 0]}>
+                  <cylinderGeometry args={[1.2, 1.2, 1.0, 12]} />
+                  <meshBasicMaterial color="#EF4444" />
+                </mesh>
+                <mesh position={[-3.5, 4.0, 4.5]} rotation={[Math.PI / 2, 0, 0]}>
+                  <cylinderGeometry args={[1.2, 1.2, 1.0, 12]} />
+                  <meshBasicMaterial color="#1E293B" />
+                </mesh>
+                {renderInteractivePins(-1.0, 3.0, '#CBD5E1')}
+              </group>
+            );
+          }
+
           if (comp.type === 'ARDUINO_NANO') {
             const isBurned = Boolean(simState?.status === 'BURNED' || simState?.burned);
             return (
@@ -8203,6 +8376,19 @@ export function Studio3DCanvas({
             : pin.toLowerCase().includes('a2')
             ? 'Coil Terminal A2 (-)'
             : `Terminal ${pin} · Power / Auxiliary Contact`;
+        } else if (
+          comp?.type?.startsWith('METER_') ||
+          comp?.templateId?.startsWith('meas_')
+        ) {
+          pinLabel = pin === 'pos'
+            ? 'Terminal (+) / Input / High'
+            : pin === 'neg'
+            ? 'Terminal (-) / COM / Ground'
+            : pin === 'aux'
+            ? 'Terminal (Aux / Current / CT)'
+            : pin === 'gnd'
+            ? 'Ground / Protective Earth'
+            : `Terminal ${pin} · Instrument Port`;
         }
 
         // 2. Resolve Breadboard Hole Placement:
