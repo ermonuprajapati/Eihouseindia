@@ -13,6 +13,17 @@ import {
   Check,
   Quote,
   Compass,
+  Zap,
+  Cog,
+  Landmark,
+  BrainCircuit,
+  Cloud,
+  Terminal,
+  Layers,
+  FileCheck2,
+  GitBranch,
+  Activity,
+  Award,
 } from 'lucide-react';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
@@ -49,6 +60,7 @@ export const metadata: Metadata = {
 const MANDATE_PILLARS = [
   {
     number: '01',
+    tag: 'EDA · 3D SIMULATION · PARAMETRIC',
     icon: FlaskConical,
     title: 'Browser-Native Computational & Simulation Infrastructure',
     description:
@@ -56,6 +68,7 @@ const MANDATE_PILLARS = [
   },
   {
     number: '02',
+    tag: 'PCB · FIRMWARE · CAD/CAM · EDGE AI',
     icon: Cpu,
     title: 'Deep-Tech Cross-Disciplinary R&D',
     description:
@@ -63,6 +76,7 @@ const MANDATE_PILLARS = [
   },
   {
     number: '03',
+    tag: '3D PRINT · HARDWARE KITS · MODULAR',
     icon: Wrench,
     title: 'Indigenous Manufacturing & Engineered Systems',
     description:
@@ -73,6 +87,8 @@ const MANDATE_PILLARS = [
 const ENTERPRISE_DIVISIONS = [
   {
     number: '01',
+    accent: 'border-t-blue-600',
+    badgeColor: 'text-blue-700 bg-blue-50 border-blue-200',
     title: 'Digital Engineering Platforms & Parametric Intelligence',
     description:
       'EI House engineers cloud-accessible software tools and structured technical repositories built to accelerate hardware and systems design workflows globally:',
@@ -96,6 +112,8 @@ const ENTERPRISE_DIVISIONS = [
   },
   {
     number: '02',
+    accent: 'border-t-[#0B1528]',
+    badgeColor: 'text-slate-700 bg-slate-100 border-slate-200',
     title: 'Turnkey R&D & Multi-Disciplinary Product Engineering',
     description:
       'Anchored by deep Electronics R&D expertise, our Research and Development division partners with enterprises, startups, and research bodies to take mission-critical concepts from feasibility studies to production-ready prototypes:',
@@ -127,6 +145,8 @@ const ENTERPRISE_DIVISIONS = [
   },
   {
     number: '03',
+    accent: 'border-t-amber-500',
+    badgeColor: 'text-amber-700 bg-amber-50 border-amber-200',
     title: 'Engineered Products, Hardware Kits & Modular Technical Systems',
     description:
       'EI House designs, manufactures, and distributes standardized hardware platforms and technical systems engineered to strict tolerances:',
@@ -154,6 +174,8 @@ const ENTERPRISE_DIVISIONS = [
   },
   {
     number: '04',
+    accent: 'border-t-emerald-600',
+    badgeColor: 'text-emerald-700 bg-emerald-50 border-emerald-200',
     title: 'Institutional Infrastructure, Technical Publishing & Collaborative Network',
     description:
       'EI House strengthens national and global engineering capability through physical laboratory infrastructure, peer-reviewed literature, and an active practitioner network:',
@@ -181,36 +203,42 @@ const CAPABILITY_MATRIX = [
   {
     branch: 'Electronics & Embedded R&D',
     code: '01 · ELEC / EMBD',
+    icon: Cpu,
     capabilities:
       'Multi-layer PCB architecture, EMC/EMI compliance, signal integrity, analog/mixed-signal design, ARM/STM32/ESP32/RISC-V firmware, RTOS, parametric component engineering',
   },
   {
     branch: 'Electrical & Power Systems',
     code: '02 · PWR / IND',
+    icon: Zap,
     capabilities:
       'Power electronics, custom magnetics, BLDC/servo drives, industrial PLC automation, power quality & grid-scale diagnostics',
   },
   {
     branch: 'Mechanical & Additive Mfg.',
     code: '03 · MECH / CAD',
+    icon: Cog,
     capabilities:
       '3D CAD/CAM modeling, robotics & kinematics, industrial FDM/resin 3D printing, functional enclosures, modular mechanical block systems',
   },
   {
     branch: 'Civil & Smart Infrastructure',
     code: '04 · CIV / INFRA',
+    icon: Landmark,
     capabilities:
       'Architectural & structural 3D scale modeling, smart-city sensor networks, structural health telemetry, sustainable infrastructure instrumentation',
   },
   {
     branch: 'Computer Science & Edge AI',
     code: '05 · CS / TINYML',
+    icon: BrainCircuit,
     capabilities:
       'TinyML & neural inference on MCUs, embedded computer vision, algorithmic system design, intelligent automation',
   },
   {
     branch: 'Information Technology & Cloud',
     code: '06 · IT / CLOUD',
+    icon: Cloud,
     capabilities:
       'Enterprise web & cloud platforms, industrial IoT dashboards, real-time telemetry pipelines, browser-based EDA & computational software',
   },
@@ -218,21 +246,25 @@ const CAPABILITY_MATRIX = [
 
 const TECHNICAL_COMMAND_2X2 = [
   {
+    icon: Layers,
     title: 'Hardware & PCB Architecture',
     detail:
       'Schematic capture, high-density multi-layer layout, DFM/DFA optimization, power distribution networks, and hardware bring-up/debugging.',
   },
   {
+    icon: Terminal,
     title: 'Embedded & Firmware Engineering',
     detail:
       'Bare-metal C/C++, RTOS integration, peripheral driver architecture, and industrial communication protocols across modern silicon architectures.',
   },
   {
+    icon: GitBranch,
     title: 'Cross-Domain Systems Integration',
     detail:
       'Unifying electronics hardware with mechanical CAD enclosures, 3D additive manufacturing, sensor telemetry, and cloud interfaces.',
   },
   {
+    icon: FileCheck2,
     title: 'Engineering Standardization',
     detail:
       "Architecting EI House's datasheet-accurate component taxonomy, virtual lab simulation models, and institutional laboratory frameworks.",
@@ -242,31 +274,37 @@ const TECHNICAL_COMMAND_2X2 = [
 const LIFECYCLE_STAGES = [
   {
     step: '01',
+    icon: Compass,
     title: 'System Architecture & Specification',
     desc: 'Defining rigorous electrical, mechanical, structural, thermal, and software requirements.',
   },
   {
     step: '02',
+    icon: FlaskConical,
     title: 'Digital Simulation & Parametric Verification',
     desc: 'Validating circuit behavior, component footprints, and CAD tolerances via Online EDA, Virtual Labs, and computational tools.',
   },
   {
     step: '03',
+    icon: Cpu,
     title: 'Cross-Domain Engineering',
     desc: 'Executing parallel PCB design, embedded firmware, mechanical/structural modeling, and enterprise software development.',
   },
   {
     step: '04',
+    icon: Wrench,
     title: 'Precision Prototyping & Additive Manufacturing',
     desc: 'Fabricating functional enclosures and mechanical assemblies through industrial 3D printing and indigenous board bring-up.',
   },
   {
     step: '05',
+    icon: Activity,
     title: 'Bench Validation & Quality Assurance',
     desc: 'Conducting oscilloscope and logic-analyzer diagnostics, stress testing, and technical documentation audits.',
   },
   {
     step: '06',
+    icon: Award,
     title: 'Production Deployment & Lifecycle Support',
     desc: 'Delivering turnkey enterprise R&D prototypes, standardized engineering kits, or institutional innovation centers.',
   },
@@ -292,8 +330,16 @@ const GOVERNANCE_FACTS = [
     label: 'Operational Jurisdiction',
     value: 'Pan-India Operations & Global Digital Platform (eihouseindia.in)',
   },
-  { label: 'Founder & Principal R&D Desk', value: SITE_CONFIG.founder.email },
-  { label: 'Corporate & Institutional Desk', value: SITE_CONFIG.emails.info },
+  {
+    label: 'Founder & Principal R&D Desk',
+    value: SITE_CONFIG.founder.email,
+    href: `mailto:${SITE_CONFIG.founder.email}`,
+  },
+  {
+    label: 'Corporate & Institutional Desk',
+    value: SITE_CONFIG.emails.info,
+    href: `mailto:${SITE_CONFIG.emails.info}`,
+  },
 ];
 
 const INSTITUTIONAL_PRINCIPLES = [
@@ -328,69 +374,119 @@ export default function AboutPage() {
 
       <main className="flex-1">
         {/* HERO SECTION */}
-        <section className="border-b border-slate-200 bg-[#FAFBFD] py-20 sm:py-28">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div className="max-w-5xl space-y-6">
-              <div className="inline-flex items-center gap-2 border border-slate-300 bg-white px-3.5 py-1 text-[11px] font-mono font-semibold uppercase tracking-[0.14em] text-slate-700">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#1D4ED8]" />
-                <span>Engineering &amp; Deep-Tech Enterprise · India &amp; Global</span>
+        <section className="relative overflow-hidden border-b border-slate-200 bg-[#FAFBFD] py-20 sm:py-24">
+          {/* Subtle Engineering Blueprint Grid Overlay */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-[0.35]"
+            style={{
+              backgroundImage:
+                'linear-gradient(to right, #e2e8f0 1px, transparent 1px), linear-gradient(to bottom, #e2e8f0 1px, transparent 1px)',
+              backgroundSize: '48px 48px',
+              maskImage: 'radial-gradient(ellipse 80% 70% at 50% 30%, #000 40%, transparent 100%)',
+              WebkitMaskImage:
+                'radial-gradient(ellipse 80% 70% at 50% 30%, #000 40%, transparent 100%)',
+            }}
+          />
+
+          <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+              {/* Main Typographic Hero */}
+              <div className="lg:col-span-8 space-y-6">
+                <div className="inline-flex items-center gap-2 border border-slate-300 bg-white px-3.5 py-1.5 text-[11px] font-mono font-semibold uppercase tracking-[0.14em] text-slate-700 shadow-xs">
+                  <span className="h-2 w-2 rounded-full bg-[#1D4ED8]" />
+                  <span>Engineering &amp; Deep-Tech Enterprise · India &amp; Global</span>
+                </div>
+
+                <div className="space-y-2.5">
+                  <h1 className="font-display text-4xl sm:text-5xl lg:text-[52px] font-bold tracking-tight text-[#0B1528] leading-[1.08]">
+                    Engineering Innovation House (EI House)
+                  </h1>
+                  <p className="font-mono text-sm sm:text-base font-semibold uppercase tracking-[0.14em] text-[#1D4ED8]">
+                    Where Ideas Become Things.
+                  </p>
+                </div>
+
+                <p className="text-lg sm:text-xl font-medium text-[#0B1528] leading-snug">
+                  A Full-Spectrum Deep-Tech, Multi-Disciplinary R&amp;D, Digital EDA &amp; Precision
+                  Hardware Engineering Enterprise.
+                </p>
+
+                <div className="space-y-4 text-base text-slate-600 leading-relaxed">
+                  <p>
+                    Engineering Innovation House (EI House) is an integrated, research-driven
+                    engineering and technology enterprise operating at the convergence of{' '}
+                    <strong className="text-[#0B1528] font-semibold">
+                      Electronics, Electrical, Mechanical, Civil, Computer Science, and Information
+                      Technology
+                    </strong>
+                    . Architected by seasoned Electronics R&amp;D leadership, EI House unifies
+                    cloud-based Electronic Design Automation (EDA), interactive virtual
+                    laboratories, parametric semiconductor intelligence, turnkey industrial R&amp;D,
+                    precision 3D additive manufacturing, engineered hardware kits, and modular
+                    technical construction systems under a single institutional framework.
+                  </p>
+                  <p>
+                    Headquartered in India with a global digital footprint, EI House serves
+                    industrial enterprises, hardware startups, infrastructure developers, research
+                    laboratories, and premier academic institutions—bridging deep theoretical science
+                    with production-grade engineering execution.
+                  </p>
+                </div>
+
+                <div className="pt-2 flex flex-wrap items-center gap-3">
+                  <Button
+                    asChild
+                    size="lg"
+                    className="bg-[#0B1528] hover:bg-[#172D4D] text-white rounded-md px-6 font-medium shadow-sm"
+                  >
+                    <Link href="/engineering-lab">
+                      <span>Explore Ecosystem</span>
+                      <ArrowRight className="h-4 w-4 ml-2" />
+                    </Link>
+                  </Button>
+                  <Button
+                    asChild
+                    variant="outline"
+                    size="lg"
+                    className="border-slate-300 text-slate-800 hover:bg-slate-100 rounded-md px-6 font-medium bg-white"
+                  >
+                    <Link href="/contact">Consult R&amp;D Desk</Link>
+                  </Button>
+                </div>
               </div>
 
-              <div className="space-y-3">
-                <h1 className="font-display text-4xl sm:text-5xl lg:text-[54px] font-bold tracking-tight text-[#0B1528] leading-[1.08]">
-                  Engineering Innovation House (EI House)
-                </h1>
-                <p className="font-mono text-sm sm:text-base font-semibold uppercase tracking-[0.14em] text-[#1D4ED8]">
-                  Where Ideas Become Things.
-                </p>
-              </div>
-
-              <p className="text-xl sm:text-2xl font-medium text-[#0B1528] leading-snug max-w-4xl">
-                A Full-Spectrum Deep-Tech, Multi-Disciplinary R&amp;D, Digital EDA &amp; Precision
-                Hardware Engineering Enterprise.
-              </p>
-
-              <div className="space-y-4 text-base sm:text-lg text-slate-600 leading-relaxed max-w-4xl">
-                <p>
-                  Engineering Innovation House (EI House) is an integrated, research-driven
-                  engineering and technology enterprise operating at the convergence of{' '}
-                  <strong className="text-[#0B1528] font-semibold">
-                    Electronics, Electrical, Mechanical, Civil, Computer Science, and Information
-                    Technology
-                  </strong>
-                  . Architected by seasoned Electronics R&amp;D leadership, EI House unifies
-                  cloud-based Electronic Design Automation (EDA), interactive virtual laboratories,
-                  parametric semiconductor intelligence, turnkey industrial R&amp;D, precision 3D
-                  additive manufacturing, engineered hardware kits, and modular technical
-                  construction systems under a single institutional framework.
-                </p>
-                <p>
-                  Headquartered in India with a global digital footprint, EI House serves industrial
-                  enterprises, hardware startups, infrastructure developers, research laboratories,
-                  and premier academic institutions—bridging deep theoretical science with
-                  production-grade engineering execution.
-                </p>
-              </div>
-
-              <div className="pt-4 flex flex-wrap items-center gap-3">
-                <Button
-                  asChild
-                  size="lg"
-                  className="bg-[#0B1528] hover:bg-[#172D4D] text-white rounded-md px-6 font-medium"
-                >
-                  <Link href="/engineering-lab">
-                    <span>Explore Ecosystem</span>
-                    <ArrowRight className="h-4 w-4 ml-2" />
-                  </Link>
-                </Button>
-                <Button
-                  asChild
-                  variant="outline"
-                  size="lg"
-                  className="border-slate-300 text-slate-800 hover:bg-slate-100 rounded-md px-6 font-medium bg-white"
-                >
-                  <Link href="/contact">Consult R&amp;D Desk</Link>
-                </Button>
+              {/* Right Column: Enterprise Architecture Spec Card */}
+              <div className="lg:col-span-4">
+                <div className="border border-slate-200 bg-white shadow-sm">
+                  <div className="bg-[#0B1528] text-white px-5 py-3.5 flex items-center justify-between">
+                    <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-blue-300">
+                      Enterprise Telemetry
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 text-[10px] font-mono text-emerald-400">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                      ACTIVE
+                    </span>
+                  </div>
+                  <div className="divide-y divide-slate-100">
+                    {[
+                      { k: 'Engineering Disciplines', v: '06 Core Branches' },
+                      { k: 'Operating Divisions', v: '04 Integrated Pillars' },
+                      { k: 'R&D Methodology', v: '06-Stage Lifecycle' },
+                      { k: 'Digital Platform', v: 'Browser-Native 3D EDA' },
+                      { k: 'Jurisdiction', v: 'Pan-India & Global' },
+                    ].map((row) => (
+                      <div key={row.k} className="px-5 py-3.5 flex items-center justify-between text-xs">
+                        <span className="text-slate-500 font-medium">{row.k}</span>
+                        <span className="font-mono font-semibold text-[#0B1528]">{row.v}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="bg-[#FAFBFD] border-t border-slate-200 px-5 py-3 flex items-center justify-between text-[11px]">
+                    <span className="font-mono text-slate-500">DOMAIN</span>
+                    <span className="font-mono font-semibold text-[#1D4ED8]">{SITE_CONFIG.domain}</span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -399,14 +495,14 @@ export default function AboutPage() {
         {/* SECTION 1: Institutional Mandate & Engineering Philosophy */}
         <section className="border-b border-slate-200 bg-white py-20 sm:py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
               {/* Left: Narrative Prose */}
               <div className="lg:col-span-5 space-y-6">
-                <div className="space-y-2">
+                <div className="space-y-2.5">
                   <p className="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#1D4ED8]">
                     01 · Institutional Mandate &amp; Philosophy
                   </p>
-                  <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0B1528]">
+                  <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0B1528] leading-[1.15]">
                     Eliminating Silos Across Physical and Digital Engineering
                   </h2>
                 </div>
@@ -428,6 +524,14 @@ export default function AboutPage() {
                     vertically integrated engineering continuum:
                   </p>
                 </div>
+
+                <div className="border border-slate-200 bg-[#FAFBFD] p-4 flex items-center gap-3 text-xs text-slate-600">
+                  <ShieldCheck className="h-5 w-5 text-[#1D4ED8] shrink-0" />
+                  <span>
+                    Unified execution from <strong>browser-based simulation</strong> to{' '}
+                    <strong>bench-validated hardware</strong>.
+                  </span>
+                </div>
               </div>
 
               {/* Right: 3 Structured Vertical Pillar Cards */}
@@ -437,17 +541,22 @@ export default function AboutPage() {
                   return (
                     <div
                       key={pillar.number}
-                      className="border border-slate-200 bg-[#FAFBFD] p-6 transition-colors hover:border-slate-300"
+                      className="group border border-slate-200 border-l-4 border-l-[#0B1528] bg-[#FAFBFD] p-6 transition-all hover:bg-white hover:shadow-sm"
                     >
                       <div className="flex items-start gap-4">
-                        <div className="h-10 w-10 shrink-0 border border-slate-200 bg-white flex items-center justify-center text-[#0B1528]">
+                        <div className="h-11 w-11 shrink-0 border border-slate-200 bg-white flex items-center justify-center text-[#0B1528] group-hover:border-[#1D4ED8] group-hover:text-[#1D4ED8] transition-colors">
                           <Icon className="h-5 w-5" />
                         </div>
-                        <div className="space-y-1.5">
-                          <p className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#1D4ED8]">
-                            Pillar {pillar.number}
-                          </p>
-                          <h3 className="font-display text-lg font-semibold text-[#0B1528]">
+                        <div className="space-y-1.5 flex-1">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#1D4ED8]">
+                              Pillar {pillar.number}
+                            </span>
+                            <span className="text-[10px] font-mono text-slate-500 bg-white border border-slate-200 px-2 py-0.5">
+                              {pillar.tag}
+                            </span>
+                          </div>
+                          <h3 className="font-display text-lg font-bold text-[#0B1528]">
                             {pillar.title}
                           </h3>
                           <p className="text-sm text-slate-600 leading-relaxed">
@@ -466,7 +575,7 @@ export default function AboutPage() {
         {/* SECTION 2: Core Enterprise Divisions (2x2 Grid) */}
         <section className="border-b border-slate-200 bg-[#FAFBFD] py-20 sm:py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-12">
-            <div className="max-w-3xl space-y-2">
+            <div className="max-w-3xl space-y-2.5">
               <p className="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#1D4ED8]">
                 02 · Operating Architecture
               </p>
@@ -485,12 +594,14 @@ export default function AboutPage() {
                 return (
                   <div
                     key={div.number}
-                    className="flex flex-col justify-between border border-slate-200 bg-white p-7 sm:p-8 transition-colors hover:border-slate-300"
+                    className={`group flex flex-col justify-between border border-slate-200 border-t-4 ${div.accent} bg-white p-7 sm:p-8 transition-all hover:shadow-md`}
                   >
                     <div className="space-y-5">
                       <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-                        <span className="font-mono text-2xl font-bold text-slate-300">
-                          {div.number}
+                        <span
+                          className={`font-mono text-xs font-bold px-2.5 py-1 border ${div.badgeColor}`}
+                        >
+                          DIVISION {div.number}
                         </span>
                         <div className="h-9 w-9 border border-slate-200 bg-[#FAFBFD] flex items-center justify-center text-[#0B1528]">
                           <Icon className="h-4 w-4" />
@@ -506,7 +617,10 @@ export default function AboutPage() {
 
                       <ul className="space-y-3 pt-1">
                         {div.items.map((item) => (
-                          <li key={item.label} className="flex items-start gap-2.5 text-sm text-slate-600 leading-relaxed">
+                          <li
+                            key={item.label}
+                            className="flex items-start gap-2.5 text-sm text-slate-600 leading-relaxed"
+                          >
                             <Check className="h-4 w-4 text-[#1D4ED8] shrink-0 mt-1" />
                             <span>
                               <strong className="text-[#0B1528] font-semibold">{item.label}:</strong>{' '}
@@ -523,7 +637,7 @@ export default function AboutPage() {
                         className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#0B1528] hover:text-[#1D4ED8] transition-colors"
                       >
                         <span>{div.cta}</span>
-                        <ArrowUpRight className="h-3.5 w-3.5" />
+                        <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                       </Link>
                     </div>
                   </div>
@@ -536,47 +650,62 @@ export default function AboutPage() {
         {/* SECTION 3: Multi-Disciplinary Capability Matrix */}
         <section className="border-b border-slate-200 bg-white py-20 sm:py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-10">
-            <div className="max-w-2xl space-y-2">
-              <p className="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#1D4ED8]">
-                03 · Technical Scope
-              </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0B1528]">
-                Multi-Disciplinary Capability Matrix
-              </h2>
-              <p className="text-base text-slate-600">
-                Cross-domain engineering execution across six foundational branches.
-              </p>
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div className="max-w-2xl space-y-2.5">
+                <p className="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#1D4ED8]">
+                  03 · Technical Scope
+                </p>
+                <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0B1528]">
+                  Multi-Disciplinary Capability Matrix
+                </h2>
+                <p className="text-base text-slate-600">
+                  Cross-domain engineering execution across six foundational branches.
+                </p>
+              </div>
+              <Link
+                href="/components"
+                className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold uppercase tracking-wider text-[#0B1528] hover:text-[#1D4ED8] border border-slate-200 px-3.5 py-2 bg-[#FAFBFD]"
+              >
+                <Layers className="h-3.5 w-3.5" />
+                <span>Explore Component Taxonomy</span>
+              </Link>
             </div>
 
-            <div className="overflow-x-auto border border-slate-200">
+            <div className="overflow-x-auto border border-slate-200 shadow-xs">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-[#FAFBFD]">
-                    <th className="py-3.5 px-5 text-xs font-mono font-semibold uppercase tracking-wider text-slate-500 w-56">
+                  <tr className="border-b border-slate-200 bg-[#0B1528] text-white">
+                    <th className="py-3.5 px-5 text-[11px] font-mono font-semibold uppercase tracking-wider w-48">
                       Discipline Code
                     </th>
-                    <th className="py-3.5 px-5 text-xs font-mono font-semibold uppercase tracking-wider text-slate-500 w-72">
+                    <th className="py-3.5 px-5 text-[11px] font-mono font-semibold uppercase tracking-wider w-72">
                       Engineering Branch
                     </th>
-                    <th className="py-3.5 px-5 text-xs font-mono font-semibold uppercase tracking-wider text-slate-500">
+                    <th className="py-3.5 px-5 text-[11px] font-mono font-semibold uppercase tracking-wider">
                       Core Capabilities &amp; Technical Deliverables
                     </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200 text-sm">
-                  {CAPABILITY_MATRIX.map((row) => (
-                    <tr key={row.branch} className="hover:bg-slate-50/70 transition-colors">
-                      <td className="py-4 px-5 font-mono text-xs font-semibold text-[#1D4ED8] whitespace-nowrap align-top">
-                        {row.code}
-                      </td>
-                      <td className="py-4 px-5 font-display font-semibold text-[#0B1528] align-top">
-                        {row.branch}
-                      </td>
-                      <td className="py-4 px-5 text-slate-600 leading-relaxed align-top">
-                        {row.capabilities}
-                      </td>
-                    </tr>
-                  ))}
+                  {CAPABILITY_MATRIX.map((row) => {
+                    const Icon = row.icon;
+                    return (
+                      <tr key={row.branch} className="hover:bg-slate-50/90 transition-colors">
+                        <td className="py-4 px-5 font-mono text-xs font-semibold text-[#1D4ED8] whitespace-nowrap align-top">
+                          {row.code}
+                        </td>
+                        <td className="py-4 px-5 font-display font-semibold text-[#0B1528] align-top">
+                          <span className="inline-flex items-center gap-2">
+                            <Icon className="h-4 w-4 text-slate-500 shrink-0" />
+                            <span>{row.branch}</span>
+                          </span>
+                        </td>
+                        <td className="py-4 px-5 text-slate-600 leading-relaxed align-top">
+                          {row.capabilities}
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -586,7 +715,7 @@ export default function AboutPage() {
         {/* SECTION 4: Founder & Principal R&D Leadership */}
         <section id="founder" className="border-b border-slate-200 bg-[#FAFBFD] py-20 sm:py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-10">
-            <div className="max-w-2xl space-y-2">
+            <div className="max-w-2xl space-y-2.5">
               <p className="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#1D4ED8]">
                 04 · Executive Dossier
               </p>
@@ -595,12 +724,25 @@ export default function AboutPage() {
               </h2>
             </div>
 
-            <div className="border border-slate-200 bg-white p-7 sm:p-10">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+            <div className="border border-slate-200 bg-white shadow-sm overflow-hidden">
+              {/* Executive Dark Accent Strip */}
+              <div className="bg-[#0B1528] px-7 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-white">
+                <div className="flex items-center gap-2.5">
+                  <span className="h-2 w-2 rounded-full bg-amber-400" />
+                  <span className="font-mono text-xs uppercase tracking-widest text-slate-200">
+                    Principal Leadership &amp; Technical Governance
+                  </span>
+                </div>
+                <span className="font-mono text-[11px] text-blue-300">
+                  Electronics R&amp;D Engineer | Hardware &amp; Systems Architect | Technology Entrepreneur
+                </span>
+              </div>
+
+              <div className="p-7 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
                 {/* Identity Column */}
                 <div className="lg:col-span-4 space-y-6">
                   <div className="flex items-center gap-4">
-                    <div className="h-24 w-24 shrink-0 overflow-hidden border border-slate-200 bg-slate-100">
+                    <div className="h-24 w-24 shrink-0 overflow-hidden border-2 border-slate-200 bg-slate-100 shadow-xs">
                       <Image
                         src={SITE_CONFIG.founder.avatarImage}
                         alt="Er. Monu Prajapati — Founder, Proprietor & Principal R&D Architect"
@@ -613,18 +755,15 @@ export default function AboutPage() {
                       <h3 className="font-display text-2xl font-bold text-[#0B1528] leading-tight">
                         Er. Monu Prajapati
                       </h3>
-                      <p className="text-xs font-medium text-slate-600 mt-1">
-                        Founder, Proprietor &amp; Principal R&amp;D Architect · Engineering Innovation House
+                      <p className="text-xs font-medium text-slate-600 mt-1 leading-relaxed">
+                        Founder, Proprietor &amp; Principal R&amp;D Architect · Engineering
+                        Innovation House
                       </p>
                     </div>
                   </div>
 
-                  <p className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#1D4ED8] border-y border-slate-100 py-2.5">
-                    Electronics R&amp;D Engineer | Hardware &amp; Systems Architect | Technology Entrepreneur
-                  </p>
-
-                  <div className="space-y-2 text-xs">
-                    <div className="flex items-center justify-between">
+                  <div className="border border-slate-200 bg-[#FAFBFD] p-4 space-y-2.5 text-xs">
+                    <div className="flex items-center justify-between gap-2">
                       <span className="text-slate-500">Executive Desk</span>
                       <a
                         href={`mailto:${SITE_CONFIG.founder.email}`}
@@ -633,9 +772,13 @@ export default function AboutPage() {
                         {SITE_CONFIG.founder.email}
                       </a>
                     </div>
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-2 border-t border-slate-200 pt-2">
                       <span className="text-slate-500">Primary Domain</span>
                       <span className="font-medium text-[#0B1528]">Electronics &amp; Embedded R&amp;D</span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2 border-t border-slate-200 pt-2">
+                      <span className="text-slate-500">Jurisdiction</span>
+                      <span className="font-medium text-[#0B1528]">India &amp; Global</span>
                     </div>
                   </div>
                 </div>
@@ -682,7 +825,7 @@ export default function AboutPage() {
                     </p>
                   </div>
 
-                  <blockquote className="border-l-2 border-[#0B1528] bg-[#FAFBFD] p-5 sm:p-6">
+                  <blockquote className="border-l-4 border-[#1D4ED8] bg-[#FAFBFD] p-5 sm:p-6">
                     <div className="flex items-start gap-3">
                       <Quote className="h-5 w-5 text-[#1D4ED8] shrink-0 mt-0.5" />
                       <div className="space-y-2">
@@ -705,14 +848,23 @@ export default function AboutPage() {
                       Core Technical Command of the Founder
                     </p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      {TECHNICAL_COMMAND_2X2.map((cmd) => (
-                        <div key={cmd.title} className="border border-slate-200 bg-[#FAFBFD] p-4 space-y-1.5">
-                          <h4 className="font-display text-sm font-bold text-[#0B1528]">
-                            {cmd.title}
-                          </h4>
-                          <p className="text-xs text-slate-600 leading-relaxed">{cmd.detail}</p>
-                        </div>
-                      ))}
+                      {TECHNICAL_COMMAND_2X2.map((cmd) => {
+                        const CmdIcon = cmd.icon;
+                        return (
+                          <div
+                            key={cmd.title}
+                            className="border border-slate-200 bg-[#FAFBFD] p-4 space-y-2 hover:border-slate-300 transition-colors"
+                          >
+                            <div className="flex items-center gap-2">
+                              <CmdIcon className="h-4 w-4 text-[#1D4ED8] shrink-0" />
+                              <h4 className="font-display text-sm font-bold text-[#0B1528]">
+                                {cmd.title}
+                              </h4>
+                            </div>
+                            <p className="text-xs text-slate-600 leading-relaxed">{cmd.detail}</p>
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
                 </div>
@@ -724,7 +876,7 @@ export default function AboutPage() {
         {/* SECTION 5: The EI House Engineering Lifecycle (01 to 06) */}
         <section className="border-b border-slate-200 bg-white py-20 sm:py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-12">
-            <div className="max-w-3xl space-y-2">
+            <div className="max-w-3xl space-y-2.5">
               <p className="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#1D4ED8]">
                 05 · Methodology
               </p>
@@ -738,15 +890,24 @@ export default function AboutPage() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-slate-200 border border-slate-200">
-              {LIFECYCLE_STAGES.map((stage) => (
-                <div key={stage.step} className="bg-white p-6 sm:p-7 space-y-3">
-                  <span className="inline-block font-mono text-xs font-bold text-[#1D4ED8] border border-blue-200 bg-blue-50 px-2 py-0.5">
-                    {stage.step}
-                  </span>
-                  <h3 className="font-display text-lg font-bold text-[#0B1528]">{stage.title}</h3>
-                  <p className="text-sm text-slate-600 leading-relaxed">{stage.desc}</p>
-                </div>
-              ))}
+              {LIFECYCLE_STAGES.map((stage) => {
+                const StageIcon = stage.icon;
+                return (
+                  <div
+                    key={stage.step}
+                    className="bg-white p-6 sm:p-7 space-y-3 hover:bg-[#FAFBFD] transition-colors"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="inline-block font-mono text-xs font-bold text-[#1D4ED8] border border-blue-200 bg-blue-50 px-2.5 py-0.5">
+                        STAGE {stage.step}
+                      </span>
+                      <StageIcon className="h-4 w-4 text-slate-400" />
+                    </div>
+                    <h3 className="font-display text-lg font-bold text-[#0B1528]">{stage.title}</h3>
+                    <p className="text-sm text-slate-600 leading-relaxed">{stage.desc}</p>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </section>
@@ -754,7 +915,7 @@ export default function AboutPage() {
         {/* SECTION 6: Corporate Fact Sheet & Governance Table */}
         <section className="border-b border-slate-200 bg-[#FAFBFD] py-20 sm:py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-8">
-            <div className="max-w-2xl space-y-2">
+            <div className="max-w-2xl space-y-2.5">
               <p className="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#1D4ED8]">
                 06 · Institutional Registry
               </p>
@@ -763,7 +924,7 @@ export default function AboutPage() {
               </h2>
             </div>
 
-            <div className="border border-slate-200 bg-white overflow-hidden">
+            <div className="border border-slate-200 bg-white overflow-hidden shadow-xs">
               <table className="w-full text-left border-collapse">
                 <tbody className="divide-y divide-slate-200 text-sm">
                   {GOVERNANCE_FACTS.map((item) => (
@@ -772,7 +933,16 @@ export default function AboutPage() {
                         {item.label}
                       </th>
                       <td className="py-3.5 px-6 text-[#0B1528] font-medium align-top">
-                        {item.value}
+                        {item.href ? (
+                          <a
+                            href={item.href}
+                            className="font-mono text-[#1D4ED8] hover:underline"
+                          >
+                            {item.value}
+                          </a>
+                        ) : (
+                          item.value
+                        )}
                       </td>
                     </tr>
                   ))}
@@ -785,17 +955,28 @@ export default function AboutPage() {
         {/* SECTION 7: Strategic Vision & Institutional Principles */}
         <section className="border-b border-slate-200 bg-white py-20 sm:py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-12">
-            <div className="border border-slate-200 bg-[#0B1528] text-white p-8 sm:p-12 space-y-4">
-              <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.14em] text-blue-300">
-                <Compass className="h-4 w-4" />
-                <span>Strategic Vision</span>
+            <div className="relative overflow-hidden border border-slate-800 bg-[#0B1528] text-white p-8 sm:p-12 space-y-4">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 opacity-10"
+                style={{
+                  backgroundImage:
+                    'linear-gradient(to right, #94a3b8 1px, transparent 1px), linear-gradient(to bottom, #94a3b8 1px, transparent 1px)',
+                  backgroundSize: '36px 36px',
+                }}
+              />
+              <div className="relative z-10 space-y-4">
+                <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.14em] text-blue-300">
+                  <Compass className="h-4 w-4" />
+                  <span>Strategic Vision</span>
+                </div>
+                <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight max-w-4xl leading-snug">
+                  &ldquo;To establish Engineering Innovation House among India&apos;s foremost
+                  multi-disciplinary engineering and technology enterprises—setting the benchmark for
+                  integrated digital design platforms, indigenous hardware and STEM manufacturing, and
+                  production-grade R&amp;D across all core technical disciplines.&rdquo;
+                </h2>
               </div>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight max-w-4xl leading-snug">
-                &ldquo;To establish Engineering Innovation House among India&apos;s foremost
-                multi-disciplinary engineering and technology enterprises—setting the benchmark for
-                integrated digital design platforms, indigenous hardware and STEM manufacturing, and
-                production-grade R&amp;D across all core technical disciplines.&rdquo;
-              </h2>
             </div>
 
             <div className="space-y-6">
@@ -804,7 +985,10 @@ export default function AboutPage() {
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
                 {INSTITUTIONAL_PRINCIPLES.map((p) => (
-                  <div key={p.number} className="border border-slate-200 bg-[#FAFBFD] p-6 space-y-2.5">
+                  <div
+                    key={p.number}
+                    className="border border-slate-200 border-t-2 border-t-[#1D4ED8] bg-[#FAFBFD] p-6 space-y-2.5"
+                  >
                     <span className="font-mono text-xs font-bold text-[#1D4ED8]">{p.number}</span>
                     <h4 className="font-display text-base font-bold text-[#0B1528]">{p.title}</h4>
                     <p className="text-xs text-slate-600 leading-relaxed">{p.desc}</p>
