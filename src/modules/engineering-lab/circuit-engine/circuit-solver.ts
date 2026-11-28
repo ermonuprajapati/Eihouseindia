@@ -1936,6 +1936,36 @@ export class CircuitSolver {
             sumGV[pinN] += g * (nodeVoltages[pinP] || 0);
             sumG[pinN] += g;
           }
+        } else if (
+          comp.type.startsWith('MOTOR_') ||
+          comp.type.startsWith('STEPPER_') ||
+          comp.type.startsWith('SERVO_') ||
+          comp.type.startsWith('GEAR_MOTOR') ||
+          comp.type.startsWith('BRAKE_MOTOR') ||
+          comp.type.startsWith('DRIVE_') ||
+          (comp.templateId && comp.templateId.startsWith('mot_'))
+        ) {
+          // Motor winding safe simulation impedance (5.0 ohms nominal winding resistance)
+          const pinP =
+            this.netMap.get(`${comp.id}:u`) ||
+            this.netMap.get(`${comp.id}:pos`) ||
+            this.netMap.get(`${comp.id}:a_pos`) ||
+            this.netMap.get(`${comp.id}:l`) ||
+            this.netMap.get(`${comp.id}:1`);
+          const pinN =
+            this.netMap.get(`${comp.id}:v`) ||
+            this.netMap.get(`${comp.id}:neg`) ||
+            this.netMap.get(`${comp.id}:a_neg`) ||
+            this.netMap.get(`${comp.id}:n`) ||
+            this.netMap.get(`${comp.id}:2`);
+          if (pinP && pinN && pinP !== pinN) {
+            const rWinding = 5.0;
+            const g = 1.0 / rWinding;
+            sumGV[pinP] += g * (nodeVoltages[pinN] || 0);
+            sumG[pinP] += g;
+            sumGV[pinN] += g * (nodeVoltages[pinP] || 0);
+            sumG[pinN] += g;
+          }
         } else if (comp.type === 'CAPACITOR' || comp.type === 'CAPACITOR_ELECTROLYTIC') {
           const pin1 = this.netMap.get(`${comp.id}:1`) || this.netMap.get(`${comp.id}:+`) || this.netMap.get(`${comp.id}:p`) || this.netMap.get(`${comp.id}:pos`);
           const pin2 = this.netMap.get(`${comp.id}:2`) || this.netMap.get(`${comp.id}:-`) || this.netMap.get(`${comp.id}:n`) || this.netMap.get(`${comp.id}:neg`);
@@ -2757,6 +2787,17 @@ export class CircuitSolver {
           const isAmmeter = comp.type.includes('AMMETER') || comp.type.includes('SHUNT') || comp.type.includes('CLAMP');
           current = isAmmeter ? vDiff / 0.001 : vDiff / 10000000;
           on = Math.abs(current) > 0.0001 || Math.abs(vDiff) > 0.05;
+        } else if (
+          comp.type.startsWith('MOTOR_') ||
+          comp.type.startsWith('STEPPER_') ||
+          comp.type.startsWith('SERVO_') ||
+          comp.type.startsWith('GEAR_MOTOR') ||
+          comp.type.startsWith('BRAKE_MOTOR') ||
+          comp.type.startsWith('DRIVE_') ||
+          (comp.templateId && comp.templateId.startsWith('mot_'))
+        ) {
+          current = vDiff / 5.0;
+          on = Math.abs(current) > 0.05;
         } else if (comp.type === 'METER_AMMETER') {
           current = vDiff / 0.001;
           on = Math.abs(current) > 0.0001;

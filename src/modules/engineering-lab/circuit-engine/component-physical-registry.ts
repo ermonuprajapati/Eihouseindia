@@ -1132,7 +1132,19 @@ function resolvePhysicalSpecRaw(comp: {
     upperType.startsWith('METER_') ||
     upperFp.startsWith('METER_') ||
     Boolean((comp as { templateId?: string }).templateId?.startsWith('meas_'));
+  const isMotorDrive =
+    comp.category25Id === 'motors_drives' ||
+    comp.category === 'motor_control' ||
+    upperType.startsWith('MOTOR_') ||
+    upperType.startsWith('STEPPER_') ||
+    upperType.startsWith('SERVO_') ||
+    upperType.startsWith('DRIVE_') ||
+    upperType.startsWith('GEAR_MOTOR') ||
+    upperType.startsWith('BRAKE_MOTOR') ||
+    upperFp.startsWith('MOTOR_') ||
+    Boolean((comp as { templateId?: string }).templateId?.startsWith('mot_'));
   const isTransistor =
+    !isMotorDrive &&
     !isMeasuringInstrument &&
     !isSwitchgear &&
     !isProtection &&
@@ -4102,6 +4114,45 @@ function resolvePhysicalSpecRaw(comp: {
       dimensionsMm: { width: Math.max(16, count * pitchMm + 8), height: 25.0, depth: 30.0 },
       bodyDimensionsMm: { width: Math.max(14, count * pitchMm + 4), depth: 28.0, height: 24.0 },
       courtyardMm: { width: Math.max(18, count * pitchMm + 12), depth: 32.0, margin: 1.0 },
+      pads,
+    };
+  }
+
+  // ========================================================================
+  // 17. ELECTRIC MOTORS & DRIVES
+  // ========================================================================
+  if (isMotorDrive || comp.category25Id === 'motors_drives') {
+    const isSmd = comp.packageType === 'SMD' || comp.mountingType === 'SMD' || upperFp.includes('SMD');
+    const drillMm = isSmd ? 0 : 1.2;
+    const padDia = isSmd ? 1.6 : 2.4;
+    const shape = isSmd ? ('rect' as const) : ('circle' as const);
+
+    const count = Math.max(pins.length, 2);
+    const pitchMm = isSmd ? 2.54 : 5.08;
+
+    const pads = pins.map((p, idx) => {
+      const xMm = parseFloat(((idx - (count - 1) / 2) * pitchMm).toFixed(2));
+      return {
+        pinId: p.id || String(idx + 1),
+        pinNumber: idx + 1,
+        xMm,
+        yMm: 0,
+        drillMm,
+        padDiameterMm: padDia,
+        shape,
+      };
+    });
+
+    const isChassis = comp.packageType === 'Chassis' || upperFp.includes('IEC') || upperFp.includes('FRAME') || upperFp.includes('NEMA');
+    return {
+      packageType: isSmd ? 'SMD' : (isChassis ? 'Module' : 'THT'),
+      packageCode: upperFp || 'MOTOR_FRAME_GENERIC',
+      mountingType: isSmd ? 'SMD' : (isChassis ? 'Chassis' : 'THT'),
+      placementClass: isSmd ? 'single-passive' : 'module-breadboard',
+      pinPitchMm: pitchMm,
+      dimensionsMm: { width: Math.max(20, count * pitchMm + 10), height: 40.0, depth: 50.0 },
+      bodyDimensionsMm: { width: Math.max(18, count * pitchMm + 6), depth: 45.0, height: 38.0 },
+      courtyardMm: { width: Math.max(24, count * pitchMm + 16), depth: 55.0, margin: 1.0 },
       pads,
     };
   }

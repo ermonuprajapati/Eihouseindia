@@ -2112,6 +2112,7 @@ export function Virtual3dStudio({
     else if (c3d.type.startsWith('FUSE') || c3d.type.startsWith('PPTC') || c3d.type.startsWith('TVS') || c3d.type.startsWith('MOV') || c3d.type.startsWith('GDT') || c3d.type.startsWith('ESD') || c3d.type.startsWith('TCO') || c3d.type.startsWith('INRUSH') || c3d.type.startsWith('EFUSE') || c3d.type.startsWith('CROWBAR') || c3d.type.startsWith('SPD') || (c3d.templateId && c3d.templateId.startsWith('prot_'))) catalogType = c3d.type;
     else if (c3d.type.startsWith('CONTACTOR') || c3d.type.startsWith('STARTER') || c3d.type.startsWith('SOFTSTARTER') || c3d.type.startsWith('VFD') || c3d.type.startsWith('ISOLATOR') || c3d.type.startsWith('CHANGEOVER') || c3d.type.startsWith('ATS') || c3d.type.startsWith('STS') || c3d.type.startsWith('CAM_SWITCH') || c3d.type.startsWith('SAFETY_') || c3d.type.startsWith('SWITCHGEAR_') || (c3d.templateId && c3d.templateId.startsWith('swg_'))) catalogType = c3d.type;
     else if (c3d.type.startsWith('METER_') || (c3d.templateId && c3d.templateId.startsWith('meas_'))) catalogType = c3d.type;
+    else if (c3d.type.startsWith('MOTOR_') || c3d.type.startsWith('STEPPER_') || c3d.type.startsWith('SERVO_') || c3d.type.startsWith('GEAR_MOTOR') || c3d.type.startsWith('BRAKE_MOTOR') || c3d.type.startsWith('DRIVE_') || (c3d.templateId && c3d.templateId.startsWith('mot_'))) catalogType = c3d.type;
 
     // Resolve exact templateId first so subtypes keep pins/footprint/specs
     const tmpl =

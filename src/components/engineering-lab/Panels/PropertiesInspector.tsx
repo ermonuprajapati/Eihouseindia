@@ -2448,6 +2448,100 @@ export function PropertiesInspector({
             </div>
           )}
 
+          {/* ELECTRIC MOTORS & DRIVES */}
+          {(component.category25Id === 'motors_drives' ||
+            component.category === 'motor_control' ||
+            type.startsWith('MOTOR_') ||
+            type.startsWith('STEPPER_') ||
+            type.startsWith('SERVO_') ||
+            type.startsWith('GEAR_MOTOR') ||
+            type.startsWith('BRAKE_MOTOR') ||
+            type.startsWith('DRIVE_') ||
+            (component.templateId && component.templateId.startsWith('mot_'))) && (
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Motor Type</span>
+                  <span className="font-mono text-cyan-400 font-bold truncate max-w-[140px]">
+                    {String(component.datasheetRatings?.motor_type || parameters.motor_type || component.subCategory || component.type)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Phase / System</span>
+                  <span className="font-mono text-cyan-300 font-bold truncate max-w-[140px]">
+                    {String(component.datasheetRatings?.phase || parameters.phase || 'Three-phase (3~)')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Rated Power</span>
+                  <span className="font-mono text-emerald-400 font-bold truncate max-w-[140px]">
+                    {String(component.datasheetRatings?.rated_power || parameters.rated_power || (parameters.powerKw ? parameters.powerKw + ' kW' : '0.75 kW (1.0 HP)'))}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Rated Voltage</span>
+                  <span className="font-mono text-amber-400 font-bold truncate max-w-[140px]">
+                    {String(component.datasheetRatings?.rated_voltage || parameters.rated_voltage || (parameters.voltageV ? parameters.voltageV + ' V' : '400 V'))}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Rated Current</span>
+                  <span className="font-mono text-blue-400 font-bold">
+                    {String(component.datasheetRatings?.rated_current || parameters.rated_current || '1.8 A')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Rated Speed</span>
+                  <span className="font-mono text-purple-400 font-bold">
+                    {String(component.datasheetRatings?.rated_speed || parameters.rated_speed || (parameters.speedRpm ? parameters.speedRpm + ' RPM' : '1500 RPM'))}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Rated Torque</span>
+                  <span className="font-mono text-rose-400 font-bold">
+                    {String(component.datasheetRatings?.rated_torque || parameters.rated_torque || (parameters.torqueNm ? parameters.torqueNm + ' Nm' : '4.8 Nm'))}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Efficiency Class</span>
+                  <span className="font-mono text-teal-400 font-bold">
+                    {String(component.datasheetRatings?.efficiency || parameters.efficiency || 'IE3 Premium (87.5%)')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Mounting (IM Code)</span>
+                  <span className="font-mono text-slate-300 font-bold">
+                    {String(component.datasheetRatings?.mounting || parameters.mounting || 'IM B3 (Foot)')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Cooling (IC Code)</span>
+                  <span className="font-mono text-slate-300 font-bold">
+                    {String(component.datasheetRatings?.cooling || parameters.cooling || 'IC411 (TEFC)')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">IP Rating / Enclosure</span>
+                  <span className="font-mono text-amber-300 font-bold">
+                    {String(component.datasheetRatings?.IP_rating || parameters.IP_rating || 'IP55')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Duty Cycle</span>
+                  <span className="font-mono text-emerald-300 font-bold">
+                    {String(component.datasheetRatings?.duty_type || parameters.duty_type || 'S1 (Continuous)')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Datasheet</span>
+                  <span className="font-mono text-indigo-400 font-bold text-[9px] truncate max-w-[140px]">
+                    {String(component.datasheetRatings?.datasheet_url || parameters.datasheet_url || 'https://eihouse.in/datasheets/motors')}
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* VOLTAGE REGULATORS */}
           {type.startsWith('REGULATOR_') && (
             <div className="space-y-3">

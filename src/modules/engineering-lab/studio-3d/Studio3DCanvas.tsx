@@ -6291,6 +6291,208 @@ export function Studio3DCanvas({
             );
           }
 
+          if (
+            comp.templateId?.startsWith('mot_') ||
+            comp.type?.startsWith('MOTOR_') ||
+            comp.type?.startsWith('STEPPER_') ||
+            comp.type?.startsWith('SERVO_') ||
+            comp.type?.startsWith('GEAR_MOTOR') ||
+            comp.type?.startsWith('BRAKE_MOTOR') ||
+            comp.type?.startsWith('DRIVE_')
+          ) {
+            const isStepper = comp.type?.includes('STEPPER');
+            const isServo = comp.type?.includes('SERVO');
+            const isGeared = comp.type?.includes('GEAR');
+
+            if (isStepper) {
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  {/* NEMA Square Main Body */}
+                  <mesh position={[0, 10.0, 0]}>
+                    <boxGeometry args={[18.0, 20.0, 18.0]} />
+                    <meshBasicMaterial color={isSelected ? '#60A5FA' : '#1E293B'} />
+                  </mesh>
+                  {/* Front Aluminum Faceplate */}
+                  <mesh position={[0, 20.5, 0]}>
+                    <boxGeometry args={[18.5, 1.0, 18.5]} />
+                    <meshBasicMaterial color="#94A3B8" />
+                  </mesh>
+                  {/* Raised Pilot Flange */}
+                  <mesh position={[0, 21.5, 0]}>
+                    <cylinderGeometry args={[5.0, 5.0, 1.0, 16]} />
+                    <meshBasicMaterial color="#CBD5E1" />
+                  </mesh>
+                  {/* Output Rotor Shaft */}
+                  <mesh position={[0, 26.0, 0]}>
+                    <cylinderGeometry args={[1.5, 1.5, 8.0, 16]} />
+                    <meshBasicMaterial color="#E2E8F0" />
+                  </mesh>
+                  {/* Rear Connector Block */}
+                  <mesh position={[0, 0.5, 7.0]}>
+                    <boxGeometry args={[10.0, 3.0, 5.0]} />
+                    <meshBasicMaterial color="#0F172A" />
+                  </mesh>
+                  {/* 4 Corner Screws */}
+                  <mesh position={[-7.0, 21.1, -7.0]}><cylinderGeometry args={[0.8, 0.8, 0.4, 8]} /><meshBasicMaterial color="#475569" /></mesh>
+                  <mesh position={[7.0, 21.1, -7.0]}><cylinderGeometry args={[0.8, 0.8, 0.4, 8]} /><meshBasicMaterial color="#475569" /></mesh>
+                  <mesh position={[-7.0, 21.1, 7.0]}><cylinderGeometry args={[0.8, 0.8, 0.4, 8]} /><meshBasicMaterial color="#475569" /></mesh>
+                  <mesh position={[7.0, 21.1, 7.0]}><cylinderGeometry args={[0.8, 0.8, 0.4, 8]} /><meshBasicMaterial color="#475569" /></mesh>
+                  {renderInteractivePins(-1.0, 3.0, '#E2E8F0')}
+                </group>
+              );
+            }
+
+            if (isServo) {
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  {/* Main Servo Cylinder Body */}
+                  <mesh position={[0, 11.0, 0]}>
+                    <cylinderGeometry args={[8.0, 8.0, 20.0, 20]} />
+                    <meshBasicMaterial color={isSelected ? '#60A5FA' : '#1E3A8A'} />
+                  </mesh>
+                  {/* Circular Flange */}
+                  <mesh position={[0, 21.5, 0]}>
+                    <boxGeometry args={[18.0, 1.2, 18.0]} />
+                    <meshBasicMaterial color="#94A3B8" />
+                  </mesh>
+                  {/* Front Shaft */}
+                  <mesh position={[0, 26.5, 0]}>
+                    <cylinderGeometry args={[2.0, 2.0, 9.0, 16]} />
+                    <meshBasicMaterial color="#E2E8F0" />
+                  </mesh>
+                  {/* Rear High-Res Optical Encoder Housing */}
+                  <mesh position={[0, -0.5, 0]}>
+                    <cylinderGeometry args={[7.5, 7.5, 3.0, 16]} />
+                    <meshBasicMaterial color="#0284C7" />
+                  </mesh>
+                  {/* Circular Connector */}
+                  <mesh position={[0, -2.5, 4.0]}>
+                    <cylinderGeometry args={[2.0, 2.0, 2.0, 12]} />
+                    <meshBasicMaterial color="#64748B" />
+                  </mesh>
+                  {renderInteractivePins(-1.0, 3.0, '#E2E8F0')}
+                </group>
+              );
+            }
+
+            if (isGeared) {
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  {/* Motor Section */}
+                  <mesh position={[0, 8.0, 0]}>
+                    <cylinderGeometry args={[7.0, 7.0, 16.0, 16]} />
+                    <meshBasicMaterial color={isSelected ? '#60A5FA' : '#334155'} />
+                  </mesh>
+                  {/* Gearbox Head */}
+                  <mesh position={[0, 20.0, 0]}>
+                    <boxGeometry args={[16.0, 8.0, 16.0]} />
+                    <meshBasicMaterial color="#0284C7" />
+                  </mesh>
+                  {/* Offset Gearbox Output Shaft */}
+                  <mesh position={[2.0, 26.0, 0]}>
+                    <cylinderGeometry args={[2.5, 2.5, 6.0, 16]} />
+                    <meshBasicMaterial color="#F8FAFC" />
+                  </mesh>
+                  {/* Gearbox Coupling Ring */}
+                  <mesh position={[0, 16.0, 0]}>
+                    <cylinderGeometry args={[7.5, 7.5, 1.0, 16]} />
+                    <meshBasicMaterial color="#94A3B8" />
+                  </mesh>
+                  {renderInteractivePins(-1.0, 3.0, '#E2E8F0')}
+                </group>
+              );
+            }
+
+            // Standard AC Induction / Industrial Motor CAD
+            return (
+              <group
+                key={comp.id}
+                position={pos}
+                rotation={rot}
+                onPointerDown={handleCompPointerDown}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelectComponent(comp.id);
+                  onSelectWire(null);
+                }}
+              >
+                {/* Cylindrical Stator Core Housing */}
+                <mesh position={[0, 11.0, 0]}>
+                  <cylinderGeometry args={[9.0, 9.0, 20.0, 24]} />
+                  <meshBasicMaterial color={isSelected ? '#60A5FA' : '#0369A1'} />
+                </mesh>
+                {/* Axial Cooling Fins */}
+                <mesh position={[0, 8.0, 0]}>
+                  <cylinderGeometry args={[9.8, 9.8, 1.2, 24]} />
+                  <meshBasicMaterial color="#0284C7" />
+                </mesh>
+                <mesh position={[0, 12.0, 0]}>
+                  <cylinderGeometry args={[9.8, 9.8, 1.2, 24]} />
+                  <meshBasicMaterial color="#0284C7" />
+                </mesh>
+                <mesh position={[0, 16.0, 0]}>
+                  <cylinderGeometry args={[9.8, 9.8, 1.2, 24]} />
+                  <meshBasicMaterial color="#0284C7" />
+                </mesh>
+                {/* Top Terminal Connection Box */}
+                <mesh position={[0, 14.0, 7.5]}>
+                  <boxGeometry args={[7.0, 6.0, 5.0]} />
+                  <meshBasicMaterial color="#075985" />
+                </mesh>
+                {/* Output Drive Shaft */}
+                <mesh position={[0, 24.5, 0]}>
+                  <cylinderGeometry args={[2.2, 2.2, 8.0, 16]} />
+                  <meshBasicMaterial color="#E2E8F0" />
+                </mesh>
+                {/* Rear Fan Shroud Cover */}
+                <mesh position={[0, 0.5, 0]}>
+                  <cylinderGeometry args={[8.8, 8.8, 3.0, 20]} />
+                  <meshBasicMaterial color="#0C4A6E" />
+                </mesh>
+                {/* Mounting Feet */}
+                <mesh position={[-7.5, 2.0, 0]}>
+                  <boxGeometry args={[4.0, 2.5, 16.0]} />
+                  <meshBasicMaterial color="#075985" />
+                </mesh>
+                <mesh position={[7.5, 2.0, 0]}>
+                  <boxGeometry args={[4.0, 2.5, 16.0]} />
+                  <meshBasicMaterial color="#075985" />
+                </mesh>
+                {renderInteractivePins(-1.0, 3.0, '#E2E8F0')}
+              </group>
+            );
+          }
+
           if (comp.type === 'ARDUINO_NANO') {
             const isBurned = Boolean(simState?.status === 'BURNED' || simState?.burned);
             return (
@@ -8389,6 +8591,44 @@ export function Studio3DCanvas({
             : pin === 'gnd'
             ? 'Ground / Protective Earth'
             : `Terminal ${pin} · Instrument Port`;
+        } else if (
+          comp?.type?.startsWith('MOTOR_') ||
+          comp?.type?.startsWith('STEPPER_') ||
+          comp?.type?.startsWith('SERVO_') ||
+          comp?.type?.startsWith('GEAR_MOTOR') ||
+          comp?.type?.startsWith('BRAKE_MOTOR') ||
+          comp?.type?.startsWith('DRIVE_') ||
+          comp?.templateId?.startsWith('mot_')
+        ) {
+          pinLabel = pin === 'u'
+            ? 'Phase U / Line 1 (Stator Terminal)'
+            : pin === 'v'
+            ? 'Phase V / Line 2 (Stator Terminal)'
+            : pin === 'w'
+            ? 'Phase W / Line 3 (Stator Terminal)'
+            : pin === 'pe'
+            ? 'Protective Earth / Motor Chassis Ground'
+            : pin === 'pos'
+            ? 'Armature Terminal (+) / DC+'
+            : pin === 'neg'
+            ? 'Armature Terminal (-) / DC-'
+            : pin === 'a_pos'
+            ? 'Phase A+ / Stepper Coil A1'
+            : pin === 'a_neg'
+            ? 'Phase A- / Stepper Coil A2'
+            : pin === 'b_pos'
+            ? 'Phase B+ / Stepper Coil B1'
+            : pin === 'b_neg'
+            ? 'Phase B- / Stepper Coil B2'
+            : pin === 'fb_p'
+            ? 'Feedback (+) / Encoder Optical Channel'
+            : pin === 'fb_n'
+            ? 'Feedback (-) / Encoder Reference'
+            : pin === 'brk_p'
+            ? 'Brake Coil (+) / Holding Solenoid'
+            : pin === 'brk_n'
+            ? 'Brake Coil (-) / Holding Solenoid'
+            : `Terminal ${pin} · Motor Drive Port`;
         }
 
         // 2. Resolve Breadboard Hole Placement:
