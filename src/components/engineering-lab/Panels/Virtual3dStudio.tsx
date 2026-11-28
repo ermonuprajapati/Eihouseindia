@@ -77,24 +77,49 @@ export function mapCircuitCompTo3DType(comp: CircuitComponent): string {
   const type = comp.type || '';
   const model3d = comp.model3d || '';
   const tmplId = comp.templateId || '';
+  const isTaxTransistor = /^trans_\d{2}_/.test(tmplId);
 
-  if (tmplId.startsWith('trans_') || type.includes('TRANSFORMER') || model3d.includes('transformer')) return 'TRANSFORMER';
+  if (
+    (!isTaxTransistor && tmplId.startsWith('trans_')) ||
+    (type.includes('TRANSFORMER') && !type.includes('RELAY_DIFF')) ||
+    model3d.includes('transformer')
+  ) {
+    return 'TRANSFORMER';
+  }
 
   if (type.includes('MEGA') || model3d.includes('mega')) return 'ARDUINO_MEGA';
   if (type.includes('ARDUINO_NANO') || model3d.includes('nano')) return 'ARDUINO_NANO';
   if (type.includes('ARDUINO') || type === 'MCU_ARDUINO_UNO' || model3d.includes('uno')) return 'ARDUINO_UNO';
   if (type.includes('ESP32') || model3d.includes('esp32')) return 'ESP32_DEVKIT';
-  if (type.includes('PICO') || model3d.includes('pico')) return 'RASPBERRY_PI_PICO';
-  if (type.includes('BATTERY') || type === 'DC_VOLTAGE') return 'BATTERY_9V';
+  if (
+    (type.includes('PICO') && !type.includes('PICOBLADE') && !type.includes('CONN_')) ||
+    (model3d.includes('pico') && !model3d.includes('picoblade'))
+  ) {
+    return 'RASPBERRY_PI_PICO';
+  }
+  if (type === 'BATTERY_9V' || type === 'BATTERY' || type === 'DC_VOLTAGE' || tmplId.includes('9v')) {
+    return 'BATTERY_9V';
+  }
   if (type.includes('LED_RGB') || type.includes('RGB')) return 'LED_RGB';
-  if (type.includes('LED')) return 'LED';
+  if (type === 'LED' || (type.includes('LED') && !type.includes('DISPLAY') && !type.includes('OLED') && !type.includes('DRIVER'))) return 'LED';
   if (type.includes('RESISTOR')) return 'RESISTOR';
-  if (type.includes('BUTTON') || type.includes('SWITCH')) {
-    return type.includes('SLIDE') ? 'SLIDE_SWITCH' : 'PUSHBUTTON';
+  if (type === 'SLIDE_SWITCH' || type === 'SWITCH_SLIDE_SPDT' || type === 'SWITCH_SLIDE') {
+    return 'SLIDE_SWITCH';
+  }
+  if (
+    type === 'PUSHBUTTON' ||
+    type === 'PUSHBUTTON_TACTILE' ||
+    type === 'PUSHBUTTON_NO' ||
+    type === 'PUSHBUTTON_NC' ||
+    type === 'SWITCH_TACTILE' ||
+    type === 'SWITCH_PUSHBUTTON' ||
+    type === 'SWITCH_SPST'
+  ) {
+    return 'PUSHBUTTON';
   }
   if (type.includes('POTENTIOMETER')) return 'POTENTIOMETER';
-  if (type.includes('TIMER') || type.includes('555')) return 'TIMER_555';
-  if (type.includes('CAPACITOR')) {
+  if (type.includes('TIMER_555') || type.includes('555')) return 'TIMER_555';
+  if (type.includes('CAPACITOR') && !type.includes('SUPERCAPACITOR')) {
     return type.includes('ELECTROLYTIC') || model3d.includes('can') || model3d.includes('radial') || Boolean(comp.parameters?.polarized)
       ? 'CAPACITOR_ELECTROLYTIC'
       : 'CAPACITOR';
@@ -111,12 +136,11 @@ export function mapCircuitCompTo3DType(comp: CircuitComponent): string {
     return 'MODULE_BLUETOOTH_HC05';
   }
   if (type.includes('SERVO')) return 'SERVO_SG90';
-  if (type.includes('LCD') || type.includes('1602')) return 'LCD_1602';
-  if (type.includes('BUZZER')) return 'BUZZER_ACTIVE';
-  if (type.includes('DIODE')) return 'DIODE';
+  if (type === 'LCD_1602' || type === 'DISPLAY_LCD1602' || type.includes('1602')) return 'LCD_1602';
+  if (type === 'BUZZER_ACTIVE' || type === 'ACTUATOR_BUZZER_ACTIVE' || type === 'BUZZER') return 'BUZZER_ACTIVE';
+  if (type === 'DIODE' || type === 'DIODE_1N4007') return 'DIODE';
   if (type.includes('LDR')) return 'SENSOR_LDR';
   if (type.includes('INDUCTOR') || type.includes('CHOKE') || type.includes('FERRITE_BEAD')) return 'INDUCTOR';
-  if (type.includes('TRANSFORMER')) return 'TRANSFORMER';
   if (type.includes('BJT_NPN') || type.includes('TRANSISTOR_NPN')) return 'BJT_NPN';
   if (type.includes('BJT_PNP') || type.includes('TRANSISTOR_PNP')) return 'BJT_PNP';
   if (type.includes('MOSFET_N')) return 'MOSFET_N';
@@ -290,6 +314,8 @@ export function Virtual3dStudio({
           return {
             id: comp.id,
             type: mappedType,
+            templateId: comp.templateId,
+            footprint: comp.footprint,
             label: comp.label,
             value: comp.value,
             parameters: cleanParams(comp.parameters, comp.model3d, comp.footprint, comp.packageType, comp.mirrored),
@@ -589,6 +615,8 @@ export function Virtual3dStudio({
       return {
         id: comp.id,
         type: mappedType,
+        templateId: comp.templateId,
+        footprint: comp.footprint,
         label: comp.label,
         value: comp.value,
         parameters: cleanParams(comp.parameters, comp.model3d, comp.footprint, comp.packageType, comp.mirrored),
@@ -624,6 +652,8 @@ export function Virtual3dStudio({
 
         if (
           c3d.type !== mappedType ||
+          c3d.templateId !== matching.templateId ||
+          c3d.footprint !== matching.footprint ||
           c3d.value !== matching.value ||
           c3d.label !== matching.label ||
           paramsChanged ||
@@ -638,6 +668,8 @@ export function Virtual3dStudio({
           return {
             ...c3d,
             type: mappedType,
+            templateId: matching.templateId,
+            footprint: matching.footprint,
             value: matching.value,
             label: matching.label,
             rotY: targetRot,
@@ -671,6 +703,8 @@ export function Virtual3dStudio({
           return {
             id: comp.id,
             type: mapped,
+            templateId: comp.templateId,
+            footprint: comp.footprint,
             label: comp.label,
             value: comp.value,
             parameters: {

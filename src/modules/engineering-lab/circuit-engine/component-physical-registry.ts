@@ -38,6 +38,12 @@ export function buildSmdChipPads(
 export function buildSot23Pads(pins: Array<{ id: string }> = []): PadSpec[] {
   const p1 = pins[0]?.id || '1';
   const p2 = pins[1]?.id || '2';
+  if (pins.length === 2) {
+    return [
+      { pinId: p1, pinNumber: 1, xMm: -0.95, yMm: -1.0, drillMm: 0, padDiameterMm: 0.8, shape: 'rect' },
+      { pinId: p2, pinNumber: 2, xMm: 0, yMm: 1.0, drillMm: 0, padDiameterMm: 0.8, shape: 'rect' },
+    ];
+  }
   const p3 = pins[2]?.id || '3';
   return [
     { pinId: p1, pinNumber: 1, xMm: -0.95, yMm: -1.0, drillMm: 0, padDiameterMm: 0.8, shape: 'rect' },
@@ -65,6 +71,13 @@ export function buildSot223Pads(pins: Array<{ id: string }> = []): PadSpec[] {
   const p1 = pins[0]?.id || '1';
   const p2 = pins[1]?.id || '2';
   const p3 = pins[2]?.id || '3';
+  if (pins.length === 3) {
+    return [
+      { pinId: p1, pinNumber: 1, xMm: -2.3, yMm: -3.1, drillMm: 0, padDiameterMm: 1.0, shape: 'rect' },
+      { pinId: p2, pinNumber: 2, xMm: 0, yMm: -3.1, drillMm: 0, padDiameterMm: 1.0, shape: 'rect' },
+      { pinId: p3, pinNumber: 3, xMm: 2.3, yMm: -3.1, drillMm: 0, padDiameterMm: 1.0, shape: 'rect' },
+    ];
+  }
   const p4 = pins[3]?.id || pins[1]?.id || '4'; // Tab / Collector / Drain
   return [
     { pinId: p1, pinNumber: 1, xMm: -2.3, yMm: -3.1, drillMm: 0, padDiameterMm: 1.0, shape: 'rect' },
@@ -327,6 +340,9 @@ export function buildKelvin4PinPads(
 export function buildSmdChipArrayPads(
   pins: Array<{ id: string; num?: number | string }> = []
 ): PadSpec[] {
+  if (pins.length === 2) {
+    return buildSmdChipPads(pins[0].id, pins[1].id, 2.0, 1.0, 1.2);
+  }
   const pads: PadSpec[] = [];
   const pitch = 0.8;
   const startX = -1.2;
@@ -867,19 +883,32 @@ function resolvePhysicalSpecRaw(comp: {
   parameters?: Record<string, unknown>;
   physicalSpec?: PhysicalSpec;
 }): PhysicalSpec {
-  // If already fully populated with pads and body dimensions, return it (unless SMD where exact 0-drill pads must be enforced)
+  // If already fully populated with pads and body dimensions, return it (unless SMD where exact 0-drill pads must be enforced, or pre-baked pads have duplicate coordinates / count mismatch)
   if (
     comp.physicalSpec &&
     comp.physicalSpec.packageCode &&
     comp.physicalSpec.pads &&
     comp.physicalSpec.pads.length > 0 &&
+    (!comp.pins || comp.pins.length === 0 || comp.physicalSpec.pads.length === comp.pins.length) &&
     comp.physicalSpec.bodyDimensionsMm &&
     comp.physicalSpec.bodyDimensionsMm.width > 0 &&
     comp.packageType !== 'SMD' &&
     comp.mountingType !== 'SMD' &&
-    !(comp.footprint && comp.footprint.toUpperCase().includes('SMD'))
+    !(comp.footprint && comp.footprint.toUpperCase().includes('SMD') && !comp.footprint.toUpperCase().includes('THT_SMD'))
   ) {
-    return comp.physicalSpec;
+    const coordSet = new Set<string>();
+    let hasOverlap = false;
+    for (const p of comp.physicalSpec.pads) {
+      const k = `${p.xMm.toFixed(2)},${p.yMm.toFixed(2)}`;
+      if (coordSet.has(k)) {
+        hasOverlap = true;
+        break;
+      }
+      coordSet.add(k);
+    }
+    if (!hasOverlap) {
+      return comp.physicalSpec;
+    }
   }
 
   const upperType = (comp.type || '').toUpperCase();
@@ -893,23 +922,30 @@ function resolvePhysicalSpecRaw(comp: {
   const isDiode = upperType.includes('DIODE') || upperType.includes('BRIDGE') || comp.category25Id === 'diodes' || upperName.includes('DIODE') || upperName.includes('RECTIFIER');
   const isThyristor =
     comp.category25Id === 'thyristors_power_semis' ||
-    upperType.includes('SCR') ||
-    upperType.includes('TRIAC') ||
-    upperType.includes('DIAC') ||
-    upperType.includes('SIDAC') ||
-    upperType.includes('QUADRAC') ||
-    upperType.includes('GTO') ||
-    upperType.includes('IGCT') ||
-    upperType.includes('ETO') ||
-    upperType.includes('MCT') ||
-    upperType.includes('SITH') ||
-    upperType.includes('LASCR') ||
-    upperType.includes('SCS') ||
-    upperType.includes('SHOCKLEY') ||
-    upperType.includes('SBS') ||
-    upperType.includes('AC_SWITCH') ||
-    upperType.includes('THYRISTOR') ||
-    upperFp.includes('THYRISTOR');
+    (!comp.category25Id &&
+      !upperType.includes('SCREW') &&
+      !upperType.includes('SCSI') &&
+      (upperType.includes('THYRISTOR') ||
+        upperType.startsWith('SCR_') ||
+        upperType.endsWith('_SCR') ||
+        upperType === 'SCR' ||
+        upperType.includes('TRIAC') ||
+        upperType.includes('DIAC') ||
+        upperType.includes('SIDAC') ||
+        upperType.includes('QUADRAC') ||
+        upperType.includes('GTO') ||
+        upperType.includes('IGCT') ||
+        upperType.includes('ETO') ||
+        upperType.includes('MCT') ||
+        upperType.includes('SITH') ||
+        upperType.includes('LASCR') ||
+        upperType === 'SCS' ||
+        upperType.startsWith('SCS_') ||
+        upperType.endsWith('_SCS') ||
+        upperType.includes('SHOCKLEY') ||
+        upperType.includes('SBS') ||
+        upperType.includes('AC_SWITCH') ||
+        upperFp.includes('THYRISTOR')));
   const isIC =
     comp.category25Id === 'integrated_circuits' ||
     (upperType.endsWith('_IC') && !upperType.includes('REGULATOR_LM7805') && !upperType.includes('OPAMP_LM358'));
@@ -930,6 +966,7 @@ function resolvePhysicalSpecRaw(comp: {
     );
   const isOpto =
     comp.category25Id === 'optoelectronics_displays' ||
+    (upperType === 'LED' && !upperFp.includes('0402') && !upperFp.includes('0603') && !upperFp.includes('0805') && !upperFp.includes('1206') && (upperFp.includes('PLCC') || upperFp.includes('5050') || upperFp.includes('WS2812') || upperFp.includes('STAR') || upperFp.includes('COB') || upperFp.includes('3528') || upperFp.includes('2835') || upperFp.includes('3535') || upperFp.includes('3030'))) ||
     upperFp.includes('_OPTO') ||
     upperFp.startsWith('LED_') ||
     upperFp.startsWith('LASER_') ||
@@ -943,16 +980,21 @@ function resolvePhysicalSpecRaw(comp: {
     upperFp.startsWith('SFP_');
   const isSensor =
     comp.category25Id === 'sensors_transducers' ||
-    upperType.startsWith('SENSOR_') ||
-    upperType.includes('SENSOR') ||
-    upperFp.includes('_SENSOR') ||
-    upperFp.includes('LOADCELL') ||
-    upperFp.includes('ULTRASONIC') ||
-    upperFp.includes('TRANSMITTER') ||
-    upperFp.startsWith('RTD_') ||
-    upperFp.startsWith('THERMOCOUPLE_') ||
-    upperFp.startsWith('LGA-') ||
-    upperFp.startsWith('QFN-');
+    (
+      !comp.category25Id &&
+      (
+        upperType.startsWith('SENSOR_') ||
+        upperType.includes('SENSOR') ||
+        upperFp.includes('_SENSOR') ||
+        upperFp.includes('LOADCELL') ||
+        upperFp.includes('ULTRASONIC') ||
+        upperFp.includes('TRANSMITTER') ||
+        upperFp.startsWith('RTD_') ||
+        upperFp.startsWith('THERMOCOUPLE_') ||
+        upperFp.startsWith('LGA-') ||
+        upperFp.startsWith('QFN-')
+      )
+    );
   const isElectromechanical =
     comp.category25Id === 'switches_relays_electromechanical' ||
     upperType.startsWith('SWITCH_') ||
@@ -1190,7 +1232,11 @@ function resolvePhysicalSpecRaw(comp: {
     };
   }
 
-  if (upperFp.includes('TANTALUM') || upperFp.includes('CASE-A') || upperFp.includes('CASE-B') || upperFp.includes('CASE-C') || upperFp.includes('CASE-D') || upperName.includes('TANTALUM') || upperName.includes('NIOBIUM')) {
+  if (
+    !upperFp.includes('RADIAL') &&
+    !upperFp.includes('AXIAL') &&
+    (upperFp.includes('TANTALUM') || upperFp.includes('CASE-A') || upperFp.includes('CASE-B') || upperFp.includes('CASE-C') || upperFp.includes('CASE-D') || upperName.includes('TANTALUM') || upperName.includes('NIOBIUM'))
+  ) {
     const p1 = pins[0]?.id || '1';
     const p2 = pins[1]?.id || '2';
     let code = 'Case-B_3528';
@@ -1755,7 +1801,7 @@ function resolvePhysicalSpecRaw(comp: {
     };
   }
 
-  if (upperFp.includes('PTA4543') || upperFp.includes('SLIDE')) {
+  if (upperFp.includes('PTA4543') || (upperFp.includes('SLIDE') && (upperType.includes('POT') || upperFp.includes('POT') || isResistor))) {
     const potPins = pins.length === 3 ? pins : [{ id: '1' }, { id: 'wiper' }, { id: '3' }];
     return {
       packageType: 'THT',
@@ -1974,8 +2020,8 @@ function resolvePhysicalSpecRaw(comp: {
       )
     )
   ) {
-    // 1T.1 SOT-23 / SOT-323 / SC-70 (3-Pin SMD Transistors)
-    if (upperFp.includes('SOT-23') || upperFp.includes('SOT-323') || upperFp.includes('SC-70') || (comp.packageType === 'SMD' && pins.length === 3 && !upperFp.includes('223') && !upperFp.includes('DPAK') && !upperFp.includes('TO-252') && !upperFp.includes('89') && !upperFp.includes('143'))) {
+    // 1T.1 SOT-23 / SOT-323 / SC-70 (2-Pin or 3-Pin SMD Transistors / Phototransistors)
+    if (upperFp.includes('SOT-23') || upperFp.includes('SOT-323') || upperFp.includes('SC-70') || (comp.packageType === 'SMD' && pins.length <= 3 && !upperFp.includes('223') && !upperFp.includes('DPAK') && !upperFp.includes('TO-252') && !upperFp.includes('89') && !upperFp.includes('143'))) {
       const isSc70 = upperFp.includes('SC-70') || upperFp.includes('SOT-323');
       const w = isSc70 ? 2.0 : 2.9;
       const d = isSc70 ? 1.25 : 1.3;
@@ -2118,14 +2164,14 @@ function resolvePhysicalSpecRaw(comp: {
       const is16 = pins.length === 16 || upperFp.includes('16');
       return {
         packageType: 'SMD',
-        packageCode: is16 ? 'SOIC-16' : 'SOIC-14',
+        packageCode: upperFp.includes('SOIC-14') ? 'SOIC-14' : (is16 ? 'SOIC-16' : 'SOIC-14'),
         mountingType: 'SMD',
         placementClass: 'single-semiconductor',
         pinPitchMm: 1.27,
         dimensionsMm: { width: is16 ? 9.9 : 8.65, height: 1.5, depth: 3.9 },
         bodyDimensionsMm: { width: is16 ? 9.9 : 8.65, depth: 3.9, height: 1.5 },
         courtyardMm: { width: (is16 ? 9.9 : 8.65) + 1.4, depth: 6.8, margin: 0.4 },
-        pads: is16 ? buildSoic16Pads(pins) : buildDipPads(pins, 14, 5.8, 1.27, 0, 0.8),
+        pads: is16 ? buildSoic16Pads(pins) : buildGenericSmdDualRowPads(pins, Math.max(14, pins.length), 1.27, 5.8, 0.6, 1.4),
       };
     }
 
@@ -2274,7 +2320,20 @@ function resolvePhysicalSpecRaw(comp: {
       };
     }
 
-    // 1T.19 Standard TO-92 / TO-92-Inline (Default small-signal BJT, JFET, UJT)
+    // 1T.19 Standard TO-92 / TO-92-Inline (Default small-signal BJT, JFET, UJT, 2-pin Phototransistor)
+    if (pins.length === 2) {
+      return {
+        packageType: 'THT',
+        packageCode: upperFp || 'TO-92',
+        mountingType: 'THT',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 2.54,
+        dimensionsMm: { width: 4.8, height: 4.8, depth: 3.8 },
+        bodyDimensionsMm: { width: 4.8, depth: 3.8, height: 4.8 },
+        courtyardMm: { width: 7.62, depth: 5.0, margin: 0.8 },
+        pads: buildRadialPads(pins[0].id, pins[1].id, 2.54, 0.8, 1.6),
+      };
+    }
     const bjtPins = pins.length === 3 ? pins : [{ id: 'e' }, { id: 'b' }, { id: 'c' }];
     return {
       packageType: 'THT',
@@ -2669,7 +2728,8 @@ function resolvePhysicalSpecRaw(comp: {
 
     // 1IC.3 TSSOP & MSOP SMD Packages
     if (upperFp.includes('TSSOP') || upperFp.includes('MSOP')) {
-      const pinCount = upperFp.includes('20') ? 20 : upperFp.includes('16') ? 16 : upperFp.includes('14') ? 14 : 8;
+      const fpCount = upperFp.includes('20') ? 20 : upperFp.includes('16') ? 16 : upperFp.includes('14') ? 14 : 8;
+      const pinCount = Math.max(fpCount, pins.length);
       const pitch = 0.65;
       const width = (pinCount / 2) * pitch + 1.5;
       return {
@@ -2687,7 +2747,8 @@ function resolvePhysicalSpecRaw(comp: {
 
     // 1IC.4 SOIC SMD Dual Row Packages (SOIC-8, SOIC-14, SOIC-16, SOIC-20, SOIC-28)
     if (upperFp.includes('SOIC') || upperFp.includes('SO-') || upperFp.includes('SOP')) {
-      const pinCount = upperFp.includes('28') ? 28 : upperFp.includes('20') ? 20 : upperFp.includes('16') ? 16 : upperFp.includes('14') ? 14 : 8;
+      const fpCount = upperFp.includes('28') ? 28 : upperFp.includes('20') ? 20 : upperFp.includes('16') ? 16 : upperFp.includes('14') ? 14 : 8;
+      const pinCount = Math.max(fpCount, pins.length);
       const width = (pinCount / 2) * 1.27 + 1.5;
       const span = pinCount >= 20 ? 9.0 : 5.8;
       return {
@@ -2704,7 +2765,8 @@ function resolvePhysicalSpecRaw(comp: {
     }
 
     // 1IC.5 DIP Through-Hole Packages (DIP-8, DIP-14, DIP-16, DIP-18, DIP-20, DIP-24, DIP-28)
-    const dipCount = upperFp.includes('28') ? 28 : upperFp.includes('24') ? 24 : upperFp.includes('20') ? 20 : upperFp.includes('18') ? 18 : upperFp.includes('16') ? 16 : upperFp.includes('14') ? 14 : (pCount >= 4 ? pCount : 8);
+    const fpDipCount = upperFp.includes('28') ? 28 : upperFp.includes('24') ? 24 : upperFp.includes('20') ? 20 : upperFp.includes('18') ? 18 : upperFp.includes('16') ? 16 : upperFp.includes('14') ? 14 : (pCount >= 4 ? pCount : 8);
+    const dipCount = Math.max(fpDipCount, pCount);
     const rowSpan = dipCount >= 24 ? (upperFp.includes('WIDE') ? 15.24 : 7.62) : 7.62;
     const bodyLen = (dipCount / 2) * 2.54 + 2.0;
     return {
@@ -3410,9 +3472,9 @@ function resolvePhysicalSpecRaw(comp: {
 
     // 1SENSOR.4 LGA-8 / LGA-12 / LGA-14 MEMS Sensors (SMD strictly drillMm === 0)
     if (upperFp.includes('LGA-') || upperFp.includes('LGA') || upperFp === 'LGA-8_MEMS' || upperFp === 'LGA-12_MEMS' || upperFp === 'LGA-14_MEMS') {
-      const padCount = upperFp.includes('14') ? 14 : upperFp.includes('12') ? 12 : 8;
+      const padCount = pins.length > 0 ? pins.length : (upperFp.includes('14') ? 14 : upperFp.includes('12') ? 12 : 8);
       const pads = [];
-      const half = padCount / 2;
+      const half = Math.ceil(padCount / 2);
       for (let i = 1; i <= half; i++) {
         pads.push({
           pinId: pins[i - 1]?.id || String(i),
@@ -3658,7 +3720,10 @@ function resolvePhysicalSpecRaw(comp: {
   // 1EM. 11. SWITCHES, RELAYS & ELECTROMECHANICAL COMPONENTS
   // ========================================================================
   if (isElectromechanical || comp.category25Id === 'switches_relays_electromechanical') {
-    const isSmd = comp.packageType === 'SMD' || comp.mountingType === 'SMD' || upperFp.includes('_SMD');
+    const isSmd =
+      comp.packageType === 'SMD' ||
+      comp.mountingType === 'SMD' ||
+      (upperFp.includes('_SMD') && !upperFp.includes('_THT_SMD') && comp.packageType !== 'THT');
     const drillMm = isSmd ? 0 : 0.8;
     const padDia = isSmd ? 1.2 : 1.6;
     const shape = isSmd ? ('rect' as const) : ('circle' as const);
@@ -3706,21 +3771,24 @@ function resolvePhysicalSpecRaw(comp: {
 
     // 1EM.2 SPDT Power Relay (Songle SRD-05VDC 5-pin)
     if (upperFp.includes('RELAY_SPDT_SRD') || upperFp.includes('RELAY_SPDT')) {
+      const relayDrill = isSmd ? 0 : 1.0;
+      const relayPadDia = isSmd ? 1.8 : 2.0;
+      const relayShape = isSmd ? ('rect' as const) : ('circle' as const);
       return {
-        packageType: 'THT',
-        packageCode: 'RELAY_SPDT_SRD',
-        mountingType: 'THT',
-        placementClass: 'module-breadboard',
+        packageType: isSmd ? 'SMD' : 'THT',
+        packageCode: upperFp || 'RELAY_SPDT_SRD',
+        mountingType: isSmd ? 'SMD' : 'THT',
+        placementClass: isSmd ? 'single-semiconductor' : 'module-breadboard',
         pinPitchMm: 2.54,
         dimensionsMm: { width: 19.0, height: 15.0, depth: 15.5 },
         bodyDimensionsMm: { width: 19.0, depth: 15.5, height: 15.0 },
         courtyardMm: { width: 21.0, depth: 17.5, margin: 0.5 },
         pads: [
-          { pinId: pins[0]?.id || 'coil1', pinNumber: 1, xMm: -6.0, yMm: -4.0, drillMm: 1.0, padDiameterMm: 2.0, shape: 'circle' as const },
-          { pinId: pins[1]?.id || 'coil2', pinNumber: 2, xMm: -6.0, yMm: 4.0, drillMm: 1.0, padDiameterMm: 2.0, shape: 'circle' as const },
-          { pinId: pins[2]?.id || 'com', pinNumber: 3, xMm: 6.0, yMm: 0, drillMm: 1.0, padDiameterMm: 2.0, shape: 'circle' as const },
-          { pinId: pins[3]?.id || 'no', pinNumber: 4, xMm: 0, yMm: -4.0, drillMm: 1.0, padDiameterMm: 2.0, shape: 'circle' as const },
-          { pinId: pins[4]?.id || 'nc', pinNumber: 5, xMm: 0, yMm: 4.0, drillMm: 1.0, padDiameterMm: 2.0, shape: 'circle' as const },
+          { pinId: pins[0]?.id || 'coil1', pinNumber: 1, xMm: -6.0, yMm: -4.0, drillMm: relayDrill, padDiameterMm: relayPadDia, shape: relayShape },
+          { pinId: pins[1]?.id || 'coil2', pinNumber: 2, xMm: -6.0, yMm: 4.0, drillMm: relayDrill, padDiameterMm: relayPadDia, shape: relayShape },
+          { pinId: pins[2]?.id || 'com', pinNumber: 3, xMm: 6.0, yMm: 0, drillMm: relayDrill, padDiameterMm: relayPadDia, shape: relayShape },
+          { pinId: pins[3]?.id || 'no', pinNumber: 4, xMm: 0, yMm: -4.0, drillMm: relayDrill, padDiameterMm: relayPadDia, shape: relayShape },
+          { pinId: pins[4]?.id || 'nc', pinNumber: 5, xMm: 0, yMm: 4.0, drillMm: relayDrill, padDiameterMm: relayPadDia, shape: relayShape },
         ],
       };
     }
@@ -3806,7 +3874,10 @@ function resolvePhysicalSpecRaw(comp: {
   // 1CONN. 12. CONNECTORS & INTERCONNECTION COMPONENTS
   // ========================================================================
   if (isConnector || comp.category25Id === 'connectors_wiring') {
-    const isSmd = comp.packageType === 'SMD' || comp.mountingType === 'SMD' || upperFp.includes('_SMD');
+    const isSmd =
+      comp.packageType === 'SMD' ||
+      comp.mountingType === 'SMD' ||
+      (upperFp.includes('_SMD') && !upperFp.includes('_THT_SMD') && comp.packageType !== 'THT');
     const drillMm = isSmd ? 0 : 0.8;
     const padDia = isSmd ? 1.2 : 1.6;
     const shape = isSmd ? ('rect' as const) : ('circle' as const);
@@ -4787,6 +4858,19 @@ function resolvePhysicalSpecRaw(comp: {
 
   // 5F. Transistors (BJT / TO-92)
   if (upperType.includes('BJT') || upperType.includes('TRANSISTOR') || upperType.includes('2N2222') || upperType.includes('2N3904')) {
+    if (pins.length === 2) {
+      return {
+        packageType: 'THT',
+        packageCode: 'TO-92',
+        mountingType: 'THT',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 2.54,
+        dimensionsMm: { width: 4.8, height: 4.8, depth: 3.8 },
+        bodyDimensionsMm: { width: 4.8, depth: 3.8, height: 4.8 },
+        courtyardMm: { width: 7.62, depth: 5.0, margin: 0.8 },
+        pads: buildRadialPads(pins[0].id, pins[1].id, 2.54, 0.8, 1.6),
+      };
+    }
     const bjtPins = pins.length === 3 ? pins : [{ id: 'e' }, { id: 'b' }, { id: 'c' }];
     return {
       packageType: 'THT',
@@ -4803,6 +4887,20 @@ function resolvePhysicalSpecRaw(comp: {
 
   // 5G. Switches & Buttons
   if (upperType.includes('SWITCH') || upperType.includes('PUSHBUTTON') || upperType.includes('BUTTON')) {
+    if (pins.length >= 6 || upperFp.includes('DIP')) {
+      const pCount = pins.length || 8;
+      return {
+        packageType: 'THT',
+        packageCode: `DIP-SW-${pCount}`,
+        mountingType: 'THT',
+        placementClass: 'ic-dip',
+        pinPitchMm: 2.54,
+        dimensionsMm: { width: Math.ceil(pCount / 2) * 2.54 + 2, height: 5.0, depth: 7.62 },
+        bodyDimensionsMm: { width: Math.ceil(pCount / 2) * 2.54 + 2, depth: 7.62, height: 5.0 },
+        courtyardMm: { width: Math.ceil(pCount / 2) * 2.54 + 4, depth: 9.5, margin: 0.5 },
+        pads: buildDipPads(pins, pCount, 7.62, 2.54, 0.8, 1.6),
+      };
+    }
     return {
       packageType: 'THT',
       packageCode: 'THT-TACTILE-6MM',

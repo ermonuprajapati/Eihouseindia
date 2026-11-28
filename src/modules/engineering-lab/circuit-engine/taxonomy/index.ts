@@ -63,5 +63,10 @@ export function getTaxonomyEntryById(templateId?: string): ComponentTaxonomyEntr
 }
 
 export function getTaxonomyEntriesByCategory(category25Id: string): ComponentTaxonomyEntry[] {
+  if (category25Id === 'protection_devices' || category25Id === 'circuit_protection') {
+    return MASTER_TAXONOMY_ENTRIES.filter(
+      (e) => e.category25Id === 'protection_devices' || e.category25Id === 'circuit_protection'
+    );
+  }
   return MASTER_TAXONOMY_ENTRIES.filter((e) => e.category25Id === category25Id);
 }

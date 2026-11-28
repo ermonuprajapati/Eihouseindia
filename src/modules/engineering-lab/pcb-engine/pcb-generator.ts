@@ -638,21 +638,27 @@ export class PcbGenerator {
     };
 
     const spec = resolvePhysicalSpec({ ...comp });
+    const isSmdComp =
+      comp.packageType === 'SMD' ||
+      (comp as { mountingType?: string }).mountingType === 'SMD' ||
+      spec.packageType === 'SMD' ||
+      spec.mountingType === 'SMD';
 
     // 0. Microcontroller Dev Boards & Modules with verified multi-pin headers
     // Checked BEFORE DIP IC check, so Arduino Uno (mentions ATmega328P) and Mega never fall into DIP-28!
     if (
-      spec.placementClass === 'dev-board' ||
+      !isSmdComp &&
+      (spec.placementClass === 'dev-board' ||
       spec.placementClass === 'module-breadboard' ||
       upperType.includes('BOARD') ||
       upperType.includes('ARDUINO') ||
       upperType.includes('UNO') ||
       upperType.includes('MEGA') ||
       upperType.includes('ESP32') ||
-      upperType.includes('PICO') ||
+      (upperType.includes('PICO') && !upperType.includes('PICOBLADE') && !upperType.includes('CONN_')) ||
       upperType.includes('LCD1602') ||
       upperType.includes('OLED') ||
-      upperType.includes('SERVO')
+      upperType.includes('SERVO'))
     ) {
       if (spec.pads && spec.pads.length > 0) {
         spec.pads.forEach((sp) => {
@@ -665,8 +671,8 @@ export class PcbGenerator {
             y: pt.y,
             shape: sp.shape === 'rect' ? 'rect' : 'round',
             diameterMm: sp.padDiameterMm || 1.8,
-            holeMm: sp.drillMm || 0.9,
-            layer: 'all',
+            holeMm: isSmdComp ? 0 : (sp.drillMm ?? 0.9),
+            layer: isSmdComp ? 'top' : 'all',
           });
         });
         return pads;
@@ -676,6 +682,7 @@ export class PcbGenerator {
     // 1. DIP ICs (NE555 Timer, LM358, LM741, ATmega, DIP-8, DIP-14, DIP-16, DIP-28)
     // Strictly adheres to JEDEC Top-View CCW Counter-Clockwise numbering
     if (
+      !isSmdComp &&
       !upperType.includes('UNO') &&
       !upperType.includes('MEGA') &&
       spec.placementClass !== 'dev-board' &&
@@ -686,6 +693,7 @@ export class PcbGenerator {
       ((upperType.includes('_IC') || upperType.startsWith('IC_') || upperType === 'IC' || upperType.includes('INTEGRATED_CIRCUIT')) && comp.pins.length >= 4) ||
       upperType.includes('OPAMP') ||
       upperType.includes('AMPLIFIER') ||
+      upperType.includes('DRIVER_IR2104') ||
       upperType.includes('ATMEGA'))
     ) {
       const is14or16 =
@@ -737,6 +745,15 @@ export class PcbGenerator {
         vplus: pinMap[String(pinCount)],
       };
 
+      const usedCoords = new Set<string>();
+      const allPositions: Array<{ ox: number; oy: number }> = [];
+      for (let i = 0; i < pinsPerSide; i++) {
+        allPositions.push({ ox: Math.round((startX + i * 2.54) * 100) / 100, oy: -3.81 });
+      }
+      for (let i = 0; i < pinsPerSide; i++) {
+        allPositions.push({ ox: Math.round((startX + (pinsPerSide - 1 - i) * 2.54) * 100) / 100, oy: 3.81 });
+      }
+
       comp.pins.forEach((pin, idx) => {
         const pinNum = parseInt(pin.id, 10);
         let offset = pinMap[pin.id] || namedPinMap[pin.id.toLowerCase()];
@@ -749,6 +766,12 @@ export class PcbGenerator {
             offset = { ox: Math.round((-startX - (idx - pinsPerSide) * 2.54) * 100) / 100, oy: 3.81 };
           }
         }
+        const key = `${offset.ox.toFixed(2)},${offset.oy.toFixed(2)}`;
+        if (usedCoords.has(key)) {
+          const free = allPositions.find((p) => !usedCoords.has(`${p.ox.toFixed(2)},${p.oy.toFixed(2)}`));
+          if (free) offset = free;
+        }
+        usedCoords.add(`${offset.ox.toFixed(2)},${offset.oy.toFixed(2)}`);
 
         const pt = transformCoord(offset.ox, offset.oy);
         pads.push({
@@ -767,7 +790,7 @@ export class PcbGenerator {
     }
 
     // 2. RGB LEDs (4-Pin Through-Hole 5mm dome)
-    if (upperType.includes('RGB') || (upperType.includes('LED') && comp.pins.length === 4)) {
+    if (!isSmdComp && (upperType.includes('RGB') || (upperType.includes('LED') && comp.pins.length === 4))) {
       const offsets = [-3.81, -1.27, 1.27, 3.81];
       comp.pins.forEach((pin, idx) => {
         const ox = offsets[idx] !== undefined ? offsets[idx] : -3.81 + idx * 2.54;
@@ -829,11 +852,13 @@ export class PcbGenerator {
       return pads;
     }
 
-    // 5. Axial Resistors, Diodes & Axial Inductors (Standard 10.16mm pitch)
+    // 5. Axial Resistors, Diodes & Axial Inductors (Standard 10.16mm pitch, 2-pin THT only)
     if (
-      upperType.includes('RESISTOR') ||
+      !isSmdComp &&
+      comp.pins.length === 2 &&
+      (upperType.includes('RESISTOR') ||
       upperType.includes('DIODE') ||
-      upperType.includes('INDUCTOR')
+      upperType.includes('INDUCTOR'))
     ) {
       comp.pins.forEach((pin, idx) => {
         const ox = idx === 0 ? -5.08 : 5.08;
@@ -853,8 +878,8 @@ export class PcbGenerator {
       return pads;
     }
 
-    // 6. Standard 2-Pin LEDs (5.08mm lead span matching 3D model)
-    if (upperType.includes('LED')) {
+    // 6. Standard 2-Pin LEDs (5.08mm lead span matching 3D model, 2-pin THT only)
+    if (!isSmdComp && comp.pins.length === 2 && upperType.includes('LED')) {
       comp.pins.forEach((pin, idx) => {
         const ox = idx === 0 ? -2.54 : 2.54;
         const pt = transformCoord(ox, 0);
@@ -873,8 +898,8 @@ export class PcbGenerator {
       return pads;
     }
 
-    // 7. LDR Photoresistors & Piezo Buzzers (5.08mm pitch)
-    if (upperType.includes('LDR') || upperType.includes('BUZZER')) {
+    // 7. LDR Photoresistors & Piezo Buzzers (5.08mm pitch, 2-pin THT only)
+    if (!isSmdComp && comp.pins.length === 2 && (upperType.includes('LDR') || upperType.includes('BUZZER'))) {
       comp.pins.forEach((pin, idx) => {
         const ox = idx === 0 ? -2.54 : 2.54;
         const pt = transformCoord(ox, 0);
@@ -893,8 +918,8 @@ export class PcbGenerator {
       return pads;
     }
 
-    // 8. Capacitors: Polarized Electrolytic (5.08mm) vs Ceramic Disc (5.08mm IPC standard / 3D model)
-    if (upperType.includes('CAPACITOR')) {
+    // 8. Capacitors: Polarized Electrolytic (5.08mm) vs Ceramic Disc (5.08mm IPC standard / 3D model, 2-pin THT only)
+    if (!isSmdComp && comp.pins.length === 2 && upperType.includes('CAPACITOR')) {
       const isElectrolytic =
         upperType.includes('ELECTROLYTIC') ||
         upperType.includes('RADIAL') ||
@@ -920,8 +945,8 @@ export class PcbGenerator {
       return pads;
     }
 
-    // 9. Potentiometers (3-pin Bourns 3386P)
-    if (upperType.includes('POTENTIOMETER') || upperType.includes('TRIMMER')) {
+    // 9. Potentiometers (3-pin Bourns 3386P, THT only)
+    if (!isSmdComp && comp.pins.length === 3 && (upperType.includes('POTENTIOMETER') || upperType.includes('TRIMMER'))) {
       const offsets = [
         { ox: -2.54, oy: 0 },
         { ox: 0, oy: 2.54 },
@@ -945,11 +970,13 @@ export class PcbGenerator {
       return pads;
     }
 
-    // 10. Pushbuttons (4-Pin 6x6mm tactile switch at 5.08mm square pitch)
+    // 10. Pushbuttons (4-Pin 6x6mm tactile switch at 5.08mm square pitch, THT only)
     if (
-      upperType.includes('PUSH') ||
+      !isSmdComp &&
+      comp.pins.length === 4 &&
+      (upperType.includes('PUSH') ||
       upperType.includes('BUTTON') ||
-      (upperType.includes('SWITCH') && comp.pins.length === 4)
+      upperType.includes('SWITCH'))
     ) {
       const offsets = [
         { ox: -2.54, oy: -2.54 },
@@ -975,10 +1002,10 @@ export class PcbGenerator {
       return pads;
     }
 
-    // 11. Slide Switches (3-Pin SPDT at 2.54mm pitch)
-    if (upperType.includes('SWITCH')) {
+    // 11. Slide Switches (2-Pin or 3-Pin SPDT at 2.54mm pitch, THT only)
+    if (!isSmdComp && comp.pins.length <= 3 && upperType.includes('SWITCH')) {
       comp.pins.forEach((pin, idx) => {
-        const ox = idx === 0 ? -2.54 : idx === 1 ? 0 : 2.54;
+        const ox = comp.pins.length === 2 ? (idx === 0 ? -2.54 : 2.54) : (idx === 0 ? -2.54 : idx === 1 ? 0 : 2.54);
         const pt = transformCoord(ox, 0);
         pads.push({
           id: `pad_${comp.id}_${pin.id}`,
@@ -995,12 +1022,14 @@ export class PcbGenerator {
       return pads;
     }
 
-    // 12. Transistors (TO-92 / TO-220 / BJT / MOSFET at 2.54mm pitch)
+    // 12. Transistors (TO-92 / TO-220 / BJT / MOSFET at 2.54mm pitch, 3-pin THT only)
     if (
-      upperType.includes('TRANSISTOR') ||
+      !isSmdComp &&
+      comp.pins.length === 3 &&
+      (upperType.includes('TRANSISTOR') ||
       upperType.includes('BJT') ||
       upperType.includes('MOSFET') ||
-      upperType.includes('REGULATOR')
+      upperType.includes('REGULATOR'))
     ) {
       comp.pins.forEach((pin, idx) => {
         const ox = idx === 0 ? -2.54 : idx === 1 ? 0 : 2.54;
@@ -1020,12 +1049,14 @@ export class PcbGenerator {
       return pads;
     }
 
-    // 13. Batteries, Screw Terminals & Power Connectors (5.08mm pitch)
+    // 13. Batteries, Screw Terminals & Power Connectors (5.08mm pitch, 2-pin THT only)
     if (
-      upperType.includes('BATTERY') ||
+      !isSmdComp &&
+      comp.pins.length === 2 &&
+      (upperType.includes('BATTERY') ||
       upperType.includes('VOLTAGE') ||
       upperType.includes('POWER') ||
-      upperType.includes('TERMINAL')
+      upperType.includes('TERMINAL'))
     ) {
       comp.pins.forEach((pin, idx) => {
         const ox = idx === 0 ? -2.54 : 2.54;
@@ -1047,11 +1078,17 @@ export class PcbGenerator {
 
     // 14. Authoritative physical spec pads fallback for all registered catalog components
     if (spec && spec.pads && spec.pads.length >= comp.pins.length && spec.pads.length > 0) {
+      const usedPadIndices = new Set<number>();
       comp.pins.forEach((pin, idx) => {
-        const sp =
-          spec.pads!.find((p) => p.pinId === pin.id || p.pinId.toLowerCase() === (pin.name || '').toLowerCase()) ||
-          spec.pads![idx];
-        if (sp) {
+        let spIdx = spec.pads!.findIndex(
+          (p, i) => !usedPadIndices.has(i) && (p.pinId === pin.id || p.pinId.toLowerCase() === (pin.name || '').toLowerCase())
+        );
+        if (spIdx === -1) {
+          spIdx = !usedPadIndices.has(idx) ? idx : spec.pads!.findIndex((_, i) => !usedPadIndices.has(i));
+        }
+        if (spIdx >= 0) {
+          usedPadIndices.add(spIdx);
+          const sp = spec.pads![spIdx];
           const pt = transformCoord(sp.xMm, sp.yMm);
           pads.push({
             id: `pad_${comp.id}_${pin.id}`,
@@ -1061,8 +1098,8 @@ export class PcbGenerator {
             y: pt.y,
             shape: sp.shape === 'rect' ? 'rect' : 'round',
             diameterMm: sp.padDiameterMm || 1.8,
-            holeMm: sp.drillMm || 0.9,
-            layer: 'all',
+            holeMm: isSmdComp ? 0 : (sp.drillMm ?? 0.9),
+            layer: isSmdComp ? 'top' : 'all',
           });
         }
       });

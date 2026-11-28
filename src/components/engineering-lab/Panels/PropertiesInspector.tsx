@@ -659,12 +659,13 @@ export function PropertiesInspector({
 
   const { type, designator, parameters } = component;
   const currentDesignator = designator || component.label.split(' ')[0] || type.slice(0, 3);
+  const isTaxTransistorId = Boolean(component.templateId && /^trans_\d{2}_/.test(component.templateId));
   const isTransformerComp =
     type === 'TRANSFORMER' ||
-    type.includes('TRANSFORMER') ||
-    Boolean(component.templateId?.startsWith('trans_')) ||
+    (type.includes('TRANSFORMER') && !type.includes('RELAY_DIFF')) ||
+    Boolean(component.templateId?.startsWith('trans_') && !isTaxTransistorId) ||
     Boolean(component.footprint && component.footprint.toLowerCase().includes('transformer')) ||
-    Boolean(component.subCategory && component.subCategory.toLowerCase().includes('transformer'));
+    Boolean(component.subCategory && component.subCategory.toLowerCase().includes('transformer') && !component.templateId?.startsWith('prot_'));
 
   // Helper to update specific parameter and value
   const updateParameter = (key: string, val: number | string | boolean, formattedValue?: string) => {
@@ -1490,66 +1491,6 @@ export function PropertiesInspector({
                 <option value="TLC555">TLC555 (CMOS Low-Power, 2V-15V)</option>
                 <option value="LM555CN">LM555CN (National Semi)</option>
               </select>
-            </div>
-          )}
-
-          {/* INDUCTOR */}
-          {type === 'INDUCTOR' && !isTransformerComp && (
-            <div className="space-y-3">
-              <div className="space-y-1">
-                <div className="flex items-center justify-between text-[10px] text-slate-400">
-                  <span className="font-semibold uppercase font-mono">Inductance</span>
-                  <span className="font-mono text-cyan-400 font-bold">{component.value}</span>
-                </div>
-                <div className="grid grid-cols-3 gap-2">
-                  <input
-                    type="number"
-                    step="any"
-                    min="0.001"
-                    value={
-                      Number(parameters.inductance ?? 0.01) >= 1
-                        ? Number(parameters.inductance ?? 0.01)
-                        : Number(parameters.inductance ?? 0.01) >= 0.001
-                        ? Number(parameters.inductance ?? 0.01) * 1000
-                        : Number(parameters.inductance ?? 0.01) * 1000000
-                    }
-                    onChange={(e) => {
-                      const raw = parseFloat(e.target.value);
-                      if (isNaN(raw) || raw <= 0) return;
-                      const isUh = component.value.includes('µ') || component.value.includes('u');
-                      const isMh = component.value.includes('m') || (!component.value.includes('µ') && !component.value.includes('H'));
-                      const mult = isUh ? 1e-6 : isMh ? 1e-3 : 1;
-                      const unitStr = isUh ? 'µH' : isMh ? 'mH' : 'H';
-                      updateParameter('inductance', raw * mult, `${raw}${unitStr}`);
-                    }}
-                    className="col-span-2 bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 text-slate-100 font-mono font-bold focus:outline-none focus:border-cyan-500"
-                  />
-                  <select
-                    value={
-                      component.value.includes('µ') || component.value.includes('u')
-                        ? 'uH'
-                        : component.value.endsWith('H') && !component.value.includes('m')
-                        ? 'H'
-                        : 'mH'
-                    }
-                    onChange={(e) => {
-                      const cur = Number(parameters.inductance ?? 0.01);
-                      let base = cur * 1000;
-                      if (e.target.value === 'uH') base = cur * 1e6;
-                      else if (e.target.value === 'H') base = cur;
-                      const mult = e.target.value === 'uH' ? 1e-6 : e.target.value === 'H' ? 1 : 1e-3;
-                      const raw = parseFloat(base.toFixed(1));
-                      const unitStr = e.target.value === 'uH' ? 'µH' : e.target.value;
-                      updateParameter('inductance', raw * mult, `${raw}${unitStr}`);
-                    }}
-                    className="col-span-1 bg-slate-950 border border-slate-800 rounded px-2 py-1.5 text-slate-300 font-mono text-xs focus:outline-none focus:border-cyan-500"
-                  >
-                    <option value="uH">µH</option>
-                    <option value="mH">mH</option>
-                    <option value="H">H</option>
-                  </select>
-                </div>
-              </div>
             </div>
           )}
 

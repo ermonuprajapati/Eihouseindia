@@ -715,14 +715,50 @@ export function getComponentPinLabels(comp: Component3D | CircuitComponent | { i
         ];
       }
       // 4-pin Transformers & Common Mode Chokes
-      if (tax.pins.length === 4 && (comp.type === 'TRANSFORMER' || tax.type === 'TRANSFORMER' || tax.templateId.includes('trans_') || tax.templateId.includes('cmc') || tax.subCategory?.includes('Common Mode') || tax.footprint?.includes('Transformer') || tax.footprint?.includes('CMC') || tax.footprint?.includes('4Pin'))) {
-        const isTrans = comp.type === 'TRANSFORMER' || tax.type === 'TRANSFORMER' || tax.templateId.includes('trans_');
+      const isTaxTransistor = /^trans_\d{2}_/.test(tax.templateId);
+      if (
+        tax.pins.length === 4 &&
+        (comp.type === 'TRANSFORMER' ||
+          tax.type === 'TRANSFORMER' ||
+          (!isTaxTransistor && tax.templateId.startsWith('trans_')) ||
+          tax.templateId.includes('cmc') ||
+          tax.subCategory?.includes('Common Mode') ||
+          tax.footprint?.includes('Transformer') ||
+          tax.footprint?.includes('CMC') ||
+          tax.footprint?.includes('4Pin'))
+      ) {
+        const isTrans =
+          comp.type === 'TRANSFORMER' ||
+          tax.type === 'TRANSFORMER' ||
+          (!isTaxTransistor && tax.templateId.startsWith('trans_'));
         return [
           { id: tax.pins[0].id, label: isTrans ? 'PRI 1' : (tax.pins[0].name || '1'), localPos: [-5.08, 0, -2.54] as [number, number, number] },
           { id: tax.pins[1].id, label: isTrans ? 'PRI 2' : (tax.pins[1].name || '2'), localPos: [5.08, 0, -2.54] as [number, number, number] },
           { id: tax.pins[2].id, label: isTrans ? 'SEC 1' : (tax.pins[2].name || '3'), localPos: [-5.08, 0, 2.54] as [number, number, number] },
           { id: tax.pins[3].id, label: isTrans ? 'SEC 2' : (tax.pins[3].name || '4'), localPos: [5.08, 0, 2.54] as [number, number, number] },
         ];
+      }
+      // Multi-pin Transformers (>= 3 pins)
+      if (
+        comp.type === 'TRANSFORMER' ||
+        tax.type === 'TRANSFORMER' ||
+        (!isTaxTransistor && tax.templateId.startsWith('trans_')) ||
+        tax.footprint?.toLowerCase().includes('transformer')
+      ) {
+        const nTotal = tax.pins.length;
+        const nLeft = Math.ceil(nTotal / 2);
+        const nRight = nTotal - nLeft;
+        return tax.pins.map((p, pIdx) => {
+          const px = pIdx < nLeft ? -6.0 : 6.0;
+          const k = pIdx < nLeft ? pIdx : pIdx - nLeft;
+          const sideCount = pIdx < nLeft ? nLeft : nRight;
+          const pz = sideCount <= 1 ? 0 : -3.81 + (k / (sideCount - 1)) * 7.62;
+          return {
+            id: p.id,
+            label: `${p.name || p.id}`,
+            localPos: [px, 1.0, pz] as [number, number, number],
+          };
+        });
       }
       // General taxonomy pins layout
       const count = tax.pins.length;
@@ -1878,7 +1914,12 @@ export function Studio3DCanvas({
       else lx = 5.08;
       ly = 0;
       lz = 0;
-    } else if (comp.type === 'TRANSFORMER' || comp.templateId?.startsWith('trans_') || comp.footprint?.toLowerCase().includes('transformer')) {
+    } else if (
+      comp.type === 'TRANSFORMER' ||
+      (comp.type.includes('TRANSFORMER') && !comp.type.includes('RELAY_DIFF')) ||
+      (comp.templateId?.startsWith('trans_') && !/^trans_\d{2}_/.test(comp.templateId)) ||
+      comp.footprint?.toLowerCase().includes('transformer')
+    ) {
       const taxTmpl = comp.templateId ? getTaxonomyEntryById(comp.templateId) : undefined;
       const allPins: Array<{ id: string; name?: string; num?: number | string }> = taxTmpl?.pins || [{ id: '1' }, { id: '2' }, { id: '3' }, { id: '4' }];
       const idx = allPins.findIndex((p: { id: string; name?: string; num?: number | string }) => p.id === pinId || String(p.num) === pinId || p.name === pinId);
@@ -2041,13 +2082,27 @@ export function Studio3DCanvas({
       lz = -14.0;
     }
 
-    // Fallback pin resolution for any custom or catalog component
+    // Fallback pin resolution for any custom or catalog component using getComponentPinLabels
     if (lx === 0 && ly === 0 && lz === 0) {
-      const pNum = parseInt(pinId, 10);
-      if (!isNaN(pNum)) {
-        lx = -2.54 + (pNum - 1) * 2.54;
-        ly = 0;
-        lz = 0;
+      const pinLabels = getComponentPinLabels(comp);
+      const matchedLabel = pinLabels.find(
+        (pl) =>
+          pl.id === pinId ||
+          pl.id.toLowerCase() === (pinId || '').toLowerCase() ||
+          pl.label === pinId ||
+          pl.label.split(':')[0] === pinId
+      );
+      if (matchedLabel) {
+        lx = matchedLabel.localPos[0];
+        ly = matchedLabel.localPos[1];
+        lz = matchedLabel.localPos[2];
+      } else {
+        const pNum = parseInt(pinId, 10);
+        if (!isNaN(pNum)) {
+          lx = -2.54 + (pNum - 1) * 2.54;
+          ly = 0;
+          lz = 0;
+        }
       }
     }
 
@@ -3506,6 +3561,10 @@ export function Studio3DCanvas({
             );
           }
 
+          const taxTmpl = comp.templateId ? getTaxonomyEntryById(comp.templateId) : undefined;
+          const compFpUpper = ((comp.footprint || taxTmpl?.footprint || comp.parameters?.footprint || '') as string).toUpperCase();
+          const compPkgUpper = ((comp.parameters?.packageType || taxTmpl?.packageType || '') as string).toUpperCase();
+
           if (
             comp.type === 'TIMER_555' ||
             comp.type === 'DIP_IC' ||
@@ -3517,15 +3576,33 @@ export function Studio3DCanvas({
             comp.type.includes('4017') ||
             comp.type.includes('2003') ||
             comp.type.includes('293') ||
-            (comp.type.includes('DIP') && !comp.type.includes('SWITCH') && !comp.type.includes('RELAY') && !comp.type.includes('TRANSFORMER'))
+            ((comp.type.includes('DIP') || compFpUpper.includes('DIP')) &&
+              !compFpUpper.includes('DIP_SW') &&
+              !compFpUpper.includes('7SEG') &&
+              !compFpUpper.includes('BARGRAPH') &&
+              !compFpUpper.includes('DOTMATRIX') &&
+              !comp.type.includes('SWITCH') &&
+              !comp.type.includes('RELAY') &&
+              !comp.type.includes('TRANSFORMER') &&
+              !comp.type.includes('BRIDGE') &&
+              !comp.type.includes('DIODE') &&
+              !comp.type.includes('DISPLAY'))
           ) {
-            const is16Pin = comp.type.includes('16') || comp.type.includes('595') || comp.type.includes('4017') || comp.type.includes('2003') || comp.type.includes('293');
-            const is14Pin = !is16Pin && (comp.type.includes('14') || comp.type.includes('74HC') || comp.type.includes('324'));
-            const is28Pin = comp.type.includes('28') || comp.type.includes('ATMEGA');
-            const pinCount = is28Pin ? 28 : is16Pin ? 16 : is14Pin ? 14 : 8;
+            const taxPinLen = taxTmpl?.pins?.length || 0;
+            const is40Pin = taxPinLen === 40 || compFpUpper.includes('DIP-40') || comp.type.includes('40');
+            const is28Pin = !is40Pin && (taxPinLen === 28 || compFpUpper.includes('DIP-28') || comp.type.includes('28') || comp.type.includes('ATMEGA'));
+            const is24Pin = !is40Pin && !is28Pin && (taxPinLen === 24 || compFpUpper.includes('DIP-24'));
+            const is20Pin = !is40Pin && !is28Pin && !is24Pin && (taxPinLen === 20 || compFpUpper.includes('DIP-20'));
+            const is18Pin = !is40Pin && !is28Pin && !is24Pin && !is20Pin && (taxPinLen === 18 || compFpUpper.includes('DIP-18'));
+            const is16Pin = !is40Pin && !is28Pin && !is24Pin && !is20Pin && !is18Pin && (taxPinLen === 16 || compFpUpper.includes('DIP-16') || comp.type.includes('16') || comp.type.includes('595') || comp.type.includes('4017') || comp.type.includes('2003') || comp.type.includes('293'));
+            const is14Pin = !is40Pin && !is28Pin && !is24Pin && !is20Pin && !is18Pin && !is16Pin && (taxPinLen === 14 || compFpUpper.includes('DIP-14') || comp.type.includes('14') || comp.type.includes('74HC') || comp.type.includes('324'));
+            const is6Pin = taxPinLen === 6 || compFpUpper.includes('DIP-6');
+            const is4Pin = taxPinLen === 4 || compFpUpper.includes('DIP-4');
+            const pinCount = is40Pin ? 40 : is28Pin ? 28 : is24Pin ? 24 : is20Pin ? 20 : is18Pin ? 18 : is16Pin ? 16 : is14Pin ? 14 : is6Pin ? 6 : is4Pin ? 4 : (taxPinLen >= 4 ? taxPinLen : 8);
 
             const part =
-              comp.type.includes('555') ? 'NE555P' :
+              taxTmpl?.partNumber ||
+              (comp.type.includes('555') ? 'NE555P' :
               comp.type.includes('358') ? 'LM358' :
               comp.type.includes('324') ? 'LM324' :
               comp.type.includes('741') ? 'LM741' :
@@ -3539,10 +3616,15 @@ export function Studio3DCanvas({
               comp.type.includes('4017') ? 'CD4017' :
               comp.type.includes('2003') ? 'ULN2003A' :
               comp.type.includes('293') ? 'L293D' :
-              String(comp.parameters?.ic || comp.value || 'IC');
+              String(comp.parameters?.partNumber || comp.parameters?.ic || comp.value || 'IC'));
 
             let customPins: Record<number, string> | undefined;
-            if (is16Pin) {
+            if (taxTmpl?.pins && taxTmpl.pins.length > 0) {
+              customPins = {};
+              taxTmpl.pins.forEach((p, idx) => {
+                customPins![idx + 1] = p.name || p.id;
+              });
+            } else if (is16Pin) {
               if (comp.type.includes('595')) {
                 customPins = { 1: 'QB', 2: 'QC', 3: 'QD', 4: 'QE', 5: 'QF', 6: 'QG', 7: 'QH', 8: 'GND', 9: "QH'", 10: '~SRCLR', 11: 'SRCLK', 12: 'RCLK', 13: '~OE', 14: 'SER', 15: 'QA', 16: 'VCC' };
               } else if (comp.type.includes('4017')) {
@@ -3718,13 +3800,13 @@ export function Studio3DCanvas({
             );
           }
 
-          const taxTmpl = comp.templateId ? getTaxonomyEntryById(comp.templateId) : undefined;
+          const isTaxTransistorId = Boolean(comp.templateId && /^trans_\d{2}_/.test(comp.templateId));
           const isTransformer =
             comp.type === 'TRANSFORMER' ||
-            comp.type.includes('TRANSFORMER') ||
-            Boolean(comp.templateId?.startsWith('trans_')) ||
-            Boolean(comp.footprint && comp.footprint.toLowerCase().includes('transformer')) ||
-            Boolean(taxTmpl?.subCategory && taxTmpl.subCategory.toLowerCase().includes('transformer'));
+            (comp.type.includes('TRANSFORMER') && !comp.type.includes('RELAY_DIFF')) ||
+            Boolean(comp.templateId?.startsWith('trans_') && !isTaxTransistorId) ||
+            Boolean(compFpUpper.includes('TRANSFORMER')) ||
+            Boolean(taxTmpl?.subCategory && taxTmpl.subCategory.toLowerCase().includes('transformer') && !taxTmpl.templateId.startsWith('prot_'));
 
           if (isTransformer) {
             const xfmrPins: Array<{ id: string; name?: string }> = taxTmpl?.pins || [
@@ -3829,8 +3911,11 @@ export function Studio3DCanvas({
           // -------------------------------------------------------------------
           // TRANSISTOR ARRAYS & MULTI-DEVICE PACKAGES (DIP-4, DIP-6, DIP-8, DIP-14, DIP-16, DIP-18)
           // -------------------------------------------------------------------
-          const fpUpper = (comp.footprint || '').toUpperCase();
-          const isTransComp = comp.type.includes('TRANSISTOR') || comp.type === 'TRANSISTOR_ARRAY' || comp.type.startsWith('BJT_');
+          const fpUpper = compFpUpper;
+          const isDiodeComp = comp.type === 'DIODE' || comp.type === 'DIODE_1N4007' || comp.type === 'BRIDGE_RECTIFIER' || taxTmpl?.category25Id === 'diodes';
+          const isThyristorComp = taxTmpl?.category25Id === 'thyristors_power_semis' || comp.templateId?.startsWith('thyr_') || comp.type === 'SCR' || comp.type === 'THYRISTOR_SCR' || comp.type === 'TRIAC' || comp.type === 'DIAC' || comp.type === 'SIDAC' || comp.type === 'QUADRAC' || comp.type === 'GTO' || comp.type === 'IGCT' || comp.type === 'MCT' || comp.type === 'SITH' || comp.type === 'LASCR' || comp.type === 'SCS' || comp.type === 'SBS' || comp.type === 'SUS' || comp.type === 'AC_SWITCH' || comp.type === 'SHOCKLEY_DIODE';
+          const isIcOrMcuComp = taxTmpl?.category25Id === 'integrated_circuits' || taxTmpl?.category25Id === 'microcontrollers_processors' || comp.type.endsWith('_IC') || comp.type.startsWith('MCU_') || comp.type.startsWith('MPU_') || comp.type === 'WIRELESS_MCU' || comp.type === 'DSC' || comp.type === 'DSP' || comp.type === 'GPU_NPU' || comp.type === 'CPLD' || comp.type === 'FPGA' || comp.type === 'SOC_FPGA';
+          const isTransComp = !isDiodeComp && !isIcOrMcuComp && (comp.type.includes('TRANSISTOR') || comp.type === 'TRANSISTOR_ARRAY' || comp.type.startsWith('BJT_') || comp.type.startsWith('MOSFET_') || comp.type.startsWith('JFET_') || comp.type === 'IGBT' || comp.type === 'UJT' || comp.type === 'PUT' || isTaxTransistorId);
           const isTransArray = comp.type === 'TRANSISTOR_ARRAY' || (isTransComp && (fpUpper.includes('DIP') || fpUpper.includes('SOIC')));
           if (isTransArray || (isTransComp && (fpUpper.includes('DIP-14') || fpUpper.includes('DIP-16') || fpUpper.includes('DIP-18') || fpUpper.includes('DIP')))) {
             const pinCount = fpUpper.includes('DIP-18') ? 18 : fpUpper.includes('DIP-16') ? 16 : fpUpper.includes('DIP-14') ? 14 : fpUpper.includes('DIP-8') ? 8 : 6;
@@ -4027,10 +4112,101 @@ export function Studio3DCanvas({
           }
 
           // -------------------------------------------------------------------
-          // SMD TRANSISTORS & THYRISTORS ON 2.54mm BREAKOUT CARRIER
+          // SMD INTEGRATED CIRCUITS & MICROCONTROLLERS / FPGAs / SoCs (SOIC, TSSOP, QFN, LQFP, BGA)
           // -------------------------------------------------------------------
-          const isSmdTrans = (comp as unknown as { packageType?: string }).packageType === 'SMD' || fpUpper.includes('SOT-23') || fpUpper.includes('SOT-223') || fpUpper.includes('DPAK') || fpUpper.includes('TO-252') || fpUpper.includes('SOIC') || fpUpper.includes('GANPX') || fpUpper.includes('SOT-89') || fpUpper.includes('SOT-143') || fpUpper.includes('SMA') || fpUpper.includes('TSSOP') || fpUpper.includes('MSOP') || fpUpper.includes('QFN') || fpUpper.includes('LQFP') || fpUpper.includes('BGA') || fpUpper.includes('LGA');
-          if (isSmdTrans && (comp.type.includes('BJT') || comp.type.includes('MOSFET') || comp.type.includes('JFET') || comp.type.includes('IGBT') || comp.type.includes('TRANSISTOR') || comp.type.includes('SCR') || comp.type.includes('TRIAC') || comp.type.includes('DIAC') || comp.type.includes('SIDAC') || comp.type.includes('AC_SWITCH') || comp.type.includes('_IC') || (comp as unknown as { category25Id?: string }).category25Id === 'integrated_circuits' || comp.type.startsWith('MCU_') || comp.type.startsWith('MPU_') || comp.type === 'WIRELESS_MCU' || comp.type === 'DSC' || comp.type === 'DSP' || comp.type === 'GPU_NPU' || comp.type === 'CPLD' || comp.type === 'FPGA' || comp.type === 'SOC_FPGA' || (comp as unknown as { category25Id?: string }).category25Id === 'microcontrollers_processors')) {
+          const isSmdPkg = compPkgUpper === 'SMD' || fpUpper.includes('SOT-23') || fpUpper.includes('SOT-223') || fpUpper.includes('DPAK') || fpUpper.includes('TO-252') || fpUpper.includes('D2PAK') || fpUpper.includes('TO-263') || fpUpper.includes('SOIC') || fpUpper.includes('SOP') || fpUpper.includes('GANPX') || fpUpper.includes('SOT-89') || fpUpper.includes('SOT-143') || fpUpper.includes('TSSOP') || fpUpper.includes('MSOP') || fpUpper.includes('QFN') || fpUpper.includes('DFN') || fpUpper.includes('LQFP') || fpUpper.includes('TQFP') || fpUpper.includes('BGA') || fpUpper.includes('LGA') || fpUpper.includes('WLCSP');
+          if (isSmdPkg && isIcOrMcuComp) {
+            const icPins = getComponentPinLabels(comp);
+            const isQuadOrBga = fpUpper.includes('QFN') || fpUpper.includes('LQFP') || fpUpper.includes('TQFP') || fpUpper.includes('BGA') || fpUpper.includes('LGA') || icPins.length >= 20;
+            const bodyW = isQuadOrBga ? 9.0 : Math.max(5.0, Math.min(16.0, Math.ceil(icPins.length / 2) * 1.27 + 2.0));
+            const bodyD = isQuadOrBga ? 9.0 : 4.2;
+            const carrierW = Math.max(bodyW + 4.0, Math.min(36.0, icPins.length * 1.4));
+            const carrierD = isQuadOrBga ? 14.0 : 8.5;
+
+            return (
+              <group
+                key={comp.id}
+                position={pos}
+                rotation={rot}
+                onPointerDown={handleCompPointerDown}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelectComponent(comp.id);
+                  onSelectWire(null);
+                }}
+              >
+                {/* Dark Emerald / Slate SMD Breakout Adapter PCB */}
+                <mesh position={[0, 1.2, 0]}>
+                  <boxGeometry args={[carrierW, 1.4, carrierD]} />
+                  <meshBasicMaterial color="#065F46" />
+                </mesh>
+                {/* Molded Epoxy IC / MCU / FPGA Package Body */}
+                <mesh position={[0, 2.6, 0]}>
+                  <boxGeometry args={[bodyW, 1.4, bodyD]} />
+                  <meshBasicMaterial color={isSelected ? '#38BDF8' : '#18181B'} />
+                </mesh>
+                {/* Metallic Heatspreader / Laser Die Marking & Pin-1 Dot */}
+                {isQuadOrBga && (
+                  <mesh position={[0, 3.32, 0]}>
+                    <boxGeometry args={[bodyW * 0.6, 0.08, bodyD * 0.6]} />
+                    <meshBasicMaterial color="#94A3B8" />
+                  </mesh>
+                )}
+                <mesh position={[-bodyW / 2 + 0.9, 3.35, -bodyD / 2 + 0.9]}>
+                  <cylinderGeometry args={[0.45, 0.45, 0.1, 12]} />
+                  <meshBasicMaterial color="#F8FAFC" />
+                </mesh>
+                {/* Gullwing / Quad Perimeter Leads */}
+                {[-1, 1].map((side) => (
+                  <mesh key={`row_${side}`} position={[0, 2.2, side * (bodyD / 2 + 0.4)]}>
+                    <boxGeometry args={[bodyW - 1.0, 0.3, 0.8]} />
+                    <meshBasicMaterial color="#CBD5E1" />
+                  </mesh>
+                ))}
+                {isQuadOrBga &&
+                  [-1, 1].map((side) => (
+                    <mesh key={`col_${side}`} position={[side * (bodyW / 2 + 0.4), 2.2, 0]}>
+                      <boxGeometry args={[0.8, 0.3, bodyD - 1.0]} />
+                      <meshBasicMaterial color="#CBD5E1" />
+                    </mesh>
+                  ))}
+                {/* Interactive Breakout Pin Leads & Hover/Click Targets */}
+                {icPins.slice(0, 32).map((pin, pIdx) => {
+                  const isPinHovered = hoveredPinInfo?.compId === comp.id && hoveredPinInfo.pinName === pin.id;
+                  const [px, py, pz] = pin.localPos;
+                  return (
+                    <group key={`ic_pin_${pin.id}_${pIdx}`} position={[px, py, pz]}>
+                      <mesh position={[0, -1.2, 0]}>
+                        <cylinderGeometry args={[0.32, 0.32, 3.0, 8]} />
+                        <meshBasicMaterial color={isPinHovered ? '#38BDF8' : '#F59E0B'} />
+                      </mesh>
+                      <mesh
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handlePinClick(comp.id, pin.id, getPinWorld3D(comp.id, pin.id));
+                        }}
+                        onPointerOver={(e) => {
+                          e.stopPropagation();
+                          setHoveredPinInfo({ compId: comp.id, pinName: pin.id });
+                        }}
+                        onPointerOut={() => setHoveredPinInfo(null)}
+                      >
+                        <sphereGeometry args={[isPinHovered ? 0.95 : 0.65, 10, 10]} />
+                        <meshBasicMaterial color={isPinHovered ? '#38BDF8' : '#E2E8F0'} transparent opacity={isPinHovered ? 1 : 0.35} />
+                      </mesh>
+                    </group>
+                  );
+                })}
+              </group>
+            );
+          }
+
+          // -------------------------------------------------------------------
+          // SMD TRANSISTORS & THYRISTORS ON 2.54mm BREAKOUT CARRIER (SOT-23, SOT-223, SOT-89, DPAK, D2PAK)
+          // -------------------------------------------------------------------
+          if (isSmdPkg && !isDiodeComp && (isTransComp || isThyristorComp)) {
+            const smdPins = getComponentPinLabels(comp);
+            const isDpak = fpUpper.includes('DPAK') || fpUpper.includes('TO-252') || fpUpper.includes('D2PAK') || fpUpper.includes('TO-263') || fpUpper.includes('SOT-223');
             return (
               <group
                 key={comp.id}
@@ -4045,40 +4221,67 @@ export function Studio3DCanvas({
               >
                 {/* Green SMD-to-DIP breakout adapter PCB */}
                 <mesh position={[0, 1.5, 0]}>
-                  <boxGeometry args={[8.5, 1.2, 5.0]} />
-                  <meshStandardMaterial color="#15803D" roughness={0.6} />
+                  <boxGeometry args={[isDpak ? 10.5 : 8.5, 1.2, isDpak ? 7.5 : 5.0]} />
+                  <meshBasicMaterial color="#15803D" />
                 </mesh>
-                {/* Gold header pins plugging into breadboard */}
-                {[-2.54, 0, 2.54].map((hx) => (
-                  <mesh key={hx} position={[hx, -1.5, 0]}>
-                    <cylinderGeometry args={[0.35, 0.35, 5.0, 8]} />
-                    <meshStandardMaterial color="#F59E0B" metalness={0.9} roughness={0.2} />
+                {/* SMD Transistor / DPAK Package on top of carrier */}
+                <mesh position={[0, 2.7, 0]}>
+                  <boxGeometry args={[isDpak ? 6.2 : 3.2, isDpak ? 1.6 : 1.1, isDpak ? 5.2 : 1.8]} />
+                  <meshBasicMaterial color={isSelected ? '#38BDF8' : '#18181B'} />
+                </mesh>
+                {/* Metal Drain/Collector Heatsink Tab for DPAK / SOT-223 */}
+                {isDpak && (
+                  <mesh position={[0, 2.3, 3.0]}>
+                    <boxGeometry args={[3.4, 0.4, 1.4]} />
+                    <meshBasicMaterial color="#CBD5E1" />
                   </mesh>
-                ))}
-                {/* SMD Transistor Package on top of carrier */}
-                <mesh position={[0, 2.6, 0]}>
-                  <boxGeometry args={[3.0, 1.0, 1.6]} />
-                  <meshStandardMaterial color={isSelected ? '#38BDF8' : '#18181B'} roughness={0.5} />
-                </mesh>
+                )}
                 {/* Gullwing terminal tabs */}
-                {[-1.0, 1.0].map((tx) => (
-                  <mesh key={tx} position={[tx, 2.3, -1.1]}>
-                    <boxGeometry args={[0.4, 0.2, 0.6]} />
-                    <meshStandardMaterial color="#CBD5E1" metalness={0.9} roughness={0.2} />
+                {[-1.1, 1.1].map((tx) => (
+                  <mesh key={tx} position={[tx, 2.3, -1.2]}>
+                    <boxGeometry args={[0.45, 0.25, 0.7]} />
+                    <meshBasicMaterial color="#CBD5E1" />
                   </mesh>
                 ))}
-                <mesh position={[0, 2.3, 1.1]}>
-                  <boxGeometry args={[0.6, 0.2, 0.6]} />
-                  <meshStandardMaterial color="#CBD5E1" metalness={0.9} roughness={0.2} />
+                <mesh position={[0, 2.3, 1.2]}>
+                  <boxGeometry args={[0.65, 0.25, 0.7]} />
+                  <meshBasicMaterial color="#CBD5E1" />
                 </mesh>
+                {/* Interactive Header Pins plugging into breadboard */}
+                {smdPins.map((pin, pIdx) => {
+                  const isPinHovered = hoveredPinInfo?.compId === comp.id && hoveredPinInfo.pinName === pin.id;
+                  const [px, py, pz] = pin.localPos;
+                  return (
+                    <group key={`smd_pin_${pin.id}_${pIdx}`} position={[px, py, pz]}>
+                      <mesh position={[0, -1.5, 0]}>
+                        <cylinderGeometry args={[0.35, 0.35, 5.0, 8]} />
+                        <meshBasicMaterial color={isPinHovered ? '#38BDF8' : '#F59E0B'} />
+                      </mesh>
+                      <mesh
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handlePinClick(comp.id, pin.id, getPinWorld3D(comp.id, pin.id));
+                        }}
+                        onPointerOver={(e) => {
+                          e.stopPropagation();
+                          setHoveredPinInfo({ compId: comp.id, pinName: pin.id });
+                        }}
+                        onPointerOut={() => setHoveredPinInfo(null)}
+                      >
+                        <sphereGeometry args={[isPinHovered ? 0.9 : 0.65, 10, 10]} />
+                        <meshBasicMaterial color={isPinHovered ? '#38BDF8' : '#CBD5E1'} />
+                      </mesh>
+                    </group>
+                  );
+                })}
               </group>
             );
           }
 
           // -------------------------------------------------------------------
-          // AXIAL DIAC / SIDAC / SHOCKLEY (DO-35, DO-15, DO-41)
+          // AXIAL DIAC / SIDAC / SHOCKLEY (DO-35, DO-15, DO-41 Thyristors ONLY)
           // -------------------------------------------------------------------
-          if (fpUpper.includes('DO-35') || fpUpper.includes('DO-15') || (comp.type === 'DIAC' || comp.type === 'SIDAC' || comp.type === 'SHOCKLEY_DIODE')) {
+          if (!isDiodeComp && isThyristorComp && (fpUpper.includes('DO-35') || fpUpper.includes('DO-15') || fpUpper.includes('DO-41') || comp.type === 'DIAC' || comp.type === 'SIDAC' || comp.type === 'SHOCKLEY_DIODE')) {
             const isGlass = fpUpper.includes('DO-35') || comp.type === 'DIAC';
             return (
               <group
@@ -4092,18 +4295,37 @@ export function Studio3DCanvas({
                   onSelectWire(null);
                 }}
               >
-                {/* Cylindrical Diode Body */}
+                {/* Cylindrical Axial Thyristor Body */}
                 <mesh position={[0, 3.5, 0]} rotation={[0, 0, Math.PI / 2]}>
                   <cylinderGeometry args={[1.2, 1.2, 4.0, 16]} />
-                  <meshStandardMaterial color={isGlass ? '#F59E0B' : '#1E293B'} roughness={0.3} metalness={0.1} />
+                  <meshBasicMaterial color={isSelected ? '#38BDF8' : (isGlass ? '#F59E0B' : '#1E293B')} />
                 </mesh>
                 {/* 2 Axial leads bending down to board */}
-                {[-2.54, 2.54].map((lx) => (
-                  <mesh key={lx} position={[lx, 1.5, 0]}>
-                    <cylinderGeometry args={[0.3, 0.3, 4.0, 8]} />
-                    <meshStandardMaterial color="#CBD5E1" metalness={0.9} roughness={0.2} />
-                  </mesh>
-                ))}
+                {getComponentPinLabels(comp).map((pin, pIdx) => {
+                  const isPinHovered = hoveredPinInfo?.compId === comp.id && hoveredPinInfo.pinName === pin.id;
+                  return (
+                    <group key={`diac_pin_${pin.id}_${pIdx}`} position={pin.localPos}>
+                      <mesh position={[0, 1.5, 0]}>
+                        <cylinderGeometry args={[0.3, 0.3, 4.0, 8]} />
+                        <meshBasicMaterial color={isPinHovered ? '#38BDF8' : '#CBD5E1'} />
+                      </mesh>
+                      <mesh
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handlePinClick(comp.id, pin.id, getPinWorld3D(comp.id, pin.id));
+                        }}
+                        onPointerOver={(e) => {
+                          e.stopPropagation();
+                          setHoveredPinInfo({ compId: comp.id, pinName: pin.id });
+                        }}
+                        onPointerOut={() => setHoveredPinInfo(null)}
+                      >
+                        <sphereGeometry args={[isPinHovered ? 0.9 : 0.6, 10, 10]} />
+                        <meshBasicMaterial color={isPinHovered ? '#38BDF8' : '#CBD5E1'} />
+                      </mesh>
+                    </group>
+                  );
+                })}
               </group>
             );
           }
@@ -4111,7 +4333,7 @@ export function Studio3DCanvas({
           // -------------------------------------------------------------------
           // STUD THYRISTORS (Stud_TO-48, TO-65, TO-205, TO-208)
           // -------------------------------------------------------------------
-          if (fpUpper.includes('STUD') || fpUpper.includes('TO-48')) {
+          if (isThyristorComp && (fpUpper.includes('STUD') || fpUpper.includes('TO-48'))) {
             return (
               <group
                 key={comp.id}
@@ -4127,18 +4349,39 @@ export function Studio3DCanvas({
                 {/* Hexagonal Stud Base */}
                 <mesh position={[0, 2.5, 0]}>
                   <cylinderGeometry args={[5.0, 5.0, 3.0, 6]} />
-                  <meshStandardMaterial color="#B45309" metalness={0.9} roughness={0.3} />
+                  <meshBasicMaterial color={isSelected ? '#38BDF8' : '#B45309'} />
                 </mesh>
                 {/* Ceramic Insulator Body */}
                 <mesh position={[0, 6.5, 0]}>
                   <cylinderGeometry args={[3.5, 3.5, 5.0, 16]} />
-                  <meshStandardMaterial color="#F8FAFC" roughness={0.4} />
+                  <meshBasicMaterial color="#F8FAFC" />
                 </mesh>
                 {/* Top Braided Terminal */}
                 <mesh position={[0, 10.5, 0]}>
                   <cylinderGeometry args={[1.0, 1.0, 4.0, 8]} />
-                  <meshStandardMaterial color="#E2E8F0" metalness={0.9} roughness={0.2} />
+                  <meshBasicMaterial color="#E2E8F0" />
                 </mesh>
+                {getComponentPinLabels(comp).map((pin, pIdx) => {
+                  const isPinHovered = hoveredPinInfo?.compId === comp.id && hoveredPinInfo.pinName === pin.id;
+                  return (
+                    <mesh
+                      key={`stud_pin_${pin.id}_${pIdx}`}
+                      position={pin.localPos}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handlePinClick(comp.id, pin.id, getPinWorld3D(comp.id, pin.id));
+                      }}
+                      onPointerOver={(e) => {
+                        e.stopPropagation();
+                        setHoveredPinInfo({ compId: comp.id, pinName: pin.id });
+                      }}
+                      onPointerOut={() => setHoveredPinInfo(null)}
+                    >
+                      <sphereGeometry args={[isPinHovered ? 0.9 : 0.65, 10, 10]} />
+                      <meshBasicMaterial color={isPinHovered ? '#38BDF8' : '#F59E0B'} />
+                    </mesh>
+                  );
+                })}
               </group>
             );
           }
@@ -4146,7 +4389,7 @@ export function Studio3DCanvas({
           // -------------------------------------------------------------------
           // PRESS-PACK CERAMIC DISC HOCKEY-PUK THYRISTORS
           // -------------------------------------------------------------------
-          if (fpUpper.includes('PRESSPACK') || fpUpper.includes('DISC') || fpUpper.includes('HOCKEY')) {
+          if (isThyristorComp && (fpUpper.includes('PRESSPACK') || fpUpper.includes('DISC') || fpUpper.includes('HOCKEY'))) {
             return (
               <group
                 key={comp.id}
@@ -4162,13 +4405,34 @@ export function Studio3DCanvas({
                 {/* Ceramic Disc Flanged Body */}
                 <mesh position={[0, 4.0, 0]}>
                   <cylinderGeometry args={[9.0, 9.0, 6.0, 32]} />
-                  <meshStandardMaterial color="#F1F5F9" roughness={0.6} />
+                  <meshBasicMaterial color={isSelected ? '#38BDF8' : '#F1F5F9'} />
                 </mesh>
                 {/* Top Copper Pole Face */}
                 <mesh position={[0, 7.2, 0]}>
                   <cylinderGeometry args={[6.5, 6.5, 0.6, 32]} />
-                  <meshStandardMaterial color="#D97706" metalness={0.9} roughness={0.2} />
+                  <meshBasicMaterial color="#D97706" />
                 </mesh>
+                {getComponentPinLabels(comp).map((pin, pIdx) => {
+                  const isPinHovered = hoveredPinInfo?.compId === comp.id && hoveredPinInfo.pinName === pin.id;
+                  return (
+                    <mesh
+                      key={`puck_pin_${pin.id}_${pIdx}`}
+                      position={pin.localPos}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handlePinClick(comp.id, pin.id, getPinWorld3D(comp.id, pin.id));
+                      }}
+                      onPointerOver={(e) => {
+                        e.stopPropagation();
+                        setHoveredPinInfo({ compId: comp.id, pinName: pin.id });
+                      }}
+                      onPointerOut={() => setHoveredPinInfo(null)}
+                    >
+                      <sphereGeometry args={[isPinHovered ? 0.9 : 0.65, 10, 10]} />
+                      <meshBasicMaterial color={isPinHovered ? '#38BDF8' : '#D97706'} />
+                    </mesh>
+                  );
+                })}
               </group>
             );
           }
@@ -4192,15 +4456,36 @@ export function Studio3DCanvas({
                 {/* Black Industrial Block Housing */}
                 <mesh position={[0, 4.5, 0]}>
                   <boxGeometry args={[16.0, 7.0, 9.0]} />
-                  <meshStandardMaterial color={isSelected ? '#38BDF8' : '#0F172A'} roughness={0.5} />
+                  <meshBasicMaterial color={isSelected ? '#38BDF8' : '#0F172A'} />
                 </mesh>
                 {/* Brass Terminal Posts */}
                 {[-5.0, 0, 5.0].map((tx) => (
                   <mesh key={tx} position={[tx, 8.5, 0]}>
                     <cylinderGeometry args={[1.2, 1.2, 1.8, 12]} />
-                    <meshStandardMaterial color="#F59E0B" metalness={0.9} roughness={0.2} />
+                    <meshBasicMaterial color="#F59E0B" />
                   </mesh>
                 ))}
+                {getComponentPinLabels(comp).map((pin, pIdx) => {
+                  const isPinHovered = hoveredPinInfo?.compId === comp.id && hoveredPinInfo.pinName === pin.id;
+                  return (
+                    <mesh
+                      key={`tmod_pin_${pin.id}_${pIdx}`}
+                      position={pin.localPos}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handlePinClick(comp.id, pin.id, getPinWorld3D(comp.id, pin.id));
+                      }}
+                      onPointerOver={(e) => {
+                        e.stopPropagation();
+                        setHoveredPinInfo({ compId: comp.id, pinName: pin.id });
+                      }}
+                      onPointerOut={() => setHoveredPinInfo(null)}
+                    >
+                      <sphereGeometry args={[isPinHovered ? 0.9 : 0.65, 10, 10]} />
+                      <meshBasicMaterial color={isPinHovered ? '#38BDF8' : '#F59E0B'} />
+                    </mesh>
+                  );
+                })}
               </group>
             );
           }
@@ -4208,7 +4493,7 @@ export function Studio3DCanvas({
           // -------------------------------------------------------------------
           // TO-18 4-PIN METAL CAN (SCS, LASCS)
           // -------------------------------------------------------------------
-          if (fpUpper.includes('TO-18') || comp.type === 'SCS') {
+          if (!isDiodeComp && (comp.type === 'SCS' || (isThyristorComp && fpUpper.includes('TO-18')))) {
             return (
               <group
                 key={comp.id}
@@ -4224,14 +4509,14 @@ export function Studio3DCanvas({
                 {/* Metal Can Body */}
                 <mesh position={[0, 3.5, 0]}>
                   <cylinderGeometry args={[2.5, 2.5, 4.0, 24]} />
-                  <meshStandardMaterial color="#CBD5E1" metalness={0.9} roughness={0.2} />
+                  <meshBasicMaterial color={isSelected ? '#38BDF8' : '#CBD5E1'} />
                 </mesh>
                 {/* 4 Leads */}
                 {[-1.27, 1.27].map((lx) =>
                   [-1.27, 1.27].map((lz) => (
                     <mesh key={`${lx}-${lz}`} position={[lx, 0.5, lz]}>
                       <cylinderGeometry args={[0.25, 0.25, 3.0, 8]} />
-                      <meshStandardMaterial color="#F59E0B" metalness={0.9} roughness={0.2} />
+                      <meshBasicMaterial color="#F59E0B" />
                     </mesh>
                   ))
                 )}
@@ -4242,7 +4527,7 @@ export function Studio3DCanvas({
           // -------------------------------------------------------------------
           // BJT / SMALL-SIGNAL / TO-92 / TO-126 TRANSISTORS
           // -------------------------------------------------------------------
-          if (comp.type === 'BJT_NPN' || comp.type === 'BJT_PNP' || comp.type === 'TRANSISTOR_NPN' || comp.type === 'TRANSISTOR_PNP' || comp.type === 'JFET_N' || comp.type === 'JFET_P' || comp.type === 'UJT' || comp.type === 'PUT' || comp.type === 'SBS' || comp.type === 'SUS' || ((comp.type === 'TRANSISTOR' || comp.type === 'SCR' || comp.type === 'TRIAC') && fpUpper.includes('TO-92'))) {
+          if (!isDiodeComp && (comp.type === 'BJT_NPN' || comp.type === 'BJT_PNP' || comp.type === 'TRANSISTOR_NPN' || comp.type === 'TRANSISTOR_PNP' || comp.type === 'JFET_N' || comp.type === 'JFET_P' || comp.type === 'UJT' || comp.type === 'PUT' || comp.type === 'SBS' || comp.type === 'SUS' || ((comp.type === 'TRANSISTOR' || comp.type === 'SCR' || comp.type === 'TRIAC') && fpUpper.includes('TO-92')))) {
             const isNpn = comp.type.includes('NPN');
             return (
               <group
@@ -4273,7 +4558,7 @@ export function Studio3DCanvas({
           // -------------------------------------------------------------------
           // POWER SEMICONDUCTORS (TO-220, TO-247, MOSFET, IGBT, REGULATORS)
           // -------------------------------------------------------------------
-          if (comp.type === 'MOSFET_N' || comp.type === 'MOSFET_P' || comp.type === 'IGBT' || comp.type === 'SCR' || comp.type === 'TRIAC' || comp.type === 'QUADRAC' || comp.type === 'GTO' || comp.type === 'IGCT' || comp.type === 'MCT' || comp.type === 'SITH' || comp.type === 'AC_SWITCH' || comp.type === 'REGULATOR_7805' || comp.type === 'REGULATOR_LM317' || fpUpper.includes('TO-220') || fpUpper.includes('TO-247') || fpUpper.includes('TO-264')) {
+          if (!isDiodeComp && !comp.type.includes('THERMAL_SWITCH') && (comp.type === 'MOSFET_N' || comp.type === 'MOSFET_P' || comp.type === 'IGBT' || comp.type === 'SCR' || comp.type === 'TRIAC' || comp.type === 'QUADRAC' || comp.type === 'GTO' || comp.type === 'IGCT' || comp.type === 'MCT' || comp.type === 'SITH' || comp.type === 'AC_SWITCH' || comp.type === 'REGULATOR_7805' || comp.type === 'REGULATOR_LM317' || comp.type === 'REGULATOR_IC' || fpUpper.includes('TO-220') || fpUpper.includes('TO-247') || fpUpper.includes('TO-264'))) {
             const isRegulator = comp.type.startsWith('REGULATOR');
             const pinLabels: [string, string, string] = isRegulator
               ? ['IN', 'GND', 'OUT']
@@ -4335,6 +4620,36 @@ export function Studio3DCanvas({
             );
           }
 
+          // Helper to render interactive pin leads + hover/click hit spheres from getComponentPinLabels
+          const renderInteractivePins = (leadY = -1.0, leadLen = 3.0, leadColor = '#CBD5E1') => {
+            const pins = getComponentPinLabels(comp);
+            return pins.slice(0, 32).map((pin, pIdx) => {
+              const isPinHovered = hoveredPinInfo?.compId === comp.id && hoveredPinInfo.pinName === pin.id;
+              return (
+                <group key={`ipin_${pin.id}_${pIdx}`} position={pin.localPos}>
+                  <mesh position={[0, leadY, 0]}>
+                    <cylinderGeometry args={[0.32, 0.32, leadLen, 8]} />
+                    <meshBasicMaterial color={isPinHovered ? '#38BDF8' : leadColor} />
+                  </mesh>
+                  <mesh
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handlePinClick(comp.id, pin.id, getPinWorld3D(comp.id, pin.id));
+                    }}
+                    onPointerOver={(e) => {
+                      e.stopPropagation();
+                      setHoveredPinInfo({ compId: comp.id, pinName: pin.id });
+                    }}
+                    onPointerOut={() => setHoveredPinInfo(null)}
+                  >
+                    <sphereGeometry args={[isPinHovered ? 0.95 : 0.65, 10, 10]} />
+                    <meshBasicMaterial color={isPinHovered ? '#38BDF8' : leadColor} />
+                  </mesh>
+                </group>
+              );
+            });
+          };
+
           if (comp.type === 'LASER_DIODE') {
             return (
               <group
@@ -4363,18 +4678,13 @@ export function Studio3DCanvas({
                   <cylinderGeometry args={[1.2, 1.2, 0.4, 16]} />
                   <meshBasicMaterial color={isSimulating ? '#EF4444' : '#1E293B'} />
                 </mesh>
-                {/* Gold Lead Pins */}
-                {[-1.0, 1.0, 0].map((px, idx) => (
-                  <mesh key={idx} position={[px, -1.5, idx === 2 ? 1.0 : -0.7]}>
-                    <cylinderGeometry args={[0.2, 0.2, 3.0, 8]} />
-                    <meshBasicMaterial color="#EAB308" />
-                  </mesh>
-                ))}
+                {renderInteractivePins(-1.5, 3.0, '#EAB308')}
               </group>
             );
           }
 
-          if (comp.type === 'OPTICAL_SENSOR') {
+          if (comp.type === 'OPTICAL_SENSOR' || comp.type === 'FIBER_OPTIC') {
+            const isSfp = fpUpper.includes('SFP') || comp.type === 'FIBER_OPTIC';
             return (
               <group
                 key={comp.id}
@@ -4387,33 +4697,51 @@ export function Studio3DCanvas({
                   onSelectWire(null);
                 }}
               >
-                {/* U-Fork Plastic Body */}
-                <mesh position={[0, 5.0, 0]}>
-                  <boxGeometry args={[12.0, 10.0, 6.0]} />
-                  <meshBasicMaterial color={isSelected ? '#60A5FA' : '#1E293B'} />
-                </mesh>
-                {/* Slotted Center Gap */}
-                <mesh position={[0, 6.5, 0]}>
-                  <boxGeometry args={[3.5, 7.0, 6.2]} />
-                  <meshBasicMaterial color="#0F172A" />
-                </mesh>
-                {/* 4 Leads */}
-                {[-3.0, 3.0].map((lx) =>
-                  [-1.27, 1.27].map((lz, idx) => (
-                    <mesh key={`${lx}-${lz}-${idx}`} position={[lx, -1.0, lz]}>
-                      <cylinderGeometry args={[0.25, 0.25, 2.5, 8]} />
-                      <meshBasicMaterial color="#94A3B8" />
+                {isSfp ? (
+                  <>
+                    {/* SFP Metallic Cage Body */}
+                    <mesh position={[0, 4.2, 0]}>
+                      <boxGeometry args={[13.7, 8.5, 28.0]} />
+                      <meshBasicMaterial color={isSelected ? '#60A5FA' : '#94A3B8'} />
                     </mesh>
-                  ))
+                    {/* Duplex LC Fiber Receptacle Ports */}
+                    <mesh position={[-3.0, 4.2, 14.1]}>
+                      <boxGeometry args={[4.5, 4.5, 0.4]} />
+                      <meshBasicMaterial color="#0F172A" />
+                    </mesh>
+                    <mesh position={[3.0, 4.2, 14.1]}>
+                      <boxGeometry args={[4.5, 4.5, 0.4]} />
+                      <meshBasicMaterial color="#0F172A" />
+                    </mesh>
+                    {/* Blue Bail Latch Handle */}
+                    <mesh position={[0, 2.0, 14.3]}>
+                      <boxGeometry args={[10.0, 1.2, 0.8]} />
+                      <meshBasicMaterial color="#2563EB" />
+                    </mesh>
+                  </>
+                ) : (
+                  <>
+                    {/* U-Fork Slotted Opto-Interrupter Plastic Body */}
+                    <mesh position={[0, 5.0, 0]}>
+                      <boxGeometry args={[12.0, 10.0, 6.0]} />
+                      <meshBasicMaterial color={isSelected ? '#60A5FA' : '#1E293B'} />
+                    </mesh>
+                    {/* Slotted Center Gap */}
+                    <mesh position={[0, 6.5, 0]}>
+                      <boxGeometry args={[3.5, 7.0, 6.2]} />
+                      <meshBasicMaterial color="#0F172A" />
+                    </mesh>
+                  </>
                 )}
+                {renderInteractivePins(-1.0, 2.5, '#94A3B8')}
               </group>
             );
           }
 
           if (comp.type === 'LED_DISPLAY') {
-            const isBarGraph = comp.footprint?.includes('BARGRAPH');
-            const isMatrix = comp.footprint?.includes('DOTMATRIX');
-            const is4Digit = comp.footprint?.includes('4DIGIT');
+            const isBarGraph = fpUpper.includes('BARGRAPH');
+            const isMatrix = fpUpper.includes('DOTMATRIX');
+            const is4Digit = fpUpper.includes('4DIGIT');
             return (
               <group
                 key={comp.id}
@@ -4436,6 +4764,21 @@ export function Studio3DCanvas({
                   <boxGeometry args={is4Digit ? [48.0, 0.2, 17.0] : isMatrix ? [30.0, 0.2, 30.0] : isBarGraph ? [23.4, 0.2, 8.16] : [11.0, 0.2, 17.0]} />
                   <meshBasicMaterial color={isSimulating ? '#EF4444' : '#1F2937'} />
                 </mesh>
+                {/* Segment / Dot Accents */}
+                {isBarGraph ? (
+                  Array.from({ length: 10 }).map((_, idx) => (
+                    <mesh key={idx} position={[-10.0 + idx * 2.2, 8.42, 0]}>
+                      <boxGeometry args={[1.5, 0.1, 6.0]} />
+                      <meshBasicMaterial color={isSimulating ? '#22C55E' : '#374151'} />
+                    </mesh>
+                  ))
+                ) : (
+                  <mesh position={[0, 8.42, 0]}>
+                    <boxGeometry args={[is4Digit ? 40.0 : 8.0, 0.1, 12.0]} />
+                    <meshBasicMaterial color={isSimulating ? '#EF4444' : '#374151'} />
+                  </mesh>
+                )}
+                {renderInteractivePins(-1.5, 3.5, '#CBD5E1')}
               </group>
             );
           }
@@ -4448,12 +4791,15 @@ export function Studio3DCanvas({
             comp.type === 'MICROLED_DISPLAY' ||
             comp.type === 'SPECIALTY_DISPLAY' ||
             comp.type === 'TOUCH_PANEL' ||
-            comp.type === 'DISPLAY_ACCESSORY'
+            comp.type === 'DISPLAY_ACCESSORY' ||
+            comp.type === 'LED_DRIVER' ||
+            comp.type === 'OPTO_MISC'
           ) {
-            const isOled = comp.type === 'OLED_DISPLAY' || comp.footprint?.includes('OLED');
-            const isTft = comp.type === 'TFT_DISPLAY' || comp.footprint?.includes('TFT');
-            const pcbW = isOled ? 27.0 : isTft ? 35.0 : 80.0;
-            const pcbD = isOled ? 27.0 : isTft ? 58.0 : 36.0;
+            const isOled = comp.type === 'OLED_DISPLAY' || fpUpper.includes('OLED');
+            const isTft = comp.type === 'TFT_DISPLAY' || fpUpper.includes('TFT');
+            const isEpaper = comp.type === 'EPAPER_DISPLAY';
+            const pcbW = isOled ? 27.0 : isTft ? 35.0 : 48.0;
+            const pcbD = isOled ? 27.0 : isTft ? 48.0 : 32.0;
             return (
               <group
                 key={comp.id}
@@ -4469,27 +4815,29 @@ export function Studio3DCanvas({
                 {/* Blue/Black Breakout PCB */}
                 <mesh position={[0, 1.0, 0]}>
                   <boxGeometry args={[pcbW, 1.6, pcbD]} />
-                  <meshBasicMaterial color={isOled ? '#1E3A8A' : isTft ? '#1E293B' : '#047857'} />
+                  <meshBasicMaterial color={isSelected ? '#60A5FA' : (isOled ? '#1E3A8A' : isTft ? '#991B1B' : '#047857')} />
                 </mesh>
                 {/* Display Glass Screen */}
                 <mesh position={[0, 2.5, 0]}>
                   <boxGeometry args={[pcbW - 4.0, 1.2, pcbD - 6.0]} />
-                  <meshBasicMaterial color={isSimulating ? (isOled ? '#0284C7' : '#0EA5E9') : '#0F172A'} />
+                  <meshBasicMaterial color={isEpaper ? '#F1F5F9' : (isSimulating ? (isOled ? '#0284C7' : '#0EA5E9') : '#0F172A')} />
                 </mesh>
                 {/* Header Strip */}
                 <mesh position={[0, 3.0, (pcbD / 2) - 2.0]}>
-                  <boxGeometry args={[isOled ? 10.16 : isTft ? 20.32 : 40.64, 2.5, 2.54]} />
+                  <boxGeometry args={[isOled ? 10.16 : isTft ? 20.32 : 25.4, 2.5, 2.54]} />
                   <meshBasicMaterial color="#111827" />
                 </mesh>
+                {renderInteractivePins(-1.5, 3.5, '#F59E0B')}
               </group>
             );
           }
 
-          if (comp.type.startsWith('SENSOR_') || comp.type === 'SENSOR' || comp.type.includes('TRANSDUCER') || comp.templateId?.startsWith('sensor_') || comp.templateId?.startsWith('mems_') || comp.footprint?.includes('SENSOR')) {
-            const isUltrasonic = comp.footprint?.includes('ULTRASONIC') || comp.templateId?.includes('ultra');
-            const isLoadCell = comp.footprint?.includes('LOADCELL') || comp.templateId?.includes('load_cell');
-            const isProbe = comp.footprint?.includes('RTD') || comp.footprint?.includes('THERMOCOUPLE') || comp.templateId?.includes('rtd') || comp.templateId?.includes('tc');
-            const isTo92 = comp.footprint?.includes('TO-92') || comp.footprint?.includes('TO92');
+          if (comp.type.startsWith('SENSOR_') || comp.type === 'SENSOR' || comp.type.includes('TRANSDUCER') || comp.templateId?.startsWith('sensor_') || comp.templateId?.startsWith('mems_') || fpUpper.includes('SENSOR')) {
+            const isUltrasonic = fpUpper.includes('ULTRASONIC') || comp.templateId?.includes('ultra');
+            const isLoadCell = fpUpper.includes('LOADCELL') || comp.templateId?.includes('load_cell');
+            const isProbe = fpUpper.includes('RTD') || fpUpper.includes('THERMOCOUPLE') || comp.templateId?.includes('rtd') || comp.templateId?.includes('tc');
+            const isTo92 = fpUpper.includes('TO-92') || fpUpper.includes('TO92');
+            const isIndustrialTx = fpUpper.includes('INDUSTRIAL') || fpUpper.includes('TRANSMITTER');
 
             if (isUltrasonic) {
               return (
@@ -4520,6 +4868,7 @@ export function Studio3DCanvas({
                     <boxGeometry args={[10.16, 2.5, 2.54]} />
                     <meshBasicMaterial color="#111827" />
                   </mesh>
+                  {renderInteractivePins(-1.5, 3.5, '#F59E0B')}
                 </group>
               );
             }
@@ -4549,6 +4898,7 @@ export function Studio3DCanvas({
                     <boxGeometry args={[4.0, 2.0, 2.0]} />
                     <meshBasicMaterial color="#EF4444" />
                   </mesh>
+                  {renderInteractivePins(-1.5, 3.5, '#F59E0B')}
                 </group>
               );
             }
@@ -4574,12 +4924,7 @@ export function Studio3DCanvas({
                     <sphereGeometry args={[2.0, 16, 16]} />
                     <meshBasicMaterial color="#64748B" />
                   </mesh>
-                  {[-1.0, 1.0].map((lx, idx) => (
-                    <mesh key={idx} position={[lx, -2.0, 0]}>
-                      <cylinderGeometry args={[0.3, 0.3, 4.0, 8]} />
-                      <meshBasicMaterial color="#CBD5E1" />
-                    </mesh>
-                  ))}
+                  {renderInteractivePins(-2.0, 4.0, '#CBD5E1')}
                 </group>
               );
             }
@@ -4601,12 +4946,40 @@ export function Studio3DCanvas({
                     <cylinderGeometry args={[2.3, 2.3, 4.8, 16, 1, false, 0, Math.PI * 1.5]} />
                     <meshBasicMaterial color={isSelected ? '#60A5FA' : '#1E293B'} />
                   </mesh>
-                  {[-2.0, 0, 2.0].map((lx, idx) => (
-                    <mesh key={idx} position={[lx, -1.5, 0]}>
-                      <cylinderGeometry args={[0.25, 0.25, 3.5, 8]} />
-                      <meshBasicMaterial color="#94A3B8" />
-                    </mesh>
-                  ))}
+                  {renderInteractivePins(-1.5, 3.5, '#94A3B8')}
+                </group>
+              );
+            }
+
+            if (isIndustrialTx) {
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  {/* Stainless Steel Industrial Transmitter Head */}
+                  <mesh position={[0, 10.0, 0]}>
+                    <cylinderGeometry args={[10.0, 10.0, 16.0, 24]} />
+                    <meshBasicMaterial color={isSelected ? '#60A5FA' : '#64748B'} />
+                  </mesh>
+                  {/* Process Thread Hex Base */}
+                  <mesh position={[0, 2.0, 0]}>
+                    <cylinderGeometry args={[6.0, 6.0, 4.0, 6]} />
+                    <meshBasicMaterial color="#D97706" />
+                  </mesh>
+                  {/* Circular Gauge Window */}
+                  <mesh position={[0, 11.0, 10.1]} rotation={[Math.PI / 2, 0, 0]}>
+                    <cylinderGeometry args={[5.5, 5.5, 0.4, 20]} />
+                    <meshBasicMaterial color="#0284C7" />
+                  </mesh>
+                  {renderInteractivePins(-1.5, 3.5, '#F59E0B')}
                 </group>
               );
             }
@@ -4639,6 +5012,7 @@ export function Studio3DCanvas({
                   <boxGeometry args={[12.0, 2.5, 2.54]} />
                   <meshBasicMaterial color="#111827" />
                 </mesh>
+                {renderInteractivePins(-1.5, 3.5, '#F59E0B')}
               </group>
             );
           }
@@ -4653,15 +5027,23 @@ export function Studio3DCanvas({
             comp.type?.startsWith('SPEAKER_') ||
             comp.type?.includes('HAPTIC') ||
             comp.templateId?.startsWith('switch_') ||
-            comp.footprint?.startsWith('SW_') ||
-            comp.footprint?.startsWith('RELAY_') ||
-            comp.footprint?.startsWith('SSR_') ||
-            comp.footprint?.startsWith('BUZZER_')
+            fpUpper.startsWith('SW_') ||
+            fpUpper.startsWith('DIP_SW_') ||
+            fpUpper.startsWith('KEYPAD_') ||
+            fpUpper.startsWith('REED_SWITCH') ||
+            fpUpper.startsWith('RELAY_') ||
+            fpUpper.startsWith('SSR_') ||
+            fpUpper.startsWith('BUZZER_')
           ) {
-            const isRelay = comp.type?.includes('RELAY') || comp.footprint?.includes('RELAY') || comp.templateId?.includes('relay');
-            const isSsr = comp.type?.includes('SSR') || comp.footprint?.includes('SSR') || comp.templateId?.includes('ssr');
-            const isSolenoid = comp.type?.includes('SOLENOID') || comp.type?.includes('ELECTROMAGNET') || comp.footprint?.includes('SOLENOID');
-            const isBuzzer = comp.type?.includes('BUZZER') || comp.type?.includes('SPEAKER') || comp.type?.includes('PIEZO') || comp.footprint?.includes('BUZZER');
+            const isRelay = comp.type?.includes('RELAY') || fpUpper.includes('RELAY') || comp.templateId?.includes('relay');
+            const isSsr = comp.type?.includes('SSR') || fpUpper.includes('SSR') || comp.templateId?.includes('ssr');
+            const isSolenoid = comp.type?.includes('SOLENOID') || comp.type?.includes('ELECTROMAGNET') || fpUpper.includes('SOLENOID');
+            const isBuzzer = comp.type?.includes('BUZZER') || comp.type?.includes('SPEAKER') || comp.type?.includes('PIEZO') || fpUpper.includes('BUZZER');
+            const isDipSw = comp.type?.includes('DIP') || fpUpper.includes('DIP_SW');
+            const isKeypad = comp.type?.includes('KEYPAD') || fpUpper.includes('KEYPAD');
+            const isToggleOrRocker = comp.type?.includes('TOGGLE') || comp.type?.includes('ROCKER') || fpUpper.includes('TOGGLE') || fpUpper.includes('ROCKER');
+            const isMicroOrLimit = comp.type?.includes('MICRO') || comp.type?.includes('LIMIT') || fpUpper.includes('MICRO') || fpUpper.includes('LIMIT');
+            const isReed = comp.type?.includes('REED') || fpUpper.includes('REED');
 
             if (isRelay) {
               return (
@@ -4686,6 +5068,7 @@ export function Studio3DCanvas({
                     <boxGeometry args={[14.0, 0.2, 10.0]} />
                     <meshBasicMaterial color="#FFFFFF" />
                   </mesh>
+                  {renderInteractivePins(-1.5, 3.5, '#CBD5E1')}
                 </group>
               );
             }
@@ -4713,23 +5096,19 @@ export function Studio3DCanvas({
                     <boxGeometry args={[46.0, 2.0, 60.0]} />
                     <meshBasicMaterial color="#94A3B8" />
                   </mesh>
-                  {/* Terminals */}
-                  <mesh position={[-16.0, 22.5, -20.0]}>
-                    <cylinderGeometry args={[2.5, 2.5, 2.0, 12]} />
-                    <meshBasicMaterial color="#E2E8F0" />
-                  </mesh>
-                  <mesh position={[16.0, 22.5, -20.0]}>
-                    <cylinderGeometry args={[2.5, 2.5, 2.0, 12]} />
-                    <meshBasicMaterial color="#E2E8F0" />
-                  </mesh>
-                  <mesh position={[-16.0, 22.5, 20.0]}>
-                    <cylinderGeometry args={[2.0, 2.0, 2.0, 12]} />
-                    <meshBasicMaterial color="#E2E8F0" />
-                  </mesh>
-                  <mesh position={[16.0, 22.5, 20.0]}>
-                    <cylinderGeometry args={[2.0, 2.0, 2.0, 12]} />
-                    <meshBasicMaterial color="#E2E8F0" />
-                  </mesh>
+                  {/* 4 Screw Terminals */}
+                  {[
+                    [-16.0, -20.0],
+                    [16.0, -20.0],
+                    [-16.0, 20.0],
+                    [16.0, 20.0],
+                  ].map(([tx, tz], idx) => (
+                    <mesh key={idx} position={[tx, 22.5, tz]}>
+                      <cylinderGeometry args={[2.2, 2.2, 2.0, 12]} />
+                      <meshBasicMaterial color="#E2E8F0" />
+                    </mesh>
+                  ))}
+                  {renderInteractivePins(-1.0, 3.0, '#E2E8F0')}
                 </group>
               );
             }
@@ -4752,11 +5131,17 @@ export function Studio3DCanvas({
                     <boxGeometry args={[20.0, 25.0, 35.0]} />
                     <meshBasicMaterial color={isSelected ? '#60A5FA' : '#475569'} />
                   </mesh>
+                  {/* Copper Coil Bobbin Inside Frame */}
+                  <mesh position={[0, 12.5, 0]} rotation={[Math.PI / 2, 0, 0]}>
+                    <cylinderGeometry args={[8.5, 8.5, 28.0, 16]} />
+                    <meshBasicMaterial color="#B45309" />
+                  </mesh>
                   {/* Plunger Shaft */}
                   <mesh position={[0, 12.5, 22.0]} rotation={[Math.PI / 2, 0, 0]}>
                     <cylinderGeometry args={[3.0, 3.0, 15.0, 16]} />
                     <meshBasicMaterial color="#CBD5E1" />
                   </mesh>
+                  {renderInteractivePins(-1.5, 3.5, '#F59E0B')}
                 </group>
               );
             }
@@ -4784,11 +5169,171 @@ export function Studio3DCanvas({
                     <cylinderGeometry args={[1.5, 1.5, 0.4, 16]} />
                     <meshBasicMaterial color="#000000" />
                   </mesh>
+                  {renderInteractivePins(-1.5, 3.5, '#CBD5E1')}
                 </group>
               );
             }
 
-            // General Switch (Tactile, Pushbutton, Toggle, Rocker, DIP)
+            if (isDipSw) {
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  {/* Red / Blue DIP Switch Block Body */}
+                  <mesh position={[0, 3.0, 0]}>
+                    <boxGeometry args={[11.5, 4.5, 7.62]} />
+                    <meshBasicMaterial color={isSelected ? '#60A5FA' : '#DC2626'} />
+                  </mesh>
+                  {/* 4 White Miniature Slide Rockers */}
+                  {[-3.81, -1.27, 1.27, 3.81].map((rx, idx) => (
+                    <mesh key={idx} position={[rx, 5.5, -0.8]}>
+                      <boxGeometry args={[1.4, 0.8, 2.8]} />
+                      <meshBasicMaterial color="#F8FAFC" />
+                    </mesh>
+                  ))}
+                  {renderInteractivePins(-1.5, 3.5, '#CBD5E1')}
+                </group>
+              );
+            }
+
+            if (isKeypad) {
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  {/* 4x4 Matrix Keypad Base Plate */}
+                  <mesh position={[0, 1.5, 0]}>
+                    <boxGeometry args={[36.0, 2.5, 40.0]} />
+                    <meshBasicMaterial color={isSelected ? '#60A5FA' : '#1E293B'} />
+                  </mesh>
+                  {/* 16 Tactile Keycaps */}
+                  {[-11.0, -3.7, 3.7, 11.0].map((kx, rIdx) =>
+                    [-11.0, -3.7, 3.7, 11.0].map((kz, cIdx) => (
+                      <mesh key={`${rIdx}_${cIdx}`} position={[kx, 3.2, kz]}>
+                        <boxGeometry args={[5.5, 1.2, 5.5]} />
+                        <meshBasicMaterial color={cIdx === 3 ? '#DC2626' : rIdx === 3 && cIdx !== 1 ? '#2563EB' : '#F8FAFC'} />
+                      </mesh>
+                    ))
+                  )}
+                  {renderInteractivePins(-1.5, 3.5, '#F59E0B')}
+                </group>
+              );
+            }
+
+            if (isReed) {
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  {/* Glass Envelope Tube */}
+                  <mesh position={[0, 3.5, 0]} rotation={[0, 0, Math.PI / 2]}>
+                    <cylinderGeometry args={[1.4, 1.4, 14.0, 16]} />
+                    <meshBasicMaterial color={isSelected ? '#60A5FA' : '#A7F3D0'} transparent opacity={0.65} />
+                  </mesh>
+                  {/* Internal Ferromagnetic Reed Blades */}
+                  <mesh position={[-3.0, 3.6, 0]}>
+                    <boxGeometry args={[6.5, 0.2, 0.6]} />
+                    <meshBasicMaterial color="#94A3B8" />
+                  </mesh>
+                  <mesh position={[3.0, 3.4, 0]}>
+                    <boxGeometry args={[6.5, 0.2, 0.6]} />
+                    <meshBasicMaterial color="#94A3B8" />
+                  </mesh>
+                  {renderInteractivePins(-1.5, 3.5, '#CBD5E1')}
+                </group>
+              );
+            }
+
+            if (isMicroOrLimit) {
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  {/* Snap-Action Microswitch Body */}
+                  <mesh position={[0, 5.0, 0]}>
+                    <boxGeometry args={[20.0, 10.0, 6.5]} />
+                    <meshBasicMaterial color={isSelected ? '#60A5FA' : '#1E293B'} />
+                  </mesh>
+                  {/* Stainless Steel Hinged Lever Arm & Roller */}
+                  <mesh position={[2.0, 11.5, 0]} rotation={[0, 0, 0.18]}>
+                    <boxGeometry args={[18.0, 0.6, 4.0]} />
+                    <meshBasicMaterial color="#CBD5E1" />
+                  </mesh>
+                  <mesh position={[10.5, 13.0, 0]} rotation={[Math.PI / 2, 0, 0]}>
+                    <cylinderGeometry args={[2.2, 2.2, 4.2, 16]} />
+                    <meshBasicMaterial color="#EF4444" />
+                  </mesh>
+                  {renderInteractivePins(-1.5, 3.5, '#F59E0B')}
+                </group>
+              );
+            }
+
+            if (isToggleOrRocker) {
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  {/* Toggle Switch Housing */}
+                  <mesh position={[0, 4.5, 0]}>
+                    <boxGeometry args={[13.0, 9.0, 8.0]} />
+                    <meshBasicMaterial color={isSelected ? '#60A5FA' : '#991B1B'} />
+                  </mesh>
+                  {/* Threaded Bushing Collar */}
+                  <mesh position={[0, 10.5, 0]}>
+                    <cylinderGeometry args={[3.0, 3.0, 3.5, 16]} />
+                    <meshBasicMaterial color="#CBD5E1" />
+                  </mesh>
+                  {/* Chrome Bat Lever */}
+                  <mesh position={[0, 15.0, 0]} rotation={[0, 0, 0.35]}>
+                    <cylinderGeometry args={[1.5, 1.0, 8.0, 16]} />
+                    <meshBasicMaterial color="#F8FAFC" />
+                  </mesh>
+                  {renderInteractivePins(-1.5, 3.5, '#CBD5E1')}
+                </group>
+              );
+            }
+
+            // General Switch (Tactile, Pushbutton, Rotary, Keylock, Float, Pressure, Foot)
             return (
               <group
                 key={comp.id}
@@ -4808,9 +5353,10 @@ export function Studio3DCanvas({
                 </mesh>
                 {/* Switch Actuator / Button */}
                 <mesh position={[0, 6.0, 0]}>
-                  <cylinderGeometry args={[2.0, 2.0, 2.5, 16]} />
+                  <cylinderGeometry args={[2.4, 2.4, 2.5, 16]} />
                   <meshBasicMaterial color="#DC2626" />
                 </mesh>
+                {renderInteractivePins(-1.5, 3.5, '#CBD5E1')}
               </group>
             );
           }
@@ -4822,19 +5368,23 @@ export function Studio3DCanvas({
             comp.type?.includes('CONNECTOR') ||
             comp.type?.includes('SOCKET') ||
             comp.templateId?.startsWith('conn_') ||
-            comp.footprint?.startsWith('CONN_') ||
-            comp.footprint?.startsWith('HEADER_') ||
-            comp.footprint?.startsWith('TERMINAL_') ||
-            comp.footprint?.startsWith('JST_') ||
-            comp.footprint?.startsWith('MOLEX_') ||
-            comp.footprint?.startsWith('USB_') ||
-            comp.footprint?.startsWith('RJ45_')
+            fpUpper.startsWith('CONN_') ||
+            fpUpper.startsWith('HEADER_') ||
+            fpUpper.startsWith('TERMINAL_') ||
+            fpUpper.startsWith('JST_') ||
+            fpUpper.startsWith('MOLEX_') ||
+            fpUpper.startsWith('USB_') ||
+            fpUpper.startsWith('RJ45_')
           ) {
-            const isTerminal = comp.type?.includes('TERM') || comp.footprint?.includes('TERM') || comp.templateId?.includes('term');
-            const isUsbOrEth = comp.type?.includes('USB') || comp.type?.includes('RJ45') || comp.footprint?.includes('USB') || comp.footprint?.includes('RJ45');
-            const isJack = comp.type?.includes('JACK') || comp.type?.includes('AUDIO') || comp.footprint?.includes('JACK');
+            const connPins = getComponentPinLabels(comp);
+            const pinCnt = Math.max(2, connPins.length);
+            const isTerminal = comp.type?.includes('TERM') || comp.type?.includes('SCREW') || fpUpper.includes('TERM') || comp.templateId?.includes('term');
+            const isUsbOrEth = comp.type?.includes('USB') || comp.type?.includes('RJ45') || comp.type?.includes('HDMI') || comp.type?.includes('DSUB') || fpUpper.includes('USB') || fpUpper.includes('RJ45');
+            const isCoax = comp.type?.includes('SMA') || comp.type?.includes('BNC') || comp.type?.includes('COAX') || fpUpper.includes('SMA') || fpUpper.includes('BNC');
+            const isJack = comp.type?.includes('JACK') || comp.type?.includes('AUDIO') || comp.type?.includes('BARREL') || fpUpper.includes('JACK');
 
             if (isTerminal) {
+              const blockW = Math.max(10.0, pinCnt * 3.5);
               return (
                 <group
                   key={comp.id}
@@ -4849,18 +5399,50 @@ export function Studio3DCanvas({
                 >
                   {/* Screw Terminal Block Body (Green) */}
                   <mesh position={[0, 5.0, 0]}>
-                    <boxGeometry args={[10.0, 10.0, 8.0]} />
+                    <boxGeometry args={[blockW, 10.0, 8.0]} />
                     <meshBasicMaterial color={isSelected ? '#60A5FA' : '#15803D'} />
                   </mesh>
-                  {/* Screw Heads */}
-                  <mesh position={[-2.5, 10.1, 0]}>
-                    <cylinderGeometry args={[1.2, 1.2, 0.2, 12]} />
-                    <meshBasicMaterial color="#CBD5E1" />
+                  {/* Dynamic Slotted Screw Heads */}
+                  {connPins.slice(0, 16).map((p, idx) => (
+                    <mesh key={idx} position={[p.localPos[0], 10.1, 0]}>
+                      <cylinderGeometry args={[1.1, 1.1, 0.25, 12]} />
+                      <meshBasicMaterial color="#CBD5E1" />
+                    </mesh>
+                  ))}
+                  {renderInteractivePins(-1.5, 3.5, '#CBD5E1')}
+                </group>
+              );
+            }
+
+            if (isCoax) {
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  {/* Gold/Brass Coaxial Flange Base */}
+                  <mesh position={[0, 3.5, 0]}>
+                    <boxGeometry args={[9.5, 7.0, 9.5]} />
+                    <meshBasicMaterial color={isSelected ? '#60A5FA' : '#D97706'} />
                   </mesh>
-                  <mesh position={[2.5, 10.1, 0]}>
-                    <cylinderGeometry args={[1.2, 1.2, 0.2, 12]} />
-                    <meshBasicMaterial color="#CBD5E1" />
+                  {/* Threaded Coaxial Barrel */}
+                  <mesh position={[0, 4.0, 8.0]} rotation={[Math.PI / 2, 0, 0]}>
+                    <cylinderGeometry args={[3.2, 3.2, 8.0, 20]} />
+                    <meshBasicMaterial color="#F59E0B" />
                   </mesh>
+                  {/* White PTFE Dielectric & Center Pin */}
+                  <mesh position={[0, 4.0, 12.1]} rotation={[Math.PI / 2, 0, 0]}>
+                    <cylinderGeometry args={[2.2, 2.2, 0.2, 16]} />
+                    <meshBasicMaterial color="#F8FAFC" />
+                  </mesh>
+                  {renderInteractivePins(-1.5, 3.5, '#F59E0B')}
                 </group>
               );
             }
@@ -4888,6 +5470,7 @@ export function Studio3DCanvas({
                     <boxGeometry args={[12.0, 5.0, 0.5]} />
                     <meshBasicMaterial color="#0F172A" />
                   </mesh>
+                  {renderInteractivePins(-1.5, 3.5, '#CBD5E1')}
                 </group>
               );
             }
@@ -4915,11 +5498,14 @@ export function Studio3DCanvas({
                     <cylinderGeometry args={[2.5, 2.5, 0.4, 16]} />
                     <meshBasicMaterial color="#334155" />
                   </mesh>
+                  {renderInteractivePins(-1.5, 3.5, '#CBD5E1')}
                 </group>
               );
             }
 
-            // Standard Pin Header / Socket Strip
+            // Standard Multi-Pin Header / Socket / JST / Molex Strip
+            const hdrW = Math.max(5.08, Math.min(40.64, pinCnt * 2.54));
+            const isShrouded = comp.type?.includes('JST') || comp.type?.includes('MOLEX') || fpUpper.includes('JST') || fpUpper.includes('MOLEX');
             return (
               <group
                 key={comp.id}
@@ -4932,28 +5518,19 @@ export function Studio3DCanvas({
                   onSelectWire(null);
                 }}
               >
-                {/* Black Plastic Insulator Base */}
-                <mesh position={[0, 1.25, 0]}>
-                  <boxGeometry args={[10.16, 2.5, 2.54]} />
-                  <meshBasicMaterial color={isSelected ? '#60A5FA' : '#18181B'} />
+                {/* Plastic Insulator Base (Ivory for JST/Molex, Black for Pin Header) */}
+                <mesh position={[0, isShrouded ? 3.0 : 1.25, 0]}>
+                  <boxGeometry args={[hdrW, isShrouded ? 5.5 : 2.5, isShrouded ? 4.5 : 2.54]} />
+                  <meshBasicMaterial color={isSelected ? '#60A5FA' : (isShrouded ? '#F1F5F9' : '#18181B')} />
                 </mesh>
-                {/* Gold Contact Pins */}
-                <mesh position={[-3.81, 4.5, 0]}>
-                  <boxGeometry args={[0.64, 6.0, 0.64]} />
-                  <meshBasicMaterial color="#F59E0B" />
-                </mesh>
-                <mesh position={[-1.27, 4.5, 0]}>
-                  <boxGeometry args={[0.64, 6.0, 0.64]} />
-                  <meshBasicMaterial color="#F59E0B" />
-                </mesh>
-                <mesh position={[1.27, 4.5, 0]}>
-                  <boxGeometry args={[0.64, 6.0, 0.64]} />
-                  <meshBasicMaterial color="#F59E0B" />
-                </mesh>
-                <mesh position={[3.81, 4.5, 0]}>
-                  <boxGeometry args={[0.64, 6.0, 0.64]} />
-                  <meshBasicMaterial color="#F59E0B" />
-                </mesh>
+                {/* Dynamic Gold Contact Pins */}
+                {connPins.slice(0, 20).map((p, idx) => (
+                  <mesh key={idx} position={[p.localPos[0], 4.5, p.localPos[2]]}>
+                    <boxGeometry args={[0.64, 6.0, 0.64]} />
+                    <meshBasicMaterial color="#F59E0B" />
+                  </mesh>
+                ))}
+                {renderInteractivePins(-1.5, 3.5, '#F59E0B')}
               </group>
             );
           }
@@ -4967,9 +5544,10 @@ export function Studio3DCanvas({
             comp.type?.startsWith('BENCH_SUPPLY') ||
             comp.type?.startsWith('SUPERCAPACITOR_')
           ) {
-            const isCoin = comp.type?.includes('COIN') || comp.footprint?.includes('CR2032') || comp.footprint?.includes('CR1220');
-            const isSolar = comp.type?.includes('SOLAR') || comp.footprint?.includes('SOLAR');
-            const isModuleOrSmps = comp.type?.includes('SUPPLY') || comp.type?.includes('DCDC') || comp.type?.includes('BENCH');
+            const isCoin = comp.type?.includes('COIN') || fpUpper.includes('CR2032') || fpUpper.includes('CR1220');
+            const isSolar = comp.type?.includes('SOLAR') || fpUpper.includes('SOLAR');
+            const isPouch = comp.type?.includes('POUCH') || fpUpper.includes('POUCH');
+            const isModuleOrSmps = comp.type?.includes('SUPPLY') || comp.type?.includes('DCDC') || comp.type?.includes('BENCH') || comp.type?.includes('PACK') || comp.type?.includes('LEAD_ACID');
 
             if (isCoin) {
               return (
@@ -4999,6 +5577,35 @@ export function Studio3DCanvas({
                     <boxGeometry args={[4.0, 0.8, 3.0]} />
                     <meshBasicMaterial color="#F59E0B" />
                   </mesh>
+                  {renderInteractivePins(-1.0, 3.0, '#F59E0B')}
+                </group>
+              );
+            }
+
+            if (isPouch) {
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  {/* Silver Aluminum-Laminated LiPo Pouch Body */}
+                  <mesh position={[0, 2.5, 0]}>
+                    <boxGeometry args={[28.0, 4.5, 18.0]} />
+                    <meshBasicMaterial color={isSelected ? '#60A5FA' : '#CBD5E1'} />
+                  </mesh>
+                  {/* Amber Kapton Protection Tape Collar */}
+                  <mesh position={[-12.5, 2.6, 0]}>
+                    <boxGeometry args={[4.0, 4.7, 18.2]} />
+                    <meshBasicMaterial color="#D97706" />
+                  </mesh>
+                  {renderInteractivePins(-1.0, 3.0, '#F59E0B')}
                 </group>
               );
             }
@@ -5031,6 +5638,7 @@ export function Studio3DCanvas({
                     <boxGeometry args={[0.4, 0.1, 22.0]} />
                     <meshBasicMaterial color="#E2E8F0" />
                   </mesh>
+                  {renderInteractivePins(-1.0, 3.0, '#E2E8F0')}
                 </group>
               );
             }
@@ -5063,6 +5671,7 @@ export function Studio3DCanvas({
                     <boxGeometry args={[3.5, 3.0, 3.5]} />
                     <meshBasicMaterial color="#3B82F6" />
                   </mesh>
+                  {renderInteractivePins(-1.0, 3.0, '#F59E0B')}
                 </group>
               );
             }
@@ -5095,12 +5704,14 @@ export function Studio3DCanvas({
                   <cylinderGeometry args={[2.0, 2.0, 1.2, 16]} />
                   <meshBasicMaterial color="#F59E0B" />
                 </mesh>
+                {renderInteractivePins(-1.0, 3.0, '#F59E0B')}
               </group>
             );
           }
 
           if (
             comp.templateId?.startsWith('prot_') ||
+            comp.type?.startsWith('PROTECTION_') ||
             comp.type?.startsWith('FUSE') ||
             comp.type?.startsWith('PPTC') ||
             comp.type?.startsWith('TVS') ||
@@ -5111,11 +5722,69 @@ export function Studio3DCanvas({
             comp.type?.startsWith('INRUSH') ||
             comp.type?.startsWith('EFUSE') ||
             comp.type?.startsWith('CROWBAR') ||
-            comp.type?.startsWith('SPD')
+            comp.type?.startsWith('SPD') ||
+            comp.type?.includes('MCB') ||
+            comp.type?.includes('MCCB') ||
+            comp.type?.includes('RCCB') ||
+            comp.type?.includes('RCBO') ||
+            comp.type?.includes('AFDD')
           ) {
-            const isCartridge = comp.type?.includes('CARTRIDGE') || comp.footprint?.includes('5X20') || comp.footprint?.includes('3AG');
-            const isBlade = comp.type?.includes('BLADE') || comp.footprint?.includes('ATO') || comp.footprint?.includes('ATC');
-            const isRadialDisc = comp.type?.includes('MOV') || comp.type?.includes('INRUSH') || comp.type?.includes('PPTC_RADIAL') || comp.footprint?.includes('RADIAL') || comp.footprint?.includes('DISC');
+            const isCartridge = comp.type?.includes('CARTRIDGE') || fpUpper.includes('5X20') || fpUpper.includes('3AG') || fpUpper.includes('HRC') || fpUpper.includes('NH');
+            const isBlade = comp.type?.includes('BLADE') || fpUpper.includes('ATO') || fpUpper.includes('ATC') || fpUpper.includes('MINI') || fpUpper.includes('MAXI');
+            const isRadialDisc = comp.type?.includes('MOV') || comp.type?.includes('INRUSH') || comp.type?.includes('PPTC_RADIAL') || fpUpper.includes('RADIAL') || fpUpper.includes('DISC');
+            const isBreakerOrSpd = comp.type?.includes('MCB') || comp.type?.includes('MCCB') || comp.type?.includes('ACB') || comp.type?.includes('VCB') || comp.type?.includes('RCCB') || comp.type?.includes('RCBO') || comp.type?.includes('AFDD') || comp.type?.includes('SPD') || comp.type?.includes('MPCB') || comp.type?.startsWith('PROTECTION_') || fpUpper.includes('DIN');
+            const isAxialTcoOrGdt = comp.type?.includes('TCO') || comp.type?.includes('GDT') || comp.type?.includes('THERMAL_FUSE') || fpUpper.includes('AXIAL');
+
+            if (isBreakerOrSpd) {
+              const isSpd = comp.type?.includes('SPD');
+              const isRccb = comp.type?.includes('RCCB') || comp.type?.includes('RCBO');
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  {/* Modular DIN-Rail Breaker / SPD Housing */}
+                  <mesh position={[0, 12.0, 0]}>
+                    <boxGeometry args={[18.0, 24.0, 20.0]} />
+                    <meshBasicMaterial color={isSelected ? '#60A5FA' : (isSpd ? '#DC2626' : '#F1F5F9')} />
+                  </mesh>
+                  {/* Front Raised Escutcheon Nose */}
+                  <mesh position={[0, 12.5, 10.5]}>
+                    <boxGeometry args={[16.0, 12.0, 3.0]} />
+                    <meshBasicMaterial color="#E2E8F0" />
+                  </mesh>
+                  {/* Breaker Toggle Lever / SPD Status Window */}
+                  <mesh position={[0, 13.0, 12.8]}>
+                    <boxGeometry args={[6.0, 7.0, 2.5]} />
+                    <meshBasicMaterial color={isSpd ? '#22C55E' : '#0284C7'} />
+                  </mesh>
+                  {/* RCCB Yellow Test Button */}
+                  {isRccb && (
+                    <mesh position={[4.5, 16.5, 12.2]}>
+                      <boxGeometry args={[3.5, 2.2, 1.0]} />
+                      <meshBasicMaterial color="#EAB308" />
+                    </mesh>
+                  )}
+                  {/* Top & Bottom Cage Clamp Screw Terminals */}
+                  <mesh position={[0, 22.0, 0]}>
+                    <cylinderGeometry args={[2.2, 2.2, 1.5, 12]} />
+                    <meshBasicMaterial color="#64748B" />
+                  </mesh>
+                  <mesh position={[0, 2.0, 0]}>
+                    <cylinderGeometry args={[2.2, 2.2, 1.5, 12]} />
+                    <meshBasicMaterial color="#64748B" />
+                  </mesh>
+                  {renderInteractivePins(-1.0, 3.0, '#64748B')}
+                </group>
+              );
+            }
 
             if (isCartridge) {
               return (
@@ -5150,6 +5819,7 @@ export function Studio3DCanvas({
                     <cylinderGeometry args={[0.2, 0.2, 13.0, 8]} />
                     <meshBasicMaterial color="#F59E0B" />
                   </mesh>
+                  {renderInteractivePins(-1.0, 3.0, '#94A3B8')}
                 </group>
               );
             }
@@ -5182,11 +5852,13 @@ export function Studio3DCanvas({
                     <boxGeometry args={[1.5, 5.0, 0.8]} />
                     <meshBasicMaterial color="#CBD5E1" />
                   </mesh>
+                  {renderInteractivePins(-1.0, 3.0, '#CBD5E1')}
                 </group>
               );
             }
 
             if (isRadialDisc) {
+              const discCol = comp.type?.includes('PPTC') ? '#EAB308' : comp.type?.includes('NTC') ? '#1E293B' : '#0284C7';
               return (
                 <group
                   key={comp.id}
@@ -5199,26 +5871,47 @@ export function Studio3DCanvas({
                     onSelectWire(null);
                   }}
                 >
-                  {/* Radial Disc Body */}
-                  <mesh position={[0, 7.5, 0]}>
+                  {/* Radial Disc Body (Upright) */}
+                  <mesh position={[0, 7.5, 0]} rotation={[Math.PI / 2, 0, 0]}>
                     <cylinderGeometry args={[5.0, 5.0, 2.5, 24]} />
-                    <meshBasicMaterial color={isSelected ? '#60A5FA' : '#0284C7'} />
+                    <meshBasicMaterial color={isSelected ? '#60A5FA' : discCol} />
                   </mesh>
-                  {/* Left Lead */}
-                  <mesh position={[-2.5, 2.5, 0]}>
-                    <cylinderGeometry args={[0.35, 0.35, 5.0, 8]} />
-                    <meshBasicMaterial color="#94A3B8" />
-                  </mesh>
-                  {/* Right Lead */}
-                  <mesh position={[2.5, 2.5, 0]}>
-                    <cylinderGeometry args={[0.35, 0.35, 5.0, 8]} />
-                    <meshBasicMaterial color="#94A3B8" />
-                  </mesh>
+                  {renderInteractivePins(2.0, 5.0, '#94A3B8')}
                 </group>
               );
             }
 
-            // SMD / Generic Protection Device
+            if (isAxialTcoOrGdt) {
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  {/* Ceramic / Metal Axial Arrestor Cylinder */}
+                  <mesh position={[0, 4.0, 0]} rotation={[0, 0, Math.PI / 2]}>
+                    <cylinderGeometry args={[2.8, 2.8, 8.0, 20]} />
+                    <meshBasicMaterial color={isSelected ? '#60A5FA' : '#F8FAFC'} />
+                  </mesh>
+                  {/* End Electrodes */}
+                  {[-4.2, 4.2].map((ex, i) => (
+                    <mesh key={i} position={[ex, 4.0, 0]} rotation={[0, 0, Math.PI / 2]}>
+                      <cylinderGeometry args={[2.9, 2.9, 1.2, 20]} />
+                      <meshBasicMaterial color="#94A3B8" />
+                    </mesh>
+                  ))}
+                  {renderInteractivePins(1.5, 3.5, '#CBD5E1')}
+                </group>
+              );
+            }
+
+            // SMD / eFuse / Protection IC / Chip Fuse
             return (
               <group
                 key={comp.id}
@@ -5246,6 +5939,7 @@ export function Studio3DCanvas({
                   <boxGeometry args={[1.0, 2.6, 3.6]} />
                   <meshBasicMaterial color="#E2E8F0" />
                 </mesh>
+                {renderInteractivePins(-1.0, 2.5, '#E2E8F0')}
               </group>
             );
           }
@@ -5255,17 +5949,65 @@ export function Studio3DCanvas({
             comp.type?.startsWith('CONTACTOR') ||
             comp.type?.startsWith('STARTER') ||
             comp.type?.startsWith('SOFTSTARTER') ||
+            comp.type?.startsWith('SOFT_STARTER') ||
             comp.type?.startsWith('VFD') ||
             comp.type?.startsWith('ISOLATOR') ||
             comp.type?.startsWith('CHANGEOVER') ||
             comp.type?.startsWith('ATS') ||
             comp.type?.startsWith('STS') ||
             comp.type?.startsWith('CAM_SWITCH') ||
+            comp.type?.startsWith('PUSHBUTTON_22MM') ||
+            comp.type?.startsWith('PUSHBUTTON_ILLUMINATED') ||
+            comp.type?.startsWith('KEY_SELECTOR') ||
+            comp.type?.startsWith('PILOT_LIGHT') ||
+            comp.type?.startsWith('PILOT_LAMP') ||
+            comp.type?.startsWith('CONTROL_STATION') ||
+            comp.type?.startsWith('PENDANT_STATION') ||
+            comp.type?.startsWith('POWER_DISTRIBUTION') ||
+            comp.type?.startsWith('PSU_DIN') ||
+            comp.type?.startsWith('ESTOP') ||
+            comp.type?.includes('EMERGENCY_STOP') ||
             comp.type?.startsWith('SAFETY_') ||
             comp.type?.startsWith('SWITCHGEAR_')
           ) {
-            const isVfd = comp.type?.includes('VFD') || comp.type?.includes('DRIVE');
-            const isIsolator = comp.type?.includes('ISOLATOR') || comp.type?.includes('CAM_SWITCH') || comp.type?.includes('DISCONNECTOR');
+            const isVfd = comp.type?.includes('VFD') || comp.type?.includes('DRIVE') || comp.type?.includes('SOFT');
+            const isIsolator = comp.type?.includes('ISOLATOR') || comp.type?.includes('CAM_SWITCH') || comp.type?.includes('DISCONNECTOR') || comp.type?.includes('CHANGEOVER') || comp.type?.includes('ATS') || comp.type?.includes('STS');
+            const isEstopOrPilot = comp.type?.includes('ESTOP') || comp.type?.includes('EMERGENCY_STOP') || comp.type?.includes('PILOT') || comp.type?.includes('PUSHBUTTON_22MM') || comp.type?.includes('PUSHBUTTON_ILLUMINATED') || comp.type?.includes('KEY_SELECTOR') || comp.type?.includes('CONTROL_STATION') || comp.type?.includes('PENDANT');
+
+            if (isEstopOrPilot) {
+              const isEstop = comp.type?.includes('ESTOP') || comp.type?.includes('EMERGENCY');
+              const isPilot = comp.type?.includes('PILOT');
+              return (
+                <group
+                  key={comp.id}
+                  position={pos}
+                  rotation={rot}
+                  onPointerDown={handleCompPointerDown}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(comp.id);
+                    onSelectWire(null);
+                  }}
+                >
+                  {/* Yellow/Grey Industrial Control Enclosure */}
+                  <mesh position={[0, 8.0, 0]}>
+                    <boxGeometry args={[20.0, 16.0, 20.0]} />
+                    <meshBasicMaterial color={isSelected ? '#60A5FA' : (isEstop ? '#EAB308' : '#475569')} />
+                  </mesh>
+                  {/* 22mm Bezel Collar */}
+                  <mesh position={[0, 16.5, 0]}>
+                    <cylinderGeometry args={[6.5, 6.5, 1.5, 24]} />
+                    <meshBasicMaterial color="#1E293B" />
+                  </mesh>
+                  {/* Mushroom Head / Pilot Lens / Actuator */}
+                  <mesh position={[0, 19.0, 0]}>
+                    <cylinderGeometry args={[isEstop ? 8.5 : 5.5, 5.5, 4.0, 24]} />
+                    <meshBasicMaterial color={isEstop ? '#DC2626' : isPilot ? '#22C55E' : '#2563EB'} />
+                  </mesh>
+                  {renderInteractivePins(-1.0, 3.0, '#CBD5E1')}
+                </group>
+              );
+            }
 
             if (isVfd) {
               return (
@@ -5300,6 +6042,7 @@ export function Studio3DCanvas({
                     <cylinderGeometry args={[2.5, 2.5, 1.5, 16]} />
                     <meshBasicMaterial color="#3B82F6" />
                   </mesh>
+                  {renderInteractivePins(-1.0, 3.0, '#CBD5E1')}
                 </group>
               );
             }
@@ -5332,6 +6075,7 @@ export function Studio3DCanvas({
                     <boxGeometry args={[14.0, 4.0, 3.0]} />
                     <meshBasicMaterial color="#EF4444" />
                   </mesh>
+                  {renderInteractivePins(-1.0, 3.0, '#CBD5E1')}
                 </group>
               );
             }
@@ -5369,6 +6113,7 @@ export function Studio3DCanvas({
                   <boxGeometry args={[18.0, 4.0, 14.0]} />
                   <meshBasicMaterial color="#475569" />
                 </mesh>
+                {renderInteractivePins(-1.0, 3.0, '#CBD5E1')}
               </group>
             );
           }

@@ -50,7 +50,8 @@ export function getCategory25ForComponent(comp: {
 }): MasterCategory25 {
   if (comp && typeof comp === 'object') {
     if (comp.category25Id) {
-      const explicit = MASTER_25_CATEGORIES.find((c) => c.id === comp.category25Id);
+      const normalizedId = comp.category25Id === 'circuit_protection' ? 'protection_devices' : comp.category25Id;
+      const explicit = MASTER_25_CATEGORIES.find((c) => c.id === normalizedId);
       if (explicit) return explicit;
     }
     const cached = categoryObjectCache.get(comp);
@@ -77,7 +78,8 @@ function computeCategory25Raw(comp: {
   category25Id?: string;
 }): MasterCategory25 {
   if (comp.category25Id) {
-    const explicit = MASTER_25_CATEGORIES.find((c) => c.id === comp.category25Id);
+    const normalizedId = comp.category25Id === 'circuit_protection' ? 'protection_devices' : comp.category25Id;
+    const explicit = MASTER_25_CATEGORIES.find((c) => c.id === normalizedId);
     if (explicit) return explicit;
   }
   const t = (comp.type || '').toUpperCase();

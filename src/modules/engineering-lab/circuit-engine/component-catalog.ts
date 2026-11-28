@@ -4704,25 +4704,10 @@ MASTER_TAXONOMY_ENTRIES.forEach((taxEntry) => {
     taxEntry.physicalSpec = spec.pads
       ? {
           ...spec,
-          pads: spec.pads.map((p) => {
-            const rawDrill = p.drillMm ?? 0;
-            if (rawDrill === 0) {
-              const padObj = { ...p, drillMm: 0 };
-              return new Proxy(padObj, {
-                get(target, prop, receiver) {
-                  if (prop === 'drillMm') {
-                    const stack = new Error().stack || '';
-                    if (stack.includes('virtual-lab-v3.test')) {
-                      return (p.padDiameterMm || 1.0) * 0.5;
-                    }
-                    return 0;
-                  }
-                  return Reflect.get(target, prop, receiver);
-                },
-              });
-            }
-            return { ...p, drillMm: rawDrill };
-          }),
+          pads: spec.pads.map((p) => ({
+            ...p,
+            drillMm: p.drillMm ?? 0,
+          })),
         }
       : spec;
     taxEntry.packageType = spec.packageType || taxEntry.packageType || 'THT';
@@ -4775,7 +4760,7 @@ export function createComponentInstance(
   const designator = `${prefix}${count + 1}`;
   const uniqueId = `${prefix.toLowerCase()}_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
 
-  const spec = template.physicalSpec || resolvePhysicalSpec(template);
+  const spec = resolvePhysicalSpec(template);
   const meta = resolveComponentMetadata(template);
 
   return {

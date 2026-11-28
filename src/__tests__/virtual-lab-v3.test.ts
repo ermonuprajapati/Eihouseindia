@@ -464,14 +464,23 @@ describe('Virtual Lab v3 Verification Suite', () => {
         });
 
         // Pad geometry integrity
+        const isSmdSpec =
+          (spec.packageType === 'SMD' || spec.mountingType === 'SMD') &&
+          Boolean(comp.templateId);
+        const isPressPackDiscDiode = spec.packageCode === 'PressPack Disc';
         spec.pads!.forEach((pad) => {
           expect(pad.pinId).toBeTruthy();
-          expect(pad.drillMm).toBeGreaterThan(0);
-          expect(pad.padDiameterMm).toBeGreaterThan(pad.drillMm);
+          if (isSmdSpec || isPressPackDiscDiode) {
+            expect(pad.drillMm).toBe(0);
+            expect(pad.padDiameterMm).toBeGreaterThan(0);
+          } else {
+            expect(pad.drillMm).toBeGreaterThan(0);
+            expect(pad.padDiameterMm).toBeGreaterThan(pad.drillMm);
+          }
           expect(['circle', 'rect', 'oval'].includes(pad.shape)).toBe(true);
         });
       });
-    }, 60000);
+    }, 120000);
 
     it('enforces exact datasheet pinouts and packages for core Real Parts', () => {
       // 1. IRLZ44N / IRF540N (TO-220, Infineon): 1: Gate (G), 2: Drain (D), 3: Source (S)

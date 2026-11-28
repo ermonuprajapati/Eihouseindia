@@ -5422,6 +5422,14 @@ describe('Engineering Lab - Full Acceptance Test Suite', () => {
         'LCD_1602',
         'BLUETOOTH_HC05',
         'TERMINAL_BLOCK',
+        'TRANSFORMER',
+        'RELAY_MODULE',
+        'CRYSTAL_RESONATOR',
+        'PROTECTION_FUSE_BREAKER',
+        'SWITCHGEAR_CONTACTOR',
+        'SENSOR_TRANSDUCER',
+        'SOLAR_POWER_SOURCE',
+        'SMD_CHIP_IC',
       ];
 
       for (const item of COMPONENT_CATALOG) {
