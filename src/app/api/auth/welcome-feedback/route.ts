@@ -16,8 +16,19 @@ const welcomeFeedbackSchema = z.object({
 
 // In-memory rate limiting / cooldown cache: Key -> timestamp
 const lastSentCache = new Map<string, number>();
+const MAX_CACHE_ENTRIES = 1000;
 const COOLDOWN_MS = 12 * 60 * 60 * 1000; // 12 hours in production
 const DEV_COOLDOWN_MS = 5 * 1000; // 5 seconds in localhost development
+
+function recordLastSent(key: string, timestamp: number) {
+  if (lastSentCache.size >= MAX_CACHE_ENTRIES) {
+    const oldestKey = lastSentCache.keys().next().value;
+    if (oldestKey) {
+      lastSentCache.delete(oldestKey);
+    }
+  }
+  lastSentCache.set(key, timestamp);
+}
 
 export async function POST(request: Request) {
   try {
@@ -101,10 +112,28 @@ export async function POST(request: Request) {
       const expectedSecret = process.env.INTERNAL_TEST_SECRET || 'eihouse-internal-dev-key';
       const isInternalSecretValid = Boolean(internalSecret && internalSecret === expectedSecret);
 
+      let isOriginHostMatch = false;
+      if (origin && hostHeader) {
+        try {
+          isOriginHostMatch = new URL(origin).host === hostHeader;
+        } catch {
+          isOriginHostMatch = false;
+        }
+      }
+
+      let isRefererHostMatch = false;
+      if (referer && hostHeader) {
+        try {
+          isRefererHostMatch = new URL(referer).host === hostHeader;
+        } catch {
+          isRefererHostMatch = false;
+        }
+      }
+
       const isSameOrigin =
         secFetchSite === 'same-origin' ||
-        Boolean(origin && hostHeader && (origin === `https://${hostHeader}` || origin === `http://${hostHeader}` || origin.includes(hostHeader))) ||
-        Boolean(referer && hostHeader && referer.includes(hostHeader));
+        isOriginHostMatch ||
+        isRefererHostMatch;
 
       const isAuthorizedCaller = isInternalSecretValid || isSameOrigin;
 
@@ -143,7 +172,7 @@ export async function POST(request: Request) {
     });
 
     if (result.sent) {
-      lastSentCache.set(cacheKey, now);
+      recordLastSent(cacheKey, now);
 
       // 4. Optional Firestore audit logging if server DB is available
       try {

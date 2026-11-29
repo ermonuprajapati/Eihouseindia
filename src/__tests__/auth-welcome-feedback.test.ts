@@ -166,6 +166,49 @@ describe('Authentication & Access Control — Welcome + Feedback Email Suite', (
       expect(data.error).toContain('Unauthorized');
     });
 
+    it('rejects lookalike domains via exact URL host parsing', async () => {
+      const req = new Request('https://eihouseindia.in/api/auth/welcome-feedback', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Origin': 'https://eihouseindia.in.attacker.com',
+          'Host': 'eihouseindia.in',
+          'sec-fetch-site': 'cross-site',
+        },
+        body: JSON.stringify({
+          email: 'victim2@example.com',
+          trigger: 'login',
+        }),
+      });
+
+      const res = await welcomeFeedbackHandler(req);
+      expect(res.status).toBe(401);
+      const data = await res.json();
+      expect(data.error).toContain('Unauthorized');
+    });
+
+    it('allows requests when origin host matches hostHeader exactly', async () => {
+      const uniqueEmail = `exact.origin.${Date.now()}@example.com`;
+      const req = new Request('http://localhost:3000/api/auth/welcome-feedback', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Origin': 'http://localhost:3000',
+          'Host': 'localhost:3000',
+        },
+        body: JSON.stringify({
+          email: uniqueEmail,
+          displayName: 'Exact Origin User',
+          trigger: 'login',
+        }),
+      });
+
+      const res = await welcomeFeedbackHandler(req);
+      expect(res.status).toBe(200);
+      const data = await res.json();
+      expect(data.sent).toBe(true);
+    });
+
     it('allows unauthenticated requests when valid x-internal-test-secret header is provided', async () => {
       const uniqueEmail = `internal.secret.${Date.now()}@example.com`;
       const req = new Request('http://localhost:3000/api/auth/welcome-feedback', {
