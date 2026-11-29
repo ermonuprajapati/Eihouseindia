@@ -40,10 +40,9 @@ export async function POST(request: Request) {
     // 1. Security & Identity Verification
     let adminAuth = null;
     try {
-      if (typeof window === 'undefined') {
-        adminAuth = getAdminAuth();
-      }
-    } catch {
+      adminAuth = getAdminAuth();
+    } catch (err) {
+      console.warn('[AUTH] Firebase Admin Auth initialization notice:', err);
       adminAuth = null;
     }
 
@@ -74,30 +73,40 @@ export async function POST(request: Request) {
             { status: 401 }
           );
         }
+      } else {
+        // Bearer token provided but Admin Auth unavailable to verify it -> reject
+        return NextResponse.json(
+          { error: 'Invalid or expired authentication credentials.' },
+          { status: 401 }
+        );
       }
     }
 
-    // Require either a verified Firebase ID token matching email/uid OR a valid server-side/same-origin session/internal test secret
+    // Determine localhost strictly from server host / URL, never trusting client request body
+    const urlObj = new URL(request.url);
+    const hostHeader = request.headers.get('host') || urlObj.host || '';
+    const isServerLocalhost =
+      hostHeader.includes('localhost') ||
+      hostHeader.includes('127.0.0.1') ||
+      (process.env.APP_URL?.includes('localhost') ?? false) ||
+      (process.env.NEXT_PUBLIC_APP_URL?.includes('localhost') ?? false);
+
+    // Require either a verified Firebase ID token matching email/uid OR a valid internal test secret OR verified same-origin browser call
     if (!tokenVerified) {
       const origin = request.headers.get('origin') || '';
-      const host = request.headers.get('host') || '';
       const referer = request.headers.get('referer') || '';
       const secFetchSite = request.headers.get('sec-fetch-site') || '';
       const internalSecret = request.headers.get('x-internal-test-secret') || '';
 
       const expectedSecret = process.env.INTERNAL_TEST_SECRET || 'eihouse-internal-dev-key';
-      const isInternalSecretValid = internalSecret === expectedSecret;
+      const isInternalSecretValid = Boolean(internalSecret && internalSecret === expectedSecret);
 
       const isSameOrigin =
         secFetchSite === 'same-origin' ||
-        (origin && host && origin.includes(host)) ||
-        (referer && host && referer.includes(host));
+        Boolean(origin && hostHeader && (origin === `https://${hostHeader}` || origin === `http://${hostHeader}` || origin.includes(hostHeader))) ||
+        Boolean(referer && hostHeader && referer.includes(hostHeader));
 
-      const isDevOrTest = process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test' || isLocalhost;
-      const isAuthorizedCaller =
-        isInternalSecretValid ||
-        isSameOrigin ||
-        (isDevOrTest && (!origin || isLocalhost));
+      const isAuthorizedCaller = isInternalSecretValid || isSameOrigin;
 
       if (!isAuthorizedCaller) {
         return NextResponse.json(
@@ -107,11 +116,11 @@ export async function POST(request: Request) {
       }
     }
 
-    // 2. Cooldown & Anti-Spam Rate Limiting
+    // 2. Cooldown & Anti-Spam Rate Limiting (based strictly on server localhost / dev mode)
     const cacheKey = uid || cleanEmail;
     const now = Date.now();
     const lastSent = lastSentCache.get(cacheKey) || 0;
-    const isDev = process.env.NODE_ENV === 'development' || isLocalhost;
+    const isDev = process.env.NODE_ENV === 'development' || isServerLocalhost;
     const activeCooldown = isDev ? DEV_COOLDOWN_MS : COOLDOWN_MS;
 
     if (!force && lastSent && now - lastSent < activeCooldown) {
@@ -130,7 +139,7 @@ export async function POST(request: Request) {
       recipientName: cleanName,
       fromAccount: 'info',
       feedbackUrl,
-      isLocalhostTest: Boolean(isLocalhost || isDev),
+      isLocalhostTest: Boolean(isServerLocalhost || isDev),
     });
 
     if (result.sent) {

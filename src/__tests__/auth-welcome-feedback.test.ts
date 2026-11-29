@@ -3,6 +3,17 @@ import { sendEditorialEmail } from '@/modules/email/email-service';
 import { POST as welcomeFeedbackHandler } from '@/app/api/auth/welcome-feedback/route';
 import { POST as notificationsEmailHandler } from '@/app/api/notifications/email/route';
 
+const mockVerifyIdToken = vi.fn();
+const mockAdminAuth = {
+  verifyIdToken: mockVerifyIdToken,
+};
+
+vi.mock('@/config/firebase-admin', () => ({
+  getAdminAuth: vi.fn(() => mockAdminAuth),
+  getAdminDb: vi.fn(() => null),
+  isFirebaseAdminConfigured: vi.fn(() => true),
+}));
+
 describe('Authentication & Access Control — Welcome + Feedback Email Suite', () => {
   const originalMain = process.env.RESEND_API_MAIN;
   const originalKey = process.env.RESEND_API_KEY;
@@ -62,6 +73,8 @@ describe('Authentication & Access Control — Welcome + Feedback Email Suite', (
     });
 
     it('rejects invalid Bearer token with 401 Unauthorized', async () => {
+      mockVerifyIdToken.mockRejectedValueOnce(new Error('Firebase ID token has expired'));
+
       const req = new Request('http://localhost:3000/api/auth/welcome-feedback', {
         method: 'POST',
         headers: {
@@ -75,8 +88,38 @@ describe('Authentication & Access Control — Welcome + Feedback Email Suite', (
       });
 
       const res = await welcomeFeedbackHandler(req);
-      // In test env, firebase-admin verifyIdToken will fail or be guarded; if invalid token is rejected:
-      expect([401, 200]).toContain(res.status); // 401 if adminAuth initialized and token rejected, or 200 with simulation
+      expect(res.status).toBe(401);
+      const data = await res.json();
+      expect(data.error).toBe('Invalid or expired authentication credentials.');
+    });
+
+    it('accepts valid Bearer token matching email and uid', async () => {
+      const validEmail = `verified.${Date.now()}@example.com`;
+      const validUid = `uid_verified_${Date.now()}`;
+      mockVerifyIdToken.mockResolvedValueOnce({
+        email: validEmail,
+        uid: validUid,
+      });
+
+      const req = new Request('http://localhost:3000/api/auth/welcome-feedback', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer valid-firebase-id-token',
+        },
+        body: JSON.stringify({
+          email: validEmail,
+          uid: validUid,
+          displayName: 'Verified Innovator',
+          trigger: 'login',
+        }),
+      });
+
+      const res = await welcomeFeedbackHandler(req);
+      expect(res.status).toBe(200);
+      const data = await res.json();
+      expect(data.sent).toBe(true);
+      expect(data.recipient).toBe(validEmail);
     });
 
     it('rejects external cross-origin caller when no valid token or secret is provided', async () => {
@@ -101,17 +144,62 @@ describe('Authentication & Access Control — Welcome + Feedback Email Suite', (
       expect(data.error).toContain('Unauthorized');
     });
 
-    it('dispatches Welcome + Feedback email from info@eihouseindia.in for localhost testing', async () => {
+    it('rejects external cross-origin caller even if isLocalhost: true is sent in request body', async () => {
+      const req = new Request('http://localhost:3000/api/auth/welcome-feedback', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Origin': 'https://malicious-external-site.com',
+          'Host': 'eihouseindia.in',
+          'sec-fetch-site': 'cross-site',
+        },
+        body: JSON.stringify({
+          email: 'victim@example.com',
+          trigger: 'login',
+          isLocalhost: true, // Spoofed property in client payload
+        }),
+      });
+
+      const res = await welcomeFeedbackHandler(req);
+      expect(res.status).toBe(401);
+      const data = await res.json();
+      expect(data.error).toContain('Unauthorized');
+    });
+
+    it('allows unauthenticated requests when valid x-internal-test-secret header is provided', async () => {
+      const uniqueEmail = `internal.secret.${Date.now()}@example.com`;
+      const req = new Request('http://localhost:3000/api/auth/welcome-feedback', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-internal-test-secret': process.env.INTERNAL_TEST_SECRET || 'eihouse-internal-dev-key',
+        },
+        body: JSON.stringify({
+          email: uniqueEmail,
+          displayName: 'Internal Secret User',
+          trigger: 'manual',
+        }),
+      });
+
+      const res = await welcomeFeedbackHandler(req);
+      expect(res.status).toBe(200);
+      const data = await res.json();
+      expect(data.sent).toBe(true);
+    });
+
+    it('dispatches Welcome + Feedback email from info@eihouseindia.in for same-origin browser request', async () => {
       const uniqueEmail = `test.user.${Date.now()}@example.com`;
       const req = new Request('http://localhost:3000/api/auth/welcome-feedback', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'sec-fetch-site': 'same-origin',
+        },
         body: JSON.stringify({
           email: uniqueEmail,
           displayName: 'Test Innovator',
           uid: `uid_${Date.now()}`,
           trigger: 'login',
-          isLocalhost: true,
         }),
       });
 
@@ -130,13 +218,15 @@ describe('Authentication & Access Control — Welcome + Feedback Email Suite', (
       // First call
       const req1 = new Request('http://localhost:3000/api/auth/welcome-feedback', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'sec-fetch-site': 'same-origin',
+        },
         body: JSON.stringify({
           email,
           displayName: 'Cooldown Tester',
           uid,
           trigger: 'login',
-          isLocalhost: true,
         }),
       });
       const res1 = await welcomeFeedbackHandler(req1);
@@ -147,13 +237,15 @@ describe('Authentication & Access Control — Welcome + Feedback Email Suite', (
       // Second immediate call without force
       const req2 = new Request('http://localhost:3000/api/auth/welcome-feedback', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'sec-fetch-site': 'same-origin',
+        },
         body: JSON.stringify({
           email,
           displayName: 'Cooldown Tester',
           uid,
           trigger: 'login',
-          isLocalhost: true,
         }),
       });
       const res2 = await welcomeFeedbackHandler(req2);
@@ -165,13 +257,15 @@ describe('Authentication & Access Control — Welcome + Feedback Email Suite', (
       // Third call with force: true bypasses cooldown
       const req3 = new Request('http://localhost:3000/api/auth/welcome-feedback', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'sec-fetch-site': 'same-origin',
+        },
         body: JSON.stringify({
           email,
           displayName: 'Cooldown Tester',
           uid,
           trigger: 'login',
-          isLocalhost: true,
           force: true,
         }),
       });
