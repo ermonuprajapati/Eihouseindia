@@ -126,7 +126,7 @@ function wrapEmailTemplate(contentHtml: string, previewText: string = ''): strin
 </html>`;
 }
 
-function getEmailCopy(input: SendEditorialEmailInput): { subject: string; html: string } {
+function getEmailCopy(input: SendEditorialEmailInput): { subject: string; html: string; text?: string } {
   const siteUrl = SITE_CONFIG.url;
 
   switch (input.event) {
@@ -224,9 +224,44 @@ function getEmailCopy(input: SendEditorialEmailInput): { subject: string; html: 
           Ready to build? Launch the <a href="${labUrl}" style="color: #1D4ED8; font-weight: 600; text-decoration: none;">3D Virtual Lab</a>, <a href="${newPostUrl}" style="color: #1D4ED8; font-weight: 600; text-decoration: none;">start your first draft</a>, or <a href="${articlesUrl}" style="color: #1D4ED8; font-weight: 600; text-decoration: none;">read latest articles</a>.
         </p>
       `;
+
+      const plainText = `
+Welcome to Engineering Innovation House, ${input.recipientName || 'Engineer'}!
+
+EI House — Where Ideas Become Things.
+
+We are thrilled to welcome you to Engineering Innovation House (EI House — Where Ideas Become Things.). Your engineering account is now authenticated and ready.
+
+Whether you are designing schematic circuitry in Cloud EDA, running real-time physics simulations in our 3D Virtual Hardware Lab, sourcing components from the Store, or exploring technical research in our Blog and Learn tracks, our platform is built to empower your engineering journey.
+
+Key Features & Tools:
+- Cloud EDA & Schematic Capture: Design vector schematics, auto-route multi-layer PCBs, run DRC audits, and export RS-274X Gerber suites.
+- 3D Virtual Hardware Studio & Lab: Simulate microcontrollers (Arduino Mega/Uno, ESP32), sensor modules, and breadboard circuitry with authentic real-time physics.
+- Component Directory & Store: Access verified pinouts, technical datasheets, and explore components tailored for prototyping and production.
+- Engineering Blog & Learn Tracks: Publish peer-reviewed tutorials, circuit schematics, and study comprehensive embedded engineering courses.
+
+We Value Your Experience & Feedback:
+Engineering Innovation House is developed by engineers, for engineers. As you test and explore our tools, we would love your candid feedback:
+- How was your sign-in, navigation, and overall platform usability?
+- What features would improve your experience in the Virtual Lab, EDA tools, Store, Blog, or Learn tracks?
+- Are there specific components, simulation models, or tools you'd love to see next?
+
+Two effortless ways to share thoughts:
+1. Simply reply directly to this email (info@eihouseindia.in) — our core engineering team reads and responds to every message.
+2. Or submit a quick note via our online feedback channel: ${feedbackUrl}
+
+Go to your Contributor Dashboard: ${dashboardUrl}
+Launch 3D Virtual Lab: ${labUrl}
+
+Have questions or need assistance? Reach out to info@eihouseindia.in
+© ${new Date().getFullYear()} ${SITE_CONFIG.name}. All rights reserved.
+${siteUrl}
+`.trim();
+
       return {
         subject: `Welcome to Engineering Innovation House — We'd love your feedback! 🚀`,
         html: wrapEmailTemplate(content, `Welcome to ${SITE_CONFIG.name}, ${safeName}! Your engineering account is active.`),
+        text: plainText,
       };
     }
 
@@ -737,7 +772,7 @@ export async function sendEditorialEmail(
     const shouldSimulate = input.isLocalhostTest || (!isTestEnv && isLocalhost);
 
     if (shouldSimulate) {
-      const { subject, html } = getEmailCopy(input);
+      const { subject, html, text } = getEmailCopy(input);
       const fromAddr = input.fromAccount === 'founder'
         ? 'Monu Prajapati | Founder EI HOUSE <founder@eihouseindia.in>'
         : input.fromAccount === 'admin'
@@ -752,7 +787,7 @@ export async function sendEditorialEmail(
       console.log(` Event:     ${input.event}`);
       console.log(` Subject:   ${subject}`);
       console.log(` Timestamp: ${new Date().toISOString()}`);
-      console.log(` Length:    ${html.length} characters`);
+      console.log(` Length:    ${html.length} characters (HTML)${text ? ` | ${text.length} characters (Plain-text)` : ''}`);
       console.log('======================================================\n');
 
       return {
@@ -797,7 +832,7 @@ export async function sendEditorialEmail(
       replyTo = 'info@eihouseindia.in';
     }
 
-    const { subject, html } = getEmailCopy(input);
+    const { subject, html, text } = getEmailCopy(input);
     const isAdminEvent = input.event === 'ADMIN_POST_SUBMITTED' || input.event === 'ADMIN_CONTACT_INQUIRY';
     const recipientTo = isAdminEvent ? (input.to || SITE_CONFIG.bootstrapAdminEmail) : input.to;
 
@@ -806,6 +841,7 @@ export async function sendEditorialEmail(
       to: recipientTo,
       subject,
       html,
+      ...(text ? { text } : {}),
       replyTo,
     });
 

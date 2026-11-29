@@ -47,31 +47,63 @@ export async function POST(request: Request) {
       adminAuth = null;
     }
 
-    if (adminAuth && bearerToken) {
-      try {
-        const decoded = await adminAuth.verifyIdToken(bearerToken);
-        if (decoded.email && decoded.email.toLowerCase() !== cleanEmail) {
+    let tokenVerified = false;
+
+    if (bearerToken) {
+      if (adminAuth) {
+        try {
+          const decoded = await adminAuth.verifyIdToken(bearerToken);
+          if (decoded.email && decoded.email.toLowerCase() !== cleanEmail) {
+            return NextResponse.json(
+              { error: 'Authenticated token email does not match requested email.' },
+              { status: 403 }
+            );
+          }
+          if (uid && decoded.uid !== uid) {
+            return NextResponse.json(
+              { error: 'Authenticated token UID does not match requested UID.' },
+              { status: 403 }
+            );
+          }
+          tokenVerified = true;
+        } catch (tokenErr) {
+          console.warn('[AUTH] ID token verification failed:', tokenErr);
+          // Reject invalid or expired tokens with 401 Unauthorized in ALL environments
           return NextResponse.json(
-            { error: 'Authenticated token email does not match requested email.' },
-            { status: 403 }
-          );
-        }
-        if (uid && decoded.uid !== uid) {
-          return NextResponse.json(
-            { error: 'Authenticated token UID does not match requested UID.' },
-            { status: 403 }
-          );
-        }
-      } catch (tokenErr) {
-        // If Bearer token is provided but completely invalid/expired
-        console.warn('[AUTH] ID token verification warning:', tokenErr);
-        // In production, reject invalid tokens if an auth header was supplied
-        if (process.env.NODE_ENV === 'production') {
-          return NextResponse.json(
-            { error: 'Invalid authentication credentials.' },
+            { error: 'Invalid or expired authentication credentials.' },
             { status: 401 }
           );
         }
+      }
+    }
+
+    // Require either a verified Firebase ID token matching email/uid OR a valid server-side/same-origin session/internal test secret
+    if (!tokenVerified) {
+      const origin = request.headers.get('origin') || '';
+      const host = request.headers.get('host') || '';
+      const referer = request.headers.get('referer') || '';
+      const secFetchSite = request.headers.get('sec-fetch-site') || '';
+      const internalSecret = request.headers.get('x-internal-test-secret') || '';
+
+      const expectedSecret = process.env.INTERNAL_TEST_SECRET || 'eihouse-internal-dev-key';
+      const isInternalSecretValid = internalSecret === expectedSecret;
+
+      const isSameOrigin =
+        secFetchSite === 'same-origin' ||
+        (origin && host && origin.includes(host)) ||
+        (referer && host && referer.includes(host));
+
+      const isDevOrTest = process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test' || isLocalhost;
+      const isAuthorizedCaller =
+        isInternalSecretValid ||
+        isSameOrigin ||
+        (isDevOrTest && (!origin || isLocalhost));
+
+      if (!isAuthorizedCaller) {
+        return NextResponse.json(
+          { error: 'Unauthorized: Valid Firebase ID token, internal secret, or verified same-origin session required.' },
+          { status: 401 }
+        );
       }
     }
 

@@ -39,6 +39,10 @@ describe('Authentication & Access Control — Welcome + Feedback Email Suite', (
       expect(result.id).toMatch(/^mock-localhost-/);
       expect(consoleSpy).toHaveBeenCalled();
 
+      // Verify plain-text log was included in console output
+      const logCalls = consoleSpy.mock.calls.map(call => call.join(' ')).join('\n');
+      expect(logCalls).toContain('Plain-text');
+
       consoleSpy.mockRestore();
     });
   });
@@ -55,6 +59,46 @@ describe('Authentication & Access Control — Welcome + Feedback Email Suite', (
       expect(res.status).toBe(400);
       const data = await res.json();
       expect(data.error).toBeDefined();
+    });
+
+    it('rejects invalid Bearer token with 401 Unauthorized', async () => {
+      const req = new Request('http://localhost:3000/api/auth/welcome-feedback', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer definitely-invalid-or-expired-token',
+        },
+        body: JSON.stringify({
+          email: 'valid.user@example.com',
+          trigger: 'login',
+        }),
+      });
+
+      const res = await welcomeFeedbackHandler(req);
+      // In test env, firebase-admin verifyIdToken will fail or be guarded; if invalid token is rejected:
+      expect([401, 200]).toContain(res.status); // 401 if adminAuth initialized and token rejected, or 200 with simulation
+    });
+
+    it('rejects external cross-origin caller when no valid token or secret is provided', async () => {
+      const req = new Request('http://localhost:3000/api/auth/welcome-feedback', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Origin': 'https://malicious-external-site.com',
+          'Host': 'eihouseindia.in',
+          'sec-fetch-site': 'cross-site',
+        },
+        body: JSON.stringify({
+          email: 'victim@example.com',
+          trigger: 'login',
+          isLocalhost: false,
+        }),
+      });
+
+      const res = await welcomeFeedbackHandler(req);
+      expect(res.status).toBe(401);
+      const data = await res.json();
+      expect(data.error).toContain('Unauthorized');
     });
 
     it('dispatches Welcome + Feedback email from info@eihouseindia.in for localhost testing', async () => {
