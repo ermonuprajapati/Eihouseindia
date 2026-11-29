@@ -723,16 +723,8 @@ export function ArduinoUno3D({
             {/* Dark recessed female header receptacle socket */}
             <mesh position={[0, 4.0, 0]}>
               <boxGeometry args={[1.3, 0.4, 1.3]} />
-              <meshBasicMaterial color={isHovered ? '#0284C7' : '#0B0F19'} />
+              <meshBasicMaterial color={isHovered ? '#1E293B' : '#0B0F19'} />
             </mesh>
-
-            {/* Glowing cyan hover border on header rim */}
-            {isHovered && (
-              <mesh position={[0, 4.22, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-                <ringGeometry args={[0.7, 1.25, 4]} />
-                <meshBasicMaterial color="#38BDF8" side={THREE.DoubleSide} />
-              </mesh>
-            )}
 
             {/* Invisible Responsive Click & Hover Target */}
             <mesh

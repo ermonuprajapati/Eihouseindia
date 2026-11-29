@@ -1238,34 +1238,12 @@ export function ComponentPinLabelsOverlay({
             style={{ pointerEvents: 'none', userSelect: 'none', zIndex: isHovered ? 99999 : 9999 }}
           >
             {isHovered ? (
-              /* Small, Compact, Non-Blocking Datasheet Pin Tooltip */
+              /* Clean, Non-Blocking Dark Pill Badge matching 4.png */
               <div className="flex flex-col items-center pointer-events-none select-none transition-all duration-75">
-                <div className="bg-slate-950/95 text-slate-100 rounded px-1.5 py-0.5 shadow-2xl border border-cyan-400/90 ring-1 ring-cyan-400/30 backdrop-blur-md whitespace-nowrap flex items-center gap-1.5 leading-none">
-                  <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse shrink-0" />
-                  <span className="font-mono font-bold text-[9.5px] text-amber-300 tracking-tight">{labelText}</span>
-                  {voltage && (
-                    <span
-                      className={`px-1 py-0.2 rounded text-[7.5px] font-bold font-mono ${
-                        voltage.includes('5V')
-                          ? 'bg-emerald-950 text-emerald-300 border border-emerald-500/40'
-                          : voltage.includes('3.3V') || voltage.includes('3V')
-                          ? 'bg-cyan-950 text-cyan-300 border border-cyan-500/40'
-                          : voltage.includes('0V') || voltage.includes('GND')
-                          ? 'bg-slate-800 text-slate-300 border border-slate-600/40'
-                          : 'bg-amber-950 text-amber-300 border border-amber-500/40'
-                      }`}
-                    >
-                      {voltage}
-                    </span>
-                  )}
-                  {pinType && (
-                    <span className="px-1 py-0.2 rounded text-[7px] font-extrabold uppercase font-mono bg-indigo-950 text-indigo-300 border border-indigo-500/40">
-                      {pinType}
-                    </span>
-                  )}
+                <div className="bg-slate-900/95 text-amber-300 font-mono font-bold text-[11px] px-2 py-0.5 rounded shadow-lg border border-amber-400/50 whitespace-nowrap">
+                  {labelText}
                 </div>
-                {/* Downward Caret pointing directly to the pin contact below */}
-                <div className="w-0 h-0 border-l-[3.5px] border-l-transparent border-r-[3.5px] border-r-transparent border-t-[4px] border-t-cyan-400/90" />
+                <div className="w-0 h-0 border-l-[3.5px] border-l-transparent border-r-[3.5px] border-r-transparent border-t-[4px] border-t-amber-400/60" />
               </div>
             ) : (
               /* Compact readable badge when user presses [L] showAll */
