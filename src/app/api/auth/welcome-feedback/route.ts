@@ -1,0 +1,139 @@
+import { NextResponse } from 'next/server';
+import { z } from 'zod';
+import { getAdminAuth, getAdminDb } from '@/config/firebase-admin';
+import { sendEditorialEmail } from '@/modules/email/email-service';
+import { SITE_CONFIG } from '@/config/site';
+
+const welcomeFeedbackSchema = z.object({
+  email: z.string().email(),
+  displayName: z.string().min(1).max(100).optional(),
+  uid: z.string().min(1).max(128).optional(),
+  trigger: z.enum(['login', 'register', 'google', 'manual']).default('login'),
+  feedbackUrl: z.string().url().optional(),
+  force: z.boolean().optional(),
+  isLocalhost: z.boolean().optional(),
+});
+
+// In-memory rate limiting / cooldown cache: Key -> timestamp
+const lastSentCache = new Map<string, number>();
+const COOLDOWN_MS = 12 * 60 * 60 * 1000; // 12 hours in production
+const DEV_COOLDOWN_MS = 5 * 1000; // 5 seconds in localhost development
+
+export async function POST(request: Request) {
+  try {
+    const authHeader = request.headers.get('authorization') || '';
+    const bearerToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+
+    const body = await request.json().catch(() => null);
+    const parsed = welcomeFeedbackSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0]?.message || 'Invalid payload' },
+        { status: 400 }
+      );
+    }
+
+    const { email, displayName, uid, trigger, feedbackUrl, force, isLocalhost } = parsed.data;
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanName = displayName?.trim() || cleanEmail.split('@')[0] || 'Engineer';
+
+    // 1. Security & Identity Verification
+    let adminAuth = null;
+    try {
+      if (typeof window === 'undefined') {
+        adminAuth = getAdminAuth();
+      }
+    } catch {
+      adminAuth = null;
+    }
+
+    if (adminAuth && bearerToken) {
+      try {
+        const decoded = await adminAuth.verifyIdToken(bearerToken);
+        if (decoded.email && decoded.email.toLowerCase() !== cleanEmail) {
+          return NextResponse.json(
+            { error: 'Authenticated token email does not match requested email.' },
+            { status: 403 }
+          );
+        }
+        if (uid && decoded.uid !== uid) {
+          return NextResponse.json(
+            { error: 'Authenticated token UID does not match requested UID.' },
+            { status: 403 }
+          );
+        }
+      } catch (tokenErr) {
+        // If Bearer token is provided but completely invalid/expired
+        console.warn('[AUTH] ID token verification warning:', tokenErr);
+        // In production, reject invalid tokens if an auth header was supplied
+        if (process.env.NODE_ENV === 'production') {
+          return NextResponse.json(
+            { error: 'Invalid authentication credentials.' },
+            { status: 401 }
+          );
+        }
+      }
+    }
+
+    // 2. Cooldown & Anti-Spam Rate Limiting
+    const cacheKey = uid || cleanEmail;
+    const now = Date.now();
+    const lastSent = lastSentCache.get(cacheKey) || 0;
+    const isDev = process.env.NODE_ENV === 'development' || isLocalhost;
+    const activeCooldown = isDev ? DEV_COOLDOWN_MS : COOLDOWN_MS;
+
+    if (!force && lastSent && now - lastSent < activeCooldown) {
+      const waitRemainingSec = Math.ceil((activeCooldown - (now - lastSent)) / 1000);
+      return NextResponse.json({
+        sent: true,
+        provider: 'cache',
+        message: `Welcome email was recently dispatched to ${cleanEmail}. Cooldown active (${waitRemainingSec}s remaining).`,
+      }, { status: 200 });
+    }
+
+    // 3. Dispatch Welcome + Feedback Email from info@eihouseindia.in
+    const result = await sendEditorialEmail({
+      to: cleanEmail,
+      event: 'WELCOME_FEEDBACK',
+      recipientName: cleanName,
+      fromAccount: 'info',
+      feedbackUrl,
+      isLocalhostTest: Boolean(isLocalhost || isDev),
+    });
+
+    if (result.sent) {
+      lastSentCache.set(cacheKey, now);
+
+      // 4. Optional Firestore audit logging if server DB is available
+      try {
+        if (typeof window === 'undefined') {
+          const adminDb = getAdminDb();
+          if (adminDb && uid) {
+            adminDb.collection('users').doc(uid).set({
+              lastWelcomeFeedbackSentAt: now,
+              lastAuthTrigger: trigger,
+            }, { merge: true }).catch(() => undefined);
+          }
+        }
+      } catch {
+        // Ignore in environments without admin DB
+      }
+    }
+
+    return NextResponse.json({
+      success: result.sent,
+      sent: result.sent,
+      provider: result.provider,
+      id: result.id,
+      reason: result.reason,
+      recipient: cleanEmail,
+      from: `${SITE_CONFIG.name} <info@eihouseindia.in>`,
+    }, { status: 200 });
+  } catch (error) {
+    console.error('[API welcome-feedback] Error:', error);
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : 'Internal server error' },
+      { status: 500 }
+    );
+  }
+}

@@ -3,6 +3,7 @@ import { SITE_CONFIG } from '@/config/site';
 
 export type EditorialEmailEvent =
   | 'WELCOME'
+  | 'WELCOME_FEEDBACK'
   | 'EMAIL_VERIFICATION_NOTICE'
   | 'ARTICLE_SUBMITTED'
   | 'ARTICLE_APPROVED'
@@ -41,6 +42,8 @@ export interface SendEditorialEmailInput {
   invoiceUrl?: string;
   otpCode?: string;
   fromAccount?: 'info' | 'admin' | 'founder';
+  feedbackUrl?: string;
+  isLocalhostTest?: boolean;
 }
 
 export interface EmailDispatchResult {
@@ -127,50 +130,78 @@ function getEmailCopy(input: SendEditorialEmailInput): { subject: string; html: 
   const siteUrl = SITE_CONFIG.url;
 
   switch (input.event) {
-    case 'WELCOME': {
+    case 'WELCOME':
+    case 'WELCOME_FEEDBACK': {
       const dashboardUrl = `${siteUrl}/dashboard`;
       const articlesUrl = `${siteUrl}/articles`;
+      const labUrl = `${siteUrl}/engineering-lab`;
       const newPostUrl = `${siteUrl}/dashboard/editor`;
+      const feedbackUrl = input.feedbackUrl || `${siteUrl}/contact?subject=Platform+Feedback`;
+      const safeName = escapeHtml(input.recipientName || 'Engineer');
+
       const content = `
         <h1 style="color: #0B1528; font-size: 22px; font-weight: 700; margin: 0 0 16px 0; line-height: 1.3;">
-          Welcome to EIHOUSE INDIA, ${input.recipientName}! 🚀
+          Welcome to Engineering Innovation House, ${safeName}! 🚀
         </h1>
-        <p style="margin: 0 0 16px 0; color: #334155; font-size: 15px;">
-          We are thrilled to welcome you to our growing community of engineers, innovators, researchers, and technical creators across India.
+        <p style="margin: 0 0 16px 0; color: #334155; font-size: 15px; line-height: 1.6;">
+          We are thrilled to welcome you to <strong>${SITE_CONFIG.name}</strong> (<a href="${siteUrl}" style="color: #1D4ED8; text-decoration: none;">eihouseindia.in</a>) — India's premier collaborative engineering, simulation, and publishing platform.
         </p>
-        <p style="margin: 0 0 24px 0; color: #334155; font-size: 15px;">
-          At <strong>${SITE_CONFIG.name}</strong>, our mission is to empower engineers to share high-impact research, tutorials, and practical insights with peers worldwide.
+        <p style="margin: 0 0 24px 0; color: #334155; font-size: 15px; line-height: 1.6;">
+          Your account is now authenticated. Whether you are drafting circuit schematics in Cloud EDA, experimenting in the 3D Virtual Hardware Studio, or publishing technical research, our platform is built to accelerate your engineering workflow.
         </p>
 
         <!-- Feature Highlights Box -->
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; margin: 0 0 24px 0; padding: 16px 20px;">
           <tr>
             <td style="padding: 10px 0;">
-              <strong style="color: #0F172A; font-size: 14px;">✍️ Write &amp; Publish Articles</strong>
+              <strong style="color: #0F172A; font-size: 14px;">⚡ Cloud EDA &amp; Schematic Capture</strong>
               <div style="color: #64748B; font-size: 13px; margin-top: 3px;">
-                Draft in-depth engineering posts with our rich editor, code blocks, math formulas, and media support.
+                Design vector schematics, auto-route multi-layer PCBs, run DRC audits, and export RS-274X Gerber &amp; Excellon drill suites.
               </div>
             </td>
           </tr>
           <tr>
             <td style="padding: 10px 0; border-top: 1px solid #EDF2F7;">
-              <strong style="color: #0F172A; font-size: 14px;">🔍 Explore Curated Tech</strong>
+              <strong style="color: #0F172A; font-size: 14px;">🔬 3D Virtual Hardware Studio</strong>
               <div style="color: #64748B; font-size: 13px; margin-top: 3px;">
-                Discover peer-reviewed insights across Electronics, Mechanical, Software, and emerging tech fields.
+                Simulate microcontrollers (Arduino Mega/Uno, ESP32), sensor modules, and breadboard circuitry with real-time physics.
               </div>
             </td>
           </tr>
           <tr>
             <td style="padding: 10px 0; border-top: 1px solid #EDF2F7;">
-              <strong style="color: #0F172A; font-size: 14px;">📊 Track Your Readership</strong>
+              <strong style="color: #0F172A; font-size: 14px;">✍️ Technical Publications &amp; Community</strong>
               <div style="color: #64748B; font-size: 13px; margin-top: 3px;">
-                View article impressions, reader discussions, and submission review feedback from your contributor dashboard.
+                Publish peer-reviewed tutorials, circuit schematics, and engineering whitepapers to thousands of peer innovators.
               </div>
             </td>
           </tr>
         </table>
 
-        <!-- CTA Button -->
+        <!-- Dedicated Feedback Callout Box -->
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 8px; margin: 0 0 24px 0; padding: 18px 20px;">
+          <tr>
+            <td>
+              <strong style="color: #1E3A8A; font-size: 15px; display: block; margin-bottom: 6px;">
+                💬 We Value Your Experience &amp; Feedback
+              </strong>
+              <p style="margin: 0 0 12px 0; color: #1E40AF; font-size: 13.5px; line-height: 1.55;">
+                Engineering Innovation House is developed by engineers, for engineers. As you test and explore our tools, we would love to know:
+              </p>
+              <ul style="margin: 0 0 12px 0; padding-left: 20px; color: #1E40AF; font-size: 13px; line-height: 1.6;">
+                <li>How was your sign-in &amp; workspace onboarding experience?</li>
+                <li>What additional simulation models or EDA tools would accelerate your projects?</li>
+              </ul>
+              <p style="margin: 0; font-size: 13px; color: #1D4ED8; line-height: 1.5;">
+                👉 <strong>Two quick ways to share thoughts:</strong><br/>
+                1. Simply <strong>reply directly to this email</strong> (<a href="mailto:info@eihouseindia.in" style="color: #1D4ED8; font-weight: 600; text-decoration: underline;">info@eihouseindia.in</a>) — our core engineering team reads every message.<br/>
+                2. Or submit via our <a href="${feedbackUrl}" style="color: #1D4ED8; font-weight: 600; text-decoration: underline;">online feedback channel</a>.
+              </p>
+            </td>
+          </tr>
+        </table>
+
+        <!-- CTA Buttons -->
         <div style="text-align: center; margin: 28px 0 24px 0;">
           <a href="${dashboardUrl}" style="background-color: #1D4ED8; color: #ffffff; text-decoration: none; padding: 14px 32px; border-radius: 6px; font-weight: 600; font-size: 15px; display: inline-block; box-shadow: 0 2px 4px rgba(29, 78, 216, 0.25);">
             Go to Your Contributor Dashboard
@@ -178,12 +209,12 @@ function getEmailCopy(input: SendEditorialEmailInput): { subject: string; html: 
         </div>
 
         <p style="margin: 0 0 8px 0; text-align: center; font-size: 13px; color: #64748B;">
-          Ready to write? You can <a href="${newPostUrl}" style="color: #1D4ED8; font-weight: 600; text-decoration: none;">start your first draft</a> or <a href="${articlesUrl}" style="color: #1D4ED8; font-weight: 600; text-decoration: none;">read latest articles</a>.
+          Ready to build? Launch the <a href="${labUrl}" style="color: #1D4ED8; font-weight: 600; text-decoration: none;">3D Virtual Lab</a>, <a href="${newPostUrl}" style="color: #1D4ED8; font-weight: 600; text-decoration: none;">start your first draft</a>, or <a href="${articlesUrl}" style="color: #1D4ED8; font-weight: 600; text-decoration: none;">read latest articles</a>.
         </p>
       `;
       return {
-        subject: `Welcome to ${SITE_CONFIG.name} — Engineer your vision with us! 🚀`,
-        html: wrapEmailTemplate(content, `Welcome to ${SITE_CONFIG.name}, ${input.recipientName}! Your contributor account is active.`),
+        subject: `Welcome to Engineering Innovation House — We'd love your feedback! 🚀`,
+        html: wrapEmailTemplate(content, `Welcome to ${SITE_CONFIG.name}, ${safeName}! Your engineering account is active.`),
       };
     }
 
@@ -675,7 +706,43 @@ export async function sendEditorialEmail(
   input: SendEditorialEmailInput
 ): Promise<EmailDispatchResult> {
   const apiKey = process.env.RESEND_API_MAIN || process.env.RESEND_API_KEY;
-  if (!apiKey || apiKey === 're_YOUR_RESEND_API_KEY') {
+  const isUnconfigured = !apiKey || apiKey === 're_YOUR_RESEND_API_KEY';
+
+  if (isUnconfigured) {
+    const isTestEnv = process.env.NODE_ENV === 'test';
+    const isLocalhost = Boolean(
+      process.env.APP_URL?.includes('localhost') ||
+      process.env.NEXT_PUBLIC_APP_URL?.includes('localhost')
+    );
+    const shouldSimulate = input.isLocalhostTest || (!isTestEnv && isLocalhost);
+
+    if (shouldSimulate) {
+      const { subject, html } = getEmailCopy(input);
+      const fromAddr = input.fromAccount === 'founder'
+        ? 'Monu Prajapati | Founder EI HOUSE <founder@eihouseindia.in>'
+        : input.fromAccount === 'admin'
+        ? 'EI HOUSE Admin & Billing <admin@eihouseindia.in>'
+        : (process.env.RESEND_FROM_EMAIL || `${SITE_CONFIG.name} <info@eihouseindia.in>`);
+
+      console.log('\n======================================================');
+      console.log(' [LOCAL DEV EMAIL DISPATCH] Simulated Delivery via info@eihouseindia.in');
+      console.log(` To:        ${input.to}`);
+      console.log(` From:      ${fromAddr}`);
+      console.log(` Reply-To:  info@eihouseindia.in`);
+      console.log(` Event:     ${input.event}`);
+      console.log(` Subject:   ${subject}`);
+      console.log(` Timestamp: ${new Date().toISOString()}`);
+      console.log(` Length:    ${html.length} characters`);
+      console.log('======================================================\n');
+
+      return {
+        sent: true,
+        provider: 'resend',
+        id: `mock-localhost-${Date.now()}`,
+        reason: 'Localhost development mode: simulated email dispatch logged to server console.',
+      };
+    }
+
     return {
       sent: false,
       provider: 'unconfigured',

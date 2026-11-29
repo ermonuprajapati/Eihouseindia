@@ -27,6 +27,7 @@ interface AuthContextValue {
   resendVerificationEmail: () => Promise<void>;
   sendPasswordReset: (email: string) => Promise<void>;
   refreshProfile: () => Promise<void>;
+  sendWelcomeFeedbackEmail: (options?: { force?: boolean }) => Promise<void>;
 }
 
 type FirebaseDeps = {
@@ -129,31 +130,89 @@ function clearCachedProfile(uid?: string): void {
 
 const welcomedUsers = new Set<string>();
 
-function sendWelcomeEmailNotice(email: string, displayName: string, uid: string) {
-  if (typeof window === 'undefined' || !email) return;
+async function triggerWelcomeFeedbackDispatch(
+  user: User,
+  trigger: 'login' | 'register' | 'google' | 'manual',
+  options?: { force?: boolean }
+): Promise<void> {
+  if (typeof window === 'undefined' || !user || !user.email) return;
 
-  if (welcomedUsers.has(uid)) return;
-  welcomedUsers.add(uid);
+  const email = user.email.trim().toLowerCase();
+  const uid = user.uid;
+  const displayName = user.displayName || email.split('@')[0] || 'Engineer';
 
-  try {
-    const storageKey = `eihouse_welcome_sent_${uid}`;
-    if (localStorage.getItem(storageKey)) return;
-    localStorage.setItem(storageKey, '1');
-  } catch {
-    // ignore local storage restrictions in strict/private mode
+  const isLocalhost =
+    window.location.hostname === 'localhost' ||
+    window.location.hostname === '127.0.0.1';
+
+  // Prevent multiple spam dispatches in quick succession within the same session
+  const storageKey = `eihouse_welcome_feedback_${uid}`;
+  const now = Date.now();
+  const COOLDOWN_MS = isLocalhost ? 5000 : 12 * 60 * 60 * 1000;
+
+  if (!options?.force) {
+    try {
+      const lastSentStr = localStorage.getItem(storageKey);
+      if (lastSentStr) {
+        const lastSent = parseInt(lastSentStr, 10);
+        if (!isNaN(lastSent) && now - lastSent < COOLDOWN_MS) {
+          return;
+        }
+      }
+    } catch {
+      // ignore localStorage quota or restrictions
+    }
+
+    if (welcomedUsers.has(`${uid}_${trigger}`)) {
+      return;
+    }
+    welcomedUsers.add(`${uid}_${trigger}`);
   }
 
-  fetch('/api/notifications/email', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      to: email,
-      event: 'WELCOME',
-      recipientName: displayName,
-    }),
-  }).catch((err) => {
-    console.warn('Welcome email notification dispatch failed:', err);
-  });
+  try {
+    const idToken = await user.getIdToken().catch(() => '');
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+    };
+    if (idToken) {
+      headers['Authorization'] = `Bearer ${idToken}`;
+    }
+
+    const res = await fetch('/api/auth/welcome-feedback', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        email,
+        displayName,
+        uid,
+        trigger,
+        force: Boolean(options?.force),
+        isLocalhost,
+      }),
+    });
+
+    if (res.ok) {
+      try {
+        localStorage.setItem(storageKey, String(now));
+      } catch {
+        // ignore
+      }
+    } else {
+      // Graceful fallback to notifications email route
+      fetch('/api/notifications/email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          to: email,
+          event: 'WELCOME_FEEDBACK',
+          recipientName: displayName,
+          isLocalhostTest: isLocalhost,
+        }),
+      }).catch(() => undefined);
+    }
+  } catch (err) {
+    console.warn('[AUTH] Welcome + Feedback email dispatch error:', err);
+  }
 }
 
 function deriveSafeUsername(raw: string, uid: string): string {
@@ -262,7 +321,7 @@ async function ensureUserProfileDocument(
   }
 
   if (email) {
-    sendWelcomeEmailNotice(email, displayName, user.uid);
+    triggerWelcomeFeedbackDispatch(user, 'register');
   }
 
   return {
@@ -302,6 +361,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           ensureUserProfileDocument(credential.user).catch((e) =>
             console.warn('Redirect profile sync error:', e)
           );
+          triggerWelcomeFeedbackDispatch(credential.user, 'google');
         }
       })
       .catch((error) => {
@@ -461,6 +521,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     const credential = await firebaseAuth.signInWithEmailAndPassword(auth, targetEmail, password);
     await ensureUserProfileDocument(credential.user);
+    triggerWelcomeFeedbackDispatch(credential.user, 'login');
   }, []);
 
   const registerWithEmail = useCallback(
@@ -517,6 +578,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         phoneNormalized: cleanNormalized,
       });
       await firebaseAuth.sendEmailVerification(credential.user).catch(() => undefined);
+      triggerWelcomeFeedbackDispatch(credential.user, 'register');
     },
     []
   );
@@ -534,6 +596,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       await ensureUserProfileDocument(credential.user).catch((e) =>
         console.warn('Profile sync warning on Google login:', e)
       );
+      triggerWelcomeFeedbackDispatch(credential.user, 'google');
     } catch (popupError: unknown) {
       const code = (popupError as { code?: string })?.code;
       if (code === 'auth/popup-blocked') {
@@ -571,6 +634,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const { auth, firebaseAuth } = await loadFirebaseDeps();
     await firebaseAuth.sendPasswordResetEmail(auth, email.trim());
   }, []);
+
+  const sendWelcomeFeedbackEmail = useCallback(async (options?: { force?: boolean }) => {
+    if (!firebaseUser) {
+      throw new Error('You must be signed in to send welcome feedback email.');
+    }
+    await triggerWelcomeFeedbackDispatch(firebaseUser, 'manual', options);
+  }, [firebaseUser]);
 
   const refreshProfile = useCallback(async () => {
     const { auth, db, firebaseFirestore } = await loadFirebaseDeps();
@@ -634,6 +704,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         resendVerificationEmail,
         sendPasswordReset,
         refreshProfile,
+        sendWelcomeFeedbackEmail,
       }}
     >
       {children}

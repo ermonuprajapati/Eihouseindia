@@ -1,0 +1,160 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { sendEditorialEmail } from '@/modules/email/email-service';
+import { POST as welcomeFeedbackHandler } from '@/app/api/auth/welcome-feedback/route';
+import { POST as notificationsEmailHandler } from '@/app/api/notifications/email/route';
+
+describe('Authentication & Access Control — Welcome + Feedback Email Suite', () => {
+  const originalMain = process.env.RESEND_API_MAIN;
+  const originalKey = process.env.RESEND_API_KEY;
+
+  beforeEach(() => {
+    process.env.RESEND_API_MAIN = 're_YOUR_RESEND_API_KEY';
+    delete process.env.RESEND_API_KEY;
+  });
+
+  describe('1. Email Service Template & Dispatcher', () => {
+    it('returns unconfigured gracefully in unit test mode when RESEND key is placeholder', async () => {
+      const result = await sendEditorialEmail({
+        to: 'newuser@example.com',
+        event: 'WELCOME_FEEDBACK',
+        recipientName: 'Aarav Sharma',
+      });
+
+      expect(result.sent).toBe(false);
+      expect(result.provider).toBe('unconfigured');
+    });
+
+    it('simulates local delivery cleanly when isLocalhostTest is true', async () => {
+      const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+
+      const result = await sendEditorialEmail({
+        to: 'engineer.local@eihouseindia.in',
+        event: 'WELCOME_FEEDBACK',
+        recipientName: 'Pooja Verma',
+        isLocalhostTest: true,
+      });
+
+      expect(result.sent).toBe(true);
+      expect(result.provider).toBe('resend');
+      expect(result.id).toMatch(/^mock-localhost-/);
+      expect(consoleSpy).toHaveBeenCalled();
+
+      consoleSpy.mockRestore();
+    });
+  });
+
+  describe('2. Dedicated Route: POST /api/auth/welcome-feedback', () => {
+    it('rejects invalid or missing email with 400 status', async () => {
+      const req = new Request('http://localhost:3000/api/auth/welcome-feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: 'not-an-email' }),
+      });
+
+      const res = await welcomeFeedbackHandler(req);
+      expect(res.status).toBe(400);
+      const data = await res.json();
+      expect(data.error).toBeDefined();
+    });
+
+    it('dispatches Welcome + Feedback email from info@eihouseindia.in for localhost testing', async () => {
+      const uniqueEmail = `test.user.${Date.now()}@example.com`;
+      const req = new Request('http://localhost:3000/api/auth/welcome-feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: uniqueEmail,
+          displayName: 'Test Innovator',
+          uid: `uid_${Date.now()}`,
+          trigger: 'login',
+          isLocalhost: true,
+        }),
+      });
+
+      const res = await welcomeFeedbackHandler(req);
+      expect(res.status).toBe(200);
+      const data = await res.json();
+      expect(data.sent).toBe(true);
+      expect(data.from).toContain('info@eihouseindia.in');
+      expect(data.recipient).toBe(uniqueEmail);
+    });
+
+    it('enforces cooldown deduplication on subsequent calls for same user', async () => {
+      const uid = `cooldown_user_${Date.now()}`;
+      const email = `cooldown.${Date.now()}@example.com`;
+
+      // First call
+      const req1 = new Request('http://localhost:3000/api/auth/welcome-feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email,
+          displayName: 'Cooldown Tester',
+          uid,
+          trigger: 'login',
+          isLocalhost: true,
+        }),
+      });
+      const res1 = await welcomeFeedbackHandler(req1);
+      expect(res1.status).toBe(200);
+      const data1 = await res1.json();
+      expect(data1.provider).toBe('resend');
+
+      // Second immediate call without force
+      const req2 = new Request('http://localhost:3000/api/auth/welcome-feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email,
+          displayName: 'Cooldown Tester',
+          uid,
+          trigger: 'login',
+          isLocalhost: true,
+        }),
+      });
+      const res2 = await welcomeFeedbackHandler(req2);
+      expect(res2.status).toBe(200);
+      const data2 = await res2.json();
+      expect(data2.provider).toBe('cache');
+      expect(data2.message).toContain('Cooldown active');
+
+      // Third call with force: true bypasses cooldown
+      const req3 = new Request('http://localhost:3000/api/auth/welcome-feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email,
+          displayName: 'Cooldown Tester',
+          uid,
+          trigger: 'login',
+          isLocalhost: true,
+          force: true,
+        }),
+      });
+      const res3 = await welcomeFeedbackHandler(req3);
+      expect(res3.status).toBe(200);
+      const data3 = await res3.json();
+      expect(data3.provider).toBe('resend');
+    });
+  });
+
+  describe('3. Notifications Route: POST /api/notifications/email with WELCOME_FEEDBACK', () => {
+    it('accepts WELCOME_FEEDBACK event schema without error', async () => {
+      const req = new Request('http://localhost:3000/api/notifications/email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          to: `notifications.feedback.${Date.now()}@example.com`,
+          event: 'WELCOME_FEEDBACK',
+          recipientName: 'Kavita Nair',
+          isLocalhostTest: true,
+        }),
+      });
+
+      const res = await notificationsEmailHandler(req);
+      expect(res.status).toBe(200);
+      const data = await res.json();
+      expect(data.sent).toBe(true);
+    });
+  });
+});

@@ -7,6 +7,7 @@ const emailRequestSchema = z.object({
   to: z.string().email().optional(),
   event: z.enum([
     'WELCOME',
+    'WELCOME_FEEDBACK',
     'EMAIL_VERIFICATION_NOTICE',
     'ARTICLE_SUBMITTED',
     'ARTICLE_APPROVED',
@@ -40,6 +41,8 @@ const emailRequestSchema = z.object({
   courseName: z.string().max(160).optional(),
   invoiceUrl: z.string().url().optional(),
   fromAccount: z.enum(['info', 'admin', 'founder']).optional(),
+  feedbackUrl: z.string().url().optional(),
+  isLocalhostTest: z.boolean().optional(),
 });
 
 // Cache recently dispatched welcome emails to prevent duplicate sends during fast reloads
@@ -67,7 +70,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Recipient email address is required.' }, { status: 400 });
     }
 
-    if (event === 'WELCOME') {
+    if (event === 'WELCOME' || event === 'WELCOME_FEEDBACK') {
       const normalizedTo = targetTo.trim().toLowerCase();
       if (sentWelcomeCache.has(normalizedTo)) {
         return NextResponse.json(
