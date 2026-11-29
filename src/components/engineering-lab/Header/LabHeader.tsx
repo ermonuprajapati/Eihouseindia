@@ -153,9 +153,14 @@ export function LabHeader({
       <header className="w-full max-w-[100vw] flex items-center justify-between gap-1.5 px-2 h-11 box-border bg-[#0B1528] text-white border-b border-slate-800 select-none z-50 shrink-0 relative">
       {/* Zone A: Left Brand & Project (Compact shrink-0, max ~185px on < 1480px) */}
       <div className="shrink-0 flex items-center gap-1.5 sm:gap-2 min-w-0">
-        <Link
+        <a
           href="/"
-          className="flex items-center gap-1.5 group text-slate-300 hover:text-white transition-colors pr-1.5 sm:pr-2 border-r border-slate-700/60 shrink-0"
+          onClick={(e) => {
+            if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+            e.preventDefault();
+            window.location.href = '/';
+          }}
+          className="flex items-center gap-1.5 group text-slate-300 hover:text-white transition-colors pr-1.5 sm:pr-2 border-r border-slate-700/60 shrink-0 cursor-pointer"
           title="Back to EI House Home"
         >
           <div className="w-6 h-6 flex items-center justify-center rounded text-emerald-400 group-hover:bg-slate-800 transition-colors">
@@ -170,7 +175,7 @@ export function LabHeader({
               <span className="text-[9px] text-emerald-400 tracking-wider uppercase font-mono">ENG LAB</span>
             </div>
           </div>
-        </Link>
+        </a>
 
         {/* Project Title Input & Save State Badge */}
         <div className="flex items-center gap-1 sm:gap-1.5 min-w-0">
