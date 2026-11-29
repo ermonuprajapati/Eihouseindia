@@ -1,9 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import Image from 'next/image';
 import {
   Building2,
-  UserCheck,
   Clock,
   ShieldCheck,
   Sparkles,
@@ -69,64 +67,56 @@ export default function ContactPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             {/* Left Column: Leadership, Legal Entity & Channels */}
             <div className="lg:col-span-5 space-y-6">
-              {/* Founder Desk Card */}
-              <div id="founder" className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 shadow-sm space-y-5 relative overflow-hidden">
+              {/* Central Inquiries & Support Desk Card */}
+              <div id="inquiries-desk" className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 shadow-sm space-y-5 relative overflow-hidden">
                 <div className="flex items-center gap-4">
-                  <div className="relative shrink-0 overflow-hidden rounded-xl border border-amber-400/50 shadow-md bg-slate-900 h-16 w-16">
-                    <Image
-                      src={SITE_CONFIG.founder.avatarImage}
-                      alt="Er. Monu Prajapati — Founder & Proprietor"
-                      width={128}
-                      height={128}
-                      priority
-                      className="h-full w-full object-cover object-top hover:scale-105 transition-transform duration-300"
-                    />
+                  <div className="relative shrink-0 overflow-hidden rounded-xl border border-blue-500/30 shadow-md bg-[#172D4D] text-white h-14 w-14 flex items-center justify-center">
+                    <Building2 className="h-7 w-7 text-[#60A5FA]" />
                   </div>
                   <div>
-                    <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#F59E0B] uppercase tracking-wider">
-                      <UserCheck className="h-3.5 w-3.5" />
-                      <span>Executive Desk</span>
+                    <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#1D4ED8] uppercase tracking-wider">
+                      <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+                      <span>Official Inquiries Desk</span>
                     </div>
                     <h2 className="font-display text-xl font-bold text-[#0B1528]">
-                      {SITE_CONFIG.founder.fullNameWithPrefix}
+                      Central Technical Desk
                     </h2>
                     <p className="text-xs text-slate-500 font-medium">
-                      {SITE_CONFIG.founder.designation} · {SITE_CONFIG.shortName}
+                      Engineering Innovation House · EI House
                     </p>
                   </div>
                 </div>
 
                 <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  For institutional partnerships, college lab setups, investor discussions, and bespoke hardware engineering consulting, reach the Founder directly:
+                  All official student syllabus requests, component procurement, custom hardware R&amp;D, and institutional lab proposals are routed directly to our verified technical desk:
                 </p>
 
                 <div className="space-y-2 rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-xs">
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-500 font-medium">Direct Founder Email:</span>
+                    <span className="text-slate-500 font-medium">Official Inquiries Inbox:</span>
                     <a
-                      href={`mailto:${SITE_CONFIG.founder.email}`}
-                      className="font-semibold text-[#172D4D] hover:underline"
+                      href="mailto:info@eihouseindia.in"
+                      className="font-bold text-[#172D4D] hover:underline"
                     >
-                      {SITE_CONFIG.founder.email}
+                      info@eihouseindia.in
                     </a>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-500 font-medium">Official Office Desk:</span>
-                    <a
-                      href={`mailto:${SITE_CONFIG.contactEmail}`}
-                      className="font-semibold text-[#172D4D] hover:underline"
-                    >
-                      {SITE_CONFIG.contactEmail}
-                    </a>
+                    <span className="text-slate-500 font-medium">Standard Response SLA:</span>
+                    <span className="font-semibold text-emerald-700">Within 24 business hours</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-slate-500 font-medium">Operational Headquarters:</span>
+                    <span className="font-medium text-slate-700">Republic of India</span>
                   </div>
                 </div>
 
-                <div className="pt-1">
+                <div className="pt-1 border-t border-slate-100 flex items-center justify-between">
                   <Link
                     href="/about#founder"
                     className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#172D4D] hover:underline"
                   >
-                    <span>Read Complete Founder Bio &amp; Vision</span>
+                    <span>Founder Profile &amp; Executive Credentials</span>
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 </div>
@@ -225,7 +215,7 @@ export default function ContactPage() {
                     Send an Official Inquiry
                   </h2>
                   <p className="text-sm text-slate-600">
-                    Submit your inquiry below. Our team and leadership desk actively monitor incoming messages.
+                    Submit your inquiry below. All messages are dispatched directly to info@eihouseindia.in for technical review and response.
                   </p>
                 </div>
 
@@ -238,7 +228,7 @@ export default function ContactPage() {
                 <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <li className="flex items-center gap-1.5">
                     <span className="h-1.5 w-1.5 rounded-full bg-[#172D4D]" />
-                    <span><strong>Founder Desk:</strong> Strategic collaborations &amp; labs</span>
+                    <span><strong>Institutional &amp; Labs:</strong> Turnkey college labs &amp; proposals</span>
                   </li>
                   <li className="flex items-center gap-1.5">
                     <span className="h-1.5 w-1.5 rounded-full bg-[#F59E0B]" />

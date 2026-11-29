@@ -407,7 +407,7 @@ export default function CommunityPage() {
                   </p>
                   <Button asChild size="sm" className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">
                     <a
-                      href={`https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${encodeURIComponent('Hello EI House India, I want to join the official EI House Engineering Developer Group.')}`}
+                      href="https://chat.whatsapp.com/EzWXGgr2lEv6VTKCSE0cZo"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex items-center justify-center gap-1.5"

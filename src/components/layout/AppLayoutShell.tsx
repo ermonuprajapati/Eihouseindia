@@ -1,7 +1,13 @@
 'use client';
 
 import React from 'react';
+import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
+
+const DraggableFeedbackWidget = dynamic(
+  () => import('@/components/feedback/DraggableFeedbackWidget').then((m) => m.DraggableFeedbackWidget),
+  { ssr: false }
+);
 
 export function AppLayoutShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -17,6 +23,7 @@ export function AppLayoutShell({ children }: { children: React.ReactNode }) {
       }
     >
       {children}
+      <DraggableFeedbackWidget />
     </div>
   );
 }

@@ -2,16 +2,24 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { toast } from 'sonner';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
-import { TiptapEditor } from '@/components/editor/TiptapEditor';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/modules/auth/auth-context';
 import { getAuthorPostById } from '@/modules/posts/post-service';
 import type { Post } from '@/types';
+
+const TiptapEditor = dynamic(
+  () => import('@/components/editor/TiptapEditor').then((m) => m.TiptapEditor),
+  {
+    ssr: false,
+    loading: () => <Skeleton className="h-[520px] w-full" />,
+  }
+);
 
 export default function EditArticlePage() {
   const params = useParams<{ id: string }>();
@@ -22,9 +30,10 @@ export default function EditArticlePage() {
 
   useEffect(() => {
     if (!authLoading && !firebaseUser) {
-      router.replace('/auth/login');
+      const redirectPath = params?.id ? `/dashboard/editor/${params.id}` : '/dashboard/editor';
+      router.replace(`/auth/login?redirect=${encodeURIComponent(redirectPath)}`);
     }
-  }, [authLoading, firebaseUser, router]);
+  }, [authLoading, firebaseUser, router, params?.id]);
 
   useEffect(() => {
     if (!firebaseUser || !params.id) return;

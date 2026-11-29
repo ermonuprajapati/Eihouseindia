@@ -389,3 +389,28 @@ export interface AdminEmailMessage {
   inReplyTo?: string;
 }
 
+export type FeedbackCategory =
+  | 'VIRTUAL_LAB'
+  | 'STORE'
+  | 'LEARN'
+  | 'BLOG'
+  | 'PROJECTS'
+  | 'ENGINEERING_SERVICES'
+  | 'LAB_FRANCHISE'
+  | 'COMMUNITY'
+  | 'GENERAL';
+
+export interface UserFeedbackItem {
+  id: string;
+  category: FeedbackCategory;
+  rating: number; // 1 to 5
+  message: string;
+  userEmail?: string;
+  userName?: string;
+  userId?: string;
+  pageUrl: string;
+  createdAt: string;
+  status?: 'NEW' | 'REVIEWED' | 'RESOLVED';
+}
+
+

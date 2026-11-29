@@ -2,13 +2,21 @@
 
 import React, { useEffect } from 'react';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
-import { TiptapEditor } from '@/components/editor/TiptapEditor';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/modules/auth/auth-context';
+
+const TiptapEditor = dynamic(
+  () => import('@/components/editor/TiptapEditor').then((m) => m.TiptapEditor),
+  {
+    ssr: false,
+    loading: () => <Skeleton className="h-[520px] w-full" />,
+  }
+);
 
 export default function NewArticleEditorPage() {
   const router = useRouter();
@@ -16,7 +24,7 @@ export default function NewArticleEditorPage() {
 
   useEffect(() => {
     if (!loading && !firebaseUser) {
-      router.replace('/auth/login');
+      router.replace(`/auth/login?redirect=${encodeURIComponent('/dashboard/editor')}`);
     }
   }, [loading, firebaseUser, router]);
 

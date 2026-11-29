@@ -206,8 +206,8 @@ export default function ProjectsPage() {
                       <span>Report + Schematics</span>
                     </div>
                     <Button asChild size="sm" variant="outline" className="text-xs">
-                      <Link href={`/contact?subject=Project%20Docs%20for%20${encodeURIComponent(p.title)}`}>
-                        <span>Get Report</span>
+                      <Link href={`/contact?subject=Project%20Report%20Access%20for%20${encodeURIComponent(p.title)}`}>
+                        <span>Access Report &amp; Schematics</span>
                         <ArrowRight className="h-3 w-3 ml-1" />
                       </Link>
                     </Button>

@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { toast } from 'sonner';
-import { ShoppingBag, Send, CheckCircle2, MessageCircle, ExternalLink } from 'lucide-react';
+import { ShoppingBag, Send, CheckCircle2, Lock, ArrowRight, Loader2, ShieldCheck } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -14,7 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { SITE_CONFIG } from '@/config/site';
+import { useAuth } from '@/modules/auth/auth-context';
 import { submitContactInquiry } from '@/modules/posts/post-service';
 import { normalizeImageUrl } from '@/lib/image-utils';
 import type { Product } from '@/types';
@@ -26,6 +27,7 @@ interface ProductOrderModalProps {
 }
 
 export function ProductOrderModal({ product, open, onOpenChange }: ProductOrderModalProps) {
+  const { firebaseUser, profile, loading: authLoading } = useAuth();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -34,15 +36,21 @@ export function ProductOrderModal({ product, open, onOpenChange }: ProductOrderM
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
-  if (!product) return null;
+  useEffect(() => {
+    if (firebaseUser) {
+      if (!name) setName(profile?.displayName || firebaseUser.displayName || '');
+      if (!email) setEmail(profile?.email || firebaseUser.email || '');
+    }
+  }, [firebaseUser, profile, name, email]);
 
-  const whatsappMessage = encodeURIComponent(
-    `Hello EI House India, I want to order:\n\n*Product:* ${product.name}\n*Price:* ${product.price}\n*Quantity:* ${quantity}\n\nPlease share delivery timeline and payment details.`
-  );
-  const whatsappUrl = `https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${whatsappMessage}`;
+  if (!product) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!firebaseUser) {
+      toast.error('Please sign in to place a direct hardware order.');
+      return;
+    }
     if (!name.trim() || !email.trim()) {
       toast.error('Please enter your name and email address.');
       return;
@@ -50,7 +58,7 @@ export function ProductOrderModal({ product, open, onOpenChange }: ProductOrderM
 
     setSubmitting(true);
     try {
-      const subject = `Order Inquiry: ${product.name} (Qty: ${quantity})`;
+      const subject = `Direct Hardware Order: ${product.name} (Qty: ${quantity})`;
       const message = `Product: ${product.name}
 Price: ${product.price}
 Quantity: ${quantity}
@@ -79,9 +87,9 @@ Shipping City/Address: ${address || 'Not provided'}`;
       }).catch(() => undefined);
 
       setSubmitted(true);
-      toast.success('Order inquiry received! We will contact you shortly.');
+      toast.success('Order placed! Our dispatch desk will contact you with shipping ETA.');
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Failed to submit order inquiry.');
+      toast.error(error instanceof Error ? error.message : 'Failed to submit order.');
     } finally {
       setSubmitting(false);
     }
@@ -107,10 +115,10 @@ Shipping City/Address: ${address || 'Not provided'}`;
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#172D4D]/10 text-[#172D4D]">
               <ShoppingBag className="h-4 w-4" />
             </span>
-            <DialogTitle className="text-xl font-bold text-[#0B1528]">Order from EI House</DialogTitle>
+            <DialogTitle className="text-xl font-bold text-[#0B1528]">Direct Hardware Order</DialogTitle>
           </div>
           <DialogDescription className="text-xs text-slate-500">
-            Order directly from EI House India lab with verified quality inspection & fast dispatch.
+            Direct bench dispatch from EI House India lab with verified quality inspection &amp; fast courier tracking.
           </DialogDescription>
         </DialogHeader>
 
@@ -118,9 +126,9 @@ Shipping City/Address: ${address || 'Not provided'}`;
           <div className="space-y-4 py-6 text-center">
             <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" />
             <div className="space-y-1">
-              <h4 className="text-lg font-bold text-[#0B1528]">Order Inquiry Submitted!</h4>
+              <h4 className="text-lg font-bold text-[#0B1528]">Order Request Confirmed!</h4>
               <p className="text-sm text-slate-600">
-                Thank you, <strong>{name}</strong>. Our dispatch desk will contact you via email or phone within 4-8 hours with delivery tracking and payment options.
+                Thank you, <strong>{name}</strong>. Your hardware order for <strong>{quantity}x {product.name}</strong> has been allocated. Our dispatch desk will send tracking details and tax invoice to <strong>{email}</strong> within 4-8 hours.
               </p>
             </div>
             <div className="pt-2">
@@ -169,107 +177,124 @@ Shipping City/Address: ${address || 'Not provided'}`;
               </div>
             </div>
 
-            {/* Instant WhatsApp Order Option */}
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <MessageCircle className="h-5 w-5 text-emerald-600 shrink-0" />
-                <div className="text-xs">
-                  <p className="font-bold text-emerald-950">Fastest: Order via WhatsApp</p>
-                  <p className="text-emerald-700 text-[11px]">Direct chat with {SITE_CONFIG.whatsappDisplay}</p>
+            {/* Online Form or Auth Gate */}
+            {authLoading ? (
+              <div className="flex items-center justify-center py-10 text-slate-500 gap-2">
+                <Loader2 className="h-5 w-5 animate-spin" />
+                <span className="text-sm">Checking authentication status...</span>
+              </div>
+            ) : !firebaseUser ? (
+              <div className="rounded-xl border border-amber-200/80 bg-amber-50/50 p-5 space-y-4">
+                <div className="flex items-start gap-3">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-100 text-amber-800 shrink-0">
+                    <Lock className="h-5 w-5" />
+                  </span>
+                  <div className="space-y-1">
+                    <h3 className="font-semibold text-sm text-[#0B1528]">Account Sign-In Required</h3>
+                    <p className="text-xs text-slate-600 leading-relaxed">
+                      To lock component inventory, calculate shipping, and generate your official order tracking reference, please sign in.
+                    </p>
+                  </div>
+                </div>
+                <div className="flex flex-col sm:flex-row items-center gap-2 pt-1">
+                  <Button asChild size="sm" className="w-full sm:w-auto bg-[#172D4D] hover:bg-[#0B1528] text-white">
+                    <Link href={`/auth/login?redirect=${encodeURIComponent('/products?action=order&productId=' + product.id)}`}>
+                      <span>Sign In to Order</span>
+                      <ArrowRight className="h-3.5 w-3.5 ml-1" />
+                    </Link>
+                  </Button>
+                  <Button asChild variant="outline" size="sm" className="w-full sm:w-auto">
+                    <Link href={`/auth/register?redirect=${encodeURIComponent('/products?action=order&productId=' + product.id)}`}>
+                      <span>Create Free Account</span>
+                    </Link>
+                  </Button>
                 </div>
               </div>
-              <Button
-                asChild
-                size="sm"
-                className="bg-emerald-600 hover:bg-emerald-700 text-white shrink-0 font-semibold"
-              >
-                <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
-                  <span>Chat &amp; Order</span>
-                  <ExternalLink className="h-3 w-3 ml-1" />
-                </a>
-              </Button>
-            </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-3.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <Label htmlFor="order-name" className="text-xs font-medium">Your Name *</Label>
+                    <Input
+                      id="order-name"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="e.g. Rahul Sharma"
+                      required
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label htmlFor="order-email" className="text-xs font-medium">Email Address *</Label>
+                    <Input
+                      id="order-email"
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="rahul@example.com"
+                      required
+                    />
+                  </div>
+                </div>
 
-            <div className="relative">
-              <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t border-slate-200" />
-              </div>
-              <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-white px-2 text-slate-400 font-semibold">Or Submit Inquiry Form</span>
-              </div>
-            </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <Label htmlFor="order-phone" className="text-xs font-medium">Phone Number (Courier &amp; Tracking)</Label>
+                    <Input
+                      id="order-phone"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="+91 98765 43210"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label htmlFor="order-qty" className="text-xs font-medium">Quantity</Label>
+                    <Input
+                      id="order-qty"
+                      type="number"
+                      min={1}
+                      max={500}
+                      value={quantity}
+                      onChange={(e) => setQuantity(e.target.value)}
+                      required
+                    />
+                  </div>
+                </div>
 
-            {/* Online Form */}
-            <form onSubmit={handleSubmit} className="space-y-3.5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <Label htmlFor="order-name" className="text-xs font-medium">Your Name *</Label>
-                  <Input
-                    id="order-name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="e.g. Rahul Sharma"
-                    required
+                  <Label htmlFor="order-address" className="text-xs font-medium">Shipping City &amp; Pincode</Label>
+                  <Textarea
+                    id="order-address"
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                    placeholder="e.g. Pune, Maharashtra - 411001"
+                    rows={2}
                   />
                 </div>
-                <div className="space-y-1">
-                  <Label htmlFor="order-email" className="text-xs font-medium">Email Address *</Label>
-                  <Input
-                    id="order-email"
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="rahul@example.com"
-                    required
-                  />
-                </div>
-              </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <Label htmlFor="order-phone" className="text-xs font-medium">Phone / WhatsApp</Label>
-                  <Input
-                    id="order-phone"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="+91 98765 43210"
-                  />
+                <div className="pt-2 flex justify-end gap-2">
+                  <Button type="button" variant="outline" size="sm" onClick={resetAndClose}>
+                    Cancel
+                  </Button>
+                  <Button type="submit" variant="primary" size="sm" disabled={submitting}>
+                    <Send className="h-3.5 w-3.5 mr-1" />
+                    <span>{submitting ? 'Placing Order...' : 'Confirm & Place Order'}</span>
+                  </Button>
                 </div>
-                <div className="space-y-1">
-                  <Label htmlFor="order-qty" className="text-xs font-medium">Quantity</Label>
-                  <Input
-                    id="order-qty"
-                    type="number"
-                    min={1}
-                    max={500}
-                    value={quantity}
-                    onChange={(e) => setQuantity(e.target.value)}
-                    required
-                  />
+
+                <div className="pt-2 text-center border-t border-slate-100">
+                  <p className="text-[11px] text-slate-500">
+                    Ordering 50+ units, institutional lab kits, or custom hardware R&amp;D?{' '}
+                    <Link
+                      href={`/contact?subject=Bulk%20Hardware%20Procurement%20for%20${encodeURIComponent(product.name)}`}
+                      className="font-semibold text-[#172D4D] hover:underline"
+                      onClick={resetAndClose}
+                    >
+                      Submit Bulk Procurement Inquiry →
+                    </Link>
+                  </p>
                 </div>
-              </div>
-
-              <div className="space-y-1">
-                <Label htmlFor="order-address" className="text-xs font-medium">Shipping City &amp; Pincode</Label>
-                <Textarea
-                  id="order-address"
-                  value={address}
-                  onChange={(e) => setAddress(e.target.value)}
-                  placeholder="e.g. Pune, Maharashtra - 411001"
-                  rows={2}
-                />
-              </div>
-
-              <div className="pt-2 flex justify-end gap-2">
-                <Button type="button" variant="outline" size="sm" onClick={resetAndClose}>
-                  Cancel
-                </Button>
-                <Button type="submit" variant="primary" size="sm" disabled={submitting}>
-                  <Send className="h-3.5 w-3.5 mr-1" />
-                  <span>{submitting ? 'Submitting...' : 'Send Order Request'}</span>
-                </Button>
-              </div>
-            </form>
+              </form>
+            )}
           </div>
         )}
       </DialogContent>

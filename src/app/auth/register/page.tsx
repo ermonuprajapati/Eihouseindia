@@ -22,12 +22,12 @@ import {
 import { useAuth } from '@/modules/auth/auth-context';
 import { mapAuthError } from '@/lib/auth-errors';
 import { normalizePhoneNumber } from '@/lib/phone';
+import { sanitizeRedirectPath } from '@/lib/redirect';
 
 function getSafeRedirectPath(): string {
   if (typeof window === 'undefined') return '/dashboard';
-  const raw = new URLSearchParams(window.location.search).get('redirect') || '';
-  if (raw.startsWith('/') && !raw.startsWith('//')) return raw;
-  return '/dashboard';
+  const raw = new URLSearchParams(window.location.search).get('redirect');
+  return sanitizeRedirectPath(raw, '/dashboard');
 }
 
 export default function RegisterPage() {
@@ -38,6 +38,7 @@ export default function RegisterPage() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [redirectPath, setRedirectPath] = useState('');
 
   // Popup state when user already has an account (by phone or email)
   const [existingDialog, setExistingDialog] = useState<{
@@ -45,6 +46,13 @@ export default function RegisterPage() {
     reason: string;
     identifier: string;
   }>({ open: false, reason: '', identifier: '' });
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const red = new URLSearchParams(window.location.search).get('redirect');
+      if (red) setRedirectPath(red);
+    }
+  }, []);
 
   useEffect(() => {
     if (firebaseUser) {
@@ -243,7 +251,10 @@ export default function RegisterPage() {
 
           <p className="text-center text-sm text-slate-600">
             Already registered?{' '}
-            <Link href="/auth/login" className="font-medium text-[#1D4ED8] hover:underline">
+            <Link
+              href={redirectPath ? `/auth/login?redirect=${encodeURIComponent(redirectPath)}` : '/auth/login'}
+              className="font-medium text-[#1D4ED8] hover:underline"
+            >
               Sign In
             </Link>
           </p>
@@ -279,7 +290,10 @@ export default function RegisterPage() {
               className="w-full h-10 font-semibold"
               onClick={() => {
                 setExistingDialog((prev) => ({ ...prev, open: false }));
-                router.push(`/auth/login?identifier=${encodeURIComponent(existingDialog.identifier)}`);
+                const target = `/auth/login?identifier=${encodeURIComponent(existingDialog.identifier)}${
+                  redirectPath ? `&redirect=${encodeURIComponent(redirectPath)}` : ''
+                }`;
+                router.push(target);
               }}
             >
               Sign In to Existing Account

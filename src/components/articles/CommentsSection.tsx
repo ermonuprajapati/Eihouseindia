@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { format } from 'date-fns';
 import { Flag } from 'lucide-react';
 import { toast } from 'sonner';
@@ -29,6 +30,7 @@ export function CommentsSection({
   postTitle: string;
   initialComments: Comment[];
 }) {
+  const pathname = usePathname();
   const { firebaseUser, profile } = useAuth();
   const [comments, setComments] = useState<Comment[]>(initialComments);
   const [content, setContent] = useState('');
@@ -167,7 +169,9 @@ export function CommentsSection({
             Sign in with your EIHOUSE INDIA account to join the technical discussion.
           </p>
           <Button asChild size="sm">
-            <Link href="/auth/login">Sign In to Comment</Link>
+            <Link href={`/auth/login?redirect=${encodeURIComponent(pathname ? `${pathname}#comments-heading` : '/articles')}`}>
+              Sign In to Comment
+            </Link>
           </Button>
         </div>
       )}

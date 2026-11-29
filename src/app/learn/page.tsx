@@ -128,7 +128,7 @@ export default function LearnPage() {
                     </a>
                   </Button>
                   <Button asChild variant="outline" size="lg">
-                    <Link href="/contact?subject=Course%20Enrollment%20Inquiry">Enrollment Inquiry</Link>
+                    <Link href="/contact?subject=Institutional%20Training%20&%20College%20Lab%20Proposal">Institutional &amp; College Inquiries</Link>
                   </Button>
                 </div>
               </div>
@@ -267,8 +267,8 @@ export default function LearnPage() {
                         ))}
                       </div>
                       <Button asChild size="sm" className="bg-[#172D4D] hover:bg-[#0B1528] text-white">
-                        <Link href={`/contact?subject=Inquiry%20for%20${encodeURIComponent(course.title)}`}>
-                          <span>Enquire & Syllabus</span>
+                        <Link href={`/contact?subject=Course%20Enrollment%20for%20${encodeURIComponent(course.title)}`}>
+                          <span>Enroll in Course</span>
                           <ArrowRight className="h-3.5 w-3.5 ml-1" />
                         </Link>
                       </Button>
@@ -295,8 +295,8 @@ export default function LearnPage() {
             </p>
             <div className="pt-2 flex flex-wrap justify-center gap-4">
               <Button asChild size="lg" className="bg-[#F59E0B] hover:bg-[#D97706] text-[#0B1528] font-bold">
-                <Link href="/contact?subject=Batch%20Enrollment">
-                  <span>Speak With An Advisor</span>
+                <Link href="/contact?subject=Institutional%20Batch%20Training%20Proposal">
+                  <span>Institutional Batch &amp; Training Inquiry</span>
                   <Send className="h-4 w-4 ml-1.5" />
                 </Link>
               </Button>

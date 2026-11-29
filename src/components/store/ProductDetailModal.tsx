@@ -5,7 +5,6 @@ import Image from 'next/image';
 import Link from 'next/link';
 import {
   ShoppingBag,
-  MessageCircle,
   BookOpen,
   ArrowRight,
   CheckCircle2,
@@ -26,7 +25,6 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { SITE_CONFIG } from '@/config/site';
 import { normalizeImageUrl } from '@/lib/image-utils';
 import type { Product } from '@/types';
 
@@ -73,11 +71,6 @@ export function ProductDetailModal({
   const discountPercent =
     mrpNum > priceNum && priceNum > 0 ? Math.round(((mrpNum - priceNum) / mrpNum) * 100) : 0;
   const savingsAmount = mrpNum > priceNum && priceNum > 0 ? mrpNum - priceNum : 0;
-
-  const whatsappText = encodeURIComponent(
-    `Hello EI House India, I want to inquire/order:\n\n*Product:* ${product.name}\n*Price:* ${product.price}\n\nPlease share delivery timeline and payment details.`
-  );
-  const whatsappLink = `https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${whatsappText}`;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -335,32 +328,20 @@ export function ProductDetailModal({
               )}
             </div>
 
-            {/* Bottom Commercial Order & Inquiry Action Bar */}
-            <div className="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+            {/* Bottom Commercial Order Action Bar */}
+            <div className="pt-4 border-t border-slate-200">
               <Button
                 size="lg"
                 onClick={() => {
                   onOpenChange(false);
                   onOrderClick(product);
                 }}
-                className="flex-1 bg-[#172D4D] hover:bg-[#0B1528] text-white font-bold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full h-11 bg-[#172D4D] hover:bg-[#0B1528] text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 cursor-pointer"
               >
                 <ShoppingBag className="h-4 w-4" />
                 <span>
-                  {product.inStock ? 'Order / Send Inquiry' : 'Pre-Order / Send Inquiry'}
+                  {product.inStock ? 'Buy / Order Now' : 'Pre-Order Hardware'}
                 </span>
-              </Button>
-
-              <Button
-                asChild
-                size="lg"
-                variant="outline"
-                className="flex-1 border-emerald-600 text-emerald-700 hover:bg-emerald-50 font-bold text-xs sm:text-sm flex items-center justify-center gap-2"
-              >
-                <a href={whatsappLink} target="_blank" rel="noopener noreferrer">
-                  <MessageCircle className="h-4 w-4 text-emerald-600" />
-                  <span>Quick Order on WhatsApp</span>
-                </a>
               </Button>
             </div>
           </div>

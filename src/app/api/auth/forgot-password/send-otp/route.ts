@@ -16,7 +16,10 @@ export async function POST(request: Request) {
     const adminAuth = getAdminAuth();
     if (!adminDb || !adminAuth) {
       return NextResponse.json(
-        { error: 'Password reset service is not configured on this server.' },
+        {
+          error: 'Server-side OTP service is not configured on this server. Direct email password reset link is available below.',
+          fallbackToClientLink: true,
+        },
         { status: 503 }
       );
     }

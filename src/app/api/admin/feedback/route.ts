@@ -1,0 +1,55 @@
+import { NextResponse } from 'next/server';
+import { getAdminDb } from '@/config/firebase-admin';
+import { db } from '@/config/firebase';
+import { collection, getDocs, query, orderBy, limit } from 'firebase/firestore';
+import { requireEditorOrAdmin } from '@/lib/access-control';
+import type { UserFeedbackItem } from '@/types';
+
+export async function GET(request: Request) {
+  const authResult = await requireEditorOrAdmin(request);
+  if (!authResult.success) {
+    return authResult.response;
+  }
+
+  try {
+    const { searchParams } = new URL(request.url);
+    const category = searchParams.get('category');
+    const limitCount = Math.min(parseInt(searchParams.get('limit') || '100', 10), 300);
+
+    const feedbacks: UserFeedbackItem[] = [];
+    const adminDb = getAdminDb();
+
+    if (adminDb) {
+      let q = adminDb.collection('userFeedbacks').orderBy('createdAt', 'desc').limit(limitCount);
+      if (category && category !== 'ALL') {
+        q = adminDb.collection('userFeedbacks').where('category', '==', category).orderBy('createdAt', 'desc').limit(limitCount);
+      }
+      const snapshot = await q.get();
+      snapshot.forEach((doc) => {
+        feedbacks.push({ id: doc.id, ...doc.data() } as UserFeedbackItem);
+      });
+    } else {
+      const snap = await getDocs(
+        query(collection(db, 'userFeedbacks'), orderBy('createdAt', 'desc'), limit(limitCount))
+      );
+      snap.forEach((doc) => {
+        const item = { id: doc.id, ...doc.data() } as UserFeedbackItem;
+        if (!category || category === 'ALL' || item.category === category) {
+          feedbacks.push(item);
+        }
+      });
+    }
+
+    return NextResponse.json({
+      success: true,
+      feedbacks,
+      total: feedbacks.length,
+    });
+  } catch (error) {
+    console.error('[API Admin Feedback] GET error:', error);
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : 'Failed to retrieve feedback entries' },
+      { status: 500 }
+    );
+  }
+}

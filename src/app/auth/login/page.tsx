@@ -13,12 +13,12 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/modules/auth/auth-context';
 import { mapAuthError } from '@/lib/auth-errors';
+import { sanitizeRedirectPath } from '@/lib/redirect';
 
 function getSafeRedirectPath(): string {
   if (typeof window === 'undefined') return '/dashboard';
-  const raw = new URLSearchParams(window.location.search).get('redirect') || '';
-  if (raw.startsWith('/') && !raw.startsWith('//')) return raw;
-  return '/dashboard';
+  const raw = new URLSearchParams(window.location.search).get('redirect');
+  return sanitizeRedirectPath(raw, '/dashboard');
 }
 
 export default function LoginPage() {
@@ -28,9 +28,12 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [redirectPath, setRedirectPath] = useState('');
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
+      const red = new URLSearchParams(window.location.search).get('redirect');
+      if (red) setRedirectPath(red);
       const prefill = new URLSearchParams(window.location.search).get('identifier');
       if (prefill) setIdentifier(prefill);
     }
@@ -178,7 +181,10 @@ export default function LoginPage() {
 
           <p className="text-center text-sm text-slate-600">
             New here?{' '}
-            <Link href="/auth/register" className="font-medium text-[#1D4ED8] hover:underline">
+            <Link
+              href={redirectPath ? `/auth/register?redirect=${encodeURIComponent(redirectPath)}` : '/auth/register'}
+              className="font-medium text-[#1D4ED8] hover:underline"
+            >
               Create an account
             </Link>
           </p>

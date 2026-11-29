@@ -35,6 +35,7 @@ import {
 } from '@/modules/tools/tool-service';
 import { SiliconCircuitMatrixAnimation } from '@/components/animations/SiliconCircuitMatrixAnimation';
 import { CoreEcosystemHub } from '@/components/home/CoreEcosystemHub';
+import { EngineersFeedbackShowcase } from '@/components/home/EngineersFeedbackShowcase';
 
 export const revalidate = 60;
 
@@ -767,7 +768,10 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* 06. Newsletter & Community Signup */}
+        {/* 06. Verified Engineers & Teams Reviews */}
+        <EngineersFeedbackShowcase />
+
+        {/* 07. Newsletter & Community Signup */}
         <section className="py-16 sm:py-20 border-b border-slate-200 bg-white">
           <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center space-y-6">
             <span className="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">

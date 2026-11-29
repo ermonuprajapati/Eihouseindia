@@ -6,7 +6,6 @@ import Link from 'next/link';
 import {
   ShoppingBag,
   ExternalLink,
-  MessageCircle,
   ShieldCheck,
   AlertCircle,
   BookOpen,
@@ -21,7 +20,6 @@ import {
   Edit3,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { SITE_CONFIG } from '@/config/site';
 import { useOptionalAuth } from '@/modules/auth/auth-context';
 import { fetchProducts, DEFAULT_HARDWARE_PRODUCTS } from '@/modules/products/product-service';
 import { fetchSuppliers, DEFAULT_TRUSTED_SUPPLIERS } from '@/modules/suppliers/supplier-service';
@@ -177,6 +175,19 @@ export function ProductsCatalogClient() {
       isMounted = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const action = params.get('action');
+    const productId = params.get('productId');
+    if (action === 'order' && productId && products.length > 0) {
+      const match = products.find((p) => p.id === productId);
+      if (match) {
+        setOrderModalProduct(match);
+      }
+    }
+  }, [products]);
 
   const categories = useMemo(() => {
     const set = new Set<string>(['All Hardware']);
@@ -416,10 +427,6 @@ export function ProductsCatalogClient() {
         {/* Compact Commercial Products Grid (4 per row on desktop, click product for full details) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
           {filteredProducts.map((item) => {
-            const whatsappText = encodeURIComponent(
-              `Hello EI House India, I want to order:\n\n*Product:* ${item.name}\n*Price:* ${item.price}\n\nPlease share delivery and payment details.`
-            );
-            const whatsappLink = `https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${whatsappText}`;
             const relatedBlog = resolveRelatedBlog(item);
 
             const priceNum = parseInt(item.price.replace(/[^0-9]/g, ''), 10);
@@ -544,52 +551,28 @@ export function ProductsCatalogClient() {
                     </Link>
                   )}
 
-                  {/* Direct Inquiry / Order + WhatsApp Buttons */}
+                  {/* Direct Buy / Order Button */}
                   {item.inStock ? (
-                    <div className="flex items-center gap-1.5 pt-1">
+                    <div className="pt-1">
                       <Button
                         size="sm"
                         onClick={() => setOrderModalProduct(item)}
-                        className="flex-1 min-w-0 h-8 bg-[#172D4D] hover:bg-[#0B1528] text-white font-semibold text-[11px] px-2 shadow-2xs flex items-center justify-center gap-1 cursor-pointer"
+                        className="w-full h-8 bg-[#172D4D] hover:bg-[#0B1528] text-white font-semibold text-[11px] px-2 shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         <ShoppingBag className="h-3.5 w-3.5 shrink-0" />
-                        <span className="truncate">Order / Inquiry</span>
-                      </Button>
-
-                      <Button
-                        asChild
-                        size="sm"
-                        variant="outline"
-                        className="shrink-0 h-8 border-emerald-600 text-emerald-700 hover:bg-emerald-50 font-semibold text-[11px] px-2.5 flex items-center justify-center gap-1"
-                      >
-                        <a href={whatsappLink} target="_blank" rel="noopener noreferrer" title="Chat on WhatsApp">
-                          <MessageCircle className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-                          <span className="hidden xs:inline truncate">WhatsApp</span>
-                        </a>
+                        <span className="truncate">Buy / Order Hardware</span>
                       </Button>
                     </div>
                   ) : (
-                    <div className="flex items-center gap-1.5 pt-1">
+                    <div className="pt-1">
                       <Button
                         size="sm"
                         variant="outline"
                         onClick={() => setOrderModalProduct(item)}
-                        className="flex-1 min-w-0 h-8 text-[11px] border-slate-300 font-semibold text-slate-700 hover:bg-slate-50 px-2 flex items-center justify-center gap-1 cursor-pointer"
+                        className="w-full h-8 text-[11px] border-slate-300 font-semibold text-slate-700 hover:bg-slate-50 px-2 flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         <ShoppingBag className="h-3.5 w-3.5 shrink-0" />
-                        <span className="truncate">Pre-Order Inquiry</span>
-                      </Button>
-
-                      <Button
-                        asChild
-                        size="sm"
-                        variant="outline"
-                        className="shrink-0 h-8 border-emerald-600 text-emerald-700 hover:bg-emerald-50 font-semibold text-[11px] px-2.5 flex items-center justify-center gap-1"
-                      >
-                        <a href={whatsappLink} target="_blank" rel="noopener noreferrer" title="Chat on WhatsApp">
-                          <MessageCircle className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-                          <span className="hidden xs:inline truncate">WhatsApp</span>
-                        </a>
+                        <span className="truncate">Pre-Order Hardware</span>
                       </Button>
                     </div>
                   )}

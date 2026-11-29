@@ -57,6 +57,7 @@ import {
 import { useAuth } from '@/modules/auth/auth-context';
 import {
   deleteCategoryAdmin,
+  deleteFeedbackAdmin,
   deleteInquiryAdmin,
   deletePostAdmin,
   deleteTagAdmin,
@@ -64,6 +65,7 @@ import {
   getAllTagsAdmin,
   getAllUsersForAdmin,
   getCommentsForAdmin,
+  getFeedbacksForAdmin,
   getInquiriesForAdmin,
   getMediaLibraryAdmin,
   getModerationLogsAdmin,
@@ -130,6 +132,7 @@ import type {
   SiteSettings,
   Tag,
   TrustedSupplier,
+  UserFeedbackItem,
   UserProfile,
   UserRole,
 } from '@/types';
@@ -144,6 +147,7 @@ type AdminSection =
   | 'datasheets'
   | 'suppliers'
   | 'inquiries'
+  | 'feedback'
   | 'pending'
   | 'published'
   | 'rejected'
@@ -249,6 +253,12 @@ export default function AdminPanelPage() {
   const [inquiryFilter, setInquiryFilter] = useState<'ALL' | 'PENDING' | 'REPLIED'>('ALL');
   const [expandedInquiryId, setExpandedInquiryId] = useState<string | null>(null);
 
+  // User Feedback state
+  const [feedbacks, setFeedbacks] = useState<UserFeedbackItem[]>([]);
+  const [deleteFeedbackTarget, setDeleteFeedbackTarget] = useState<UserFeedbackItem | null>(null);
+  const [deletingFeedback, setDeletingFeedback] = useState(false);
+  const [feedbackCategoryFilter, setFeedbackCategoryFilter] = useState<string>('ALL');
+
   // Verified Suppliers state
   const [suppliersList, setSuppliersList] = useState<TrustedSupplier[]>([]);
   const [supplierModal, setSupplierModal] = useState<{
@@ -307,6 +317,7 @@ export default function AdminPanelPage() {
         toolsRes,
         libraryRes,
         datasheetsRes,
+        feedbacksRes,
       ] = await Promise.all([
         getAdminDashboardStats().catch(() => null),
         getPostsForAdmin().catch(() => []),
@@ -324,6 +335,7 @@ export default function AdminPanelPage() {
         fetchTools().catch(() => []),
         fetchLibraryItems().catch(() => []),
         fetchDatasheets().catch(() => DEFAULT_DATASHEETS),
+        getFeedbacksForAdmin().catch(() => []),
       ]);
 
       setStats(statsRes);
@@ -342,6 +354,7 @@ export default function AdminPanelPage() {
       setToolsList(toolsRes || []);
       setLibraryList(libraryRes || []);
       setDatasheetsList(datasheetsRes || DEFAULT_DATASHEETS);
+      setFeedbacks(feedbacksRes || []);
 
       if (typeof window !== 'undefined') {
         const params = new URLSearchParams(window.location.search);
@@ -837,6 +850,22 @@ export default function AdminPanelPage() {
     }
   };
 
+  const handleConfirmDeleteFeedback = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!deleteFeedbackTarget) return;
+    setDeletingFeedback(true);
+    try {
+      await deleteFeedbackAdmin(deleteFeedbackTarget.id);
+      toast.success('Feedback entry permanently deleted.');
+      setDeleteFeedbackTarget(null);
+      loadAllAdminData(false);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Failed to delete feedback.');
+    } finally {
+      setDeletingFeedback(false);
+    }
+  };
+
   const handleSupplierLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !profile || !supplierModal) return;
@@ -951,11 +980,17 @@ export default function AdminPanelPage() {
     return true;
   });
 
+  const filteredFeedbacks = feedbacks.filter((fb) => {
+    if (feedbackCategoryFilter === 'ALL') return true;
+    return fb.category === feedbackCategoryFilter;
+  });
+
   const navItems: Array<{ id: AdminSection; label: string; adminOnly?: boolean }> = [
     { id: 'dashboard', label: 'Dashboard' },
     { id: 'mail', label: 'Mail & Resend Inbox' },
     { id: 'pending', label: `Pending Reviews (${pendingPosts.length})` },
     { id: 'inquiries', label: `Inquiries (${pendingInquiries.length})` },
+    { id: 'feedback', label: `User Feedback (${feedbacks.length})` },
     { id: 'products', label: `Store Products (EI House) (${productsList.length})` },
     { id: 'tools', label: `Engineering Tools (${toolsList.length})` },
     { id: 'library', label: `Engineering Library (${libraryList.length})` },
@@ -2871,6 +2906,146 @@ export default function AdminPanelPage() {
                   </div>
                 )}
 
+                {section === 'feedback' && (
+                  <div className="space-y-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                      <div>
+                        <h2 className="font-display text-2xl font-semibold text-[#0B1528] flex items-center gap-2">
+                          <Star className="h-6 w-6 text-amber-500 fill-amber-400" />
+                          User Feedback &amp; Service Ratings ({feedbacks.length})
+                        </h2>
+                        <p className="text-xs text-slate-500">
+                          Review feedback and ratings submitted across all EI House services (Virtual Lab, Store, Learn, Blog, Projects, and Services).
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-2 flex-wrap">
+                        {feedbacks.length > 0 && (
+                          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-amber-200 bg-amber-50 text-xs font-semibold text-amber-800">
+                            <Star className="h-4 w-4 fill-amber-400 text-amber-500" />
+                            Avg: {(feedbacks.reduce((acc, curr) => acc + curr.rating, 0) / feedbacks.length).toFixed(1)} / 5.0
+                          </div>
+                        )}
+                        <select
+                          value={feedbackCategoryFilter}
+                          onChange={(e) => setFeedbackCategoryFilter(e.target.value)}
+                          className="h-9 rounded-lg border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 shadow-xs focus:border-[#1D4ED8] focus:outline-hidden"
+                        >
+                          <option value="ALL">All Services ({feedbacks.length})</option>
+                          <option value="VIRTUAL_LAB">Virtual Lab</option>
+                          <option value="STORE">Store Products</option>
+                          <option value="LEARN">Courses &amp; Learn</option>
+                          <option value="BLOG">Articles &amp; Blog</option>
+                          <option value="PROJECTS">Hardware Projects</option>
+                          <option value="ENGINEERING_SERVICES">Engineering Services</option>
+                          <option value="LAB_FRANCHISE">Lab &amp; Franchise</option>
+                          <option value="COMMUNITY">Community</option>
+                          <option value="GENERAL">General Platform</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white shadow-sm">
+                      <table className="w-full text-left text-sm">
+                        <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+                          <tr>
+                            <th className="px-4 py-3">User &amp; Contact</th>
+                            <th className="px-4 py-3">Service &amp; Rating</th>
+                            <th className="px-4 py-3">Feedback Message</th>
+                            <th className="px-4 py-3">Page &amp; Date</th>
+                            <th className="px-4 py-3 text-right">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-200">
+                          {filteredFeedbacks.length === 0 ? (
+                            <tr>
+                              <td colSpan={5} className="px-4 py-12 text-center text-slate-500">
+                                <Star className="mx-auto h-8 w-8 text-slate-300 mb-2" />
+                                No user feedback in this category.
+                              </td>
+                            </tr>
+                          ) : (
+                            filteredFeedbacks.map((fb) => (
+                              <tr key={fb.id} className="hover:bg-slate-50/70 transition">
+                                <td className="px-4 py-3 align-top min-w-[180px]">
+                                  <p className="font-semibold text-[#0B1528] text-sm">
+                                    {fb.userName || 'Anonymous User'}
+                                  </p>
+                                  {fb.userEmail ? (
+                                    <a
+                                      href={`mailto:${fb.userEmail}`}
+                                      className="text-xs text-primary hover:underline flex items-center gap-1 mt-0.5"
+                                    >
+                                      <Mail className="h-3 w-3" />
+                                      <span>{fb.userEmail}</span>
+                                    </a>
+                                  ) : (
+                                    <span className="text-[11px] text-slate-400">No email provided</span>
+                                  )}
+                                  {fb.userId && (
+                                    <span className="inline-block mt-1 font-mono text-[10px] text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded">
+                                      UID: {fb.userId.slice(0, 8)}...
+                                    </span>
+                                  )}
+                                </td>
+
+                                <td className="px-4 py-3 align-top whitespace-nowrap min-w-[140px]">
+                                  <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                                    {fb.category.replace(/_/g, ' ')}
+                                  </span>
+                                  <div className="flex items-center gap-0.5 mt-1.5">
+                                    {[1, 2, 3, 4, 5].map((star) => (
+                                      <Star
+                                        key={star}
+                                        className={`h-3.5 w-3.5 ${
+                                          star <= fb.rating
+                                            ? 'fill-amber-400 text-amber-500'
+                                            : 'text-slate-200'
+                                        }`}
+                                      />
+                                    ))}
+                                    <span className="ml-1 text-xs font-semibold text-slate-700">
+                                      {fb.rating}/5
+                                    </span>
+                                  </div>
+                                </td>
+
+                                <td className="px-4 py-3 align-top max-w-md">
+                                  <p className="text-xs text-slate-800 whitespace-pre-wrap leading-relaxed">
+                                    {fb.message}
+                                  </p>
+                                </td>
+
+                                <td className="px-4 py-3 align-top whitespace-nowrap text-xs text-slate-500">
+                                  <p>{fb.createdAt ? format(new Date(fb.createdAt), 'MMM d, yyyy h:mm a') : '—'}</p>
+                                  {fb.pageUrl && (
+                                    <p className="mt-1 font-mono text-[11px] text-slate-500 truncate max-w-[160px]" title={fb.pageUrl}>
+                                      {fb.pageUrl}
+                                    </p>
+                                  )}
+                                </td>
+
+                                <td className="px-4 py-3 align-top text-right whitespace-nowrap">
+                                  <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    className="h-8 text-red-600 hover:text-red-700 hover:bg-red-50"
+                                    onClick={() => setDeleteFeedbackTarget(fb)}
+                                    title="Delete feedback entry"
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5 mr-1" />
+                                    Delete
+                                  </Button>
+                                </td>
+                              </tr>
+                            ))
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
+
                 {section === 'published' && (
                   <div className="space-y-4">
                     <h2 className="font-display text-2xl font-semibold text-[#0B1528]">
@@ -4338,6 +4513,36 @@ export default function AdminPanelPage() {
               </Button>
               <Button type="submit" variant="destructive" disabled={deletingInquiry}>
                 {deletingInquiry ? 'Deleting...' : 'Delete Inquiry'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete User Feedback Confirmation Dialog */}
+      <Dialog open={Boolean(deleteFeedbackTarget)} onOpenChange={(o) => !o && setDeleteFeedbackTarget(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="text-red-600 flex items-center gap-2">
+              <Trash2 className="h-5 w-5" /> Delete User Feedback
+            </DialogTitle>
+            <DialogDescription>
+              Are you sure you want to permanently delete this feedback entry from &ldquo;{deleteFeedbackTarget?.userName || deleteFeedbackTarget?.userEmail || 'Anonymous User'}&rdquo;?
+              This action cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleConfirmDeleteFeedback} className="space-y-4">
+            <DialogFooter className="gap-2 sm:gap-0">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setDeleteFeedbackTarget(null)}
+                disabled={deletingFeedback}
+              >
+                Cancel
+              </Button>
+              <Button type="submit" variant="destructive" disabled={deletingFeedback}>
+                {deletingFeedback ? 'Deleting...' : 'Delete Feedback'}
               </Button>
             </DialogFooter>
           </form>

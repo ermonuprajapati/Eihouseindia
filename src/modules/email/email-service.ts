@@ -16,7 +16,8 @@ export type EditorialEmailEvent =
   | 'PAYMENT_RECEIPT'
   | 'SUBSCRIPTION_RECEIPT'
   | 'COURSE_ACCESS'
-  | 'PASSWORD_RESET_OTP';
+  | 'PASSWORD_RESET_OTP'
+  | 'PASSWORD_RESET_LINK';
 
 export interface SendEditorialEmailInput {
   to: string;
@@ -41,6 +42,7 @@ export interface SendEditorialEmailInput {
   courseName?: string;
   invoiceUrl?: string;
   otpCode?: string;
+  resetLink?: string;
   fromAccount?: 'info' | 'admin' | 'founder';
   feedbackUrl?: string;
   isLocalhostTest?: boolean;
@@ -724,6 +726,41 @@ ${escapeHtml(input.message)}
       return {
         subject: `${otp} is your ${SITE_CONFIG.name} password reset OTP`,
         html: wrapEmailTemplate(content, `Your password reset OTP is ${otp}.`),
+      };
+    }
+
+    case 'PASSWORD_RESET_LINK': {
+      const resetLink = input.resetLink || '#';
+      const safeName = escapeHtml(input.recipientName || 'Engineer');
+      const content = `
+        <h2 style="color: #0B1528; font-size: 21px; font-weight: 700; margin: 0 0 12px 0;">
+          Password Reset Request
+        </h2>
+        <p style="color: #334155; margin: 0 0 16px 0;">Hello ${safeName},</p>
+        <p style="color: #334155; margin: 0 0 20px 0; line-height: 1.6;">
+          We received a request to reset the password associated with your <strong>${SITE_CONFIG.name}</strong> account.
+          Click the button below to choose a new, secure password:
+        </p>
+        <div style="text-align: center; margin: 28px 0 32px 0;">
+          <a
+            href="${resetLink}"
+            style="background-color: #1D4ED8; color: #ffffff; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-weight: 700; font-size: 15px; display: inline-block; box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);"
+          >
+            Reset My Password &rarr;
+          </a>
+        </div>
+        <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px 18px; margin: 0 0 20px 0; font-size: 12.5px; color: #475569; line-height: 1.5;">
+          <strong>Security Notice:</strong> This password reset link is single-use and will expire in <strong>1 hour</strong>. If the button above does not work, copy and paste this link into your browser:<br/>
+          <span style="color: #1D4ED8; word-break: break-all; font-family: monospace; font-size: 11.5px; margin-top: 6px; display: inline-block;">${resetLink}</span>
+        </div>
+        <p style="color: #64748b; font-size: 13px; margin: 0;">
+          If you did not request a password reset, you can safely ignore this email. Your current password remains unchanged and your account is secure.
+        </p>
+      `;
+      return {
+        subject: `Reset your ${SITE_CONFIG.name} password`,
+        html: wrapEmailTemplate(content, `Password reset link for your ${SITE_CONFIG.name} account.`),
+        text: `Hello ${input.recipientName || 'Engineer'},\n\nWe received a request to reset your ${SITE_CONFIG.name} account password.\n\nPlease visit the following link to reset your password:\n${resetLink}\n\nThis link will expire in 1 hour.\n\nIf you did not request this, please ignore this email.\n\nEI House India\nhttps://eihouseindia.in`,
       };
     }
 

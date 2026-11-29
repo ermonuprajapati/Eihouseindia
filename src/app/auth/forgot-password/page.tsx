@@ -4,16 +4,18 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, CheckCircle2, Eye, EyeOff, KeyRound, Lock, MailCheck, UserCheck } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Eye, EyeOff, KeyRound, Lock, MailCheck, UserCheck, Mail } from 'lucide-react';
 import { toast } from 'sonner';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useAuth } from '@/modules/auth/auth-context';
 
 export default function ForgotPasswordPage() {
   const router = useRouter();
+  const { sendPasswordReset } = useAuth();
   const [step, setStep] = useState<'request' | 'verify' | 'done'>('request');
   const [identifier, setIdentifier] = useState('');
   const [maskedEmail, setMaskedEmail] = useState('');
@@ -23,6 +25,7 @@ export default function ForgotPasswordPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [cooldown, setCooldown] = useState(0);
+  const [doneMessage, setDoneMessage] = useState('Your password has been updated. You can now sign in with your mobile number or email.');
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -37,9 +40,59 @@ export default function ForgotPasswordPage() {
     return () => clearTimeout(timer);
   }, [cooldown]);
 
+  const handleSendDirectResetLink = async (emailToReset?: string) => {
+    const targetEmail = (emailToReset || identifier).trim();
+    if (!targetEmail || !targetEmail.includes('@')) {
+      toast.error('Please enter a valid email address to receive the password reset link.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      // 1. Dispatch branded EI House password reset email (zero raw project-836043240644 text)
+      const res = await fetch('/api/auth/forgot-password/send-reset-link', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: targetEmail }),
+      });
+      const data = await res.json().catch(() => ({}));
+
+      if (res.ok && data.success) {
+        setDoneMessage(`A branded, secure password reset link has been dispatched to ${targetEmail} from info@eihouseindia.in. Please check your inbox and spam folder.`);
+        setStep('done');
+        toast.success(`Branded password reset email sent to ${targetEmail}`);
+        return;
+      }
+
+      // If Firebase Admin credentials are unconfigured on localhost, display required env keys and fall back safely
+      if (data.missingEnv) {
+        toast.warning(data.error);
+        await sendPasswordReset(targetEmail);
+        setDoneMessage(`A password reset link has been dispatched to ${targetEmail} via client fallback. To enable branded emails, configure FIREBASE_CLIENT_EMAIL and RESEND_API_KEY in .env.local.`);
+        setStep('done');
+        toast.info(`Fallback password reset link sent to ${targetEmail}`);
+        return;
+      }
+
+      toast.error(data.error || 'Failed to send password reset email.');
+    } catch (err) {
+      try {
+        await sendPasswordReset(targetEmail);
+        setDoneMessage(`A secure password reset link has been dispatched to ${targetEmail}. Please check your inbox and spam folder.`);
+        setStep('done');
+        toast.success(`Password reset link sent to ${targetEmail}`);
+      } catch (fallbackErr) {
+        toast.error(fallbackErr instanceof Error ? fallbackErr.message : 'Failed to send password reset email.');
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const handleSendOtp = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    if (!identifier.trim()) {
+    const cleanId = identifier.trim();
+    if (!cleanId) {
       toast.error('Please enter your registered mobile number or email.');
       return;
     }
@@ -49,20 +102,37 @@ export default function ForgotPasswordPage() {
       const res = await fetch('/api/auth/forgot-password/send-otp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ identifier: identifier.trim() }),
+        body: JSON.stringify({ identifier: cleanId }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
+        // If server OTP service is unconfigured or asks to fallback to direct email link
+        if (data.fallbackToClientLink && cleanId.includes('@')) {
+          toast.info('Routing to direct Firebase password reset email link...');
+          await handleSendDirectResetLink(cleanId);
+          return;
+        }
+
+        if (data.fallbackToClientLink && !cleanId.includes('@')) {
+          toast.error('Server OTP service is currently unavailable. Please enter your registered email address to receive an instant reset link.');
+          return;
+        }
+
         toast.error(data.error || 'Could not send OTP.');
         return;
       }
 
-      setMaskedEmail(data.maskedEmail || identifier.trim());
+      setMaskedEmail(data.maskedEmail || cleanId);
       setStep('verify');
       setCooldown(30);
       toast.success(data.message || '6-digit OTP sent to your email.');
     } catch {
-      toast.error('Network error while sending OTP.');
+      if (cleanId.includes('@')) {
+        toast.info('Network unreachable for OTP service. Attempting direct email reset link...');
+        await handleSendDirectResetLink(cleanId);
+      } else {
+        toast.error('Network error while sending OTP.');
+      }
     } finally {
       setSubmitting(false);
     }
@@ -160,8 +230,20 @@ export default function ForgotPasswordPage() {
               </div>
 
               <Button type="submit" variant="primary" className="w-full h-10 font-semibold" disabled={submitting}>
-                {submitting ? 'Sending OTP...' : 'Send Email OTP'}
+                {submitting ? 'Sending...' : 'Send Email OTP'}
               </Button>
+
+              <div className="pt-2 text-center border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => void handleSendDirectResetLink()}
+                  disabled={submitting}
+                  className="text-xs font-semibold text-[#1D4ED8] hover:underline inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                >
+                  <Mail className="h-3.5 w-3.5" />
+                  <span>Send Direct Password Reset Link to Email</span>
+                </button>
+              </div>
             </form>
           )}
 
@@ -274,6 +356,9 @@ export default function ForgotPasswordPage() {
               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
                 <CheckCircle2 className="h-6 w-6" />
               </div>
+              <p className="text-sm text-slate-700 leading-relaxed font-medium">
+                {doneMessage}
+              </p>
               <Button
                 type="button"
                 variant="primary"

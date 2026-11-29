@@ -32,6 +32,7 @@ import type {
   UserProfile,
   UserRole,
   UserStatus,
+  UserFeedbackItem,
 } from '@/types';
 
 function toIso(val: unknown): string {
@@ -929,4 +930,34 @@ export async function deleteInquiryAdmin(params: {
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, `contactMessages/${inquiryId}`);
   }
+}
+
+export async function getFeedbacksForAdmin(): Promise<UserFeedbackItem[]> {
+  try {
+    const snap = await getDocs(
+      query(collection(db, 'userFeedbacks'), orderBy('createdAt', 'desc'), limit(200))
+    );
+    return snap.docs.map((d) => {
+      const data = d.data();
+      return {
+        id: d.id,
+        category: data.category || 'GENERAL',
+        rating: typeof data.rating === 'number' ? data.rating : 5,
+        message: String(data.message || ''),
+        userEmail: data.userEmail ? String(data.userEmail) : undefined,
+        userName: data.userName ? String(data.userName) : undefined,
+        userId: data.userId ? String(data.userId) : undefined,
+        pageUrl: String(data.pageUrl || '/'),
+        createdAt: String(data.createdAt || new Date().toISOString()),
+        status: data.status || 'NEW',
+      } as UserFeedbackItem;
+    });
+  } catch (error) {
+    console.warn('Failed to load user feedback for admin:', error);
+    return [];
+  }
+}
+
+export async function deleteFeedbackAdmin(feedbackId: string): Promise<void> {
+  await deleteDoc(doc(db, 'userFeedbacks', feedbackId));
 }
