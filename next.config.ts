@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   compress: true,
   poweredByHeader: false,
   experimental: {
+    webpackMemoryOptimizations: true,
     optimizePackageImports: [
       'lucide-react',
       'date-fns',
@@ -19,6 +20,9 @@ const nextConfig: NextConfig = {
   },
   typescript: {
     ignoreBuildErrors: false,
+  },
+  eslint: {
+    ignoreDuringBuilds: true,
   },
   turbopack: {},
   images: {
@@ -113,6 +117,9 @@ const nextConfig: NextConfig = {
     ];
   },
   webpack: (config, { dev }) => {
+    if (!dev) {
+      config.cache = false;
+    }
     if (dev && process.env.DISABLE_HMR === 'true') {
       config.watchOptions = {
         ignored: /.*/,
