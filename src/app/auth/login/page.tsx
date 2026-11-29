@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label';
 import { useAuth } from '@/modules/auth/auth-context';
 import { mapAuthError } from '@/lib/auth-errors';
 import { sanitizeRedirectPath } from '@/lib/redirect';
+import { GoogleIcon } from '@/components/icons/GoogleIcon';
 
 function getSafeRedirectPath(): string {
   if (typeof window === 'undefined') return '/dashboard';
@@ -172,11 +173,12 @@ export default function LoginPage() {
           <Button
             type="button"
             variant="outline"
-            className="w-full h-10"
+            className="w-full h-10 font-medium flex items-center justify-center gap-2.5"
             onClick={handleGoogle}
             disabled={submitting}
           >
-            Continue with Google
+            <GoogleIcon className="h-4 w-4 shrink-0" />
+            <span>Continue with Google</span>
           </Button>
 
           <p className="text-center text-sm text-slate-600">
