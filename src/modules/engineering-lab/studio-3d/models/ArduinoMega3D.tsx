@@ -329,24 +329,42 @@ export function ArduinoMega3D({
         </mesh>
       )}
 
-      {/* USB Type-B Port on Board (Metallic silver block) */}
-      <mesh
-        position={[-44, 5.5, -14]}
-        material={materials.usbMetal}
-        castShadow
-        onPointerDown={(e) => e.stopPropagation()}
-        onClick={(e) => {
-          e.stopPropagation();
-          onToggleUsb?.();
-        }}
-        onPointerOver={(e) => {
-          e.stopPropagation();
-          setUsbHovered(true);
-        }}
-        onPointerOut={() => setUsbHovered(false)}
-      >
-        <boxGeometry args={[14, 11, 12]} />
-      </mesh>
+      {/* USB Type-B Port on Board (Metallic silver block with inner connector detail) */}
+      <group position={[-44, 5.5, -14]}>
+        <mesh
+          material={materials.usbMetal}
+          castShadow
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleUsb?.();
+          }}
+          onPointerOver={(e) => {
+            e.stopPropagation();
+            setUsbHovered(true);
+          }}
+          onPointerOut={() => setUsbHovered(false)}
+        >
+          <boxGeometry args={[14, 11, 12]} />
+        </mesh>
+        {/* Recessed black socket cavity on left entry */}
+        <mesh position={[-7.05, 0, 0]}>
+          <boxGeometry args={[0.2, 9.0, 10.0]} />
+          <meshBasicMaterial color="#0B0F19" />
+        </mesh>
+        {/* White plastic internal tongue */}
+        <mesh position={[-5.8, -1.5, 0]}>
+          <boxGeometry args={[2.5, 1.4, 7.0]} />
+          <meshStandardMaterial color="#F8FAFC" roughness={0.3} />
+        </mesh>
+        {/* 4 Gold contact spring leaf pins */}
+        {[-2.25, -0.75, 0.75, 2.25].map((z, idx) => (
+          <mesh key={`mega-usb-pin-${idx}`} position={[-5.0, -0.7, z]}>
+            <boxGeometry args={[1.5, 0.2, 0.5]} />
+            <meshStandardMaterial color="#F59E0B" metalness={0.9} roughness={0.15} />
+          </mesh>
+        ))}
+      </group>
 
       {/* EI House Interactive USB Type-B Cable Plug */}
       {!suppressExternalCables && (
@@ -402,13 +420,17 @@ export function ArduinoMega3D({
         </group>
       ))}
 
-      {/* DC Power Barrel Jack (Black cylindrical body with metal pin) */}
+      {/* DC Power Barrel Jack (Black cylindrical body with center metal pin) */}
       <mesh position={[-38, 5.5, 15]} material={materials.barrelPlastic} castShadow>
         <boxGeometry args={[14, 11, 9]} />
       </mesh>
       <mesh position={[-45, 5.5, 15]} rotation={[0, 0, Math.PI / 2]}>
         <cylinderGeometry args={[4.2, 4.2, 2, 24]} />
         <meshStandardMaterial color="#0A0A0A" />
+      </mesh>
+      {/* Inner 2.1mm center metallic ground pin */}
+      <mesh position={[-43.0, 5.5, 15]} rotation={[0, 0, Math.PI / 2]} material={materials.usbMetal}>
+        <cylinderGeometry args={[1.05, 1.05, 4.5, 16]} />
       </mesh>
       {/* DC Barrel Jack Cable Plug when active */}
       {isDcJackPlugged && !suppressExternalCables && (

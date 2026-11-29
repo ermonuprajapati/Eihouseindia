@@ -187,23 +187,29 @@ export function Esp32DevKit3D({
         <boxGeometry args={[6.5, 0.4, 16.0]} />
       </mesh>
 
-      {/* Micro-USB Port */}
-      <mesh
-        position={[-23, 2.5, 0]}
-        material={materials.usbMetal}
-        onPointerDown={(e) => e.stopPropagation()}
-        onClick={(e) => {
-          e.stopPropagation();
-          onToggleUsb?.();
-        }}
-        onPointerOver={(e) => {
-          e.stopPropagation();
-          setUsbHovered(true);
-        }}
-        onPointerOut={() => setUsbHovered(false)}
-      >
-        <boxGeometry args={[6.0, 3.2, 7.5]} />
-      </mesh>
+      {/* Micro-USB Port with inner port detail */}
+      <group position={[-23, 2.5, 0]}>
+        <mesh
+          material={materials.usbMetal}
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleUsb?.();
+          }}
+          onPointerOver={(e) => {
+            e.stopPropagation();
+            setUsbHovered(true);
+          }}
+          onPointerOut={() => setUsbHovered(false)}
+        >
+          <boxGeometry args={[6.0, 3.2, 7.5]} />
+        </mesh>
+        {/* Recessed black socket cavity on entry */}
+        <mesh position={[-3.1, 0, 0]}>
+          <boxGeometry args={[0.2, 2.0, 5.6]} />
+          <meshBasicMaterial color="#0B0F19" />
+        </mesh>
+      </group>
 
       {/* EI House Interactive USB Micro Cable Plug */}
       {!suppressExternalCables && (
@@ -251,22 +257,61 @@ export function Esp32DevKit3D({
         )
       )}
 
-      {/* EN & BOOT Tactile Buttons */}
-      <mesh position={[-20, 2.2, -8]}>
-        <boxGeometry args={[3.5, 1.8, 3.0]} />
-        <meshStandardMaterial color="#CBD5E1" metalness={0.8} />
-      </mesh>
-      <mesh position={[-20, 2.2, 8]}>
-        <boxGeometry args={[3.5, 1.8, 3.0]} />
-        <meshStandardMaterial color="#CBD5E1" metalness={0.8} />
+      {/* CP2102 USB to UART Bridge IC */}
+      <mesh position={[-14, 2.0, 0]}>
+        <boxGeometry args={[5.0, 1.0, 5.0]} />
+        <meshStandardMaterial color="#1E293B" roughness={0.5} />
       </mesh>
 
-      {/* Red Power LED */}
-      <mesh position={[-12, 1.8, -5]} material={activePowered ? materials.ledPwrActive : materials.ledInactive}>
+      {/* AMS1117-3.3 Voltage Regulator with metal heatsink tab */}
+      <group position={[-14, 2.0, -8]}>
+        <mesh>
+          <boxGeometry args={[6.2, 1.4, 3.4]} />
+          <meshStandardMaterial color="#1E293B" roughness={0.5} />
+        </mesh>
+        <mesh position={[0, 0.5, 1.6]}>
+          <boxGeometry args={[3.0, 0.3, 1.0]} />
+          <meshStandardMaterial color="#CBD5E1" metalness={0.9} roughness={0.15} />
+        </mesh>
+      </group>
+
+      {/* EN & BOOT Tactile Buttons with colored actuators */}
+      <group position={[-20, 2.2, -8]}>
+        <mesh material={materials.usbMetal}>
+          <boxGeometry args={[3.5, 1.6, 3.0]} />
+        </mesh>
+        <mesh position={[0, 0.9, 0]}>
+          <cylinderGeometry args={[0.9, 0.9, 0.6, 12]} />
+          <meshStandardMaterial color="#334155" roughness={0.5} />
+        </mesh>
+      </group>
+      <group position={[-20, 2.2, 8]}>
+        <mesh material={materials.usbMetal}>
+          <boxGeometry args={[3.5, 1.6, 3.0]} />
+        </mesh>
+        <mesh position={[0, 0.9, 0]}>
+          <cylinderGeometry args={[0.9, 0.9, 0.6, 12]} />
+          <meshStandardMaterial color="#334155" roughness={0.5} />
+        </mesh>
+      </group>
+
+      {/* Red Power LED & Blue GPIO2 User LED */}
+      <mesh position={[-10, 1.8, -5]} material={activePowered ? materials.ledPwrActive : materials.ledInactive}>
         <boxGeometry args={[1.2, 0.4, 0.8]} />
       </mesh>
       {activePowered && (
-        <pointLight position={[-12, 2.8, -5]} color="#EF4444" intensity={1.8} distance={25} />
+        <pointLight position={[-10, 2.8, -5]} color="#EF4444" intensity={1.8} distance={25} />
+      )}
+      <mesh position={[-10, 1.8, 5]}>
+        <boxGeometry args={[1.2, 0.4, 0.8]} />
+        <meshStandardMaterial
+          color={activePowered ? '#38BDF8' : '#1E3A8A'}
+          emissive={activePowered ? new THREE.Color('#38BDF8') : new THREE.Color('#000000')}
+          emissiveIntensity={activePowered ? 1.8 : 0}
+        />
+      </mesh>
+      {activePowered && (
+        <pointLight position={[-10, 2.8, 5]} color="#38BDF8" intensity={1.2} distance={20} />
       )}
 
       {/* 30 Header Pins with Recessed Sockets & Cyan Hover */}

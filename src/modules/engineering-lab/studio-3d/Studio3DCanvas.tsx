@@ -68,6 +68,9 @@ import { ArduinoMega3D, MEGA_PINS } from './models/ArduinoMega3D';
 import { ArduinoUno3D, ARDUINO_PINS } from './models/ArduinoUno3D';
 import { ArduinoNano3D, NANO_PINS } from './models/ArduinoNano3D';
 import { Esp32DevKit3D, ESP32_PINS } from './models/Esp32DevKit3D';
+import { NodeMcuEsp8266_3D, NODEMCU_PINS } from './models/NodeMcuEsp8266_3D';
+import { Stm32BluePill_3D, STM32_BLUEPILL_PINS } from './models/Stm32BluePill_3D';
+import { RaspberryPi4_3D, RPI4_PINS } from './models/RaspberryPi4_3D';
 import { RaspberryPiPico3D, PICO_PINS } from './models/RaspberryPiPico3D';
 import { Led3D } from './models/Led3D';
 import { Resistor3D } from './models/Resistor3D';
@@ -656,24 +659,255 @@ export interface PinLabelItem {
   id: string;
   label: string;
   localPos: [number, number, number];
+  voltage?: string;
+  type?: 'GPIO' | 'ADC' | 'PWM' | 'I2C' | 'SPI' | 'UART' | 'PWR' | 'GND' | 'RST' | 'CLK';
+  description?: string;
 }
+
+const UNO_PIN_METADATA: Record<string, { label: string; voltage: string; type: 'GPIO' | 'ADC' | 'PWM' | 'I2C' | 'SPI' | 'UART' | 'PWR' | 'GND' | 'RST'; description: string }> = {
+  D0: { label: 'D0 (RX)', voltage: '5V', type: 'UART', description: 'UART0 Serial RX' },
+  D1: { label: 'D1 (TX)', voltage: '5V', type: 'UART', description: 'UART0 Serial TX' },
+  D2: { label: 'D2 (INT0)', voltage: '5V', type: 'GPIO', description: 'External Interrupt 0' },
+  D3: { label: 'D3 (~PWM)', voltage: '5V', type: 'PWM', description: 'Timer2 8-bit PWM' },
+  D4: { label: 'D4', voltage: '5V', type: 'GPIO', description: 'Digital GPIO (PD4)' },
+  D5: { label: 'D5 (~PWM)', voltage: '5V', type: 'PWM', description: 'Timer0 8-bit PWM' },
+  D6: { label: 'D6 (~PWM)', voltage: '5V', type: 'PWM', description: 'Timer0 8-bit PWM' },
+  D7: { label: 'D7', voltage: '5V', type: 'GPIO', description: 'Digital GPIO (PD7)' },
+  D8: { label: 'D8', voltage: '5V', type: 'GPIO', description: 'Digital GPIO (PB0)' },
+  D9: { label: 'D9 (~PWM)', voltage: '5V', type: 'PWM', description: 'Timer1 16-bit PWM' },
+  D10: { label: 'D10 (~PWM)', voltage: '5V', type: 'PWM', description: 'Timer1 PWM / SPI SS' },
+  D11: { label: 'D11 (~PWM)', voltage: '5V', type: 'SPI', description: 'SPI MOSI / Timer2 PWM' },
+  D12: { label: 'D12 (MISO)', voltage: '5V', type: 'SPI', description: 'SPI MISO' },
+  D13: { label: 'D13 (SCK)', voltage: '5V', type: 'SPI', description: 'SPI SCK / Onboard LED' },
+  TX: { label: 'TX (D1)', voltage: '5V', type: 'UART', description: 'UART0 Serial TX' },
+  RX: { label: 'RX (D0)', voltage: '5V', type: 'UART', description: 'UART0 Serial RX' },
+  GND_TOP: { label: 'GND', voltage: '0V', type: 'GND', description: 'Ground' },
+  AREF: { label: 'AREF', voltage: '0-5V', type: 'ADC', description: 'Analog Voltage Reference' },
+  SDA: { label: 'SDA', voltage: '5V', type: 'I2C', description: 'I2C Data Bus' },
+  SCL: { label: 'SCL', voltage: '5V', type: 'I2C', description: 'I2C Clock Bus' },
+  IOREF: { label: 'IOREF', voltage: '5V', type: 'PWR', description: 'I/O Reference Voltage' },
+  RESET: { label: 'RESET', voltage: '5V', type: 'RST', description: 'Active-Low Reset' },
+  '3V3': { label: '3.3V', voltage: '3.3V', type: 'PWR', description: '3.3V Regulated Out' },
+  '5V': { label: '5V', voltage: '5V', type: 'PWR', description: '5V Main Power Rail' },
+  GND: { label: 'GND', voltage: '0V', type: 'GND', description: 'Ground' },
+  GND_1: { label: 'GND', voltage: '0V', type: 'GND', description: 'Ground' },
+  GND_2: { label: 'GND', voltage: '0V', type: 'GND', description: 'Ground' },
+  VIN: { label: 'VIN', voltage: '7-12V', type: 'PWR', description: 'External Power Input' },
+  A0: { label: 'A0', voltage: '0-5V', type: 'ADC', description: '10-bit Analog Input 0' },
+  A1: { label: 'A1', voltage: '0-5V', type: 'ADC', description: '10-bit Analog Input 1' },
+  A2: { label: 'A2', voltage: '0-5V', type: 'ADC', description: '10-bit Analog Input 2' },
+  A3: { label: 'A3', voltage: '0-5V', type: 'ADC', description: '10-bit Analog Input 3' },
+  A4: { label: 'A4 (SDA)', voltage: '0-5V', type: 'I2C', description: 'Analog In 4 / I2C SDA' },
+  A5: { label: 'A5 (SCL)', voltage: '0-5V', type: 'I2C', description: 'Analog In 5 / I2C SCL' },
+};
+
+const NANO_PIN_METADATA: Record<string, { label: string; voltage: string; type: 'GPIO' | 'ADC' | 'PWM' | 'I2C' | 'SPI' | 'UART' | 'PWR' | 'GND' | 'RST'; description: string }> = {
+  D0: { label: 'D0 (RX)', voltage: '5V', type: 'UART', description: 'UART0 Serial RX' },
+  D1: { label: 'D1 (TX)', voltage: '5V', type: 'UART', description: 'UART0 Serial TX' },
+  RESET: { label: 'RESET', voltage: '5V', type: 'RST', description: 'Active-Low Reset' },
+  RESET_2: { label: 'RESET', voltage: '5V', type: 'RST', description: 'Active-Low Reset' },
+  GND_1: { label: 'GND', voltage: '0V', type: 'GND', description: 'Ground' },
+  GND_2: { label: 'GND', voltage: '0V', type: 'GND', description: 'Ground' },
+  D2: { label: 'D2 (INT0)', voltage: '5V', type: 'GPIO', description: 'External Interrupt 0' },
+  D3: { label: 'D3 (~PWM)', voltage: '5V', type: 'PWM', description: 'Timer2 8-bit PWM' },
+  D4: { label: 'D4', voltage: '5V', type: 'GPIO', description: 'Digital GPIO' },
+  D5: { label: 'D5 (~PWM)', voltage: '5V', type: 'PWM', description: 'Timer0 8-bit PWM' },
+  D6: { label: 'D6 (~PWM)', voltage: '5V', type: 'PWM', description: 'Timer0 8-bit PWM' },
+  D7: { label: 'D7', voltage: '5V', type: 'GPIO', description: 'Digital GPIO' },
+  D8: { label: 'D8', voltage: '5V', type: 'GPIO', description: 'Digital GPIO' },
+  D9: { label: 'D9 (~PWM)', voltage: '5V', type: 'PWM', description: 'Timer1 16-bit PWM' },
+  D10: { label: 'D10 (~PWM)', voltage: '5V', type: 'PWM', description: 'Timer1 PWM / SPI SS' },
+  D11: { label: 'D11 (~PWM)', voltage: '5V', type: 'SPI', description: 'SPI MOSI / Timer2 PWM' },
+  D12: { label: 'D12 (MISO)', voltage: '5V', type: 'SPI', description: 'SPI MISO' },
+  D13: { label: 'D13 (SCK)', voltage: '5V', type: 'SPI', description: 'SPI SCK / Onboard LED' },
+  '3V3': { label: '3.3V', voltage: '3.3V', type: 'PWR', description: '3.3V Regulated Out' },
+  AREF: { label: 'AREF', voltage: '0-5V', type: 'ADC', description: 'Analog Reference' },
+  A0: { label: 'A0', voltage: '0-5V', type: 'ADC', description: '10-bit Analog Input 0' },
+  A1: { label: 'A1', voltage: '0-5V', type: 'ADC', description: '10-bit Analog Input 1' },
+  A2: { label: 'A2', voltage: '0-5V', type: 'ADC', description: '10-bit Analog Input 2' },
+  A3: { label: 'A3', voltage: '0-5V', type: 'ADC', description: '10-bit Analog Input 3' },
+  A4: { label: 'A4 (SDA)', voltage: '0-5V', type: 'I2C', description: 'Analog In 4 / I2C SDA' },
+  A5: { label: 'A5 (SCL)', voltage: '0-5V', type: 'I2C', description: 'Analog In 5 / I2C SCL' },
+  A6: { label: 'A6', voltage: '0-5V', type: 'ADC', description: '10-bit Analog In (Dedicated)' },
+  A7: { label: 'A7', voltage: '0-5V', type: 'ADC', description: '10-bit Analog In (Dedicated)' },
+  '5V': { label: '5V', voltage: '5V', type: 'PWR', description: '5V Main Power Rail' },
+  VIN: { label: 'VIN', voltage: '7-12V', type: 'PWR', description: 'External DC Input' },
+};
+
+const ESP32_PIN_METADATA: Record<string, { label: string; voltage: string; type: 'GPIO' | 'ADC' | 'PWM' | 'I2C' | 'SPI' | 'UART' | 'PWR' | 'GND' | 'RST'; description: string }> = {
+  EN: { label: 'EN', voltage: '3.3V', type: 'RST', description: 'Chip Enable / Active-High Reset' },
+  VP: { label: 'VP (GPIO36)', voltage: '3.3V', type: 'ADC', description: 'ADC1_CH0 / Sensor VP (Input only)' },
+  VN: { label: 'VN (GPIO39)', voltage: '3.3V', type: 'ADC', description: 'ADC1_CH3 / Sensor VN (Input only)' },
+  D34: { label: 'GPIO34', voltage: '3.3V', type: 'ADC', description: 'ADC1_CH6 (Input only)' },
+  D35: { label: 'GPIO35', voltage: '3.3V', type: 'ADC', description: 'ADC1_CH7 (Input only)' },
+  D32: { label: 'GPIO32', voltage: '3.3V', type: 'ADC', description: 'ADC1_CH4 / Touch9 / PWM' },
+  D33: { label: 'GPIO33', voltage: '3.3V', type: 'ADC', description: 'ADC1_CH5 / Touch8 / PWM' },
+  D25: { label: 'GPIO25', voltage: '3.3V', type: 'ADC', description: 'DAC1 / ADC2_CH8 / PWM' },
+  D26: { label: 'GPIO26', voltage: '3.3V', type: 'ADC', description: 'DAC2 / ADC2_CH9 / PWM' },
+  D27: { label: 'GPIO27', voltage: '3.3V', type: 'GPIO', description: 'Touch7 / ADC2_CH7 / PWM' },
+  D14: { label: 'GPIO14', voltage: '3.3V', type: 'SPI', description: 'HSPI_CLK / Touch6 / PWM' },
+  D12: { label: 'GPIO12', voltage: '3.3V', type: 'SPI', description: 'HSPI_MISO / Touch5 / Boot' },
+  D13: { label: 'GPIO13', voltage: '3.3V', type: 'SPI', description: 'HSPI_MOSI / Touch4 / PWM' },
+  GND_1: { label: 'GND', voltage: '0V', type: 'GND', description: 'Ground' },
+  GND_2: { label: 'GND', voltage: '0V', type: 'GND', description: 'Ground' },
+  VIN: { label: 'VIN', voltage: '5V', type: 'PWR', description: '5V Power In (from USB/External)' },
+  '3V3': { label: '3.3V', voltage: '3.3V', type: 'PWR', description: '3.3V Regulated Output' },
+  D15: { label: 'GPIO15', voltage: '3.3V', type: 'SPI', description: 'HSPI_CS / Touch3 / PWM' },
+  D2: { label: 'GPIO2', voltage: '3.3V', type: 'GPIO', description: 'Onboard Blue LED / Touch2 / Boot' },
+  D4: { label: 'GPIO4', voltage: '3.3V', type: 'GPIO', description: 'Touch0 / ADC2_CH0 / PWM' },
+  RX2: { label: 'RX2 (GPIO16)', voltage: '3.3V', type: 'UART', description: 'UART2 Serial RX' },
+  TX2: { label: 'TX2 (GPIO17)', voltage: '3.3V', type: 'UART', description: 'UART2 Serial TX' },
+  D5: { label: 'GPIO5', voltage: '3.3V', type: 'SPI', description: 'VSPI_CS / PWM' },
+  D18: { label: 'GPIO18', voltage: '3.3V', type: 'SPI', description: 'VSPI_SCK / PWM' },
+  D19: { label: 'GPIO19', voltage: '3.3V', type: 'SPI', description: 'VSPI_MISO / PWM' },
+  D21: { label: 'GPIO21 (SDA)', voltage: '3.3V', type: 'I2C', description: 'I2C Wire SDA' },
+  RX0: { label: 'RX0 (GPIO3)', voltage: '3.3V', type: 'UART', description: 'UART0 Serial RX' },
+  TX0: { label: 'TX0 (GPIO1)', voltage: '3.3V', type: 'UART', description: 'UART0 Serial TX' },
+  D22: { label: 'GPIO22 (SCL)', voltage: '3.3V', type: 'I2C', description: 'I2C Wire SCL' },
+  D23: { label: 'GPIO23', voltage: '3.3V', type: 'SPI', description: 'VSPI_MOSI / PWM' },
+};
+
+const PICO_PIN_METADATA: Record<string, { label: string; voltage: string; type: 'GPIO' | 'ADC' | 'PWM' | 'I2C' | 'SPI' | 'UART' | 'PWR' | 'GND' | 'RST'; description: string }> = {
+  GP0: { label: 'GP0 (UART0 TX)', voltage: '3.3V', type: 'UART', description: 'UART0 TX / I2C0 SDA / SPI0 RX' },
+  GP1: { label: 'GP1 (UART0 RX)', voltage: '3.3V', type: 'UART', description: 'UART0 RX / I2C0 SCL / SPI0 CS' },
+  GND_1: { label: 'GND', voltage: '0V', type: 'GND', description: 'Ground' },
+  GND_2: { label: 'GND', voltage: '0V', type: 'GND', description: 'Ground' },
+  GND_3: { label: 'GND', voltage: '0V', type: 'GND', description: 'Ground' },
+  GND_4: { label: 'GND', voltage: '0V', type: 'GND', description: 'Ground' },
+  GND_5: { label: 'GND', voltage: '0V', type: 'GND', description: 'Ground' },
+  GND_6: { label: 'GND', voltage: '0V', type: 'GND', description: 'Ground' },
+  GND_7: { label: 'GND', voltage: '0V', type: 'GND', description: 'Ground' },
+  GND_8: { label: 'GND', voltage: '0V', type: 'GND', description: 'Ground' },
+  GP2: { label: 'GP2', voltage: '3.3V', type: 'I2C', description: 'I2C1 SDA / SPI0 SCK' },
+  GP3: { label: 'GP3', voltage: '3.3V', type: 'I2C', description: 'I2C1 SCL / SPI0 TX' },
+  GP4: { label: 'GP4', voltage: '3.3V', type: 'UART', description: 'UART1 TX / I2C0 SDA' },
+  GP5: { label: 'GP5', voltage: '3.3V', type: 'UART', description: 'UART1 RX / I2C0 SCL' },
+  GP6: { label: 'GP6', voltage: '3.3V', type: 'I2C', description: 'I2C1 SDA / PWM3A' },
+  GP7: { label: 'GP7', voltage: '3.3V', type: 'I2C', description: 'I2C1 SCL / PWM3B' },
+  GP8: { label: 'GP8', voltage: '3.3V', type: 'UART', description: 'UART1 TX / SPI1 RX' },
+  GP9: { label: 'GP9', voltage: '3.3V', type: 'UART', description: 'UART1 RX / SPI1 CS' },
+  GP10: { label: 'GP10', voltage: '3.3V', type: 'SPI', description: 'SPI1 SCK / I2C1 SDA' },
+  GP11: { label: 'GP11', voltage: '3.3V', type: 'SPI', description: 'SPI1 TX / I2C1 SCL' },
+  GP12: { label: 'GP12', voltage: '3.3V', type: 'UART', description: 'UART0 TX / PWM6A' },
+  GP13: { label: 'GP13', voltage: '3.3V', type: 'UART', description: 'UART0 RX / PWM6B' },
+  GP14: { label: 'GP14', voltage: '3.3V', type: 'I2C', description: 'I2C1 SDA / SPI1 SCK' },
+  GP15: { label: 'GP15', voltage: '3.3V', type: 'I2C', description: 'I2C1 SCL / SPI1 TX' },
+  GP16: { label: 'GP16', voltage: '3.3V', type: 'SPI', description: 'SPI0 RX / UART0 TX' },
+  GP17: { label: 'GP17', voltage: '3.3V', type: 'SPI', description: 'SPI0 CS / UART0 RX' },
+  GP18: { label: 'GP18', voltage: '3.3V', type: 'SPI', description: 'SPI0 SCK / I2C1 SDA' },
+  GP19: { label: 'GP19', voltage: '3.3V', type: 'SPI', description: 'SPI0 TX / I2C1 SCL' },
+  GP20: { label: 'GP20', voltage: '3.3V', type: 'I2C', description: 'I2C0 SDA / PWM2A' },
+  GP21: { label: 'GP21', voltage: '3.3V', type: 'I2C', description: 'I2C0 SCL / PWM2B' },
+  GP22: { label: 'GP22', voltage: '3.3V', type: 'GPIO', description: 'Digital GPIO / PWM3A' },
+  RUN: { label: 'RUN', voltage: '3.3V', type: 'RST', description: 'RP2040 Run / Reset Control' },
+  GP26: { label: 'GP26 (ADC0)', voltage: '3.3V', type: 'ADC', description: '12-bit ADC Channel 0' },
+  GP27: { label: 'GP27 (ADC1)', voltage: '3.3V', type: 'ADC', description: '12-bit ADC Channel 1' },
+  GP28: { label: 'GP28 (ADC2)', voltage: '3.3V', type: 'ADC', description: '12-bit ADC Channel 2' },
+  ADC_VREF: { label: 'ADC_VREF', voltage: '3.3V', type: 'ADC', description: 'ADC Reference Voltage' },
+  '3V3_OUT': { label: '3V3_OUT', voltage: '3.3V', type: 'PWR', description: '3.3V Regulated Output (300mA)' },
+  '3V3_EN': { label: '3V3_EN', voltage: '3.3V', type: 'PWR', description: 'Onboard SMPS Regulator Enable' },
+  VSYS: { label: 'VSYS', voltage: '1.8-5.5V', type: 'PWR', description: 'Main System Supply Rail' },
+  VBUS: { label: 'VBUS', voltage: '5V', type: 'PWR', description: 'Micro-USB 5V Power In' },
+};
 
 export function getComponentPinLabels(comp: Component3D): PinLabelItem[] {
   const t = comp.type || '';
   if (t === 'ARDUINO_UNO') {
-    return ARDUINO_PINS.map((p) => ({ id: p.name, label: p.name, localPos: p.localPos }));
+    return ARDUINO_PINS.map((p) => {
+      const meta = UNO_PIN_METADATA[p.name];
+      return {
+        id: p.name,
+        label: meta?.label || p.name,
+        localPos: p.localPos,
+        voltage: meta?.voltage || '5V',
+        type: meta?.type || 'GPIO',
+        description: meta?.description,
+      };
+    });
   }
   if (t === 'ARDUINO_MEGA') {
-    return MEGA_PINS.map((p) => ({ id: p.name, label: p.name, localPos: p.localPos }));
+    return MEGA_PINS.map((p) => {
+      const meta = UNO_PIN_METADATA[p.name];
+      const isAnalog = p.name.startsWith('A');
+      const isPwm = ['D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10', 'D11', 'D12', 'D13'].includes(p.name);
+      return {
+        id: p.name,
+        label: meta?.label || p.name,
+        localPos: p.localPos,
+        voltage: meta?.voltage || (p.name.includes('3V3') ? '3.3V' : p.name.includes('GND') ? '0V' : '5V'),
+        type: meta?.type || (isAnalog ? 'ADC' : isPwm ? 'PWM' : p.group === 'comm' ? 'UART' : p.name.includes('GND') ? 'GND' : p.name.includes('V') ? 'PWR' : 'GPIO'),
+        description: meta?.description || (p.altNames ? `${p.name} (${p.altNames.join('/')})` : p.name),
+      };
+    });
   }
   if (t === 'ARDUINO_NANO') {
-    return NANO_PINS.map((p) => ({ id: p.name, label: p.name, localPos: p.localPos }));
+    return NANO_PINS.map((p) => {
+      const meta = NANO_PIN_METADATA[p.name];
+      return {
+        id: p.name,
+        label: meta?.label || p.name,
+        localPos: p.localPos,
+        voltage: meta?.voltage || '5V',
+        type: meta?.type || 'GPIO',
+        description: meta?.description,
+      };
+    });
   }
-  if (t === 'ESP32_DEVKIT' || t === 'ESP32_S3' || t === 'ESP32_C3' || t === 'ESP8266_NODEMCU') {
-    return ESP32_PINS.map((p) => ({ id: p.name, label: p.name, localPos: p.localPos }));
+  if (t === 'ESP8266_NODEMCU' || t.includes('NODEMCU')) {
+    return NODEMCU_PINS.map((p) => ({
+      id: p.name,
+      label: p.name,
+      localPos: p.localPos,
+      voltage: p.voltage,
+      type: p.type,
+      description: p.description,
+    }));
+  }
+  if (t === 'STM32_BLUEPILL' || t.includes('BLUEPILL') || t === 'STM32F103') {
+    return STM32_BLUEPILL_PINS.map((p) => ({
+      id: p.name,
+      label: p.name,
+      localPos: p.localPos,
+      voltage: p.voltage,
+      type: p.type,
+      description: p.description,
+    }));
+  }
+  if (t === 'RASPBERRY_PI_4' || t.includes('RPI4')) {
+    return RPI4_PINS.map((p) => ({
+      id: p.name,
+      label: p.name,
+      localPos: p.localPos,
+      voltage: p.voltage,
+      type: p.type,
+      description: p.description,
+    }));
+  }
+  if (t === 'ESP32_DEVKIT' || t === 'ESP32_S3' || t === 'ESP32_C3') {
+    return ESP32_PINS.map((p) => {
+      const meta = ESP32_PIN_METADATA[p.name];
+      return {
+        id: p.name,
+        label: meta?.label || p.name,
+        localPos: p.localPos,
+        voltage: meta?.voltage || '3.3V',
+        type: meta?.type || 'GPIO',
+        description: meta?.description,
+      };
+    });
   }
   if (t === 'RASPBERRY_PI_PICO' || t === 'RASPBERRY_PI_PICO2') {
-    return PICO_PINS.map((p) => ({ id: p.name, label: p.name, localPos: p.localPos }));
+    return PICO_PINS.map((p) => {
+      const meta = PICO_PIN_METADATA[p.name];
+      return {
+        id: p.name,
+        label: meta?.label || p.name,
+        localPos: p.localPos,
+        voltage: meta?.voltage || '3.3V',
+        type: meta?.type || 'GPIO',
+        description: meta?.description,
+      };
+    });
   }
   if (t === 'TIMER_555' || t === 'DIP_IC' || (t.includes('OPAMP') && !t.includes('324')) || t.includes('COMPARATOR')) {
     const pinNames = t.includes('358')
@@ -989,8 +1223,10 @@ export function ComponentPinLabelsOverlay({
           hoveredPinName?.toLowerCase() === p.label.toLowerCase();
 
         // Staggered Y elevation to prevent overlap on tight header rows
-        const elevationY = isHovered ? 4.2 : 3.0 + (idx % 2) * 2.0;
+        const elevationY = isHovered ? 5.2 : 3.0 + (idx % 2) * 2.0;
         const labelText = p.label || (p as unknown as { name?: string }).name || p.id;
+        const voltage = p.voltage || (p.id.includes('3V') || p.id.includes('3.3') ? '3.3V' : p.id.includes('5V') ? '5V' : p.id.includes('GND') ? '0V' : undefined);
+        const pinType = p.type || (p.id.includes('GND') ? 'GND' : p.id.includes('V') ? 'PWR' : undefined);
 
         return (
           <Html
@@ -998,17 +1234,53 @@ export function ComponentPinLabelsOverlay({
             position={[p.localPos[0], p.localPos[1] + elevationY, p.localPos[2]]}
             center
             distanceFactor={85}
-            style={{ pointerEvents: 'none', userSelect: 'none', zIndex: 9999 }}
+            style={{ pointerEvents: 'none', userSelect: 'none', zIndex: isHovered ? 99999 : 9999 }}
           >
-            <div
-              className={`px-2 py-0.5 rounded font-mono font-bold text-[11px] tracking-wide whitespace-nowrap shadow-2xl border transition-all ${
-                isHovered
-                  ? 'bg-slate-950 text-amber-300 border-amber-400 ring-2 ring-white/90 shadow-amber-500/60 scale-110 z-50'
-                  : 'bg-slate-900/95 text-cyan-300 border-cyan-500/70 shadow-black/90'
-              }`}
-            >
-              {labelText}
-            </div>
+            {isHovered ? (
+              /* Rich, Crisp Glassmorphism Datasheet Callout Card */
+              <div className="bg-slate-950/95 text-slate-100 rounded-lg p-2 shadow-2xl border border-cyan-400/80 ring-2 ring-cyan-400/40 backdrop-blur-md min-w-[130px] max-w-[210px] transition-all transform scale-110 pointer-events-none select-none">
+                <div className="flex items-center justify-between gap-1.5 border-b border-slate-800 pb-1 mb-1">
+                  <div className="font-mono font-extrabold text-[11px] text-amber-300 tracking-wide flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
+                    {labelText}
+                  </div>
+                  {voltage && (
+                    <span
+                      className={`px-1.5 py-0.2 rounded text-[9px] font-bold font-mono ${
+                        voltage.includes('5V')
+                          ? 'bg-emerald-950 text-emerald-300 border border-emerald-500/50'
+                          : voltage.includes('3.3V') || voltage.includes('3V')
+                          ? 'bg-cyan-950 text-cyan-300 border border-cyan-500/50'
+                          : voltage.includes('0V') || voltage.includes('GND')
+                          ? 'bg-slate-800 text-slate-300 border border-slate-600'
+                          : 'bg-amber-950 text-amber-300 border border-amber-500/50'
+                      }`}
+                    >
+                      {voltage}
+                    </span>
+                  )}
+                </div>
+                <div className="flex flex-wrap items-center gap-1">
+                  {pinType && (
+                    <span className="px-1.5 py-0.2 rounded text-[8.5px] font-extrabold font-mono tracking-wider uppercase bg-indigo-950 text-indigo-300 border border-indigo-500/40">
+                      {pinType}
+                    </span>
+                  )}
+                  {p.description && (
+                    <span className="text-[9.5px] text-slate-300 leading-tight">
+                      {p.description}
+                    </span>
+                  )}
+                </div>
+              </div>
+            ) : (
+              /* Compact readable badge when user presses [L] showAll */
+              <div
+                className="px-2 py-0.5 rounded font-mono font-bold text-[11px] tracking-wide whitespace-nowrap shadow-2xl border transition-all bg-slate-900/95 text-cyan-300 border-cyan-500/70 shadow-black/90"
+              >
+                {labelText}
+              </div>
+            )}
           </Html>
         );
       })}
@@ -1678,14 +1950,35 @@ export function Studio3DCanvas({
         ly = np.localPos[1] + 4.3;
         lz = np.localPos[2];
       }
-    } else if (comp.type === 'ESP32_DEVKIT') {
+    } else if (comp.type === 'ESP32_DEVKIT' || comp.type === 'ESP32_S3' || comp.type === 'ESP32_C3') {
       const ep = ESP32_PINS.find((p) => p.name === pinId);
       if (ep) {
         lx = ep.localPos[0];
         ly = ep.localPos[1] + 4.3;
         lz = ep.localPos[2];
       }
-    } else if (comp.type === 'RASPBERRY_PI_PICO') {
+    } else if (comp.type === 'ESP8266_NODEMCU' || comp.type.includes('NODEMCU')) {
+      const np = NODEMCU_PINS.find((p) => p.name === pinId);
+      if (np) {
+        lx = np.localPos[0];
+        ly = np.localPos[1] + 4.3;
+        lz = np.localPos[2];
+      }
+    } else if (comp.type === 'STM32_BLUEPILL' || comp.type === 'STM32F103' || comp.type.includes('BLUEPILL')) {
+      const sp = STM32_BLUEPILL_PINS.find((p) => p.name === pinId);
+      if (sp) {
+        lx = sp.localPos[0];
+        ly = sp.localPos[1] + 4.3;
+        lz = sp.localPos[2];
+      }
+    } else if (comp.type === 'RASPBERRY_PI_4' || comp.type.includes('RPI4')) {
+      const rp = RPI4_PINS.find((p) => p.name === pinId || String(p.pinNumber) === pinId);
+      if (rp) {
+        lx = rp.localPos[0];
+        ly = rp.localPos[1] + 4.3;
+        lz = rp.localPos[2];
+      }
+    } else if (comp.type === 'RASPBERRY_PI_PICO' || comp.type === 'RASPBERRY_PI_PICO2') {
       const pp = PICO_PINS.find((p) => p.name === pinId || p.altNames?.includes(pinId));
       if (pp) {
         lx = pp.localPos[0];
@@ -2954,7 +3247,7 @@ export function Studio3DCanvas({
             );
           }
 
-          if (comp.type === 'RASPBERRY_PI_PICO') {
+          if (comp.type === 'RASPBERRY_PI_PICO' || comp.type === 'RASPBERRY_PI_PICO2') {
             const isBurned = Boolean(simState?.status === 'BURNED' || simState?.burned);
             return (
               <group
@@ -2968,6 +3261,96 @@ export function Studio3DCanvas({
               >
                 {isBurned && <BurnSmokeFX position={[0, 6, 0]} heightOffset={2} />}
                 <RaspberryPiPico3D
+                  position={pos}
+                  rotation={rot}
+                  isSelected={isSelected}
+                  isUsbPlugged={comp.parameters?.usbPlugged !== false}
+                  onToggleUsb={() => toggleUsb(comp.id)}
+                  isPowered={!isBurned && comp.parameters?.usbPlugged !== false}
+                  hoveredPin={hoveredPinInfo?.compId === comp.id ? hoveredPinInfo.pinName : null}
+                  onHoverPin={(pinName) =>
+                    setHoveredPinInfo(pinName ? { compId: comp.id, pinName } : null)
+                  }
+                  onPinClick={(pinName, wPos) => handlePinClick(comp.id, pinName, wPos)}
+                />
+              </group>
+            );
+          }
+
+          if (comp.type === 'ESP8266_NODEMCU' || comp.type.includes('NODEMCU')) {
+            const isBurned = Boolean(simState?.status === 'BURNED' || simState?.burned);
+            return (
+              <group
+                key={comp.id}
+                onPointerDown={handleCompPointerDown}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelectComponent(comp.id);
+                  onSelectWire(null);
+                }}
+              >
+                {isBurned && <BurnSmokeFX position={[0, 6, 0]} heightOffset={2} />}
+                <NodeMcuEsp8266_3D
+                  position={pos}
+                  rotation={rot}
+                  isSelected={isSelected}
+                  isUsbPlugged={comp.parameters?.usbPlugged !== false}
+                  onToggleUsb={() => toggleUsb(comp.id)}
+                  isPowered={!isBurned && comp.parameters?.usbPlugged !== false}
+                  hoveredPin={hoveredPinInfo?.compId === comp.id ? hoveredPinInfo.pinName : null}
+                  onHoverPin={(pinName) =>
+                    setHoveredPinInfo(pinName ? { compId: comp.id, pinName } : null)
+                  }
+                  onPinClick={(pinName, wPos) => handlePinClick(comp.id, pinName, wPos)}
+                />
+              </group>
+            );
+          }
+
+          if (comp.type === 'STM32F103' || comp.type === 'STM32_BLUEPILL' || comp.type.includes('BLUEPILL')) {
+            const isBurned = Boolean(simState?.status === 'BURNED' || simState?.burned);
+            return (
+              <group
+                key={comp.id}
+                onPointerDown={handleCompPointerDown}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelectComponent(comp.id);
+                  onSelectWire(null);
+                }}
+              >
+                {isBurned && <BurnSmokeFX position={[0, 6, 0]} heightOffset={2} />}
+                <Stm32BluePill_3D
+                  position={pos}
+                  rotation={rot}
+                  isSelected={isSelected}
+                  isUsbPlugged={comp.parameters?.usbPlugged !== false}
+                  onToggleUsb={() => toggleUsb(comp.id)}
+                  isPowered={!isBurned && comp.parameters?.usbPlugged !== false}
+                  hoveredPin={hoveredPinInfo?.compId === comp.id ? hoveredPinInfo.pinName : null}
+                  onHoverPin={(pinName) =>
+                    setHoveredPinInfo(pinName ? { compId: comp.id, pinName } : null)
+                  }
+                  onPinClick={(pinName, wPos) => handlePinClick(comp.id, pinName, wPos)}
+                />
+              </group>
+            );
+          }
+
+          if (comp.type === 'RASPBERRY_PI_4' || comp.type.includes('RPI4')) {
+            const isBurned = Boolean(simState?.status === 'BURNED' || simState?.burned);
+            return (
+              <group
+                key={comp.id}
+                onPointerDown={handleCompPointerDown}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelectComponent(comp.id);
+                  onSelectWire(null);
+                }}
+              >
+                {isBurned && <BurnSmokeFX position={[0, 6, 0]} heightOffset={2} />}
+                <RaspberryPi4_3D
                   position={pos}
                   rotation={rot}
                   isSelected={isSelected}

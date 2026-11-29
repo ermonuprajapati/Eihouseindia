@@ -210,34 +210,61 @@ export function RaspberryPiPico3D({
         </mesh>
       )}
 
-      {/* RP2040 Dual-Core MCU (7mm x 7mm QFN-56) */}
-      <mesh position={[0, 1.8, 3]} material={materials.rp2040} castShadow>
-        <boxGeometry args={[7, 0.8, 7]} />
+      {/* RP2040 Dual-Core MCU (7mm x 7mm QFN-56) with laser etching */}
+      <group position={[0, 1.8, 3]}>
+        <mesh material={materials.rp2040} castShadow>
+          <boxGeometry args={[7, 0.8, 7]} />
+        </mesh>
+        <mesh position={[0, 0.41, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[5.5, 5.5]} />
+          <meshStandardMaterial color="#64748B" roughness={0.4} />
+        </mesh>
+      </group>
+
+      {/* 12.000 MHz Crystal Oscillator */}
+      <mesh position={[-5.5, 1.6, 3]} material={materials.usbMetal}>
+        <boxGeometry args={[2.5, 0.6, 3.2]} />
       </mesh>
 
-      {/* SPI Flash Memory IC */}
+      {/* SPI Flash Memory IC (SOIC-8) */}
       <mesh position={[0, 1.7, -7]} material={materials.rp2040} castShadow>
         <boxGeometry args={[5, 0.7, 5]} />
       </mesh>
 
-      {/* Micro-USB Port on Top Edge */}
-      <mesh
-        position={[0, 2.2, -24.5]}
-        material={materials.usbMetal}
-        castShadow
-        onPointerDown={(e) => e.stopPropagation()}
-        onClick={(e) => {
-          e.stopPropagation();
-          onToggleUsb?.();
-        }}
-        onPointerOver={(e) => {
-          e.stopPropagation();
-          setUsbHovered(true);
-        }}
-        onPointerOut={() => setUsbHovered(false)}
-      >
-        <boxGeometry args={[7.5, 3.0, 6]} />
-      </mesh>
+      {/* Micro-USB Port on Top Edge with inner cavity detail */}
+      <group position={[0, 2.2, -24.5]}>
+        <mesh
+          material={materials.usbMetal}
+          castShadow
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleUsb?.();
+          }}
+          onPointerOver={(e) => {
+            e.stopPropagation();
+            setUsbHovered(true);
+          }}
+          onPointerOut={() => setUsbHovered(false)}
+        >
+          <boxGeometry args={[7.5, 3.0, 6]} />
+        </mesh>
+        {/* Recessed black socket cavity on entry */}
+        <mesh position={[0, 0, -3.05]}>
+          <boxGeometry args={[5.6, 1.8, 0.2]} />
+          <meshBasicMaterial color="#0B0F19" />
+        </mesh>
+      </group>
+
+      {/* 3-pin SWD Debug Header at Bottom Edge */}
+      <group position={[0, 1.6, 23.5]}>
+        {[-2.54, 0, 2.54].map((x, idx) => (
+          <mesh key={`swd-${idx}`} position={[x, 0.5, 0]}>
+            <cylinderGeometry args={[0.3, 0.3, 2.2, 8]} />
+            <meshStandardMaterial color="#F59E0B" metalness={0.85} roughness={0.2} />
+          </mesh>
+        ))}
+      </group>
 
       {/* Interactive Micro-USB Cable Plug */}
       {!suppressExternalCables && (

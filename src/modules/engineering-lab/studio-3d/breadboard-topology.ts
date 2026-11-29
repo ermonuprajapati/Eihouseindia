@@ -57,6 +57,16 @@ export function getComponentFootprint(type: string): { halfW: number; halfD: num
     case 'ESP32_S3':
     case 'ESP32_C3':
       return { halfW: 27.5, halfD: 14.0 };
+    case 'ESP8266_NODEMCU':
+    case 'NODEMCU':
+      return { halfW: 24.5, halfD: 12.7 };
+    case 'STM32_BLUEPILL':
+    case 'STM32F103':
+    case 'BLUEPILL':
+      return { halfW: 26.7, halfD: 11.5 };
+    case 'RASPBERRY_PI_4':
+    case 'RPI4':
+      return { halfW: 42.5, halfD: 28.0 };
     case 'RASPBERRY_PI_PICO':
     case 'RASPBERRY_PI_PICO2':
       return { halfW: 25.5, halfD: 10.5 };
@@ -472,11 +482,19 @@ export function getComponentPinOffsets(type: string): Array<{ x: number; z: numb
     }
     return pins;
   }
-  if (t === 'ESP32_DEVKIT') {
+  if (t === 'ESP32_DEVKIT' || t === 'ESP8266_NODEMCU' || t.includes('NODEMCU')) {
     const pins: Array<{ x: number; z: number }> = [];
     for (let i = 0; i < 15; i++) {
       pins.push({ x: -17.78 + i * 2.54, z: -11.43 });
       pins.push({ x: 17.78 - i * 2.54, z: 11.43 });
+    }
+    return pins;
+  }
+  if (t === 'STM32_BLUEPILL' || t === 'STM32F103' || t.includes('BLUEPILL')) {
+    const pins: Array<{ x: number; z: number }> = [];
+    for (let i = 0; i < 20; i++) {
+      pins.push({ x: -24.13 + i * 2.54, z: -7.62 });
+      pins.push({ x: 24.13 - i * 2.54, z: 7.62 });
     }
     return pins;
   }

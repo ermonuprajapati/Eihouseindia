@@ -22,7 +22,10 @@ import { ArduinoUno3D } from './models/ArduinoUno3D';
 import { ArduinoMega3D } from './models/ArduinoMega3D';
 import { ArduinoNano3D } from './models/ArduinoNano3D';
 import { Esp32DevKit3D } from './models/Esp32DevKit3D';
+import { NodeMcuEsp8266_3D } from './models/NodeMcuEsp8266_3D';
 import { RaspberryPiPico3D } from './models/RaspberryPiPico3D';
+import { Stm32BluePill_3D } from './models/Stm32BluePill_3D';
+import { RaspberryPi4_3D } from './models/RaspberryPi4_3D';
 import { CapacitorElectrolytic3D } from './models/CapacitorElectrolytic3D';
 import { CapacitorCeramic3D } from './models/CapacitorCeramic3D';
 import { Potentiometer3D } from './models/Potentiometer3D';
@@ -52,7 +55,10 @@ export type Canonical3DModelType =
   | 'ARDUINO_MEGA'
   | 'ARDUINO_NANO'
   | 'ESP32_DEVKIT'
+  | 'ESP8266_NODEMCU'
   | 'RASPBERRY_PI_PICO'
+  | 'STM32_BLUEPILL'
+  | 'RASPBERRY_PI_4'
   | 'SERVO_SG90'
   | 'LCD_1602'
   | 'BLUETOOTH_HC05'
@@ -100,7 +106,7 @@ export function resolve3DModelType(
     return 'HC_SR04';
   }
 
-  // 3. Microcontroller Dev Boards (Strict Priority before IC/DIP)
+  // 3. Microcontroller Dev Boards & Single Board Computers (Strict Priority before IC/DIP)
   if (type.includes('MEGA') || fp.includes('MEGA') || model3d.includes('mega')) {
     return 'ARDUINO_MEGA';
   }
@@ -110,8 +116,17 @@ export function resolve3DModelType(
   if (type.includes('ARDUINO') || type === 'MCU_ARDUINO_UNO' || fp.includes('ARDUINO') || model3d.includes('uno')) {
     return 'ARDUINO_UNO';
   }
+  if (type.includes('NODEMCU') || (type.includes('ESP8266') && !type.includes('ESP-01')) || model3d.includes('nodemcu')) {
+    return 'ESP8266_NODEMCU';
+  }
   if (type.includes('ESP32') || type.includes('ESP8266') || fp.includes('ESP32') || model3d.includes('esp32')) {
     return 'ESP32_DEVKIT';
+  }
+  if (type.includes('STM32') || type.includes('BLUEPILL') || type.includes('BLUE_PILL') || model3d.includes('stm32') || model3d.includes('bluepill')) {
+    return 'STM32_BLUEPILL';
+  }
+  if (type.includes('RPI4') || type.includes('RASPBERRY_PI_4') || type.includes('PI_4') || model3d.includes('rpi4') || model3d.includes('pi4')) {
+    return 'RASPBERRY_PI_4';
   }
   if (type.includes('PICO') || type.includes('RP2040') || fp.includes('PICO') || model3d.includes('pico')) {
     return 'RASPBERRY_PI_PICO';
@@ -431,6 +446,60 @@ export function SharedComponent3D({
     case 'ESP32_DEVKIT': {
       return (
         <Esp32DevKit3D
+          position={position}
+          rotation={rotation}
+          isSelected={isSelected}
+          isPowered={!isBurned}
+          isUsbPlugged={parameters.usbPlugged !== false}
+          hideExternalCables={suppressCables}
+          isPcbAssemblyMode={isPcbMode}
+          usbConnected={suppressCables ? false : usbConnected}
+          hoveredPin={hoveredPin}
+          onHoverPin={onHoverPin}
+          onPinClick={onPinClick}
+        />
+      );
+    }
+
+    case 'ESP8266_NODEMCU': {
+      return (
+        <NodeMcuEsp8266_3D
+          position={position}
+          rotation={rotation}
+          isSelected={isSelected}
+          isPowered={!isBurned}
+          isUsbPlugged={parameters.usbPlugged !== false}
+          hideExternalCables={suppressCables}
+          isPcbAssemblyMode={isPcbMode}
+          usbConnected={suppressCables ? false : usbConnected}
+          hoveredPin={hoveredPin}
+          onHoverPin={onHoverPin}
+          onPinClick={onPinClick}
+        />
+      );
+    }
+
+    case 'STM32_BLUEPILL': {
+      return (
+        <Stm32BluePill_3D
+          position={position}
+          rotation={rotation}
+          isSelected={isSelected}
+          isPowered={!isBurned}
+          isUsbPlugged={parameters.usbPlugged !== false}
+          hideExternalCables={suppressCables}
+          isPcbAssemblyMode={isPcbMode}
+          usbConnected={suppressCables ? false : usbConnected}
+          hoveredPin={hoveredPin}
+          onHoverPin={onHoverPin}
+          onPinClick={onPinClick}
+        />
+      );
+    }
+
+    case 'RASPBERRY_PI_4': {
+      return (
+        <RaspberryPi4_3D
           position={position}
           rotation={rotation}
           isSelected={isSelected}

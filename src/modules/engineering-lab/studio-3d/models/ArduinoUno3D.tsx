@@ -291,24 +291,41 @@ export function ArduinoUno3D({
         </mesh>
       )}
 
-      {/* USB Type-B Port on Board (Metallic silver block) */}
-      <mesh
-        position={[-28, 5.5, -14]}
-        material={materials.usbMetal}
-        castShadow
-        onPointerDown={(e) => e.stopPropagation()}
-        onClick={(e) => {
-          e.stopPropagation();
-          onToggleUsb?.();
-        }}
-        onPointerOver={(e) => {
-          e.stopPropagation();
-          setUsbHovered(true);
-        }}
-        onPointerOut={() => setUsbHovered(false)}
-      >
-        <boxGeometry args={[14, 11, 12]} />
-      </mesh>
+      {/* USB Type-B Port on Board (Metallic silver shell with inner connector detail) */}
+      <group position={[-28, 5.5, -14]}>
+        <mesh
+          material={materials.usbMetal}
+          castShadow
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleUsb?.();
+          }}
+          onPointerOver={(e) => {
+            e.stopPropagation();
+            setUsbHovered(true);
+          }}
+          onPointerOut={() => setUsbHovered(false)}
+        >
+          <boxGeometry args={[14, 11, 12]} />
+        </mesh>
+        {/* Recessed black socket cavity on left entry */}
+        <mesh position={[-7.05, 0, 0]}>
+          <boxGeometry args={[0.2, 9.0, 10.0]} />
+          <meshBasicMaterial color="#0B0F19" />
+        </mesh>
+        {/* White plastic internal tongue */}
+        <mesh position={[-5.8, -1.5, 0]}>
+          <boxGeometry args={[2.5, 1.4, 7.0]} />
+          <meshStandardMaterial color="#F8FAFC" roughness={0.3} />
+        </mesh>
+        {/* 4 Gold contact spring leaf pins */}
+        {[-2.25, -0.75, 0.75, 2.25].map((z, idx) => (
+          <mesh key={`usb-pin-${idx}`} position={[-5.0, -0.7, z]} material={materials.goldPin}>
+            <boxGeometry args={[1.5, 0.2, 0.5]} />
+          </mesh>
+        ))}
+      </group>
 
       {/* EI House Interactive USB Type-B Cable Plug */}
       {!suppressExternalCables && (
@@ -374,6 +391,10 @@ export function ArduinoUno3D({
         <cylinderGeometry args={[4.2, 4.2, 0.4, 24]} />
         <meshStandardMaterial color="#0A0A0A" />
       </mesh>
+      {/* Inner 2.1mm center metallic ground pin */}
+      <mesh position={[-32.0, 5.5, 15]} rotation={[0, 0, Math.PI / 2]} material={materials.usbMetal}>
+        <cylinderGeometry args={[1.05, 1.05, 4.5, 16]} />
+      </mesh>
       {/* DC Barrel Jack Cable Plug when active */}
       {isDcJackPlugged && !suppressExternalCables && (
         <group position={[-27, 5.5, 15]}>
@@ -391,15 +412,73 @@ export function ArduinoUno3D({
         </group>
       )}
 
-      {/* ATmega328P DIP-28 IC Package */}
-      <mesh position={[8, 3.2, 8]} material={materials.icPlastic} castShadow>
-        <boxGeometry args={[35, 3.5, 8.5]} />
+      {/* AMS1117-5.0 Voltage Regulator with metal heatsink tab */}
+      <group position={[-16, 2.2, 4]}>
+        <mesh material={materials.icPlastic}>
+          <boxGeometry args={[6.5, 1.6, 3.5]} />
+        </mesh>
+        <mesh position={[0, 0.6, 1.8]} material={materials.usbMetal}>
+          <boxGeometry args={[3.2, 0.4, 1.4]} />
+        </mesh>
+        {[-2.0, 0, 2.0].map((lx, idx) => (
+          <mesh key={`ams-lead-${idx}`} position={[lx, -0.4, -2.1]} material={materials.usbMetal}>
+            <boxGeometry args={[0.8, 0.3, 1.0]} />
+          </mesh>
+        ))}
+      </group>
+
+      {/* ATmega16U2 USB-Serial MCU in QFN-32 package */}
+      <mesh position={[-16, 2.0, -8]} material={materials.icPlastic}>
+        <boxGeometry args={[5, 1.0, 5]} />
+      </mesh>
+      {/* 12MHz Quartz Crystal for USB-Serial */}
+      <mesh position={[-21, 2.2, -9]} rotation={[0, 0, Math.PI / 2]} material={materials.usbMetal}>
+        <cylinderGeometry args={[1.5, 1.5, 4.5, 12]} />
       </mesh>
 
-      {/* 16MHz Quartz Crystal Oscillator */}
-      <mesh position={[-10, 2.5, -5]} rotation={[0, 0, Math.PI / 2]} material={materials.usbMetal}>
-        <cylinderGeometry args={[2.5, 2.5, 8, 16]} />
-      </mesh>
+      {/* ATmega328P DIP-28 IC Package with socket, notch, pin 1 dot, and 28 metallic leads */}
+      <group position={[8, 3.2, 8]}>
+        {/* Black plastic DIP body */}
+        <mesh material={materials.icPlastic} castShadow>
+          <boxGeometry args={[35.5, 3.5, 8.5]} />
+        </mesh>
+        {/* Semi-circular notch on pin 1 end (left edge) */}
+        <mesh position={[-17.75, 1.2, 0]} rotation={[0, 0, Math.PI / 2]}>
+          <cylinderGeometry args={[1.2, 1.2, 0.4, 16, 1, false, 0, Math.PI]} />
+          <meshBasicMaterial color="#0F172A" />
+        </mesh>
+        {/* Pin 1 indentation dot */}
+        <mesh position={[-15.0, 1.76, 2.8]}>
+          <cylinderGeometry args={[0.5, 0.5, 0.1, 12]} />
+          <meshBasicMaterial color="#475569" />
+        </mesh>
+        {/* Printed laser marking */}
+        <mesh position={[0, 1.76, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[26, 4]} />
+          <meshBasicMaterial color="#CBD5E1" transparent opacity={0.3} depthWrite={false} />
+        </mesh>
+        {/* 28 Metallic lead pins entering DIP socket */}
+        {Array.from({ length: 14 }).map((_, idx) => {
+          const px = -16.51 + idx * 2.54;
+          return (
+            <group key={`dip-pin-${idx}`}>
+              <mesh position={[px, -1.2, -4.6]} material={materials.usbMetal}>
+                <boxGeometry args={[0.6, 2.4, 0.8]} />
+              </mesh>
+              <mesh position={[px, -1.2, 4.6]} material={materials.usbMetal}>
+                <boxGeometry args={[0.6, 2.4, 0.8]} />
+              </mesh>
+            </group>
+          );
+        })}
+      </group>
+
+      {/* 16MHz Quartz Crystal Oscillator with Stamped Casing */}
+      <group position={[-10, 2.5, -5]}>
+        <mesh rotation={[0, 0, Math.PI / 2]} material={materials.usbMetal}>
+          <cylinderGeometry args={[2.5, 2.5, 8, 16]} />
+        </mesh>
+      </group>
 
       {/* Surface Mount LEDs */}
       {/* 1. ON (Power) LED at [-14, 2.0, -8] */}
@@ -426,14 +505,16 @@ export function ArduinoUno3D({
         <boxGeometry args={[1.2, 0.5, 0.8]} />
       </mesh>
 
-      {/* Reset Pushbutton */}
-      <mesh position={[-25, 3, -2]} material={materials.headerPlastic}>
-        <boxGeometry args={[6, 4, 6]} />
-      </mesh>
-      <mesh position={[-25, 5.2, -2]}>
-        <cylinderGeometry args={[1.5, 1.5, 1, 16]} />
-        <meshStandardMaterial color="#EF4444" />
-      </mesh>
+      {/* Reset Pushbutton with metal bracket */}
+      <group position={[-25, 2.6, -2]}>
+        <mesh material={materials.usbMetal}>
+          <boxGeometry args={[6.2, 2.5, 6.2]} />
+        </mesh>
+        <mesh position={[0, 1.8, 0]}>
+          <cylinderGeometry args={[1.6, 1.6, 1.2, 16]} />
+          <meshStandardMaterial color="#DC2626" roughness={0.4} />
+        </mesh>
+      </group>
 
       {/* Female Pin Header Strips */}
       {/* Top Header Block */}

@@ -79,7 +79,10 @@ export function mapCircuitCompTo3DType(comp: CircuitComponent): string {
   if (type.includes('MEGA') || model3d.includes('mega')) return 'ARDUINO_MEGA';
   if (type.includes('ARDUINO_NANO') || model3d.includes('nano')) return 'ARDUINO_NANO';
   if (type.includes('ARDUINO') || type === 'MCU_ARDUINO_UNO' || model3d.includes('uno')) return 'ARDUINO_UNO';
+  if (type.includes('NODEMCU') || (type.includes('ESP8266') && !type.includes('ESP-01')) || model3d.includes('nodemcu')) return 'ESP8266_NODEMCU';
   if (type.includes('ESP32') || model3d.includes('esp32')) return 'ESP32_DEVKIT';
+  if (type.includes('STM32') || type.includes('BLUEPILL') || model3d.includes('stm32') || model3d.includes('bluepill')) return 'STM32_BLUEPILL';
+  if (type.includes('RPI4') || type.includes('RASPBERRY_PI_4') || type.includes('PI_4') || model3d.includes('rpi4')) return 'RASPBERRY_PI_4';
   if (type.includes('PICO') || model3d.includes('pico')) return 'RASPBERRY_PI_PICO';
   if (type.includes('BATTERY') || type === 'DC_VOLTAGE') return 'BATTERY_9V';
   if (type.includes('LED_RGB') || type.includes('RGB')) return 'LED_RGB';
