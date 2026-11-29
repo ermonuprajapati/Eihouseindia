@@ -9,6 +9,7 @@ import {
   CircuitWire,
   GuidedExperiment,
   SimulationWaveformPoint,
+  WireInteractionMode,
 } from '@/modules/engineering-lab/types';
 import { TEMPLATE_555_ASTABLE } from '@/modules/engineering-lab/templates/starter-templates';
 import { CircuitSolver, SolverStepResult } from '@/modules/engineering-lab/circuit-engine/circuit-solver';
@@ -21,6 +22,7 @@ import { SchematicCanvas } from './Canvas/SchematicCanvas';
 import { ComponentBrowser } from './Panels/ComponentBrowser';
 import { PropertiesInspector } from './Panels/PropertiesInspector';
 import { LabStatusBar } from './StatusBar/LabStatusBar';
+import { MobileLabControlDock } from './Shared/MobileLabControlDock';
 import { toast } from 'sonner';
 import { RefreshCw, Crosshair } from 'lucide-react';
 import { QuickProbeOverlay } from './Panels/VirtualInstruments/QuickProbeOverlay';
@@ -273,6 +275,7 @@ export function EngineeringLabApp() {
   const [isCommunityModalOpen, setIsCommunityModalOpen] = useState(false);
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [isQuickProbeOpen, setIsQuickProbeOpen] = useState(false);
+  const [schematicToolMode, setSchematicToolMode] = useState<WireInteractionMode>('select');
 
   // Load layout preferences, sync active tab, and restore saved project from localStorage on mount
   useEffect(() => {
@@ -1315,13 +1318,15 @@ export function EngineeringLabApp() {
                 onBatchUpdatePositions={handleBatchUpdatePositions}
                 onBatchDelete={handleBatchDelete}
                 onAutoAnnotate={handleAutoAnnotate}
+                activeToolMode={schematicToolMode}
+                onToolModeChange={setSchematicToolMode}
               />
 
               {/* Quick-Probe Trigger Button & Overlay */}
               <button
                 type="button"
                 onClick={() => setIsQuickProbeOpen((o) => !o)}
-                className={`absolute bottom-4 left-3 sm:left-56 z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-mono text-xs font-bold cursor-pointer transition-all shadow-xl backdrop-blur ${
+                className={`hidden lg:flex absolute bottom-4 left-3 sm:left-56 z-20 items-center gap-1.5 px-3 py-1.5 rounded-lg font-mono text-xs font-bold cursor-pointer transition-all shadow-xl backdrop-blur ${
                   isQuickProbeOpen
                     ? 'bg-cyan-600 text-white border border-cyan-400'
                     : 'bg-slate-900/90 text-cyan-300 border border-slate-700 hover:bg-slate-800'
@@ -1387,7 +1392,7 @@ export function EngineeringLabApp() {
             <button
               type="button"
               onClick={() => setIsQuickProbeOpen((o) => !o)}
-              className={`absolute bottom-4 left-3 sm:left-64 z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-mono text-xs font-bold cursor-pointer transition-all shadow-xl backdrop-blur ${
+              className={`hidden lg:flex absolute bottom-4 left-3 sm:left-64 z-20 items-center gap-1.5 px-3 py-1.5 rounded-lg font-mono text-xs font-bold cursor-pointer transition-all shadow-xl backdrop-blur ${
                 isQuickProbeOpen
                   ? 'bg-cyan-600 text-white border border-cyan-400'
                   : 'bg-slate-900/90 text-cyan-300 border border-slate-700 hover:bg-slate-800'
@@ -1577,6 +1582,12 @@ export function EngineeringLabApp() {
               />
             </main>
 
+            {isInspectorOpen && (
+              <div
+                className="fixed inset-0 bg-black/50 z-30 lg:hidden"
+                onClick={() => setIsInspectorOpen(false)}
+              />
+            )}
             <PropertiesInspector
               component={selectedComponent}
               selectedWire={selectedWire}
@@ -1744,6 +1755,33 @@ export function EngineeringLabApp() {
         isOpen={isShareModalOpen}
         onClose={() => setIsShareModalOpen(false)}
         project={project}
+      />
+
+      {/* Mobile & Tablet Full Interactive Control Dock (< lg: < 1024px) */}
+      <MobileLabControlDock
+        activeMode={activeMode}
+        isSimulating={isSimulating}
+        onToggleSimulation={handleToggleSimulation}
+        canUndo={undoStack.length > 0}
+        onUndo={handleUndo}
+        canRedo={redoStack.length > 0}
+        onRedo={handleRedo}
+        isBrowserOpen={isBrowserOpen}
+        onToggleBrowser={() => setIsBrowserOpen((o) => !o)}
+        isInspectorOpen={isInspectorOpen}
+        onToggleInspector={() => setIsInspectorOpen((o) => !o)}
+        selectedCompId={selectedCompId}
+        selectedWireId={selectedWireId}
+        onRotateComponent={handleRotateComponent}
+        onMirrorComponent={handleMirrorComponent}
+        onDuplicateComponent={handleDuplicateComponent}
+        onDeleteComponent={handleDeleteComponent}
+        onDeleteWire={handleDeleteWire}
+        isQuickProbeOpen={isQuickProbeOpen}
+        onToggleQuickProbe={() => setIsQuickProbeOpen((o) => !o)}
+        componentCount={project.components.length}
+        toolMode={schematicToolMode}
+        onToggleToolMode={() => setSchematicToolMode((m) => (m === 'wire' ? 'select' : 'wire'))}
       />
 
       {/* Bottom Status Bar */}

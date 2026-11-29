@@ -348,7 +348,7 @@ export function LabHeader({
           )}
         </div>
 
-        {/* Mobile & Tablet Slide-Over Drawer Toggles (< lg: < 1024px, hidden on small mobile) */}
+        {/* Mobile & Tablet Slide-Over Drawer Toggles (< lg: < 1024px, hidden on phones where bottom dock is present) */}
         <div className="hidden sm:flex lg:hidden items-center gap-0.5 shrink-0">
           {onToggleBrowser && (
             <button
@@ -845,11 +845,11 @@ export function LabHeader({
         {onOpenShareModal && (
           <button
             onClick={onOpenShareModal}
-            className="px-2.5 py-1 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white rounded font-semibold text-[11px] flex items-center gap-1 shadow-md shadow-emerald-950/40 border border-emerald-500/30 transition-all shrink-0 hover:scale-102 whitespace-nowrap"
+            className="px-1.5 sm:px-2.5 py-1 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white rounded font-semibold text-[11px] flex items-center justify-center gap-1 shadow-md shadow-emerald-950/40 border border-emerald-500/30 transition-all shrink-0 hover:scale-102 whitespace-nowrap"
             title="Share Project Link, Embed Snippet or Publish to Community Web"
           >
             <Share2 className="w-3.5 h-3.5 shrink-0" />
-            <span className="inline">Share</span>
+            <span className="hidden sm:inline">Share</span>
           </button>
         )}
       </div>

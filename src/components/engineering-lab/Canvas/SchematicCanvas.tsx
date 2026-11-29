@@ -108,6 +108,8 @@ export interface SchematicCanvasProps {
   onBatchUpdatePositions?: (updates: { id: string; x: number; y: number }[]) => void;
   onBatchDelete?: (compIds: string[], wireIds: string[]) => void;
   onAutoAnnotate?: () => void;
+  activeToolMode?: WireInteractionMode;
+  onToolModeChange?: (mode: WireInteractionMode) => void;
 }
 
 import { getPinWorldCoord } from '@/modules/engineering-lab/circuit-engine/schematic-erc';
@@ -224,11 +226,18 @@ export function SchematicCanvas({
   onBatchUpdatePositions,
   onBatchDelete,
   onAutoAnnotate,
+  activeToolMode,
+  onToolModeChange,
 }: SchematicCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   // Tool Modes ('select' | 'wire' | 'pan' | 'delete' | 'net_highlight')
-  const [toolMode, setToolMode] = useState<WireInteractionMode>('select');
+  const [internalToolMode, setInternalToolMode] = useState<WireInteractionMode>('select');
+  const toolMode = activeToolMode !== undefined ? activeToolMode : internalToolMode;
+  const setToolMode = (mode: WireInteractionMode) => {
+    setInternalToolMode(mode);
+    if (onToolModeChange) onToolModeChange(mode);
+  };
   const [activeRoutingStyle, setActiveRoutingStyle] = useState<WireRoutingStyle>('orthogonal');
   const [elbowOrientation, setElbowOrientation] = useState<ElbowOrientation>('horizontal-first');
 
@@ -431,6 +440,13 @@ export function SchematicCanvas({
 
     toast.success('Zoomed to fit all components');
   }, [components]);
+
+  // Global & Mobile Zoom Fit listener
+  useEffect(() => {
+    const handleZoomFitEvent = () => handleZoomToFit();
+    window.addEventListener('ei:lab:zoom-fit', handleZoomFitEvent);
+    return () => window.removeEventListener('ei:lab:zoom-fit', handleZoomFitEvent);
+  }, [handleZoomToFit]);
 
   // Bulk Alignment Tools
   const handleAlign = (alignment: 'left' | 'right' | 'top' | 'bottom' | 'centerX' | 'centerY') => {
@@ -872,6 +888,83 @@ export function SchematicCanvas({
     setZoom((prev) => Math.max(0.4, Math.min(2.5, prev * factor)));
   };
 
+  // Mobile / Tablet Touch Gestures State & Handlers
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const touchPanStartRef = useRef<{ x: number; y: number } | null>(null);
+  const pinchStartDistRef = useRef<number | null>(null);
+  const pinchStartZoomRef = useRef<number>(1);
+  const isTouchPanningRef = useRef<boolean>(false);
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    if (e.touches.length === 2) {
+      isTouchPanningRef.current = false;
+      const t0 = e.touches[0];
+      const t1 = e.touches[1];
+      const dist = Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY);
+      pinchStartDistRef.current = dist;
+      pinchStartZoomRef.current = zoom;
+      return;
+    }
+
+    if (e.touches.length === 1) {
+      const t = e.touches[0];
+      touchStartRef.current = { x: t.clientX, y: t.clientY };
+      touchPanStartRef.current = { x: t.clientX - pan.x, y: t.clientY - pan.y };
+      // Panning engages only after exceeding a 5px drag threshold to prevent accidental pans on clean taps
+      isTouchPanningRef.current = false;
+    }
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (e.touches.length === 2 && pinchStartDistRef.current !== null) {
+      const t0 = e.touches[0];
+      const t1 = e.touches[1];
+      const dist = Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY);
+      const scale = dist / pinchStartDistRef.current;
+      const nextZoom = Math.max(0.4, Math.min(2.5, pinchStartZoomRef.current * scale));
+      setZoom(nextZoom);
+      return;
+    }
+
+    if (e.touches.length === 1 && touchStartRef.current && touchPanStartRef.current) {
+      const t = e.touches[0];
+      const moveDist = Math.hypot(t.clientX - touchStartRef.current.x, t.clientY - touchStartRef.current.y);
+      if (moveDist > 5) {
+        isTouchPanningRef.current = true;
+      }
+
+      if (isTouchPanningRef.current) {
+        if (draggingCompId && dragInitialPositions.size > 0 && containerRef.current) {
+          const rect = containerRef.current.getBoundingClientRect();
+          const curCanvasX = (t.clientX - rect.left - pan.x) / zoom;
+          const curCanvasY = (t.clientY - rect.top - pan.y) / zoom;
+          const deltaX = Math.round((curCanvasX - dragStartPoint.x) / gridSnapSize) * gridSnapSize;
+          const deltaY = Math.round((curCanvasY - dragStartPoint.y) / gridSnapSize) * gridSnapSize;
+          dragInitialPositions.forEach((initPos, id) => {
+            onUpdateComponentPosition(id, initPos.x + deltaX, initPos.y + deltaY);
+          });
+        } else {
+          setPan({
+            x: t.clientX - touchPanStartRef.current.x,
+            y: t.clientY - touchPanStartRef.current.y,
+          });
+        }
+      }
+    }
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (e.touches.length < 2) {
+      pinchStartDistRef.current = null;
+    }
+    if (e.touches.length === 0) {
+      isTouchPanningRef.current = false;
+      touchStartRef.current = null;
+      touchPanStartRef.current = null;
+      handleMouseUp();
+    }
+  };
+
   // Shared Wire Completion Helper (Handles both direct pin click & snapped-pin click)
   const commitWireToPin = (compId: string, pinId: string, pinX: number, pinY: number) => {
     if (!activeWireStart) return;
@@ -989,6 +1082,10 @@ export function SchematicCanvas({
       onMouseMove={handleMouseMove}
       onMouseUp={handleMouseUp}
       onWheel={handleWheel}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+      onTouchCancel={handleTouchEnd}
       onContextMenu={(e) => {
         // STEP 2: Strict Block Browser Right-Click Menu
         e.preventDefault();
@@ -1792,6 +1889,35 @@ export function SchematicCanvas({
                   }
                 }
               }}
+              onTouchStart={(e) => {
+                if (toolMode === 'wire') return;
+                if (e.touches.length === 1) {
+                  e.stopPropagation();
+                  const t = e.touches[0];
+                  let currentSelection = selectedCompIds;
+                  if (!selectedCompIds.has(comp.id)) {
+                    currentSelection = new Set([comp.id]);
+                    setSelectedCompIds(currentSelection);
+                    onSelectComponent(comp.id);
+                  }
+
+                  setDraggingCompId(comp.id);
+                  const rect = containerRef.current?.getBoundingClientRect();
+                  if (rect) {
+                    const curX = (t.clientX - rect.left - pan.x) / zoom;
+                    const curY = (t.clientY - rect.top - pan.y) / zoom;
+                    setDragStartPoint({ x: curX, y: curY });
+
+                    const initMap = new Map<string, { x: number; y: number }>();
+                    components.forEach((c) => {
+                      if (currentSelection.has(c.id)) {
+                        initMap.set(c.id, { x: c.x, y: c.y });
+                      }
+                    });
+                    setDragInitialPositions(initMap);
+                  }
+                }
+              }}
               className="absolute cursor-move"
               style={{
                 left: `${comp.x}px`,
@@ -1831,8 +1957,13 @@ export function SchematicCanvas({
                         e.stopPropagation();
                       }
                     }}
+                    onTouchStart={(e) => {
+                      if (toolMode === 'wire') {
+                        e.stopPropagation();
+                      }
+                    }}
                     onClick={(e) => handlePinClick(e, comp.id, pin.id, world.x, world.y)}
-                    className={`absolute w-3.5 h-3.5 rounded-full border-2 transition-all cursor-pointer z-30 flex items-center justify-center group/pin ${
+                    className={`absolute w-3.5 h-3.5 rounded-full border-2 transition-all cursor-pointer z-30 flex items-center justify-center group/pin before:content-[''] before:absolute before:-inset-2.5 before:rounded-full before:z-10 ${
                       isPinConnected
                         ? 'bg-emerald-400 border-white ring-1 ring-emerald-500'
                         : 'bg-slate-900 border-emerald-400 hover:bg-emerald-400 hover:scale-125'
@@ -2078,7 +2209,7 @@ export function SchematicCanvas({
       })()}
 
       {/* Floating Canvas Zoom & Viewport Controls */}
-      <div className="absolute bottom-4 right-4 flex items-center gap-1 bg-slate-900/90 border border-slate-800 rounded-lg p-1 text-slate-300 shadow-xl z-20 backdrop-blur">
+      <div className="absolute bottom-20 right-3 lg:bottom-4 lg:right-4 flex items-center gap-1 bg-slate-900/90 border border-slate-800 rounded-lg p-1 text-slate-300 shadow-xl z-20 backdrop-blur">
         <button
           onClick={() => setZoom((z) => Math.min(2.5, z + 0.1))}
           className="p-1.5 hover:bg-slate-800 hover:text-white rounded transition-colors"
