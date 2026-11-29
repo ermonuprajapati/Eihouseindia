@@ -141,7 +141,17 @@ export function SiteFooter() {
                 </Link>
               </li>
               <li>
-                <Link href="/dashboard/editor" prefetch={false} className="inline-block py-1 text-slate-300 hover:text-white transition-colors">
+                <Link href="/partnerships" prefetch={false} className="inline-block py-1 text-slate-300 hover:text-white transition-colors">
+                  Institutional Partnerships
+                </Link>
+              </li>
+              <li>
+                <Link href="/components" prefetch={false} className="inline-block py-1 text-slate-300 hover:text-white transition-colors">
+                  Component Directory
+                </Link>
+              </li>
+              <li>
+                <Link href="/dashboard/editor" rel="nofollow" prefetch={false} className="inline-block py-1 text-slate-300 hover:text-white transition-colors">
                   Write for EI House
                 </Link>
               </li>
@@ -190,6 +200,12 @@ export function SiteFooter() {
             </Link>
             <Link href="/shipping-policy" prefetch={false} className="hover:text-white hover:underline transition-colors">
               Shipping &amp; Delivery
+            </Link>
+            <Link href="/community-guidelines" prefetch={false} className="hover:text-white hover:underline transition-colors">
+              Community Standards
+            </Link>
+            <Link href="/components" prefetch={false} className="hover:text-white hover:underline transition-colors">
+              Components
             </Link>
             <Link href="/contact" prefetch={false} className="hover:text-white hover:underline transition-colors">
               Contact Us

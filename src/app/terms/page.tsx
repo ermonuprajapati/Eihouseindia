@@ -4,9 +4,20 @@ import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SITE_CONFIG } from '@/config/site';
 
 export const metadata: Metadata = {
-  title: 'Terms and Conditions',
+  title: 'Terms and Conditions — EI House',
   description: 'Terms of service, content licensing, and contributor responsibilities on EIHOUSE INDIA.',
   alternates: { canonical: `${SITE_CONFIG.url}/terms` },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
 };
 
 export default function TermsPage() {

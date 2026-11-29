@@ -473,7 +473,7 @@ export function SiteHeader() {
               size="sm"
               className="hidden xl:inline-flex border-slate-200 text-slate-800 hover:bg-slate-50 h-8 text-xs font-semibold shrink-0 whitespace-nowrap"
             >
-              <Link href="/dashboard/editor">
+              <Link href="/dashboard/editor" rel="nofollow">
                 <PenLine className="h-3.5 w-3.5 mr-1 text-slate-600" />
                 <span>Write</span>
               </Link>
@@ -504,20 +504,20 @@ export function SiteHeader() {
                     </div>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem asChild>
-                      <Link href="/dashboard" className="cursor-pointer text-xs">
+                      <Link href="/dashboard" rel="nofollow" className="cursor-pointer text-xs">
                         <LayoutDashboard className="h-3.5 w-3.5 text-slate-500 mr-2" />
                         <span>Author Dashboard</span>
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
-                      <Link href="/dashboard/editor" className="cursor-pointer text-xs">
+                      <Link href="/dashboard/editor" rel="nofollow" className="cursor-pointer text-xs">
                         <PenLine className="h-3.5 w-3.5 text-slate-500 mr-2" />
                         <span>Write Article</span>
                       </Link>
                     </DropdownMenuItem>
                     {isEditor && (
                       <DropdownMenuItem asChild>
-                        <Link href="/admin" className="cursor-pointer text-xs">
+                        <Link href="/admin" rel="nofollow" className="cursor-pointer text-xs">
                           <ShieldCheck className="h-3.5 w-3.5 text-[#1D4ED8] mr-2" />
                           <span>Admin Console</span>
                         </Link>
@@ -536,10 +536,10 @@ export function SiteHeader() {
               ) : (
                 <div className="flex items-center gap-1.5 shrink-0 whitespace-nowrap">
                   <Button asChild variant="ghost" size="sm" className="h-8 px-2.5 text-xs font-semibold text-slate-700 hover:text-slate-900 shrink-0">
-                    <Link href="/auth/login">Sign In</Link>
+                    <Link href="/auth/login" rel="nofollow">Sign In</Link>
                   </Button>
                   <Button asChild size="sm" className="h-8 px-3 text-xs bg-[#172D4D] hover:bg-[#0B1528] text-white font-semibold shrink-0">
-                    <Link href="/auth/register">Join</Link>
+                    <Link href="/auth/register" rel="nofollow">Join</Link>
                   </Button>
                 </div>
               )}
@@ -728,20 +728,20 @@ export function SiteHeader() {
                 {firebaseUser ? (
                   <>
                     <Button asChild variant="outline" className="w-full justify-start text-xs h-9 font-semibold text-slate-800">
-                      <Link href="/dashboard" onClick={() => setMobileOpen(false)}>
+                      <Link href="/dashboard" rel="nofollow" onClick={() => setMobileOpen(false)}>
                         <LayoutDashboard className="h-3.5 w-3.5 mr-2 text-slate-600" />
                         <span>Author Dashboard</span>
                       </Link>
                     </Button>
                     <Button asChild className="w-full justify-start text-xs h-9 bg-[#172D4D] text-white font-semibold">
-                      <Link href="/dashboard/editor" onClick={() => setMobileOpen(false)}>
+                      <Link href="/dashboard/editor" rel="nofollow" onClick={() => setMobileOpen(false)}>
                         <PenLine className="h-3.5 w-3.5 mr-2" />
                         <span>Write Article</span>
                       </Link>
                     </Button>
                     {isEditor && (
                       <Button asChild variant="secondary" className="w-full justify-start text-xs h-9 font-semibold text-blue-700">
-                        <Link href="/admin" onClick={() => setMobileOpen(false)}>
+                        <Link href="/admin" rel="nofollow" onClick={() => setMobileOpen(false)}>
                           <ShieldCheck className="h-3.5 w-3.5 mr-2 text-[#1D4ED8]" />
                           <span>Admin Console</span>
                         </Link>
@@ -762,12 +762,12 @@ export function SiteHeader() {
                 ) : (
                   <div className="grid grid-cols-2 gap-2 pt-1">
                     <Button asChild variant="outline" className="text-xs h-9 font-semibold text-slate-800">
-                      <Link href="/auth/login" onClick={() => setMobileOpen(false)}>
+                      <Link href="/auth/login" rel="nofollow" onClick={() => setMobileOpen(false)}>
                         Sign In
                       </Link>
                     </Button>
                     <Button asChild className="text-xs h-9 bg-[#172D4D] hover:bg-[#0B1528] text-white font-semibold">
-                      <Link href="/auth/register" onClick={() => setMobileOpen(false)}>
+                      <Link href="/auth/register" rel="nofollow" onClick={() => setMobileOpen(false)}>
                         Join
                       </Link>
                     </Button>

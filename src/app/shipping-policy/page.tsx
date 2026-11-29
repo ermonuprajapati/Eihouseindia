@@ -4,10 +4,21 @@ import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SITE_CONFIG } from '@/config/site';
 
 export const metadata: Metadata = {
-  title: 'Shipping & Digital Delivery Policy',
+  title: 'Shipping & Digital Delivery Policy — EI House',
   description:
     'Delivery timelines for instant digital courses, engineering lab access, and physical hardware kits from EIHOUSE INDIA.',
   alternates: { canonical: `${SITE_CONFIG.url}/shipping-policy` },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
 };
 
 export default function ShippingPolicyPage() {

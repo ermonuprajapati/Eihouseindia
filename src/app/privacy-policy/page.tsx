@@ -4,9 +4,20 @@ import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SITE_CONFIG } from '@/config/site';
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy',
+  title: 'Privacy Policy — EI House',
   description: 'How EIHOUSE INDIA handles authentication data, contributor profiles, and reader privacy.',
   alternates: { canonical: `${SITE_CONFIG.url}/privacy-policy` },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
 };
 
 export default function PrivacyPolicyPage() {

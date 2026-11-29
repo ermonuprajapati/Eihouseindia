@@ -66,6 +66,17 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
+        source: '/:path*',
+        has: [
+          {
+            type: 'host',
+            value: 'www.eihouseindia.in',
+          },
+        ],
+        destination: 'https://eihouseindia.in/:path*',
+        permanent: true,
+      },
+      {
         source: '/article',
         destination: '/articles',
         permanent: true,

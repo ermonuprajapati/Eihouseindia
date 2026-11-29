@@ -4,9 +4,20 @@ import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SITE_CONFIG } from '@/config/site';
 
 export const metadata: Metadata = {
-  title: 'Community Guidelines',
+  title: 'Community & Editorial Guidelines — EI House',
   description: 'Technical accuracy, citation, and respectful peer discussion standards for EIHOUSE INDIA contributors.',
   alternates: { canonical: `${SITE_CONFIG.url}/community-guidelines` },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
 };
 
 export default function CommunityGuidelinesPage() {

@@ -28,6 +28,17 @@ export const metadata: Metadata = {
   description:
     'Partner with Engineering Innovation House to establish state-of-the-art Robotics, IoT, and STEM Innovation Labs in your college, university, or school.',
   alternates: { canonical: `${SITE_CONFIG.url}/partnerships` },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
 };
 
 export default function PartnershipsPage() {

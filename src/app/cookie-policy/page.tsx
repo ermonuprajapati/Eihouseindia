@@ -5,10 +5,21 @@ import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SITE_CONFIG } from '@/config/site';
 
 export const metadata: Metadata = {
-  title: 'Cookie Policy',
+  title: 'Cookie Policy — EI House',
   description:
     'Information on how EIHOUSE INDIA uses essential cookies, analytics, and Google AdSense advertising cookies.',
   alternates: { canonical: `${SITE_CONFIG.url}/cookie-policy` },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
 };
 
 export default function CookiePolicyPage() {

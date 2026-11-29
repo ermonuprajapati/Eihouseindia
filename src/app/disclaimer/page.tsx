@@ -5,10 +5,21 @@ import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SITE_CONFIG } from '@/config/site';
 
 export const metadata: Metadata = {
-  title: 'Disclaimer',
+  title: 'Disclaimer — EI House',
   description:
     'Legal disclaimer for Engineering Innovation House (EI HOUSE INDIA) covering technical content, virtual lab simulations, safety, and advertising.',
   alternates: { canonical: `${SITE_CONFIG.url}/disclaimer` },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
 };
 
 export default function DisclaimerPage() {

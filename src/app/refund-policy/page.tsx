@@ -4,10 +4,21 @@ import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SITE_CONFIG } from '@/config/site';
 
 export const metadata: Metadata = {
-  title: 'Refund & Cancellation Policy',
+  title: 'Refund & Cancellation Policy — EI House',
   description:
     'Refund, cancellation, and billing terms for courses, subscriptions, and hardware products on EIHOUSE INDIA.',
   alternates: { canonical: `${SITE_CONFIG.url}/refund-policy` },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
 };
 
 export default function RefundPolicyPage() {

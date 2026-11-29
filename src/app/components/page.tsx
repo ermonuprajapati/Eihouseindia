@@ -5,13 +5,20 @@ import { SiteFooter } from '@/components/layout/SiteFooter';
 import { FUTURE_COMPONENT_CATEGORIES, SITE_CONFIG } from '@/config/site';
 
 export const metadata: Metadata = {
-  title: 'Component Directory Architecture',
+  title: 'Electronics Component Directory & Parametric Taxonomy — EI House',
   description:
-    'Planned electronics component parametric catalog architecture for EIHOUSE INDIA covering passive, discrete, IC, MCU, and sensor families.',
+    'Comprehensive electronics component parametric directory for EIHOUSE INDIA covering passives, discrete semiconductors, ICs, MCUs, and sensor families.',
   alternates: { canonical: `${SITE_CONFIG.url}/components` },
   robots: {
-    index: false,
+    index: true,
     follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
   },
 };
 

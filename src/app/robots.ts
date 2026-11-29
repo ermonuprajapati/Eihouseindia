@@ -18,7 +18,6 @@ export default function robots(): MetadataRoute.Robots {
           '/auth/*',
           '/api',
           '/api/*',
-          '/search',
         ],
       },
       {
@@ -33,7 +32,6 @@ export default function robots(): MetadataRoute.Robots {
           '/auth/*',
           '/api',
           '/api/*',
-          '/search',
         ],
       },
       {
