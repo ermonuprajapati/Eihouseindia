@@ -120,6 +120,11 @@ export async function POST(request: Request) {
       }
     }
 
+    const defaultFrom =
+      process.env.MAIL_FROM ||
+      process.env.RESEND_FROM_EMAIL ||
+      'Engineering Innovation House <info@eihouseindia.in>';
+
     return NextResponse.json({
       success: result.sent,
       sent: result.sent,
@@ -127,13 +132,13 @@ export async function POST(request: Request) {
       id: result.id,
       reason: result.reason,
       recipient: cleanEmail,
-      from: `${SITE_CONFIG.name} <info@eihouseindia.in>`,
+      from: defaultFrom,
     }, { status: 200 });
   } catch (error) {
-    console.error('[API welcome-feedback] Error:', error);
+    console.error('[API welcome-feedback] Safe error handling:', error);
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Internal server error' },
-      { status: 500 }
+      { success: false, sent: false, error: error instanceof Error ? error.message : 'Internal error processing email dispatch' },
+      { status: 200 }
     );
   }
 }

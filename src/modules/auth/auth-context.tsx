@@ -181,6 +181,7 @@ async function triggerWelcomeFeedbackDispatch(
     const res = await fetch('/api/auth/welcome-feedback', {
       method: 'POST',
       headers,
+      keepalive: true,
       body: JSON.stringify({
         email,
         displayName,
@@ -202,6 +203,7 @@ async function triggerWelcomeFeedbackDispatch(
       fetch('/api/notifications/email', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        keepalive: true,
         body: JSON.stringify({
           to: email,
           event: 'WELCOME_FEEDBACK',
