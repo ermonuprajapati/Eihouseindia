@@ -144,6 +144,28 @@ export function ArduinoUno3D({
         color: '#78350F',
         roughness: 0.8,
       }),
+      fuseGold: new THREE.MeshStandardMaterial({
+        color: '#D97706',
+        metalness: 0.85,
+        roughness: 0.25,
+      }),
+      diodeBlack: new THREE.MeshStandardMaterial({
+        color: '#1E293B',
+        roughness: 0.4,
+      }),
+      smdCapacitor: new THREE.MeshStandardMaterial({
+        color: '#B45309', // tan ceramic 0805
+        roughness: 0.5,
+      }),
+      smdResistor: new THREE.MeshStandardMaterial({
+        color: '#0F172A', // black 0805
+        roughness: 0.35,
+      }),
+      solderSilver: new THREE.MeshStandardMaterial({
+        color: '#E2E8F0',
+        metalness: 0.9,
+        roughness: 0.2,
+      }),
     };
   }, []);
 
@@ -165,13 +187,26 @@ export function ArduinoUno3D({
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
+    // Authentic Arduino Infinity Logo (Circle loops with +/-)
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(430, 275, 12, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(456, 275, 12, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillText('+', 430, 275);
+    ctx.fillText('—', 456, 275);
+
     // Board branding
-    ctx.font = 'bold 30px sans-serif';
-    ctx.fillText('ARDUINO', 512, 275);
-    ctx.font = 'bold 22px monospace';
-    ctx.fillText('UNO R3', 512, 315);
-    ctx.font = '11px sans-serif';
-    ctx.fillText('MADE IN ITALY', 512, 345);
+    ctx.font = 'bold 28px sans-serif';
+    ctx.fillText('ARDUINO', 540, 275);
+    ctx.font = 'bold 20px monospace';
+    ctx.fillText('UNO R3', 540, 312);
+    ctx.font = '10.5px sans-serif';
+    ctx.fillText('www.arduino.cc - Made in Italy', 540, 338);
 
     // Top Digital Header Labels (from Left RX<-0 to Right SCL)
     // Non-overlapping proportional font with clean 2.54mm pitch spacing
@@ -586,14 +621,98 @@ export function ArduinoUno3D({
         </mesh>
       </group>
 
-      {/* Female Pin Header Strips */}
-      {/* Top Header Block */}
-      <mesh position={[-2, 4.5, -23]} material={materials.headerPlastic} castShadow>
-        <boxGeometry args={[48, 8, 3]} />
+      {/* F1: 500mA Gold/Brass PTC Resettable Fuse (Behind USB port) */}
+      <group position={[-23.0, 1.7, -7.0]}>
+        <mesh material={materials.fuseGold}>
+          <boxGeometry args={[3.2, 0.7, 2.2]} />
+        </mesh>
+        {[-1.6, 1.6].map((x, i) => (
+          <mesh key={`fuse-pad-${i}`} position={[x, -0.1, 0]} material={materials.solderSilver}>
+            <boxGeometry args={[0.5, 0.5, 2.4]} />
+          </mesh>
+        ))}
+      </group>
+
+      {/* D1: M7 / 1N4007 Reverse Polarity Protection Diode (Beside DC Jack) */}
+      <group position={[-21.0, 1.7, 17.0]}>
+        <mesh material={materials.diodeBlack}>
+          <boxGeometry args={[4.2, 1.2, 2.4]} />
+        </mesh>
+        {/* White cathode band */}
+        <mesh position={[-1.2, 0.61, 0]}>
+          <boxGeometry args={[0.6, 0.05, 2.3]} />
+          <meshBasicMaterial color="#FFFFFF" />
+        </mesh>
+        {[-2.2, 2.2].map((x, i) => (
+          <mesh key={`d1-lead-${i}`} position={[x, -0.3, 0]} material={materials.solderSilver}>
+            <boxGeometry args={[0.6, 0.3, 1.8]} />
+          </mesh>
+        ))}
+      </group>
+
+      {/* LM358 Dual Op-Amp (SOIC-8 Auto-Voltage Comparator) */}
+      <group position={[-12.0, 1.6, 12.0]}>
+        <mesh material={materials.icPlastic}>
+          <boxGeometry args={[5.0, 1.0, 4.0]} />
+        </mesh>
+        {/* Pin 1 dot */}
+        <mesh position={[-1.8, 0.51, 1.3]}>
+          <circleGeometry args={[0.3, 12]} />
+          <meshBasicMaterial color="#475569" />
+        </mesh>
+        {/* 8 metallic gullwing leads */}
+        {[-1.27, 0, 1.27].map((x, idx) => (
+          <group key={`opamp-leads-${idx}`}>
+            <mesh position={[x, -0.2, -2.3]} material={materials.solderSilver}>
+              <boxGeometry args={[0.4, 0.2, 0.7]} />
+            </mesh>
+            <mesh position={[x, -0.2, 2.3]} material={materials.solderSilver}>
+              <boxGeometry args={[0.4, 0.2, 0.7]} />
+            </mesh>
+          </group>
+        ))}
+      </group>
+
+      {/* LP2985-33 3.3V Low-Dropout Regulator (SOT-23-5) */}
+      <mesh position={[-14.0, 1.5, 18.0]} material={materials.icPlastic}>
+        <boxGeometry args={[3.0, 0.9, 1.8]} />
       </mesh>
-      {/* Bottom Header Block */}
-      <mesh position={[-1, 4.5, 23]} material={materials.headerPlastic} castShadow>
-        <boxGeometry args={[46, 8, 3]} />
+
+      {/* SMD 0805 Decoupling Ceramic Capacitors & Resistor Arrays (from A000066.PDF) */}
+      {[
+        { x: -22.0, z: 3.5 },
+        { x: -12.0, z: -5.0 },
+        { x: -9.0, z: 3.0 },
+        { x: 22.0, z: -5.0 },
+      ].map((cap, i) => (
+        <group key={`smd-cap-${i}`} position={[cap.x, 1.5, cap.z]}>
+          <mesh material={materials.smdCapacitor}>
+            <boxGeometry args={[2.0, 0.6, 1.2]} />
+          </mesh>
+          {[-1.0, 1.0].map((cx, ci) => (
+            <mesh key={`smd-cap-term-${ci}`} position={[cx, 0, 0]} material={materials.solderSilver}>
+              <boxGeometry args={[0.4, 0.65, 1.25]} />
+            </mesh>
+          ))}
+        </group>
+      ))}
+
+      {/* Female Pin Header Strips - 4 Authentic Separate Blocks with 160mil Gap from A000066.PDF */}
+      {/* 1. Top Left: 8-Pin Digital Header (D0..D7) */}
+      <mesh position={[-10.19, 4.5, -23.0]} material={materials.headerPlastic} castShadow>
+        <boxGeometry args={[20.32, 8.5, 2.5]} />
+      </mesh>
+      {/* 2. Top Right: 10-Pin Digital / I2C Header (D8..SCL) */}
+      <mesh position={[14.73, 4.5, -23.0]} material={materials.headerPlastic} castShadow>
+        <boxGeometry args={[25.4, 8.5, 2.5]} />
+      </mesh>
+      {/* 3. Bottom Left: 8-Pin Power Header (IOREF..VIN) */}
+      <mesh position={[-11.46, 4.5, 23.0]} material={materials.headerPlastic} castShadow>
+        <boxGeometry args={[20.32, 8.5, 2.5]} />
+      </mesh>
+      {/* 4. Bottom Right: 6-Pin Analog In Header (A0..A5) */}
+      <mesh position={[9.65, 4.5, 23.0]} material={materials.headerPlastic} castShadow>
+        <boxGeometry args={[15.24, 8.5, 2.5]} />
       </mesh>
 
       {/* Clickable 3D Pin Anchors with Authentic Female Receptacle Sockets */}
