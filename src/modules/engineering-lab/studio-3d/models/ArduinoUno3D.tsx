@@ -166,28 +166,31 @@ export function ArduinoUno3D({
     ctx.textBaseline = 'middle';
 
     // Board branding
-    ctx.font = 'bold 38px sans-serif';
-    ctx.fillText('ARDUINO', 512, 280);
-    ctx.font = 'bold 30px monospace';
-    ctx.fillText('UNO R3', 512, 330);
+    ctx.font = 'bold 30px sans-serif';
+    ctx.fillText('ARDUINO', 512, 275);
+    ctx.font = 'bold 22px monospace';
+    ctx.fillText('UNO R3', 512, 315);
+    ctx.font = '11px sans-serif';
+    ctx.fillText('MADE IN ITALY', 512, 345);
 
-    // Top Digital Header Labels aligned directly beside header sockets
-    ctx.font = 'bold 20px monospace';
+    // Top Digital Header Labels (from Left RX<-0 to Right SCL)
+    // Non-overlapping proportional font with clean 2.54mm pitch spacing
+    ctx.font = 'bold 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
     const topPins = [
-      { text: 'RX0', x: 224 },
-      { text: 'TX1', x: 262 },
-      { text: 'D2', x: 301 },
-      { text: '~D3', x: 339 },
-      { text: 'D4', x: 377 },
-      { text: '~D5', x: 415 },
-      { text: '~D6', x: 454 },
-      { text: 'D7', x: 492 },
-      { text: 'D8', x: 561 },
-      { text: '~D9', x: 600 },
-      { text: '~D10', x: 638 },
-      { text: '~D11', x: 676 },
-      { text: 'D12', x: 714 },
-      { text: 'D13', x: 753 },
+      { text: 'RX←0', x: 224 },
+      { text: 'TX→1', x: 262 },
+      { text: '2', x: 301 },
+      { text: '~3', x: 339 },
+      { text: '4', x: 377 },
+      { text: '~5', x: 415 },
+      { text: '~6', x: 454 },
+      { text: '7', x: 492 },
+      { text: '8', x: 561 },
+      { text: '~9', x: 600 },
+      { text: '~10', x: 638 },
+      { text: '~11', x: 676 },
+      { text: '12', x: 714 },
+      { text: '13', x: 753 },
       { text: 'GND', x: 791 },
       { text: 'AREF', x: 829 },
       { text: 'SDA', x: 868 },
@@ -196,7 +199,8 @@ export function ArduinoUno3D({
     topPins.forEach((p) => ctx.fillText(p.text, p.x, 90));
 
     // Bottom Power & Analog Header Labels
-    const btmPins = [
+    ctx.font = 'bold 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    const pwrPins = [
       { text: 'IOREF', x: 224 },
       { text: 'RESET', x: 262 },
       { text: '3.3V', x: 301 },
@@ -204,6 +208,11 @@ export function ArduinoUno3D({
       { text: 'GND', x: 377 },
       { text: 'GND', x: 415 },
       { text: 'VIN', x: 454 },
+    ];
+    pwrPins.forEach((p) => ctx.fillText(p.text, p.x, 675));
+
+    ctx.font = 'bold 14px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    const analogPins = [
       { text: 'A0', x: 561 },
       { text: 'A1', x: 600 },
       { text: 'A2', x: 638 },
@@ -211,18 +220,29 @@ export function ArduinoUno3D({
       { text: 'A4', x: 714 },
       { text: 'A5', x: 753 },
     ];
-    btmPins.forEach((p) => ctx.fillText(p.text, p.x, 675));
+    analogPins.forEach((p) => ctx.fillText(p.text, p.x, 675));
 
     // Section outline headers
-    ctx.font = 'bold 16px sans-serif';
-    ctx.fillText('DIGITAL (PWM~)', 600, 35);
+    ctx.font = 'bold 13px sans-serif';
+    ctx.fillText('DIGITAL (PWM ~)', 640, 38);
     ctx.fillText('POWER', 340, 725);
     ctx.fillText('ANALOG IN', 655, 725);
-    ctx.fillText('ON', 255, 270);
+
+    // Indicator LED markings
+    ctx.font = 'bold 12px monospace';
+    ctx.fillText('ON', 290, 275);
+    ctx.fillText('L', 685, 260);
+    ctx.fillText('TX', 290, 310);
+    ctx.fillText('RX', 290, 335);
+
+    // ICSP header markings
+    ctx.font = 'bold 11px sans-serif';
+    ctx.fillText('ICSP', 855, 395);
+    ctx.fillText('ICSP1', 255, 175);
 
     // Pin header box outlines
     ctx.strokeStyle = '#FFFFFF';
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = 2.0;
     ctx.strokeRect(205, 55, 720, 60);
     ctx.strokeRect(205, 645, 270, 55);
     ctx.strokeRect(540, 645, 235, 55);
@@ -425,6 +445,56 @@ export function ArduinoUno3D({
             <boxGeometry args={[0.8, 0.3, 1.0]} />
           </mesh>
         ))}
+      </group>
+
+      {/* PC1 (Input Filter 47µF/25V) Aluminum Electrolytic Capacitor beside DC Jack */}
+      <group position={[-20.0, 4.0, 9.5]}>
+        <mesh material={materials.usbMetal}>
+          <cylinderGeometry args={[2.8, 2.8, 6.0, 20]} />
+        </mesh>
+        <mesh position={[0, 3.01, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <circleGeometry args={[2.7, 20, 0, Math.PI]} />
+          <meshBasicMaterial color="#0B0F19" />
+        </mesh>
+      </group>
+
+      {/* PC2 (Output Filter 47µF/25V) Aluminum Electrolytic Capacitor beside 5V rail */}
+      <group position={[-18.0, 4.0, -1.0]}>
+        <mesh material={materials.usbMetal}>
+          <cylinderGeometry args={[2.8, 2.8, 6.0, 20]} />
+        </mesh>
+        <mesh position={[0, 3.01, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <circleGeometry args={[2.7, 20, 0, Math.PI]} />
+          <meshBasicMaterial color="#0B0F19" />
+        </mesh>
+      </group>
+
+      {/* ICSP Header (2x3 male gold pin header for ATmega328P) at right edge */}
+      <group position={[27.5, 2.5, 0]}>
+        <mesh position={[0, 0.8, 0]} material={materials.headerPlastic}>
+          <boxGeometry args={[5.2, 2.5, 7.8]} />
+        </mesh>
+        {[-1.27, 1.27].map((px, ix) =>
+          [-2.54, 0, 2.54].map((pz, iz) => (
+            <mesh key={`icsp-${ix}-${iz}`} position={[px, 3.2, pz]} material={materials.goldPin}>
+              <boxGeometry args={[0.6, 5.0, 0.6]} />
+            </mesh>
+          ))
+        )}
+      </group>
+
+      {/* ICSP1 Header (2x3 male gold pin header for ATmega16U2) near USB */}
+      <group position={[-19.0, 2.5, -17.5]}>
+        <mesh position={[0, 0.8, 0]} material={materials.headerPlastic}>
+          <boxGeometry args={[7.8, 2.5, 5.2]} />
+        </mesh>
+        {[-2.54, 0, 2.54].map((px, ix) =>
+          [-1.27, 1.27].map((pz, iz) => (
+            <mesh key={`icsp1-${ix}-${iz}`} position={[px, 3.2, pz]} material={materials.goldPin}>
+              <boxGeometry args={[0.6, 5.0, 0.6]} />
+            </mesh>
+          ))
+        )}
       </group>
 
       {/* ATmega16U2 USB-Serial MCU in QFN-32 package */}

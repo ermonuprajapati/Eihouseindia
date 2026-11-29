@@ -237,8 +237,8 @@ export function getComponentElevationSpec(type: string): Component3DElevationSpe
     };
   }
 
-  // 3. Compact MCU Breakouts (Nano, ESP32, Pico, STM32)
-  if (t.includes('NANO') || t.includes('ESP32') || t.includes('PICO') || t.includes('STM32') || t.includes('BLUEPILL')) {
+  // 3. Compact MCU Breakouts (Nano, ESP32, NodeMCU, Pico, STM32)
+  if (t.includes('NANO') || t.includes('ESP32') || t.includes('NODEMCU') || t.includes('ESP8266') || t.includes('PICO') || t.includes('STM32') || t.includes('BLUEPILL')) {
     return {
       isThroughHole: true,
       pinLength: 5.5,

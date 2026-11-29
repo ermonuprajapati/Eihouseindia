@@ -47,27 +47,27 @@ export const STM32_BLUEPILL_PINS: {
   { name: 'GND_1', localPos: [21.59, -2.5, -7.62], voltage: '0V', type: 'GND', description: 'Ground' },
   { name: '3V3_1', localPos: [24.13, -2.5, -7.62], voltage: '3.3V', type: 'PWR', description: '3.3V Regulated Output' },
 
-  // Bottom Row (20 pins along Z = 7.62)
-  { name: '3V3_2', localPos: [-24.13, -2.5, 7.62], voltage: '3.3V', type: 'PWR', description: '3.3V Regulated Output' },
-  { name: 'GND_2', localPos: [-21.59, -2.5, 7.62], voltage: '0V', type: 'GND', description: 'Ground' },
-  { name: 'RESET', localPos: [-19.05, -2.5, 7.62], voltage: '3.3V', type: 'RST', description: 'NRST / Master Reset' },
-  { name: 'B11', localPos: [-16.51, -2.5, 7.62], voltage: '3.3V (5V tol)', type: 'I2C', description: 'PB11 / I2C2_SDA / USART3_RX' },
-  { name: 'B10', localPos: [-13.97, -2.5, 7.62], voltage: '3.3V (5V tol)', type: 'I2C', description: 'PB10 / I2C2_SCL / USART3_TX' },
-  { name: 'B1', localPos: [-11.43, -2.5, 7.62], voltage: '3.3V', type: 'ADC', description: 'PB1 / ADC12_IN9 / TIM3_CH4' },
-  { name: 'B0', localPos: [-8.89, -2.5, 7.62], voltage: '3.3V', type: 'ADC', description: 'PB0 / ADC12_IN8 / TIM3_CH3' },
-  { name: 'A7', localPos: [-6.35, -2.5, 7.62], voltage: '3.3V', type: 'ADC', description: 'PA7 / ADC12_IN7 / SPI1_MOSI' },
-  { name: 'A6', localPos: [-3.81, -2.5, 7.62], voltage: '3.3V', type: 'ADC', description: 'PA6 / ADC12_IN6 / SPI1_MISO' },
+  // Bottom Row (20 pins along Z = 7.62: from Micro-USB at -24.13 to SWD Header at +24.13)
+  { name: 'VBAT', localPos: [-24.13, -2.5, 7.62], voltage: '1.8-3.6V', type: 'PWR', description: 'RTC Backup Battery Rail' },
+  { name: 'C13', localPos: [-21.59, -2.5, 7.62], voltage: '3.3V', type: 'GPIO', description: 'PC13 / TAMPER / Onboard Green LED' },
+  { name: 'C14', localPos: [-19.05, -2.5, 7.62], voltage: '3.3V', type: 'GPIO', description: 'PC14 / OSC32_IN' },
+  { name: 'C15', localPos: [-16.51, -2.5, 7.62], voltage: '3.3V', type: 'GPIO', description: 'PC15 / OSC32_OUT' },
+  { name: 'A0', localPos: [-13.97, -2.5, 7.62], voltage: '3.3V', type: 'ADC', description: 'PA0 / ADC12_IN0 / WKUP' },
+  { name: 'A1', localPos: [-11.43, -2.5, 7.62], voltage: '3.3V', type: 'ADC', description: 'PA1 / ADC12_IN1 / TIM2_CH2' },
+  { name: 'A2', localPos: [-8.89, -2.5, 7.62], voltage: '3.3V', type: 'ADC', description: 'PA2 / ADC12_IN2 / USART2_TX' },
+  { name: 'A3', localPos: [-6.35, -2.5, 7.62], voltage: '3.3V', type: 'ADC', description: 'PA3 / ADC12_IN3 / USART2_RX' },
+  { name: 'A4', localPos: [-3.81, -2.5, 7.62], voltage: '3.3V', type: 'ADC', description: 'PA4 / ADC12_IN4 / SPI1_NSS' },
   { name: 'A5', localPos: [-1.27, -2.5, 7.62], voltage: '3.3V', type: 'ADC', description: 'PA5 / ADC12_IN5 / SPI1_SCK' },
-  { name: 'A4', localPos: [1.27, -2.5, 7.62], voltage: '3.3V', type: 'ADC', description: 'PA4 / ADC12_IN4 / SPI1_NSS' },
-  { name: 'A3', localPos: [3.81, -2.5, 7.62], voltage: '3.3V', type: 'ADC', description: 'PA3 / ADC12_IN3 / USART2_RX' },
-  { name: 'A2', localPos: [6.35, -2.5, 7.62], voltage: '3.3V', type: 'ADC', description: 'PA2 / ADC12_IN2 / USART2_TX' },
-  { name: 'A1', localPos: [8.89, -2.5, 7.62], voltage: '3.3V', type: 'ADC', description: 'PA1 / ADC12_IN1 / TIM2_CH2' },
-  { name: 'A0', localPos: [11.43, -2.5, 7.62], voltage: '3.3V', type: 'ADC', description: 'PA0 / ADC12_IN0 / WKUP' },
-  { name: 'C15', localPos: [13.97, -2.5, 7.62], voltage: '3.3V', type: 'GPIO', description: 'PC15 / OSC32_OUT' },
-  { name: 'C14', localPos: [16.51, -2.5, 7.62], voltage: '3.3V', type: 'GPIO', description: 'PC14 / OSC32_IN' },
-  { name: 'C13', localPos: [19.05, -2.5, 7.62], voltage: '3.3V', type: 'GPIO', description: 'PC13 / TAMPER / Onboard Green LED' },
-  { name: 'VBAT', localPos: [21.59, -2.5, 7.62], voltage: '1.8-3.6V', type: 'PWR', description: 'RTC Backup Battery Rail' },
-  { name: '3V3_3', localPos: [24.13, -2.5, 7.62], voltage: '3.3V', type: 'PWR', description: '3.3V Power Rail' },
+  { name: 'A6', localPos: [1.27, -2.5, 7.62], voltage: '3.3V', type: 'ADC', description: 'PA6 / ADC12_IN6 / SPI1_MISO' },
+  { name: 'A7', localPos: [3.81, -2.5, 7.62], voltage: '3.3V', type: 'ADC', description: 'PA7 / ADC12_IN7 / SPI1_MOSI' },
+  { name: 'B0', localPos: [6.35, -2.5, 7.62], voltage: '3.3V', type: 'ADC', description: 'PB0 / ADC12_IN8 / TIM3_CH3' },
+  { name: 'B1', localPos: [8.89, -2.5, 7.62], voltage: '3.3V', type: 'ADC', description: 'PB1 / ADC12_IN9 / TIM3_CH4' },
+  { name: 'B10', localPos: [11.43, -2.5, 7.62], voltage: '3.3V (5V tol)', type: 'I2C', description: 'PB10 / I2C2_SCL / USART3_TX' },
+  { name: 'B11', localPos: [13.97, -2.5, 7.62], voltage: '3.3V (5V tol)', type: 'I2C', description: 'PB11 / I2C2_SDA / USART3_RX' },
+  { name: 'RESET', localPos: [16.51, -2.5, 7.62], voltage: '3.3V', type: 'RST', description: 'NRST / Master Reset' },
+  { name: '3V3_2', localPos: [19.05, -2.5, 7.62], voltage: '3.3V', type: 'PWR', description: '3.3V Regulated Output' },
+  { name: 'GND_2', localPos: [21.59, -2.5, 7.62], voltage: '0V', type: 'GND', description: 'Ground' },
+  { name: 'GND_3', localPos: [24.13, -2.5, 7.62], voltage: '0V', type: 'GND', description: 'Ground' },
 ];
 
 export function Stm32BluePill_3D({
@@ -160,10 +160,10 @@ export function Stm32BluePill_3D({
     ctx.font = 'bold 20px monospace';
     ctx.fillText('ARM Cortex-M3 (Blue Pill)', 512, 220);
 
-    // Pin header silkscreen labels (20 top, 20 bottom)
+    // Pin header silkscreen labels (20 top, 20 bottom) - USB at Left, SWD at Right
     ctx.font = 'bold 16px monospace';
     const topLabels = ['B12', 'B13', 'B14', 'B15', 'A8', 'A9', 'A10', 'A11', 'A12', 'A15', 'B3', 'B4', 'B5', 'B6', 'B7', 'B8', 'B9', '5V', 'GND', '3V3'];
-    const btmLabels = ['3V3', 'GND', 'RST', 'B11', 'B10', 'B1', 'B0', 'A7', 'A6', 'A5', 'A4', 'A3', 'A2', 'A1', 'A0', 'C15', 'C14', 'C13', 'VBAT', '3V3'];
+    const btmLabels = ['VBAT', 'C13', 'C14', 'C15', 'A0', 'A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'B0', 'B1', 'B10', 'B11', 'RST', '3V3', 'GND', 'GND'];
 
     const stepX = 960 / 19;
     topLabels.forEach((lbl, i) => {

@@ -1222,8 +1222,9 @@ export function ComponentPinLabelsOverlay({
           hoveredPinName?.toLowerCase() === p.id.toLowerCase() ||
           hoveredPinName?.toLowerCase() === p.label.toLowerCase();
 
-        // Staggered Y elevation to prevent overlap on tight header rows
-        const elevationY = isHovered ? 5.2 : 3.0 + (idx % 2) * 2.0;
+        // Offset Y & Z elevation to prevent blocking the pin contact itself
+        const elevationY = isHovered ? 8.2 : 3.0 + (idx % 2) * 1.8;
+        const offsetZ = isHovered ? (p.localPos[2] < 0 ? -2.2 : p.localPos[2] > 0 ? 2.2 : 0) : 0;
         const labelText = p.label || (p as unknown as { name?: string }).name || p.id;
         const voltage = p.voltage || (p.id.includes('3V') || p.id.includes('3.3') ? '3.3V' : p.id.includes('5V') ? '5V' : p.id.includes('GND') ? '0V' : undefined);
         const pinType = p.type || (p.id.includes('GND') ? 'GND' : p.id.includes('V') ? 'PWR' : undefined);
@@ -1231,52 +1232,45 @@ export function ComponentPinLabelsOverlay({
         return (
           <Html
             key={p.id}
-            position={[p.localPos[0], p.localPos[1] + elevationY, p.localPos[2]]}
+            position={[p.localPos[0], p.localPos[1] + elevationY, p.localPos[2] + offsetZ]}
             center
-            distanceFactor={85}
+            distanceFactor={52}
             style={{ pointerEvents: 'none', userSelect: 'none', zIndex: isHovered ? 99999 : 9999 }}
           >
             {isHovered ? (
-              /* Rich, Crisp Glassmorphism Datasheet Callout Card */
-              <div className="bg-slate-950/95 text-slate-100 rounded-lg p-2 shadow-2xl border border-cyan-400/80 ring-2 ring-cyan-400/40 backdrop-blur-md min-w-[130px] max-w-[210px] transition-all transform scale-110 pointer-events-none select-none">
-                <div className="flex items-center justify-between gap-1.5 border-b border-slate-800 pb-1 mb-1">
-                  <div className="font-mono font-extrabold text-[11px] text-amber-300 tracking-wide flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
-                    {labelText}
-                  </div>
+              /* Small, Compact, Non-Blocking Datasheet Pin Tooltip */
+              <div className="flex flex-col items-center pointer-events-none select-none transition-all duration-75">
+                <div className="bg-slate-950/95 text-slate-100 rounded px-1.5 py-0.5 shadow-2xl border border-cyan-400/90 ring-1 ring-cyan-400/30 backdrop-blur-md whitespace-nowrap flex items-center gap-1.5 leading-none">
+                  <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse shrink-0" />
+                  <span className="font-mono font-bold text-[9.5px] text-amber-300 tracking-tight">{labelText}</span>
                   {voltage && (
                     <span
-                      className={`px-1.5 py-0.2 rounded text-[9px] font-bold font-mono ${
+                      className={`px-1 py-0.2 rounded text-[7.5px] font-bold font-mono ${
                         voltage.includes('5V')
-                          ? 'bg-emerald-950 text-emerald-300 border border-emerald-500/50'
+                          ? 'bg-emerald-950 text-emerald-300 border border-emerald-500/40'
                           : voltage.includes('3.3V') || voltage.includes('3V')
-                          ? 'bg-cyan-950 text-cyan-300 border border-cyan-500/50'
+                          ? 'bg-cyan-950 text-cyan-300 border border-cyan-500/40'
                           : voltage.includes('0V') || voltage.includes('GND')
-                          ? 'bg-slate-800 text-slate-300 border border-slate-600'
-                          : 'bg-amber-950 text-amber-300 border border-amber-500/50'
+                          ? 'bg-slate-800 text-slate-300 border border-slate-600/40'
+                          : 'bg-amber-950 text-amber-300 border border-amber-500/40'
                       }`}
                     >
                       {voltage}
                     </span>
                   )}
-                </div>
-                <div className="flex flex-wrap items-center gap-1">
                   {pinType && (
-                    <span className="px-1.5 py-0.2 rounded text-[8.5px] font-extrabold font-mono tracking-wider uppercase bg-indigo-950 text-indigo-300 border border-indigo-500/40">
+                    <span className="px-1 py-0.2 rounded text-[7px] font-extrabold uppercase font-mono bg-indigo-950 text-indigo-300 border border-indigo-500/40">
                       {pinType}
                     </span>
                   )}
-                  {p.description && (
-                    <span className="text-[9.5px] text-slate-300 leading-tight">
-                      {p.description}
-                    </span>
-                  )}
                 </div>
+                {/* Downward Caret pointing directly to the pin contact below */}
+                <div className="w-0 h-0 border-l-[3.5px] border-l-transparent border-r-[3.5px] border-r-transparent border-t-[4px] border-t-cyan-400/90" />
               </div>
             ) : (
               /* Compact readable badge when user presses [L] showAll */
               <div
-                className="px-2 py-0.5 rounded font-mono font-bold text-[11px] tracking-wide whitespace-nowrap shadow-2xl border transition-all bg-slate-900/95 text-cyan-300 border-cyan-500/70 shadow-black/90"
+                className="px-1.5 py-0.2 rounded font-mono font-bold text-[9px] tracking-wide whitespace-nowrap shadow-lg border transition-all bg-slate-900/95 text-cyan-300 border-cyan-500/70 shadow-black/80"
               >
                 {labelText}
               </div>

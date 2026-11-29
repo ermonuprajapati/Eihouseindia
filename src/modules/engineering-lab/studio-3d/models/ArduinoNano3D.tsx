@@ -29,7 +29,7 @@ export const NANO_PINS: { name: string; localPos: [number, number, number] }[] =
   })),
   // Right Row (Pins 16..30: D13, 3V3, AREF, A0, A1, A2, A3, A4, A5, A6, A7, 5V, RST, GND, VIN)
   ...[
-    'VIN', 'GND_2', 'RESET_2', '5V', 'A7', 'A6', 'A5', 'A4', 'A3', 'A2', 'A1', 'A0', 'AREF', '3V3', 'D13'
+    'D13', '3V3', 'AREF', 'A0', 'A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', '5V', 'RESET_2', 'GND_2', 'VIN'
   ].map((name, i) => ({
     name,
     localPos: [17.78 - i * 2.54, -2.5, 7.62] as [number, number, number],

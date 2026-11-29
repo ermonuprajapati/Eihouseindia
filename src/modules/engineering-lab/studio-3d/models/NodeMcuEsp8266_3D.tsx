@@ -25,39 +25,39 @@ export const NODEMCU_PINS: {
   type: 'GPIO' | 'ADC' | 'PWM' | 'I2C' | 'SPI' | 'UART' | 'PWR' | 'GND' | 'RST';
   description: string;
 }[] = [
-  // Left Row (15 pins along Z = -11.43)
-  { name: 'A0', localPos: [-17.78, -2.5, -11.43], voltage: '1.0V Max', type: 'ADC', description: 'TOUT / ADC0 (10-bit 0-1V input)' },
-  { name: 'RSV1', localPos: [-15.24, -2.5, -11.43], voltage: 'NC', type: 'PWR', description: 'Reserved Pin' },
-  { name: 'RSV2', localPos: [-12.7, -2.5, -11.43], voltage: 'NC', type: 'PWR', description: 'Reserved Pin' },
-  { name: 'SD3', localPos: [-10.16, -2.5, -11.43], voltage: '3.3V', type: 'SPI', description: 'GPIO10 / SD_DATA3' },
-  { name: 'SD2', localPos: [-7.62, -2.5, -11.43], voltage: '3.3V', type: 'SPI', description: 'GPIO9 / SD_DATA2' },
-  { name: 'SD1', localPos: [-5.08, -2.5, -11.43], voltage: '3.3V', type: 'SPI', description: 'GPIO8 / SD_DATA1' },
-  { name: 'CMD', localPos: [-2.54, -2.5, -11.43], voltage: '3.3V', type: 'SPI', description: 'GPIO11 / SD_CMD' },
+  // Left Row (15 pins along Z = -11.43: from Micro-USB at -17.78 to ESP-12E Antenna at +17.78)
+  { name: 'VIN', localPos: [-17.78, -2.5, -11.43], voltage: '5V', type: 'PWR', description: '5V Power In (from USB/External)' },
+  { name: 'GND_2', localPos: [-15.24, -2.5, -11.43], voltage: '0V', type: 'GND', description: 'Ground' },
+  { name: 'RST', localPos: [-12.7, -2.5, -11.43], voltage: '3.3V', type: 'RST', description: 'Active-Low Reset' },
+  { name: 'EN', localPos: [-10.16, -2.5, -11.43], voltage: '3.3V', type: 'RST', description: 'CH_PD / Chip Enable' },
+  { name: '3V3_1', localPos: [-7.62, -2.5, -11.43], voltage: '3.3V', type: 'PWR', description: '3.3V Regulated Output' },
+  { name: 'GND_1', localPos: [-5.08, -2.5, -11.43], voltage: '0V', type: 'GND', description: 'Ground' },
+  { name: 'CLK', localPos: [-2.54, -2.5, -11.43], voltage: '3.3V', type: 'SPI', description: 'GPIO6 / SD_CLK' },
   { name: 'SD0', localPos: [0, -2.5, -11.43], voltage: '3.3V', type: 'SPI', description: 'GPIO7 / SD_DATA0' },
-  { name: 'CLK', localPos: [2.54, -2.5, -11.43], voltage: '3.3V', type: 'SPI', description: 'GPIO6 / SD_CLK' },
-  { name: 'GND_1', localPos: [5.08, -2.5, -11.43], voltage: '0V', type: 'GND', description: 'Ground' },
-  { name: '3V3_1', localPos: [7.62, -2.5, -11.43], voltage: '3.3V', type: 'PWR', description: '3.3V Regulated Output' },
-  { name: 'EN', localPos: [10.16, -2.5, -11.43], voltage: '3.3V', type: 'RST', description: 'CH_PD / Chip Enable' },
-  { name: 'RST', localPos: [12.7, -2.5, -11.43], voltage: '3.3V', type: 'RST', description: 'Active-Low Reset' },
-  { name: 'GND_2', localPos: [15.24, -2.5, -11.43], voltage: '0V', type: 'GND', description: 'Ground' },
-  { name: 'VIN', localPos: [17.78, -2.5, -11.43], voltage: '5V', type: 'PWR', description: '5V Power In (from USB/External)' },
+  { name: 'CMD', localPos: [2.54, -2.5, -11.43], voltage: '3.3V', type: 'SPI', description: 'GPIO11 / SD_CMD' },
+  { name: 'SD1', localPos: [5.08, -2.5, -11.43], voltage: '3.3V', type: 'SPI', description: 'GPIO8 / SD_DATA1' },
+  { name: 'SD2', localPos: [7.62, -2.5, -11.43], voltage: '3.3V', type: 'SPI', description: 'GPIO9 / SD_DATA2' },
+  { name: 'SD3', localPos: [10.16, -2.5, -11.43], voltage: '3.3V', type: 'SPI', description: 'GPIO10 / SD_DATA3' },
+  { name: 'RSV2', localPos: [12.7, -2.5, -11.43], voltage: 'NC', type: 'PWR', description: 'Reserved Pin' },
+  { name: 'RSV1', localPos: [15.24, -2.5, -11.43], voltage: 'NC', type: 'PWR', description: 'Reserved Pin' },
+  { name: 'A0', localPos: [17.78, -2.5, -11.43], voltage: '1.0V Max', type: 'ADC', description: 'TOUT / ADC0 (10-bit 0-1V input)' },
 
-  // Right Row (15 pins along Z = 11.43)
-  { name: 'D0', localPos: [-17.78, -2.5, 11.43], voltage: '3.3V', type: 'GPIO', description: 'GPIO16 / WAKE' },
-  { name: 'D1', localPos: [-15.24, -2.5, 11.43], voltage: '3.3V', type: 'I2C', description: 'GPIO5 / SCL' },
-  { name: 'D2', localPos: [-12.7, -2.5, 11.43], voltage: '3.3V', type: 'I2C', description: 'GPIO4 / SDA' },
-  { name: 'D3', localPos: [-10.16, -2.5, 11.43], voltage: '3.3V', type: 'GPIO', description: 'GPIO0 / FLASH' },
-  { name: 'D4', localPos: [-7.62, -2.5, 11.43], voltage: '3.3V', type: 'PWM', description: 'GPIO2 / TXD1 / Blue LED' },
-  { name: '3V3_2', localPos: [-5.08, -2.5, 11.43], voltage: '3.3V', type: 'PWR', description: '3.3V Output' },
-  { name: 'GND_3', localPos: [-2.54, -2.5, 11.43], voltage: '0V', type: 'GND', description: 'Ground' },
+  // Right Row (15 pins along Z = 11.43: from Micro-USB at -17.78 to ESP-12E Antenna at +17.78)
+  { name: '3V3_3', localPos: [-17.78, -2.5, 11.43], voltage: '3.3V', type: 'PWR', description: '3.3V Output' },
+  { name: 'GND_4', localPos: [-15.24, -2.5, 11.43], voltage: '0V', type: 'GND', description: 'Ground' },
+  { name: 'TX', localPos: [-12.7, -2.5, 11.43], voltage: '3.3V', type: 'UART', description: 'GPIO1 / UART0 TXD' },
+  { name: 'RX', localPos: [-10.16, -2.5, 11.43], voltage: '3.3V', type: 'UART', description: 'GPIO3 / UART0 RXD' },
+  { name: 'D8', localPos: [-7.62, -2.5, 11.43], voltage: '3.3V', type: 'SPI', description: 'GPIO15 / HCS' },
+  { name: 'D7', localPos: [-5.08, -2.5, 11.43], voltage: '3.3V', type: 'SPI', description: 'GPIO13 / HMOSI' },
+  { name: 'D6', localPos: [-2.54, -2.5, 11.43], voltage: '3.3V', type: 'SPI', description: 'GPIO12 / HMISO' },
   { name: 'D5', localPos: [0, -2.5, 11.43], voltage: '3.3V', type: 'SPI', description: 'GPIO14 / HSCLK' },
-  { name: 'D6', localPos: [2.54, -2.5, 11.43], voltage: '3.3V', type: 'SPI', description: 'GPIO12 / HMISO' },
-  { name: 'D7', localPos: [5.08, -2.5, 11.43], voltage: '3.3V', type: 'SPI', description: 'GPIO13 / HMOSI' },
-  { name: 'D8', localPos: [7.62, -2.5, 11.43], voltage: '3.3V', type: 'SPI', description: 'GPIO15 / HCS' },
-  { name: 'RX', localPos: [10.16, -2.5, 11.43], voltage: '3.3V', type: 'UART', description: 'GPIO3 / UART0 RXD' },
-  { name: 'TX', localPos: [12.7, -2.5, 11.43], voltage: '3.3V', type: 'UART', description: 'GPIO1 / UART0 TXD' },
-  { name: 'GND_4', localPos: [15.24, -2.5, 11.43], voltage: '0V', type: 'GND', description: 'Ground' },
-  { name: '3V3_3', localPos: [17.78, -2.5, 11.43], voltage: '3.3V', type: 'PWR', description: '3.3V Output' },
+  { name: 'GND_3', localPos: [2.54, -2.5, 11.43], voltage: '0V', type: 'GND', description: 'Ground' },
+  { name: '3V3_2', localPos: [5.08, -2.5, 11.43], voltage: '3.3V', type: 'PWR', description: '3.3V Output' },
+  { name: 'D4', localPos: [7.62, -2.5, 11.43], voltage: '3.3V', type: 'PWM', description: 'GPIO2 / TXD1 / Blue LED' },
+  { name: 'D3', localPos: [10.16, -2.5, 11.43], voltage: '3.3V', type: 'GPIO', description: 'GPIO0 / FLASH' },
+  { name: 'D2', localPos: [12.7, -2.5, 11.43], voltage: '3.3V', type: 'I2C', description: 'GPIO4 / SDA' },
+  { name: 'D1', localPos: [15.24, -2.5, 11.43], voltage: '3.3V', type: 'I2C', description: 'GPIO5 / SCL' },
+  { name: 'D0', localPos: [17.78, -2.5, 11.43], voltage: '3.3V', type: 'GPIO', description: 'GPIO16 / WAKE' },
 ];
 
 export function NodeMcuEsp8266_3D({
@@ -155,10 +155,10 @@ export function NodeMcuEsp8266_3D({
     ctx.font = 'bold 22px monospace';
     ctx.fillText('ESP8266MOD V3', 512, 215);
 
-    // Pin header silkscreen labels (Top row = Left, Bottom row = Right)
+    // Pin header silkscreen labels (Top row = Left, Bottom row = Right) - USB to Antenna
     ctx.font = 'bold 20px monospace';
-    const leftLabels = ['A0', 'RSV', 'RSV', 'SD3', 'SD2', 'SD1', 'CMD', 'SD0', 'CLK', 'GND', '3V3', 'EN', 'RST', 'GND', 'VIN'];
-    const rightLabels = ['D0', 'D1', 'D2', 'D3', 'D4', '3V3', 'GND', 'D5', 'D6', 'D7', 'D8', 'RX', 'TX', 'GND', '3V3'];
+    const leftLabels = ['VIN', 'GND', 'RST', 'EN', '3V3', 'GND', 'CLK', 'SD0', 'CMD', 'SD1', 'SD2', 'SD3', 'RSV', 'RSV', 'A0'];
+    const rightLabels = ['3V3', 'GND', 'TX', 'RX', 'D8', 'D7', 'D6', 'D5', 'GND', '3V3', 'D4', 'D3', 'D2', 'D1', 'D0'];
 
     const stepX = 940 / 14;
     leftLabels.forEach((lbl, i) => {
