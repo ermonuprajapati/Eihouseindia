@@ -91,7 +91,7 @@ function wrapEmailTemplate(contentHtml: string, previewText: string = ''): strin
                       ${SITE_CONFIG.name}
                     </span>
                     <span style="display: block; font-size: 12px; color: #94A3B8; margin-top: 2px; font-weight: 500;">
-                      India's Engineering &amp; Technology Publishing Platform
+                      EI House &mdash; Where Ideas Become Things.
                     </span>
                   </td>
                 </tr>
@@ -140,14 +140,17 @@ function getEmailCopy(input: SendEditorialEmailInput): { subject: string; html: 
       const safeName = escapeHtml(input.recipientName || 'Engineer');
 
       const content = `
-        <h1 style="color: #0B1528; font-size: 22px; font-weight: 700; margin: 0 0 16px 0; line-height: 1.3;">
+        <h1 style="color: #0B1528; font-size: 22px; font-weight: 700; margin: 0 0 6px 0; line-height: 1.3;">
           Welcome to Engineering Innovation House, ${safeName}! 🚀
         </h1>
+        <p style="margin: 0 0 16px 0; color: #1D4ED8; font-size: 13.5px; font-weight: 600; letter-spacing: 0.3px; text-transform: uppercase;">
+          EI House &bull; Where Ideas Become Things.
+        </p>
         <p style="margin: 0 0 16px 0; color: #334155; font-size: 15px; line-height: 1.6;">
-          We are thrilled to welcome you to <strong>${SITE_CONFIG.name}</strong> (<a href="${siteUrl}" style="color: #1D4ED8; text-decoration: none;">eihouseindia.in</a>) — India's premier collaborative engineering, simulation, and publishing platform.
+          We are thrilled to welcome you to <strong>Engineering Innovation House</strong> (<strong>EI House</strong> &mdash; <em>Where Ideas Become Things.</em>). Your account is now authenticated and ready.
         </p>
         <p style="margin: 0 0 24px 0; color: #334155; font-size: 15px; line-height: 1.6;">
-          Your account is now authenticated. Whether you are drafting circuit schematics in Cloud EDA, experimenting in the 3D Virtual Hardware Studio, or publishing technical research, our platform is built to accelerate your engineering workflow.
+          Whether you are designing schematic circuitry in Cloud EDA, running real-time physics simulations in our 3D Virtual Hardware Lab, sourcing components from the Store, or exploring technical research in our Blog and Learn tracks, our platform is built to empower your engineering journey.
         </p>
 
         <!-- Feature Highlights Box -->
@@ -162,17 +165,25 @@ function getEmailCopy(input: SendEditorialEmailInput): { subject: string; html: 
           </tr>
           <tr>
             <td style="padding: 10px 0; border-top: 1px solid #EDF2F7;">
-              <strong style="color: #0F172A; font-size: 14px;">🔬 3D Virtual Hardware Studio</strong>
+              <strong style="color: #0F172A; font-size: 14px;">🔬 3D Virtual Hardware Studio &amp; Lab</strong>
               <div style="color: #64748B; font-size: 13px; margin-top: 3px;">
-                Simulate microcontrollers (Arduino Mega/Uno, ESP32), sensor modules, and breadboard circuitry with real-time physics.
+                Simulate microcontrollers (Arduino Mega/Uno, ESP32), sensor modules, and breadboard circuitry with authentic real-time physics.
               </div>
             </td>
           </tr>
           <tr>
             <td style="padding: 10px 0; border-top: 1px solid #EDF2F7;">
-              <strong style="color: #0F172A; font-size: 14px;">✍️ Technical Publications &amp; Community</strong>
+              <strong style="color: #0F172A; font-size: 14px;">📦 Component Directory &amp; Store</strong>
               <div style="color: #64748B; font-size: 13px; margin-top: 3px;">
-                Publish peer-reviewed tutorials, circuit schematics, and engineering whitepapers to thousands of peer innovators.
+                Access verified pinouts, technical datasheets, and explore components tailored for prototyping and production.
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 10px 0; border-top: 1px solid #EDF2F7;">
+              <strong style="color: #0F172A; font-size: 14px;">✍️ Engineering Blog &amp; Learn Tracks</strong>
+              <div style="color: #64748B; font-size: 13px; margin-top: 3px;">
+                Publish peer-reviewed tutorials, circuit schematics, and study comprehensive embedded engineering courses.
               </div>
             </td>
           </tr>
@@ -186,16 +197,17 @@ function getEmailCopy(input: SendEditorialEmailInput): { subject: string; html: 
                 💬 We Value Your Experience &amp; Feedback
               </strong>
               <p style="margin: 0 0 12px 0; color: #1E40AF; font-size: 13.5px; line-height: 1.55;">
-                Engineering Innovation House is developed by engineers, for engineers. As you test and explore our tools, we would love to know:
+                Engineering Innovation House is developed by engineers, for engineers. As you test and explore our tools, we would love your candid feedback:
               </p>
               <ul style="margin: 0 0 12px 0; padding-left: 20px; color: #1E40AF; font-size: 13px; line-height: 1.6;">
-                <li>How was your sign-in &amp; workspace onboarding experience?</li>
-                <li>What additional simulation models or EDA tools would accelerate your projects?</li>
+                <li>How was your sign-in, navigation, and overall platform usability?</li>
+                <li>What features would improve your experience in the Virtual Lab, EDA tools, Store, Blog, or Learn tracks?</li>
+                <li>Are there specific components, simulation models, or tools you'd love to see next?</li>
               </ul>
               <p style="margin: 0; font-size: 13px; color: #1D4ED8; line-height: 1.5;">
-                👉 <strong>Two quick ways to share thoughts:</strong><br/>
-                1. Simply <strong>reply directly to this email</strong> (<a href="mailto:info@eihouseindia.in" style="color: #1D4ED8; font-weight: 600; text-decoration: underline;">info@eihouseindia.in</a>) — our core engineering team reads every message.<br/>
-                2. Or submit via our <a href="${feedbackUrl}" style="color: #1D4ED8; font-weight: 600; text-decoration: underline;">online feedback channel</a>.
+                👉 <strong>Two effortless ways to share thoughts:</strong><br/>
+                1. Simply <strong>reply directly to this email</strong> (<a href="mailto:info@eihouseindia.in" style="color: #1D4ED8; font-weight: 600; text-decoration: underline;">info@eihouseindia.in</a>) &mdash; our core engineering team reads and responds to every message.<br/>
+                2. Or submit a quick note via our <a href="${feedbackUrl}" style="color: #1D4ED8; font-weight: 600; text-decoration: underline;">online feedback channel</a>.
               </p>
             </td>
           </tr>
@@ -705,8 +717,16 @@ ${escapeHtml(input.message)}
 export async function sendEditorialEmail(
   input: SendEditorialEmailInput
 ): Promise<EmailDispatchResult> {
-  const apiKey = process.env.RESEND_API_MAIN || process.env.RESEND_API_KEY;
-  const isUnconfigured = !apiKey || apiKey === 're_YOUR_RESEND_API_KEY';
+  const apiKey =
+    process.env.EMAIL_PROVIDER_API_KEY ||
+    process.env.RESEND_API_MAIN ||
+    process.env.RESEND_API_KEY;
+  const isUnconfigured = !apiKey || apiKey === 're_YOUR_RESEND_API_KEY' || apiKey.startsWith('re_YOUR_');
+
+  const defaultFrom =
+    process.env.MAIL_FROM ||
+    process.env.RESEND_FROM_EMAIL ||
+    'Engineering Innovation House <info@eihouseindia.in>';
 
   if (isUnconfigured) {
     const isTestEnv = process.env.NODE_ENV === 'test';
@@ -722,7 +742,7 @@ export async function sendEditorialEmail(
         ? 'Monu Prajapati | Founder EI HOUSE <founder@eihouseindia.in>'
         : input.fromAccount === 'admin'
         ? 'EI HOUSE Admin & Billing <admin@eihouseindia.in>'
-        : (process.env.RESEND_FROM_EMAIL || `${SITE_CONFIG.name} <info@eihouseindia.in>`);
+        : defaultFrom;
 
       console.log('\n======================================================');
       console.log(' [LOCAL DEV EMAIL DISPATCH] Simulated Delivery via info@eihouseindia.in');
@@ -746,7 +766,7 @@ export async function sendEditorialEmail(
     return {
       sent: false,
       provider: 'unconfigured',
-      reason: 'RESEND_API_MAIN / RESEND_API_KEY is not configured in server environment.',
+      reason: 'RESEND_API_MAIN / RESEND_API_KEY / EMAIL_PROVIDER_API_KEY is not configured in server environment.',
     };
   }
 
@@ -763,7 +783,7 @@ export async function sendEditorialEmail(
         : 'info'
     );
 
-    let from = process.env.RESEND_FROM_EMAIL || `${SITE_CONFIG.name} <info@eihouseindia.in>`;
+    let from = defaultFrom;
     let replyTo = 'info@eihouseindia.in';
 
     if (targetAccount === 'admin') {
@@ -773,7 +793,7 @@ export async function sendEditorialEmail(
       from = 'Monu Prajapati | Founder EI HOUSE <founder@eihouseindia.in>';
       replyTo = 'founder@eihouseindia.in';
     } else {
-      from = process.env.RESEND_FROM_EMAIL || `${SITE_CONFIG.name} <info@eihouseindia.in>`;
+      from = defaultFrom;
       replyTo = 'info@eihouseindia.in';
     }
 

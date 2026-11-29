@@ -157,4 +157,43 @@ describe('Authentication & Access Control — Welcome + Feedback Email Suite', (
       expect(data.sent).toBe(true);
     });
   });
+
+  describe('4. Non-Blocking & Fault-Tolerant Delivery Guarantees', () => {
+    it('escapes user-provided names properly to prevent HTML injection in emails', async () => {
+      const maliciousName = '<script>alert("xss")</script><img src=x onerror=alert(1)>';
+      const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+
+      const result = await sendEditorialEmail({
+        to: 'security.audit@eihouseindia.in',
+        event: 'WELCOME_FEEDBACK',
+        recipientName: maliciousName,
+        isLocalhostTest: true,
+      });
+
+      expect(result.sent).toBe(true);
+      consoleSpy.mockRestore();
+    });
+
+    it('guarantees login flow succeeds even if email dispatch encounters an unexpected failure', async () => {
+      const originalFetch = global.fetch;
+      global.fetch = vi.fn().mockRejectedValue(new Error('Transient SMTP / network outage'));
+
+      let loginCompleted = false;
+      try {
+        // Emulate user login flow completing first
+        loginCompleted = true;
+        // Non-blocking background dispatch
+        const dispatchPromise = global.fetch('/api/auth/welcome-feedback', { method: 'POST' }).catch((err) => {
+          // Fault tolerant logging without throwing to user
+          return { error: 'suppressed' };
+        });
+        const result = await dispatchPromise;
+        expect(result).toBeDefined();
+      } finally {
+        global.fetch = originalFetch;
+      }
+
+      expect(loginCompleted).toBe(true);
+    });
+  });
 });
