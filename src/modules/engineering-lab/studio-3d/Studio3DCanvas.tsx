@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useCallback, useEffect, useMemo } from 'react';
 import { Canvas, ThreeEvent, useThree, useFrame } from '@react-three/fiber';
-import { OrbitControls, Grid, Html } from '@react-three/drei';
+import { OrbitControls, Grid, Html, Environment, Lightformer } from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import * as THREE from 'three';
 import {
@@ -2352,8 +2352,20 @@ export function Studio3DCanvas({
         <color attach="background" args={['#070E1A']} />
         <WebGlResourceDisposer />
 
+        {/* Photorealistic PBR Studio Environment (Offline Procedural Softboxes) */}
+        <Environment frames={1} resolution={256}>
+          {/* Main overhead studio key softbox */}
+          <Lightformer form="rect" intensity={3.5} color="#ffffff" position={[0, 60, 10]} scale={[70, 45]} target={[0, 0, 0]} />
+          {/* Cool specular rim light */}
+          <Lightformer form="rect" intensity={2.2} color="#bae6fd" position={[60, 45, 40]} scale={[50, 30]} target={[0, 0, 0]} />
+          {/* Warm specular fill softbox */}
+          <Lightformer form="rect" intensity={1.8} color="#fef08a" position={[-60, 40, -35]} scale={[50, 30]} target={[0, 0, 0]} />
+          {/* High-contrast metallic ring glint */}
+          <Lightformer form="ring" intensity={2.5} color="#ffffff" position={[0, 35, -55]} scale={30} target={[0, 0, 0]} />
+        </Environment>
+
         {/* Ambient & Studio Directional Lights */}
-        <ambientLight intensity={1.2} />
+        <ambientLight intensity={1.1} />
         <directionalLight
           position={[60, 150, 80]}
           intensity={2.2}
@@ -2361,7 +2373,8 @@ export function Studio3DCanvas({
           shadow-mapSize-width={2048}
           shadow-mapSize-height={2048}
         />
-        <directionalLight position={[-80, 80, -60]} intensity={0.8} color="#94A3B8" />
+        <directionalLight position={[-80, 80, -60]} intensity={0.85} color="#94A3B8" />
+        <directionalLight position={[0, -50, 0]} intensity={0.2} color="#334155" />
 
         {/* Grounded ESD Antistatic Workbench Mat (Layered at y = -0.08 to prevent any Z-fighting) */}
         <group position={[0, -0.08, 0]}>
