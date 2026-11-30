@@ -182,15 +182,68 @@ export function ArduinoUno3D({
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
-    // A. "ARDUINO" Wordmark
+    // A. Official Arduino Infinity Logo with (-) in left loop and (+) in right loop
+    // Rendered above the "ARDUINO" text at cx(10.5), cy(-13.8)
+    const logoCenterX = cx(10.5);
+    const logoCenterY = cy(-13.8);
+    const loopOffset = 38;
+    const loopRadius = 24;
+    const ringThickness = 7.0;
+
+    ctx.save();
+    ctx.lineWidth = ringThickness;
+    ctx.strokeStyle = '#FFFFFF';
+
+    // Left Circle of Infinity
+    ctx.beginPath();
+    ctx.arc(logoCenterX - loopOffset, logoCenterY, loopRadius, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Right Circle of Infinity
+    ctx.beginPath();
+    ctx.arc(logoCenterX + loopOffset, logoCenterY, loopRadius, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Connecting Bridge Ribbons
+    ctx.lineWidth = ringThickness;
+    ctx.beginPath();
+    ctx.moveTo(logoCenterX - loopOffset + loopRadius * 0.7, logoCenterY - loopRadius * 0.7);
+    ctx.lineTo(logoCenterX + loopOffset - loopRadius * 0.7, logoCenterY + loopRadius * 0.7);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(logoCenterX - loopOffset + loopRadius * 0.7, logoCenterY + loopRadius * 0.7);
+    ctx.lineTo(logoCenterX + loopOffset - loopRadius * 0.7, logoCenterY - loopRadius * 0.7);
+    ctx.stroke();
+
+    // Minus (-) glyph inside Left Loop
+    ctx.lineWidth = 6.0;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(logoCenterX - loopOffset - 11, logoCenterY);
+    ctx.lineTo(logoCenterX - loopOffset + 11, logoCenterY);
+    ctx.stroke();
+
+    // Plus (+) glyph inside Right Loop
+    ctx.beginPath();
+    ctx.moveTo(logoCenterX + loopOffset - 11, logoCenterY);
+    ctx.lineTo(logoCenterX + loopOffset + 11, logoCenterY);
+    ctx.moveTo(logoCenterX + loopOffset, logoCenterY - 11);
+    ctx.lineTo(logoCenterX + loopOffset, logoCenterY + 11);
+    ctx.stroke();
+    ctx.restore();
+
+    // B. "ARDUINO" Wordmark
     ctx.font = 'bold 44px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
     ctx.fillText('ARDUINO', cx(10.5), cy(-8.0));
 
-    // B. Iconic Giant Bold "UNO" Badge (matching 2.png)
-    ctx.font = '900 96px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-    ctx.fillText('UNO', cx(10.5), cy(-2.0));
+    // C. Iconic Giant Bold "UNO" Badge + "R3" (matching official Arduino Uno R3 Rev3e CAD silkscreen)
+    ctx.font = '900 92px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    ctx.fillText('UNO', cx(7.5), cy(-2.0));
+    ctx.font = 'bold 36px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    ctx.fillText('R3', cx(24.5), cy(-2.0));
 
-    // C. "MADE IN ITALY" & "ARDUINO.CC"
+    // D. "MADE IN ITALY" & "ARDUINO.CC"
     ctx.font = 'bold 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
     ctx.fillText('MADE IN ITALY', cx(10.5), cy(3.2));
     ctx.font = 'bold 20px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
@@ -347,19 +400,28 @@ export function ArduinoUno3D({
         color: '#0F172A',
         roughness: 0.35,
       }),
+      ledCapSilver: new THREE.MeshStandardMaterial({
+        color: '#CBD5E1',
+        metalness: 0.90,
+        roughness: 0.20,
+      }),
       ledOnActive: new THREE.MeshBasicMaterial({
         color: '#00FF66', // Pure bright glowing phosphor green matching 2.png
       }),
       ledOnInactive: new THREE.MeshStandardMaterial({
-        color: '#14532D',
-        roughness: 0.7,
+        color: '#15803D',
+        roughness: 0.45,
       }),
       ledLActive: new THREE.MeshBasicMaterial({
-        color: '#FFAA00', // Amber active
+        color: '#FBBF24', // Amber active
       }),
       ledLInactive: new THREE.MeshStandardMaterial({
-        color: '#78350F',
-        roughness: 0.7,
+        color: '#92400E',
+        roughness: 0.45,
+      }),
+      ledTxRxInactive: new THREE.MeshStandardMaterial({
+        color: '#A16207',
+        roughness: 0.45,
       }),
     };
   }, [pcbTopTexture]);
@@ -877,16 +939,24 @@ export function ArduinoUno3D({
       </group>
 
       {/* Glowing Power ON LED (CAD ON at [24.13, -9.91]) */}
-      <group position={[24.13, 2.4, -9.91]}>
+      <group position={[24.13, 2.5, -9.91]}>
+        {/* SMD 0805 Package End-caps */}
+        <mesh position={[-0.8, 0, 0]} material={materials.ledCapSilver}>
+          <boxGeometry args={[0.3, 0.75, 1.0]} />
+        </mesh>
+        <mesh position={[0.8, 0, 0]} material={materials.ledCapSilver}>
+          <boxGeometry args={[0.3, 0.75, 1.0]} />
+        </mesh>
+        {/* Central Epoxy Body */}
         <mesh material={isBoardPowered ? materials.ledOnActive : materials.ledOnInactive}>
-          <boxGeometry args={[1.6, 0.8, 1.0]} />
+          <boxGeometry args={[1.3, 0.8, 0.96]} />
         </mesh>
         {/* Vibrant Glowing Lens & Halo Bloom */}
         {isBoardPowered && (
           <>
-            <mesh position={[0, 0.3, 0]}>
-              <sphereGeometry args={[0.9, 16, 16]} />
-              <meshBasicMaterial color="#00FF66" transparent opacity={0.65} />
+            <mesh position={[0, 0.45, 0]}>
+              <sphereGeometry args={[0.85, 16, 16]} />
+              <meshBasicMaterial color="#00FF66" transparent opacity={0.7} />
             </mesh>
             <pointLight position={[0, 2.0, 0]} color="#00FF66" intensity={14} distance={35} decay={2} />
           </>
@@ -894,15 +964,23 @@ export function ArduinoUno3D({
       </group>
 
       {/* Glowing L (Pin 13) LED (CAD L at [-6.35, -15.49]) */}
-      <group position={[-6.35, 2.4, -15.49]}>
+      <group position={[-6.35, 2.5, -15.49]}>
+        {/* SMD 0805 Package End-caps */}
+        <mesh position={[-0.8, 0, 0]} material={materials.ledCapSilver}>
+          <boxGeometry args={[0.3, 0.75, 1.0]} />
+        </mesh>
+        <mesh position={[0.8, 0, 0]} material={materials.ledCapSilver}>
+          <boxGeometry args={[0.3, 0.75, 1.0]} />
+        </mesh>
+        {/* Central Epoxy Body */}
         <mesh material={isBoardPowered ? materials.ledLActive : materials.ledLInactive}>
-          <boxGeometry args={[1.6, 0.8, 1.0]} />
+          <boxGeometry args={[1.3, 0.8, 0.96]} />
         </mesh>
         {isBoardPowered && (
           <>
-            <mesh position={[0, 0.3, 0]}>
-              <sphereGeometry args={[0.7, 16, 16]} />
-              <meshBasicMaterial color="#FFAA00" transparent opacity={0.6} />
+            <mesh position={[0, 0.45, 0]}>
+              <sphereGeometry args={[0.75, 16, 16]} />
+              <meshBasicMaterial color="#FFAA00" transparent opacity={0.65} />
             </mesh>
             <pointLight position={[0, 1.5, 0]} color="#FFAA00" intensity={6} distance={20} decay={2} />
           </>
@@ -910,12 +988,29 @@ export function ArduinoUno3D({
       </group>
 
       {/* TX / RX SMD LEDs (CAD TX at [-6.35, -9.91], RX at [-6.35, -7.62]) */}
-      <mesh position={[-6.35, 2.0, -9.91]} material={materials.ledLInactive}>
-        <boxGeometry args={[1.4, 0.6, 0.8]} />
-      </mesh>
-      <mesh position={[-6.35, 2.0, -7.62]} material={materials.ledLInactive}>
-        <boxGeometry args={[1.4, 0.6, 0.8]} />
-      </mesh>
+      <group position={[-6.35, 2.4, -9.91]}>
+        <mesh position={[-0.7, 0, 0]} material={materials.ledCapSilver}>
+          <boxGeometry args={[0.25, 0.65, 0.85]} />
+        </mesh>
+        <mesh position={[0.7, 0, 0]} material={materials.ledCapSilver}>
+          <boxGeometry args={[0.25, 0.65, 0.85]} />
+        </mesh>
+        <mesh material={materials.ledTxRxInactive}>
+          <boxGeometry args={[1.15, 0.7, 0.82]} />
+        </mesh>
+      </group>
+
+      <group position={[-6.35, 2.4, -7.62]}>
+        <mesh position={[-0.7, 0, 0]} material={materials.ledCapSilver}>
+          <boxGeometry args={[0.25, 0.65, 0.85]} />
+        </mesh>
+        <mesh position={[0.7, 0, 0]} material={materials.ledCapSilver}>
+          <boxGeometry args={[0.25, 0.65, 0.85]} />
+        </mesh>
+        <mesh material={materials.ledTxRxInactive}>
+          <boxGeometry args={[1.15, 0.7, 0.82]} />
+        </mesh>
+      </group>
 
       {/* Female Pin Header Strips - 4 Authentic Separate Blocks with 160mil Gap from A000066.PDF */}
       {/* 1. Top Left: 10-Pin Digital / PWM / I2C Header (SCL..8) */}

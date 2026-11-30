@@ -2376,12 +2376,12 @@ export function Studio3DCanvas({
         <directionalLight position={[-80, 80, -60]} intensity={0.85} color="#94A3B8" />
         <directionalLight position={[0, -50, 0]} intensity={0.2} color="#334155" />
 
-        {/* Grounded ESD Antistatic Workbench Mat (Layered at y = -0.08 to prevent any Z-fighting) */}
-        <group position={[0, -0.08, 0]}>
-          {/* Main ESD Mat Body */}
+        {/* Grounded ESD Antistatic Workbench Mat (Layered at y = -0.06 to prevent any Z-fighting) */}
+        <group position={[0, -0.06, 0]}>
+          {/* Main ESD Mat Body - Soft Studio Anti-Static Workbench Mat (Ultra-matte, low glare, comfortable for eyes) */}
           <mesh
             receiveShadow
-            position={[0, -0.02, 0]}
+            position={[0, -0.015, 0]}
             onClick={(e) => {
               e.stopPropagation();
               onSelectComponent(null);
@@ -2390,26 +2390,36 @@ export function Studio3DCanvas({
               setEditingWireEndpoint(null);
             }}
           >
-            <boxGeometry args={[440, 0.04, 280]} />
+            <boxGeometry args={[440, 0.03, 280]} />
             <meshStandardMaterial
-              color="#0f172a"
-              roughness={0.85}
-              metalness={0.08}
+              color="#1E2430"
+              roughness={0.92}
+              metalness={0.02}
             />
           </mesh>
-          {/* Mat Bevel Outer Rim */}
-          <mesh receiveShadow position={[0, -0.04, 0]}>
-            <boxGeometry args={[444, 0.04, 284]} />
-            <meshStandardMaterial color="#090d16" roughness={0.9} />
+          {/* Mat Bevel Outer Rim with Soft Dark Charcoal Rubber Chamfer */}
+          <mesh receiveShadow position={[0, -0.03, 0]}>
+            <boxGeometry args={[446, 0.03, 286]} />
+            <meshStandardMaterial color="#141822" roughness={0.96} metalness={0.01} />
           </mesh>
-          {/* Brass Grounding Snap Stud in Corner */}
-          <mesh position={[205, 0.01, -125]}>
-            <cylinderGeometry args={[4, 4, 0.02, 24]} />
-            <meshStandardMaterial color="#d97706" metalness={0.85} roughness={0.25} />
+          {/* Clean ESD Workbench Sub-border Guide Lines */}
+          <mesh position={[0, 0.001, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[420, 260]} />
+            <meshBasicMaterial color="#334155" wireframe transparent opacity={0.18} />
           </mesh>
-          <mesh position={[205, 0.03, -125]}>
-            <cylinderGeometry args={[2, 2, 0.02, 16]} />
-            <meshStandardMaterial color="#f59e0b" metalness={0.9} roughness={0.2} />
+          {/* ESD Grounding Snap Stud in Corner (Brass Rivet + 10mm Snap Post) */}
+          <mesh position={[205, 0.02, -125]}>
+            <cylinderGeometry args={[5, 5, 0.04, 24]} />
+            <meshStandardMaterial color="#B45309" metalness={0.85} roughness={0.3} />
+          </mesh>
+          <mesh position={[205, 0.05, -125]}>
+            <cylinderGeometry args={[2.5, 2.5, 0.04, 16]} />
+            <meshStandardMaterial color="#D97706" metalness={0.90} roughness={0.25} />
+          </mesh>
+          {/* 10mm Snap Center Ring */}
+          <mesh position={[205, 0.075, -125]}>
+            <cylinderGeometry args={[1.0, 1.0, 0.03, 12]} />
+            <meshStandardMaterial color="#CBD5E1" metalness={0.85} roughness={0.2} />
           </mesh>
         </group>
 
@@ -4984,30 +4994,41 @@ export function Studio3DCanvas({
         );
 
         return (
-          <div className="absolute bottom-5 left-5 bg-slate-900/98 border border-cyan-500/90 rounded-xl px-4 py-2.5 text-xs font-mono text-white pointer-events-none z-30 shadow-2xl flex flex-col gap-1 backdrop-blur-md animate-in fade-in zoom-in-95 duration-100 max-w-sm">
-            <div className="flex items-center gap-2">
-              <span className={`w-2.5 h-2.5 rounded-full ${bgPulse} animate-pulse`} />
-              <span className="text-white font-bold text-xs truncate">
-                {comp?.label || hoveredPinInfo.compId}
-              </span>
-              <span className="text-[10px] text-cyan-400 uppercase font-semibold px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700">
+          <div className="absolute top-20 right-4 bg-slate-900/95 border border-cyan-500/80 rounded-xl px-4 py-3.5 text-xs font-mono text-white pointer-events-none z-30 shadow-2xl flex flex-col gap-2 backdrop-blur-md animate-in fade-in slide-in-from-right-4 duration-150 w-80 sm:w-96">
+            {/* Header: Component Name + Tier / Type Pill */}
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5 truncate">
+                <span className={`w-3 h-3 rounded-full ${bgPulse} animate-pulse shrink-0 ring-2 ring-white/10`} />
+                <span className="text-white font-bold text-sm truncate">
+                  {comp?.label || hoveredPinInfo.compId}
+                </span>
+              </div>
+              <span className="text-[11px] text-cyan-300 uppercase font-semibold px-2 py-0.5 rounded bg-slate-800 border border-slate-700 shrink-0">
                 {comp?.value || comp?.type}
               </span>
-              {seatedHoleName && (
-                <span className="text-[10px] text-emerald-400 font-bold bg-emerald-950/80 border border-emerald-800/60 px-1.5 py-0.5 rounded">
-                  📍 {seatedHoleName}
-                </span>
-              )}
             </div>
-            <div className="flex items-center gap-2 pt-0.5 border-t border-slate-800">
-              <span className="text-amber-300 font-bold text-[11px]">{pinLabel}</span>
+
+            {/* Seated Hole Indicator */}
+            {seatedHoleName && (
+              <div className="flex items-center gap-1.5 text-[11px] text-emerald-400 font-semibold bg-emerald-950/70 border border-emerald-800/60 px-2.5 py-1 rounded">
+                <span>📍 Seated on Breadboard Tie-Point:</span>
+                <span className="text-emerald-300 font-bold font-mono">{seatedHoleName}</span>
+              </div>
+            )}
+
+            {/* Pin Functional Role */}
+            <div className="pt-1.5 border-t border-slate-800 flex flex-col gap-0.5">
+              <span className="text-slate-400 text-[10px] uppercase font-semibold tracking-wider">Terminal / Pin Function</span>
+              <span className="text-amber-300 font-bold text-xs leading-snug">{pinLabel}</span>
             </div>
-            <div className="flex items-center justify-between gap-3 text-[11px] pt-0.5">
-              <span className={`font-semibold ${stateColor}`}>
+
+            {/* Live Electrical MNA Solver State */}
+            <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-800/80 text-xs">
+              <span className={`font-bold ${stateColor}`}>
                 ⚡ {liveState}
               </span>
               {connectedWires.length > 0 && (
-                <span className="text-[10px] text-cyan-300 font-mono flex items-center gap-1">
+                <span className="text-[11px] text-cyan-300 font-mono font-medium flex items-center gap-1 shrink-0">
                   <span>🔗</span> {connectedWires.length} net wire{connectedWires.length > 1 ? 's' : ''}
                 </span>
               )}
@@ -5018,8 +5039,12 @@ export function Studio3DCanvas({
 
       {/* Breadboard Hole Hover Overlay */}
       {hoveredHole && !hoveredPinInfo && (
-        <div className="absolute bottom-4 left-4 bg-slate-900/90 border border-slate-700 rounded px-2.5 py-1 text-[11px] font-mono text-cyan-300 pointer-events-none z-20">
-          📍 {hoveredHole.name} ({hoveredHole.tieGroup})
+        <div className="absolute top-20 right-4 bg-slate-900/95 border border-cyan-500/80 rounded-xl px-4 py-2.5 text-xs font-mono text-cyan-300 pointer-events-none z-20 shadow-xl backdrop-blur-md animate-in fade-in duration-100 flex items-center gap-2.5">
+          <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse ring-2 ring-cyan-400/20" />
+          <span className="font-bold text-white">Tie-Point: {hoveredHole.name}</span>
+          <span className="text-[11px] text-slate-300 px-2 py-0.5 rounded bg-slate-800 border border-slate-700">
+            {hoveredHole.tieGroup}
+          </span>
         </div>
       )}
     </div>
