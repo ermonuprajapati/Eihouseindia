@@ -4994,36 +4994,44 @@ export function Studio3DCanvas({
         );
 
         return (
-          <div className="absolute top-16 right-4 bg-slate-900/95 border border-cyan-500/80 rounded-lg px-3.5 py-2.5 text-xs font-mono text-white pointer-events-none z-30 shadow-2xl flex flex-col gap-1.5 backdrop-blur-md animate-in fade-in slide-in-from-right-3 duration-150 w-64 sm:w-72">
+          <div className="absolute top-16 right-4 bg-slate-900/98 border border-cyan-400/90 rounded-xl px-4 py-3 text-xs font-mono text-white pointer-events-none z-30 shadow-2xl flex flex-col gap-1.5 backdrop-blur-md animate-in fade-in slide-in-from-right-3 duration-150 w-72 sm:w-80">
             {/* Header: Component Name + Tier / Type Pill */}
-            <div className="flex items-center justify-between gap-1.5">
+            <div className="flex items-center justify-between gap-2 pb-1 border-b border-slate-800">
               <div className="flex items-center gap-2 truncate">
-                <span className={`w-2 h-2 rounded-full ${bgPulse} animate-pulse shrink-0 ring-1 ring-white/20`} />
+                <span className={`w-2.5 h-2.5 rounded-full ${bgPulse} animate-pulse shrink-0 ring-2 ring-white/10`} />
                 <span className="text-white font-bold text-xs truncate">
                   {comp?.label || hoveredPinInfo.compId}
                 </span>
               </div>
-              <span className="text-[10px] text-cyan-300 uppercase font-semibold px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 shrink-0">
+              <span className="text-[10px] text-cyan-300 uppercase font-semibold px-2 py-0.5 rounded bg-slate-800 border border-slate-700 shrink-0">
                 {comp?.value || comp?.type}
               </span>
             </div>
 
-            {/* Seated Hole Indicator */}
-            {seatedHoleName && (
-              <div className="flex items-center gap-1 text-[10px] text-emerald-400 font-medium bg-emerald-950/70 border border-emerald-800/60 px-2 py-0.5 rounded">
-                <span>📍 Tie-Point:</span>
-                <span className="text-emerald-300 font-bold font-mono">{seatedHoleName}</span>
+            {/* Prominent Pin Number & Pin Name Display */}
+            <div className="flex items-center justify-between gap-2 pt-0.5">
+              <div className="flex items-center gap-1.5">
+                <span className="text-[10px] text-slate-400 uppercase font-semibold">Pin:</span>
+                <span className="text-cyan-300 font-bold text-sm bg-cyan-950/80 border border-cyan-700/60 px-2 py-0.5 rounded">
+                  {pin}
+                </span>
               </div>
-            )}
+              {seatedHoleName && (
+                <div className="flex items-center gap-1 text-[10px] text-emerald-400 font-bold bg-emerald-950/80 border border-emerald-800/60 px-2 py-0.5 rounded">
+                  <span>📍 Hole:</span>
+                  <span className="text-emerald-300 font-mono">{seatedHoleName}</span>
+                </div>
+              )}
+            </div>
 
             {/* Pin Functional Role */}
-            <div className="pt-1 border-t border-slate-800/80 flex flex-col gap-0.5">
-              <span className="text-slate-400 text-[9px] uppercase font-semibold tracking-wider">Pin / Terminal</span>
-              <span className="text-amber-300 font-bold text-[11px] leading-tight truncate">{pinLabel}</span>
+            <div className="flex items-baseline gap-1.5 text-[11px] leading-tight">
+              <span className="text-slate-400 text-[10px] uppercase font-medium shrink-0">Func:</span>
+              <span className="text-amber-300 font-semibold truncate">{pinLabel}</span>
             </div>
 
             {/* Live Electrical MNA Solver State */}
-            <div className="flex items-center justify-between gap-1.5 pt-1 border-t border-slate-800/80 text-[11px]">
+            <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-800/80 text-[11px]">
               <span className={`font-semibold ${stateColor}`}>
                 ⚡ {liveState}
               </span>
@@ -5039,10 +5047,10 @@ export function Studio3DCanvas({
 
       {/* Breadboard Hole Hover Overlay */}
       {hoveredHole && !hoveredPinInfo && (
-        <div className="absolute top-16 right-4 bg-slate-900/95 border border-cyan-500/80 rounded-lg px-3 py-1.5 text-xs font-mono text-cyan-300 pointer-events-none z-20 shadow-xl backdrop-blur-md animate-in fade-in duration-100 flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse ring-1 ring-cyan-400/30" />
-          <span className="font-bold text-white text-[11px]">Tie-Point: {hoveredHole.name}</span>
-          <span className="text-[10px] text-slate-300 px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700">
+        <div className="absolute top-16 right-4 bg-slate-900/98 border border-cyan-400/90 rounded-xl px-3.5 py-2 text-xs font-mono text-cyan-300 pointer-events-none z-20 shadow-xl backdrop-blur-md animate-in fade-in duration-100 flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse ring-2 ring-cyan-400/30" />
+          <span className="font-bold text-white text-xs">Tie-Point: {hoveredHole.name}</span>
+          <span className="text-[10px] text-slate-300 px-2 py-0.5 rounded bg-slate-800 border border-slate-700">
             {hoveredHole.tieGroup}
           </span>
         </div>
