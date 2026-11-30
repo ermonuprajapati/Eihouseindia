@@ -240,43 +240,42 @@ export function ArduinoUno3D({
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
-    // A. Main Branding: Authentic Arduino Infinity Logo (Circle loops with +/- and trademark)
+    // A. Main Branding: Authentic Arduino Infinity Logo (matching Arduino.png & R3.PDF)
     // Left loop with cutout '—' (negative)
     ctx.beginPath();
-    ctx.arc(580, 268, 18, 0, Math.PI * 2);
+    ctx.arc(580, 220, 17, 0, Math.PI * 2);
     ctx.fillStyle = '#FFFFFF';
     ctx.fill();
     ctx.fillStyle = '#00878F'; // Background cutout for +/- symbol
     ctx.font = '900 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-    ctx.fillText('—', 580, 268);
+    ctx.fillText('—', 580, 220);
 
     // Right loop with cutout '+' (positive)
     ctx.beginPath();
-    ctx.arc(622, 268, 18, 0, Math.PI * 2);
+    ctx.arc(624, 220, 17, 0, Math.PI * 2);
     ctx.fillStyle = '#FFFFFF';
     ctx.fill();
     ctx.fillStyle = '#00878F';
     ctx.font = '900 20px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-    ctx.fillText('+', 622, 268);
+    ctx.fillText('+', 624, 220);
 
     // Trademark symbol ® next to infinity logo
     ctx.fillStyle = '#FFFFFF';
     ctx.font = 'bold 11px sans-serif';
-    ctx.fillText('®', 644, 252);
+    ctx.fillText('®', 648, 206);
 
     // "ARDUINO" bold geometric branding under infinity logo
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = 'bold 21px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-    ctx.fillText('ARDUINO', 601, 305);
+    ctx.font = 'bold 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    ctx.fillText('ARDUINO', 602, 256);
 
-    // B. Authentic "( UNO )" Stadium Badge and adjacent "[ R3 ]" Badge (from Arduino.png & R3.PDF)
-    const pillX = 665;
-    const pillY = 246;
-    const pillW = 86;
-    const pillH = 44;
-    const pillR = 22;
-    ctx.lineWidth = 3.2;
-    ctx.strokeStyle = '#FFFFFF';
+    // B. Authentic Solid White "( UNO )" Badge with cutout dark letters + adjacent "R3" (from Arduino.png)
+    const pillX = 542;
+    const pillY = 274;
+    const pillW = 80;
+    const pillH = 36;
+    const pillR = 10;
+    ctx.fillStyle = '#FFFFFF';
     ctx.beginPath();
     ctx.moveTo(pillX + pillR, pillY);
     ctx.lineTo(pillX + pillW - pillR, pillY);
@@ -286,35 +285,21 @@ export function ArduinoUno3D({
     ctx.arcTo(pillX, pillY + pillH, pillX, pillY + pillH - pillR, pillR);
     ctx.arcTo(pillX, pillY, pillX + pillR, pillY, pillR);
     ctx.closePath();
-    ctx.stroke();
+    ctx.fill();
 
-    ctx.font = 'bold 26px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-    ctx.fillText('UNO', pillX + pillW / 2, pillY + pillH / 2);
+    // Cutout dark teal "UNO" typography inside solid white badge
+    ctx.fillStyle = '#00878F';
+    ctx.font = '900 24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    ctx.fillText('UNO', pillX + pillW / 2, pillY + pillH / 2 + 1);
 
-    // Adjacent R3 Badge
-    const r3X = 760;
-    const r3Y = 252;
-    const r3W = 42;
-    const r3H = 32;
-    const r3R = 10;
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.moveTo(r3X + r3R, r3Y);
-    ctx.lineTo(r3X + r3W - r3R, r3Y);
-    ctx.arcTo(r3X + r3W, r3Y, r3X + r3W, r3Y + r3R, r3R);
-    ctx.arcTo(r3X + r3W, r3Y + r3H, r3X + r3W - r3R, r3Y + r3H, r3R);
-    ctx.lineTo(r3X + r3R, r3Y + r3H);
-    ctx.arcTo(r3X, r3Y + r3H, r3X, r3Y + r3H - r3R, r3R);
-    ctx.arcTo(r3X, r3Y, r3X + r3R, r3Y, r3R);
-    ctx.closePath();
-    ctx.stroke();
-
-    ctx.font = 'bold 16px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-    ctx.fillText('R3', r3X + r3W / 2, r3Y + r3H / 2);
+    // Adjacent white "R3" designation
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    ctx.fillText('R3', 648, 292);
 
     // C. "WWW.ARDUINO.CC - MADE IN ITALY" below ATmega328P
-    ctx.font = 'bold 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-    ctx.fillText('WWW.ARDUINO.CC - MADE IN ITALY', 680, 416);
+    ctx.font = 'bold 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    ctx.fillText('WWW.ARDUINO.CC - MADE IN ITALY', 650, 610);
 
     // D. Top Digital Header Labels (Aligned 1:1 with ARDUINO_PINS 3D socket coordinates)
     // Left 10-Pin Header: SCL, SDA, AREF, GND, 13, 12, ~11, ~10, ~9, 8
@@ -392,19 +377,19 @@ export function ArduinoUno3D({
 
     // F. Status Indicator Markings (Aligned with 3D LED positions)
     ctx.font = 'bold 11px monospace';
-    ctx.fillText('ON', 840, 319);
-    ctx.fillText('L', 352, 183);   // Left of D13 L LED
-    ctx.fillText('TX', 352, 233);  // Left of TX LED
-    ctx.fillText('RX', 352, 276);  // Left of RX LED
+    ctx.fillText('ON', 753, 246);   // Above ON power LED
+    ctx.fillText('L', 352, 204);    // Left of D13 L LED
+    ctx.fillText('TX', 352, 254);   // Left of TX LED
+    ctx.fillText('RX', 352, 305);   // Left of RX LED
 
     // G. ICSP header markings
     ctx.font = 'bold 11px sans-serif';
-    ctx.fillText('ICSP', 880, 420);
-    ctx.fillText('ICSP1', 255, 175);
+    ctx.fillText('ICSP', 926, 332);
+    ctx.fillText('ICSP1', 263, 126);
 
     // H. Reset Switch Markings
     ctx.font = 'bold 10px monospace';
-    ctx.fillText('RESET', 145, 130);
+    ctx.fillText('RESET', 90, 95);
 
     const texture = new THREE.CanvasTexture(canvas);
     texture.needsUpdate = true;
@@ -425,7 +410,7 @@ export function ArduinoUno3D({
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.font = 'bold 36px monospace';
-    ctx.fillText('AIMEL 1533', 256, 42);
+    ctx.fillText('AIMEL 2020YGB', 256, 42);
     ctx.font = 'bold 32px monospace';
     ctx.fillText('ATMEGA328P-PU', 256, 86);
 
@@ -483,7 +468,7 @@ export function ArduinoUno3D({
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.font = 'bold 34px monospace';
-    ctx.fillText('H16.000', 128, 64);
+    ctx.fillText('16.000', 128, 64);
 
     const tex = new THREE.CanvasTexture(canvas);
     tex.needsUpdate = true;
@@ -553,7 +538,7 @@ export function ArduinoUno3D({
       )}
 
       {/* USB Type-B Port on Board (Metallic silver shell with inner connector detail) */}
-      <group position={[-28, 5.5, -14]}>
+      <group position={[-27.8, 5.5, -11.5]}>
         <mesh
           material={materials.usbMetal}
           castShadow
@@ -568,21 +553,21 @@ export function ArduinoUno3D({
           }}
           onPointerOut={() => setUsbHovered(false)}
         >
-          <boxGeometry args={[14, 11, 12]} />
+          <boxGeometry args={[15.5, 11.0, 12.0]} />
         </mesh>
         {/* Recessed black socket cavity on left entry */}
-        <mesh position={[-7.05, 0, 0]}>
+        <mesh position={[-7.8, 0, 0]}>
           <boxGeometry args={[0.2, 9.0, 10.0]} />
           <meshBasicMaterial color="#0B0F19" />
         </mesh>
         {/* White plastic internal tongue */}
-        <mesh position={[-5.8, -1.5, 0]}>
+        <mesh position={[-6.5, -1.5, 0]}>
           <boxGeometry args={[2.5, 1.4, 7.0]} />
           <meshStandardMaterial color="#F8FAFC" roughness={0.3} />
         </mesh>
         {/* 4 Gold contact spring leaf pins */}
         {[-2.25, -0.75, 0.75, 2.25].map((z, idx) => (
-          <mesh key={`usb-pin-${idx}`} position={[-5.0, -0.7, z]} material={materials.goldPin}>
+          <mesh key={`usb-pin-${idx}`} position={[-5.5, -0.7, z]} material={materials.goldPin}>
             <boxGeometry args={[1.5, 0.2, 0.5]} />
           </mesh>
         ))}
@@ -592,7 +577,7 @@ export function ArduinoUno3D({
       {!suppressExternalCables && (
         isUsbPlugged ? (
           <group
-            position={[-28, 5.5, -14]}
+            position={[-27.8, 5.5, -11.5]}
             onPointerDown={(e) => e.stopPropagation()}
             onClick={(e) => {
               e.stopPropagation();
@@ -622,7 +607,7 @@ export function ArduinoUno3D({
         ) : (
           /* Unplugged USB cable resting near socket - click to plug in */
           <group
-            position={[-50, 2.5, -14]}
+            position={[-50, 2.5, -11.5]}
             onPointerDown={(e) => e.stopPropagation()}
             onClick={(e) => {
               e.stopPropagation();
@@ -644,21 +629,21 @@ export function ArduinoUno3D({
         )
       )}
 
-      {/* DC Barrel Jack (Shifted clear of Power header so IOREF is never cut off) */}
-      <mesh position={[-28.5, 5.2, 14.5]} material={materials.barrelPlastic} castShadow>
-        <boxGeometry args={[13, 9.2, 9.2]} />
+      {/* DC Barrel Jack (Clear of Power header and all adjacent components) */}
+      <mesh position={[-29.5, 5.2, 14.5]} material={materials.barrelPlastic} castShadow>
+        <boxGeometry args={[13.5, 9.2, 9.0]} />
       </mesh>
-      <mesh position={[-34.6, 5.2, 14.5]} rotation={[0, 0, Math.PI / 2]}>
+      <mesh position={[-35.8, 5.2, 14.5]} rotation={[0, 0, Math.PI / 2]}>
         <cylinderGeometry args={[4.0, 4.0, 0.4, 24]} />
         <meshStandardMaterial color="#0A0A0A" />
       </mesh>
       {/* Inner 2.1mm center metallic ground pin */}
-      <mesh position={[-32.5, 5.2, 14.5]} rotation={[0, 0, Math.PI / 2]} material={materials.usbMetal}>
+      <mesh position={[-33.0, 5.2, 14.5]} rotation={[0, 0, Math.PI / 2]} material={materials.usbMetal}>
         <cylinderGeometry args={[1.05, 1.05, 4.5, 16]} />
       </mesh>
       {/* DC Barrel Jack Cable Plug when active */}
       {isDcJackPlugged && !suppressExternalCables && (
-        <group position={[-28.5, 5.2, 14.5]}>
+        <group position={[-29.5, 5.2, 14.5]}>
           <mesh position={[-8, 0, 0]} rotation={[0, 0, Math.PI / 2]} material={materials.usbPlugMetal}>
             <cylinderGeometry args={[2.7, 2.7, 7, 16]} />
           </mesh>
@@ -674,7 +659,7 @@ export function ArduinoUno3D({
       )}
 
       {/* AMS1117-5.0 Voltage Regulator with metal heatsink tab */}
-      <group position={[-16, 2.2, 4]}>
+      <group position={[-17.0, 2.2, 3.5]}>
         <mesh material={materials.icPlastic}>
           <boxGeometry args={[6.5, 1.6, 3.5]} />
         </mesh>
@@ -688,34 +673,34 @@ export function ArduinoUno3D({
         ))}
       </group>
 
-      {/* PC1 (Input Filter 47µF/25V) Aluminum Electrolytic Capacitor beside DC Jack (Matching 60043.jpg) */}
-      <group position={[-18.5, 4.0, 11.0]}>
+      {/* PC1 (Input Filter 47µF/25V) Aluminum Electrolytic Capacitor beside DC Jack */}
+      <group position={[-18.5, 4.0, 10.5]}>
         <mesh material={materials.usbMetal}>
-          <cylinderGeometry args={[2.8, 2.8, 6.0, 24]} />
+          <cylinderGeometry args={[2.5, 2.5, 5.5, 24]} />
         </mesh>
         {capTexture && (
-          <mesh position={[0, 3.01, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-            <circleGeometry args={[2.7, 24]} />
+          <mesh position={[0, 2.76, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <circleGeometry args={[2.4, 24]} />
             <meshBasicMaterial map={capTexture} />
           </mesh>
         )}
       </group>
 
-      {/* PC2 (Output Filter 47µF/25V) Aluminum Electrolytic Capacitor beside 5V rail (Matching 60043.jpg) */}
-      <group position={[-12.5, 4.0, 11.0]}>
+      {/* PC2 (Output Filter 47µF/25V) Aluminum Electrolytic Capacitor beside 5V rail */}
+      <group position={[-8.5, 4.0, 3.5]}>
         <mesh material={materials.usbMetal}>
-          <cylinderGeometry args={[2.8, 2.8, 6.0, 24]} />
+          <cylinderGeometry args={[2.5, 2.5, 5.5, 24]} />
         </mesh>
         {capTexture && (
-          <mesh position={[0, 3.01, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-            <circleGeometry args={[2.7, 24]} />
+          <mesh position={[0, 2.76, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <circleGeometry args={[2.4, 24]} />
             <meshBasicMaterial map={capTexture} />
           </mesh>
         )}
       </group>
 
       {/* ICSP Header (2x3 male gold pin header for ATmega328P) at right edge */}
-      <group position={[27.5, 2.5, 0]}>
+      <group position={[27.5, 2.5, -1.0]}>
         <mesh position={[0, 0.8, 0]} material={materials.headerPlastic}>
           <boxGeometry args={[5.2, 2.5, 7.8]} />
         </mesh>
@@ -729,12 +714,12 @@ export function ArduinoUno3D({
       </group>
 
       {/* ICSP1 Header (2x3 male gold pin header for ATmega16U2) near USB */}
-      <group position={[-19.0, 2.5, -17.5]}>
+      <group position={[-16.5, 2.5, -15.5]}>
         <mesh position={[0, 0.8, 0]} material={materials.headerPlastic}>
-          <boxGeometry args={[7.8, 2.5, 5.2]} />
+          <boxGeometry args={[5.0, 2.5, 7.5]} />
         </mesh>
-        {[-2.54, 0, 2.54].map((px, ix) =>
-          [-1.27, 1.27].map((pz, iz) => (
+        {[-1.27, 1.27].map((px, ix) =>
+          [-2.54, 0, 2.54].map((pz, iz) => (
             <mesh key={`icsp1-${ix}-${iz}`} position={[px, 3.2, pz]} material={materials.goldPin}>
               <boxGeometry args={[0.6, 5.0, 0.6]} />
             </mesh>
@@ -743,16 +728,16 @@ export function ArduinoUno3D({
       </group>
 
       {/* ATmega16U2 USB-Serial MCU in QFN-32 package */}
-      <mesh position={[-16, 2.0, -8]} material={materials.icPlastic}>
-        <boxGeometry args={[5, 1.0, 5]} />
+      <mesh position={[-14.0, 2.0, -6.5]} material={materials.icPlastic}>
+        <boxGeometry args={[5.0, 1.0, 5.0]} />
       </mesh>
-      {/* 12MHz Quartz Crystal for USB-Serial */}
-      <mesh position={[-21, 2.2, -9]} rotation={[0, 0, Math.PI / 2]} material={materials.usbMetal}>
-        <cylinderGeometry args={[1.5, 1.5, 4.5, 12]} />
+      {/* 16MHz Quartz Crystal for USB-Serial */}
+      <mesh position={[-19.0, 2.0, -6.5]} material={materials.usbMetal}>
+        <boxGeometry args={[3.2, 1.0, 1.5]} />
       </mesh>
 
       {/* ATmega328P DIP-28 IC Package with socket, notch, pin 1 dot, and 28 metallic leads */}
-      <group position={[8, 3.2, 8]}>
+      <group position={[9.5, 3.2, 8.0]}>
         {/* Dual-wipe black DIP socket base */}
         <mesh position={[0, -0.6, 0]} material={materials.headerPlastic}>
           <boxGeometry args={[36.0, 1.4, 9.2]} />
@@ -771,7 +756,7 @@ export function ArduinoUno3D({
           <cylinderGeometry args={[0.5, 0.5, 0.1, 12]} />
           <meshBasicMaterial color="#475569" />
         </mesh>
-        {/* Printed laser marking: AIMEL 1533 / ATMEGA328P-PU (Matching 60043.jpg) */}
+        {/* Printed laser marking: AIMEL 2020YGB / ATMEGA328P-PU (Matching Arduino.png) */}
         {atmegaTexture && (
           <mesh position={[0, 1.62, 0]} rotation={[-Math.PI / 2, 0, 0]}>
             <planeGeometry args={[26, 6.2]} />
@@ -794,8 +779,8 @@ export function ArduinoUno3D({
         })}
       </group>
 
-      {/* 16MHz Quartz Crystal Oscillator (HC-49US Oval Silver Can from 60043.jpg) */}
-      <group position={[-7.5, 2.4, -1.0]}>
+      {/* 16MHz Quartz Crystal Oscillator for ATmega328P (HC-49US Oval Silver Can from Arduino.png) */}
+      <group position={[-3.5, 2.4, 15.5]}>
         <mesh material={materials.usbMetal}>
           <boxGeometry args={[10.5, 3.2, 4.2]} />
         </mesh>
@@ -805,7 +790,7 @@ export function ArduinoUno3D({
             <cylinderGeometry args={[2.1, 2.1, 3.2, 16]} />
           </mesh>
         ))}
-        {/* Laser marked H16.000 top face */}
+        {/* Laser marked 16.000 top face */}
         {crystalTexture && (
           <mesh position={[0, 1.62, 0]} rotation={[-Math.PI / 2, 0, 0]}>
             <planeGeometry args={[9.5, 3.6]} />
@@ -814,33 +799,33 @@ export function ArduinoUno3D({
         )}
       </group>
 
-      {/* Surface Mount LEDs (Matching 60043.jpg) */}
-      {/* 1. ON (Power) LED to the right of UNO badge at [20.0, 1.8, -4.5] */}
-      <mesh position={[20.0, 1.8, -4.5]} material={activePowered ? materials.ledOnActive : materials.ledOnInactive}>
+      {/* Surface Mount LEDs (Matching Arduino.png & R3.PDF) */}
+      {/* 1. ON (Power) LED to the right of UNO badge at [16.0, 1.8, -8.0] */}
+      <mesh position={[16.0, 1.8, -8.0]} material={activePowered ? materials.ledOnActive : materials.ledOnInactive}>
         <boxGeometry args={[1.6, 0.6, 0.8]} />
       </mesh>
       {activePowered && (
-        <pointLight position={[20.0, 3.0, -4.5]} color="#22C55E" intensity={1.8} distance={30} />
+        <pointLight position={[16.0, 3.0, -8.0]} color="#22C55E" intensity={1.8} distance={30} />
       )}
 
-      {/* 2. L (Pin 13) Builtin Amber LED below D13 at [-8.8, 1.8, -14.0] */}
-      <mesh position={[-8.8, 1.8, -14.0]} material={activePowered ? materials.ledLActive : materials.ledLInactive}>
+      {/* 2. L (Pin 13) Builtin Amber LED below D13 at [-9.0, 1.8, -12.5] */}
+      <mesh position={[-9.0, 1.8, -12.5]} material={activePowered ? materials.ledLActive : materials.ledLInactive}>
         <boxGeometry args={[1.6, 0.6, 0.8]} />
       </mesh>
       {activePowered && (
-        <pointLight position={[-8.8, 3.0, -14.0]} color="#F59E0B" intensity={0.4} distance={20} />
+        <pointLight position={[-9.0, 3.0, -12.5]} color="#F59E0B" intensity={0.4} distance={20} />
       )}
 
-      {/* TX / RX SMD LEDs below L LED at [-8.8, 1.8, -10.5] and [-8.8, 1.8, -7.5] */}
-      <mesh position={[-8.8, 1.8, -10.5]} material={materials.ledLInactive}>
+      {/* TX / RX SMD LEDs below L LED at [-9.0, 1.8, -9.0] and [-9.0, 1.8, -5.5] */}
+      <mesh position={[-9.0, 1.8, -9.0]} material={materials.ledLInactive}>
         <boxGeometry args={[1.2, 0.5, 0.8]} />
       </mesh>
-      <mesh position={[-8.8, 1.8, -7.5]} material={materials.ledLInactive}>
+      <mesh position={[-9.0, 1.8, -5.5]} material={materials.ledLInactive}>
         <boxGeometry args={[1.2, 0.5, 0.8]} />
       </mesh>
 
-      {/* Reset Pushbutton at top-left corner beside USB connector (Matching 60043.jpg) */}
-      <group position={[-24.0, 2.6, -21.5]}>
+      {/* Reset Pushbutton at top-left corner beside USB connector (Matching Arduino.png & R3.PDF) */}
+      <group position={[-28.0, 2.6, -22.5]}>
         <mesh material={materials.usbMetal}>
           <boxGeometry args={[5.5, 2.2, 5.5]} />
         </mesh>
@@ -859,11 +844,11 @@ export function ArduinoUno3D({
       </group>
 
       {/* F1: 500mA Gold/Brass PTC Resettable Fuse (Behind USB port) */}
-      <group position={[-23.0, 1.7, -7.0]}>
+      <group position={[-21.0, 1.7, -1.5]}>
         <mesh material={materials.fuseGold}>
-          <boxGeometry args={[3.2, 0.7, 2.2]} />
+          <boxGeometry args={[4.2, 0.7, 2.4]} />
         </mesh>
-        {[-1.6, 1.6].map((x, i) => (
+        {[-1.8, 1.8].map((x, i) => (
           <mesh key={`fuse-pad-${i}`} position={[x, -0.1, 0]} material={materials.solderSilver}>
             <boxGeometry args={[0.5, 0.5, 2.4]} />
           </mesh>
@@ -871,16 +856,16 @@ export function ArduinoUno3D({
       </group>
 
       {/* D1: M7 / 1N4007 Reverse Polarity Protection Diode (Beside DC Jack) */}
-      <group position={[-21.0, 1.7, 17.0]}>
+      <group position={[-25.5, 1.7, 22.0]}>
         <mesh material={materials.diodeBlack}>
-          <boxGeometry args={[4.2, 1.2, 2.4]} />
+          <boxGeometry args={[4.5, 1.2, 2.4]} />
         </mesh>
         {/* White cathode band */}
-        <mesh position={[-1.2, 0.61, 0]}>
+        <mesh position={[-1.3, 0.61, 0]}>
           <boxGeometry args={[0.6, 0.05, 2.3]} />
           <meshBasicMaterial color="#FFFFFF" />
         </mesh>
-        {[-2.2, 2.2].map((x, i) => (
+        {[-2.3, 2.3].map((x, i) => (
           <mesh key={`d1-lead-${i}`} position={[x, -0.3, 0]} material={materials.solderSilver}>
             <boxGeometry args={[0.6, 0.3, 1.8]} />
           </mesh>
@@ -888,7 +873,7 @@ export function ArduinoUno3D({
       </group>
 
       {/* LM358 Dual Op-Amp (SOIC-8 Auto-Voltage Comparator) */}
-      <group position={[-12.0, 1.6, 12.0]}>
+      <group position={[-13.5, 1.6, 15.5]}>
         <mesh material={materials.icPlastic}>
           <boxGeometry args={[5.0, 1.0, 4.0]} />
         </mesh>
@@ -911,16 +896,16 @@ export function ArduinoUno3D({
       </group>
 
       {/* LP2985-33 3.3V Low-Dropout Regulator (SOT-23-5) */}
-      <mesh position={[-14.0, 1.5, 18.0]} material={materials.icPlastic}>
+      <mesh position={[-18.5, 1.5, 18.0]} material={materials.icPlastic}>
         <boxGeometry args={[3.0, 0.9, 1.8]} />
       </mesh>
 
-      {/* SMD 0805 Decoupling Ceramic Capacitors & Resistor Arrays (from A000066.PDF) */}
+      {/* SMD 0805 Decoupling Ceramic Capacitors & Resistor Arrays (from R3.PDF & Arduino.png) */}
       {[
-        { x: -22.0, z: 3.5 },
-        { x: -12.0, z: -5.0 },
-        { x: -9.0, z: 3.0 },
-        { x: 22.0, z: -5.0 },
+        { x: -22.0, z: 5.5 },
+        { x: -14.0, z: -1.5 },
+        { x: 3.5, z: 15.5 },
+        { x: 22.0, z: -6.0 },
       ].map((cap, i) => (
         <group key={`smd-cap-${i}`} position={[cap.x, 1.5, cap.z]}>
           <mesh material={materials.smdCapacitor}>
