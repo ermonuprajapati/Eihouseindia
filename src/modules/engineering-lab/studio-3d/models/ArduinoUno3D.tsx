@@ -105,12 +105,12 @@ export function ArduinoUno3D({
     const cx = (x: number) => ((x + 34.3) / 68.6) * 2048;
     const cy = (z: number) => ((z + 26.7) / 53.4) * 1536;
 
-    // 1. Solid Solder Mask matching Arduino Mega (#008184 authentic Italian teal)
-    ctx.fillStyle = '#008184';
+    // 1. Solid Solder Mask matching live website (#00979D authentic Arduino turquoise)
+    ctx.fillStyle = '#00979D';
     ctx.fillRect(0, 0, 2048, 1536);
 
     // 2. Beautiful 45-Degree Octilinear Copper Traces (matching robotics-lab.si 2.png)
-    ctx.strokeStyle = '#006E71';
+    ctx.strokeStyle = '#008389';
     ctx.lineWidth = 3.6;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -338,8 +338,8 @@ export function ArduinoUno3D({
   const materials = useMemo(() => {
     return {
       pcbSubstrate: new THREE.MeshStandardMaterial({
-        color: '#008184', // FR-4 core edges matching Arduino Mega
-        roughness: 0.35,
+        color: '#00979D', // FR-4 core edges matching live website Arduino turquoise
+        roughness: 0.30,
         metalness: 0.10,
       }),
       pcbTop: new THREE.MeshStandardMaterial({
@@ -428,7 +428,7 @@ export function ArduinoUno3D({
 
   useEffect(() => {
     materials.usbCablePvc.color.set(usbHovered ? '#38BDF8' : '#0284C7');
-    materials.pcbSubstrate.color.set(isSelected ? '#00A896' : '#008184');
+    materials.pcbSubstrate.color.set(isSelected ? '#00A896' : '#00979D');
     if (materials.pcbTop && pcbTopTexture) {
       materials.pcbTop.map = pcbTopTexture;
       materials.pcbTop.needsUpdate = true;
