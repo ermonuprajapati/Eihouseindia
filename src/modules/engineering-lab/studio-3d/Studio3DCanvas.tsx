@@ -811,8 +811,23 @@ const PICO_PIN_METADATA: Record<string, { label: string; voltage: string; type: 
   VBUS: { label: 'VBUS', voltage: '5V', type: 'PWR', description: 'Micro-USB 5V Power In' },
 };
 
-export function getComponentPinLabels(comp: Component3D): PinLabelItem[] {
+export function getComponentPinLabels(comp: Component3D | CircuitComponent): PinLabelItem[] {
   const t = comp.type || '';
+
+  // Multi-pin discrete components override (e.g. 3-pin/4-pin diodes, common-mode chokes, transformers)
+  const directPins = (comp as unknown as { pins?: { id: string; name?: string; label?: string }[] }).pins;
+  const compTemplateId = (comp as unknown as { templateId?: string }).templateId;
+  const taxItem = compTemplateId ? COMPONENT_CATALOG.find((c) => c.templateId === compTemplateId) : undefined;
+  const effectiveCustomPins = (directPins && directPins.length > 2) ? directPins : (taxItem?.pins && taxItem.pins.length > 2 ? taxItem.pins : null);
+  if (effectiveCustomPins && !t.includes('ARDUINO') && !t.includes('ESP') && !t.includes('PICO') && !t.includes('STM32') && !t.includes('RASPBERRY')) {
+    const pinCount = effectiveCustomPins.length;
+    const startX = -((pinCount - 1) * 2.54) / 2;
+    return effectiveCustomPins.map((p, i) => ({
+      id: p.id,
+      label: p.name || (p as any).label || p.id,
+      localPos: [startX + i * 2.54, 4.0, 0] as [number, number, number],
+    }));
+  }
   if (t === 'ARDUINO_UNO') {
     return ARDUINO_PINS.map((p) => {
       const meta = UNO_PIN_METADATA[p.name];
@@ -1142,15 +1157,16 @@ export function getComponentPinLabels(comp: Component3D): PinLabelItem[] {
   }
 
   // Universal Fallback: Check COMPONENT_CATALOG for any board / sensor / module pins!
-  const catItem = COMPONENT_CATALOG.find((c) => {
-    const ct = (c.type || '').toUpperCase();
-    if (ct === t) return true;
-    const normCt = ct.replace(/^(MCU_|MODULE_|SENSOR_|DISPLAY_|ACTUATOR_)/, '');
-    const normT = t.replace(/^(MCU_|MODULE_|SENSOR_|DISPLAY_|ACTUATOR_)/, '');
-    if (normCt === normT) return true;
-    if (normT.includes(normCt) || normCt.includes(normT)) return true;
-    return false;
-  });
+  const catItem = (compTemplateId ? COMPONENT_CATALOG.find((c) => c.templateId === compTemplateId) : undefined) ||
+    COMPONENT_CATALOG.find((c) => {
+      const ct = (c.type || '').toUpperCase();
+      if (ct === t) return true;
+      const normCt = ct.replace(/^(MCU_|MODULE_|SENSOR_|DISPLAY_|ACTUATOR_)/, '');
+      const normT = t.replace(/^(MCU_|MODULE_|SENSOR_|DISPLAY_|ACTUATOR_)/, '');
+      if (normCt === normT) return true;
+      if (normT.includes(normCt) || normCt.includes(normT)) return true;
+      return false;
+    });
   if (catItem?.pins && catItem.pins.length > 0) {
     const pinCount = catItem.pins.length;
     const startX = -((pinCount - 1) * 2.54) / 2;
@@ -5172,6 +5188,89 @@ export function Studio3DCanvas({
           pinLabel = pin === '1' ? 'Lead 1 · Photocell Terminal' : 'Lead 2 · Photocell Terminal';
         } else if (comp?.type === 'PUSHBUTTON') {
           pinLabel = `Terminal ${pin} · SPST Momentary Contact`;
+        } else if (
+          comp?.type?.startsWith('FUSE') ||
+          comp?.type?.startsWith('PPTC') ||
+          comp?.type?.startsWith('TVS') ||
+          comp?.type?.startsWith('MOV') ||
+          comp?.type?.startsWith('GDT') ||
+          comp?.type?.startsWith('ESD') ||
+          comp?.type?.startsWith('TCO') ||
+          comp?.type?.startsWith('INRUSH') ||
+          comp?.type?.startsWith('EFUSE') ||
+          comp?.type?.startsWith('CROWBAR') ||
+          comp?.type?.startsWith('SPD') ||
+          comp?.templateId?.startsWith('prot_')
+        ) {
+          pinLabel = pin === '1' ? 'Lead 1 · Protection Terminal' : 'Lead 2 · Protection Terminal';
+        } else if (
+          comp?.type?.startsWith('CONTACTOR') ||
+          comp?.type?.startsWith('STARTER') ||
+          comp?.type?.startsWith('SOFTSTARTER') ||
+          comp?.type?.startsWith('VFD') ||
+          comp?.type?.startsWith('ISOLATOR') ||
+          comp?.type?.startsWith('CHANGEOVER') ||
+          comp?.type?.startsWith('ATS') ||
+          comp?.type?.startsWith('CAM_SWITCH') ||
+          comp?.type?.startsWith('SAFETY_') ||
+          comp?.templateId?.startsWith('swg_')
+        ) {
+          pinLabel = pin.toLowerCase().includes('a1')
+            ? 'Coil Terminal A1 (+)'
+            : pin.toLowerCase().includes('a2')
+            ? 'Coil Terminal A2 (-)'
+            : `Terminal ${pin} · Power / Auxiliary Contact`;
+        } else if (
+          comp?.type?.startsWith('METER_') ||
+          comp?.templateId?.startsWith('meas_')
+        ) {
+          pinLabel = pin === 'pos'
+            ? 'Terminal (+) / Input / High'
+            : pin === 'neg'
+            ? 'Terminal (-) / COM / Ground'
+            : pin === 'aux'
+            ? 'Terminal (Aux / Current / CT)'
+            : pin === 'gnd'
+            ? 'Ground / Protective Earth'
+            : `Terminal ${pin} · Instrument Port`;
+        } else if (
+          comp?.type?.startsWith('MOTOR_') ||
+          comp?.type?.startsWith('STEPPER_') ||
+          comp?.type?.startsWith('SERVO_') ||
+          comp?.type?.startsWith('GEAR_MOTOR') ||
+          comp?.type?.startsWith('BRAKE_MOTOR') ||
+          comp?.type?.startsWith('DRIVE_') ||
+          comp?.templateId?.startsWith('mot_')
+        ) {
+          pinLabel = pin === 'u'
+            ? 'Phase U / Line 1 (Stator Terminal)'
+            : pin === 'v'
+            ? 'Phase V / Line 2 (Stator Terminal)'
+            : pin === 'w'
+            ? 'Phase W / Line 3 (Stator Terminal)'
+            : pin === 'pe'
+            ? 'Protective Earth / Motor Chassis Ground'
+            : pin === 'pos'
+            ? 'Armature Terminal (+) / DC+'
+            : pin === 'neg'
+            ? 'Armature Terminal (-) / DC-'
+            : pin === 'a_pos'
+            ? 'Phase A+ / Stepper Coil A1'
+            : pin === 'a_neg'
+            ? 'Phase A- / Stepper Coil A2'
+            : pin === 'b_pos'
+            ? 'Phase B+ / Stepper Coil B1'
+            : pin === 'b_neg'
+            ? 'Phase B- / Stepper Coil B2'
+            : pin === 'fb_p'
+            ? 'Feedback (+) / Encoder Optical Channel'
+            : pin === 'fb_n'
+            ? 'Feedback (-) / Encoder Reference'
+            : pin === 'brk_p'
+            ? 'Brake Coil (+) / Holding Solenoid'
+            : pin === 'brk_n'
+            ? 'Brake Coil (-) / Holding Solenoid'
+            : `Terminal ${pin} · Motor Drive Port`;
         }
 
         // 2. Resolve Breadboard Hole Placement:

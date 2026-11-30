@@ -60,6 +60,21 @@ export default function ComponentsRoadmapPage() {
           ))}
         </div>
 
+        <div className="rounded-lg border border-emerald-200 bg-emerald-50/60 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h3 className="text-base font-semibold text-emerald-950">Interactive 17-Category Virtual Lab EDA</h3>
+            <p className="text-sm text-emerald-800 mt-1">
+              Browse, test, and wire 8,700+ parametric components across 17 engineering categories in our 3D Breadboard & Schematic Studio.
+            </p>
+          </div>
+          <Link
+            href="/engineering-lab"
+            className="inline-flex items-center justify-center px-4 py-2 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-medium transition-colors shadow-xs whitespace-nowrap"
+          >
+            Launch Engineering Lab
+          </Link>
+        </div>
+
         <div className="rounded-lg border border-slate-200 bg-white p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <p className="text-sm text-slate-600">
             Explore current component design guides and teardowns under Electronics Components.

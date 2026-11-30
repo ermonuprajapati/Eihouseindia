@@ -58,6 +58,21 @@ export const DATASHEET_CATEGORIES: DatasheetCategory[] = [
     name: 'Sensors & Interface ICs',
     description: 'IMU sensors, RS-485 transceivers, optocouplers, and motor drivers.',
   },
+  {
+    slug: 'protection-devices',
+    name: 'Protection Devices & Fuses',
+    description: 'Fuses, PPTC resettables, TVS diodes, SPDs, and thermal cutoffs.',
+  },
+  {
+    slug: 'electric-motors',
+    name: 'Electric Motors & Actuators',
+    description: 'BLDC, stepper, servo motors, VFD controllers, and actuators.',
+  },
+  {
+    slug: 'passives-components',
+    name: 'Passives: Resistors & Capacitors',
+    description: 'Precision resistors, electrolytic, ceramic, and film capacitors.',
+  },
 ];
 
 export function getAllDataSheetSearchUrl(queryStr: string): string {

@@ -1,39 +1,9 @@
-import { CircuitComponent, ComponentCategory, PhysicalSpec, SimulationSupportStatus, LibraryTier, MountingType, PlacementClass } from '../types';
+import { CircuitComponent, PhysicalSpec } from '../types';
 import { resolvePhysicalSpec, resolveComponentMetadata, buildInlinePads } from './component-physical-registry';
+import { MASTER_TAXONOMY_ENTRIES, getTaxonomyEntryById } from './taxonomy';
 
-export interface ComponentTemplate {
-  type: string;
-  name: string;
-  componentName?: string;
-  designatorPrefix: string;
-  category: ComponentCategory;
-  subCategory?: string;
-  libraryTier?: LibraryTier;
-  manufacturer?: string;
-  partNumber?: string;
-  datasheetUrl?: string;
-  source?: string;
-  simulationModel?: string;
-  simulationStatus?: SimulationSupportStatus;
-  symbolId?: string;
-  footprintId?: string;
-  model3dId?: string;
-  placementClass?: PlacementClass;
-  mountingType?: MountingType;
-  packageType?: 'THT' | 'SMD' | 'Module' | 'Chassis';
-  physicalSpec?: PhysicalSpec;
-  defaultValue: string;
-  defaultParams: Record<string, number | string | boolean>;
-  electricalParameters?: Record<string, number | string | boolean>;
-  pins: { id: string; name: string; x: number; y: number; pinType: 'input' | 'output' | 'bidirectional' | 'power' | 'passive' }[];
-  footprint: string;
-  model3d?: string;
-  width: number;
-  height: number;
-  symbolSvg: string;
-  description: string;
-  manufacturerPartNumber?: string;
-}
+import type { ComponentTemplate } from './taxonomy/types';
+export type { ComponentTemplate };
 
 export const COMPONENT_CATALOG: ComponentTemplate[] = [
   // ==========================================================================
@@ -4726,11 +4696,35 @@ COMPONENT_CATALOG.forEach((template) => {
   template.model3dId = template.model3dId || template.model3d || template.type.toLowerCase();
 });
 
+// Additively merge Master 4-Level Taxonomy entries without mutating original 174 templates
+MASTER_TAXONOMY_ENTRIES.forEach((taxEntry) => {
+  if (!COMPONENT_CATALOG.some((t) => t.templateId === taxEntry.templateId)) {
+    const spec = taxEntry.physicalSpec || resolvePhysicalSpec(taxEntry);
+    taxEntry.electricalParameters = taxEntry.electricalParameters || taxEntry.defaultParams || {};
+    taxEntry.physicalSpec = spec.pads
+      ? {
+          ...spec,
+          pads: spec.pads.map((p) => ({
+            ...p,
+            drillMm: p.drillMm ?? 0,
+          })),
+        }
+      : spec;
+    taxEntry.packageType = spec.packageType || taxEntry.packageType || 'THT';
+    taxEntry.mountingType = spec.mountingType || taxEntry.mountingType || 'THT';
+    taxEntry.placementClass = spec.placementClass || taxEntry.placementClass || 'single-passive';
+    COMPONENT_CATALOG.push(taxEntry);
+  }
+});
+
 export function getPhysicalSpecForComponent(
   type: string,
   packageType?: 'THT' | 'SMD' | 'Module' | 'Chassis',
   footprint?: string
 ): PhysicalSpec {
+  if (footprint || packageType) {
+    return resolvePhysicalSpec({ type, packageType, footprint });
+  }
   const found = COMPONENT_CATALOG.find((c) => c.type === type);
   if (found?.physicalSpec) {
     return found.physicalSpec;
@@ -4739,11 +4733,20 @@ export function getPhysicalSpecForComponent(
 }
 
 export function createComponentInstance(
-  template: ComponentTemplate,
+  templateOrId: ComponentTemplate | string,
   x: number,
   y: number,
   existingComponents?: CircuitComponent[]
 ): CircuitComponent {
+  let template: ComponentTemplate;
+  if (typeof templateOrId === 'string') {
+    const fromTax = getTaxonomyEntryById(templateOrId);
+    const fromCat = COMPONENT_CATALOG.find((t) => t.templateId === templateOrId || (t.templateId && t.templateId.startsWith(templateOrId)) || t.type === templateOrId);
+    template = fromTax || fromCat || COMPONENT_CATALOG[0];
+  } else {
+    template = templateOrId;
+  }
+
   const prefix =
     template.designatorPrefix ||
     (template.category === 'microcontrollers' || template.category === 'analog_ics' || template.category === 'digital_logic'
@@ -4757,11 +4760,21 @@ export function createComponentInstance(
   const designator = `${prefix}${count + 1}`;
   const uniqueId = `${prefix.toLowerCase()}_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
 
-  const spec = template.physicalSpec || getPhysicalSpecForComponent(template.type, template.packageType, template.footprint);
+  const spec = resolvePhysicalSpec(template);
   const meta = resolveComponentMetadata(template);
 
   return {
     id: uniqueId,
+    templateId: template.templateId,
+    category25Id: template.category25Id,
+    familyType: template.familyType,
+    subType: template.subType,
+    subSubType: template.subSubType,
+    series: template.series,
+    operatingTempMinC: template.operatingTempMinC,
+    operatingTempMaxC: template.operatingTempMaxC,
+    lockedDatasheetRatings: template.lockedDatasheetRatings,
+    datasheetRatings: template.datasheetRatings,
     type: template.type,
     designator,
     label: `${template.name.split('(')[0].trim()} ${count + 1}`,
@@ -4781,7 +4794,9 @@ export function createComponentInstance(
     manufacturerPartNumber: template.manufacturerPartNumber || meta.partNumber,
     symbolId: template.symbolId || template.symbolSvg || template.type.toLowerCase(),
     footprintId: template.footprintId || template.footprint,
+    footprint: template.footprint || template.footprintId || spec.packageCode || '',
     model3dId: template.model3dId || template.model3d || template.type.toLowerCase(),
+    model3d: template.model3d || template.model3dId,
     x,
     y,
     rotation: 0,
@@ -4789,7 +4804,5 @@ export function createComponentInstance(
     value: template.defaultValue,
     parameters: JSON.parse(JSON.stringify(template.defaultParams || {})),
     pins: template.pins.map((p) => ({ ...p })),
-    footprint: template.footprint,
-    model3d: template.model3d,
   };
 }
