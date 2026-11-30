@@ -2376,9 +2376,9 @@ export function Studio3DCanvas({
         <directionalLight position={[-80, 80, -60]} intensity={0.85} color="#94A3B8" />
         <directionalLight position={[0, -50, 0]} intensity={0.2} color="#334155" />
 
-        {/* Grounded ESD Antistatic Workbench Mat (Layered at y = -0.06 to prevent any Z-fighting) */}
+        {/* Green Self-Healing Workbench Cutting Mat (Layered at y = -0.06 to prevent any Z-fighting) */}
         <group position={[0, -0.06, 0]}>
-          {/* Main ESD Mat Body - Soft Studio Anti-Static Workbench Mat (Ultra-matte, low glare, comfortable for eyes) */}
+          {/* Main Self-Healing Green Cutting Mat Body */}
           <mesh
             receiveShadow
             position={[0, -0.015, 0]}
@@ -2392,22 +2392,22 @@ export function Studio3DCanvas({
           >
             <boxGeometry args={[440, 0.03, 280]} />
             <meshStandardMaterial
-              color="#1E2430"
-              roughness={0.92}
-              metalness={0.02}
+              color="#0F4336" // Authentic workbench dark forest green cutting mat
+              roughness={0.72}
+              metalness={0.04}
             />
           </mesh>
-          {/* Mat Bevel Outer Rim with Soft Dark Charcoal Rubber Chamfer */}
+          {/* Mat Bevel Outer Rim with Darker Forest Green Trim */}
           <mesh receiveShadow position={[0, -0.03, 0]}>
             <boxGeometry args={[446, 0.03, 286]} />
-            <meshStandardMaterial color="#141822" roughness={0.96} metalness={0.01} />
+            <meshStandardMaterial color="#0A2C23" roughness={0.88} metalness={0.02} />
           </mesh>
-          {/* Clean ESD Workbench Sub-border Guide Lines */}
+          {/* Subtle Grid / Sub-border Ruler Frame Lines on Mat Surface */}
           <mesh position={[0, 0.001, 0]} rotation={[-Math.PI / 2, 0, 0]}>
             <planeGeometry args={[420, 260]} />
-            <meshBasicMaterial color="#334155" wireframe transparent opacity={0.18} />
+            <meshBasicMaterial color="#34D399" wireframe transparent opacity={0.16} />
           </mesh>
-          {/* ESD Grounding Snap Stud in Corner (Brass Rivet + 10mm Snap Post) */}
+          {/* Corner ESD Grounding Stud (Brass Rivet + 10mm Snap Post) */}
           <mesh position={[205, 0.02, -125]}>
             <cylinderGeometry args={[5, 5, 0.04, 24]} />
             <meshStandardMaterial color="#B45309" metalness={0.85} roughness={0.3} />
@@ -2423,15 +2423,15 @@ export function Studio3DCanvas({
           </mesh>
         </group>
 
-        {/* Workbench Grid Plane (Layered at y = -0.04 to eliminate planar flickering) */}
+        {/* Workbench Grid Plane (Coordinated with Green Cutting Mat) */}
         <Grid
           infiniteGrid
           position={[0, -0.04, 0]}
           cellSize={10}
           sectionSize={50}
           fadeDistance={400}
-          cellColor="#1E293B"
-          sectionColor="#334155"
+          cellColor="#115E59"
+          sectionColor="#047857"
         />
 
         {/* Orbit Camera Controls with Smooth Damped Camera Freedom & Stable Panning */}
@@ -4994,41 +4994,41 @@ export function Studio3DCanvas({
         );
 
         return (
-          <div className="absolute top-20 right-4 bg-slate-900/95 border border-cyan-500/80 rounded-xl px-4 py-3.5 text-xs font-mono text-white pointer-events-none z-30 shadow-2xl flex flex-col gap-2 backdrop-blur-md animate-in fade-in slide-in-from-right-4 duration-150 w-80 sm:w-96">
+          <div className="absolute top-16 right-4 bg-slate-900/95 border border-cyan-500/80 rounded-lg px-3.5 py-2.5 text-xs font-mono text-white pointer-events-none z-30 shadow-2xl flex flex-col gap-1.5 backdrop-blur-md animate-in fade-in slide-in-from-right-3 duration-150 w-64 sm:w-72">
             {/* Header: Component Name + Tier / Type Pill */}
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5 truncate">
-                <span className={`w-3 h-3 rounded-full ${bgPulse} animate-pulse shrink-0 ring-2 ring-white/10`} />
-                <span className="text-white font-bold text-sm truncate">
+            <div className="flex items-center justify-between gap-1.5">
+              <div className="flex items-center gap-2 truncate">
+                <span className={`w-2 h-2 rounded-full ${bgPulse} animate-pulse shrink-0 ring-1 ring-white/20`} />
+                <span className="text-white font-bold text-xs truncate">
                   {comp?.label || hoveredPinInfo.compId}
                 </span>
               </div>
-              <span className="text-[11px] text-cyan-300 uppercase font-semibold px-2 py-0.5 rounded bg-slate-800 border border-slate-700 shrink-0">
+              <span className="text-[10px] text-cyan-300 uppercase font-semibold px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 shrink-0">
                 {comp?.value || comp?.type}
               </span>
             </div>
 
             {/* Seated Hole Indicator */}
             {seatedHoleName && (
-              <div className="flex items-center gap-1.5 text-[11px] text-emerald-400 font-semibold bg-emerald-950/70 border border-emerald-800/60 px-2.5 py-1 rounded">
-                <span>📍 Seated on Breadboard Tie-Point:</span>
+              <div className="flex items-center gap-1 text-[10px] text-emerald-400 font-medium bg-emerald-950/70 border border-emerald-800/60 px-2 py-0.5 rounded">
+                <span>📍 Tie-Point:</span>
                 <span className="text-emerald-300 font-bold font-mono">{seatedHoleName}</span>
               </div>
             )}
 
             {/* Pin Functional Role */}
-            <div className="pt-1.5 border-t border-slate-800 flex flex-col gap-0.5">
-              <span className="text-slate-400 text-[10px] uppercase font-semibold tracking-wider">Terminal / Pin Function</span>
-              <span className="text-amber-300 font-bold text-xs leading-snug">{pinLabel}</span>
+            <div className="pt-1 border-t border-slate-800/80 flex flex-col gap-0.5">
+              <span className="text-slate-400 text-[9px] uppercase font-semibold tracking-wider">Pin / Terminal</span>
+              <span className="text-amber-300 font-bold text-[11px] leading-tight truncate">{pinLabel}</span>
             </div>
 
             {/* Live Electrical MNA Solver State */}
-            <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-800/80 text-xs">
-              <span className={`font-bold ${stateColor}`}>
+            <div className="flex items-center justify-between gap-1.5 pt-1 border-t border-slate-800/80 text-[11px]">
+              <span className={`font-semibold ${stateColor}`}>
                 ⚡ {liveState}
               </span>
               {connectedWires.length > 0 && (
-                <span className="text-[11px] text-cyan-300 font-mono font-medium flex items-center gap-1 shrink-0">
+                <span className="text-[10px] text-cyan-300 font-mono flex items-center gap-1 shrink-0">
                   <span>🔗</span> {connectedWires.length} net wire{connectedWires.length > 1 ? 's' : ''}
                 </span>
               )}
@@ -5039,10 +5039,10 @@ export function Studio3DCanvas({
 
       {/* Breadboard Hole Hover Overlay */}
       {hoveredHole && !hoveredPinInfo && (
-        <div className="absolute top-20 right-4 bg-slate-900/95 border border-cyan-500/80 rounded-xl px-4 py-2.5 text-xs font-mono text-cyan-300 pointer-events-none z-20 shadow-xl backdrop-blur-md animate-in fade-in duration-100 flex items-center gap-2.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse ring-2 ring-cyan-400/20" />
-          <span className="font-bold text-white">Tie-Point: {hoveredHole.name}</span>
-          <span className="text-[11px] text-slate-300 px-2 py-0.5 rounded bg-slate-800 border border-slate-700">
+        <div className="absolute top-16 right-4 bg-slate-900/95 border border-cyan-500/80 rounded-lg px-3 py-1.5 text-xs font-mono text-cyan-300 pointer-events-none z-20 shadow-xl backdrop-blur-md animate-in fade-in duration-100 flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse ring-1 ring-cyan-400/30" />
+          <span className="font-bold text-white text-[11px]">Tie-Point: {hoveredHole.name}</span>
+          <span className="text-[10px] text-slate-300 px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700">
             {hoveredHole.tieGroup}
           </span>
         </div>
