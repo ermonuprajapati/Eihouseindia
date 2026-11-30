@@ -287,68 +287,69 @@ export function ArduinoUno3D({
     ctx.font = 'bold 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
     ctx.fillText('WWW.ARDUINO.CC - MADE IN ITALY', 680, 416);
 
-    // D. Top Digital Header Labels (Matching 5.png and A000066.PDF: AREF..8 and 7..RX0)
-    // Shifted right of ICSP1/USB for zero clipping
-    ctx.font = 'bold 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    // D. Top Digital Header Labels (Aligned 1:1 with ARDUINO_PINS 3D socket coordinates)
+    ctx.font = 'bold 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
     const topPins = [
-      // Left Block (AREF..8)
-      { text: 'AREF', x: 305 },
-      { text: 'GND', x: 342 },
-      { text: '13', x: 379 },
-      { text: '12', x: 416 },
-      { text: '~11', x: 453 },
-      { text: '~10', x: 490 },
-      { text: '~9', x: 527 },
-      { text: '8', x: 564 },
-      // Right Block (7..RX0)
-      { text: '7', x: 624 },
-      { text: '~6', x: 661 },
-      { text: '~5', x: 698 },
-      { text: '4', x: 735 },
-      { text: '~3', x: 772 },
-      { text: '2', x: 809 },
-      { text: 'TX1', x: 846 },
-      { text: 'RX0', x: 883 },
+      // Left 8-Pin Digital Header (D0..D7)
+      { text: 'RX←0', x: 225 },
+      { text: 'TX→1', x: 263 },
+      { text: '2', x: 301 },
+      { text: '~3', x: 339 },
+      { text: '4', x: 378 },
+      { text: '~5', x: 416 },
+      { text: '~6', x: 454 },
+      { text: '7', x: 493 },
+      // Right 10-Pin Digital / I2C Header (D8..SCL)
+      { text: '8', x: 562 },
+      { text: '~9', x: 600 },
+      { text: '~10', x: 638 },
+      { text: '~11', x: 677 },
+      { text: '12', x: 715 },
+      { text: '13', x: 753 },
+      { text: 'GND', x: 791 },
+      { text: 'AREF', x: 830 },
+      { text: 'SDA', x: 868 },
+      { text: 'SCL', x: 906 },
     ];
     topPins.forEach((p) => ctx.fillText(p.text, p.x, 88));
 
-    // Section outline headers with DIGITAL (PWM~) cleanly aligned above right block
+    // Section outline headers with DIGITAL (PWM~) cleanly aligned
     ctx.font = 'bold 12px sans-serif';
-    ctx.fillText('DIGITAL (PWM ~)', 754, 40);
+    ctx.fillText('DIGITAL (PWM ~)', 490, 40);
     ctx.lineWidth = 1.8;
-    ctx.strokeRect(290, 58, 288, 52); // Left 8-pin digital header box
-    ctx.strokeRect(610, 58, 288, 52); // Right 8-pin digital header box
+    ctx.strokeRect(210, 58, 298, 52); // Left 8-pin digital header box
+    ctx.strokeRect(545, 58, 375, 52); // Right 10-pin digital/I2C header box
 
-    // E. Bottom Power & Analog Header Labels (Matching 5.png and A000066.PDF)
+    // E. Bottom Power & Analog Header Labels (Aligned 1:1 with ARDUINO_PINS 3D socket coordinates)
     // Shifted clear of the DC barrel jack so IOREF is never cut off
     ctx.font = 'bold 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
     const pwrPins = [
-      { text: 'IOREF', x: 268 },
-      { text: 'RESET', x: 306 },
-      { text: '3.3V', x: 344 },
-      { text: '5V', x: 382 },
-      { text: 'GND', x: 420 },
-      { text: 'GND', x: 458 },
-      { text: 'VIN', x: 496 },
+      { text: 'IOREF', x: 225 },
+      { text: 'RESET', x: 263 },
+      { text: '3.3V', x: 301 },
+      { text: '5V', x: 339 },
+      { text: 'GND', x: 378 },
+      { text: 'GND', x: 416 },
+      { text: 'VIN', x: 454 },
     ];
     pwrPins.forEach((p) => ctx.fillText(p.text, p.x, 672));
 
     ctx.font = 'bold 13.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
     const analogPins = [
-      { text: 'A0', x: 565 },
-      { text: 'A1', x: 603 },
-      { text: 'A2', x: 641 },
-      { text: 'A3', x: 679 },
-      { text: 'A4', x: 717 },
-      { text: 'A5', x: 755 },
+      { text: 'A0', x: 562 },
+      { text: 'A1', x: 600 },
+      { text: 'A2', x: 638 },
+      { text: 'A3', x: 677 },
+      { text: 'A4', x: 715 },
+      { text: 'A5', x: 753 },
     ];
     analogPins.forEach((p) => ctx.fillText(p.text, p.x, 672));
 
     ctx.font = 'bold 12px sans-serif';
-    ctx.fillText('POWER', 382, 722);
-    ctx.fillText('ANALOG IN', 660, 722);
-    ctx.strokeRect(250, 645, 262, 52); // Power header box clear of DC barrel jack
-    ctx.strokeRect(548, 645, 226, 52); // Analog In header box
+    ctx.fillText('POWER', 340, 722);
+    ctx.fillText('ANALOG IN', 658, 722);
+    ctx.strokeRect(210, 645, 260, 52); // Power header box clear of DC barrel jack
+    ctx.strokeRect(545, 645, 225, 52); // Analog In header box
 
     // F. Status Indicator Markings (Matching 5.png)
     ctx.font = 'bold 11.5px monospace';
