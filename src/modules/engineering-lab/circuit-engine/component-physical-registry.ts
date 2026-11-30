@@ -189,31 +189,31 @@ export function buildArduinoUnoPads(
   // Bottom power & analog header along Y = +23.0mm:
   // IOREF, RESET, 3V3, 5V, GND, GND_2, VIN, A0..A5
   const pinCoordMap: Record<string, { x: number; y: number; num: number }> = {
-    // Top Row (Y = -23.0mm)
-    RX: { x: -19.08, y: -23.0, num: 1 },
-    RX0: { x: -19.08, y: -23.0, num: 1 },
-    D0: { x: -19.08, y: -23.0, num: 1 },
-    TX: { x: -16.54, y: -23.0, num: 2 },
-    TX1: { x: -16.54, y: -23.0, num: 2 },
-    D1: { x: -16.54, y: -23.0, num: 2 },
-    D2: { x: -14.0, y: -23.0, num: 3 },
-    D3: { x: -11.46, y: -23.0, num: 4 },
-    D4: { x: -8.92, y: -23.0, num: 5 },
-    D5: { x: -6.38, y: -23.0, num: 6 },
-    D6: { x: -3.84, y: -23.0, num: 7 },
-    D7: { x: -1.3, y: -23.0, num: 8 },
-    D8: { x: 3.3, y: -23.0, num: 9 },
-    D9: { x: 5.84, y: -23.0, num: 10 },
-    D10: { x: 8.38, y: -23.0, num: 11 },
-    D11: { x: 10.92, y: -23.0, num: 12 },
-    D12: { x: 13.46, y: -23.0, num: 13 },
-    D13: { x: 16.0, y: -23.0, num: 14 },
-    GND_3: { x: 18.54, y: -23.0, num: 15 },
-    AREF: { x: 21.08, y: -23.0, num: 16 },
-    SDA: { x: 23.62, y: -23.0, num: 17 },
-    SCL: { x: 26.16, y: -23.0, num: 18 },
+    // Top Row (Y = -23.0mm) - Authentic Arduino Uno R3 Header Layout matching Arduino.png & R3.PDF
+    SCL: { x: -24.16, y: -23.0, num: 1 },
+    SDA: { x: -21.62, y: -23.0, num: 2 },
+    AREF: { x: -19.08, y: -23.0, num: 3 },
+    GND_3: { x: -16.54, y: -23.0, num: 4 },
+    D13: { x: -14.0, y: -23.0, num: 5 },
+    D12: { x: -11.46, y: -23.0, num: 6 },
+    D11: { x: -8.92, y: -23.0, num: 7 },
+    D10: { x: -6.38, y: -23.0, num: 8 },
+    D9: { x: -3.84, y: -23.0, num: 9 },
+    D8: { x: -1.3, y: -23.0, num: 10 },
+    D7: { x: 3.3, y: -23.0, num: 11 },
+    D6: { x: 5.84, y: -23.0, num: 12 },
+    D5: { x: 8.38, y: -23.0, num: 13 },
+    D4: { x: 10.92, y: -23.0, num: 14 },
+    D3: { x: 13.46, y: -23.0, num: 15 },
+    D2: { x: 16.0, y: -23.0, num: 16 },
+    TX: { x: 18.54, y: -23.0, num: 17 },
+    TX1: { x: 18.54, y: -23.0, num: 17 },
+    D1: { x: 18.54, y: -23.0, num: 17 },
+    RX: { x: 21.08, y: -23.0, num: 18 },
+    RX0: { x: 21.08, y: -23.0, num: 18 },
+    D0: { x: 21.08, y: -23.0, num: 18 },
 
-    // Bottom Row (Y = +23.0mm)
+    // Bottom Row (Y = +23.0mm) - Power & Analog In matching Arduino.png & R3.PDF
     IOREF: { x: -19.08, y: 23.0, num: 19 },
     RESET: { x: -16.54, y: 23.0, num: 20 },
     '3V3': { x: -14.0, y: 23.0, num: 21 },
@@ -234,7 +234,7 @@ export function buildArduinoUnoPads(
   const defaultUnoPinIds = [
     'D0', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7',
     'D8', 'D9', 'D10', 'D11', 'D12', 'D13', 'GND_3', 'AREF',
-    'RESET', '3V3', '5V', 'GND', 'GND_2', 'VIN',
+    'IOREF', 'RESET', '3V3', '5V', 'GND', 'GND_2', 'VIN',
     'A0', 'A1', 'A2', 'A3', 'A4', 'A5',
   ];
   const effectivePins: Array<{ id: string; name?: string; num?: number | string }> =

@@ -20,23 +20,26 @@ export interface ArduinoUno3DProps {
 }
 
 export const ARDUINO_PINS: { name: string; localPos: [number, number, number]; group: 'power' | 'digital' | 'analog' }[] = [
-  // Digital Header (Top)
-  { name: 'D13', localPos: [16, 5, -23], group: 'digital' },
-  { name: 'D12', localPos: [13.46, 5, -23], group: 'digital' },
-  { name: 'D11', localPos: [10.92, 5, -23], group: 'digital' },
-  { name: 'D10', localPos: [8.38, 5, -23], group: 'digital' },
-  { name: 'D9', localPos: [5.84, 5, -23], group: 'digital' },
-  { name: 'D8', localPos: [3.3, 5, -23], group: 'digital' },
-  { name: 'D7', localPos: [-1.3, 5, -23], group: 'digital' },
-  { name: 'D6', localPos: [-3.84, 5, -23], group: 'digital' },
-  { name: 'D5', localPos: [-6.38, 5, -23], group: 'digital' },
-  { name: 'D4', localPos: [-8.92, 5, -23], group: 'digital' },
-  { name: 'D3', localPos: [-11.46, 5, -23], group: 'digital' },
-  { name: 'D2', localPos: [-14.0, 5, -23], group: 'digital' },
-  { name: 'TX', localPos: [-16.54, 5, -23], group: 'digital' },
-  { name: 'RX', localPos: [-19.08, 5, -23], group: 'digital' },
+  // Top Digital Header (Left 10-Pin & Right 8-Pin Headers matching Arduino.png & R3.PDF)
+  { name: 'AREF', localPos: [-19.08, 5, -23], group: 'digital' },
+  { name: 'GND_3', localPos: [-16.54, 5, -23], group: 'digital' },
+  { name: 'D13', localPos: [-14.0, 5, -23], group: 'digital' },
+  { name: 'D12', localPos: [-11.46, 5, -23], group: 'digital' },
+  { name: 'D11', localPos: [-8.92, 5, -23], group: 'digital' },
+  { name: 'D10', localPos: [-6.38, 5, -23], group: 'digital' },
+  { name: 'D9', localPos: [-3.84, 5, -23], group: 'digital' },
+  { name: 'D8', localPos: [-1.3, 5, -23], group: 'digital' },
+  { name: 'D7', localPos: [3.3, 5, -23], group: 'digital' },
+  { name: 'D6', localPos: [5.84, 5, -23], group: 'digital' },
+  { name: 'D5', localPos: [8.38, 5, -23], group: 'digital' },
+  { name: 'D4', localPos: [10.92, 5, -23], group: 'digital' },
+  { name: 'D3', localPos: [13.46, 5, -23], group: 'digital' },
+  { name: 'D2', localPos: [16.0, 5, -23], group: 'digital' },
+  { name: 'TX', localPos: [18.54, 5, -23], group: 'digital' },
+  { name: 'RX', localPos: [21.08, 5, -23], group: 'digital' },
 
   // Power Header (Bottom Left)
+  { name: 'IOREF', localPos: [-19.08, 5, 23], group: 'power' },
   { name: 'RESET', localPos: [-16.54, 5, 23], group: 'power' },
   { name: '3V3', localPos: [-14.0, 5, 23], group: 'power' },
   { name: '5V', localPos: [-11.46, 5, 23], group: 'power' },
@@ -237,37 +240,42 @@ export function ArduinoUno3D({
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
-    // A. Main Branding: Authentic Arduino Infinity Logo (Circle loops with +/-)
-    // Left loop with cutout '+'
+    // A. Main Branding: Authentic Arduino Infinity Logo (Circle loops with +/- and trademark)
+    // Left loop with cutout '—' (negative)
     ctx.beginPath();
     ctx.arc(580, 268, 18, 0, Math.PI * 2);
     ctx.fillStyle = '#FFFFFF';
     ctx.fill();
     ctx.fillStyle = '#00878F'; // Background cutout for +/- symbol
-    ctx.font = '900 20px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-    ctx.fillText('+', 580, 268);
+    ctx.font = '900 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    ctx.fillText('—', 580, 268);
 
-    // Right loop with cutout '—'
+    // Right loop with cutout '+' (positive)
     ctx.beginPath();
     ctx.arc(622, 268, 18, 0, Math.PI * 2);
     ctx.fillStyle = '#FFFFFF';
     ctx.fill();
     ctx.fillStyle = '#00878F';
-    ctx.font = '900 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-    ctx.fillText('—', 622, 268);
+    ctx.font = '900 20px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    ctx.fillText('+', 622, 268);
 
-    // "ARDUINO" under infinity logo
+    // Trademark symbol ® next to infinity logo
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = 'bold 20px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.fillText('®', 644, 252);
+
+    // "ARDUINO" bold geometric branding under infinity logo
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 21px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
     ctx.fillText('ARDUINO', 601, 305);
 
-    // B. "( UNO )" Stadium Pill Badge beside Infinity Logo (from 60043.jpg)
+    // B. Authentic "( UNO )" Stadium Badge and adjacent "[ R3 ]" Badge (from Arduino.png & R3.PDF)
     const pillX = 665;
     const pillY = 246;
-    const pillW = 116;
+    const pillW = 86;
     const pillH = 44;
     const pillR = 22;
-    ctx.lineWidth = 3.5;
+    ctx.lineWidth = 3.2;
     ctx.strokeStyle = '#FFFFFF';
     ctx.beginPath();
     ctx.moveTo(pillX + pillR, pillY);
@@ -280,48 +288,78 @@ export function ArduinoUno3D({
     ctx.closePath();
     ctx.stroke();
 
-    ctx.font = 'bold 28px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    ctx.font = 'bold 26px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
     ctx.fillText('UNO', pillX + pillW / 2, pillY + pillH / 2);
+
+    // Adjacent R3 Badge
+    const r3X = 760;
+    const r3Y = 252;
+    const r3W = 42;
+    const r3H = 32;
+    const r3R = 10;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(r3X + r3R, r3Y);
+    ctx.lineTo(r3X + r3W - r3R, r3Y);
+    ctx.arcTo(r3X + r3W, r3Y, r3X + r3W, r3Y + r3R, r3R);
+    ctx.arcTo(r3X + r3W, r3Y + r3H, r3X + r3W - r3R, r3Y + r3H, r3R);
+    ctx.lineTo(r3X + r3R, r3Y + r3H);
+    ctx.arcTo(r3X, r3Y + r3H, r3X, r3Y + r3H - r3R, r3R);
+    ctx.arcTo(r3X, r3Y, r3X + r3R, r3Y, r3R);
+    ctx.closePath();
+    ctx.stroke();
+
+    ctx.font = 'bold 16px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    ctx.fillText('R3', r3X + r3W / 2, r3Y + r3H / 2);
 
     // C. "WWW.ARDUINO.CC - MADE IN ITALY" below ATmega328P
     ctx.font = 'bold 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
     ctx.fillText('WWW.ARDUINO.CC - MADE IN ITALY', 680, 416);
 
     // D. Top Digital Header Labels (Aligned 1:1 with ARDUINO_PINS 3D socket coordinates)
+    // Left 10-Pin Header: SCL, SDA, AREF, GND, 13, 12, ~11, ~10, ~9, 8
+    // Right 8-Pin Header: 7, ~6, ~5, 4, ~3, 2, TX → 1, RX ← 0
     ctx.font = 'bold 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
     const topPins = [
-      // Left 8-Pin Digital Header (D0..D7)
-      { text: 'RX←0', x: 225 },
-      { text: 'TX→1', x: 263 },
-      { text: '2', x: 301 },
-      { text: '~3', x: 339 },
-      { text: '4', x: 378 },
-      { text: '~5', x: 416 },
-      { text: '~6', x: 454 },
-      { text: '7', x: 493 },
-      // Right 10-Pin Digital / I2C Header (D8..SCL)
-      { text: '8', x: 562 },
-      { text: '~9', x: 600 },
-      { text: '~10', x: 638 },
-      { text: '~11', x: 677 },
-      { text: '12', x: 715 },
-      { text: '13', x: 753 },
-      { text: 'GND', x: 791 },
-      { text: 'AREF', x: 830 },
-      { text: 'SDA', x: 868 },
-      { text: 'SCL', x: 906 },
+      // Left 10-Pin Block (Adjacent to USB & Reset button)
+      { text: 'SCL', x: 148 },
+      { text: 'SDA', x: 186 },
+      { text: 'AREF', x: 225 },
+      { text: 'GND', x: 263 },
+      { text: '13', x: 301 },
+      { text: '12', x: 339 },
+      { text: '~11', x: 378 },
+      { text: '~10', x: 416 },
+      { text: '~9', x: 454 },
+      { text: '8', x: 493 },
+      // Right 8-Pin Block (Serial & Digital)
+      { text: '7', x: 562 },
+      { text: '~6', x: 600 },
+      { text: '~5', x: 638 },
+      { text: '4', x: 677 },
+      { text: '~3', x: 715 },
+      { text: '2', x: 753 },
+      { text: 'TX→1', x: 791 },
+      { text: 'RX←0', x: 830 },
     ];
     topPins.forEach((p) => ctx.fillText(p.text, p.x, 88));
 
-    // Section outline headers with DIGITAL (PWM~) cleanly aligned
-    ctx.font = 'bold 12px sans-serif';
-    ctx.fillText('DIGITAL (PWM ~)', 490, 40);
+    // Section outline headers and authentic labels matching Arduino.png & R3.PDF
+    ctx.font = 'bold 11.5px sans-serif';
+    ctx.fillText('DIGITAL (PWM ~)', 398, 40);
     ctx.lineWidth = 1.8;
-    ctx.strokeRect(210, 58, 298, 52); // Left 8-pin digital header box
-    ctx.strokeRect(545, 58, 375, 52); // Right 10-pin digital/I2C header box
+    // Outline box around 13..8
+    ctx.strokeRect(285, 58, 226, 52);
+    // Outline box around GND
+    ctx.strokeRect(248, 70, 30, 36);
+    // Outline box around 7..2
+    ctx.strokeRect(545, 58, 226, 52);
+    // Outline box around TX/RX
+    ctx.strokeRect(775, 58, 75, 52);
 
     // E. Bottom Power & Analog Header Labels (Aligned 1:1 with ARDUINO_PINS 3D socket coordinates)
-    // Shifted clear of the DC barrel jack so IOREF is never cut off
+    // Left 8-Pin Power Header: IOREF, RESET, 3.3V, 5V, GND, GND, VIN
+    // Right 6-Pin Analog Header: A0, A1, A2, A3, A4, A5
     ctx.font = 'bold 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
     const pwrPins = [
       { text: 'IOREF', x: 225 },
@@ -346,17 +384,18 @@ export function ArduinoUno3D({
     analogPins.forEach((p) => ctx.fillText(p.text, p.x, 672));
 
     ctx.font = 'bold 12px sans-serif';
-    ctx.fillText('POWER', 340, 722);
+    ctx.fillText('◀ POWER', 340, 722);
     ctx.fillText('ANALOG IN', 658, 722);
     ctx.strokeRect(210, 645, 260, 52); // Power header box clear of DC barrel jack
+    ctx.strokeRect(362, 656, 72, 34);  // Shared outline box around dual GND pins
     ctx.strokeRect(545, 645, 225, 52); // Analog In header box
 
-    // F. Status Indicator Markings (Matching 5.png)
-    ctx.font = 'bold 11.5px monospace';
-    ctx.fillText('ON', 830, 268);
-    ctx.fillText('L', 379, 215); // Below pin 13
-    ctx.fillText('TX', 379, 260); // Below L
-    ctx.fillText('RX', 379, 290); // Below TX
+    // F. Status Indicator Markings (Aligned with 3D LED positions)
+    ctx.font = 'bold 11px monospace';
+    ctx.fillText('ON', 840, 319);
+    ctx.fillText('L', 352, 183);   // Left of D13 L LED
+    ctx.fillText('TX', 352, 233);  // Left of TX LED
+    ctx.fillText('RX', 352, 276);  // Left of RX LED
 
     // G. ICSP header markings
     ctx.font = 'bold 11px sans-serif';
@@ -896,13 +935,13 @@ export function ArduinoUno3D({
       ))}
 
       {/* Female Pin Header Strips - 4 Authentic Separate Blocks with 160mil Gap from A000066.PDF */}
-      {/* 1. Top Left: 8-Pin Digital Header (D0..D7) */}
-      <mesh position={[-10.19, 4.5, -23.0]} material={materials.headerPlastic} castShadow>
-        <boxGeometry args={[20.32, 8.5, 2.5]} />
-      </mesh>
-      {/* 2. Top Right: 10-Pin Digital / I2C Header (D8..SCL) */}
-      <mesh position={[14.73, 4.5, -23.0]} material={materials.headerPlastic} castShadow>
+      {/* 1. Top Left: 10-Pin Digital / PWM / I2C Header (SCL..8) */}
+      <mesh position={[-12.73, 4.5, -23.0]} material={materials.headerPlastic} castShadow>
         <boxGeometry args={[25.4, 8.5, 2.5]} />
+      </mesh>
+      {/* 2. Top Right: 8-Pin Digital / Serial Header (7..RX0) */}
+      <mesh position={[12.19, 4.5, -23.0]} material={materials.headerPlastic} castShadow>
+        <boxGeometry args={[20.32, 8.5, 2.5]} />
       </mesh>
       {/* 3. Bottom Left: 8-Pin Power Header (IOREF..VIN) */}
       <mesh position={[-11.46, 4.5, 23.0]} material={materials.headerPlastic} castShadow>

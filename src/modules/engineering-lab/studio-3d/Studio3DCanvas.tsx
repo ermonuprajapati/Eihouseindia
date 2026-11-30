@@ -682,6 +682,7 @@ const UNO_PIN_METADATA: Record<string, { label: string; voltage: string; type: '
   D12: { label: '12 (D12)', voltage: '5V', type: 'SPI', description: 'SPI MISO' },
   D13: { label: '13 (D13)', voltage: '5V', type: 'SPI', description: 'SPI SCK / Onboard LED' },
   GND_TOP: { label: 'GND', voltage: '0V', type: 'GND', description: 'Ground' },
+  GND_3: { label: 'GND', voltage: '0V', type: 'GND', description: 'Ground' },
   AREF: { label: 'AREF', voltage: '0-5V', type: 'ADC', description: 'Analog Voltage Reference' },
   SDA: { label: 'SDA', voltage: '5V', type: 'I2C', description: 'I2C Data Bus' },
   SCL: { label: 'SCL', voltage: '5V', type: 'I2C', description: 'I2C Clock Bus' },
