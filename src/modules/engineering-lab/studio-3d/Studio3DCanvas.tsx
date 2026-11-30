@@ -2392,12 +2392,11 @@ export function Studio3DCanvas({
         <directionalLight position={[-80, 80, -60]} intensity={0.85} color="#94A3B8" />
         <directionalLight position={[0, -50, 0]} intensity={0.2} color="#334155" />
 
-        {/* Teal Self-Healing Workbench Cutting Mat (Layered at y = -0.06 to prevent any Z-fighting) */}
-        <group position={[0, -0.06, 0]}>
-          {/* Main Self-Healing Teal Cutting Mat Body */}
+        {/* Antistatic Workbench Mat (Layered at y = -0.05 to eliminate planar flickering matching live website) */}
+        <group position={[0, -0.05, 0]}>
           <mesh
             receiveShadow
-            position={[0, -0.015, 0]}
+            position={[0, -0.02, 0]}
             onClick={(e) => {
               e.stopPropagation();
               onSelectComponent(null);
@@ -2406,48 +2405,37 @@ export function Studio3DCanvas({
               setEditingWireEndpoint(null);
             }}
           >
-            <boxGeometry args={[440, 0.03, 280]} />
+            <boxGeometry args={[440, 0.04, 280]} />
             <meshStandardMaterial
-              color="#0B3B42" // Authentic workbench dark teal cutting mat
-              roughness={0.72}
-              metalness={0.04}
+              color="#0f172a"
+              roughness={0.85}
+              metalness={0.08}
             />
           </mesh>
-          {/* Mat Bevel Outer Rim with Darker Teal Trim */}
-          <mesh receiveShadow position={[0, -0.03, 0]}>
-            <boxGeometry args={[446, 0.03, 286]} />
-            <meshStandardMaterial color="#06252B" roughness={0.88} metalness={0.02} />
+          <mesh receiveShadow position={[0, -0.04, 0]}>
+            <boxGeometry args={[444, 0.04, 284]} />
+            <meshStandardMaterial color="#090d16" roughness={0.9} />
           </mesh>
-          {/* Subtle Grid / Sub-border Ruler Frame Lines on Mat Surface */}
-          <mesh position={[0, 0.001, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-            <planeGeometry args={[420, 260]} />
-            <meshBasicMaterial color="#2DD4BF" wireframe transparent opacity={0.18} />
+          {/* Brass Grounding Snap Stud in Corner */}
+          <mesh position={[205, 0.01, -125]}>
+            <cylinderGeometry args={[4, 4, 0.02, 24]} />
+            <meshStandardMaterial color="#d97706" metalness={0.85} roughness={0.25} />
           </mesh>
-          {/* Corner ESD Grounding Stud (Brass Rivet + 10mm Snap Post) */}
-          <mesh position={[205, 0.02, -125]}>
-            <cylinderGeometry args={[5, 5, 0.04, 24]} />
-            <meshStandardMaterial color="#B45309" metalness={0.85} roughness={0.3} />
-          </mesh>
-          <mesh position={[205, 0.05, -125]}>
-            <cylinderGeometry args={[2.5, 2.5, 0.04, 16]} />
-            <meshStandardMaterial color="#D97706" metalness={0.90} roughness={0.25} />
-          </mesh>
-          {/* 10mm Snap Center Ring */}
-          <mesh position={[205, 0.075, -125]}>
-            <cylinderGeometry args={[1.0, 1.0, 0.03, 12]} />
-            <meshStandardMaterial color="#CBD5E1" metalness={0.85} roughness={0.2} />
+          <mesh position={[205, 0.03, -125]}>
+            <cylinderGeometry args={[2, 2, 0.02, 16]} />
+            <meshStandardMaterial color="#f59e0b" metalness={0.9} roughness={0.2} />
           </mesh>
         </group>
 
-        {/* Workbench Grid Plane (Coordinated with Teal Cutting Mat) */}
+        {/* Workbench Grid Plane (Layered at y = -0.04 matching live website) */}
         <Grid
           infiniteGrid
           position={[0, -0.04, 0]}
           cellSize={10}
           sectionSize={50}
           fadeDistance={400}
-          cellColor="#0F766E"
-          sectionColor="#0D9488"
+          cellColor="#1e293b"
+          sectionColor="#334155"
         />
 
         {/* Orbit Camera Controls with Smooth Damped Camera Freedom & Stable Panning */}

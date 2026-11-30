@@ -105,12 +105,12 @@ export function ArduinoUno3D({
     const cx = (x: number) => ((x + 34.3) / 68.6) * 2048;
     const cy = (z: number) => ((z + 26.7) / 53.4) * 1536;
 
-    // 1. Solid Iconic Arduino Blue Solder Mask (matching Card 17 / official Uno R3)
-    ctx.fillStyle = '#006394';
+    // 1. Solid Deep Dark Green Solder Mask (authentic rich hardware dark green PCB)
+    ctx.fillStyle = '#0A4D2E';
     ctx.fillRect(0, 0, 2048, 1536);
 
     // 2. Beautiful 45-Degree Octilinear Copper Traces (matching robotics-lab.si 2.png)
-    ctx.strokeStyle = '#00527C';
+    ctx.strokeStyle = '#073822';
     ctx.lineWidth = 3.6;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -338,7 +338,7 @@ export function ArduinoUno3D({
   const materials = useMemo(() => {
     return {
       pcbSubstrate: new THREE.MeshStandardMaterial({
-        color: '#005077', // FR-4 core edges matching Arduino Blue
+        color: '#073822', // FR-4 core edges matching Deep Dark Green PCB
         roughness: 0.35,
         metalness: 0.05,
       }),
@@ -428,7 +428,7 @@ export function ArduinoUno3D({
 
   useEffect(() => {
     materials.usbCablePvc.color.set(usbHovered ? '#38BDF8' : '#0284C7');
-    materials.pcbSubstrate.color.set(isSelected ? '#007AA6' : '#005077');
+    materials.pcbSubstrate.color.set(isSelected ? '#059669' : '#073822');
     if (materials.pcbTop && pcbTopTexture) {
       materials.pcbTop.map = pcbTopTexture;
       materials.pcbTop.needsUpdate = true;
