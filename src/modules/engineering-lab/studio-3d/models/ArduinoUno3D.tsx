@@ -287,72 +287,75 @@ export function ArduinoUno3D({
     ctx.font = 'bold 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
     ctx.fillText('WWW.ARDUINO.CC - MADE IN ITALY', 680, 416);
 
-    // D. Top Digital Header Labels (from Left RX<-0 to Right SCL)
-    ctx.font = 'bold 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    // D. Top Digital Header Labels (Matching 5.png and A000066.PDF: AREF..8 and 7..RX0)
+    // Shifted right of ICSP1/USB for zero clipping
+    ctx.font = 'bold 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
     const topPins = [
-      { text: 'RX←0', x: 224 },
-      { text: 'TX→1', x: 262 },
-      { text: '2', x: 301 },
-      { text: '~3', x: 339 },
-      { text: '4', x: 377 },
-      { text: '~5', x: 415 },
-      { text: '~6', x: 454 },
-      { text: '7', x: 492 },
-      { text: '8', x: 561 },
-      { text: '~9', x: 600 },
-      { text: '~10', x: 638 },
-      { text: '~11', x: 676 },
-      { text: '12', x: 714 },
-      { text: '13', x: 753 },
-      { text: 'GND', x: 791 },
-      { text: 'AREF', x: 829 },
-      { text: 'SDA', x: 868 },
-      { text: 'SCL', x: 906 },
+      // Left Block (AREF..8)
+      { text: 'AREF', x: 305 },
+      { text: 'GND', x: 342 },
+      { text: '13', x: 379 },
+      { text: '12', x: 416 },
+      { text: '~11', x: 453 },
+      { text: '~10', x: 490 },
+      { text: '~9', x: 527 },
+      { text: '8', x: 564 },
+      // Right Block (7..RX0)
+      { text: '7', x: 624 },
+      { text: '~6', x: 661 },
+      { text: '~5', x: 698 },
+      { text: '4', x: 735 },
+      { text: '~3', x: 772 },
+      { text: '2', x: 809 },
+      { text: 'TX1', x: 846 },
+      { text: 'RX0', x: 883 },
     ];
-    topPins.forEach((p) => ctx.fillText(p.text, p.x, 90));
+    topPins.forEach((p) => ctx.fillText(p.text, p.x, 88));
 
-    // Section outline headers
-    ctx.font = 'bold 12.5px sans-serif';
-    ctx.fillText('DIGITAL (PWM ~)', 640, 38);
-    ctx.lineWidth = 2.0;
-    ctx.strokeRect(205, 55, 720, 60);
+    // Section outline headers with DIGITAL (PWM~) cleanly aligned above right block
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillText('DIGITAL (PWM ~)', 754, 40);
+    ctx.lineWidth = 1.8;
+    ctx.strokeRect(290, 58, 288, 52); // Left 8-pin digital header box
+    ctx.strokeRect(610, 58, 288, 52); // Right 8-pin digital header box
 
-    // E. Bottom Power & Analog Header Labels (Matching 60043.jpg)
-    ctx.font = 'bold 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    // E. Bottom Power & Analog Header Labels (Matching 5.png and A000066.PDF)
+    // Shifted clear of the DC barrel jack so IOREF is never cut off
+    ctx.font = 'bold 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
     const pwrPins = [
-      { text: 'IOREF', x: 224 },
-      { text: 'RESET', x: 262 },
-      { text: '3.3V', x: 301 },
-      { text: '5V', x: 339 },
-      { text: 'GND', x: 377 },
-      { text: 'GND', x: 415 },
-      { text: 'VIN', x: 454 },
+      { text: 'IOREF', x: 268 },
+      { text: 'RESET', x: 306 },
+      { text: '3.3V', x: 344 },
+      { text: '5V', x: 382 },
+      { text: 'GND', x: 420 },
+      { text: 'GND', x: 458 },
+      { text: 'VIN', x: 496 },
     ];
-    pwrPins.forEach((p) => ctx.fillText(p.text, p.x, 675));
+    pwrPins.forEach((p) => ctx.fillText(p.text, p.x, 672));
 
-    ctx.font = 'bold 14px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    ctx.font = 'bold 13.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
     const analogPins = [
-      { text: 'A0', x: 561 },
-      { text: 'A1', x: 600 },
-      { text: 'A2', x: 638 },
-      { text: 'A3', x: 676 },
-      { text: 'A4', x: 714 },
-      { text: 'A5', x: 753 },
+      { text: 'A0', x: 565 },
+      { text: 'A1', x: 603 },
+      { text: 'A2', x: 641 },
+      { text: 'A3', x: 679 },
+      { text: 'A4', x: 717 },
+      { text: 'A5', x: 755 },
     ];
-    analogPins.forEach((p) => ctx.fillText(p.text, p.x, 675));
+    analogPins.forEach((p) => ctx.fillText(p.text, p.x, 672));
 
-    ctx.font = 'bold 13px sans-serif';
-    ctx.fillText('POWER', 340, 725);
-    ctx.fillText('ANALOG IN', 655, 725);
-    ctx.strokeRect(205, 645, 270, 55);
-    ctx.strokeRect(540, 645, 235, 55);
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillText('POWER', 382, 722);
+    ctx.fillText('ANALOG IN', 660, 722);
+    ctx.strokeRect(250, 645, 262, 52); // Power header box clear of DC barrel jack
+    ctx.strokeRect(548, 645, 226, 52); // Analog In header box
 
-    // F. Status Indicator Markings (Matching 60043.jpg)
-    ctx.font = 'bold 12px monospace';
+    // F. Status Indicator Markings (Matching 5.png)
+    ctx.font = 'bold 11.5px monospace';
     ctx.fillText('ON', 830, 268);
-    ctx.fillText('L', 495, 240);
-    ctx.fillText('TX', 495, 285);
-    ctx.fillText('RX', 495, 312);
+    ctx.fillText('L', 379, 215); // Below pin 13
+    ctx.fillText('TX', 379, 260); // Below L
+    ctx.fillText('RX', 379, 290); // Below TX
 
     // G. ICSP header markings
     ctx.font = 'bold 11px sans-serif';
@@ -601,21 +604,21 @@ export function ArduinoUno3D({
         )
       )}
 
-      {/* DC Barrel Jack */}
-      <mesh position={[-27, 5.5, 15]} material={materials.barrelPlastic} castShadow>
-        <boxGeometry args={[14, 10, 10]} />
+      {/* DC Barrel Jack (Shifted clear of Power header so IOREF is never cut off) */}
+      <mesh position={[-28.5, 5.2, 14.5]} material={materials.barrelPlastic} castShadow>
+        <boxGeometry args={[13, 9.2, 9.2]} />
       </mesh>
-      <mesh position={[-34.1, 5.5, 15]} rotation={[0, 0, Math.PI / 2]}>
-        <cylinderGeometry args={[4.2, 4.2, 0.4, 24]} />
+      <mesh position={[-34.6, 5.2, 14.5]} rotation={[0, 0, Math.PI / 2]}>
+        <cylinderGeometry args={[4.0, 4.0, 0.4, 24]} />
         <meshStandardMaterial color="#0A0A0A" />
       </mesh>
       {/* Inner 2.1mm center metallic ground pin */}
-      <mesh position={[-32.0, 5.5, 15]} rotation={[0, 0, Math.PI / 2]} material={materials.usbMetal}>
+      <mesh position={[-32.5, 5.2, 14.5]} rotation={[0, 0, Math.PI / 2]} material={materials.usbMetal}>
         <cylinderGeometry args={[1.05, 1.05, 4.5, 16]} />
       </mesh>
       {/* DC Barrel Jack Cable Plug when active */}
       {isDcJackPlugged && !suppressExternalCables && (
-        <group position={[-27, 5.5, 15]}>
+        <group position={[-28.5, 5.2, 14.5]}>
           <mesh position={[-8, 0, 0]} rotation={[0, 0, Math.PI / 2]} material={materials.usbPlugMetal}>
             <cylinderGeometry args={[2.7, 2.7, 7, 16]} />
           </mesh>
@@ -780,19 +783,19 @@ export function ArduinoUno3D({
         <pointLight position={[20.0, 3.0, -4.5]} color="#22C55E" intensity={1.8} distance={30} />
       )}
 
-      {/* 2. L (Pin 13) Builtin Amber LED below D13 at [0.5, 1.8, -12.0] */}
-      <mesh position={[0.5, 1.8, -12.0]} material={activePowered ? materials.ledLActive : materials.ledLInactive}>
+      {/* 2. L (Pin 13) Builtin Amber LED below D13 at [-8.8, 1.8, -14.0] */}
+      <mesh position={[-8.8, 1.8, -14.0]} material={activePowered ? materials.ledLActive : materials.ledLInactive}>
         <boxGeometry args={[1.6, 0.6, 0.8]} />
       </mesh>
       {activePowered && (
-        <pointLight position={[0.5, 3.0, -12.0]} color="#F59E0B" intensity={0.4} distance={20} />
+        <pointLight position={[-8.8, 3.0, -14.0]} color="#F59E0B" intensity={0.4} distance={20} />
       )}
 
-      {/* TX / RX SMD LEDs below L LED at [0.5, 1.8, -8.5] and [0.5, 1.8, -6.0] */}
-      <mesh position={[0.5, 1.8, -8.5]} material={materials.ledLInactive}>
+      {/* TX / RX SMD LEDs below L LED at [-8.8, 1.8, -10.5] and [-8.8, 1.8, -7.5] */}
+      <mesh position={[-8.8, 1.8, -10.5]} material={materials.ledLInactive}>
         <boxGeometry args={[1.2, 0.5, 0.8]} />
       </mesh>
-      <mesh position={[0.5, 1.8, -6.0]} material={materials.ledLInactive}>
+      <mesh position={[-8.8, 1.8, -7.5]} material={materials.ledLInactive}>
         <boxGeometry args={[1.2, 0.5, 0.8]} />
       </mesh>
 
