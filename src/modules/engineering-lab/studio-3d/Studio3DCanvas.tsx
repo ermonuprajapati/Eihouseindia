@@ -1248,16 +1248,19 @@ export function ComponentPinLabelsOverlay({
             key={p.id}
             position={[posX, p.localPos[1] + elevationY, posZ]}
             center
-            distanceFactor={52}
+            distanceFactor={44}
             style={{ pointerEvents: 'none', userSelect: 'none', zIndex: isHovered ? 99999 : 9999 }}
           >
             {isHovered ? (
               /* Larger Side-Offset Pill Badge Near the Pin - Never Blocks Pin */
-              <div className="flex items-center gap-1.5 bg-slate-900/98 text-amber-300 font-mono font-bold text-xs sm:text-[13px] px-2.5 py-1 rounded-md shadow-xl border border-amber-400/80 whitespace-nowrap backdrop-blur-md transition-all duration-75">
-                <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0 ring-2 ring-amber-400/30" />
-                <span>{labelText}</span>
+              <div className="flex items-center gap-2 bg-slate-900/98 text-amber-300 font-mono font-bold text-sm sm:text-[15px] px-3.5 py-1.5 rounded-lg shadow-2xl border-2 border-amber-400/90 whitespace-nowrap backdrop-blur-md transition-all duration-75">
+                <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0 ring-2 ring-amber-400/40" />
+                <span className="text-cyan-300 font-black text-sm sm:text-base">Pin {p.id}</span>
+                {labelText !== p.id && (
+                  <span className="text-amber-300 font-bold">· {labelText}</span>
+                )}
                 {voltage && (
-                  <span className="text-[10px] text-cyan-300 font-semibold px-1.5 py-0.2 rounded bg-slate-800 border border-slate-700">
+                  <span className="text-xs text-emerald-300 font-bold px-2 py-0.5 rounded bg-slate-800 border border-slate-700">
                     {voltage}
                   </span>
                 )}
@@ -2321,6 +2324,227 @@ export function Studio3DCanvas({
     return texture;
   }, []);
 
+  // High-Resolution Rhino Green (#008055) A3 Self-Healing Cutting Mat Texture matching 81iPGi0jqDL.jpg
+  const rhinoGreenCuttingMatTexture = useMemo(() => {
+    if (typeof document === 'undefined') return null;
+    const canvas = document.createElement('canvas');
+    canvas.width = 2048;
+    canvas.height = 1300;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+
+    const W = 2048;
+    const H = 1300;
+
+    // 1. Solid Base: Rhino Green Hex #008055
+    ctx.fillStyle = '#008055';
+    ctx.fillRect(0, 0, W, H);
+
+    // Margins for outer ruler borders (matching A3 proportions)
+    const mx = 80;
+    const my = 70;
+    const innerW = W - mx * 2;
+    const innerH = H - my * 2;
+
+    const cols = 32;
+    const rows = 20;
+    const stepX = innerW / cols;
+    const stepY = innerH / rows;
+
+    // 2. Sub-grid dashed lines (every 0.5 unit)
+    ctx.lineWidth = 1.0;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+    ctx.setLineDash([4, 4]);
+    for (let c = 0.5; c < cols; c += 1) {
+      const x = mx + c * stepX;
+      ctx.beginPath();
+      ctx.moveTo(x, my);
+      ctx.lineTo(x, my + innerH);
+      ctx.stroke();
+    }
+    for (let r = 0.5; r < rows; r += 1) {
+      const y = my + r * stepY;
+      ctx.beginPath();
+      ctx.moveTo(mx, y);
+      ctx.lineTo(mx + innerW, y);
+      ctx.stroke();
+    }
+
+    // 3. Major solid grid lines (every 1 unit)
+    ctx.setLineDash([]);
+    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+    for (let c = 0; c <= cols; c++) {
+      const x = mx + c * stepX;
+      ctx.beginPath();
+      ctx.moveTo(x, my);
+      ctx.lineTo(x, my + innerH);
+      ctx.stroke();
+    }
+    for (let r = 0; r <= rows; r++) {
+      const y = my + r * stepY;
+      ctx.beginPath();
+      ctx.moveTo(mx, y);
+      ctx.lineTo(mx + innerW, y);
+      ctx.stroke();
+    }
+
+    // 4. Diagonal angle guidelines (matching 81iPGi0jqDL.jpg)
+    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+
+    // 45° diagonal line from bottom-left corner
+    ctx.beginPath();
+    ctx.moveTo(mx, my + innerH);
+    ctx.lineTo(mx + innerH, my);
+    ctx.stroke();
+
+    // 60° diagonal line
+    const rad60 = (60 * Math.PI) / 180;
+    ctx.beginPath();
+    ctx.moveTo(mx, my + innerH);
+    ctx.lineTo(mx + innerH / Math.tan(rad60), my);
+    ctx.stroke();
+
+    // 75° diagonal line
+    const rad75 = (75 * Math.PI) / 180;
+    ctx.beginPath();
+    ctx.moveTo(mx, my + innerH);
+    ctx.lineTo(mx + innerH / Math.tan(rad75), my);
+    ctx.stroke();
+
+    // 45° reverse diagonal from bottom-right corner
+    ctx.beginPath();
+    ctx.moveTo(mx + innerW, my + innerH);
+    ctx.lineTo(mx + innerW - innerH, my);
+    ctx.stroke();
+
+    // Angle degree labels along diagonals
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 20px monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('45°', mx + 380, my + innerH - 380);
+    ctx.fillText('60°', mx + 240, my + innerH - 420);
+    ctx.fillText('75°', mx + 130, my + innerH - 480);
+    ctx.fillText('45°', mx + innerW - 260, my + innerH - 260);
+
+    // 5. Protractor Arc at Bottom-Left Corner with angle ticks
+    const arcRadius = stepX * 4;
+    ctx.beginPath();
+    ctx.arc(mx, my + innerH, arcRadius, -Math.PI / 2, 0);
+    ctx.stroke();
+    for (let deg = 10; deg <= 80; deg += 10) {
+      const a = (-deg * Math.PI) / 180;
+      const x1 = mx + (arcRadius - 10) * Math.cos(a);
+      const y1 = my + innerH + (arcRadius - 10) * Math.sin(a);
+      const x2 = mx + (arcRadius + 10) * Math.cos(a);
+      const y2 = my + innerH + (arcRadius + 10) * Math.sin(a);
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      const lx = mx + (arcRadius + 24) * Math.cos(a);
+      const ly = my + innerH + (arcRadius + 24) * Math.sin(a);
+      ctx.font = '13px monospace';
+      ctx.fillText(`${deg}°`, lx, ly);
+    }
+
+    // 6. Concentric circular arcs at Bottom-Right Corner (1", 2" guides)
+    ctx.beginPath();
+    ctx.arc(mx + innerW, my + innerH, stepX * 2, Math.PI, (3 * Math.PI) / 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(mx + innerW, my + innerH, stepX * 4, Math.PI, (3 * Math.PI) / 2);
+    ctx.stroke();
+
+    // 7. Paper size guidelines (A4, A5, A6)
+    ctx.lineWidth = 1.3;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.40)';
+    ctx.strokeRect(mx + stepX * 8, my + stepY * 5, stepX * 10, stepY * 7);
+    ctx.font = 'bold 16px sans-serif';
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillText('A5', mx + stepX * 8 + 25, my + stepY * 5 + 20);
+
+    ctx.strokeRect(mx + stepX * 4, my + stepY * 2, stepX * 15, stepY * 11);
+    ctx.fillText('A4', mx + stepX * 4 + 25, my + stepY * 2 + 20);
+
+    // 8. Outer Border & Precision Ruler Ticks with numbers
+    ctx.lineWidth = 3.0;
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.strokeRect(mx, my, innerW, innerH);
+
+    ctx.font = 'bold 18px monospace';
+    ctx.fillStyle = '#FFFFFF';
+    // Top & Bottom ruler markings
+    for (let c = 0; c <= cols; c++) {
+      const x = mx + c * stepX;
+      // Bottom ticks
+      ctx.beginPath();
+      ctx.moveTo(x, my + innerH);
+      ctx.lineTo(x, my + innerH + (c % 2 === 0 ? 14 : 7));
+      ctx.stroke();
+      if (c > 0 && c < cols && c % 2 === 0) {
+        ctx.fillText(`${c / 2}`, x, my + innerH + 32);
+      }
+      // Top ticks
+      ctx.beginPath();
+      ctx.moveTo(x, my);
+      ctx.lineTo(x, my - (c % 2 === 0 ? 14 : 7));
+      ctx.stroke();
+      if (c > 0 && c < cols && c % 2 === 0) {
+        ctx.fillText(`${c / 2}`, x, my - 26);
+      }
+    }
+
+    // Left & Right ruler markings
+    for (let r = 0; r <= rows; r++) {
+      const y = my + r * stepY;
+      // Left ticks
+      ctx.beginPath();
+      ctx.moveTo(mx, y);
+      ctx.lineTo(mx - (r % 2 === 0 ? 14 : 7), y);
+      ctx.stroke();
+      if (r > 0 && r < rows && r % 2 === 0) {
+        ctx.fillText(`${(rows - r) / 2}`, mx - 30, y);
+      }
+      // Right ticks
+      ctx.beginPath();
+      ctx.moveTo(mx + innerW, y);
+      ctx.lineTo(mx + innerW + (r % 2 === 0 ? 14 : 7), y);
+      ctx.stroke();
+      if (r > 0 && r < rows && r % 2 === 0) {
+        ctx.fillText(`${(rows - r) / 2}`, mx + innerW + 30, y);
+      }
+    }
+
+    // 9. Self-Healing Mat Specification Badge in Top-Left (matching 81iPGi0jqDL.jpg)
+    ctx.textAlign = 'left';
+    ctx.font = 'bold 22px sans-serif';
+    ctx.fillText('Elan A3 Size : 12 x 17.5 inch', mx + 30, my + 38);
+    ctx.font = '15px sans-serif';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.fillText('Arts & Crafts Self-Healing Cutting Mat · Rhino Green (#008055)', mx + 30, my + 62);
+
+    // 10. Bottom-Right Certification Stamp
+    ctx.textAlign = 'right';
+    ctx.font = 'bold 15px sans-serif';
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillText('PREMIUM TAIWAN QUALITY · SELF-HEALING', mx + innerW - 20, my + innerH - 18);
+
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.needsUpdate = true;
+    return texture;
+  }, []);
+
+  // Dispose dynamically allocated canvas textures cleanly on unmount (zero WebGL leaks)
+  useEffect(() => {
+    return () => {
+      ceramic104Texture?.dispose();
+      rhinoGreenCuttingMatTexture?.dispose();
+    };
+  }, [ceramic104Texture, rhinoGreenCuttingMatTexture]);
+
   return (
     <div
       ref={containerRef}
@@ -2392,7 +2616,7 @@ export function Studio3DCanvas({
         <directionalLight position={[-80, 80, -60]} intensity={0.85} color="#94A3B8" />
         <directionalLight position={[0, -50, 0]} intensity={0.2} color="#334155" />
 
-        {/* Antistatic Workbench Mat (Layered at y = -0.05 to eliminate planar flickering matching live website) */}
+        {/* Rhino Green Self-Healing Cutting Mat (#008055 matching 81iPGi0jqDL.jpg) */}
         <group position={[0, -0.05, 0]}>
           <mesh
             receiveShadow
@@ -2407,14 +2631,15 @@ export function Studio3DCanvas({
           >
             <boxGeometry args={[440, 0.04, 280]} />
             <meshStandardMaterial
-              color="#0f172a"
-              roughness={0.85}
-              metalness={0.08}
+              color="#008055"
+              map={rhinoGreenCuttingMatTexture || undefined}
+              roughness={0.72}
+              metalness={0.04}
             />
           </mesh>
           <mesh receiveShadow position={[0, -0.04, 0]}>
             <boxGeometry args={[444, 0.04, 284]} />
-            <meshStandardMaterial color="#090d16" roughness={0.9} />
+            <meshStandardMaterial color="#005035" roughness={0.88} />
           </mesh>
           {/* Brass Grounding Snap Stud in Corner */}
           <mesh position={[205, 0.01, -125]}>
@@ -2427,15 +2652,15 @@ export function Studio3DCanvas({
           </mesh>
         </group>
 
-        {/* Workbench Grid Plane (Layered at y = -0.04 matching live website) */}
+        {/* Workbench Grid Plane (Coordinated with Rhino Green #008055 Cutting Mat) */}
         <Grid
           infiniteGrid
           position={[0, -0.04, 0]}
           cellSize={10}
           sectionSize={50}
           fadeDistance={400}
-          cellColor="#1e293b"
-          sectionColor="#334155"
+          cellColor="#006644"
+          sectionColor="#008055"
         />
 
         {/* Orbit Camera Controls with Smooth Damped Camera Freedom & Stable Panning */}
