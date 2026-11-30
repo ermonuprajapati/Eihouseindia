@@ -1223,9 +1223,22 @@ export function ComponentPinLabelsOverlay({
           hoveredPinName?.toLowerCase() === p.id.toLowerCase() ||
           hoveredPinName?.toLowerCase() === p.label.toLowerCase();
 
-        // Offset Y & Z elevation to prevent blocking the pin contact itself
-        const elevationY = isHovered ? 8.2 : 3.0 + (idx % 2) * 1.8;
-        const offsetZ = isHovered ? (p.localPos[2] < 0 ? -2.2 : p.localPos[2] > 0 ? 2.2 : 0) : 0;
+        // Calculate clear side offset so the popup sits to the side and NEVER blocks the pin contact
+        let sideOffsetX = 0;
+        let sideOffsetZ = 0;
+        if (isHovered) {
+          if (p.localPos[2] < -5) {
+            sideOffsetZ = -7.5;
+          } else if (p.localPos[2] > 5) {
+            sideOffsetZ = 7.5;
+          } else {
+            sideOffsetX = p.localPos[0] >= 0 ? 6.5 : -6.5;
+          }
+        }
+
+        const elevationY = isHovered ? 4.5 : 3.0 + (idx % 2) * 1.8;
+        const posX = p.localPos[0] + sideOffsetX;
+        const posZ = p.localPos[2] + sideOffsetZ;
         const labelText = p.label || (p as unknown as { name?: string }).name || p.id;
         const voltage = p.voltage || (p.id.includes('3V') || p.id.includes('3.3') ? '3.3V' : p.id.includes('5V') ? '5V' : p.id.includes('GND') ? '0V' : undefined);
         const pinType = p.type || (p.id.includes('GND') ? 'GND' : p.id.includes('V') ? 'PWR' : undefined);
@@ -1233,18 +1246,21 @@ export function ComponentPinLabelsOverlay({
         return (
           <Html
             key={p.id}
-            position={[p.localPos[0], p.localPos[1] + elevationY, p.localPos[2] + offsetZ]}
+            position={[posX, p.localPos[1] + elevationY, posZ]}
             center
             distanceFactor={52}
             style={{ pointerEvents: 'none', userSelect: 'none', zIndex: isHovered ? 99999 : 9999 }}
           >
             {isHovered ? (
-              /* Clean, Non-Blocking Dark Pill Badge matching 4.png */
-              <div className="flex flex-col items-center pointer-events-none select-none transition-all duration-75">
-                <div className="bg-slate-900/95 text-amber-300 font-mono font-bold text-[11px] px-2 py-0.5 rounded shadow-lg border border-amber-400/50 whitespace-nowrap">
-                  {labelText}
-                </div>
-                <div className="w-0 h-0 border-l-[3.5px] border-l-transparent border-r-[3.5px] border-r-transparent border-t-[4px] border-t-amber-400/60" />
+              /* Larger Side-Offset Pill Badge Near the Pin - Never Blocks Pin */
+              <div className="flex items-center gap-1.5 bg-slate-900/98 text-amber-300 font-mono font-bold text-xs sm:text-[13px] px-2.5 py-1 rounded-md shadow-xl border border-amber-400/80 whitespace-nowrap backdrop-blur-md transition-all duration-75">
+                <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0 ring-2 ring-amber-400/30" />
+                <span>{labelText}</span>
+                {voltage && (
+                  <span className="text-[10px] text-cyan-300 font-semibold px-1.5 py-0.2 rounded bg-slate-800 border border-slate-700">
+                    {voltage}
+                  </span>
+                )}
               </div>
             ) : (
               /* Compact readable badge when user presses [L] showAll */
@@ -4018,7 +4034,13 @@ export function Studio3DCanvas({
             key={`labels_${comp.id}`}
             comp={comp}
             isSelected={selectedCompId === comp.id}
-            hoveredPinName={hoveredPinInfo?.compId === comp.id ? hoveredPinInfo.pinName : null}
+            hoveredPinName={
+              hoveredPinInfo?.compId === comp.id
+                ? hoveredPinInfo.pinName
+                : activeWireStart?.compId === comp.id
+                  ? activeWireStart.pinId
+                  : null
+            }
             showAll={showPinLabels}
           />
         ))}
