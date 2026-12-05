@@ -40,9 +40,24 @@ export async function generateMetadata({
       follow: true,
     },
     openGraph: {
+      type: 'website',
       title: `${category.name} — ${SITE_CONFIG.name}`,
       description: category.description,
       url: canonical,
+      images: [
+        {
+          url: '/images/hero-semiconductor.jpg',
+          width: 1376,
+          height: 768,
+          alt: `${category.name} — ${SITE_CONFIG.name}`,
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${category.name} — ${SITE_CONFIG.name}`,
+      description: category.description,
+      images: ['/images/hero-semiconductor.jpg'],
     },
   };
 }

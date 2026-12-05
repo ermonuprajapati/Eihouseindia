@@ -7,15 +7,19 @@ import {
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { Button } from '@/components/ui/button';
-import { SITE_CONFIG } from '@/config/site';
+import { buildPageSocialMetadata } from '@/lib/seo';
 import { ProjectsLaserMeshAnimation } from '@/components/animations/ProjectsLaserMeshAnimation';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageSocialMetadata({
   title: 'Engineering Projects Hub — Practical Hardware & Research',
   description:
     'Explore verified engineering projects, schematics, source code, final-year project reports, and documentation across Embedded Systems, IoT, Robotics, and Electronics.',
-  alternates: { canonical: `${SITE_CONFIG.url}/projects` },
-};
+  path: '/projects',
+  image: '/images/robotics-actuator.jpg',
+  imageWidth: 1200,
+  imageHeight: 896,
+  imageAlt: 'Engineering Projects Hub — Practical Hardware & Research',
+});
 
 export default function ProjectsPage() {
   const categories = [

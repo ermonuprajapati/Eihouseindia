@@ -1,58 +1,96 @@
 import type { Metadata } from 'next';
 import { SITE_CONFIG } from '@/config/site';
+import { buildPageSocialMetadata } from '@/lib/seo';
 import { EngineeringLabClientWrapper } from '@/components/engineering-lab/EngineeringLabClientWrapper';
 
-export const metadata: Metadata = {
-  title: 'EI HOUSE Engineering Lab — 2D/3D Circuit Simulator, PCB Design & Embedded IDE | EIHOUSE INDIA',
-  description:
-    'EI HOUSE Engineering Lab (Universal Engineering Lab) is India’s flagship browser-based virtual electronics laboratory by EI HOUSE INDIA. Simulate SPICE analog & digital circuits in real-time, prototype with genuine 3D breadboards, design 2D/3D PCBs with DRC, and program embedded microcontrollers online for free.',
-  keywords: [
-    'EI HOUSE Engineering Lab',
-    'EI House Engineering Lab',
-    'EIHOUSE Engineering Lab',
-    'ei house engineering lab',
-    'EI House Virtual Lab',
-    'EI HOUSE Circuit Simulator',
-    'EI HOUSE EDA',
-    'Universal Engineering Lab',
-    'Circuit Simulator Online',
-    'Web EDA India',
-    'PCB Design 3D',
-    'Arduino Web Simulator',
-    'SPICE Simulation Web',
-    'Electronics Laboratory Online',
-    'EI House Engineering',
-    'Monu Prajapati',
-    'EIHOUSE INDIA',
-    'Electronic Innovation House',
-  ],
-  openGraph: {
-    title: `EI HOUSE Engineering Lab — 2D/3D Circuit Simulator & PCB Design | ${SITE_CONFIG.name}`,
+const LAB_KEYWORDS = [
+  'EI HOUSE Engineering Lab',
+  'EI House Engineering Lab',
+  'EIHOUSE Engineering Lab',
+  'ei house engineering lab',
+  'EI House Virtual Lab',
+  'EI HOUSE Circuit Simulator',
+  'EI HOUSE EDA',
+  'Universal Engineering Lab',
+  'Circuit Simulator Online',
+  'Web EDA India',
+  'PCB Design 3D',
+  'Arduino Web Simulator',
+  'SPICE Simulation Web',
+  'Electronics Laboratory Online',
+  'EI House Engineering',
+  'Monu Prajapati',
+  'EIHOUSE INDIA',
+  'Electronic Innovation House',
+];
+
+const LAB_TAB_META: Record<string, { title: string; ogTitle: string; description: string; image: string; alt: string }> = {
+  '3d-studio': {
+    title: '3D Virtual Breadboard & Circuit Studio — EI HOUSE Engineering Lab',
+    ogTitle: `3D Virtual Breadboard & Circuit Studio | ${SITE_CONFIG.name}`,
     description:
-      'Official EI HOUSE Engineering Lab — Design circuits, simulate SPICE analog/digital electronics in real-time, route 2D/3D PCBs, and write embedded microcontroller firmware online.',
-    url: `${SITE_CONFIG.url}/engineering-lab`,
-    siteName: 'EI HOUSE INDIA',
-    type: 'website',
-    images: [
-      {
-        url: `${SITE_CONFIG.url}/images/hero-semiconductor.jpg`,
-        width: 1200,
-        height: 630,
-        alt: 'EI HOUSE Engineering Lab',
-      },
-    ],
+      'Interactive 3D breadboard, Arduino & ESP32 wiring, real-time voltage probes, and hardware studio inside EI HOUSE Engineering Lab.',
+    image: '/images/og/engineering-lab-3d-studio.png',
+    alt: 'EI HOUSE Engineering Lab — 3D Virtual Breadboard & Circuit Studio',
   },
-  twitter: {
-    card: 'summary_large_image',
-    title: `EI HOUSE Engineering Lab | ${SITE_CONFIG.name}`,
+  schematic: {
+    title: 'Schematic Capture & SPICE Simulator — EI HOUSE Engineering Lab',
+    ogTitle: `Schematic Capture & SPICE Simulator | ${SITE_CONFIG.name}`,
     description:
-      'Official EI HOUSE Engineering Lab — 2D/3D circuit simulation, PCB routing, and embedded firmware programming online.',
-    images: [`${SITE_CONFIG.url}/images/hero-semiconductor.jpg`],
+      'Draft IEEE/IEC circuit schematics, synchronize netlists, and run real-time MNA SPICE waveform simulation in EI HOUSE Engineering Lab.',
+    image: '/images/og/engineering-lab-schematic.png',
+    alt: 'EI HOUSE Engineering Lab — Schematic Capture & SPICE Simulator',
   },
-  alternates: {
-    canonical: `${SITE_CONFIG.url}/engineering-lab`,
+  pcb: {
+    title: '2D/3D PCB Layout, DRC & Gerber Export — EI HOUSE Engineering Lab',
+    ogTitle: `2D/3D PCB Layout, DRC & Gerber Export | ${SITE_CONFIG.name}`,
+    description:
+      'Route multi-layer PCBs with real-time Design Rule Checking (DRC), 3D board visualization, and RS-274X Gerber manufacturing export.',
+    image: '/images/og/engineering-lab-pcb.png',
+    alt: 'EI HOUSE Engineering Lab — 2D/3D PCB Layout & Gerber Export',
   },
 };
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string }>;
+}): Promise<Metadata> {
+  const sp = await searchParams;
+  const rawTab = (sp?.tab || '').toLowerCase().trim();
+  const normalizedTab =
+    rawTab === '3d-studio' || rawTab === '3d'
+      ? '3d-studio'
+      : rawTab === 'schematic'
+      ? 'schematic'
+      : rawTab === 'pcb' || rawTab === 'pcb-2d' || rawTab === 'pcb-3d'
+      ? 'pcb'
+      : '';
+
+  const tabMeta = normalizedTab ? LAB_TAB_META[normalizedTab] : undefined;
+  if (tabMeta) {
+    return buildPageSocialMetadata({
+      title: tabMeta.title,
+      ogTitle: tabMeta.ogTitle,
+      description: tabMeta.description,
+      path: `/engineering-lab?tab=${normalizedTab}`,
+      image: tabMeta.image,
+      imageAlt: tabMeta.alt,
+      keywords: LAB_KEYWORDS,
+    });
+  }
+
+  return buildPageSocialMetadata({
+    title: 'EI HOUSE Engineering Lab — 2D/3D Circuit Simulator, PCB Design & Embedded IDE | EIHOUSE INDIA',
+    ogTitle: `EI HOUSE Engineering Lab — 2D/3D Circuit Simulator & PCB Design | ${SITE_CONFIG.name}`,
+    description:
+      'EI HOUSE Engineering Lab (Universal Engineering Lab) is India’s flagship browser-based virtual electronics laboratory by EI HOUSE INDIA. Simulate SPICE analog & digital circuits in real-time, prototype with genuine 3D breadboards, design 2D/3D PCBs with DRC, and program embedded microcontrollers online for free.',
+    path: '/engineering-lab',
+    image: '/images/og/engineering-lab.png',
+    imageAlt: 'EI HOUSE Engineering Lab — 2D/3D Circuit Simulator, PCB Design & Embedded IDE',
+    keywords: LAB_KEYWORDS,
+  });
+}
 
 export default function EngineeringLabPage() {
   const jsonLd = {

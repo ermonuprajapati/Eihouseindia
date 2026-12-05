@@ -3,12 +3,14 @@ import Link from 'next/link';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SITE_CONFIG } from '@/config/site';
+import { buildPageSocialMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageSocialMetadata({
   title: 'Cookie Policy — EI House',
   description:
     'Information on how EIHOUSE INDIA uses essential cookies, analytics, and Google AdSense advertising cookies.',
-  alternates: { canonical: `${SITE_CONFIG.url}/cookie-policy` },
+  path: '/cookie-policy',
+  image: '/images/og/home-hero.png',
   robots: {
     index: true,
     follow: true,
@@ -20,7 +22,7 @@ export const metadata: Metadata = {
       'max-snippet': -1,
     },
   },
-};
+});
 
 export default function CookiePolicyPage() {
   return (

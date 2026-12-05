@@ -2,24 +2,26 @@ import type { Metadata } from 'next';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SearchClient } from '@/components/search/SearchClient';
-import { SITE_CONFIG } from '@/config/site';
+import { buildPageSocialMetadata } from '@/lib/seo';
 import { getPublicCategories } from '@/modules/posts/public-queries';
 import { searchProvider } from '@/modules/search/search-service';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageSocialMetadata({
   title: 'Search Articles',
   description:
     'Search published technical articles across electronics, semiconductors, embedded systems, robotics, and AI.',
-  alternates: {
-    canonical: `${SITE_CONFIG.url}/search`,
-  },
+  path: '/search',
+  image: '/images/hero-semiconductor.jpg',
+  imageWidth: 1376,
+  imageHeight: 768,
+  imageAlt: 'Search EI House Knowledge Archive',
   robots: {
     index: false,
     follow: true,
   },
-};
+});
 
 export default async function SearchPage({
   searchParams,

@@ -1,5 +1,76 @@
+import type { Metadata } from 'next';
 import { SITE_CONFIG } from '@/config/site';
 import type { Post, PublicAuthorProfile } from '@/types';
+
+export interface PageSocialMetadataInput {
+  title: string;
+  description: string;
+  path: string;
+  image: string;
+  imageAlt?: string;
+  imageWidth?: number;
+  imageHeight?: number;
+  ogTitle?: string;
+  twitterTitle?: string;
+  keywords?: string[];
+  robots?: Metadata['robots'];
+}
+
+/**
+ * Builds consistent page-specific canonical, OpenGraph, and Twitter card metadata
+ * using relative or absolute image paths resolved via root `metadataBase`.
+ */
+export function buildPageSocialMetadata({
+  title,
+  description,
+  path,
+  image,
+  imageAlt,
+  imageWidth = 1200,
+  imageHeight = 630,
+  ogTitle,
+  twitterTitle,
+  keywords,
+  robots,
+}: PageSocialMetadataInput): Metadata {
+  const normalizedPath = path === '/' ? '' : path.startsWith('/') ? path : `/${path}`;
+  const canonicalUrl = `${SITE_CONFIG.url}${normalizedPath}`;
+  const resolvedOgTitle = ogTitle || title;
+  const resolvedTwitterTitle = twitterTitle || resolvedOgTitle;
+  const resolvedAlt = imageAlt || resolvedOgTitle;
+
+  return {
+    title,
+    description,
+    ...(keywords ? { keywords } : {}),
+    ...(robots ? { robots } : {}),
+    alternates: {
+      canonical: canonicalUrl,
+    },
+    openGraph: {
+      type: 'website',
+      locale: SITE_CONFIG.locale,
+      url: canonicalUrl,
+      siteName: SITE_CONFIG.name,
+      title: resolvedOgTitle,
+      description,
+      images: [
+        {
+          url: image,
+          width: imageWidth,
+          height: imageHeight,
+          alt: resolvedAlt,
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: resolvedTwitterTitle,
+      description,
+      images: [image],
+    },
+  };
+}
 
 export function buildOrganizationJsonLd() {
   return {

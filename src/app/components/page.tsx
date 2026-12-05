@@ -2,13 +2,16 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
-import { FUTURE_COMPONENT_CATEGORIES, SITE_CONFIG } from '@/config/site';
+import { FUTURE_COMPONENT_CATEGORIES } from '@/config/site';
+import { buildPageSocialMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageSocialMetadata({
   title: 'Electronics Component Directory & Parametric Taxonomy — EI House',
   description:
     'Comprehensive electronics component parametric directory for EIHOUSE INDIA covering passives, discrete semiconductors, ICs, MCUs, and sensor families.',
-  alternates: { canonical: `${SITE_CONFIG.url}/components` },
+  path: '/components',
+  image: '/images/og/components.png',
+  imageAlt: 'Electronics Component Directory & Parametric Taxonomy — EI House',
   robots: {
     index: true,
     follow: true,
@@ -20,7 +23,7 @@ export const metadata: Metadata = {
       'max-snippet': -1,
     },
   },
-};
+});
 
 export default function ComponentsRoadmapPage() {
   return (

@@ -14,15 +14,19 @@ import {
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { Button } from '@/components/ui/button';
-import { SITE_CONFIG } from '@/config/site';
+import { buildPageSocialMetadata } from '@/lib/seo';
 import { ServicesPcbRoutingAnimation } from '@/components/animations/ServicesPcbRoutingAnimation';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageSocialMetadata({
   title: 'Engineering Services & Turnkey Hardware R&D — EI House',
   description:
     'Professional PCB design, embedded firmware development, rapid 3D prototyping, IoT hardware engineering, and academic lab setup services by EI House India.',
-  alternates: { canonical: `${SITE_CONFIG.url}/services` },
-};
+  path: '/services',
+  image: '/images/pcb-workbench.jpg',
+  imageWidth: 1200,
+  imageHeight: 896,
+  imageAlt: 'Engineering Services & Turnkey Hardware R&D — EI House',
+});
 
 export default function ServicesPage() {
   const services = [

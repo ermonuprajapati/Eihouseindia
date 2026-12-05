@@ -16,16 +16,20 @@ import {
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { Button } from '@/components/ui/button';
-import { SITE_CONFIG } from '@/config/site';
+import { buildPageSocialMetadata } from '@/lib/seo';
 import { ProductsCatalogClient } from '@/components/store/ProductsCatalogClient';
 import { ProductsHardwareAnimation } from '@/components/animations/ProductsHardwareAnimation';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageSocialMetadata({
   title: 'Hardware Store & Components — EI House India',
   description:
     'Shop authentic engineering development boards, IoT kits, sensors, robotics modules, 3D printing filaments, and electronic components directly or via verified suppliers.',
-  alternates: { canonical: `${SITE_CONFIG.url}/products` },
-};
+  path: '/products',
+  image: '/images/embedded-sensors.jpg',
+  imageWidth: 1200,
+  imageHeight: 896,
+  imageAlt: 'Hardware Store & Components — EI House India',
+});
 
 export default function ProductsPage() {
   const storeHighlights = [

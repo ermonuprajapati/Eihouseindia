@@ -66,11 +66,35 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     };
   }
   const part = entry.manufacturerPartNumber || entry.partNumber || entry.name;
+  const title = `${part} Datasheet & Pinout (${entry.manufacturer || 'EI House'}) | EI House India`;
+  const description = `${entry.description} Package: ${entry.footprint}. Taxonomy: ${entry.familyType} > ${entry.subType} > ${entry.subSubType}.`;
+  const canonical = `${SITE_CONFIG.url}/datasheets/${slug.join('/')}`;
   return {
-    title: `${part} Datasheet & Pinout (${entry.manufacturer || 'EI House'}) | EI House India`,
-    description: `${entry.description} Package: ${entry.footprint}. Taxonomy: ${entry.familyType} > ${entry.subType} > ${entry.subSubType}.`,
+    title,
+    description,
     alternates: {
-      canonical: `${SITE_CONFIG.url}/datasheets/${slug.join('/')}`,
+      canonical,
+    },
+    openGraph: {
+      type: 'website',
+      url: canonical,
+      siteName: SITE_CONFIG.name,
+      title,
+      description,
+      images: [
+        {
+          url: '/images/og/datasheets.png',
+          width: 1200,
+          height: 630,
+          alt: `${part} Datasheet & Pinout`,
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: ['/images/og/datasheets.png'],
     },
   };
 }

@@ -23,14 +23,19 @@ import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { Button } from '@/components/ui/button';
 import { JsonLd } from '@/components/seo/JsonLd';
-import { buildAboutPageJsonLd, buildFounderJsonLd } from '@/lib/seo';
+import { buildAboutPageJsonLd, buildFounderJsonLd, buildPageSocialMetadata } from '@/lib/seo';
 import { SITE_CONFIG } from '@/config/site';
 import { AboutOrbitAnimation } from '@/components/animations/AboutOrbitAnimation';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageSocialMetadata({
   title: `About EI House | Founded by Monu Prajapati — Engineering Innovation House`,
   description:
     'Engineering Innovation House (EI House / EIHOUSE INDIA) is an engineering and technology organization founded by Monu Prajapati (Founder & Proprietor). Dedicated to engineering education, hardware prototyping, products, R&D services, and a collaborative technology community.',
+  path: '/about',
+  image: '/images/about/about-hero.jpg',
+  imageWidth: 1200,
+  imageHeight: 675,
+  imageAlt: 'About Engineering Innovation House (EI House) — Where Ideas Become Things.',
   keywords: [
     'EI House',
     'EI House India',
@@ -44,8 +49,7 @@ export const metadata: Metadata = {
     'Electronics Engineering India',
     'Embedded Systems Prototyping',
   ],
-  alternates: { canonical: `${SITE_CONFIG.url}/about` },
-};
+});
 
 export default function AboutPage() {
   const domains = [

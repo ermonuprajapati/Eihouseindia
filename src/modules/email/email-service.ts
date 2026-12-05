@@ -572,10 +572,13 @@ ${escapeHtml(input.message)}
           <a href="${siteUrl}" style="color: #1D4ED8; text-decoration: none;">${siteUrl}</a>
         </p>
       `;
+      const normalizedSubject = input.subject
+        ? /^re:\s*/i.test(input.subject.trim())
+          ? input.subject.trim()
+          : `Re: ${input.subject.trim()}`
+        : 'Re: Your Inquiry on EI House';
       return {
-        subject: input.subject?.startsWith('Re:')
-          ? input.subject
-          : `Re: ${input.subject || 'Your Inquiry on EI House'}`,
+        subject: normalizedSubject,
         html: wrapEmailTemplate(
           content,
           `Response from EI House regarding: ${input.subject || 'Your Inquiry'}`

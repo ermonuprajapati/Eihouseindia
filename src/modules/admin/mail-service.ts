@@ -68,6 +68,23 @@ export interface MailTemplate {
   bodyText: string;
   defaultAccount?: SenderAccountType;
   category?: string;
+  isCustom?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+const CUSTOM_TEMPLATES_STORAGE_KEY = 'ei_admin_custom_mail_templates';
+
+/**
+ * Normalizes an incoming email or inquiry subject into a single `Re: <subject>` reply line
+ * without duplicating existing `Re:` / `RE:` / `re:` prefixes.
+ */
+export function normalizeReplySubject(subject?: string | null): string {
+  const cleaned = String(subject || '')
+    .trim()
+    .replace(/^(re:\s*)+/i, '')
+    .trim();
+  return cleaned ? `Re: ${cleaned}` : 'Re: Your Inquiry';
 }
 
 export const PRESET_MAIL_TEMPLATES: MailTemplate[] = [
@@ -430,4 +447,124 @@ export async function syncInboundEmails(): Promise<{
     throw new Error(data.error || 'Failed to sync emails from Resend');
   }
   return data;
+}
+
+function readLocalCustomTemplates(): MailTemplate[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem(CUSTOM_TEMPLATES_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeLocalCustomTemplates(templates: MailTemplate[]): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(CUSTOM_TEMPLATES_STORAGE_KEY, JSON.stringify(templates));
+  } catch {
+    // Ignore quota errors
+  }
+}
+
+export async function fetchCustomMailTemplates(): Promise<MailTemplate[]> {
+  try {
+    const res = await fetch('/api/admin/mail/templates');
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data.templates)) {
+        writeLocalCustomTemplates(data.templates);
+        return data.templates;
+      }
+    }
+  } catch {
+    // Fallback to browser storage
+  }
+  return readLocalCustomTemplates();
+}
+
+export async function saveCustomMailTemplate(input: {
+  id?: string;
+  title: string;
+  subject: string;
+  bodyText: string;
+  bodyHtml?: string;
+  category?: string;
+  defaultAccount?: SenderAccountType;
+}): Promise<{ template: MailTemplate; templates: MailTemplate[]; persistedRemotely: boolean }> {
+  const cleanTitle = input.title.trim();
+  const cleanBody = input.bodyText.trim();
+  const cleanSubject = input.subject.trim();
+  const now = new Date().toISOString();
+
+  try {
+    const res = await fetch('/api/admin/mail/templates', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        ...input,
+        title: cleanTitle,
+        subject: cleanSubject,
+        bodyText: cleanBody,
+      }),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data.templates) && data.template) {
+        writeLocalCustomTemplates(data.templates);
+        return {
+          template: data.template,
+          templates: data.templates,
+          persistedRemotely: true,
+        };
+      }
+    }
+  } catch {
+    // Fallback to localStorage below
+  }
+
+  const current = readLocalCustomTemplates();
+  const idx = input.id ? current.findIndex((t) => t.id === input.id) : -1;
+  const localRecord: MailTemplate = {
+    id: idx >= 0 ? current[idx].id : `custom_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    title: cleanTitle,
+    subject: cleanSubject,
+    bodyText: cleanBody,
+    bodyHtml: input.bodyHtml || `<p>${cleanBody.replace(/\n/g, '<br/>')}</p>`,
+    category: (input.category || 'Custom').trim() || 'Custom',
+    defaultAccount: input.defaultAccount || 'info',
+    isCustom: true,
+    createdAt: idx >= 0 ? current[idx].createdAt : now,
+    updatedAt: now,
+  };
+  const updated = idx >= 0 ? current.map((t, i) => (i === idx ? localRecord : t)) : [localRecord, ...current];
+  writeLocalCustomTemplates(updated);
+  return {
+    template: localRecord,
+    templates: updated,
+    persistedRemotely: false,
+  };
+}
+
+export async function deleteCustomMailTemplate(id: string): Promise<MailTemplate[]> {
+  try {
+    const res = await fetch(`/api/admin/mail/templates?id=${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data.templates)) {
+        writeLocalCustomTemplates(data.templates);
+        return data.templates;
+      }
+    }
+  } catch {
+    // Fallback to localStorage
+  }
+  const updated = readLocalCustomTemplates().filter((t) => t.id !== id);
+  writeLocalCustomTemplates(updated);
+  return updated;
 }

@@ -2,11 +2,13 @@ import type { Metadata } from 'next';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SITE_CONFIG } from '@/config/site';
+import { buildPageSocialMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageSocialMetadata({
   title: 'Privacy Policy — EI House',
   description: 'How EIHOUSE INDIA handles authentication data, contributor profiles, and reader privacy.',
-  alternates: { canonical: `${SITE_CONFIG.url}/privacy-policy` },
+  path: '/privacy-policy',
+  image: '/images/og/home-hero.png',
   robots: {
     index: true,
     follow: true,
@@ -18,7 +20,7 @@ export const metadata: Metadata = {
       'max-snippet': -1,
     },
   },
-};
+});
 
 export default function PrivacyPolicyPage() {
   return (

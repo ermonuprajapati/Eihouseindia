@@ -28,6 +28,9 @@ import {
   PenSquare,
   ArchiveX,
   CornerUpLeft,
+  Plus,
+  BookmarkPlus,
+  Pencil,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { SiteHeader } from '@/components/layout/SiteHeader';
@@ -53,8 +56,13 @@ import {
   deleteAdminEmail,
   simulateInboundEmail,
   syncInboundEmails,
+  fetchCustomMailTemplates,
+  saveCustomMailTemplate,
+  deleteCustomMailTemplate,
+  normalizeReplySubject,
   PRESET_MAIL_TEMPLATES,
   SENDER_ACCOUNTS,
+  type MailTemplate,
   type SenderAccountType,
 } from '@/modules/admin/mail-service';
 import { getInquiriesForAdmin } from '@/modules/admin/admin-service';
@@ -104,8 +112,21 @@ export default function AdminMailPage() {
   const [showCcBcc, setShowCcBcc] = useState(false);
   const [sendingEmail, setSendingEmail] = useState(false);
   const [selectedTemplateId, setSelectedTemplateId] = useState('blank');
+  const [isReplyingCompose, setIsReplyingCompose] = useState(false);
+  const [customTemplates, setCustomTemplates] = useState<MailTemplate[]>([]);
+
+  const [templateModalOpen, setTemplateModalOpen] = useState(false);
+  const [editingTemplateId, setEditingTemplateId] = useState<string | null>(null);
+  const [tmplTitle, setTmplTitle] = useState('');
+  const [tmplCategory, setTmplCategory] = useState('Custom');
+  const [tmplAccount, setTmplAccount] = useState<SenderAccountType>('info');
+  const [tmplSubject, setTmplSubject] = useState('');
+  const [tmplBody, setTmplBody] = useState('');
+  const [savingTemplate, setSavingTemplate] = useState(false);
+  const [deletingTemplateId, setDeletingTemplateId] = useState<string | null>(null);
 
   const [quickReplyFromAccount, setQuickReplyFromAccount] = useState<SenderAccountType>('info');
+  const [quickReplySubject, setQuickReplySubject] = useState('');
   const [quickReplyText, setQuickReplyText] = useState('');
   const [sendingQuickReply, setSendingQuickReply] = useState(false);
   const [previewMode, setPreviewMode] = useState<'html' | 'text'>('html');
@@ -120,13 +141,15 @@ export default function AdminMailPage() {
       if (runSync) {
         try { await syncInboundEmails(); } catch { /* ignore */ }
       }
-      const [mailRes, inqRes] = await Promise.all([
+      const [mailRes, inqRes, customTmplsRes] = await Promise.all([
         fetchAdminEmails({ folder: 'all' }),
         getInquiriesForAdmin().catch(() => []),
+        fetchCustomMailTemplates().catch(() => []),
       ]);
       setEmails(mailRes.emails || []);
       setResendConfigured(mailRes.resendConfigured);
       setInquiries(inqRes || []);
+      setCustomTemplates(customTmplsRes || []);
       if (showToast) toast.success('Inbox refreshed');
     } catch {
       toast.error('Could not refresh mail data');
@@ -198,6 +221,7 @@ export default function AdminMailPage() {
   const handleSelectEmail = async (email: AdminEmailMessage) => {
     setSelectedEmail(email);
     setSelectedInquiry(null);
+    setQuickReplySubject(normalizeReplySubject(email.subject));
     setQuickReplyText('');
     if (email.status === 'unread') {
       try {
@@ -251,13 +275,21 @@ export default function AdminMailPage() {
     setComposeBody('');
     setShowCcBcc(false);
     setSelectedTemplateId('blank');
+    setIsReplyingCompose(false);
   };
+
+  const allAvailableTemplates = useMemo(
+    () => [...customTemplates, ...PRESET_MAIL_TEMPLATES],
+    [customTemplates]
+  );
 
   const handleTemplateSelect = (tmplId: string) => {
     setSelectedTemplateId(tmplId);
-    const tmpl = PRESET_MAIL_TEMPLATES.find(t => t.id === tmplId);
+    const tmpl = allAvailableTemplates.find(t => t.id === tmplId);
     if (tmpl && tmpl.id !== 'blank') {
-      setComposeSubject(tmpl.subject);
+      if (!isReplyingCompose || !composeSubject.trim()) {
+        setComposeSubject(tmpl.subject);
+      }
       setComposeBody(tmpl.bodyText);
       if (tmpl.defaultAccount) {
         setComposeFromAccount(tmpl.defaultAccount);
@@ -266,9 +298,95 @@ export default function AdminMailPage() {
     }
   };
 
+  const openCustomTemplateModal = (prefill?: {
+    id?: string | null;
+    title?: string;
+    category?: string;
+    defaultAccount?: SenderAccountType;
+    subject?: string;
+    bodyText?: string;
+  }) => {
+    setEditingTemplateId(prefill?.id ?? null);
+    setTmplTitle(prefill?.title ?? '');
+    setTmplCategory(prefill?.category ?? 'Custom');
+    setTmplAccount(prefill?.defaultAccount ?? 'info');
+    setTmplSubject(prefill?.subject ?? '');
+    setTmplBody(prefill?.bodyText ?? '');
+    setTemplateModalOpen(true);
+  };
+
+  const handleSaveCustomTemplate = async (applyToComposer = false) => {
+    if (!tmplTitle.trim() || !tmplBody.trim()) {
+      toast.error('Please enter both Template Name and Message Body.');
+      return;
+    }
+    try {
+      setSavingTemplate(true);
+      const res = await saveCustomMailTemplate({
+        id: editingTemplateId || undefined,
+        title: tmplTitle.trim(),
+        category: tmplCategory.trim() || 'Custom',
+        defaultAccount: tmplAccount,
+        subject: tmplSubject.trim(),
+        bodyText: tmplBody.trim(),
+      });
+      setCustomTemplates(res.templates);
+      toast.success(
+        res.persistedRemotely
+          ? 'Custom template saved'
+          : 'Custom template saved locally'
+      );
+      if (applyToComposer) {
+        setSelectedTemplateId(res.template.id);
+        if (!isReplyingCompose || !composeSubject.trim()) {
+          setComposeSubject(res.template.subject);
+        }
+        setComposeBody(res.template.bodyText);
+        if (res.template.defaultAccount) {
+          setComposeFromAccount(res.template.defaultAccount);
+        }
+        setTemplateModalOpen(false);
+        setComposeOpen(true);
+      } else {
+        setEditingTemplateId(null);
+        setTmplTitle('');
+        setTmplCategory('Custom');
+        setTmplAccount('info');
+        setTmplSubject('');
+        setTmplBody('');
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Could not save template');
+    } finally {
+      setSavingTemplate(false);
+    }
+  };
+
+  const handleDeleteCustomTemplate = async (id: string) => {
+    try {
+      setDeletingTemplateId(id);
+      const updated = await deleteCustomMailTemplate(id);
+      setCustomTemplates(updated);
+      if (selectedTemplateId === id) setSelectedTemplateId('blank');
+      if (editingTemplateId === id) {
+        setEditingTemplateId(null);
+        setTmplTitle('');
+        setTmplSubject('');
+        setTmplBody('');
+      }
+      toast.success('Custom template deleted');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Could not delete template');
+    } finally {
+      setDeletingTemplateId(null);
+    }
+  };
+
   const handleOpenReply = (email: AdminEmailMessage) => {
+    setIsReplyingCompose(true);
+    setSelectedTemplateId('blank');
     setComposeTo(email.from);
-    setComposeSubject(email.subject.startsWith('Re:') ? email.subject : `Re: ${email.subject}`);
+    setComposeSubject(normalizeReplySubject(email.subject));
     setComposeBody(`\n\n— On ${format(new Date(email.createdAt), 'PPP p')}, ${email.from} wrote:\n> ${email.bodyText.replace(/\n/g, '\n> ')}`);
     setComposeOpen(true);
   };
@@ -308,7 +426,7 @@ export default function AdminMailPage() {
       setSendingQuickReply(true);
       const res = await sendAdminMail({
         to: selectedEmail.from,
-        subject: selectedEmail.subject.startsWith('Re:') ? selectedEmail.subject : `Re: ${selectedEmail.subject}`,
+        subject: quickReplySubject.trim() || normalizeReplySubject(selectedEmail.subject),
         fromAccount: quickReplyFromAccount,
         bodyHtml: `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:15px;line-height:1.65;color:#1e293b;">${quickReplyText.replace(/\n/g, '<br/>')}<hr style="border:0;border-top:1px solid #e2e8f0;margin:24px 0;"/><blockquote style="border-left:3px solid #cbd5e1;padding-left:14px;color:#64748b;margin:0;">${selectedEmail.bodyText.replace(/\n/g, '<br/>')}</blockquote></div>`,
         bodyText: quickReplyText,
@@ -742,8 +860,10 @@ export default function AdminMailPage() {
                     <button
                       type="button"
                       onClick={() => {
+                        setIsReplyingCompose(true);
+                        setSelectedTemplateId('blank');
                         setComposeTo(selectedInquiry.email);
-                        setComposeSubject(`Re: ${selectedInquiry.subject}`);
+                        setComposeSubject(normalizeReplySubject(selectedInquiry.subject));
                         setComposeBody(`Dear ${selectedInquiry.name},\n\nThank you for contacting EI HOUSE INDIA.\n\n\n\nWarm regards,\nEI HOUSE Editorial & Support Team`);
                         setComposeOpen(true);
                       }}
@@ -858,17 +978,57 @@ export default function AdminMailPage() {
                 {/* Quick reply */}
                 <div className="border-t border-slate-200 bg-white px-6 py-4">
                   <div className="border border-slate-200 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-blue-500/20 focus-within:border-blue-400 transition-all">
-                    <div className="flex items-center gap-2 px-3 pt-2.5 pb-1.5 bg-slate-50/80 border-b border-slate-100">
-                      <span className="text-[11px] text-slate-500 font-medium">Reply as:</span>
+                    <div className="flex flex-wrap items-center justify-between gap-2 px-3 pt-2.5 pb-1.5 bg-slate-50/80 border-b border-slate-100">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[11px] text-slate-500 font-medium">Reply as:</span>
+                        <select
+                          value={quickReplyFromAccount}
+                          onChange={e => setQuickReplyFromAccount(e.target.value as SenderAccountType)}
+                          className="text-[11px] text-slate-700 font-semibold bg-transparent border-none outline-none cursor-pointer pr-1"
+                        >
+                          <option value="info">info@eihouseindia.in &bull; System &amp; Inquiries</option>
+                          <option value="admin">admin@eihouseindia.in &bull; Admin &amp; Billing (Receipts)</option>
+                          <option value="founder">founder@eihouseindia.in &bull; Monu Prajapati (VIP &amp; Executive)</option>
+                        </select>
+                      </div>
                       <select
-                        value={quickReplyFromAccount}
-                        onChange={e => setQuickReplyFromAccount(e.target.value as SenderAccountType)}
-                        className="text-[11px] text-slate-700 font-semibold bg-transparent border-none outline-none cursor-pointer pr-1"
+                        value=""
+                        onChange={e => {
+                          const tmpl = allAvailableTemplates.find(t => t.id === e.target.value);
+                          if (tmpl && tmpl.id !== 'blank') {
+                            setQuickReplyText(prev => prev.trim() ? `${prev}\n\n${tmpl.bodyText}` : tmpl.bodyText);
+                            if (tmpl.defaultAccount) setQuickReplyFromAccount(tmpl.defaultAccount);
+                          }
+                        }}
+                        className="text-[11px] text-blue-700 font-medium bg-white border border-slate-200 rounded-md px-2 py-0.5 outline-none cursor-pointer"
                       >
-                        <option value="info">info@eihouseindia.in &bull; System &amp; Inquiries</option>
-                        <option value="admin">admin@eihouseindia.in &bull; Admin &amp; Billing (Receipts)</option>
-                        <option value="founder">founder@eihouseindia.in &bull; Monu Prajapati (VIP &amp; Executive)</option>
+                        <option value="">Insert template…</option>
+                        {customTemplates.length > 0 && (
+                          <optgroup label="Custom Templates">
+                            {customTemplates.map(t => (
+                              <option key={t.id} value={t.id}>{t.title}</option>
+                            ))}
+                          </optgroup>
+                        )}
+                        <optgroup label="Preset Templates">
+                          {PRESET_MAIL_TEMPLATES.filter(t => t.id !== 'blank').map(t => (
+                            <option key={t.id} value={t.id}>{t.title}</option>
+                          ))}
+                        </optgroup>
                       </select>
+                    </div>
+                    <div className="flex items-center gap-2 px-3 py-1.5 bg-slate-50/40 border-b border-slate-100">
+                      <label htmlFor="quick-reply-subject" className="text-[11px] text-slate-500 font-medium shrink-0">
+                        Subject:
+                      </label>
+                      <input
+                        id="quick-reply-subject"
+                        type="text"
+                        value={quickReplySubject}
+                        onChange={e => setQuickReplySubject(e.target.value)}
+                        placeholder={normalizeReplySubject(selectedEmail.subject)}
+                        className="flex-1 text-xs font-medium text-slate-800 bg-transparent border-none outline-none"
+                      />
                     </div>
                     <textarea
                       value={quickReplyText}
@@ -975,17 +1135,58 @@ export default function AdminMailPage() {
 
             {/* Template */}
             <div>
-              <label className="text-xs font-semibold text-slate-600 block mb-1.5">Preset Template</label>
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                <label className="text-xs font-semibold text-slate-600">Mail Template (Preset &amp; Custom)</label>
+                <div className="flex items-center gap-2">
+                  {(composeSubject.trim() || composeBody.trim()) && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        openCustomTemplateModal({
+                          title: '',
+                          category: 'Custom',
+                          defaultAccount: composeFromAccount,
+                          subject: composeSubject,
+                          bodyText: composeBody,
+                        })
+                      }
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded-md transition-colors cursor-pointer"
+                    >
+                      <BookmarkPlus className="h-3 w-3" />
+                      Save Draft as Template
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => openCustomTemplateModal()}
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-700 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 border border-blue-200 px-2 py-0.5 rounded-md transition-colors cursor-pointer"
+                  >
+                    <Plus className="h-3 w-3" />
+                    Write Custom Template
+                  </button>
+                </div>
+              </div>
               <select
                 value={selectedTemplateId}
                 onChange={e => handleTemplateSelect(e.target.value)}
                 className="w-full h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-800 outline-none focus:ring-2 focus:ring-blue-500/20"
               >
-                {PRESET_MAIL_TEMPLATES.map(t => (
-                  <option key={t.id} value={t.id}>
-                    {t.defaultAccount ? `[${SENDER_ACCOUNTS[t.defaultAccount].badge}] ` : ''}{t.title}
-                  </option>
-                ))}
+                {customTemplates.length > 0 && (
+                  <optgroup label="Custom Saved Templates">
+                    {customTemplates.map(t => (
+                      <option key={t.id} value={t.id}>
+                        [Custom{t.category ? ` · ${t.category}` : ''}] {t.title}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
+                <optgroup label="Built-in Preset Templates">
+                  {PRESET_MAIL_TEMPLATES.map(t => (
+                    <option key={t.id} value={t.id}>
+                      {t.defaultAccount ? `[${SENDER_ACCOUNTS[t.defaultAccount].badge}] ` : ''}{t.title}
+                    </option>
+                  ))}
+                </optgroup>
               </select>
             </div>
 
@@ -1048,6 +1249,199 @@ export default function AdminMailPage() {
               </button>
             </div>
           </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* ── Custom Template Writer & Manager Modal ── */}
+      <Dialog open={templateModalOpen} onOpenChange={setTemplateModalOpen}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-base font-bold text-slate-900">
+              <FileText className="h-5 w-5 text-blue-600" />
+              {editingTemplateId ? 'Edit Custom Mail Template' : 'Write Custom Mail Template'}
+            </DialogTitle>
+            <DialogDescription className="text-xs text-slate-500">
+              Create reusable email templates alongside built-in presets for quick replies and outreach.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4 py-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <Label htmlFor="custom-tmpl-title" className="text-xs font-semibold text-slate-700">
+                  Template Name <span className="text-red-500">*</span>
+                </Label>
+                <Input
+                  id="custom-tmpl-title"
+                  value={tmplTitle}
+                  onChange={e => setTmplTitle(e.target.value)}
+                  placeholder="e.g. Lab Workshop Follow-up"
+                  className="mt-1 text-sm"
+                />
+              </div>
+              <div>
+                <Label htmlFor="custom-tmpl-category" className="text-xs font-semibold text-slate-700">
+                  Category
+                </Label>
+                <Input
+                  id="custom-tmpl-category"
+                  value={tmplCategory}
+                  onChange={e => setTmplCategory(e.target.value)}
+                  placeholder="e.g. Support, Partnerships, Courses"
+                  className="mt-1 text-sm"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <Label htmlFor="custom-tmpl-account" className="text-xs font-semibold text-slate-700">
+                  Default Sender Account
+                </Label>
+                <select
+                  id="custom-tmpl-account"
+                  value={tmplAccount}
+                  onChange={e => setTmplAccount(e.target.value as SenderAccountType)}
+                  className="mt-1 w-full h-9 rounded-md border border-slate-200 bg-white px-3 text-xs text-slate-800 outline-none focus:ring-2 focus:ring-blue-500/20"
+                >
+                  <option value="info">info@eihouseindia.in (System &amp; Inquiries)</option>
+                  <option value="admin">admin@eihouseindia.in (Admin &amp; Billing)</option>
+                  <option value="founder">founder@eihouseindia.in (Founder / VIP)</option>
+                </select>
+              </div>
+              <div>
+                <Label htmlFor="custom-tmpl-subject" className="text-xs font-semibold text-slate-700">
+                  Default Subject
+                </Label>
+                <Input
+                  id="custom-tmpl-subject"
+                  value={tmplSubject}
+                  onChange={e => setTmplSubject(e.target.value)}
+                  placeholder="Subject line when composing fresh mail"
+                  className="mt-1 text-sm"
+                />
+              </div>
+            </div>
+
+            <div>
+              <Label htmlFor="custom-tmpl-body" className="text-xs font-semibold text-slate-700">
+                Template Message Body <span className="text-red-500">*</span>
+              </Label>
+              <Textarea
+                id="custom-tmpl-body"
+                rows={7}
+                value={tmplBody}
+                onChange={e => setTmplBody(e.target.value)}
+                placeholder="Write your reusable email template content…"
+                className="mt-1 text-sm font-sans resize-y"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+              {editingTemplateId && (
+                <button
+                  type="button"
+                  onClick={() => openCustomTemplateModal()}
+                  className="h-9 px-3 rounded-lg text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 cursor-pointer"
+                >
+                  New Blank Template
+                </button>
+              )}
+              <button
+                type="button"
+                disabled={savingTemplate}
+                onClick={() => void handleSaveCustomTemplate(false)}
+                className="h-9 px-4 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 disabled:opacity-50 cursor-pointer"
+              >
+                {savingTemplate ? 'Saving…' : editingTemplateId ? 'Update Template' : 'Save Template'}
+              </button>
+              <button
+                type="button"
+                disabled={savingTemplate}
+                onClick={() => void handleSaveCustomTemplate(true)}
+                className="h-9 px-4 rounded-lg text-xs font-semibold text-white bg-[#0B1528] hover:bg-[#1a2d4d] disabled:opacity-50 cursor-pointer"
+              >
+                {savingTemplate ? 'Saving…' : 'Save & Apply to Composer'}
+              </button>
+            </div>
+
+            {customTemplates.length > 0 && (
+              <div className="pt-3 border-t border-slate-200 space-y-2">
+                <p className="text-xs font-bold text-slate-700">
+                  Saved Custom Templates ({customTemplates.length})
+                </p>
+                <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+                  {customTemplates.map(t => (
+                    <div
+                      key={t.id}
+                      className="flex items-start justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-xs font-bold text-slate-900 truncate">{t.title}</span>
+                          {t.category && (
+                            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">
+                              {t.category}
+                            </span>
+                          )}
+                          {t.defaultAccount && (
+                            <span className="text-[10px] font-mono text-slate-500">
+                              {SENDER_ACCOUNTS[t.defaultAccount].email}
+                            </span>
+                          )}
+                        </div>
+                        {t.subject && (
+                          <p className="text-[11px] font-medium text-slate-600 truncate mt-0.5">
+                            Subject: {t.subject}
+                          </p>
+                        )}
+                        <p className="text-[11px] text-slate-500 line-clamp-1 mt-0.5">{t.bodyText}</p>
+                      </div>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            handleTemplateSelect(t.id);
+                            setTemplateModalOpen(false);
+                            setComposeOpen(true);
+                          }}
+                          className="h-7 px-2.5 rounded-md text-[11px] font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer"
+                        >
+                          Use
+                        </button>
+                        <button
+                          type="button"
+                          title="Edit template"
+                          onClick={() =>
+                            openCustomTemplateModal({
+                              id: t.id,
+                              title: t.title,
+                              category: t.category,
+                              defaultAccount: t.defaultAccount,
+                              subject: t.subject,
+                              bodyText: t.bodyText,
+                            })
+                          }
+                          className="h-7 w-7 rounded-md flex items-center justify-center bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 cursor-pointer"
+                        >
+                          <Pencil className="h-3 w-3" />
+                        </button>
+                        <button
+                          type="button"
+                          title="Delete template"
+                          disabled={deletingTemplateId === t.id}
+                          onClick={() => void handleDeleteCustomTemplate(t.id)}
+                          className="h-7 w-7 rounded-md flex items-center justify-center bg-white border border-red-200 text-red-600 hover:bg-red-50 disabled:opacity-50 cursor-pointer"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
         </DialogContent>
       </Dialog>
 
