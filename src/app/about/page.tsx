@@ -119,13 +119,20 @@ export default function AboutPage() {
                   Where Ideas Become Things.
                 </h1>
                 <p className="text-xl font-medium text-[#172D4D]">
-                  Integrated Engineering Education, Innovation, Products, Services and Technology Community.
+                  Advancing Engineering Through Education, Research, Innovation &amp; Technology.
                 </p>
-                <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
-                  <strong>Engineering Innovation House (EI House)</strong> is an engineering-focused ecosystem dedicated
-                  to bridging the gap between theoretical knowledge and practical engineering. We empower students, engineers,
-                  and institutions to learn, experiment, design, develop, and transform concepts into real-world solutions.
-                </p>
+                <div className="space-y-3 text-base sm:text-lg text-slate-600 leading-relaxed">
+                  <p>
+                    <strong>Engineering Innovation House (EI House)</strong> is a multidisciplinary engineering and
+                    technology ecosystem integrating engineering education, applied research, product development,
+                    industrial R&amp;D, technical services, and collaborative innovation.
+                  </p>
+                  <p>
+                    We empower students, engineers, researchers, academic institutions, startups, and industries with
+                    the knowledge, digital tools, virtual laboratories, engineering resources, and technical capabilities
+                    to design, develop, experiment, and transform ideas into practical, industry-relevant solutions.
+                  </p>
+                </div>
                 <div className="pt-2 flex flex-wrap gap-3">
                   <Button asChild size="lg" className="bg-[#172D4D] hover:bg-[#0B1528] text-white">
                     <Link href="/learn">
@@ -174,29 +181,33 @@ export default function AboutPage() {
                 </div>
                 <div className="space-y-4 text-base leading-relaxed text-slate-700">
                   <p>
-                    EI House is an integrated engineering platform serving engineering students, professionals,
-                    educators, researchers, academic institutions, and technology enthusiasts across India and worldwide.
+                    Engineering Innovation House (EI House) is an integrated, multidisciplinary engineering and
+                    technology enterprise connecting engineering education, applied research, digital engineering,
+                    product development, and technical innovation.
                   </p>
                   <p>
-                    We operate across multiple domains—providing learning resources, practical laboratory training,
-                    project development support, electronic components, development boards, robotics and IoT kits,
-                    precision 3D printing, and custom R&D services.
+                    We bring together students, engineers, educators, researchers, academic institutions, technology
+                    startups, and industries through a unified ecosystem of engineering resources, interactive virtual
+                    laboratories, design and simulation tools, hardware development, technical products, and R&amp;D services.
                   </p>
                   <p>
-                    We believe engineering is not just about understanding technology; it is about <strong>applying knowledge,
-                    solving problems, and creating something meaningful.</strong>
+                    Our purpose is to bridge the gap between theoretical knowledge and practical engineering by making
+                    advanced technologies, hands-on experimentation, and engineering capabilities more accessible.
                   </p>
                 </div>
 
                 <div className="p-5 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
                   <p className="font-semibold text-[#0B1528] text-sm flex items-center gap-2">
                     <Compass className="h-4 w-4 text-[#172D4D]" />
-                    <span>The Interconnected EI House Philosophy</span>
+                    <span>The EI House Philosophy</span>
+                  </p>
+                  <p className="text-xs sm:text-sm font-semibold text-[#172D4D] tracking-wide">
+                    Learn &middot; Explore &middot; Design &middot; Develop &middot; Test &middot; Innovate
                   </p>
                   <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                    A student learns embedded firmware on an ESP32 → purchases development hardware from our store → builds
-                    an IoT project → showcases it in our community → writes a peer-reviewed technical article → receives mentorship
-                    and becomes a contributor.
+                    We believe engineering is not simply about understanding technology. It is about applying knowledge,
+                    experimenting with ideas, solving complex problems, and developing solutions that create meaningful
+                    real-world impact.
                   </p>
                 </div>
               </div>
@@ -354,10 +365,20 @@ export default function AboutPage() {
                 <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
                   <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-700">
                     <Layers className="h-4 w-4 text-[#172D4D]" />
-                    <span>Areas of Technical Specialization</span>
+                    <span>Technical Expertise &amp; Areas of Specialization</span>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    {SITE_CONFIG.founder.expertise.map((exp, idx) => (
+                    {[
+                      'Electronic Hardware Engineering & Diagnostics',
+                      'PCB Design, Troubleshooting & Repair',
+                      'Embedded Systems & Firmware Development',
+                      'Industrial Electronics & Control Systems',
+                      'Hardware Testing, Validation & Prototyping',
+                      'Robotics, Automation & Motion Control',
+                      'Internet of Things (IoT) Technologies',
+                      'Engineering Product Development & R&D',
+                      'Engineering Education & Technical Development',
+                    ].map((exp, idx) => (
                       <span
                         key={idx}
                         className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-slate-300 transition-colors"
@@ -377,33 +398,35 @@ export default function AboutPage() {
                       Founder&apos;s Profile
                     </span>
                     <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1528]">
-                      Architecting Practical Engineering Excellence
+                      Leading Engineering Innovation Through Knowledge, Research &amp; Technology
                     </h3>
                   </div>
 
                   <div className="space-y-4 text-base leading-relaxed text-slate-700">
                     <p>
-                      <strong>{SITE_CONFIG.founder.name}</strong> is an Engineering Professional, Technology Entrepreneur, and the Founder &amp; Proprietor of <strong>Engineering Innovation House (EI House)</strong>, an engineering and technology-driven organization focused on advancing innovation, research, engineering development, and technological solutions.
+                      <strong>Er. Monu Prajapati</strong> is an Electronics R&amp;D Engineer, Technology Entrepreneur, and the Founder &amp; Proprietor of <strong>Engineering Innovation House (EI House)</strong>, an integrated engineering and technology enterprise focused on engineering education, applied research, product development, and technological innovation.
                     </p>
                     <p>
-                      With a strong professional orientation towards electronics engineering, research and development, and practical technology implementation, he brings together technical expertise, analytical thinking, and an innovation-driven approach to engineering challenges.
+                      With professional experience in electronics engineering and industrial R&amp;D, his expertise spans electronic hardware diagnostics, PCB troubleshooting and repair, circuit analysis, industrial control systems, hardware testing, and engineering prototyping. His approach combines technical understanding, analytical problem-solving, and practical engineering execution.
                     </p>
                     <p>
-                      Driven by the belief that engineering education should extend beyond theoretical knowledge into practical innovation, he established EI House with the vision of creating an integrated ecosystem that connects technical education, research-oriented development, product innovation, engineering services, and emerging technologies.
+                      Driven by the vision of bridging the gap between academic knowledge and real-world engineering, he established EI House as an integrated ecosystem connecting engineering education, digital design and simulation, virtual laboratories, hardware development, engineered products, technical services, and multidisciplinary research.
                     </p>
                     <p>
-                      As the Founder, he leads the organization&apos;s vision, strategic direction, and development, with an emphasis on building technical capabilities, encouraging innovation, fostering practical engineering knowledge, and exploring solutions to real-world technological challenges.
+                      As Founder and Proprietor, he leads the organization&apos;s strategic direction, technical initiatives, business development, and long-term growth, with a commitment to advancing engineering capabilities across Electronics, Electrical, Mechanical, Civil, Computer Science, and Information Technology.
                     </p>
                   </div>
 
                   <div className="p-6 rounded-2xl bg-gradient-to-br from-[#172D4D] to-[#0B1528] text-white space-y-3 shadow-md relative overflow-hidden">
                     <div className="text-4xl font-serif text-[#F59E0B] leading-none select-none">&ldquo;</div>
                     <blockquote className="text-base sm:text-lg italic font-medium leading-relaxed text-slate-100">
-                      {SITE_CONFIG.founder.quote}
+                      Engineering is not just about understanding technology; it is about applying knowledge, solving challenges, and transforming ideas into meaningful real-world solutions.
                     </blockquote>
-                    <div className="pt-2 flex items-center justify-between text-xs text-slate-300 border-t border-slate-700">
-                      <span className="font-semibold text-white">{SITE_CONFIG.founder.fullNameWithPrefix}</span>
-                      <span className="text-[#F59E0B] font-mono">{SITE_CONFIG.tagline}</span>
+                    <div className="pt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300 border-t border-slate-700">
+                      <span className="font-semibold text-white">
+                        Er. Monu Prajapati &middot; Founder &amp; Proprietor, Engineering Innovation House
+                      </span>
+                      <span className="text-[#F59E0B] font-mono">Where Ideas Become Things.</span>
                     </div>
                   </div>
 
@@ -412,7 +435,7 @@ export default function AboutPage() {
                       Vision &amp; Leadership Direction
                     </h4>
                     <p className="text-sm sm:text-base leading-relaxed text-slate-600">
-                      {SITE_CONFIG.founder.vision}
+                      His vision is to establish EI House as a recognized multidisciplinary engineering and technology enterprise, advancing practical engineering education, indigenous product development, applied research, and industrial innovation. Through continuous learning, technical excellence, and collaborative development, he aims to create an ecosystem where knowledge evolves into innovation and ideas become practical engineering solutions.
                     </p>
                   </div>
                 </div>
@@ -426,13 +449,13 @@ export default function AboutPage() {
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
             <div className="text-center max-w-3xl mx-auto space-y-3">
               <span className="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">
-                The Ecosystem
+                The EI House Ecosystem
               </span>
               <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#0B1528]">
-                What We Do at EI House
+                What We Do
               </h2>
               <p className="text-base text-slate-600">
-                Our operations span education, prototyping, hardware production, technical media, and institutional partnerships.
+                EI House integrates engineering education, digital engineering platforms, research and development, hardware products, technical knowledge, and institutional collaboration into one interconnected ecosystem.
               </p>
             </div>
 
@@ -452,10 +475,9 @@ export default function AboutPage() {
                 <div className="h-10 w-10 rounded-lg bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
                   <GraduationCap className="h-5 w-5" />
                 </div>
-                <h3 className="font-display text-lg font-bold text-[#0B1528]">1. Engineering & STEM Education</h3>
+                <h3 className="font-display text-lg font-bold text-[#0B1528]">01. Engineering Education &amp; STEM Learning</h3>
                 <p className="text-sm text-slate-600 leading-relaxed">
-                  Structured 45-day practical training programs, offline laboratory sessions, and online certifications
-                  in Embedded Systems, IoT, Robotics, PCB Design, and Industrial Automation.
+                  Practical engineering courses, technical training, hands-on laboratory sessions, and skill-development programs in Electronics, Embedded Systems, IoT, Robotics, PCB Design, and Industrial Automation.
                 </p>
                 <Link href="/learn" className="inline-flex items-center text-xs font-semibold text-[#172D4D] hover:underline pt-2">
                   Explore Courses →
@@ -466,13 +488,12 @@ export default function AboutPage() {
                 <div className="h-10 w-10 rounded-lg bg-[#F59E0B]/10 flex items-center justify-center text-[#F59E0B]">
                   <Wrench className="h-5 w-5" />
                 </div>
-                <h3 className="font-display text-lg font-bold text-[#0B1528]">2. Engineering Projects & Research</h3>
+                <h3 className="font-display text-lg font-bold text-[#0B1528]">02. Engineering Projects &amp; Applied Research</h3>
                 <p className="text-sm text-slate-600 leading-relaxed">
-                  Support for academic final-year projects, DIY hardware guides, circuit schematics, project reports,
-                  and research documentation across Electronics, Robotics, and Computer Science.
+                  Engineering project development, practical experiments, circuit designs, technical documentation, project reports, and research-oriented learning resources across multiple engineering disciplines.
                 </p>
                 <Link href="/projects" className="inline-flex items-center text-xs font-semibold text-[#172D4D] hover:underline pt-2">
-                  Browse Projects →
+                  Explore Projects →
                 </Link>
               </div>
 
@@ -480,13 +501,12 @@ export default function AboutPage() {
                 <div className="h-10 w-10 rounded-lg bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
                   <Cpu className="h-5 w-5" />
                 </div>
-                <h3 className="font-display text-lg font-bold text-[#0B1528]">3. Products & Hardware Store</h3>
+                <h3 className="font-display text-lg font-bold text-[#0B1528]">03. Virtual Laboratories &amp; Digital Engineering</h3>
                 <p className="text-sm text-slate-600 leading-relaxed">
-                  Original EI House hardware, microcontroller development boards, sensors, STEM kits, 3D printing filaments,
-                  tools, and electronic components for students and hardware developers.
+                  Interactive engineering laboratories, online circuit design and simulation, 3D circuit visualization, engineering calculators, and digital tools that support practical experimentation and technical learning.
                 </p>
-                <Link href="/products" className="inline-flex items-center text-xs font-semibold text-[#172D4D] hover:underline pt-2">
-                  View Store Catalog →
+                <Link href="/engineering-lab" className="inline-flex items-center text-xs font-semibold text-[#172D4D] hover:underline pt-2">
+                  Explore Engineering Lab →
                 </Link>
               </div>
 
@@ -494,13 +514,12 @@ export default function AboutPage() {
                 <div className="h-10 w-10 rounded-lg bg-[#F59E0B]/10 flex items-center justify-center text-[#F59E0B]">
                   <Lightbulb className="h-5 w-5" />
                 </div>
-                <h3 className="font-display text-lg font-bold text-[#0B1528]">4. Engineering & R&D Services</h3>
+                <h3 className="font-display text-lg font-bold text-[#0B1528]">04. Engineering Products &amp; Hardware Store</h3>
                 <p className="text-sm text-slate-600 leading-relaxed">
-                  Turnkey engineering services including multi-layer PCB design, embedded firmware development,
-                  rapid 3D prototyping, IoT systems, product development, and technical consulting.
+                  Electronic components, microcontroller development boards, sensors, robotics and IoT kits, engineering tools, and practical hardware solutions for students, engineers, and technology developers.
                 </p>
-                <Link href="/services" className="inline-flex items-center text-xs font-semibold text-[#172D4D] hover:underline pt-2">
-                  Request a Quote →
+                <Link href="/products" className="inline-flex items-center text-xs font-semibold text-[#172D4D] hover:underline pt-2">
+                  Explore Store →
                 </Link>
               </div>
 
@@ -508,13 +527,12 @@ export default function AboutPage() {
                 <div className="h-10 w-10 rounded-lg bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
                   <BookOpen className="h-5 w-5" />
                 </div>
-                <h3 className="font-display text-lg font-bold text-[#0B1528]">5. Technical Knowledge & Library</h3>
+                <h3 className="font-display text-lg font-bold text-[#0B1528]">05. Engineering Services &amp; R&amp;D</h3>
                 <p className="text-sm text-slate-600 leading-relaxed">
-                  Peer-reviewed technical articles, pinout cheat-sheets, datasheets, circuit references, and technology
-                  updates published by engineering practitioners and researchers.
+                  PCB design, embedded systems development, hardware prototyping, electronics R&amp;D, IoT solutions, technical consulting, and customized engineering development services.
                 </p>
-                <Link href="/articles" className="inline-flex items-center text-xs font-semibold text-[#172D4D] hover:underline pt-2">
-                  Read Technical Blog →
+                <Link href="/services" className="inline-flex items-center text-xs font-semibold text-[#172D4D] hover:underline pt-2">
+                  Explore Engineering Services →
                 </Link>
               </div>
 
@@ -522,13 +540,12 @@ export default function AboutPage() {
                 <div className="h-10 w-10 rounded-lg bg-[#F59E0B]/10 flex items-center justify-center text-[#F59E0B]">
                   <Users className="h-5 w-5" />
                 </div>
-                <h3 className="font-display text-lg font-bold text-[#0B1528]">6. Collaborative Community</h3>
+                <h3 className="font-display text-lg font-bold text-[#0B1528]">06. Technical Knowledge &amp; Community</h3>
                 <p className="text-sm text-slate-600 leading-relaxed">
-                  A dedicated network where students, engineers, researchers, and technology enthusiasts can ask questions,
-                  solve debugging challenges, showcase builds, and collaborate.
+                  Technical articles, engineering references, datasheets, practical guides, knowledge sharing, project showcases, and collaborative discussions connecting engineering practitioners and learners.
                 </p>
-                <Link href="/community" className="inline-flex items-center text-xs font-semibold text-[#172D4D] hover:underline pt-2">
-                  Join Discussion →
+                <Link href="/articles" className="inline-flex items-center text-xs font-semibold text-[#172D4D] hover:underline pt-2">
+                  Explore Knowledge Hub →
                 </Link>
               </div>
 
@@ -538,14 +555,12 @@ export default function AboutPage() {
                     <Building2 className="h-5 w-5" />
                   </div>
                   <div>
-                    <h3 className="font-display text-lg font-bold text-[#0B1528]">7. Franchise & Institutional Partnerships</h3>
+                    <h3 className="font-display text-lg font-bold text-[#0B1528]">07. Institutional Labs &amp; Strategic Partnerships</h3>
                     <p className="text-xs text-[#F59E0B] font-semibold uppercase">Colleges · Schools · Training Centers</p>
                   </div>
                 </div>
                 <p className="text-sm text-slate-600 leading-relaxed">
-                  Partnering with engineering colleges, polytechnics, and schools to establish cutting-edge Robotics,
-                  Embedded Systems, and IoT Innovation Centers. We supply equipment, curriculum, lab setups, faculty training,
-                  and student certification programs.
+                  Collaborations with schools, engineering colleges, polytechnics, universities, and training institutions to develop practical STEM, Robotics, Electronics, Embedded Systems, and IoT laboratory environments.
                 </p>
                 <Link href="/partnerships" className="inline-flex items-center text-xs font-semibold text-[#172D4D] hover:underline pt-2">
                   Explore Institutional Partnerships →
