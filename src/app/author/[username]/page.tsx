@@ -26,12 +26,31 @@ export async function generateMetadata({
     return { title: 'Author Profile' };
   }
 
+  const authorCanonical = `${SITE_CONFIG.url}/author/${author.username}`;
+  const authorTitle = `${author.displayName} (@${author.username})`;
+  const authorDescription =
+    author.bio || `Technical articles and engineering publications by ${author.displayName} on EIHOUSE INDIA.`;
+  const authorOgImage = author.avatar || '/images/og/community.png';
+
   return {
-    title: `${author.displayName} (@${author.username})`,
-    description:
-      author.bio || `Technical articles and engineering publications by ${author.displayName} on EIHOUSE INDIA.`,
+    title: authorTitle,
+    description: authorDescription,
     alternates: {
-      canonical: `${SITE_CONFIG.url}/author/${author.username}`,
+      canonical: authorCanonical,
+    },
+    openGraph: {
+      type: 'profile',
+      url: authorCanonical,
+      siteName: SITE_CONFIG.name,
+      title: authorTitle,
+      description: authorDescription,
+      images: [{ url: authorOgImage, alt: author.displayName }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: authorTitle,
+      description: authorDescription,
+      images: [authorOgImage],
     },
   };
 }

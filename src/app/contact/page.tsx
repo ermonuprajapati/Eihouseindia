@@ -13,14 +13,17 @@ import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { ContactForm } from '@/components/contact/ContactForm';
 import { JsonLd } from '@/components/seo/JsonLd';
-import { buildContactPageJsonLd, buildOrganizationJsonLd } from '@/lib/seo';
+import { buildContactPageJsonLd, buildOrganizationJsonLd, buildPageSocialMetadata } from '@/lib/seo';
 import { SITE_CONFIG } from '@/config/site';
 import { ContactRadarAnimation } from '@/components/animations/ContactRadarAnimation';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageSocialMetadata({
   title: `Contact EI House | Founder Monu Prajapati — Engineering Innovation House`,
   description:
     'Contact Engineering Innovation House (EI House / EIHOUSE INDIA) and Founder & Proprietor Monu Prajapati. Reach our founder desk, engineering R&D team, STEM education inquiries, or institutional partnerships.',
+  path: '/contact',
+  image: '/images/og/contact.png',
+  imageAlt: 'Contact Engineering Innovation House (EI House) & Founder Monu Prajapati',
   keywords: [
     'Contact EI House',
     'Contact EIHOUSE INDIA',
@@ -32,8 +35,7 @@ export const metadata: Metadata = {
     'Engineering Innovation House Office',
     'EI House Support Desk',
   ],
-  alternates: { canonical: `${SITE_CONFIG.url}/contact` },
-};
+});
 
 export default function ContactPage() {
   return (

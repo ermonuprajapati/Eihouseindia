@@ -2,12 +2,14 @@ import type { Metadata } from 'next';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SITE_CONFIG } from '@/config/site';
+import { buildPageSocialMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageSocialMetadata({
   title: 'Shipping & Digital Delivery Policy — EI House',
   description:
     'Delivery timelines for instant digital courses, engineering lab access, and physical hardware kits from EIHOUSE INDIA.',
-  alternates: { canonical: `${SITE_CONFIG.url}/shipping-policy` },
+  path: '/shipping-policy',
+  image: '/images/og/home-hero.png',
   robots: {
     index: true,
     follow: true,
@@ -19,7 +21,7 @@ export const metadata: Metadata = {
       'max-snippet': -1,
     },
   },
-};
+});
 
 export default function ShippingPolicyPage() {
   return (

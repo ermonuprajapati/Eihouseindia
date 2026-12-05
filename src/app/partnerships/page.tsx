@@ -20,14 +20,16 @@ import {
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { Button } from '@/components/ui/button';
-import { SITE_CONFIG } from '@/config/site';
+import { buildPageSocialMetadata } from '@/lib/seo';
 import { FranchiseLabAnimation } from '@/components/animations/FranchiseLabAnimation';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageSocialMetadata({
   title: 'Institutional Partnerships & Franchise Innovation Labs — EI House',
   description:
     'Partner with Engineering Innovation House to establish state-of-the-art Robotics, IoT, and STEM Innovation Labs in your college, university, or school.',
-  alternates: { canonical: `${SITE_CONFIG.url}/partnerships` },
+  path: '/partnerships',
+  image: '/images/og/partnerships.png',
+  imageAlt: 'Institutional Partnerships & Franchise Innovation Labs — EI House',
   robots: {
     index: true,
     follow: true,
@@ -39,7 +41,7 @@ export const metadata: Metadata = {
       'max-snippet': -1,
     },
   },
-};
+});
 
 export default function PartnershipsPage() {
   const stats = [

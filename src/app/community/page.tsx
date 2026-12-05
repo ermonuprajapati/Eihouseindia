@@ -24,15 +24,17 @@ import {
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { Button } from '@/components/ui/button';
-import { SITE_CONFIG } from '@/config/site';
+import { buildPageSocialMetadata } from '@/lib/seo';
 import { CommunityNetworkAnimation } from '@/components/animations/CommunityNetworkAnimation';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageSocialMetadata({
   title: 'Engineering Community & Network — EI House India',
   description:
     'Join the EI House technology network. Connect with engineers, discuss debugging challenges, showcase hardware prototypes, publish technical articles, and attend events.',
-  alternates: { canonical: `${SITE_CONFIG.url}/community` },
-};
+  path: '/community',
+  image: '/images/og/community.png',
+  imageAlt: 'Engineering Community & Network — EI House India',
+});
 
 export default function CommunityPage() {
   const stats = [

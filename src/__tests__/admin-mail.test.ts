@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { PRESET_MAIL_TEMPLATES, SENDER_ACCOUNTS } from '@/modules/admin/mail-service';
+import {
+  PRESET_MAIL_TEMPLATES,
+  SENDER_ACCOUNTS,
+  normalizeReplySubject,
+} from '@/modules/admin/mail-service';
 import type { AdminEmailMessage, EmailFolder } from '@/types';
 
 describe('Admin Mail Suite', () => {
@@ -62,5 +66,13 @@ describe('Admin Mail Suite', () => {
     expect(folders).toContain('inbox');
     expect(folders).toContain('sent');
     expect(folders).toContain('trash');
+  });
+
+  it('normalizes reply subject cleanly without duplicating Re: prefix', () => {
+    expect(normalizeReplySubject('Collaboration Inquiry')).toBe('Re: Collaboration Inquiry');
+    expect(normalizeReplySubject('Re: Collaboration Inquiry')).toBe('Re: Collaboration Inquiry');
+    expect(normalizeReplySubject('re:  RE: Collaboration Inquiry')).toBe('Re: Collaboration Inquiry');
+    expect(normalizeReplySubject('   ')).toBe('Re: Your Inquiry');
+    expect(normalizeReplySubject(undefined)).toBe('Re: Your Inquiry');
   });
 });

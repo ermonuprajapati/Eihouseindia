@@ -849,10 +849,11 @@ export async function getInquiriesForAdmin(): Promise<ContactInquiryItem[]> {
 export async function replyToInquiryAdmin(params: {
   inquiry: ContactInquiryItem;
   replyMessage: string;
+  replySubject?: string;
   actor: UserProfile;
   actorRole: UserRole;
 }): Promise<void> {
-  const { inquiry, replyMessage, actor, actorRole } = params;
+  const { inquiry, replyMessage, replySubject, actor, actorRole } = params;
   const batch = writeBatch(db);
   const logId = `log_${Date.now()}_reply`;
 
@@ -890,7 +891,7 @@ export async function replyToInquiryAdmin(params: {
           to: inquiry.email,
           event: 'ADMIN_INQUIRY_REPLY',
           recipientName: inquiry.name || 'Customer',
-          subject: inquiry.subject,
+          subject: replySubject?.trim() || inquiry.subject,
           customMessage: replyMessage.trim(),
           message: inquiry.message,
         }),

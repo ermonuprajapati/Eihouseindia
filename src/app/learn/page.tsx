@@ -15,15 +15,19 @@ import {
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { Button } from '@/components/ui/button';
-import { SITE_CONFIG } from '@/config/site';
+import { buildPageSocialMetadata } from '@/lib/seo';
 import { LearnKnowledgeAnimation } from '@/components/animations/LearnKnowledgeAnimation';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageSocialMetadata({
   title: 'Engineering & STEM Education — Learn with EI House',
   description:
     'Structured 45-day practical training programs, hands-on workshops, and certifications in Embedded Systems, IoT, Robotics, PCB Design, and Industrial Automation.',
-  alternates: { canonical: `${SITE_CONFIG.url}/learn` },
-};
+  path: '/learn',
+  image: '/images/learn/learn-hero.jpg',
+  imageWidth: 1200,
+  imageHeight: 800,
+  imageAlt: 'Engineering & STEM Education — Learn with EI House',
+});
 
 export default function LearnPage() {
   const courses = [

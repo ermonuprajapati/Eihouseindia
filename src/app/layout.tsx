@@ -49,8 +49,16 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
 };
 
+const metadataBaseUrl = (() => {
+  try {
+    return new URL(SITE_CONFIG.url.startsWith('http') ? SITE_CONFIG.url : 'https://eihouseindia.in');
+  } catch {
+    return new URL('https://eihouseindia.in');
+  }
+})();
+
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE_CONFIG.url),
+  metadataBase: metadataBaseUrl,
   title: {
     default: `${SITE_CONFIG.name} — ${SITE_CONFIG.tagline}`,
     template: `%s | ${SITE_CONFIG.name}`,
@@ -133,9 +141,9 @@ export const metadata: Metadata = {
     description: SITE_CONFIG.description,
     images: [
       {
-        url: '/images/hero-semiconductor.jpg',
+        url: '/images/og/home-hero.png',
         width: 1200,
-        height: 675,
+        height: 630,
         alt: `${SITE_CONFIG.name} — ${SITE_CONFIG.tagline}`,
       },
     ],
@@ -144,7 +152,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: `${SITE_CONFIG.name} — ${SITE_CONFIG.tagline}`,
     description: SITE_CONFIG.description,
-    images: ['/images/hero-semiconductor.jpg'],
+    images: ['/images/og/home-hero.png'],
   },
 };
 

@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { buildBlogPostingJsonLd, buildBreadcrumbJsonLd, buildPersonJsonLd } from '@/lib/seo';
+import {
+  buildBlogPostingJsonLd,
+  buildBreadcrumbJsonLd,
+  buildPageSocialMetadata,
+  buildPersonJsonLd,
+} from '@/lib/seo';
 import type { Post, PublicAuthorProfile } from '@/types';
 
 describe('SEO Structured Data Builders', () => {
@@ -69,5 +74,24 @@ describe('SEO Structured Data Builders', () => {
     expect(person['@type']).toBe('Person');
     expect(person.name).toBe('Arjun Mehta');
     expect(person.sameAs).toEqual(['https://arjunmehta.dev']);
+  });
+
+  it('builds page-specific OpenGraph and Twitter image metadata', () => {
+    const meta = buildPageSocialMetadata({
+      title: '3D Virtual Breadboard & Circuit Studio',
+      description: 'Interactive 3D studio preview',
+      path: '/engineering-lab?tab=3d-studio',
+      image: '/images/og/engineering-lab-3d-studio.png',
+    });
+    expect(meta.alternates?.canonical).toContain('/engineering-lab?tab=3d-studio');
+    expect(meta.openGraph?.images).toEqual([
+      {
+        url: '/images/og/engineering-lab-3d-studio.png',
+        width: 1200,
+        height: 630,
+        alt: '3D Virtual Breadboard & Circuit Studio',
+      },
+    ]);
+    expect(meta.twitter?.images).toEqual(['/images/og/engineering-lab-3d-studio.png']);
   });
 });

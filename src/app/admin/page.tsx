@@ -87,6 +87,11 @@ import { fetchCategories } from '@/modules/categories/category-service';
 import { deleteEditorialMedia, uploadEditorialImage } from '@/modules/storage/storage-service';
 import { normalizeImageUrl } from '@/lib/image-utils';
 import {
+  fetchCustomMailTemplates,
+  normalizeReplySubject,
+  type MailTemplate,
+} from '@/modules/admin/mail-service';
+import {
   deleteProductAdmin,
   fetchProducts,
   saveProductAdmin,
@@ -246,7 +251,9 @@ export default function AdminPanelPage() {
   // Inquiries state
   const [inquiries, setInquiries] = useState<ContactInquiryItem[]>([]);
   const [replyInquiryTarget, setReplyInquiryTarget] = useState<ContactInquiryItem | null>(null);
+  const [replySubject, setReplySubject] = useState('');
   const [replyMessageText, setReplyMessageText] = useState('');
+  const [customMailTemplates, setCustomMailTemplates] = useState<MailTemplate[]>([]);
   const [sendingReply, setSendingReply] = useState(false);
   const [deleteInquiryTarget, setDeleteInquiryTarget] = useState<ContactInquiryItem | null>(null);
   const [deletingInquiry, setDeletingInquiry] = useState(false);
@@ -318,6 +325,7 @@ export default function AdminPanelPage() {
         libraryRes,
         datasheetsRes,
         feedbacksRes,
+        customTemplatesRes,
       ] = await Promise.all([
         getAdminDashboardStats().catch(() => null),
         getPostsForAdmin().catch(() => []),
@@ -336,6 +344,7 @@ export default function AdminPanelPage() {
         fetchLibraryItems().catch(() => []),
         fetchDatasheets().catch(() => DEFAULT_DATASHEETS),
         getFeedbacksForAdmin().catch(() => []),
+        fetchCustomMailTemplates().catch(() => []),
       ]);
 
       setStats(statsRes);
@@ -355,6 +364,7 @@ export default function AdminPanelPage() {
       setLibraryList(libraryRes || []);
       setDatasheetsList(datasheetsRes || DEFAULT_DATASHEETS);
       setFeedbacks(feedbacksRes || []);
+      setCustomMailTemplates(customTemplatesRes || []);
 
       if (typeof window !== 'undefined') {
         const params = new URLSearchParams(window.location.search);
@@ -805,6 +815,7 @@ export default function AdminPanelPage() {
 
   const handleOpenReplyModal = (inquiry: ContactInquiryItem) => {
     setReplyInquiryTarget(inquiry);
+    setReplySubject(normalizeReplySubject(inquiry.subject));
     setReplyMessageText('');
   };
 
@@ -816,11 +827,13 @@ export default function AdminPanelPage() {
       await replyToInquiryAdmin({
         inquiry: replyInquiryTarget,
         replyMessage: replyMessageText.trim(),
+        replySubject: replySubject.trim() || normalizeReplySubject(replyInquiryTarget.subject),
         actor: profile,
         actorRole: effectiveRole,
       });
       toast.success(`Reply email sent to ${replyInquiryTarget.email}`);
       setReplyInquiryTarget(null);
+      setReplySubject('');
       setReplyMessageText('');
       loadAllAdminData(false);
     } catch (error) {
@@ -4411,6 +4424,20 @@ export default function AdminPanelPage() {
               )}
 
               <div className="space-y-1.5">
+                <Label htmlFor="replySubjectInput" className="text-xs font-semibold text-slate-700">
+                  Reply Subject *
+                </Label>
+                <Input
+                  id="replySubjectInput"
+                  value={replySubject}
+                  onChange={(e) => setReplySubject(e.target.value)}
+                  placeholder={normalizeReplySubject(replyInquiryTarget.subject)}
+                  className="text-sm"
+                  required
+                />
+              </div>
+
+              <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
                   <Label htmlFor="replyText" className="text-xs font-semibold text-slate-700">
                     Your Response Message *
@@ -4453,6 +4480,16 @@ export default function AdminPanelPage() {
                   >
                     + Verified Supplier Guidance
                   </button>
+                  {customMailTemplates.map((tmpl) => (
+                    <button
+                      key={tmpl.id}
+                      type="button"
+                      onClick={() => setReplyMessageText(tmpl.bodyText)}
+                      className="text-[11px] bg-blue-50 hover:bg-blue-100 text-blue-700 px-2 py-0.5 rounded border border-blue-200 transition"
+                    >
+                      + {tmpl.title}
+                    </button>
+                  ))}
                 </div>
 
                 <Textarea

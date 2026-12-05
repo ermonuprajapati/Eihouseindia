@@ -1,4 +1,5 @@
 import React from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
@@ -37,7 +38,17 @@ import { SiliconCircuitMatrixAnimation } from '@/components/animations/SiliconCi
 import { CoreEcosystemHub } from '@/components/home/CoreEcosystemHub';
 import { EngineersFeedbackShowcase } from '@/components/home/EngineersFeedbackShowcase';
 
+import { buildPageSocialMetadata } from '@/lib/seo';
+
 export const revalidate = 60;
+
+export const metadata: Metadata = buildPageSocialMetadata({
+  title: `${SITE_CONFIG.name} — ${SITE_CONFIG.tagline}`,
+  description: SITE_CONFIG.description,
+  path: '/',
+  image: '/images/og/home-hero.png',
+  imageAlt: `${SITE_CONFIG.name} — ${SITE_CONFIG.tagline}`,
+});
 
 const TECH_TICKER_ITEMS = [
   { icon: '⚡', iconColor: 'text-amber-400', name: 'STM32 ARM Cortex' },
