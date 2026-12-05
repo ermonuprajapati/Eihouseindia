@@ -5934,4 +5934,236 @@ describe('Engineering Lab - Full Acceptance Test Suite', () => {
       expect(panControls.LEFT).toBe(2);   // PAN
     });
   });
+
+  // --------------------------------------------------------------------------
+  // TEST EXACT-MNA-01: Exact KVL/KCL/Ohm's Law Across Stiff Switch, Capacitor & Inductor
+  // --------------------------------------------------------------------------
+  describe('TEST EXACT-MNA-01: Exact KVL/KCL/Ohm Law Under Stiff Conductance & Transient Companions', () => {
+    it('solves 10V -> 1k -> SWITCH_SPST(0.01 Ohm) -> 1k -> GND with exact KVL/KCL in 1 step', () => {
+      const solver = new CircuitSolver();
+      const components: CircuitComponent[] = [
+        {
+          id: 'vs',
+          type: 'DC_VOLTAGE',
+          label: 'V1',
+          designator: 'V1',
+          value: '10V',
+          x: 0,
+          y: 0,
+          rotation: 0,
+          pins: [
+            { id: '1', name: '+', x: 0, y: -20, pinType: 'power' },
+            { id: '2', name: '-', x: 0, y: 20, pinType: 'power' },
+          ],
+          parameters: { voltage: 10 },
+          category: 'sources',
+          footprint: 'BATT-9V',
+        },
+        {
+          id: 'r1',
+          type: 'RESISTOR',
+          label: 'R1',
+          designator: 'R1',
+          value: '1k',
+          x: 100,
+          y: 0,
+          rotation: 0,
+          pins: [
+            { id: '1', name: '1', x: -20, y: 0, pinType: 'passive' },
+            { id: '2', name: '2', x: 20, y: 0, pinType: 'passive' },
+          ],
+          parameters: { resistance: 1000 },
+          category: 'passive',
+          footprint: 'R-AXIAL-0.25W',
+        },
+        {
+          id: 'sw1',
+          type: 'SWITCH_SPST',
+          label: 'SW1',
+          designator: 'SW1',
+          value: 'CLOSED',
+          x: 200,
+          y: 0,
+          rotation: 0,
+          pins: [
+            { id: '1', name: '1', x: -20, y: 0, pinType: 'passive' },
+            { id: '2', name: '2', x: 20, y: 0, pinType: 'passive' },
+          ],
+          parameters: { closed: true },
+          category: 'passive',
+          footprint: 'SW-SPST',
+        },
+        {
+          id: 'r2',
+          type: 'RESISTOR',
+          label: 'R2',
+          designator: 'R2',
+          value: '1k',
+          x: 300,
+          y: 0,
+          rotation: 0,
+          pins: [
+            { id: '1', name: '1', x: -20, y: 0, pinType: 'passive' },
+            { id: '2', name: '2', x: 20, y: 0, pinType: 'passive' },
+          ],
+          parameters: { resistance: 1000 },
+          category: 'passive',
+          footprint: 'R-AXIAL-0.25W',
+        },
+        {
+          id: 'gnd1',
+          type: 'GND',
+          label: 'GND',
+          designator: 'GND1',
+          value: '0V',
+          x: 0,
+          y: 100,
+          rotation: 0,
+          pins: [{ id: '1', name: 'GND', x: 0, y: 0, pinType: 'power' }],
+          parameters: { voltage: 0 },
+          category: 'sources',
+          footprint: 'PAD-TH',
+        },
+      ];
+      const wires: CircuitWire[] = [
+        { id: 'w0', fromCompId: 'vs', fromPinId: '1', toCompId: 'r1', toPinId: '1', color: '#ef4444' },
+        { id: 'w1', fromCompId: 'r1', fromPinId: '2', toCompId: 'sw1', toPinId: '1', color: '#f59e0b' },
+        { id: 'w2', fromCompId: 'sw1', fromPinId: '2', toCompId: 'r2', toPinId: '1', color: '#f59e0b' },
+        { id: 'w3', fromCompId: 'r2', fromPinId: '2', toCompId: 'gnd1', toPinId: '1', color: '#10b981' },
+        { id: 'w4', fromCompId: 'vs', fromPinId: '2', toCompId: 'gnd1', toPinId: '1', color: '#10b981' },
+      ];
+
+      const res = solver.step(components, wires, 0.001);
+      // Rtotal = 1000 + 0.01 + 1000 = 2000.01 -> I = 0.004999975A, Vr1 = Vr2 ~= 5.0V
+      expect(res.componentStates['r1']?.voltage).toBeCloseTo(5.0, 3);
+      expect(res.componentStates['r2']?.voltage).toBeCloseTo(5.0, 3);
+      expect(res.componentStates['r1']?.current).toBeCloseTo(0.005, 4);
+      expect(res.componentStates['r2']?.current).toBeCloseTo(0.005, 4);
+      expect(Math.abs(res.wireCurrents?.['w0'] || 0)).toBeCloseTo(0.005, 4);
+      expect(Math.abs(res.wireCurrents?.['w1'] || 0)).toBeCloseTo(0.005, 4);
+      expect(Math.abs(res.wireCurrents?.['w2'] || 0)).toBeCloseTo(0.005, 4);
+      expect(Math.abs(res.wireCurrents?.['w3'] || 0)).toBeCloseTo(0.005, 4);
+    });
+
+    it('solves floating capacitor and ungrounded inductor series loops with exact KVL/KCL', () => {
+      const capSolver = new CircuitSolver();
+      const capComps: CircuitComponent[] = [
+        {
+          id: 'vs',
+          type: 'DC_VOLTAGE',
+          label: 'V1',
+          designator: 'V1',
+          value: '10V',
+          x: 0,
+          y: 0,
+          rotation: 0,
+          pins: [
+            { id: '1', name: '+', x: 0, y: -20, pinType: 'power' },
+            { id: '2', name: '-', x: 0, y: 20, pinType: 'power' },
+          ],
+          parameters: { voltage: 10 },
+          category: 'sources',
+          footprint: 'BATT-9V',
+        },
+        {
+          id: 'r1',
+          type: 'RESISTOR',
+          label: 'R1',
+          designator: 'R1',
+          value: '1k',
+          x: 100,
+          y: 0,
+          rotation: 0,
+          pins: [
+            { id: '1', name: '1', x: -20, y: 0, pinType: 'passive' },
+            { id: '2', name: '2', x: 20, y: 0, pinType: 'passive' },
+          ],
+          parameters: { resistance: 1000 },
+          category: 'passive',
+          footprint: 'R-AXIAL-0.25W',
+        },
+        {
+          id: 'c1',
+          type: 'CAPACITOR',
+          label: 'C1',
+          designator: 'C1',
+          value: '1000uF',
+          x: 200,
+          y: 0,
+          rotation: 0,
+          pins: [
+            { id: '1', name: '1', x: -20, y: 0, pinType: 'passive' },
+            { id: '2', name: '2', x: 20, y: 0, pinType: 'passive' },
+          ],
+          parameters: { capacitance: 0.001 },
+          category: 'passive',
+          footprint: 'CAP-RADIAL',
+        },
+        {
+          id: 'r2',
+          type: 'RESISTOR',
+          label: 'R2',
+          designator: 'R2',
+          value: '1k',
+          x: 300,
+          y: 0,
+          rotation: 0,
+          pins: [
+            { id: '1', name: '1', x: -20, y: 0, pinType: 'passive' },
+            { id: '2', name: '2', x: 20, y: 0, pinType: 'passive' },
+          ],
+          parameters: { resistance: 1000 },
+          category: 'passive',
+          footprint: 'R-AXIAL-0.25W',
+        },
+        {
+          id: 'gnd1',
+          type: 'GND',
+          label: 'GND',
+          designator: 'GND1',
+          value: '0V',
+          x: 0,
+          y: 100,
+          rotation: 0,
+          pins: [{ id: '1', name: 'GND', x: 0, y: 0, pinType: 'power' }],
+          parameters: { voltage: 0 },
+          category: 'sources',
+          footprint: 'PAD-TH',
+        },
+      ];
+      const capWires: CircuitWire[] = [
+        { id: 'w0', fromCompId: 'vs', fromPinId: '1', toCompId: 'r1', toPinId: '1', color: '#ef4444' },
+        { id: 'w1', fromCompId: 'r1', fromPinId: '2', toCompId: 'c1', toPinId: '1', color: '#f59e0b' },
+        { id: 'w2', fromCompId: 'c1', fromPinId: '2', toCompId: 'r2', toPinId: '1', color: '#f59e0b' },
+        { id: 'w3', fromCompId: 'r2', fromPinId: '2', toCompId: 'gnd1', toPinId: '1', color: '#10b981' },
+        { id: 'w4', fromCompId: 'vs', fromPinId: '2', toCompId: 'gnd1', toPinId: '1', color: '#10b981' },
+      ];
+
+      const cRes = capSolver.step(capComps, capWires, 0.001);
+      // At t = 1ms with tau = R*C = 2s, Vc ~= 5mV and Vr1 ~= Vr2 ~= 4.9975V, I ~= 4.9975mA
+      expect(cRes.componentStates['r1']?.voltage).toBeCloseTo(4.998, 2);
+      expect(cRes.componentStates['r2']?.voltage).toBeCloseTo(4.998, 2);
+      expect(cRes.componentStates['c1']?.voltage).toBeLessThan(0.02);
+      expect(cRes.componentStates['r1']?.current).toBeCloseTo(0.005, 3);
+
+      // Ungrounded inductor companion stamp: 10V -> 1k -> L(10mH) -> 1k -> GND reaches 5mA, Vr1=Vr2=5V
+      const indSolver = new CircuitSolver();
+      const indComps = capComps.map((c) =>
+        c.id === 'c1'
+          ? { ...c, type: 'INDUCTOR' as const, label: 'L1', designator: 'L1', value: '10mH', parameters: { inductance: 0.01 } }
+          : c
+      );
+      let lRes = indSolver.step(indComps, capWires, 0.0001);
+      for (let i = 0; i < 49; i++) {
+        lRes = indSolver.step(indComps, capWires, 0.0001, 1.0, undefined, undefined, {
+          skipWireCurrents: i < 48,
+          skipWaveformObj: i < 48,
+        });
+      }
+      expect(lRes.componentStates['r1']?.voltage).toBeCloseTo(5.0, 2);
+      expect(lRes.componentStates['r2']?.voltage).toBeCloseTo(5.0, 2);
+      expect(lRes.componentStates['c1']?.current).toBeCloseTo(0.005, 3);
+      expect(Math.abs(lRes.wireCurrents?.['w1'] || 0)).toBeCloseTo(0.005, 3);
+    });
+  });
 });

@@ -53,8 +53,10 @@ export function LibraryCatalogClient({ initialItems }: LibraryCatalogClientProps
   }, []);
 
   useEffect(() => {
-    reloadLibrary();
-  }, [reloadLibrary]);
+    if (initialItems.length === 0) {
+      reloadLibrary();
+    }
+  }, [initialItems.length, reloadLibrary]);
 
   const filteredItems = useMemo(() => {
     return items.filter((item) => {

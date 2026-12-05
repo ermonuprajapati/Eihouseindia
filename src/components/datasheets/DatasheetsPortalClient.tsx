@@ -128,30 +128,47 @@ export function DatasheetsPortalClient() {
     items: [],
   });
 
+  const prevSearchRef = React.useRef(searchQuery);
   useEffect(() => {
     if (portalMode !== 'catalog') return;
     let cancelled = false;
-    setCatalogLoading(true);
-    const params = new URLSearchParams({
-      q: searchQuery.trim(),
-      cat25: catalogCat25,
-      family: catalogFamily,
-      subType: catalogSubType,
-      subSubType: catalogSubSubType,
-      page: String(catalogPage),
-      limit: '24',
-    });
-    fetch(`/api/datasheets/catalog?${params.toString()}`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!cancelled && data && Array.isArray(data.items)) {
-          setCatalogData(data);
-        }
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (!cancelled) setCatalogLoading(false);
+    const isSearchTyping = prevSearchRef.current !== searchQuery;
+    prevSearchRef.current = searchQuery;
+
+    const runFetch = () => {
+      if (cancelled) return;
+      setCatalogLoading(true);
+      const params = new URLSearchParams({
+        q: searchQuery.trim(),
+        cat25: catalogCat25,
+        family: catalogFamily,
+        subType: catalogSubType,
+        subSubType: catalogSubSubType,
+        page: String(catalogPage),
+        limit: '24',
       });
+      fetch(`/api/datasheets/catalog?${params.toString()}`)
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (!cancelled && data && Array.isArray(data.items)) {
+            setCatalogData(data);
+          }
+        })
+        .catch(() => {})
+        .finally(() => {
+          if (!cancelled) setCatalogLoading(false);
+        });
+    };
+
+    if (isSearchTyping) {
+      const timer = setTimeout(runFetch, 120);
+      return () => {
+        cancelled = true;
+        clearTimeout(timer);
+      };
+    }
+
+    runFetch();
     return () => {
       cancelled = true;
     };

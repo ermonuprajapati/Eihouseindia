@@ -4793,7 +4793,9 @@ MASTER_TAXONOMY_ENTRIES.forEach((taxEntry) => {
     taxEntry.symbolId = taxEntry.symbolId || taxEntry.symbolSvg || taxEntry.type.toLowerCase();
     taxEntry.footprintId = taxEntry.footprintId || taxEntry.footprint || spec.packageCode;
     taxEntry.model3dId = taxEntry.model3dId || taxEntry.model3d || taxEntry.type.toLowerCase();
-    enforceCatalogDatasheetStandard(taxEntry);
+    if (taxEntry.operatingTempMinC === undefined || taxEntry.operatingTempMaxC === undefined || !taxEntry.datasheetUrl) {
+      enforceCatalogDatasheetStandard(taxEntry);
+    }
     COMPONENT_CATALOG.push(taxEntry);
   }
 });

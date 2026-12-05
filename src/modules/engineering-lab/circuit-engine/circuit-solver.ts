@@ -176,6 +176,7 @@ export class CircuitSolver {
   private timer555State: Map<string, { flipFlop: boolean; outV: number }> = new Map();
   private digitalIcStates: Map<string, { lastClk: boolean; lastClk2: boolean; shiftReg: number; latchReg: number; counter: number; q1: boolean; q2: boolean }> = new Map();
   private waveformHistory: Map<string, SimulationWaveformPoint[]> = new Map();
+  private lastNetSig: string = '';
   private currentTime: number = 0;
   private maxHistoryPoints: number = 2500;
   private burnedComponents: Set<string> = new Set();
@@ -202,6 +203,7 @@ export class CircuitSolver {
     this.recordedFaults = [];
     this.netExternalCompIds.clear();
     this.wiredPinKeys.clear();
+    this.lastNetSig = '';
     this.currentTime = 0;
   }
 
@@ -277,6 +279,19 @@ export class CircuitSolver {
    * Build electrical nets (nodes) from components and connecting wires
    */
   private buildNets(components: CircuitComponent[], wires: CircuitWire[]) {
+    let sig = `${components.length}|${wires.length}|`;
+    for (let i = 0; i < components.length; i++) {
+      const c = components[i];
+      sig += `${c.id}:${c.type}:${c.pins?.length || 0}:${c.x3d ?? ''}:${c.y3d ?? ''}:${c.z3d ?? ''}:${c.rot3d ?? c.rotation ?? ''}:${c.footprint || ''};`;
+    }
+    for (let i = 0; i < wires.length; i++) {
+      const w = wires[i];
+      sig += `${w.id}:${w.fromCompId}:${w.fromPinId}-${w.toCompId}:${w.toPinId}:${w.tappedWireId || ''}:${w.netName || ''}:${w.fromHole3d || ''}:${w.toHole3d || ''};`;
+    }
+    if (sig === this.lastNetSig && this.nets.size > 0) {
+      return;
+    }
+    this.lastNetSig = sig;
     this.netMap.clear();
     this.nets.clear();
     this.netExternalCompIds.clear();
@@ -830,9 +845,10 @@ export class CircuitSolver {
     dt: number = 0.0001,
     timeScale: number = 1.0,
     instruments?: VirtualInstrumentState,
-    gpioStates?: Record<string | number, { mode: 'INPUT' | 'OUTPUT'; value: 0 | 1; analogVal: number }>
+    gpioStates?: Record<string | number, { mode: 'INPUT' | 'OUTPUT'; value: 0 | 1; analogVal: number }>,
+    options?: { skipWireCurrents?: boolean; skipWaveformObj?: boolean }
   ): SolverStepResult {
-    this.currentTime += dt * timeScale;
+    this.currentTime = Math.round((this.currentTime + dt * timeScale) * 1e9) / 1e9;
     this.buildNets(components, wires);
 
     const nodeVoltages: Record<string, number> = {};
@@ -1259,12 +1275,23 @@ export class CircuitSolver {
       }
     }
 
-    // 2. Iterative Modified Nodal Analysis (MNA) with KCL Conductance Formulation
+    // 2. Iterative Modified Nodal Analysis (MNA) with Exact Linear Matrix Solve + Nonlinear Refinement
     const iterations = 120;
+    const unknownNetCountGuess = Math.max(0, this.nets.size - fixedNodes.size);
+    const useExactMna = unknownNetCountGuess <= 64;
     for (let iter = 0; iter < iterations; iter++) {
       let stateChanged = false;
+      const prevNodeSnapshot: Record<string, number> = {};
+      for (const net of this.nets) {
+        prevNodeSnapshot[net] = nodeVoltages[net] || 0;
+      }
       const sumGV: Record<string, number> = {};
       const sumG: Record<string, number> = {};
+      const branchStamps: Array<{ a: string; b: string; g: number; iBtoA: number }> = [];
+      const stampBranch = (a: string | undefined, b: string | undefined, g: number, iBtoA: number = 0) => {
+        if (!a || !b || a === b) return;
+        branchStamps.push({ a, b, g, iBtoA });
+      };
 
       for (const net of this.nets) {
         sumGV[net] = 0;
@@ -1304,16 +1331,7 @@ export class CircuitSolver {
             if (phNet && nNet && phNet !== nNet && this.isNetExternallyConnected(comp.id, nNet) && this.isNetExternallyConnected(comp.id, phNet) && (!fixedNodes.has(phNet) || !fixedNodes.has(nNet))) {
               const rad = ((basePhaseDeg + ph.offsetDeg) * Math.PI) / 180;
               const instV = vPeak * Math.sin(2 * Math.PI * freqHz * this.currentTime + rad);
-              const vp = nodeVoltages[phNet] || 0;
-              const vn = nodeVoltages[nNet] || 0;
-              if (!fixedNodes.has(phNet)) {
-                sumGV[phNet] += gSrc * (vn + instV);
-                sumG[phNet] += gSrc;
-              }
-              if (!fixedNodes.has(nNet)) {
-                sumGV[nNet] += gSrc * (vp - instV);
-                sumG[nNet] += gSrc;
-              }
+              stampBranch(phNet, nNet, gSrc, gSrc * instV);
             }
           }
         } else if (
@@ -1353,18 +1371,7 @@ export class CircuitSolver {
                   : parseFloat(String(comp.value ?? ''));
               const vVal = Number.isFinite(parsedVal) ? parsedVal : (comp.type.includes('12V') ? 12.0 : 9.0);
               const gSrc = 10.0; // 0.1 ohm realistic internal resistance
-
-              const vp = nodeVoltages[pNet] || 0;
-              const vn = nodeVoltages[nNet] || 0;
-
-              if (!pFixed) {
-                sumGV[pNet] += gSrc * (vn + vVal);
-                sumG[pNet] += gSrc;
-              }
-              if (!nFixed) {
-                sumGV[nNet] += gSrc * (vp - vVal);
-                sumG[nNet] += gSrc;
-              }
+              stampBranch(pNet, nNet, gSrc, gSrc * vVal);
             }
           }
         } else if (
@@ -1407,17 +1414,7 @@ export class CircuitSolver {
               const instantV = this.evaluateWaveform(wave, freq, amp, offset, duty, phaseDeg, this.currentTime);
 
               const gSrc = 10.0;
-              const vp = nodeVoltages[pNet] || 0;
-              const vn = nodeVoltages[nNet] || 0;
-
-              if (!pFixed) {
-                sumGV[pNet] += gSrc * (vn + instantV);
-                sumG[pNet] += gSrc;
-              }
-              if (!nFixed) {
-                sumGV[nNet] += gSrc * (vp - instantV);
-                sumG[nNet] += gSrc;
-              }
+              stampBranch(pNet, nNet, gSrc, gSrc * instantV);
             }
           }
         } else if (comp.type === 'RESISTOR') {
@@ -1441,12 +1438,7 @@ export class CircuitSolver {
               const vDiff = Math.abs(v1 - v2);
               const r = computeEffectiveResistorResistance(comp, vDiff);
               const g = 1.0 / r;
-
-              sumGV[pin1] += g * v2;
-              sumG[pin1] += g;
-
-              sumGV[pin2] += g * v1;
-              sumG[pin2] += g;
+              stampBranch(pin1, pin2, g);
             }
           }
         } else if (
@@ -1496,10 +1488,7 @@ export class CircuitSolver {
               }
 
               const g = 1.0 / Math.max(r, 0.001);
-              sumGV[pin1] += g * v2;
-              sumG[pin1] += g;
-              sumGV[pin2] += g * v1;
-              sumG[pin2] += g;
+              stampBranch(pin1, pin2, g);
             }
           }
         } else if (comp.type === 'SWITCH_CHANGEOVER' || comp.type.startsWith('CHANGEOVER')) {
@@ -1525,12 +1514,7 @@ export class CircuitSolver {
             const pinA = this.netMap.get(`${comp.id}:${pA}`);
             const pinB = this.netMap.get(`${comp.id}:${pB}`);
             if (pinA && pinB && pinA !== pinB) {
-              const vA = nodeVoltages[pinA] || 0;
-              const vB = nodeVoltages[pinB] || 0;
-              sumGV[pinA] += gSw * vB;
-              sumG[pinA] += gSw;
-              sumGV[pinB] += gSw * vA;
-              sumG[pinB] += gSw;
+              stampBranch(pinA, pinB, gSw);
             }
           }
         } else if (
@@ -1570,20 +1554,12 @@ export class CircuitSolver {
             const pinA = this.netMap.get(`${comp.id}:${pA}`);
             const pinB = this.netMap.get(`${comp.id}:${pB}`);
             if (pinA && pinB && pinA !== pinB) {
-              const vA = nodeVoltages[pinA] || 0;
-              const vB = nodeVoltages[pinB] || 0;
-              sumGV[pinA] += gContact * vB;
-              sumG[pinA] += gContact;
-              sumGV[pinB] += gContact * vA;
-              sumG[pinB] += gContact;
+              stampBranch(pinA, pinB, gContact);
             }
           }
           if (coilA1 && coilA2 && coilA1 !== coilA2) {
             const gCoil = 1.0 / 250.0;
-            sumGV[coilA1] += gCoil * vA2;
-            sumG[coilA1] += gCoil;
-            sumGV[coilA2] += gCoil * vA1;
-            sumG[coilA2] += gCoil;
+            stampBranch(coilA1, coilA2, gCoil);
           }
         } else if (comp.type === 'POTENTIOMETER') {
           // Robust 3-terminal Potentiometer resolution: Terminal A (0%), Wiper, and Terminal B (100%)
@@ -1596,24 +1572,15 @@ export class CircuitSolver {
 
           if (pinA && pinWiper && pinA !== pinWiper) {
             const g1 = 1.0 / r1;
-            sumGV[pinA] += g1 * (nodeVoltages[pinWiper] || 0);
-            sumG[pinA] += g1;
-            sumGV[pinWiper] += g1 * (nodeVoltages[pinA] || 0);
-            sumG[pinWiper] += g1;
+            stampBranch(pinA, pinWiper, g1);
           }
           if (pinB && pinWiper && pinB !== pinWiper) {
             const g2 = 1.0 / r2;
-            sumGV[pinB] += g2 * (nodeVoltages[pinWiper] || 0);
-            sumG[pinB] += g2;
-            sumGV[pinWiper] += g2 * (nodeVoltages[pinB] || 0);
-            sumG[pinWiper] += g2;
+            stampBranch(pinB, pinWiper, g2);
           }
           if (pinA && pinB && pinA !== pinB && (!pinWiper || (pinWiper !== pinA && pinWiper !== pinB))) {
             const gTotal = 1.0 / (r1 + r2);
-            sumGV[pinA] += gTotal * (nodeVoltages[pinB] || 0);
-            sumG[pinA] += gTotal;
-            sumGV[pinB] += gTotal * (nodeVoltages[pinA] || 0);
-            sumG[pinB] += gTotal;
+            stampBranch(pinA, pinB, gTotal);
           }
         } else if (comp.type === 'INDUCTOR') {
           const pin1 = this.netMap.get(`${comp.id}:1`);
@@ -1629,11 +1596,7 @@ export class CircuitSolver {
             const gEq = dt / lVal;
             const prevIl = this.inductorCurrents.get(comp.id) ?? 0;
 
-            sumGV[pin1] -= prevIl;
-            sumG[pin1] += gEq;
-
-            sumGV[pin2] += prevIl;
-            sumG[pin2] += gEq;
+            stampBranch(pin1, pin2, gEq, -prevIl);
           }
         } else if (comp.type === 'TRANSFORMER' || comp.type === 'CONTROL_TRANSFORMER') {
           // Primary winding: pin1 and pin2
@@ -1642,10 +1605,7 @@ export class CircuitSolver {
           const rp = Math.max(Number(comp.parameters?.primaryR ?? 2.5), 0.1);
           const gp = 1.0 / rp;
           if (p1 && p2 && p1 !== p2) {
-            sumG[p1] += gp;
-            sumG[p2] += gp;
-            sumGV[p1] += (nodeVoltages[p2] || 0) * gp;
-            sumGV[p2] += (nodeVoltages[p1] || 0) * gp;
+            stampBranch(p1, p2, gp);
           }
           // Secondary winding: pin3 and pin4
           const s1 = this.netMap.get(`${comp.id}:3`) || this.netMap.get(`${comp.id}:s1`) || this.netMap.get(`${comp.id}:sec1`);
@@ -1656,23 +1616,14 @@ export class CircuitSolver {
           const ratio = Number(comp.parameters?.turnsRatio ?? (Number(comp.parameters?.primaryV ?? 230) / Math.max(0.1, Number(comp.parameters?.secondaryV ?? 12)))) || 19.16;
           const targetSecV = priV / ratio;
           if (s1 && s2 && s1 !== s2) {
-            sumG[s1] += gs;
-            sumG[s2] += gs;
-            sumGV[s1] += ((nodeVoltages[s2] || 0) + targetSecV) * gs;
-            sumGV[s2] += ((nodeVoltages[s1] || 0) - targetSecV) * gs;
+            stampBranch(s1, s2, gs, gs * targetSecV);
           }
         } else if (comp.type === 'SWITCH_SPST') {
           const pin1 = this.netMap.get(`${comp.id}:1`);
           const pin2 = this.netMap.get(`${comp.id}:2`);
           const isClosed = comp.parameters?.closed !== false;
           if (pin1 && pin2 && pin1 !== pin2 && isClosed) {
-            const g = 100.0;
-            const v1 = nodeVoltages[pin1] || 0;
-            const v2 = nodeVoltages[pin2] || 0;
-            sumGV[pin1] += g * v2;
-            sumG[pin1] += g;
-            sumGV[pin2] += g * v1;
-            sumG[pin2] += g;
+            stampBranch(pin1, pin2, 100.0);
           }
         } else if (
           comp.type === 'PUSHBUTTON_NO' ||
@@ -1712,12 +1663,7 @@ export class CircuitSolver {
               const pinA = this.netMap.get(`${comp.id}:${pA}`);
               const pinB = this.netMap.get(`${comp.id}:${pB}`);
               if (pinA && pinB && pinA !== pinB) {
-                const vA = nodeVoltages[pinA] || 0;
-                const vB = nodeVoltages[pinB] || 0;
-                sumGV[pinA] += g * vB;
-                sumG[pinA] += g;
-                sumGV[pinB] += g * vA;
-                sumG[pinB] += g;
+                stampBranch(pinA, pinB, g);
               }
             }
           }
@@ -1740,10 +1686,7 @@ export class CircuitSolver {
             const vCoil = Math.abs(v1 - v2);
             const rCoil = Math.max(Number(comp.parameters?.coilResistance ?? 360.0), 10.0);
             const gCoil = 1.0 / rCoil;
-            sumGV[a1Pin] += gCoil * v2;
-            sumG[a1Pin] += gCoil;
-            sumGV[a2Pin] += gCoil * v1;
-            sumG[a2Pin] += gCoil;
+            stampBranch(a1Pin, a2Pin, gCoil);
 
             const ratedV = Number(comp.parameters?.coilVoltageV ?? (comp.type === 'ACTUATOR_RELAY_5V' ? 5.0 : 24.0));
             const pickupV = ratedV * 0.7; // Standard 70% coil pickup threshold
@@ -1770,12 +1713,7 @@ export class CircuitSolver {
               const pinA = this.netMap.get(`${comp.id}:${pA}`);
               const pinB = this.netMap.get(`${comp.id}:${pB}`);
               if (pinA && pinB && pinA !== pinB) {
-                const vA = nodeVoltages[pinA] || 0;
-                const vB = nodeVoltages[pinB] || 0;
-                sumGV[pinA] += noConductance * vB;
-                sumG[pinA] += noConductance;
-                sumGV[pinB] += noConductance * vA;
-                sumG[pinB] += noConductance;
+                stampBranch(pinA, pinB, noConductance);
               }
             }
           }
@@ -1795,12 +1733,7 @@ export class CircuitSolver {
               const pinA = this.netMap.get(`${comp.id}:${pA}`);
               const pinB = this.netMap.get(`${comp.id}:${pB}`);
               if (pinA && pinB && pinA !== pinB) {
-                const vA = nodeVoltages[pinA] || 0;
-                const vB = nodeVoltages[pinB] || 0;
-                sumGV[pinA] += ncConductance * vB;
-                sumG[pinA] += ncConductance;
-                sumGV[pinB] += ncConductance * vA;
-                sumG[pinB] += ncConductance;
+                stampBranch(pinA, pinB, ncConductance);
               }
             }
           }
@@ -1825,12 +1758,7 @@ export class CircuitSolver {
               const pinA = this.netMap.get(`${comp.id}:${pA}`);
               const pinB = this.netMap.get(`${comp.id}:${pB}`);
               if (pinA && pinB && pinA !== pinB) {
-                const vA = nodeVoltages[pinA] || 0;
-                const vB = nodeVoltages[pinB] || 0;
-                sumGV[pinA] += g * vB;
-                sumG[pinA] += g;
-                sumGV[pinB] += g * vA;
-                sumG[pinB] += g;
+                stampBranch(pinA, pinB, g);
               }
             }
           }
@@ -1894,10 +1822,7 @@ export class CircuitSolver {
             const nA = this.netMap.get(`${comp.id}:${a}`);
             const nB = this.netMap.get(`${comp.id}:${b}`);
             if (nA && nB && nA !== nB) {
-              sumGV[nA] += gSs * (nodeVoltages[nB] || 0);
-              sumG[nA] += gSs;
-              sumGV[nB] += gSs * (nodeVoltages[nA] || 0);
-              sumG[nB] += gSs;
+              stampBranch(nA, nB, gSs);
             }
           }
         } else if (comp.type === 'BJT_NPN' || comp.type === 'TRANSISTOR_NPN' || comp.type === 'TRANSISTOR') {
@@ -1929,16 +1854,10 @@ export class CircuitSolver {
             this.bjtCurrents.set(comp.id, { ib, ic });
 
             // Base-Emitter Diode Formulation
-            sumGV[bPin] += gbe * (ve + 0.65);
-            sumG[bPin] += gbe;
-            sumGV[ePin] += gbe * (vb - 0.65);
-            sumG[ePin] += gbe;
+            stampBranch(bPin, ePin, gbe, gbe * 0.65);
 
             // Collector-Emitter Controlled Channel Formulation
-            sumGV[cPin] += gce * (ve + 0.2);
-            sumG[cPin] += gce;
-            sumGV[ePin] += gce * (vc - 0.2);
-            sumG[ePin] += gce;
+            stampBranch(cPin, ePin, gce, gce * 0.2);
           }
         } else if (comp.type === 'BJT_PNP' || comp.type === 'TRANSISTOR_PNP') {
           const bPin = this.netMap.get(`${comp.id}:b`) || this.netMap.get(`${comp.id}:B`) || this.netMap.get(`${comp.id}:1`);
@@ -1969,16 +1888,10 @@ export class CircuitSolver {
             this.bjtCurrents.set(comp.id, { ib, ic });
 
             // Emitter-Base Diode Formulation
-            sumGV[ePin] += gbe * (vb + 0.65);
-            sumG[ePin] += gbe;
-            sumGV[bPin] += gbe * (ve - 0.65);
-            sumG[bPin] += gbe;
+            stampBranch(ePin, bPin, gbe, gbe * 0.65);
 
             // Emitter-Collector Controlled Channel Formulation
-            sumGV[ePin] += gce * (vc + 0.2);
-            sumG[ePin] += gce;
-            sumGV[cPin] += gce * (ve - 0.2);
-            sumG[cPin] += gce;
+            stampBranch(ePin, cPin, gce, gce * 0.2);
           }
         } else if (comp.type === 'MOSFET_N') {
           const isTo247_4 = comp.pins?.length === 4 || (comp.footprint || '').toUpperCase().includes('TO-247-4');
@@ -2017,10 +1930,7 @@ export class CircuitSolver {
             }
 
             // Drain-Source conduction channel
-            sumGV[dPin] += gds * vs;
-            sumG[dPin] += gds;
-            sumGV[sPin] += gds * vd;
-            sumG[sPin] += gds;
+            stampBranch(dPin, sPin, gds);
           }
         } else if (comp.type === 'MOSFET_P') {
           const isSoic8P = (comp.footprint || '').toUpperCase().includes('SOIC-8') && comp.pins?.length === 8;
@@ -2051,10 +1961,7 @@ export class CircuitSolver {
             const gds = isConducting ? Math.min(1.0 / rdsOn, Math.max(0.1, (vsg - vth) * 10.0)) : 1e-9;
 
             sumG[gPin] += 1e-9;
-            sumGV[dPin] += gds * vs;
-            sumG[dPin] += gds;
-            sumGV[sPin] += gds * vd;
-            sumG[sPin] += gds;
+            stampBranch(dPin, sPin, gds);
           }
         } else if (comp.type === 'JFET_N') {
           const gPin = this.netMap.get(`${comp.id}:g`) || this.netMap.get(`${comp.id}:G`) || this.netMap.get(`${comp.id}:1`);
@@ -2079,10 +1986,7 @@ export class CircuitSolver {
             const gds = isConducting ? Math.min(2.0, Math.max(0.005, (2 * idss / Math.abs(vp)) * factor)) : 1e-9;
 
             sumG[gPin] += 1e-9;
-            sumGV[dPin] += gds * vs;
-            sumG[dPin] += gds;
-            sumGV[sPin] += gds * vd;
-            sumG[sPin] += gds;
+            stampBranch(dPin, sPin, gds);
           }
         } else if (comp.type === 'JFET_P') {
           const gPin = this.netMap.get(`${comp.id}:g`) || this.netMap.get(`${comp.id}:G`) || this.netMap.get(`${comp.id}:1`);
@@ -2106,10 +2010,7 @@ export class CircuitSolver {
             const gds = isConducting ? Math.min(2.0, Math.max(0.005, (2 * idss / Math.abs(vp)) * factor)) : 1e-9;
 
             sumG[gPin] += 1e-9;
-            sumGV[dPin] += gds * vs;
-            sumG[dPin] += gds;
-            sumGV[sPin] += gds * vd;
-            sumG[sPin] += gds;
+            stampBranch(dPin, sPin, gds);
           }
         } else if (comp.type === 'IGBT' || comp.type === 'IGBT_N') {
           const gPin =
@@ -2150,10 +2051,7 @@ export class CircuitSolver {
             const gce = isConducting ? Math.min(20.0, Math.max(0.01, (vge - vgeTh) * 5.0)) : 1e-9;
 
             sumG[gPin] += 1e-9;
-            sumGV[cPin] += gce * (ve + vceSat);
-            sumG[cPin] += gce;
-            sumGV[effectiveEPin] += gce * (vc - vceSat);
-            sumG[effectiveEPin] += gce;
+            stampBranch(cPin, effectiveEPin, gce, gce * vceSat);
             if (kePin && kePin !== effectiveEPin) {
               sumG[kePin] += 1e-9;
             }
@@ -2172,10 +2070,7 @@ export class CircuitSolver {
             const light = Number(comp.parameters?.lightIntensity ?? 1.0);
             const gce = Math.max(1e-7, light * 0.02);
 
-            sumGV[cPin] += gce * ve;
-            sumG[cPin] += gce;
-            sumGV[ePin] += gce * vc;
-            sumG[ePin] += gce;
+            stampBranch(cPin, ePin, gce);
           }
         } else if (comp.type === 'UJT' || comp.type === 'PUT') {
           const b1Pin = this.netMap.get(`${comp.id}:b1`) || this.netMap.get(`${comp.id}:1`);
@@ -2183,10 +2078,7 @@ export class CircuitSolver {
           const ePin = this.netMap.get(`${comp.id}:e`) || this.netMap.get(`${comp.id}:3`) || this.netMap.get(`${comp.id}:a`);
           if (b1Pin && b2Pin && ePin) {
             const gbb = 1.0 / 6000.0;
-            sumGV[b1Pin] += gbb * (nodeVoltages[b2Pin] || 0);
-            sumG[b1Pin] += gbb;
-            sumGV[b2Pin] += gbb * (nodeVoltages[b1Pin] || 0);
-            sumG[b2Pin] += gbb;
+            stampBranch(b1Pin, b2Pin, gbb);
 
             const ve = nodeVoltages[ePin] || 0;
             const vb1 = nodeVoltages[b1Pin] || 0;
@@ -2197,10 +2089,7 @@ export class CircuitSolver {
             const isFired = ve > vp;
             const ge = isFired ? 0.05 : 1e-7;
 
-            sumGV[ePin] += ge * vb1;
-            sumG[ePin] += ge;
-            sumGV[b1Pin] += ge * ve;
-            sumG[b1Pin] += ge;
+            stampBranch(ePin, b1Pin, ge);
           }
         } else if (
           comp.type === 'SCR' ||
@@ -2248,10 +2137,7 @@ export class CircuitSolver {
             const iak = latched && vak > 1.2 ? (vak - 1.2) * gak : 0;
             this.thyristorCurrents.set(comp.id, iak);
 
-            sumGV[aPin] += gak * (vk + 1.2);
-            sumG[aPin] += gak;
-            sumGV[kPin] += gak * (va - 1.2);
-            sumG[kPin] += gak;
+            stampBranch(aPin, kPin, gak, gak * 1.2);
             if (gPin) {
               sumG[gPin] += 1e-4;
             }
@@ -2282,10 +2168,7 @@ export class CircuitSolver {
             const i12 = latched ? Math.sign(v12) * Math.max(0, Math.abs(v12) - 1.2) * g12 : 0;
             this.thyristorCurrents.set(comp.id, Math.abs(i12));
 
-            sumGV[t1Pin] += g12 * v2;
-            sumG[t1Pin] += g12;
-            sumGV[t2Pin] += g12 * v1;
-            sumG[t2Pin] += g12;
+            stampBranch(t1Pin, t2Pin, g12);
             if (gPin) sumG[gPin] += 1e-4;
           }
         } else if (comp.type === 'DIAC' || comp.type === 'SIDAC' || comp.type === 'SBS') {
@@ -2308,10 +2191,7 @@ export class CircuitSolver {
 
             const g12 = latched ? 30.0 : 1e-8;
             this.thyristorCurrents.set(comp.id, Math.abs(vDiff) * g12);
-            sumGV[p1Pin] += g12 * v2;
-            sumG[p1Pin] += g12;
-            sumGV[p2Pin] += g12 * v1;
-            sumG[p2Pin] += g12;
+            stampBranch(p1Pin, p2Pin, g12);
           }
         } else if (comp.type === 'SHOCKLEY_DIODE' || comp.type === 'SUS') {
           const aPin = this.netMap.get(`${comp.id}:a`) || this.netMap.get(`${comp.id}:1`);
@@ -2333,10 +2213,7 @@ export class CircuitSolver {
 
             const gak = latched && vak > 0.8 ? 30.0 : 1e-8;
             this.thyristorCurrents.set(comp.id, latched ? (vak - 0.8) * gak : 0);
-            sumGV[aPin] += gak * (vk + 0.8);
-            sumG[aPin] += gak;
-            sumGV[kPin] += gak * (va - 0.8);
-            sumG[kPin] += gak;
+            stampBranch(aPin, kPin, gak, gak * 0.8);
           }
         } else if (comp.type.startsWith('REGULATOR_') || comp.type === 'REGULATOR_IC' || comp.type === 'DC_DC_IC') {
           const inPin = this.netMap.get(`${comp.id}:in`) || this.netMap.get(`${comp.id}:1`) || this.netMap.get(`${comp.id}:VIN`);
@@ -2380,15 +2257,8 @@ export class CircuitSolver {
           const pinIn = this.netMap.get(`${comp.id}:in`);
           const pinOut = this.netMap.get(`${comp.id}:out`);
           if (pinIn && pinOut && pinIn !== pinOut) {
-            const r = 0.001;
-            const g = 1.0 / r;
-            const v1 = nodeVoltages[pinIn] || 0;
-            const v2 = nodeVoltages[pinOut] || 0;
-
-            sumGV[pinIn] += g * v2;
-            sumG[pinIn] += g;
-            sumGV[pinOut] += g * v1;
-            sumG[pinOut] += g;
+            const g = 1.0 / 0.001;
+            stampBranch(pinIn, pinOut, g);
           }
         } else if (
           comp.type === 'METER_VOLTMETER' ||
@@ -2403,10 +2273,7 @@ export class CircuitSolver {
           if (pinP && pinN && pinP !== pinN) {
             const r = isAmmeter ? 0.001 : 10000000;
             const g = 1.0 / r;
-            sumGV[pinP] += g * (nodeVoltages[pinN] || 0);
-            sumG[pinP] += g;
-            sumGV[pinN] += g * (nodeVoltages[pinP] || 0);
-            sumG[pinN] += g;
+            stampBranch(pinP, pinN, g);
           }
         } else if (
           comp.type === 'ACTUATOR_DC_MOTOR' ||
@@ -2426,10 +2293,7 @@ export class CircuitSolver {
           const stampCoil = (nA: string | undefined, nB: string | undefined, rOhms: number) => {
             if (nA && nB && nA !== nB) {
               const g = 1.0 / Math.max(rOhms, 0.5);
-              sumGV[nA] += g * (nodeVoltages[nB] || 0);
-              sumG[nA] += g;
-              sumGV[nB] += g * (nodeVoltages[nA] || 0);
-              sumG[nB] += g;
+              stampBranch(nA, nB, g);
             }
           };
           if (comp.type === 'MOTOR_3PHASE') {
@@ -2494,25 +2358,14 @@ export class CircuitSolver {
             const gEq = esr > 0 ? 1 / (effDt / cVal + esr) : cVal / effDt;
             const prevVc = this.capacitorVoltages.get(comp.id) ?? 0;
             const iEq = gEq * prevVc;
-
-            const v1 = nodeVoltages[pin1] || 0;
-            const v2 = nodeVoltages[pin2] || 0;
-
-            sumGV[pin1] += gEq * v2 + iEq;
-            sumG[pin1] += gEq;
-
-            sumGV[pin2] += gEq * v1 - iEq;
-            sumG[pin2] += gEq;
+            stampBranch(pin1, pin2, gEq, iEq);
           }
         } else if (comp.type === 'ACTUATOR_BUZZER_ACTIVE' || comp.type === 'BUZZER_ACTIVE' || comp.type === 'BUZZER') {
           const p1 = this.netMap.get(`${comp.id}:p`) || this.netMap.get(`${comp.id}:+`) || this.netMap.get(`${comp.id}:1`);
           const p2 = this.netMap.get(`${comp.id}:n`) || this.netMap.get(`${comp.id}:-`) || this.netMap.get(`${comp.id}:2`);
           if (p1 && p2 && p1 !== p2 && this.isNetExternallyConnected(comp.id, p1) && this.isNetExternallyConnected(comp.id, p2)) {
             const gBz = 1.0 / 80.0;
-            sumGV[p1] += gBz * (nodeVoltages[p2] || 0);
-            sumG[p1] += gBz;
-            sumGV[p2] += gBz * (nodeVoltages[p1] || 0);
-            sumG[p2] += gBz;
+            stampBranch(p1, p2, gBz);
           }
         } else if (comp.type === 'DIODE' || comp.type === 'LED' || comp.type === 'IR_EMITTER' || comp.type === 'LASER_DIODE') {
           const aPin = this.netMap.get(`${comp.id}:a`) || this.netMap.get(`${comp.id}:1`) || this.netMap.get(`${comp.id}:anode`);
@@ -2548,33 +2401,18 @@ export class CircuitSolver {
               const rd = 15;
               if (isForwardConducting) {
                 const gDiode = 1.0 / rd;
-                const vOffset = vf;
-                sumGV[aPin] += gDiode * (vk + vOffset);
-                sumG[aPin] += gDiode;
-                sumGV[kPin] += gDiode * (va - vOffset);
-                sumG[kPin] += gDiode;
+                stampBranch(aPin, kPin, gDiode, gDiode * vf);
               } else if (isZenerBreakdown) {
                 const rz = 10;
                 const gZener = 1.0 / rz;
-                sumGV[aPin] += gZener * (vk - vz);
-                sumG[aPin] += gZener;
-                sumGV[kPin] += gZener * (va + vz);
-                sumG[kPin] += gZener;
+                stampBranch(aPin, kPin, gZener, -gZener * vz);
               } else if (isTvsClamping) {
                 const rtvs = 5;
                 const gTvs = 1.0 / rtvs;
                 const clampSign = vDiff > 0 ? 1 : -1;
-                const vOffset = clampSign * vbr;
-                sumGV[aPin] += gTvs * (vk + vOffset);
-                sumG[aPin] += gTvs;
-                sumGV[kPin] += gTvs * (va - vOffset);
-                sumG[kPin] += gTvs;
+                stampBranch(aPin, kPin, gTvs, gTvs * clampSign * vbr);
               } else {
-                const gDiode = 1e-6;
-                sumGV[aPin] += gDiode * vk;
-                sumG[aPin] += gDiode;
-                sumGV[kPin] += gDiode * va;
-                sumG[kPin] += gDiode;
+                stampBranch(aPin, kPin, 1e-6);
               }
             }
           }
@@ -2629,15 +2467,9 @@ export class CircuitSolver {
                 const vOffset = isConducting ? ch.vf : 0;
 
                 if (isCommonAnode) {
-                  sumGV[comPin] += gCh * (vCh + vOffset);
-                  sumG[comPin] += gCh;
-                  sumGV[ch.pin] += gCh * (vCom - vOffset);
-                  sumG[ch.pin] += gCh;
+                  stampBranch(comPin, ch.pin, gCh, gCh * vOffset);
                 } else {
-                  sumGV[ch.pin] += gCh * (vCom + vOffset);
-                  sumG[ch.pin] += gCh;
-                  sumGV[comPin] += gCh * (vCh - vOffset);
-                  sumG[comPin] += gCh;
+                  stampBranch(ch.pin, comPin, gCh, gCh * vOffset);
                 }
               }
             }
@@ -3178,18 +3010,17 @@ export class CircuitSolver {
           }
 
           // NE555 Quiescent supply current (~3mA @ 9V) between VCC (Pin 8) and GND (Pin 1)
-          if (vccPin && gndPin && vccPin !== gndPin && !fixedNodes.has(vccPin)) {
+          if (vccPin && gndPin && vccPin !== gndPin) {
             const gQ555 = 1.0 / 3000.0;
-            sumGV[vccPin] += gQ555 * gnd;
-            sumG[vccPin] += gQ555;
+            stampBranch(vccPin, gndPin, gQ555);
           }
 
           // NE555 Internal 5k-5k-5k Divider (Pin 5 CTRL voltage)
           if (ctrlPin && !fixedNodes.has(ctrlPin)) {
             const g5k = 1.0 / 5000.0;
             const g10k = 1.0 / 10000.0;
-            sumGV[ctrlPin] += g5k * vcc + g10k * gnd;
-            sumG[ctrlPin] += g5k + g10k;
+            stampBranch(ctrlPin, vccPin, g5k);
+            stampBranch(ctrlPin, gndPin, g10k);
           }
 
           const upperThresh = ctrlPin && nodeVoltages[ctrlPin] !== undefined
@@ -3206,7 +3037,7 @@ export class CircuitSolver {
             this.timer555State.set(comp.id, state);
           }
 
-          if (iter > 5) {
+          if (useExactMna ? iter >= 1 : iter > 5) {
             const oldFlipFlop = state.flipFlop;
             if (resetPin && (nodeVoltages[resetPin] ?? vcc) < gnd + 0.7) {
               state.flipFlop = false;
@@ -3228,22 +3059,14 @@ export class CircuitSolver {
             sumG[outPin] += 0.1;
           }
           if (dischPin && !state.flipFlop && !fixedNodes.has(dischPin)) {
-            sumGV[dischPin] += 0.1 * (gnd + 0.05);
-            sumG[dischPin] += 0.1;
+            stampBranch(dischPin, gndPin, 0.1, 0.1 * 0.05);
           }
         } else if (comp.category25Id === 'microcontrollers_processors' || comp.type.startsWith('MCU_') || comp.type.startsWith('MPU_') || comp.type === 'WIRELESS_MCU' || comp.type === 'DSC' || comp.type === 'DSP' || comp.type === 'GPU_NPU' || comp.type === 'CPLD' || comp.type === 'FPGA' || comp.type === 'SOC_FPGA') {
           // Safe additive quiescent & power rail bias for MCU/DSP/MPU/FPGA components (fallback after specific handlers)
           const vccPin = this.netMap.get(`${comp.id}:VCC`) || this.netMap.get(`${comp.id}:1`) || this.netMap.get(`${comp.id}:VDD`);
           const gndPin = this.netMap.get(`${comp.id}:GND`) || this.netMap.get(`${comp.id}:VSS`);
           if (vccPin && gndPin && vccPin !== gndPin) {
-            const rQuiescent = 10000;
-            const gQ = 1.0 / rQuiescent;
-            const v1 = nodeVoltages[vccPin] || 0;
-            const v2 = nodeVoltages[gndPin] || 0;
-            sumGV[vccPin] += gQ * v2;
-            sumG[vccPin] += gQ;
-            sumGV[gndPin] += gQ * v1;
-            sumG[gndPin] += gQ;
+            stampBranch(vccPin, gndPin, 1.0 / 10000);
           }
         } else if (
           comp.category25Id === 'optoelectronics_displays' ||
@@ -3275,28 +3098,14 @@ export class CircuitSolver {
           const vccPin = matchNetByPin(['VCC', 'VDD', '5V', '3V3', 'A']);
           const gndPin = matchNetByPin(['GND', 'VSS', 'K']);
           if (vccPin && gndPin && vccPin !== gndPin && this.isNetExternallyConnected(comp.id, vccPin) && this.isNetExternallyConnected(comp.id, gndPin)) {
-            const rQuiescent = 20000;
-            const gQ = 1.0 / rQuiescent;
-            const v1 = nodeVoltages[vccPin] || 0;
-            const v2 = nodeVoltages[gndPin] || 0;
-            sumGV[vccPin] += gQ * v2;
-            sumG[vccPin] += gQ;
-            sumGV[gndPin] += gQ * v1;
-            sumG[gndPin] += gQ;
+            stampBranch(vccPin, gndPin, 1.0 / 20000);
           }
         } else if (comp.category25Id === 'sensors_transducers' || comp.type.startsWith('SENSOR_') || comp.type === 'SENSOR') {
           // Safe additive quiescent bias & sensor signal evaluation for sensors and transducers
           const vccPin = this.netMap.get(`${comp.id}:VCC`) || this.netMap.get(`${comp.id}:VDD`) || this.netMap.get(`${comp.id}:E+`) || this.netMap.get(`${comp.id}:1`);
           const gndPin = this.netMap.get(`${comp.id}:GND`) || this.netMap.get(`${comp.id}:VSS`) || this.netMap.get(`${comp.id}:E-`) || this.netMap.get(`${comp.id}:3`) || this.netMap.get(`${comp.id}:2`);
           if (vccPin && gndPin && vccPin !== gndPin) {
-            const rQuiescent = 25000;
-            const gQ = 1.0 / rQuiescent;
-            const v1 = nodeVoltages[vccPin] || 0;
-            const v2 = nodeVoltages[gndPin] || 0;
-            sumGV[vccPin] += gQ * v2;
-            sumG[vccPin] += gQ;
-            sumGV[gndPin] += gQ * v1;
-            sumG[gndPin] += gQ;
+            stampBranch(vccPin, gndPin, 1.0 / 25000);
           }
         } else if (comp.category25Id === 'switches_relays_electromechanical' || comp.type.startsWith('SWITCH_') || comp.type.startsWith('RELAY_') || comp.type.startsWith('SSR_') || comp.type.startsWith('SOLENOID_') || comp.type.startsWith('BUZZER_')) {
           // Safe additive evaluation for electromechanical switches, relays, SSRs, solenoids, buzzers (zero conduction when OPEN)
@@ -3306,12 +3115,7 @@ export class CircuitSolver {
             const p1 = this.netMap.get(`${comp.id}:1`) || this.netMap.get(`${comp.id}:COM`) || this.netMap.get(`${comp.id}:com`) || this.netMap.get(`${comp.id}:COIL1`) || this.netMap.get(`${comp.id}:coil1`);
             const p2 = this.netMap.get(`${comp.id}:2`) || this.netMap.get(`${comp.id}:NO`) || this.netMap.get(`${comp.id}:no`) || this.netMap.get(`${comp.id}:COIL2`) || this.netMap.get(`${comp.id}:coil2`);
             if (p1 && p2 && p1 !== p2) {
-              const v1 = nodeVoltages[p1] || 0;
-              const v2 = nodeVoltages[p2] || 0;
-              sumGV[p1] += gSw * v2;
-              sumG[p1] += gSw;
-              sumGV[p2] += gSw * v1;
-              sumG[p2] += gSw;
+              stampBranch(p1, p2, gSw);
             }
           }
         } else if (comp.category25Id === 'connectors_wiring' || comp.type.startsWith('CONN_') || comp.type.startsWith('HEADER_') || comp.type.startsWith('TERMINAL_') || comp.type.includes('CONNECTOR')) {
@@ -3320,32 +3124,144 @@ export class CircuitSolver {
             const p1 = this.netMap.get(`${comp.id}:1`) || this.netMap.get(`${comp.id}:in`);
             const p2 = this.netMap.get(`${comp.id}:2`) || this.netMap.get(`${comp.id}:out`);
             if (p1 && p2 && p1 !== p2) {
-              const rConn = 0.015;
-              const gConn = 1.0 / rConn;
-              const v1 = nodeVoltages[p1] || 0;
-              const v2 = nodeVoltages[p2] || 0;
-              sumGV[p1] += gConn * v2;
-              sumG[p1] += gConn;
-              sumGV[p2] += gConn * v1;
-              sumG[p2] += gConn;
+              stampBranch(p1, p2, 1.0 / 0.015);
             }
           }
         }
       }
 
-      // KCL relaxation
-      let maxDelta = 0;
-      for (const net of this.nets) {
-        if (!fixedNodes.has(net) && sumG[net] > 0) {
-          const calculatedV = sumGV[net] / sumG[net];
-          const oldV = nodeVoltages[net] || 0;
-          const newV = oldV * 0.3 + calculatedV * 0.7;
-          maxDelta = Math.max(maxDelta, Math.abs(newV - oldV));
-          nodeVoltages[net] = newV;
+      // Check if any dynamically fixed IC/OpAmp/Regulator output node shifted voltage this iteration
+      let fixedNodeChanged = false;
+      for (const fNet of fixedNodes) {
+        if (Math.abs((nodeVoltages[fNet] || 0) - (prevNodeSnapshot[fNet] || 0)) > 1e-6) {
+          fixedNodeChanged = true;
+          break;
         }
       }
 
-      if (iter >= 12 && maxDelta < 1e-6 && !stateChanged) {
+      // KCL Nodal Solve: Exact Direct Gaussian Elimination (M <= 64) or Jacobi fallback (M > 64)
+      let maxDelta = 0;
+      const unknownNets: string[] = [];
+      for (const net of this.nets) {
+        if (!fixedNodes.has(net)) unknownNets.push(net);
+      }
+
+      if (useExactMna && unknownNets.length > 0 && unknownNets.length <= 64) {
+        const m = unknownNets.length;
+        const idxMap = new Map<string, number>();
+        for (let i = 0; i < m; i++) idxMap.set(unknownNets[i], i);
+
+        const stride = m + 1;
+        const mat = new Float64Array(m * stride);
+        for (let i = 0; i < m; i++) {
+          const u = unknownNets[i];
+          mat[i * stride + i] = sumG[u] || 0;
+          mat[i * stride + m] = sumGV[u] || 0;
+        }
+
+        for (let bi = 0; bi < branchStamps.length; bi++) {
+          const { a, b, g, iBtoA } = branchStamps[bi];
+          const ia = idxMap.get(a);
+          const ib = idxMap.get(b);
+          if (ia !== undefined && ib !== undefined) {
+            mat[ia * stride + ia] += g;
+            mat[ib * stride + ib] += g;
+            mat[ia * stride + ib] -= g;
+            mat[ib * stride + ia] -= g;
+            if (iBtoA !== 0) {
+              mat[ia * stride + m] += iBtoA;
+              mat[ib * stride + m] -= iBtoA;
+            }
+          } else if (ia !== undefined) {
+            mat[ia * stride + ia] += g;
+            mat[ia * stride + m] += g * (nodeVoltages[b] || 0) + iBtoA;
+          } else if (ib !== undefined) {
+            mat[ib * stride + ib] += g;
+            mat[ib * stride + m] += g * (nodeVoltages[a] || 0) - iBtoA;
+          }
+        }
+
+        // Gmin floating-island guard so disconnected rows solve cleanly to 0V without NaN
+        for (let i = 0; i < m; i++) {
+          if (Math.abs(mat[i * stride + i]) < 1e-12) {
+            mat[i * stride + i] = 1.0;
+            mat[i * stride + m] = 0.0;
+          }
+        }
+
+        // Gaussian elimination with partial pivoting
+        for (let col = 0; col < m; col++) {
+          let pivotRow = col;
+          let maxVal = Math.abs(mat[col * stride + col]);
+          for (let row = col + 1; row < m; row++) {
+            const v = Math.abs(mat[row * stride + col]);
+            if (v > maxVal) {
+              maxVal = v;
+              pivotRow = row;
+            }
+          }
+          if (pivotRow !== col) {
+            for (let k = col; k <= m; k++) {
+              const idx1 = col * stride + k;
+              const idx2 = pivotRow * stride + k;
+              const tmp = mat[idx1];
+              mat[idx1] = mat[idx2];
+              mat[idx2] = tmp;
+            }
+          }
+          const pivot = mat[col * stride + col];
+          if (Math.abs(pivot) < 1e-14) continue;
+          for (let row = col + 1; row < m; row++) {
+            const factor = mat[row * stride + col] / pivot;
+            if (factor === 0) continue;
+            for (let k = col + 1; k <= m; k++) {
+              mat[row * stride + k] -= factor * mat[col * stride + k];
+            }
+            mat[row * stride + col] = 0;
+          }
+        }
+
+        const sol = new Float64Array(m);
+        for (let row = m - 1; row >= 0; row--) {
+          let sum = mat[row * stride + m];
+          for (let col = row + 1; col < m; col++) {
+            sum -= mat[row * stride + col] * sol[col];
+          }
+          const diag = mat[row * stride + row];
+          sol[row] = Math.abs(diag) > 1e-14 ? sum / diag : 0;
+        }
+
+        const dampFactor = iter >= 10 ? 0.5 : 1.0;
+        for (let i = 0; i < m; i++) {
+          const u = unknownNets[i];
+          const oldV = nodeVoltages[u] || 0;
+          const targetV = Number.isFinite(sol[i]) ? sol[i] : oldV;
+          const newV = dampFactor === 1.0 ? targetV : oldV * (1.0 - dampFactor) + targetV * dampFactor;
+          maxDelta = Math.max(maxDelta, Math.abs(newV - oldV));
+          nodeVoltages[u] = newV;
+        }
+      } else {
+        for (let bi = 0; bi < branchStamps.length; bi++) {
+          const { a, b, g, iBtoA } = branchStamps[bi];
+          const vA = nodeVoltages[a] || 0;
+          const vB = nodeVoltages[b] || 0;
+          sumGV[a] += g * vB + iBtoA;
+          sumG[a] += g;
+          sumGV[b] += g * vA - iBtoA;
+          sumG[b] += g;
+        }
+        for (const net of unknownNets) {
+          if (sumG[net] > 0) {
+            const calculatedV = sumGV[net] / sumG[net];
+            const oldV = nodeVoltages[net] || 0;
+            const newV = oldV * 0.3 + calculatedV * 0.7;
+            maxDelta = Math.max(maxDelta, Math.abs(newV - oldV));
+            nodeVoltages[net] = newV;
+          }
+        }
+      }
+
+      if (iter >= (useExactMna ? 1 : 12) && maxDelta < 1e-6 && !stateChanged && !fixedNodeChanged) {
         break;
       }
     }
@@ -5270,6 +5186,7 @@ export class CircuitSolver {
 
     // 4c. Solve KCL Branch Flow (L * phi = I_ext) across every wire net graph (supports chains, stars, T-junctions, breadboard ties, and net labels)
     const wireCurrents: Record<string, number> = {};
+    if (!options?.skipWireCurrents) {
     const tappedWireById = new Map<string, CircuitWire>();
     wires.forEach((w) => tappedWireById.set(w.id, w));
 
@@ -5518,6 +5435,7 @@ export class CircuitSolver {
       const stubFlow = -(pinCurrentIntoNet.get(pKey) || 0);
       wireCurrents[sw.id] = Math.abs(stubFlow) > 1e-8 ? stubFlow : 0;
     }
+    }
 
     // Validate MCU GPIO Pin Current Ratings (max 40mA per pin)
     for (const comp of components) {
@@ -5557,6 +5475,7 @@ export class CircuitSolver {
     }
 
     // 5. Record Bench AWG Waveform History for Scope CH1/CH2 tapping
+    const trimBatchThreshold = this.maxHistoryPoints + 256;
     if (hasGen1) {
       let genHist = this.waveformHistory.get('gen:out');
       if (!genHist) {
@@ -5564,7 +5483,7 @@ export class CircuitSolver {
         this.waveformHistory.set('gen:out', genHist);
       }
       genHist.push({ time: this.currentTime, value: instantGenV });
-      if (genHist.length > this.maxHistoryPoints) genHist.shift();
+      if (genHist.length >= trimBatchThreshold) genHist.splice(0, genHist.length - this.maxHistoryPoints);
     }
 
     if (hasGen2) {
@@ -5574,7 +5493,7 @@ export class CircuitSolver {
         this.waveformHistory.set('gen:out2', genHist2);
       }
       genHist2.push({ time: this.currentTime, value: instantGenV2 });
-      if (genHist2.length > this.maxHistoryPoints) genHist2.shift();
+      if (genHist2.length >= trimBatchThreshold) genHist2.splice(0, genHist2.length - this.maxHistoryPoints);
     }
 
     // 6. Record Waveform History for all Circuit Nets and Component Pins
@@ -5586,7 +5505,7 @@ export class CircuitSolver {
         this.waveformHistory.set(netKey, netHist);
       }
       netHist.push({ time: this.currentTime, value: nodeVoltages[net] || 0 });
-      if (netHist.length > this.maxHistoryPoints) netHist.shift();
+      if (netHist.length >= trimBatchThreshold) netHist.splice(0, netHist.length - this.maxHistoryPoints);
     }
 
     for (const comp of components) {
@@ -5600,14 +5519,18 @@ export class CircuitSolver {
           this.waveformHistory.set(pinKey, pinHist);
         }
         pinHist.push({ time: this.currentTime, value: pinV });
-        if (pinHist.length > this.maxHistoryPoints) pinHist.shift();
+        if (pinHist.length >= trimBatchThreshold) pinHist.splice(0, pinHist.length - this.maxHistoryPoints);
       }
     }
 
     const waveformDataObj: Record<string, SimulationWaveformPoint[]> = {};
-    this.waveformHistory.forEach((points, id) => {
-      waveformDataObj[id] = points;
-    });
+    if (!options?.skipWaveformObj) {
+      this.waveformHistory.forEach((points, id) => {
+        waveformDataObj[id] = points.length > this.maxHistoryPoints
+          ? points.slice(points.length - this.maxHistoryPoints)
+          : points;
+      });
+    }
 
     return {
       nodeVoltages,

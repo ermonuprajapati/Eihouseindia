@@ -279,6 +279,28 @@ export function EngineeringLabAuthGate() {
 export function EngineeringLabClientWrapper() {
   const { firebaseUser, loading } = useAuth();
 
+  // Warm the heavy EngineeringLabApp chunk in parallel with auth restore when a local auth session exists
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      let hasSession = Boolean(sessionStorage.getItem('firebase_auth_redirect'));
+      if (!hasSession) {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && (k.startsWith('eihouse_profile_') || k.startsWith('firebase:') || k === 'eihouse_has_auth')) {
+            hasSession = true;
+            break;
+          }
+        }
+      }
+      if (hasSession) {
+        void import('./EngineeringLabApp');
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
   if (loading) {
     return <LabLoadingFallback />;
   }

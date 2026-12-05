@@ -29,7 +29,7 @@ import { QuickProbeOverlay } from './Panels/VirtualInstruments/QuickProbeOverlay
 import {
   parseEihouseProject,
 } from '@/modules/engineering-lab/utils/export-helpers';
-import { runUniversalExport, UniversalExportFormat } from '@/modules/engineering-lab/export-engine/universal-exporter';
+import type { UniversalExportFormat } from '@/modules/engineering-lab/export-engine/universal-exporter';
 import { useOptionalAuth } from '@/modules/auth/auth-context';
 import {
   saveUserExplicitProject,
@@ -812,17 +812,20 @@ export function EngineeringLabApp() {
         const solver = solverRef.current;
         simAccumulator += realDt;
         const SUB_STEP = 0.001;
+        const plannedSubsteps = Math.min(50, Math.floor(simAccumulator / SUB_STEP));
         let result: SolverStepResult | null = null;
         let stepCount = 0;
 
         while (simAccumulator >= SUB_STEP && stepCount < 50) {
+          const isIntermediateSubstep = stepCount + 1 < plannedSubsteps;
           const stepRes = solver.step(
             project.components,
             project.wires,
             SUB_STEP,
             1.0,
             project.instruments,
-            currentGpioStates || mcuRef.current.getGpioState()
+            currentGpioStates || mcuRef.current.getGpioState(),
+            isIntermediateSubstep ? { skipWireCurrents: true, skipWaveformObj: true } : undefined
           );
           if (!result) {
             result = stepRes;
@@ -1256,6 +1259,7 @@ export function EngineeringLabApp() {
     const curProject = projectRef.current;
     const normalizedFormat: UniversalExportFormat =
       format === 'gerber' ? 'gerber-zip' : (format as UniversalExportFormat);
+    const { runUniversalExport } = await import('@/modules/engineering-lab/export-engine/universal-exporter');
     await runUniversalExport(normalizedFormat, {
       project: curProject,
       activeMode,
