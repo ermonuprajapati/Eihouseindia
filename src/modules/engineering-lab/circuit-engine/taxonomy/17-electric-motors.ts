@@ -86,7 +86,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -244,7 +244,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -402,7 +402,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -560,7 +560,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -718,7 +718,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -876,7 +876,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -1034,7 +1034,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -1192,7 +1192,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -1350,7 +1350,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -1508,7 +1508,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -1666,7 +1666,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -1824,7 +1824,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -1982,7 +1982,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -2140,7 +2140,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -2298,7 +2298,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -2449,7 +2449,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -2591,7 +2591,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -2733,7 +2733,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -2875,7 +2875,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -3017,7 +3017,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -3166,7 +3166,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -3324,7 +3324,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -3482,7 +3482,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -3640,7 +3640,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -3798,7 +3798,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -3949,7 +3949,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -4091,7 +4091,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -4233,7 +4233,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -4375,7 +4375,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -4517,7 +4517,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -4666,7 +4666,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -4824,7 +4824,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -4982,7 +4982,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -5140,7 +5140,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -5298,7 +5298,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -5456,7 +5456,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -5614,7 +5614,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -5772,7 +5772,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -5930,7 +5930,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -6088,7 +6088,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -6246,7 +6246,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -6404,7 +6404,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -6562,7 +6562,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -6720,7 +6720,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -6878,7 +6878,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -7036,7 +7036,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -7194,7 +7194,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -7352,7 +7352,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -7510,7 +7510,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -7668,7 +7668,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -7826,7 +7826,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -7984,7 +7984,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -8142,7 +8142,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -8300,7 +8300,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -8458,7 +8458,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -8616,7 +8616,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -8774,7 +8774,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -8932,7 +8932,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -9090,7 +9090,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -9248,7 +9248,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -9406,7 +9406,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -9564,7 +9564,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -9722,7 +9722,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -9880,7 +9880,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -10038,7 +10038,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -10196,7 +10196,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -10354,7 +10354,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -10512,7 +10512,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -10670,7 +10670,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -10828,7 +10828,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -10986,7 +10986,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -11144,7 +11144,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -11302,7 +11302,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -11460,7 +11460,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -11618,7 +11618,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -11776,7 +11776,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -11934,7 +11934,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -12092,7 +12092,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -12250,7 +12250,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -12408,7 +12408,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -12566,7 +12566,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -12724,7 +12724,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -12882,7 +12882,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -13040,7 +13040,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -13198,7 +13198,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -13356,7 +13356,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -13514,7 +13514,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -13672,7 +13672,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -13830,7 +13830,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -13988,7 +13988,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -14146,7 +14146,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -14304,7 +14304,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -14462,7 +14462,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -14620,7 +14620,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -14778,7 +14778,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -14936,7 +14936,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -15094,7 +15094,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -15252,7 +15252,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -15410,7 +15410,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -15568,7 +15568,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -15726,7 +15726,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -15884,7 +15884,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -16042,7 +16042,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -16200,7 +16200,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -16358,7 +16358,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -16516,7 +16516,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -16674,7 +16674,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -16832,7 +16832,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -16990,7 +16990,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -17148,7 +17148,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -17306,7 +17306,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -17464,7 +17464,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -17622,7 +17622,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -17780,7 +17780,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -17938,7 +17938,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -18089,7 +18089,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -18231,7 +18231,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -18373,7 +18373,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -18515,7 +18515,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -18657,7 +18657,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -18799,7 +18799,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -18941,7 +18941,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -19083,7 +19083,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -19225,7 +19225,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -19367,7 +19367,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -19509,7 +19509,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -19651,7 +19651,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -19793,7 +19793,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -19935,7 +19935,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -20077,7 +20077,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -20219,7 +20219,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -20361,7 +20361,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -20503,7 +20503,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -20645,7 +20645,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -20787,7 +20787,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -20929,7 +20929,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -21071,7 +21071,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -21213,7 +21213,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -21355,7 +21355,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -21497,7 +21497,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -21639,7 +21639,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -21781,7 +21781,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -21923,7 +21923,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -22065,7 +22065,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -22207,7 +22207,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -22349,7 +22349,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -22491,7 +22491,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -22633,7 +22633,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -22775,7 +22775,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -22917,7 +22917,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -23059,7 +23059,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -23201,7 +23201,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -23343,7 +23343,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -23485,7 +23485,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -23769,7 +23769,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -23911,7 +23911,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -24053,7 +24053,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -24195,7 +24195,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -24337,7 +24337,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -24479,7 +24479,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -24621,7 +24621,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -24763,7 +24763,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -24905,7 +24905,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -25047,7 +25047,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -25189,7 +25189,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -25331,7 +25331,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -25473,7 +25473,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -25615,7 +25615,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -25757,7 +25757,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -25899,7 +25899,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -26041,7 +26041,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -26183,7 +26183,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -26325,7 +26325,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -26467,7 +26467,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -26618,7 +26618,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -26780,7 +26780,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -26942,7 +26942,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -27104,7 +27104,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -27266,7 +27266,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -27428,7 +27428,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -27590,7 +27590,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -27752,7 +27752,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -27914,7 +27914,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -28076,7 +28076,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -28238,7 +28238,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -28400,7 +28400,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -28562,7 +28562,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -28724,7 +28724,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -28886,7 +28886,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -29048,7 +29048,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -29210,7 +29210,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -29372,7 +29372,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -29534,7 +29534,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -29696,7 +29696,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -29858,7 +29858,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -30020,7 +30020,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -30182,7 +30182,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -30344,7 +30344,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -30506,7 +30506,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -30668,7 +30668,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -30830,7 +30830,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -30992,7 +30992,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -31154,7 +31154,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -31316,7 +31316,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -31478,7 +31478,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -31640,7 +31640,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -31802,7 +31802,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -31964,7 +31964,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -32126,7 +32126,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -32288,7 +32288,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -32450,7 +32450,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -32612,7 +32612,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -32774,7 +32774,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -32936,7 +32936,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -33111,7 +33111,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -33303,7 +33303,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -33495,7 +33495,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -33687,7 +33687,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -33879,7 +33879,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -34071,7 +34071,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -34263,7 +34263,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -34455,7 +34455,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -34647,7 +34647,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -34839,7 +34839,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -35031,7 +35031,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -35223,7 +35223,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -35415,7 +35415,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -35607,7 +35607,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -35799,7 +35799,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -35991,7 +35991,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -36183,7 +36183,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -36375,7 +36375,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -36567,7 +36567,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -36759,7 +36759,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -36951,7 +36951,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -37143,7 +37143,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -37335,7 +37335,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -37527,7 +37527,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -37719,7 +37719,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -37911,7 +37911,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -38103,7 +38103,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -38295,7 +38295,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -38487,7 +38487,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -38679,7 +38679,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -38871,7 +38871,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -39063,7 +39063,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -39255,7 +39255,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -39447,7 +39447,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -39639,7 +39639,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -39831,7 +39831,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -40023,7 +40023,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -40215,7 +40215,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -40407,7 +40407,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -40599,7 +40599,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -40791,7 +40791,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -40983,7 +40983,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -41175,7 +41175,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -41367,7 +41367,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -41559,7 +41559,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -41751,7 +41751,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -41943,7 +41943,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -42135,7 +42135,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -42327,7 +42327,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -42519,7 +42519,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -42711,7 +42711,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -42903,7 +42903,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -43095,7 +43095,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -43287,7 +43287,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -43479,7 +43479,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -43671,7 +43671,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -43863,7 +43863,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -44055,7 +44055,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -44247,7 +44247,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -44439,7 +44439,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -44609,7 +44609,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -44751,7 +44751,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -44893,7 +44893,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -45035,7 +45035,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -45177,7 +45177,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -45326,7 +45326,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -45484,7 +45484,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -45642,7 +45642,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -45800,7 +45800,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -45958,7 +45958,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -46116,7 +46116,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -46274,7 +46274,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -46432,7 +46432,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -46590,7 +46590,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -46748,7 +46748,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -46906,7 +46906,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -47064,7 +47064,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -47222,7 +47222,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -47380,7 +47380,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -47538,7 +47538,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -47696,7 +47696,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -47854,7 +47854,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -48012,7 +48012,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -48170,7 +48170,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -48328,7 +48328,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -48486,7 +48486,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -48644,7 +48644,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -48802,7 +48802,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -48960,7 +48960,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -49118,7 +49118,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -49276,7 +49276,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -49434,7 +49434,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -49592,7 +49592,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -49750,7 +49750,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -49908,7 +49908,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -50066,7 +50066,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -50224,7 +50224,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -50382,7 +50382,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -50540,7 +50540,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -50698,7 +50698,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -50856,7 +50856,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -51014,7 +51014,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -51172,7 +51172,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -51330,7 +51330,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -51488,7 +51488,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -51646,7 +51646,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -51804,7 +51804,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -51962,7 +51962,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -52120,7 +52120,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -52278,7 +52278,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -52436,7 +52436,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -52594,7 +52594,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -52752,7 +52752,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -52910,7 +52910,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -53068,7 +53068,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -53226,7 +53226,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -53384,7 +53384,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -53542,7 +53542,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -53700,7 +53700,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -53858,7 +53858,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -54016,7 +54016,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -54174,7 +54174,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -54332,7 +54332,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -54490,7 +54490,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -54648,7 +54648,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -54806,7 +54806,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -54964,7 +54964,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -55122,7 +55122,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -55280,7 +55280,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -55438,7 +55438,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -55596,7 +55596,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -55754,7 +55754,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -55912,7 +55912,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -56070,7 +56070,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -56228,7 +56228,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -56386,7 +56386,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -56544,7 +56544,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -56702,7 +56702,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -56860,7 +56860,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -57018,7 +57018,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -57176,7 +57176,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -57334,7 +57334,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -57492,7 +57492,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -57650,7 +57650,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -57808,7 +57808,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -57966,7 +57966,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -58124,7 +58124,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -58282,7 +58282,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -58440,7 +58440,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -58598,7 +58598,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -58756,7 +58756,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -58914,7 +58914,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -59072,7 +59072,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -59230,7 +59230,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -59388,7 +59388,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -59546,7 +59546,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -59704,7 +59704,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -59862,7 +59862,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -60020,7 +60020,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -60178,7 +60178,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -60336,7 +60336,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -60494,7 +60494,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -60652,7 +60652,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -60810,7 +60810,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -60968,7 +60968,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -61126,7 +61126,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -61284,7 +61284,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -61442,7 +61442,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -61600,7 +61600,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -61758,7 +61758,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -61916,7 +61916,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -62074,7 +62074,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -62232,7 +62232,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -62390,7 +62390,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -62548,7 +62548,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -62706,7 +62706,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -62864,7 +62864,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -63022,7 +63022,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -63180,7 +63180,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -63338,7 +63338,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -63496,7 +63496,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -63654,7 +63654,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -63812,7 +63812,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -63970,7 +63970,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -64128,7 +64128,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -64286,7 +64286,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -64444,7 +64444,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -64602,7 +64602,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -64760,7 +64760,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -64918,7 +64918,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -65077,7 +65077,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -65237,7 +65237,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -65397,7 +65397,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -65557,7 +65557,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -65717,7 +65717,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -65877,7 +65877,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -66037,7 +66037,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -66197,7 +66197,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -66357,7 +66357,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -66517,7 +66517,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -66677,7 +66677,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -66837,7 +66837,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -66997,7 +66997,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -67157,7 +67157,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -67317,7 +67317,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -67477,7 +67477,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -67637,7 +67637,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -67797,7 +67797,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -67957,7 +67957,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -68117,7 +68117,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -68277,7 +68277,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -68437,7 +68437,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -68597,7 +68597,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -68757,7 +68757,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -68917,7 +68917,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -69077,7 +69077,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -69237,7 +69237,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -69397,7 +69397,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -69557,7 +69557,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -69717,7 +69717,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -69877,7 +69877,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -70037,7 +70037,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -70197,7 +70197,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -70357,7 +70357,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -70517,7 +70517,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -70677,7 +70677,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -70837,7 +70837,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -70997,7 +70997,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -71157,7 +71157,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -71317,7 +71317,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -71477,7 +71477,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -71637,7 +71637,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -71797,7 +71797,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -71957,7 +71957,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -72117,7 +72117,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -72277,7 +72277,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -72437,7 +72437,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -72597,7 +72597,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -72757,7 +72757,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -72917,7 +72917,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -73077,7 +73077,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -73237,7 +73237,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -73397,7 +73397,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -73557,7 +73557,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -73717,7 +73717,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -73877,7 +73877,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -74037,7 +74037,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -74197,7 +74197,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -74357,7 +74357,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -74517,7 +74517,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -74691,7 +74691,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -74883,7 +74883,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -75075,7 +75075,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -75267,7 +75267,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -75459,7 +75459,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -75651,7 +75651,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -75843,7 +75843,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -76035,7 +76035,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -76227,7 +76227,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -76419,7 +76419,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -76611,7 +76611,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -76803,7 +76803,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -76995,7 +76995,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -77187,7 +77187,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -77379,7 +77379,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -77571,7 +77571,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -77763,7 +77763,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -77955,7 +77955,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -78147,7 +78147,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -78339,7 +78339,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -78531,7 +78531,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -78723,7 +78723,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -78915,7 +78915,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -79107,7 +79107,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -79299,7 +79299,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -79491,7 +79491,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -79683,7 +79683,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -79875,7 +79875,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -80067,7 +80067,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -80259,7 +80259,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -80451,7 +80451,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -80643,7 +80643,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -80835,7 +80835,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -81027,7 +81027,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -81219,7 +81219,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -81411,7 +81411,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -81603,7 +81603,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -81795,7 +81795,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -81987,7 +81987,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -82179,7 +82179,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -82371,7 +82371,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -82563,7 +82563,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -82755,7 +82755,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -82947,7 +82947,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -83139,7 +83139,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -83331,7 +83331,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -83523,7 +83523,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -83715,7 +83715,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -83907,7 +83907,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -84099,7 +84099,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -84276,7 +84276,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -84434,7 +84434,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -84592,7 +84592,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -84750,7 +84750,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -84908,7 +84908,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -85066,7 +85066,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -85224,7 +85224,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -85382,7 +85382,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -85540,7 +85540,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -85698,7 +85698,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -85856,7 +85856,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -86014,7 +86014,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -86172,7 +86172,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -86330,7 +86330,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -86488,7 +86488,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -86646,7 +86646,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -86804,7 +86804,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -86962,7 +86962,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -87120,7 +87120,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -87278,7 +87278,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -87436,7 +87436,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -87594,7 +87594,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -87752,7 +87752,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -87910,7 +87910,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -88068,7 +88068,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -88226,7 +88226,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -88384,7 +88384,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -88542,7 +88542,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -88700,7 +88700,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -88858,7 +88858,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -89016,7 +89016,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -89174,7 +89174,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -89332,7 +89332,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -89490,7 +89490,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -89648,7 +89648,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -89806,7 +89806,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -89964,7 +89964,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -90122,7 +90122,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -90280,7 +90280,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -90438,7 +90438,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -90596,7 +90596,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -90754,7 +90754,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -90912,7 +90912,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -91070,7 +91070,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -91228,7 +91228,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -91386,7 +91386,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -91544,7 +91544,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -91702,7 +91702,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -91860,7 +91860,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -92018,7 +92018,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -92176,7 +92176,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -92334,7 +92334,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -92492,7 +92492,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -92650,7 +92650,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -92808,7 +92808,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -92966,7 +92966,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -93124,7 +93124,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -93282,7 +93282,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -93440,7 +93440,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -93598,7 +93598,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -93756,7 +93756,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -93914,7 +93914,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -94072,7 +94072,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -94230,7 +94230,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -94388,7 +94388,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -94546,7 +94546,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -94704,7 +94704,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -94862,7 +94862,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -95020,7 +95020,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -95178,7 +95178,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -95336,7 +95336,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -95494,7 +95494,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -95652,7 +95652,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -95810,7 +95810,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -95968,7 +95968,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -96126,7 +96126,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -96284,7 +96284,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -96442,7 +96442,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -96600,7 +96600,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -96758,7 +96758,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -96916,7 +96916,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -97074,7 +97074,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -97232,7 +97232,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -97390,7 +97390,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -97548,7 +97548,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -97706,7 +97706,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -97864,7 +97864,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -98022,7 +98022,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -98180,7 +98180,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -98338,7 +98338,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -98496,7 +98496,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -98654,7 +98654,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -98812,7 +98812,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -98970,7 +98970,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -99128,7 +99128,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -99286,7 +99286,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -99444,7 +99444,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -99602,7 +99602,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -99760,7 +99760,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -99918,7 +99918,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -100076,7 +100076,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -100234,7 +100234,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -100392,7 +100392,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -100550,7 +100550,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -100708,7 +100708,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -100866,7 +100866,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -101024,7 +101024,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -101182,7 +101182,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -101340,7 +101340,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -101498,7 +101498,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -101656,7 +101656,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -101814,7 +101814,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -101972,7 +101972,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -102130,7 +102130,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -102288,7 +102288,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -102446,7 +102446,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -102604,7 +102604,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -102762,7 +102762,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -102920,7 +102920,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -103078,7 +103078,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -103236,7 +103236,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -103394,7 +103394,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -103552,7 +103552,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -103710,7 +103710,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -103868,7 +103868,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -104026,7 +104026,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -104184,7 +104184,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -104342,7 +104342,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -104500,7 +104500,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -104658,7 +104658,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -104816,7 +104816,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -104974,7 +104974,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -105132,7 +105132,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -105290,7 +105290,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -105448,7 +105448,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -105606,7 +105606,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -105764,7 +105764,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -105922,7 +105922,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -106080,7 +106080,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -106238,7 +106238,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -106396,7 +106396,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -106554,7 +106554,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -106712,7 +106712,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -106870,7 +106870,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -107028,7 +107028,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -107186,7 +107186,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -107344,7 +107344,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -107502,7 +107502,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -107660,7 +107660,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -107818,7 +107818,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -107976,7 +107976,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -108134,7 +108134,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -108292,7 +108292,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -108450,7 +108450,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -108608,7 +108608,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -108766,7 +108766,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -108924,7 +108924,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -109082,7 +109082,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -109240,7 +109240,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -109398,7 +109398,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -109556,7 +109556,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -109714,7 +109714,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -109872,7 +109872,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -110030,7 +110030,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -110188,7 +110188,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -110346,7 +110346,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -110504,7 +110504,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -110662,7 +110662,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -110820,7 +110820,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -110978,7 +110978,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -111136,7 +111136,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -111294,7 +111294,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -111452,7 +111452,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -111610,7 +111610,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -111768,7 +111768,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -111926,7 +111926,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -112084,7 +112084,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -112242,7 +112242,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -112400,7 +112400,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -112558,7 +112558,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -112716,7 +112716,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -112874,7 +112874,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -113032,7 +113032,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -113190,7 +113190,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -113348,7 +113348,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -113506,7 +113506,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -113664,7 +113664,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -113822,7 +113822,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -113980,7 +113980,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -114138,7 +114138,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -114296,7 +114296,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -114454,7 +114454,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -114612,7 +114612,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -114770,7 +114770,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -114928,7 +114928,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -115086,7 +115086,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -115244,7 +115244,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -115402,7 +115402,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -115560,7 +115560,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -115718,7 +115718,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -115876,7 +115876,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -116034,7 +116034,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -116192,7 +116192,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -116350,7 +116350,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -116508,7 +116508,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "Chassis",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -116666,7 +116666,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -116824,7 +116824,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -116982,7 +116982,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -117140,7 +117140,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -117298,7 +117298,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -117456,7 +117456,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -117614,7 +117614,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -117772,7 +117772,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -117930,7 +117930,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -118088,7 +118088,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -118246,7 +118246,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -118404,7 +118404,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -118562,7 +118562,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -118720,7 +118720,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -118878,7 +118878,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -119036,7 +119036,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -119194,7 +119194,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -119352,7 +119352,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -119510,7 +119510,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -119668,7 +119668,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -119826,7 +119826,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -119984,7 +119984,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -120142,7 +120142,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -120300,7 +120300,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -120458,7 +120458,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -120616,7 +120616,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -120774,7 +120774,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -120932,7 +120932,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -121090,7 +121090,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -121248,7 +121248,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -121406,7 +121406,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -121564,7 +121564,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -121722,7 +121722,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -121880,7 +121880,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -122038,7 +122038,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -122196,7 +122196,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -122354,7 +122354,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -122512,7 +122512,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -122670,7 +122670,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -122828,7 +122828,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -122986,7 +122986,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -123144,7 +123144,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -123302,7 +123302,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -123460,7 +123460,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -123618,7 +123618,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,
@@ -123776,7 +123776,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_71",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 80,
@@ -123934,7 +123934,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_91",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 90,
@@ -124092,7 +124092,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_111",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 100,
@@ -124250,7 +124250,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_131",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 110,
@@ -124408,7 +124408,7 @@ export const ELECTRIC_MOTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "packageType": "Module",
       "packageCode": "MOTOR_FRAME_IEC_151",
       "mountingType": "PANEL_DIN",
-      "placementClass": "module-breadboard",
+      "placementClass": "industrial-equipment",
       "pinPitchMm": 5.08,
       "dimensionsMm": {
         "width": 120,

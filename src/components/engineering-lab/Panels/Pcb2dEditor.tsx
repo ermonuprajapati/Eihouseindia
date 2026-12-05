@@ -171,6 +171,11 @@ export function Pcb2dEditor({
   const [sidebarTab, setSidebarTab] = useState<'drc' | 'stackup' | 'inspector'>('drc');
   const [drcViolations, setDrcViolations] = useState<DrcViolation[]>([]);
   const [highlightLocation, setHighlightLocation] = useState<{ x: number; y: number } | null>(null);
+  const [pcbContextMenu, setPcbContextMenu] = useState<{
+    x: number;
+    y: number;
+    type: 'canvas' | 'comp' | 'track';
+  } | null>(null);
 
   // Silkscreen Text State
   const [selectedTextId, setSelectedTextId] = useState<string | null>(null);
@@ -294,7 +299,7 @@ export function Pcb2dEditor({
 
     const newRot = ((targetComp.rotation || 0) + 90) % 360;
     const updatedComponents = pcb.components.map((c) =>
-      c.componentId === selectedCompId ? { ...c, rotation: newRot } : c
+      c.componentId === selectedCompId ? { ...c, rotation: newRot, isCustomMoved: true } : c
     );
 
     const padMapping = new Map<string, { oldX: number; oldY: number; newX: number; newY: number }>();
@@ -517,6 +522,7 @@ export function Pcb2dEditor({
         setIsAddingText(false);
         setToolMode('select');
         setIsExportMenuOpen(false);
+        setPcbContextMenu(null);
       } else if (e.key === 'r' || e.key === 'R') {
         if (selectedTextId && onUpdatePcb) {
           e.preventDefault();
@@ -571,6 +577,27 @@ export function Pcb2dEditor({
     handleUndo,
     handleRedo,
   ]);
+
+  // Dismiss PCB Layout right-click menu cleanly when clicking anywhere else on console/viewport
+  useEffect(() => {
+    if (!pcbContextMenu) return;
+    const handleOutside = (e: Event) => {
+      const targetEl = e.target as HTMLElement | null;
+      if (targetEl?.closest('[data-testid="pcb-context-menu"]')) return;
+      setPcbContextMenu(null);
+    };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPcbContextMenu(null);
+    };
+    window.addEventListener('pointerdown', handleOutside);
+    window.addEventListener('mousedown', handleOutside);
+    window.addEventListener('keydown', handleEsc);
+    return () => {
+      window.removeEventListener('pointerdown', handleOutside);
+      window.removeEventListener('mousedown', handleOutside);
+      window.removeEventListener('keydown', handleEsc);
+    };
+  }, [pcbContextMenu]);
 
   // Run full Auto-Router with Manhattan 45-chamfered tracks
   const handleAutoRoute = () => {
@@ -1280,9 +1307,13 @@ export function Pcb2dEditor({
   ]);
 
   // ----------------------------------------------------
-  // Canvas Mouse Interaction Handlers
+  // Canvas Mouse & Mobile Touch Interaction Handlers
   // ----------------------------------------------------
-  const getCanvasCoords = (e: React.MouseEvent<HTMLCanvasElement>) => {
+  const pcbPinchDistRef = useRef<number | null>(null);
+  const pcbPinchZoomRef = useRef<number>(1);
+  const pcbTouchLastRef = useRef<{ x: number; y: number } | null>(null);
+
+  const getCanvasCoords = (e: { clientX: number; clientY: number }) => {
     const canvas = canvasRef.current;
     if (!canvas) return null;
     const rect = canvas.getBoundingClientRect();
@@ -1298,6 +1329,77 @@ export function Pcb2dEditor({
     const mmY = (canvasY - offsetY) / scale;
 
     return { canvasX, canvasY, mmX, mmY, clientX: e.clientX, clientY: e.clientY };
+  };
+
+  const handleCanvasTouchStart = (e: React.TouchEvent<HTMLCanvasElement>) => {
+    if (e.touches.length === 2) {
+      pcbTouchLastRef.current = null;
+      const dist = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      pcbPinchDistRef.current = dist;
+      pcbPinchZoomRef.current = zoomLevel;
+      return;
+    }
+    if (e.touches.length === 1) {
+      const t = e.touches[0];
+      pcbTouchLastRef.current = { x: t.clientX, y: t.clientY };
+      const synth = {
+        button: 0,
+        clientX: t.clientX,
+        clientY: t.clientY,
+        preventDefault: () => {},
+      } as unknown as React.MouseEvent<HTMLCanvasElement>;
+      handleCanvasMouseDown(synth);
+      // If tapping empty space in select mode, enable smooth single-finger pan
+      const coords = getCanvasCoords({ clientX: t.clientX, clientY: t.clientY });
+      if (coords && !isDraggingComp && !isDraggingHole && !isDraggingText && toolMode !== 'route') {
+        setPanStart({ x: coords.canvasX - panOffset.x, y: coords.canvasY - panOffset.y });
+      }
+    }
+  };
+
+  const handleCanvasTouchMove = (e: React.TouchEvent<HTMLCanvasElement>) => {
+    if (e.touches.length === 2 && pcbPinchDistRef.current) {
+      const dist = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      const scale = dist / pcbPinchDistRef.current;
+      setZoomLevel(Math.max(0.4, Math.min(4.0, Number((pcbPinchZoomRef.current * scale).toFixed(2)))));
+      return;
+    }
+    if (e.touches.length === 1) {
+      const t = e.touches[0];
+      const coords = getCanvasCoords({ clientX: t.clientX, clientY: t.clientY });
+      if (!coords) return;
+      if (isDraggingComp || isDraggingHole || isDraggingText || isPanning) {
+        handleCanvasMouseMove({
+          clientX: t.clientX,
+          clientY: t.clientY,
+        } as unknown as React.MouseEvent<HTMLCanvasElement>);
+      } else if (pcbTouchLastRef.current && Math.hypot(t.clientX - pcbTouchLastRef.current.x, t.clientY - pcbTouchLastRef.current.y) > 5) {
+        setIsPanning(true);
+      }
+    }
+  };
+
+  const handleCanvasTouchEnd = (e: React.TouchEvent<HTMLCanvasElement>) => {
+    if (e.touches.length < 2) {
+      pcbPinchDistRef.current = null;
+    }
+    if (e.touches.length === 0) {
+      if (pcbTouchLastRef.current && !isPanning && !isDraggingComp && !isDraggingHole && !isDraggingText) {
+        handleCanvasClick({
+          button: 0,
+          clientX: pcbTouchLastRef.current.x,
+          clientY: pcbTouchLastRef.current.y,
+        } as unknown as React.MouseEvent<HTMLCanvasElement>);
+      }
+      pcbTouchLastRef.current = null;
+      handleCanvasMouseUp();
+    }
   };
 
   const handleCanvasMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
@@ -1498,19 +1600,62 @@ export function Pcb2dEditor({
     setIsPanning(false);
   };
 
-  const handleCanvasContextMenu = (e: React.MouseEvent<HTMLCanvasElement>) => {
+  const handleCanvasContextMenu = (e: React.MouseEvent<HTMLElement>) => {
+    const targetEl = e.target as HTMLElement | null;
+    if (targetEl?.closest('button, input, textarea, select, [data-testid="pcb-context-menu"]')) {
+      return;
+    }
     e.preventDefault();
+    e.stopPropagation();
     if (routingStartPad) {
       setRoutingStartPad(null);
+      setPcbContextMenu(null);
       toast.info('Cancelled track routing');
-    } else if (selectedTrackId) {
-      setSelectedTrackId(null);
-    } else {
-      setSelectedCompId(null);
-      setSelectedPadId(null);
-      setSelectedHoleId(null);
-      setHighlightLocation(null);
+      return;
     }
+    const coords = canvasRef.current ? getCanvasCoords(e as unknown as React.MouseEvent<HTMLCanvasElement>) : null;
+    if (coords) {
+      const { mmX, mmY } = coords;
+      let hitTrack: PcbTrack | null = null;
+      for (const track of pcb.tracks) {
+        const dx = track.to.x - track.from.x;
+        const dy = track.to.y - track.from.y;
+        const lenSq = dx * dx + dy * dy;
+        if (lenSq === 0) continue;
+        const t = Math.max(0, Math.min(1, ((mmX - track.from.x) * dx + (mmY - track.from.y) * dy) / lenSq));
+        const dist = Math.hypot(mmX - (track.from.x + t * dx), mmY - (track.from.y + t * dy));
+        if (dist < Math.max(track.widthMm, 1.5)) {
+          hitTrack = track;
+          break;
+        }
+      }
+      if (hitTrack) {
+        setSelectedTrackId(hitTrack.id);
+        setSelectedCompId(null);
+        setSelectedPadId(null);
+        setPcbContextMenu({ x: e.clientX, y: e.clientY, type: 'track' });
+        return;
+      }
+      const hitComp = pcb.components?.find((c) => {
+        const compPads = pcb.pads.filter((p) => p.componentId === c.componentId);
+        if (compPads.length > 0) {
+          const xs = compPads.map((p) => p.x);
+          const ys = compPads.map((p) => p.y);
+          return mmX >= Math.min(...xs) - 2.5 && mmX <= Math.max(...xs) + 2.5 && mmY >= Math.min(...ys) - 2.5 && mmY <= Math.max(...ys) + 2.5;
+        }
+        return Math.hypot(mmX - c.x, mmY - c.y) <= 5.0;
+      });
+      if (hitComp) {
+        setSelectedCompId(hitComp.componentId);
+        setSelectedTrackId(null);
+        setSelectedPadId(null);
+        setPcbContextMenu({ x: e.clientX, y: e.clientY, type: 'comp' });
+        return;
+      }
+    }
+    setSelectedTrackId(null);
+    setSelectedCompId(null);
+    setPcbContextMenu({ x: e.clientX, y: e.clientY, type: 'canvas' });
   };
 
   const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
@@ -1746,7 +1891,14 @@ export function Pcb2dEditor({
   }, [hoveredPad, pcb.tracks, wires]);
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col bg-[#070D18] text-slate-200 select-none overflow-hidden h-full">
+    <div
+      className="flex-1 min-h-0 flex flex-col bg-[#070D18] text-slate-200 select-none overflow-hidden h-full"
+      onContextMenu={(e) => {
+        const targetEl = e.target as HTMLElement | null;
+        if (targetEl?.id === 'pcb-2d-canvas') return;
+        handleCanvasContextMenu(e);
+      }}
+    >
       {/* ---------------------------------------------------- */}
       {/* Top KiCad / Altium-Style Professional Engineering Console */}
       {/* ---------------------------------------------------- */}
@@ -2273,9 +2425,25 @@ export function Pcb2dEditor({
       {/* ---------------------------------------------------- */}
       {/* Main Canvas & Right Inspector */}
       {/* ---------------------------------------------------- */}
-      <div className="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden relative">
+      <div
+        className="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden relative"
+        onContextMenu={(e) => {
+          const targetEl = e.target as HTMLElement | null;
+          if (targetEl?.closest('button, input, textarea, select, [data-testid="pcb-context-menu"]')) return;
+          if (targetEl?.id === 'pcb-2d-canvas') return;
+          handleCanvasContextMenu(e);
+        }}
+      >
         {/* Canvas Area */}
-        <div className="flex-1 min-h-0 min-w-0 relative flex items-center justify-center p-2 bg-[#050D1A] overflow-hidden">
+        <div
+          className="flex-1 min-h-0 min-w-0 relative flex items-center justify-center p-2 bg-[#050D1A] overflow-hidden"
+          onContextMenu={(e) => {
+            const targetEl = e.target as HTMLElement | null;
+            if (targetEl?.closest('button, input, textarea, select, [data-testid="pcb-context-menu"]')) return;
+            if (targetEl?.id === 'pcb-2d-canvas') return;
+            handleCanvasContextMenu(e);
+          }}
+        >
           {/* Add Silkscreen Text Dialog Popover */}
           {isAddingText && (
             <div className="absolute top-6 left-1/2 -translate-x-1/2 z-30 bg-[#0B1528]/95 backdrop-blur-md border border-cyan-500/70 rounded-xl p-4 shadow-2xl font-mono text-xs min-w-[280px] max-w-[340px] space-y-3 animate-in fade-in zoom-in-95 duration-100">
@@ -2553,7 +2721,14 @@ export function Pcb2dEditor({
             onMouseDown={handleCanvasMouseDown}
             onMouseMove={handleCanvasMouseMove}
             onMouseUp={handleCanvasMouseUp}
-            onClick={handleCanvasClick}
+            onTouchStart={handleCanvasTouchStart}
+            onTouchMove={handleCanvasTouchMove}
+            onTouchEnd={handleCanvasTouchEnd}
+            onTouchCancel={handleCanvasTouchEnd}
+            onClick={(e) => {
+              setPcbContextMenu(null);
+              handleCanvasClick(e);
+            }}
             onContextMenu={handleCanvasContextMenu}
             style={{
               cursor:
@@ -3256,6 +3431,139 @@ export function Pcb2dEditor({
           )}
         </div>
       </div>
+
+      {/* Page-Scoped PCB Layout Right-Click Context Menu */}
+      {pcbContextMenu && (() => {
+        const left = typeof window !== 'undefined' ? Math.max(8, Math.min(window.innerWidth - 205, pcbContextMenu.x)) : pcbContextMenu.x;
+        const top = typeof window !== 'undefined' ? Math.max(8, Math.min(window.innerHeight - 250, pcbContextMenu.y)) : pcbContextMenu.y;
+        return (
+          <div
+            data-testid="pcb-context-menu"
+            className="fixed z-50 w-48 bg-[#0B1528] border border-slate-700 rounded-lg shadow-2xl p-1.5 font-mono text-xs text-slate-200 flex flex-col gap-0.5"
+            style={{ left: `${left}px`, top: `${top}px` }}
+            onMouseDown={(e) => e.stopPropagation()}
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => e.stopPropagation()}
+            onContextMenu={(e) => e.preventDefault()}
+          >
+            <div className="px-2 py-1 text-[10px] text-cyan-400 font-bold uppercase tracking-wider border-b border-slate-800">
+              {pcbContextMenu.type === 'comp'
+                ? 'PCB Footprint Actions'
+                : pcbContextMenu.type === 'track'
+                ? 'PCB Track Actions'
+                : 'PCB Layout Tools'}
+            </div>
+
+            {pcbContextMenu.type === 'comp' && selectedCompId && (
+              <button
+                type="button"
+                onClick={() => {
+                  handleRotateSelectedComponent();
+                  setPcbContextMenu(null);
+                }}
+                className="w-full text-left px-2 py-1.5 rounded hover:bg-slate-800 hover:text-cyan-300 cursor-pointer"
+              >
+                Rotate Footprint 90° (R)
+              </button>
+            )}
+
+            {pcbContextMenu.type === 'track' && selectedTrackId && onUpdatePcb && (
+              <button
+                type="button"
+                onClick={() => {
+                  onUpdatePcb({ ...pcb, tracks: pcb.tracks.filter((t) => t.id !== selectedTrackId) });
+                  setSelectedTrackId(null);
+                  setPcbContextMenu(null);
+                  toast.success('Copper track deleted');
+                }}
+                className="w-full text-left px-2 py-1.5 rounded hover:bg-red-950/60 text-red-400 cursor-pointer"
+              >
+                Delete Copper Track [Del]
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => {
+                setToolMode('select');
+                setRoutingStartPad(null);
+                setPcbContextMenu(null);
+              }}
+              className="w-full text-left px-2 py-1.5 rounded hover:bg-slate-800 hover:text-cyan-300 flex items-center justify-between cursor-pointer"
+            >
+              <span>Select &amp; Move</span>
+              <span className="text-[10px] text-slate-500">V</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setToolMode('route');
+                setRoutingStartPad(null);
+                setPcbContextMenu(null);
+              }}
+              className="w-full text-left px-2 py-1.5 rounded hover:bg-slate-800 hover:text-cyan-300 flex items-center justify-between cursor-pointer"
+            >
+              <span>Route Copper Track</span>
+              <span className="text-[10px] text-slate-500">X</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setToolMode('via');
+                setRoutingStartPad(null);
+                setPcbContextMenu(null);
+              }}
+              className="w-full text-left px-2 py-1.5 rounded hover:bg-slate-800 hover:text-cyan-300 cursor-pointer"
+            >
+              Place Through-Hole Via
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveLayer((prev) => (prev === 'top_copper' ? 'bottom_copper' : 'top_copper'));
+                setPcbContextMenu(null);
+              }}
+              className="w-full text-left px-2 py-1.5 rounded hover:bg-slate-800 hover:text-cyan-300 cursor-pointer"
+            >
+              Switch Layer ({activeLayer === 'top_copper' ? 'Bottom Cu' : 'Top Cu'})
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                handleAutoRoute();
+                setPcbContextMenu(null);
+              }}
+              className="w-full text-left px-2 py-1.5 rounded hover:bg-slate-800 text-emerald-400 cursor-pointer"
+            >
+              Auto-Route PCB Traces
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const violations = DrcEngine.runChecks(pcb, { wires });
+                setDrcViolations(violations);
+                setSidebarTab('drc');
+                setPcbContextMenu(null);
+                toast.info(`DRC Check complete: ${violations.length} finding(s)`);
+              }}
+              className="w-full text-left px-2 py-1.5 rounded hover:bg-slate-800 text-amber-300 cursor-pointer"
+            >
+              Run DRC Check
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setZoomLevel(1.0);
+                setPanOffset({ x: 0, y: 0 });
+                setPcbContextMenu(null);
+              }}
+              className="w-full text-left px-2 py-1.5 rounded hover:bg-slate-800 hover:text-slate-100 border-t border-slate-800 mt-0.5 cursor-pointer"
+            >
+              Reset PCB Zoom (100%)
+            </button>
+          </div>
+        );
+      })()}
     </div>
   );
 }

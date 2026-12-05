@@ -5,2627 +5,2627 @@ import type { ComponentTaxonomyEntry } from './types';
 
 export const SENSOR_SECTION_01_ENTRIES: ComponentTaxonomyEntry[] = [
   {
-  "templateId": "sensor_01_rtd_01",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_TEMPERATURE",
-  "name": "Resistance Temperature Detectors (RTD) Item 01 (RTD-0101)",
-  "componentName": "Resistance Temperature Detectors (RTD) Item 01 (RTD-0101)",
-  "designatorPrefix": "S",
-  "category": "sensors",
-  "subCategory": "Resistance Temperature Detectors (RTD)",
-  "familyType": "A. Resistance Temperature Detectors (RTD)",
-  "subType": "Resistance Temperature Detectors (RTD)",
-  "subSubType": "Resistance Temperature Detectors (RTD) Item 01 (RTD-0101)",
-  "series": "RTD",
-  "libraryTier": "real",
-  "manufacturer": "Honeywell / TE Connectivity",
-  "partNumber": "RTD-0101",
-  "manufacturerPartNumber": "RTD-0101",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=RTD-0101",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "THT",
-  "mountingType": "THT",
-  "footprint": "RTD_2Pin",
-  "defaultValue": "Resistance Temperature Detectors (RTD) Item 01 (RTD-0101)",
-  "defaultParams": {
-    "id": "rtd_01",
+    "templateId": "sensor_01_rtd_01",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_TEMPERATURE",
     "name": "Resistance Temperature Detectors (RTD) Item 01 (RTD-0101)",
-    "mfr": "Honeywell / TE Connectivity",
-    "sensingPrinciple": "Platinum Thin-Film RTD",
-    "measurementParameter": "Temperature",
-    "measurementRange": "-200°C to +850°C",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "Analog Voltage",
-    "interfaceProtocol": "Analog",
-    "pkg": "RTD_2Pin",
-    "mt": "THT"
-  },
-  "datasheetRatings": {
-    "id": "rtd_01",
-    "name": "Resistance Temperature Detectors (RTD) Item 01 (RTD-0101)",
-    "mfr": "Honeywell / TE Connectivity",
+    "componentName": "Resistance Temperature Detectors (RTD) Item 01 (RTD-0101)",
+    "designatorPrefix": "S",
+    "category": "sensors",
+    "subCategory": "Resistance Temperature Detectors (RTD)",
+    "familyType": "A. Resistance Temperature Detectors (RTD)",
+    "subType": "Resistance Temperature Detectors (RTD)",
+    "subSubType": "Resistance Temperature Detectors (RTD) Item 01 (RTD-0101)",
+    "series": "RTD",
+    "libraryTier": "real",
+    "manufacturer": "Honeywell / TE Connectivity",
     "partNumber": "RTD-0101",
-    "series": "RTD",
-    "sensingPrinciple": "Platinum Thin-Film RTD",
-    "measurementParameter": "Temperature",
-    "measurementRange": "-200°C to +850°C",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "Analog Voltage",
-    "interfaceProtocol": "Analog",
-    "pkg": "RTD_2Pin",
-    "mt": "THT"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "1",
-      "x": -20,
-      "y": 0,
-      "pinType": "passive"
-    },
-    {
-      "id": "2",
-      "name": "2",
-      "x": 20,
-      "y": 0,
-      "pinType": "passive"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "RTD-0101",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=RTD-0101",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "THT",
-    "packageCode": "RTD_2Pin",
     "mountingType": "THT",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 2.54,
-    "dimensionsMm": {
-      "width": 3,
-      "height": 15,
-      "depth": 3
+    "footprint": "RTD_2Pin",
+    "defaultValue": "Resistance Temperature Detectors (RTD) Item 01 (RTD-0101)",
+    "defaultParams": {
+      "id": "rtd_01",
+      "name": "Resistance Temperature Detectors (RTD) Item 01 (RTD-0101)",
+      "mfr": "Honeywell / TE Connectivity",
+      "sensingPrinciple": "Platinum Thin-Film RTD",
+      "measurementParameter": "Temperature",
+      "measurementRange": "-200°C to +850°C",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "Analog Voltage",
+      "interfaceProtocol": "Analog",
+      "pkg": "RTD_2Pin",
+      "mt": "THT"
     },
-    "bodyDimensionsMm": {
-      "width": 3,
-      "depth": 3,
-      "height": 6
+    "datasheetRatings": {
+      "id": "rtd_01",
+      "name": "Resistance Temperature Detectors (RTD) Item 01 (RTD-0101)",
+      "mfr": "Honeywell / TE Connectivity",
+      "partNumber": "RTD-0101",
+      "series": "RTD",
+      "sensingPrinciple": "Platinum Thin-Film RTD",
+      "measurementParameter": "Temperature",
+      "measurementRange": "-200°C to +850°C",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "Analog Voltage",
+      "interfaceProtocol": "Analog",
+      "pkg": "RTD_2Pin",
+      "mt": "THT"
     },
-    "courtyardMm": {
-      "width": 5,
-      "depth": 5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -1.27,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "1",
+        "name": "1",
+        "x": -20,
+        "y": 0,
+        "pinType": "passive"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": 1.27,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "2",
+        "name": "2",
+        "x": 20,
+        "y": 0,
+        "pinType": "passive"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "THT",
+      "packageCode": "RTD_2Pin",
+      "mountingType": "THT",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 2.54,
+      "dimensionsMm": {
+        "width": 3,
+        "height": 15,
+        "depth": 3
+      },
+      "bodyDimensionsMm": {
+        "width": 3,
+        "depth": 3,
+        "height": 6
+      },
+      "courtyardMm": {
+        "width": 5,
+        "depth": 5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -1.27,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": 1.27,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Resistance Temperature Detectors (RTD) Item 01 (RTD-0101). Sensing Principle: Platinum Thin-Film RTD. Range: -200°C to +850°C. Package: RTD_2Pin."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Resistance Temperature Detectors (RTD) Item 01 (RTD-0101). Sensing Principle: Platinum Thin-Film RTD. Range: -200°C to +850°C. Package: RTD_2Pin."
-},
   {
-  "templateId": "sensor_01_rtd_02",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_TEMPERATURE",
-  "name": "Resistance Temperature Detectors (RTD) Item 02 (RTD-0102)",
-  "componentName": "Resistance Temperature Detectors (RTD) Item 02 (RTD-0102)",
-  "designatorPrefix": "S",
-  "category": "sensors",
-  "subCategory": "Resistance Temperature Detectors (RTD)",
-  "familyType": "A. Resistance Temperature Detectors (RTD)",
-  "subType": "Resistance Temperature Detectors (RTD)",
-  "subSubType": "Resistance Temperature Detectors (RTD) Item 02 (RTD-0102)",
-  "series": "RTD",
-  "libraryTier": "real",
-  "manufacturer": "Honeywell / TE Connectivity",
-  "partNumber": "RTD-0102",
-  "manufacturerPartNumber": "RTD-0102",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=RTD-0102",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "THT",
-  "mountingType": "THT",
-  "footprint": "RTD_2Pin",
-  "defaultValue": "Resistance Temperature Detectors (RTD) Item 02 (RTD-0102)",
-  "defaultParams": {
-    "id": "rtd_02",
+    "templateId": "sensor_01_rtd_02",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_TEMPERATURE",
     "name": "Resistance Temperature Detectors (RTD) Item 02 (RTD-0102)",
-    "mfr": "Honeywell / TE Connectivity",
-    "sensingPrinciple": "Platinum Thin-Film RTD",
-    "measurementParameter": "Temperature",
-    "measurementRange": "-200°C to +850°C",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "Analog Voltage",
-    "interfaceProtocol": "Analog",
-    "pkg": "RTD_2Pin",
-    "mt": "THT"
-  },
-  "datasheetRatings": {
-    "id": "rtd_02",
-    "name": "Resistance Temperature Detectors (RTD) Item 02 (RTD-0102)",
-    "mfr": "Honeywell / TE Connectivity",
+    "componentName": "Resistance Temperature Detectors (RTD) Item 02 (RTD-0102)",
+    "designatorPrefix": "S",
+    "category": "sensors",
+    "subCategory": "Resistance Temperature Detectors (RTD)",
+    "familyType": "A. Resistance Temperature Detectors (RTD)",
+    "subType": "Resistance Temperature Detectors (RTD)",
+    "subSubType": "Resistance Temperature Detectors (RTD) Item 02 (RTD-0102)",
+    "series": "RTD",
+    "libraryTier": "real",
+    "manufacturer": "Honeywell / TE Connectivity",
     "partNumber": "RTD-0102",
-    "series": "RTD",
-    "sensingPrinciple": "Platinum Thin-Film RTD",
-    "measurementParameter": "Temperature",
-    "measurementRange": "-200°C to +850°C",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "Analog Voltage",
-    "interfaceProtocol": "Analog",
-    "pkg": "RTD_2Pin",
-    "mt": "THT"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "1",
-      "x": -20,
-      "y": 0,
-      "pinType": "passive"
-    },
-    {
-      "id": "2",
-      "name": "2",
-      "x": 20,
-      "y": 0,
-      "pinType": "passive"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "RTD-0102",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=RTD-0102",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "THT",
-    "packageCode": "RTD_2Pin",
     "mountingType": "THT",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 2.54,
-    "dimensionsMm": {
-      "width": 3,
-      "height": 15,
-      "depth": 3
+    "footprint": "RTD_2Pin",
+    "defaultValue": "Resistance Temperature Detectors (RTD) Item 02 (RTD-0102)",
+    "defaultParams": {
+      "id": "rtd_02",
+      "name": "Resistance Temperature Detectors (RTD) Item 02 (RTD-0102)",
+      "mfr": "Honeywell / TE Connectivity",
+      "sensingPrinciple": "Platinum Thin-Film RTD",
+      "measurementParameter": "Temperature",
+      "measurementRange": "-200°C to +850°C",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "Analog Voltage",
+      "interfaceProtocol": "Analog",
+      "pkg": "RTD_2Pin",
+      "mt": "THT"
     },
-    "bodyDimensionsMm": {
-      "width": 3,
-      "depth": 3,
-      "height": 6
+    "datasheetRatings": {
+      "id": "rtd_02",
+      "name": "Resistance Temperature Detectors (RTD) Item 02 (RTD-0102)",
+      "mfr": "Honeywell / TE Connectivity",
+      "partNumber": "RTD-0102",
+      "series": "RTD",
+      "sensingPrinciple": "Platinum Thin-Film RTD",
+      "measurementParameter": "Temperature",
+      "measurementRange": "-200°C to +850°C",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "Analog Voltage",
+      "interfaceProtocol": "Analog",
+      "pkg": "RTD_2Pin",
+      "mt": "THT"
     },
-    "courtyardMm": {
-      "width": 5,
-      "depth": 5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -1.27,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "1",
+        "name": "1",
+        "x": -20,
+        "y": 0,
+        "pinType": "passive"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": 1.27,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "2",
+        "name": "2",
+        "x": 20,
+        "y": 0,
+        "pinType": "passive"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "THT",
+      "packageCode": "RTD_2Pin",
+      "mountingType": "THT",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 2.54,
+      "dimensionsMm": {
+        "width": 3,
+        "height": 15,
+        "depth": 3
+      },
+      "bodyDimensionsMm": {
+        "width": 3,
+        "depth": 3,
+        "height": 6
+      },
+      "courtyardMm": {
+        "width": 5,
+        "depth": 5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -1.27,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": 1.27,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Resistance Temperature Detectors (RTD) Item 02 (RTD-0102). Sensing Principle: Platinum Thin-Film RTD. Range: -200°C to +850°C. Package: RTD_2Pin."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Resistance Temperature Detectors (RTD) Item 02 (RTD-0102). Sensing Principle: Platinum Thin-Film RTD. Range: -200°C to +850°C. Package: RTD_2Pin."
-},
   {
-  "templateId": "sensor_01_rtd_03",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_TEMPERATURE",
-  "name": "Resistance Temperature Detectors (RTD) Item 03 (RTD-0103)",
-  "componentName": "Resistance Temperature Detectors (RTD) Item 03 (RTD-0103)",
-  "designatorPrefix": "S",
-  "category": "sensors",
-  "subCategory": "Resistance Temperature Detectors (RTD)",
-  "familyType": "A. Resistance Temperature Detectors (RTD)",
-  "subType": "Resistance Temperature Detectors (RTD)",
-  "subSubType": "Resistance Temperature Detectors (RTD) Item 03 (RTD-0103)",
-  "series": "RTD",
-  "libraryTier": "real",
-  "manufacturer": "Honeywell / TE Connectivity",
-  "partNumber": "RTD-0103",
-  "manufacturerPartNumber": "RTD-0103",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=RTD-0103",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "SMD",
-  "mountingType": "SMD",
-  "footprint": "SMD_1206_Sensor",
-  "defaultValue": "Resistance Temperature Detectors (RTD) Item 03 (RTD-0103)",
-  "defaultParams": {
-    "id": "rtd_03",
+    "templateId": "sensor_01_rtd_03",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_TEMPERATURE",
     "name": "Resistance Temperature Detectors (RTD) Item 03 (RTD-0103)",
-    "mfr": "Honeywell / TE Connectivity",
-    "sensingPrinciple": "Platinum Thin-Film RTD",
-    "measurementParameter": "Temperature",
-    "measurementRange": "-200°C to +850°C",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "Analog Voltage",
-    "interfaceProtocol": "Analog",
-    "pkg": "SMD_1206_Sensor",
-    "mt": "SMD"
-  },
-  "datasheetRatings": {
-    "id": "rtd_03",
-    "name": "Resistance Temperature Detectors (RTD) Item 03 (RTD-0103)",
-    "mfr": "Honeywell / TE Connectivity",
+    "componentName": "Resistance Temperature Detectors (RTD) Item 03 (RTD-0103)",
+    "designatorPrefix": "S",
+    "category": "sensors",
+    "subCategory": "Resistance Temperature Detectors (RTD)",
+    "familyType": "A. Resistance Temperature Detectors (RTD)",
+    "subType": "Resistance Temperature Detectors (RTD)",
+    "subSubType": "Resistance Temperature Detectors (RTD) Item 03 (RTD-0103)",
+    "series": "RTD",
+    "libraryTier": "real",
+    "manufacturer": "Honeywell / TE Connectivity",
     "partNumber": "RTD-0103",
-    "series": "RTD",
-    "sensingPrinciple": "Platinum Thin-Film RTD",
-    "measurementParameter": "Temperature",
-    "measurementRange": "-200°C to +850°C",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "Analog Voltage",
-    "interfaceProtocol": "Analog",
-    "pkg": "SMD_1206_Sensor",
-    "mt": "SMD"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "1",
-      "x": -20,
-      "y": 0,
-      "pinType": "passive"
-    },
-    {
-      "id": "2",
-      "name": "2",
-      "x": 20,
-      "y": 0,
-      "pinType": "passive"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "RTD-0103",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=RTD-0103",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "SMD",
-    "packageCode": "SMD_1206_Sensor",
     "mountingType": "SMD",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 1.27,
-    "dimensionsMm": {
-      "width": 10,
-      "height": 6,
-      "depth": 10
+    "footprint": "SMD_1206_Sensor",
+    "defaultValue": "Resistance Temperature Detectors (RTD) Item 03 (RTD-0103)",
+    "defaultParams": {
+      "id": "rtd_03",
+      "name": "Resistance Temperature Detectors (RTD) Item 03 (RTD-0103)",
+      "mfr": "Honeywell / TE Connectivity",
+      "sensingPrinciple": "Platinum Thin-Film RTD",
+      "measurementParameter": "Temperature",
+      "measurementRange": "-200°C to +850°C",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "Analog Voltage",
+      "interfaceProtocol": "Analog",
+      "pkg": "SMD_1206_Sensor",
+      "mt": "SMD"
     },
-    "bodyDimensionsMm": {
-      "width": 8,
-      "depth": 8,
-      "height": 6
+    "datasheetRatings": {
+      "id": "rtd_03",
+      "name": "Resistance Temperature Detectors (RTD) Item 03 (RTD-0103)",
+      "mfr": "Honeywell / TE Connectivity",
+      "partNumber": "RTD-0103",
+      "series": "RTD",
+      "sensingPrinciple": "Platinum Thin-Film RTD",
+      "measurementParameter": "Temperature",
+      "measurementRange": "-200°C to +850°C",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "Analog Voltage",
+      "interfaceProtocol": "Analog",
+      "pkg": "SMD_1206_Sensor",
+      "mt": "SMD"
     },
-    "courtyardMm": {
-      "width": 12,
-      "depth": 12,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -1.2,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "1",
+        "name": "1",
+        "x": -20,
+        "y": 0,
+        "pinType": "passive"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": 1.2,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "2",
+        "name": "2",
+        "x": 20,
+        "y": 0,
+        "pinType": "passive"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "SMD",
+      "packageCode": "SMD_1206_Sensor",
+      "mountingType": "SMD",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 1.27,
+      "dimensionsMm": {
+        "width": 10,
+        "height": 6,
+        "depth": 10
+      },
+      "bodyDimensionsMm": {
+        "width": 8,
+        "depth": 8,
+        "height": 6
+      },
+      "courtyardMm": {
+        "width": 12,
+        "depth": 12,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -1.2,
+          "yMm": 0,
+          "drillMm": 0,
+          "padDiameterMm": 1.2,
+          "shape": "rect"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": 1.2,
+          "yMm": 0,
+          "drillMm": 0,
+          "padDiameterMm": 1.2,
+          "shape": "rect"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Resistance Temperature Detectors (RTD) Item 03 (RTD-0103). Sensing Principle: Platinum Thin-Film RTD. Range: -200°C to +850°C. Package: SMD_1206_Sensor."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Resistance Temperature Detectors (RTD) Item 03 (RTD-0103). Sensing Principle: Platinum Thin-Film RTD. Range: -200°C to +850°C. Package: SMD_1206_Sensor."
-},
   {
-  "templateId": "sensor_01_rtd_04",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_TEMPERATURE",
-  "name": "Resistance Temperature Detectors (RTD) Item 04 (RTD-0104)",
-  "componentName": "Resistance Temperature Detectors (RTD) Item 04 (RTD-0104)",
-  "designatorPrefix": "S",
-  "category": "sensors",
-  "subCategory": "Resistance Temperature Detectors (RTD)",
-  "familyType": "A. Resistance Temperature Detectors (RTD)",
-  "subType": "Resistance Temperature Detectors (RTD)",
-  "subSubType": "Resistance Temperature Detectors (RTD) Item 04 (RTD-0104)",
-  "series": "RTD",
-  "libraryTier": "real",
-  "manufacturer": "Honeywell / TE Connectivity",
-  "partNumber": "RTD-0104",
-  "manufacturerPartNumber": "RTD-0104",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=RTD-0104",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "THT",
-  "mountingType": "THT",
-  "footprint": "RTD_2Pin",
-  "defaultValue": "Resistance Temperature Detectors (RTD) Item 04 (RTD-0104)",
-  "defaultParams": {
-    "id": "rtd_04",
+    "templateId": "sensor_01_rtd_04",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_TEMPERATURE",
     "name": "Resistance Temperature Detectors (RTD) Item 04 (RTD-0104)",
-    "mfr": "Honeywell / TE Connectivity",
-    "sensingPrinciple": "Platinum Thin-Film RTD",
-    "measurementParameter": "Temperature",
-    "measurementRange": "-200°C to +850°C",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "Analog Voltage",
-    "interfaceProtocol": "Analog",
-    "pkg": "RTD_2Pin",
-    "mt": "THT"
-  },
-  "datasheetRatings": {
-    "id": "rtd_04",
-    "name": "Resistance Temperature Detectors (RTD) Item 04 (RTD-0104)",
-    "mfr": "Honeywell / TE Connectivity",
+    "componentName": "Resistance Temperature Detectors (RTD) Item 04 (RTD-0104)",
+    "designatorPrefix": "S",
+    "category": "sensors",
+    "subCategory": "Resistance Temperature Detectors (RTD)",
+    "familyType": "A. Resistance Temperature Detectors (RTD)",
+    "subType": "Resistance Temperature Detectors (RTD)",
+    "subSubType": "Resistance Temperature Detectors (RTD) Item 04 (RTD-0104)",
+    "series": "RTD",
+    "libraryTier": "real",
+    "manufacturer": "Honeywell / TE Connectivity",
     "partNumber": "RTD-0104",
-    "series": "RTD",
-    "sensingPrinciple": "Platinum Thin-Film RTD",
-    "measurementParameter": "Temperature",
-    "measurementRange": "-200°C to +850°C",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "Analog Voltage",
-    "interfaceProtocol": "Analog",
-    "pkg": "RTD_2Pin",
-    "mt": "THT"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "1",
-      "x": -20,
-      "y": 0,
-      "pinType": "passive"
-    },
-    {
-      "id": "2",
-      "name": "2",
-      "x": 20,
-      "y": 0,
-      "pinType": "passive"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "RTD-0104",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=RTD-0104",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "THT",
-    "packageCode": "RTD_2Pin",
     "mountingType": "THT",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 2.54,
-    "dimensionsMm": {
-      "width": 3,
-      "height": 15,
-      "depth": 3
+    "footprint": "RTD_2Pin",
+    "defaultValue": "Resistance Temperature Detectors (RTD) Item 04 (RTD-0104)",
+    "defaultParams": {
+      "id": "rtd_04",
+      "name": "Resistance Temperature Detectors (RTD) Item 04 (RTD-0104)",
+      "mfr": "Honeywell / TE Connectivity",
+      "sensingPrinciple": "Platinum Thin-Film RTD",
+      "measurementParameter": "Temperature",
+      "measurementRange": "-200°C to +850°C",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "Analog Voltage",
+      "interfaceProtocol": "Analog",
+      "pkg": "RTD_2Pin",
+      "mt": "THT"
     },
-    "bodyDimensionsMm": {
-      "width": 3,
-      "depth": 3,
-      "height": 6
+    "datasheetRatings": {
+      "id": "rtd_04",
+      "name": "Resistance Temperature Detectors (RTD) Item 04 (RTD-0104)",
+      "mfr": "Honeywell / TE Connectivity",
+      "partNumber": "RTD-0104",
+      "series": "RTD",
+      "sensingPrinciple": "Platinum Thin-Film RTD",
+      "measurementParameter": "Temperature",
+      "measurementRange": "-200°C to +850°C",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "Analog Voltage",
+      "interfaceProtocol": "Analog",
+      "pkg": "RTD_2Pin",
+      "mt": "THT"
     },
-    "courtyardMm": {
-      "width": 5,
-      "depth": 5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -1.27,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "1",
+        "name": "1",
+        "x": -20,
+        "y": 0,
+        "pinType": "passive"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": 1.27,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "2",
+        "name": "2",
+        "x": 20,
+        "y": 0,
+        "pinType": "passive"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "THT",
+      "packageCode": "RTD_2Pin",
+      "mountingType": "THT",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 2.54,
+      "dimensionsMm": {
+        "width": 3,
+        "height": 15,
+        "depth": 3
+      },
+      "bodyDimensionsMm": {
+        "width": 3,
+        "depth": 3,
+        "height": 6
+      },
+      "courtyardMm": {
+        "width": 5,
+        "depth": 5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -1.27,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": 1.27,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Resistance Temperature Detectors (RTD) Item 04 (RTD-0104). Sensing Principle: Platinum Thin-Film RTD. Range: -200°C to +850°C. Package: RTD_2Pin."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Resistance Temperature Detectors (RTD) Item 04 (RTD-0104). Sensing Principle: Platinum Thin-Film RTD. Range: -200°C to +850°C. Package: RTD_2Pin."
-},
   {
-  "templateId": "sensor_01_rtd_05",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_TEMPERATURE",
-  "name": "Resistance Temperature Detectors (RTD) Item 05 (RTD-0105)",
-  "componentName": "Resistance Temperature Detectors (RTD) Item 05 (RTD-0105)",
-  "designatorPrefix": "S",
-  "category": "sensors",
-  "subCategory": "Resistance Temperature Detectors (RTD)",
-  "familyType": "A. Resistance Temperature Detectors (RTD)",
-  "subType": "Resistance Temperature Detectors (RTD)",
-  "subSubType": "Resistance Temperature Detectors (RTD) Item 05 (RTD-0105)",
-  "series": "RTD",
-  "libraryTier": "real",
-  "manufacturer": "Honeywell / TE Connectivity",
-  "partNumber": "RTD-0105",
-  "manufacturerPartNumber": "RTD-0105",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=RTD-0105",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "THT",
-  "mountingType": "THT",
-  "footprint": "RTD_2Pin",
-  "defaultValue": "Resistance Temperature Detectors (RTD) Item 05 (RTD-0105)",
-  "defaultParams": {
-    "id": "rtd_05",
+    "templateId": "sensor_01_rtd_05",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_TEMPERATURE",
     "name": "Resistance Temperature Detectors (RTD) Item 05 (RTD-0105)",
-    "mfr": "Honeywell / TE Connectivity",
-    "sensingPrinciple": "Platinum Thin-Film RTD",
-    "measurementParameter": "Temperature",
-    "measurementRange": "-200°C to +850°C",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "Analog Voltage",
-    "interfaceProtocol": "Analog",
-    "pkg": "RTD_2Pin",
-    "mt": "THT"
-  },
-  "datasheetRatings": {
-    "id": "rtd_05",
-    "name": "Resistance Temperature Detectors (RTD) Item 05 (RTD-0105)",
-    "mfr": "Honeywell / TE Connectivity",
+    "componentName": "Resistance Temperature Detectors (RTD) Item 05 (RTD-0105)",
+    "designatorPrefix": "S",
+    "category": "sensors",
+    "subCategory": "Resistance Temperature Detectors (RTD)",
+    "familyType": "A. Resistance Temperature Detectors (RTD)",
+    "subType": "Resistance Temperature Detectors (RTD)",
+    "subSubType": "Resistance Temperature Detectors (RTD) Item 05 (RTD-0105)",
+    "series": "RTD",
+    "libraryTier": "real",
+    "manufacturer": "Honeywell / TE Connectivity",
     "partNumber": "RTD-0105",
-    "series": "RTD",
-    "sensingPrinciple": "Platinum Thin-Film RTD",
-    "measurementParameter": "Temperature",
-    "measurementRange": "-200°C to +850°C",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "Analog Voltage",
-    "interfaceProtocol": "Analog",
-    "pkg": "RTD_2Pin",
-    "mt": "THT"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "1",
-      "x": -20,
-      "y": 0,
-      "pinType": "passive"
-    },
-    {
-      "id": "2",
-      "name": "2",
-      "x": 20,
-      "y": 0,
-      "pinType": "passive"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "RTD-0105",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=RTD-0105",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "THT",
-    "packageCode": "RTD_2Pin",
     "mountingType": "THT",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 2.54,
-    "dimensionsMm": {
-      "width": 3,
-      "height": 15,
-      "depth": 3
+    "footprint": "RTD_2Pin",
+    "defaultValue": "Resistance Temperature Detectors (RTD) Item 05 (RTD-0105)",
+    "defaultParams": {
+      "id": "rtd_05",
+      "name": "Resistance Temperature Detectors (RTD) Item 05 (RTD-0105)",
+      "mfr": "Honeywell / TE Connectivity",
+      "sensingPrinciple": "Platinum Thin-Film RTD",
+      "measurementParameter": "Temperature",
+      "measurementRange": "-200°C to +850°C",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "Analog Voltage",
+      "interfaceProtocol": "Analog",
+      "pkg": "RTD_2Pin",
+      "mt": "THT"
     },
-    "bodyDimensionsMm": {
-      "width": 3,
-      "depth": 3,
-      "height": 6
+    "datasheetRatings": {
+      "id": "rtd_05",
+      "name": "Resistance Temperature Detectors (RTD) Item 05 (RTD-0105)",
+      "mfr": "Honeywell / TE Connectivity",
+      "partNumber": "RTD-0105",
+      "series": "RTD",
+      "sensingPrinciple": "Platinum Thin-Film RTD",
+      "measurementParameter": "Temperature",
+      "measurementRange": "-200°C to +850°C",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "Analog Voltage",
+      "interfaceProtocol": "Analog",
+      "pkg": "RTD_2Pin",
+      "mt": "THT"
     },
-    "courtyardMm": {
-      "width": 5,
-      "depth": 5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -1.27,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "1",
+        "name": "1",
+        "x": -20,
+        "y": 0,
+        "pinType": "passive"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": 1.27,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "2",
+        "name": "2",
+        "x": 20,
+        "y": 0,
+        "pinType": "passive"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "THT",
+      "packageCode": "RTD_2Pin",
+      "mountingType": "THT",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 2.54,
+      "dimensionsMm": {
+        "width": 3,
+        "height": 15,
+        "depth": 3
+      },
+      "bodyDimensionsMm": {
+        "width": 3,
+        "depth": 3,
+        "height": 6
+      },
+      "courtyardMm": {
+        "width": 5,
+        "depth": 5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -1.27,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": 1.27,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Resistance Temperature Detectors (RTD) Item 05 (RTD-0105). Sensing Principle: Platinum Thin-Film RTD. Range: -200°C to +850°C. Package: RTD_2Pin."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Resistance Temperature Detectors (RTD) Item 05 (RTD-0105). Sensing Principle: Platinum Thin-Film RTD. Range: -200°C to +850°C. Package: RTD_2Pin."
-},
   {
-  "templateId": "sensor_01_rtd_06",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_TEMPERATURE",
-  "name": "Resistance Temperature Detectors (RTD) Item 06 (RTD-0106)",
-  "componentName": "Resistance Temperature Detectors (RTD) Item 06 (RTD-0106)",
-  "designatorPrefix": "S",
-  "category": "sensors",
-  "subCategory": "Resistance Temperature Detectors (RTD)",
-  "familyType": "A. Resistance Temperature Detectors (RTD)",
-  "subType": "Resistance Temperature Detectors (RTD)",
-  "subSubType": "Resistance Temperature Detectors (RTD) Item 06 (RTD-0106)",
-  "series": "RTD",
-  "libraryTier": "real",
-  "manufacturer": "Honeywell / TE Connectivity",
-  "partNumber": "RTD-0106",
-  "manufacturerPartNumber": "RTD-0106",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=RTD-0106",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "SMD",
-  "mountingType": "SMD",
-  "footprint": "SMD_1206_Sensor",
-  "defaultValue": "Resistance Temperature Detectors (RTD) Item 06 (RTD-0106)",
-  "defaultParams": {
-    "id": "rtd_06",
+    "templateId": "sensor_01_rtd_06",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_TEMPERATURE",
     "name": "Resistance Temperature Detectors (RTD) Item 06 (RTD-0106)",
-    "mfr": "Honeywell / TE Connectivity",
-    "sensingPrinciple": "Platinum Thin-Film RTD",
-    "measurementParameter": "Temperature",
-    "measurementRange": "-200°C to +850°C",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "Analog Voltage",
-    "interfaceProtocol": "Analog",
-    "pkg": "SMD_1206_Sensor",
-    "mt": "SMD"
-  },
-  "datasheetRatings": {
-    "id": "rtd_06",
-    "name": "Resistance Temperature Detectors (RTD) Item 06 (RTD-0106)",
-    "mfr": "Honeywell / TE Connectivity",
+    "componentName": "Resistance Temperature Detectors (RTD) Item 06 (RTD-0106)",
+    "designatorPrefix": "S",
+    "category": "sensors",
+    "subCategory": "Resistance Temperature Detectors (RTD)",
+    "familyType": "A. Resistance Temperature Detectors (RTD)",
+    "subType": "Resistance Temperature Detectors (RTD)",
+    "subSubType": "Resistance Temperature Detectors (RTD) Item 06 (RTD-0106)",
+    "series": "RTD",
+    "libraryTier": "real",
+    "manufacturer": "Honeywell / TE Connectivity",
     "partNumber": "RTD-0106",
-    "series": "RTD",
-    "sensingPrinciple": "Platinum Thin-Film RTD",
-    "measurementParameter": "Temperature",
-    "measurementRange": "-200°C to +850°C",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "Analog Voltage",
-    "interfaceProtocol": "Analog",
-    "pkg": "SMD_1206_Sensor",
-    "mt": "SMD"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "1",
-      "x": -20,
-      "y": 0,
-      "pinType": "passive"
-    },
-    {
-      "id": "2",
-      "name": "2",
-      "x": 20,
-      "y": 0,
-      "pinType": "passive"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "RTD-0106",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=RTD-0106",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "SMD",
-    "packageCode": "SMD_1206_Sensor",
     "mountingType": "SMD",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 1.27,
-    "dimensionsMm": {
-      "width": 10,
-      "height": 6,
-      "depth": 10
+    "footprint": "SMD_1206_Sensor",
+    "defaultValue": "Resistance Temperature Detectors (RTD) Item 06 (RTD-0106)",
+    "defaultParams": {
+      "id": "rtd_06",
+      "name": "Resistance Temperature Detectors (RTD) Item 06 (RTD-0106)",
+      "mfr": "Honeywell / TE Connectivity",
+      "sensingPrinciple": "Platinum Thin-Film RTD",
+      "measurementParameter": "Temperature",
+      "measurementRange": "-200°C to +850°C",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "Analog Voltage",
+      "interfaceProtocol": "Analog",
+      "pkg": "SMD_1206_Sensor",
+      "mt": "SMD"
     },
-    "bodyDimensionsMm": {
-      "width": 8,
-      "depth": 8,
-      "height": 6
+    "datasheetRatings": {
+      "id": "rtd_06",
+      "name": "Resistance Temperature Detectors (RTD) Item 06 (RTD-0106)",
+      "mfr": "Honeywell / TE Connectivity",
+      "partNumber": "RTD-0106",
+      "series": "RTD",
+      "sensingPrinciple": "Platinum Thin-Film RTD",
+      "measurementParameter": "Temperature",
+      "measurementRange": "-200°C to +850°C",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "Analog Voltage",
+      "interfaceProtocol": "Analog",
+      "pkg": "SMD_1206_Sensor",
+      "mt": "SMD"
     },
-    "courtyardMm": {
-      "width": 12,
-      "depth": 12,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -1.2,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "1",
+        "name": "1",
+        "x": -20,
+        "y": 0,
+        "pinType": "passive"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": 1.2,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "2",
+        "name": "2",
+        "x": 20,
+        "y": 0,
+        "pinType": "passive"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "SMD",
+      "packageCode": "SMD_1206_Sensor",
+      "mountingType": "SMD",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 1.27,
+      "dimensionsMm": {
+        "width": 10,
+        "height": 6,
+        "depth": 10
+      },
+      "bodyDimensionsMm": {
+        "width": 8,
+        "depth": 8,
+        "height": 6
+      },
+      "courtyardMm": {
+        "width": 12,
+        "depth": 12,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -1.2,
+          "yMm": 0,
+          "drillMm": 0,
+          "padDiameterMm": 1.2,
+          "shape": "rect"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": 1.2,
+          "yMm": 0,
+          "drillMm": 0,
+          "padDiameterMm": 1.2,
+          "shape": "rect"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Resistance Temperature Detectors (RTD) Item 06 (RTD-0106). Sensing Principle: Platinum Thin-Film RTD. Range: -200°C to +850°C. Package: SMD_1206_Sensor."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Resistance Temperature Detectors (RTD) Item 06 (RTD-0106). Sensing Principle: Platinum Thin-Film RTD. Range: -200°C to +850°C. Package: SMD_1206_Sensor."
-},
   {
-  "templateId": "sensor_01_rtd_07",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_TEMPERATURE",
-  "name": "Resistance Temperature Detectors (RTD) Item 07 (RTD-0107)",
-  "componentName": "Resistance Temperature Detectors (RTD) Item 07 (RTD-0107)",
-  "designatorPrefix": "S",
-  "category": "sensors",
-  "subCategory": "Resistance Temperature Detectors (RTD)",
-  "familyType": "A. Resistance Temperature Detectors (RTD)",
-  "subType": "Resistance Temperature Detectors (RTD)",
-  "subSubType": "Resistance Temperature Detectors (RTD) Item 07 (RTD-0107)",
-  "series": "RTD",
-  "libraryTier": "real",
-  "manufacturer": "Honeywell / TE Connectivity",
-  "partNumber": "RTD-0107",
-  "manufacturerPartNumber": "RTD-0107",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=RTD-0107",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "THT",
-  "mountingType": "THT",
-  "footprint": "RTD_2Pin",
-  "defaultValue": "Resistance Temperature Detectors (RTD) Item 07 (RTD-0107)",
-  "defaultParams": {
-    "id": "rtd_07",
+    "templateId": "sensor_01_rtd_07",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_TEMPERATURE",
     "name": "Resistance Temperature Detectors (RTD) Item 07 (RTD-0107)",
-    "mfr": "Honeywell / TE Connectivity",
-    "sensingPrinciple": "Platinum Thin-Film RTD",
-    "measurementParameter": "Temperature",
-    "measurementRange": "-200°C to +850°C",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "Analog Voltage",
-    "interfaceProtocol": "Analog",
-    "pkg": "RTD_2Pin",
-    "mt": "THT"
-  },
-  "datasheetRatings": {
-    "id": "rtd_07",
-    "name": "Resistance Temperature Detectors (RTD) Item 07 (RTD-0107)",
-    "mfr": "Honeywell / TE Connectivity",
+    "componentName": "Resistance Temperature Detectors (RTD) Item 07 (RTD-0107)",
+    "designatorPrefix": "S",
+    "category": "sensors",
+    "subCategory": "Resistance Temperature Detectors (RTD)",
+    "familyType": "A. Resistance Temperature Detectors (RTD)",
+    "subType": "Resistance Temperature Detectors (RTD)",
+    "subSubType": "Resistance Temperature Detectors (RTD) Item 07 (RTD-0107)",
+    "series": "RTD",
+    "libraryTier": "real",
+    "manufacturer": "Honeywell / TE Connectivity",
     "partNumber": "RTD-0107",
-    "series": "RTD",
-    "sensingPrinciple": "Platinum Thin-Film RTD",
-    "measurementParameter": "Temperature",
-    "measurementRange": "-200°C to +850°C",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "Analog Voltage",
-    "interfaceProtocol": "Analog",
-    "pkg": "RTD_2Pin",
-    "mt": "THT"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "1",
-      "x": -20,
-      "y": 0,
-      "pinType": "passive"
-    },
-    {
-      "id": "2",
-      "name": "2",
-      "x": 20,
-      "y": 0,
-      "pinType": "passive"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "RTD-0107",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=RTD-0107",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "THT",
-    "packageCode": "RTD_2Pin",
     "mountingType": "THT",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 2.54,
-    "dimensionsMm": {
-      "width": 3,
-      "height": 15,
-      "depth": 3
+    "footprint": "RTD_2Pin",
+    "defaultValue": "Resistance Temperature Detectors (RTD) Item 07 (RTD-0107)",
+    "defaultParams": {
+      "id": "rtd_07",
+      "name": "Resistance Temperature Detectors (RTD) Item 07 (RTD-0107)",
+      "mfr": "Honeywell / TE Connectivity",
+      "sensingPrinciple": "Platinum Thin-Film RTD",
+      "measurementParameter": "Temperature",
+      "measurementRange": "-200°C to +850°C",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "Analog Voltage",
+      "interfaceProtocol": "Analog",
+      "pkg": "RTD_2Pin",
+      "mt": "THT"
     },
-    "bodyDimensionsMm": {
-      "width": 3,
-      "depth": 3,
-      "height": 6
+    "datasheetRatings": {
+      "id": "rtd_07",
+      "name": "Resistance Temperature Detectors (RTD) Item 07 (RTD-0107)",
+      "mfr": "Honeywell / TE Connectivity",
+      "partNumber": "RTD-0107",
+      "series": "RTD",
+      "sensingPrinciple": "Platinum Thin-Film RTD",
+      "measurementParameter": "Temperature",
+      "measurementRange": "-200°C to +850°C",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "Analog Voltage",
+      "interfaceProtocol": "Analog",
+      "pkg": "RTD_2Pin",
+      "mt": "THT"
     },
-    "courtyardMm": {
-      "width": 5,
-      "depth": 5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -1.27,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "1",
+        "name": "1",
+        "x": -20,
+        "y": 0,
+        "pinType": "passive"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": 1.27,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "2",
+        "name": "2",
+        "x": 20,
+        "y": 0,
+        "pinType": "passive"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "THT",
+      "packageCode": "RTD_2Pin",
+      "mountingType": "THT",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 2.54,
+      "dimensionsMm": {
+        "width": 3,
+        "height": 15,
+        "depth": 3
+      },
+      "bodyDimensionsMm": {
+        "width": 3,
+        "depth": 3,
+        "height": 6
+      },
+      "courtyardMm": {
+        "width": 5,
+        "depth": 5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -1.27,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": 1.27,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Resistance Temperature Detectors (RTD) Item 07 (RTD-0107). Sensing Principle: Platinum Thin-Film RTD. Range: -200°C to +850°C. Package: RTD_2Pin."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Resistance Temperature Detectors (RTD) Item 07 (RTD-0107). Sensing Principle: Platinum Thin-Film RTD. Range: -200°C to +850°C. Package: RTD_2Pin."
-},
   {
-  "templateId": "sensor_01_rtd_08",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_TEMPERATURE",
-  "name": "Resistance Temperature Detectors (RTD) Item 08 (RTD-0108)",
-  "componentName": "Resistance Temperature Detectors (RTD) Item 08 (RTD-0108)",
-  "designatorPrefix": "S",
-  "category": "sensors",
-  "subCategory": "Resistance Temperature Detectors (RTD)",
-  "familyType": "A. Resistance Temperature Detectors (RTD)",
-  "subType": "Resistance Temperature Detectors (RTD)",
-  "subSubType": "Resistance Temperature Detectors (RTD) Item 08 (RTD-0108)",
-  "series": "RTD",
-  "libraryTier": "real",
-  "manufacturer": "Honeywell / TE Connectivity",
-  "partNumber": "RTD-0108",
-  "manufacturerPartNumber": "RTD-0108",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=RTD-0108",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "THT",
-  "mountingType": "THT",
-  "footprint": "RTD_2Pin",
-  "defaultValue": "Resistance Temperature Detectors (RTD) Item 08 (RTD-0108)",
-  "defaultParams": {
-    "id": "rtd_08",
+    "templateId": "sensor_01_rtd_08",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_TEMPERATURE",
     "name": "Resistance Temperature Detectors (RTD) Item 08 (RTD-0108)",
-    "mfr": "Honeywell / TE Connectivity",
-    "sensingPrinciple": "Platinum Thin-Film RTD",
-    "measurementParameter": "Temperature",
-    "measurementRange": "-200°C to +850°C",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "Analog Voltage",
-    "interfaceProtocol": "Analog",
-    "pkg": "RTD_2Pin",
-    "mt": "THT"
-  },
-  "datasheetRatings": {
-    "id": "rtd_08",
-    "name": "Resistance Temperature Detectors (RTD) Item 08 (RTD-0108)",
-    "mfr": "Honeywell / TE Connectivity",
+    "componentName": "Resistance Temperature Detectors (RTD) Item 08 (RTD-0108)",
+    "designatorPrefix": "S",
+    "category": "sensors",
+    "subCategory": "Resistance Temperature Detectors (RTD)",
+    "familyType": "A. Resistance Temperature Detectors (RTD)",
+    "subType": "Resistance Temperature Detectors (RTD)",
+    "subSubType": "Resistance Temperature Detectors (RTD) Item 08 (RTD-0108)",
+    "series": "RTD",
+    "libraryTier": "real",
+    "manufacturer": "Honeywell / TE Connectivity",
     "partNumber": "RTD-0108",
-    "series": "RTD",
-    "sensingPrinciple": "Platinum Thin-Film RTD",
-    "measurementParameter": "Temperature",
-    "measurementRange": "-200°C to +850°C",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "Analog Voltage",
-    "interfaceProtocol": "Analog",
-    "pkg": "RTD_2Pin",
-    "mt": "THT"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "1",
-      "x": -20,
-      "y": 0,
-      "pinType": "passive"
-    },
-    {
-      "id": "2",
-      "name": "2",
-      "x": 20,
-      "y": 0,
-      "pinType": "passive"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "RTD-0108",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=RTD-0108",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "THT",
-    "packageCode": "RTD_2Pin",
     "mountingType": "THT",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 2.54,
-    "dimensionsMm": {
-      "width": 3,
-      "height": 15,
-      "depth": 3
+    "footprint": "RTD_2Pin",
+    "defaultValue": "Resistance Temperature Detectors (RTD) Item 08 (RTD-0108)",
+    "defaultParams": {
+      "id": "rtd_08",
+      "name": "Resistance Temperature Detectors (RTD) Item 08 (RTD-0108)",
+      "mfr": "Honeywell / TE Connectivity",
+      "sensingPrinciple": "Platinum Thin-Film RTD",
+      "measurementParameter": "Temperature",
+      "measurementRange": "-200°C to +850°C",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "Analog Voltage",
+      "interfaceProtocol": "Analog",
+      "pkg": "RTD_2Pin",
+      "mt": "THT"
     },
-    "bodyDimensionsMm": {
-      "width": 3,
-      "depth": 3,
-      "height": 6
+    "datasheetRatings": {
+      "id": "rtd_08",
+      "name": "Resistance Temperature Detectors (RTD) Item 08 (RTD-0108)",
+      "mfr": "Honeywell / TE Connectivity",
+      "partNumber": "RTD-0108",
+      "series": "RTD",
+      "sensingPrinciple": "Platinum Thin-Film RTD",
+      "measurementParameter": "Temperature",
+      "measurementRange": "-200°C to +850°C",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "Analog Voltage",
+      "interfaceProtocol": "Analog",
+      "pkg": "RTD_2Pin",
+      "mt": "THT"
     },
-    "courtyardMm": {
-      "width": 5,
-      "depth": 5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -1.27,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "1",
+        "name": "1",
+        "x": -20,
+        "y": 0,
+        "pinType": "passive"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": 1.27,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "2",
+        "name": "2",
+        "x": 20,
+        "y": 0,
+        "pinType": "passive"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "THT",
+      "packageCode": "RTD_2Pin",
+      "mountingType": "THT",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 2.54,
+      "dimensionsMm": {
+        "width": 3,
+        "height": 15,
+        "depth": 3
+      },
+      "bodyDimensionsMm": {
+        "width": 3,
+        "depth": 3,
+        "height": 6
+      },
+      "courtyardMm": {
+        "width": 5,
+        "depth": 5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -1.27,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": 1.27,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Resistance Temperature Detectors (RTD) Item 08 (RTD-0108). Sensing Principle: Platinum Thin-Film RTD. Range: -200°C to +850°C. Package: RTD_2Pin."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Resistance Temperature Detectors (RTD) Item 08 (RTD-0108). Sensing Principle: Platinum Thin-Film RTD. Range: -200°C to +850°C. Package: RTD_2Pin."
-},
   {
-  "templateId": "sensor_01_rtd_09",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_TEMPERATURE",
-  "name": "Resistance Temperature Detectors (RTD) Item 09 (RTD-0109)",
-  "componentName": "Resistance Temperature Detectors (RTD) Item 09 (RTD-0109)",
-  "designatorPrefix": "S",
-  "category": "sensors",
-  "subCategory": "Resistance Temperature Detectors (RTD)",
-  "familyType": "A. Resistance Temperature Detectors (RTD)",
-  "subType": "Resistance Temperature Detectors (RTD)",
-  "subSubType": "Resistance Temperature Detectors (RTD) Item 09 (RTD-0109)",
-  "series": "RTD",
-  "libraryTier": "real",
-  "manufacturer": "Honeywell / TE Connectivity",
-  "partNumber": "RTD-0109",
-  "manufacturerPartNumber": "RTD-0109",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=RTD-0109",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "SMD",
-  "mountingType": "SMD",
-  "footprint": "SMD_1206_Sensor",
-  "defaultValue": "Resistance Temperature Detectors (RTD) Item 09 (RTD-0109)",
-  "defaultParams": {
-    "id": "rtd_09",
+    "templateId": "sensor_01_rtd_09",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_TEMPERATURE",
     "name": "Resistance Temperature Detectors (RTD) Item 09 (RTD-0109)",
-    "mfr": "Honeywell / TE Connectivity",
-    "sensingPrinciple": "Platinum Thin-Film RTD",
-    "measurementParameter": "Temperature",
-    "measurementRange": "-200°C to +850°C",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "Analog Voltage",
-    "interfaceProtocol": "Analog",
-    "pkg": "SMD_1206_Sensor",
-    "mt": "SMD"
-  },
-  "datasheetRatings": {
-    "id": "rtd_09",
-    "name": "Resistance Temperature Detectors (RTD) Item 09 (RTD-0109)",
-    "mfr": "Honeywell / TE Connectivity",
+    "componentName": "Resistance Temperature Detectors (RTD) Item 09 (RTD-0109)",
+    "designatorPrefix": "S",
+    "category": "sensors",
+    "subCategory": "Resistance Temperature Detectors (RTD)",
+    "familyType": "A. Resistance Temperature Detectors (RTD)",
+    "subType": "Resistance Temperature Detectors (RTD)",
+    "subSubType": "Resistance Temperature Detectors (RTD) Item 09 (RTD-0109)",
+    "series": "RTD",
+    "libraryTier": "real",
+    "manufacturer": "Honeywell / TE Connectivity",
     "partNumber": "RTD-0109",
-    "series": "RTD",
-    "sensingPrinciple": "Platinum Thin-Film RTD",
-    "measurementParameter": "Temperature",
-    "measurementRange": "-200°C to +850°C",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "Analog Voltage",
-    "interfaceProtocol": "Analog",
-    "pkg": "SMD_1206_Sensor",
-    "mt": "SMD"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "1",
-      "x": -20,
-      "y": 0,
-      "pinType": "passive"
-    },
-    {
-      "id": "2",
-      "name": "2",
-      "x": 20,
-      "y": 0,
-      "pinType": "passive"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "RTD-0109",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=RTD-0109",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "SMD",
-    "packageCode": "SMD_1206_Sensor",
     "mountingType": "SMD",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 1.27,
-    "dimensionsMm": {
-      "width": 10,
-      "height": 6,
-      "depth": 10
+    "footprint": "SMD_1206_Sensor",
+    "defaultValue": "Resistance Temperature Detectors (RTD) Item 09 (RTD-0109)",
+    "defaultParams": {
+      "id": "rtd_09",
+      "name": "Resistance Temperature Detectors (RTD) Item 09 (RTD-0109)",
+      "mfr": "Honeywell / TE Connectivity",
+      "sensingPrinciple": "Platinum Thin-Film RTD",
+      "measurementParameter": "Temperature",
+      "measurementRange": "-200°C to +850°C",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "Analog Voltage",
+      "interfaceProtocol": "Analog",
+      "pkg": "SMD_1206_Sensor",
+      "mt": "SMD"
     },
-    "bodyDimensionsMm": {
-      "width": 8,
-      "depth": 8,
-      "height": 6
+    "datasheetRatings": {
+      "id": "rtd_09",
+      "name": "Resistance Temperature Detectors (RTD) Item 09 (RTD-0109)",
+      "mfr": "Honeywell / TE Connectivity",
+      "partNumber": "RTD-0109",
+      "series": "RTD",
+      "sensingPrinciple": "Platinum Thin-Film RTD",
+      "measurementParameter": "Temperature",
+      "measurementRange": "-200°C to +850°C",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "Analog Voltage",
+      "interfaceProtocol": "Analog",
+      "pkg": "SMD_1206_Sensor",
+      "mt": "SMD"
     },
-    "courtyardMm": {
-      "width": 12,
-      "depth": 12,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -1.2,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "1",
+        "name": "1",
+        "x": -20,
+        "y": 0,
+        "pinType": "passive"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": 1.2,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "2",
+        "name": "2",
+        "x": 20,
+        "y": 0,
+        "pinType": "passive"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "SMD",
+      "packageCode": "SMD_1206_Sensor",
+      "mountingType": "SMD",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 1.27,
+      "dimensionsMm": {
+        "width": 10,
+        "height": 6,
+        "depth": 10
+      },
+      "bodyDimensionsMm": {
+        "width": 8,
+        "depth": 8,
+        "height": 6
+      },
+      "courtyardMm": {
+        "width": 12,
+        "depth": 12,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -1.2,
+          "yMm": 0,
+          "drillMm": 0,
+          "padDiameterMm": 1.2,
+          "shape": "rect"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": 1.2,
+          "yMm": 0,
+          "drillMm": 0,
+          "padDiameterMm": 1.2,
+          "shape": "rect"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Resistance Temperature Detectors (RTD) Item 09 (RTD-0109). Sensing Principle: Platinum Thin-Film RTD. Range: -200°C to +850°C. Package: SMD_1206_Sensor."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Resistance Temperature Detectors (RTD) Item 09 (RTD-0109). Sensing Principle: Platinum Thin-Film RTD. Range: -200°C to +850°C. Package: SMD_1206_Sensor."
-},
   {
-  "templateId": "sensor_01_rtd_10",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_TEMPERATURE",
-  "name": "Resistance Temperature Detectors (RTD) Item 10 (RTD-0110)",
-  "componentName": "Resistance Temperature Detectors (RTD) Item 10 (RTD-0110)",
-  "designatorPrefix": "S",
-  "category": "sensors",
-  "subCategory": "Resistance Temperature Detectors (RTD)",
-  "familyType": "A. Resistance Temperature Detectors (RTD)",
-  "subType": "Resistance Temperature Detectors (RTD)",
-  "subSubType": "Resistance Temperature Detectors (RTD) Item 10 (RTD-0110)",
-  "series": "RTD",
-  "libraryTier": "real",
-  "manufacturer": "Honeywell / TE Connectivity",
-  "partNumber": "RTD-0110",
-  "manufacturerPartNumber": "RTD-0110",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=RTD-0110",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "THT",
-  "mountingType": "THT",
-  "footprint": "RTD_2Pin",
-  "defaultValue": "Resistance Temperature Detectors (RTD) Item 10 (RTD-0110)",
-  "defaultParams": {
-    "id": "rtd_10",
+    "templateId": "sensor_01_rtd_10",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_TEMPERATURE",
     "name": "Resistance Temperature Detectors (RTD) Item 10 (RTD-0110)",
-    "mfr": "Honeywell / TE Connectivity",
-    "sensingPrinciple": "Platinum Thin-Film RTD",
-    "measurementParameter": "Temperature",
-    "measurementRange": "-200°C to +850°C",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "Analog Voltage",
-    "interfaceProtocol": "Analog",
-    "pkg": "RTD_2Pin",
-    "mt": "THT"
-  },
-  "datasheetRatings": {
-    "id": "rtd_10",
-    "name": "Resistance Temperature Detectors (RTD) Item 10 (RTD-0110)",
-    "mfr": "Honeywell / TE Connectivity",
+    "componentName": "Resistance Temperature Detectors (RTD) Item 10 (RTD-0110)",
+    "designatorPrefix": "S",
+    "category": "sensors",
+    "subCategory": "Resistance Temperature Detectors (RTD)",
+    "familyType": "A. Resistance Temperature Detectors (RTD)",
+    "subType": "Resistance Temperature Detectors (RTD)",
+    "subSubType": "Resistance Temperature Detectors (RTD) Item 10 (RTD-0110)",
+    "series": "RTD",
+    "libraryTier": "real",
+    "manufacturer": "Honeywell / TE Connectivity",
     "partNumber": "RTD-0110",
-    "series": "RTD",
-    "sensingPrinciple": "Platinum Thin-Film RTD",
-    "measurementParameter": "Temperature",
-    "measurementRange": "-200°C to +850°C",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "Analog Voltage",
-    "interfaceProtocol": "Analog",
-    "pkg": "RTD_2Pin",
-    "mt": "THT"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "1",
-      "x": -20,
-      "y": 0,
-      "pinType": "passive"
-    },
-    {
-      "id": "2",
-      "name": "2",
-      "x": 20,
-      "y": 0,
-      "pinType": "passive"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "RTD-0110",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=RTD-0110",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "THT",
-    "packageCode": "RTD_2Pin",
     "mountingType": "THT",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 2.54,
-    "dimensionsMm": {
-      "width": 3,
-      "height": 15,
-      "depth": 3
+    "footprint": "RTD_2Pin",
+    "defaultValue": "Resistance Temperature Detectors (RTD) Item 10 (RTD-0110)",
+    "defaultParams": {
+      "id": "rtd_10",
+      "name": "Resistance Temperature Detectors (RTD) Item 10 (RTD-0110)",
+      "mfr": "Honeywell / TE Connectivity",
+      "sensingPrinciple": "Platinum Thin-Film RTD",
+      "measurementParameter": "Temperature",
+      "measurementRange": "-200°C to +850°C",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "Analog Voltage",
+      "interfaceProtocol": "Analog",
+      "pkg": "RTD_2Pin",
+      "mt": "THT"
     },
-    "bodyDimensionsMm": {
-      "width": 3,
-      "depth": 3,
-      "height": 6
+    "datasheetRatings": {
+      "id": "rtd_10",
+      "name": "Resistance Temperature Detectors (RTD) Item 10 (RTD-0110)",
+      "mfr": "Honeywell / TE Connectivity",
+      "partNumber": "RTD-0110",
+      "series": "RTD",
+      "sensingPrinciple": "Platinum Thin-Film RTD",
+      "measurementParameter": "Temperature",
+      "measurementRange": "-200°C to +850°C",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "Analog Voltage",
+      "interfaceProtocol": "Analog",
+      "pkg": "RTD_2Pin",
+      "mt": "THT"
     },
-    "courtyardMm": {
-      "width": 5,
-      "depth": 5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -1.27,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "1",
+        "name": "1",
+        "x": -20,
+        "y": 0,
+        "pinType": "passive"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": 1.27,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "2",
+        "name": "2",
+        "x": 20,
+        "y": 0,
+        "pinType": "passive"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "THT",
+      "packageCode": "RTD_2Pin",
+      "mountingType": "THT",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 2.54,
+      "dimensionsMm": {
+        "width": 3,
+        "height": 15,
+        "depth": 3
+      },
+      "bodyDimensionsMm": {
+        "width": 3,
+        "depth": 3,
+        "height": 6
+      },
+      "courtyardMm": {
+        "width": 5,
+        "depth": 5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -1.27,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": 1.27,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Resistance Temperature Detectors (RTD) Item 10 (RTD-0110). Sensing Principle: Platinum Thin-Film RTD. Range: -200°C to +850°C. Package: RTD_2Pin."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Resistance Temperature Detectors (RTD) Item 10 (RTD-0110). Sensing Principle: Platinum Thin-Film RTD. Range: -200°C to +850°C. Package: RTD_2Pin."
-},
   {
-  "templateId": "sensor_01_rtd_11",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_TEMPERATURE",
-  "name": "Resistance Temperature Detectors (RTD) Item 11 (RTD-0111)",
-  "componentName": "Resistance Temperature Detectors (RTD) Item 11 (RTD-0111)",
-  "designatorPrefix": "S",
-  "category": "sensors",
-  "subCategory": "Resistance Temperature Detectors (RTD)",
-  "familyType": "A. Resistance Temperature Detectors (RTD)",
-  "subType": "Resistance Temperature Detectors (RTD)",
-  "subSubType": "Resistance Temperature Detectors (RTD) Item 11 (RTD-0111)",
-  "series": "RTD",
-  "libraryTier": "real",
-  "manufacturer": "Honeywell / TE Connectivity",
-  "partNumber": "RTD-0111",
-  "manufacturerPartNumber": "RTD-0111",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=RTD-0111",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "THT",
-  "mountingType": "THT",
-  "footprint": "RTD_2Pin",
-  "defaultValue": "Resistance Temperature Detectors (RTD) Item 11 (RTD-0111)",
-  "defaultParams": {
-    "id": "rtd_11",
+    "templateId": "sensor_01_rtd_11",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_TEMPERATURE",
     "name": "Resistance Temperature Detectors (RTD) Item 11 (RTD-0111)",
-    "mfr": "Honeywell / TE Connectivity",
-    "sensingPrinciple": "Platinum Thin-Film RTD",
-    "measurementParameter": "Temperature",
-    "measurementRange": "-200°C to +850°C",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "Analog Voltage",
-    "interfaceProtocol": "Analog",
-    "pkg": "RTD_2Pin",
-    "mt": "THT"
-  },
-  "datasheetRatings": {
-    "id": "rtd_11",
-    "name": "Resistance Temperature Detectors (RTD) Item 11 (RTD-0111)",
-    "mfr": "Honeywell / TE Connectivity",
+    "componentName": "Resistance Temperature Detectors (RTD) Item 11 (RTD-0111)",
+    "designatorPrefix": "S",
+    "category": "sensors",
+    "subCategory": "Resistance Temperature Detectors (RTD)",
+    "familyType": "A. Resistance Temperature Detectors (RTD)",
+    "subType": "Resistance Temperature Detectors (RTD)",
+    "subSubType": "Resistance Temperature Detectors (RTD) Item 11 (RTD-0111)",
+    "series": "RTD",
+    "libraryTier": "real",
+    "manufacturer": "Honeywell / TE Connectivity",
     "partNumber": "RTD-0111",
-    "series": "RTD",
-    "sensingPrinciple": "Platinum Thin-Film RTD",
-    "measurementParameter": "Temperature",
-    "measurementRange": "-200°C to +850°C",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "Analog Voltage",
-    "interfaceProtocol": "Analog",
-    "pkg": "RTD_2Pin",
-    "mt": "THT"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "1",
-      "x": -20,
-      "y": 0,
-      "pinType": "passive"
-    },
-    {
-      "id": "2",
-      "name": "2",
-      "x": 20,
-      "y": 0,
-      "pinType": "passive"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "RTD-0111",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=RTD-0111",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "THT",
-    "packageCode": "RTD_2Pin",
     "mountingType": "THT",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 2.54,
-    "dimensionsMm": {
-      "width": 3,
-      "height": 15,
-      "depth": 3
+    "footprint": "RTD_2Pin",
+    "defaultValue": "Resistance Temperature Detectors (RTD) Item 11 (RTD-0111)",
+    "defaultParams": {
+      "id": "rtd_11",
+      "name": "Resistance Temperature Detectors (RTD) Item 11 (RTD-0111)",
+      "mfr": "Honeywell / TE Connectivity",
+      "sensingPrinciple": "Platinum Thin-Film RTD",
+      "measurementParameter": "Temperature",
+      "measurementRange": "-200°C to +850°C",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "Analog Voltage",
+      "interfaceProtocol": "Analog",
+      "pkg": "RTD_2Pin",
+      "mt": "THT"
     },
-    "bodyDimensionsMm": {
-      "width": 3,
-      "depth": 3,
-      "height": 6
+    "datasheetRatings": {
+      "id": "rtd_11",
+      "name": "Resistance Temperature Detectors (RTD) Item 11 (RTD-0111)",
+      "mfr": "Honeywell / TE Connectivity",
+      "partNumber": "RTD-0111",
+      "series": "RTD",
+      "sensingPrinciple": "Platinum Thin-Film RTD",
+      "measurementParameter": "Temperature",
+      "measurementRange": "-200°C to +850°C",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "Analog Voltage",
+      "interfaceProtocol": "Analog",
+      "pkg": "RTD_2Pin",
+      "mt": "THT"
     },
-    "courtyardMm": {
-      "width": 5,
-      "depth": 5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -1.27,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "1",
+        "name": "1",
+        "x": -20,
+        "y": 0,
+        "pinType": "passive"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": 1.27,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "2",
+        "name": "2",
+        "x": 20,
+        "y": 0,
+        "pinType": "passive"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "THT",
+      "packageCode": "RTD_2Pin",
+      "mountingType": "THT",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 2.54,
+      "dimensionsMm": {
+        "width": 3,
+        "height": 15,
+        "depth": 3
+      },
+      "bodyDimensionsMm": {
+        "width": 3,
+        "depth": 3,
+        "height": 6
+      },
+      "courtyardMm": {
+        "width": 5,
+        "depth": 5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -1.27,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": 1.27,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Resistance Temperature Detectors (RTD) Item 11 (RTD-0111). Sensing Principle: Platinum Thin-Film RTD. Range: -200°C to +850°C. Package: RTD_2Pin."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Resistance Temperature Detectors (RTD) Item 11 (RTD-0111). Sensing Principle: Platinum Thin-Film RTD. Range: -200°C to +850°C. Package: RTD_2Pin."
-},
   {
-  "templateId": "sensor_01_rtd_12",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_TEMPERATURE",
-  "name": "Resistance Temperature Detectors (RTD) Item 12 (RTD-0112)",
-  "componentName": "Resistance Temperature Detectors (RTD) Item 12 (RTD-0112)",
-  "designatorPrefix": "S",
-  "category": "sensors",
-  "subCategory": "Resistance Temperature Detectors (RTD)",
-  "familyType": "A. Resistance Temperature Detectors (RTD)",
-  "subType": "Resistance Temperature Detectors (RTD)",
-  "subSubType": "Resistance Temperature Detectors (RTD) Item 12 (RTD-0112)",
-  "series": "RTD",
-  "libraryTier": "real",
-  "manufacturer": "Honeywell / TE Connectivity",
-  "partNumber": "RTD-0112",
-  "manufacturerPartNumber": "RTD-0112",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=RTD-0112",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "SMD",
-  "mountingType": "SMD",
-  "footprint": "SMD_1206_Sensor",
-  "defaultValue": "Resistance Temperature Detectors (RTD) Item 12 (RTD-0112)",
-  "defaultParams": {
-    "id": "rtd_12",
+    "templateId": "sensor_01_rtd_12",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_TEMPERATURE",
     "name": "Resistance Temperature Detectors (RTD) Item 12 (RTD-0112)",
-    "mfr": "Honeywell / TE Connectivity",
-    "sensingPrinciple": "Platinum Thin-Film RTD",
-    "measurementParameter": "Temperature",
-    "measurementRange": "-200°C to +850°C",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "Analog Voltage",
-    "interfaceProtocol": "Analog",
-    "pkg": "SMD_1206_Sensor",
-    "mt": "SMD"
-  },
-  "datasheetRatings": {
-    "id": "rtd_12",
-    "name": "Resistance Temperature Detectors (RTD) Item 12 (RTD-0112)",
-    "mfr": "Honeywell / TE Connectivity",
+    "componentName": "Resistance Temperature Detectors (RTD) Item 12 (RTD-0112)",
+    "designatorPrefix": "S",
+    "category": "sensors",
+    "subCategory": "Resistance Temperature Detectors (RTD)",
+    "familyType": "A. Resistance Temperature Detectors (RTD)",
+    "subType": "Resistance Temperature Detectors (RTD)",
+    "subSubType": "Resistance Temperature Detectors (RTD) Item 12 (RTD-0112)",
+    "series": "RTD",
+    "libraryTier": "real",
+    "manufacturer": "Honeywell / TE Connectivity",
     "partNumber": "RTD-0112",
-    "series": "RTD",
-    "sensingPrinciple": "Platinum Thin-Film RTD",
-    "measurementParameter": "Temperature",
-    "measurementRange": "-200°C to +850°C",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "Analog Voltage",
-    "interfaceProtocol": "Analog",
-    "pkg": "SMD_1206_Sensor",
-    "mt": "SMD"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "1",
-      "x": -20,
-      "y": 0,
-      "pinType": "passive"
-    },
-    {
-      "id": "2",
-      "name": "2",
-      "x": 20,
-      "y": 0,
-      "pinType": "passive"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "RTD-0112",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=RTD-0112",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "SMD",
-    "packageCode": "SMD_1206_Sensor",
     "mountingType": "SMD",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 1.27,
-    "dimensionsMm": {
-      "width": 10,
-      "height": 6,
-      "depth": 10
+    "footprint": "SMD_1206_Sensor",
+    "defaultValue": "Resistance Temperature Detectors (RTD) Item 12 (RTD-0112)",
+    "defaultParams": {
+      "id": "rtd_12",
+      "name": "Resistance Temperature Detectors (RTD) Item 12 (RTD-0112)",
+      "mfr": "Honeywell / TE Connectivity",
+      "sensingPrinciple": "Platinum Thin-Film RTD",
+      "measurementParameter": "Temperature",
+      "measurementRange": "-200°C to +850°C",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "Analog Voltage",
+      "interfaceProtocol": "Analog",
+      "pkg": "SMD_1206_Sensor",
+      "mt": "SMD"
     },
-    "bodyDimensionsMm": {
-      "width": 8,
-      "depth": 8,
-      "height": 6
+    "datasheetRatings": {
+      "id": "rtd_12",
+      "name": "Resistance Temperature Detectors (RTD) Item 12 (RTD-0112)",
+      "mfr": "Honeywell / TE Connectivity",
+      "partNumber": "RTD-0112",
+      "series": "RTD",
+      "sensingPrinciple": "Platinum Thin-Film RTD",
+      "measurementParameter": "Temperature",
+      "measurementRange": "-200°C to +850°C",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "Analog Voltage",
+      "interfaceProtocol": "Analog",
+      "pkg": "SMD_1206_Sensor",
+      "mt": "SMD"
     },
-    "courtyardMm": {
-      "width": 12,
-      "depth": 12,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -1.2,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "1",
+        "name": "1",
+        "x": -20,
+        "y": 0,
+        "pinType": "passive"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": 1.2,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "2",
+        "name": "2",
+        "x": 20,
+        "y": 0,
+        "pinType": "passive"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "SMD",
+      "packageCode": "SMD_1206_Sensor",
+      "mountingType": "SMD",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 1.27,
+      "dimensionsMm": {
+        "width": 10,
+        "height": 6,
+        "depth": 10
+      },
+      "bodyDimensionsMm": {
+        "width": 8,
+        "depth": 8,
+        "height": 6
+      },
+      "courtyardMm": {
+        "width": 12,
+        "depth": 12,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -1.2,
+          "yMm": 0,
+          "drillMm": 0,
+          "padDiameterMm": 1.2,
+          "shape": "rect"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": 1.2,
+          "yMm": 0,
+          "drillMm": 0,
+          "padDiameterMm": 1.2,
+          "shape": "rect"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Resistance Temperature Detectors (RTD) Item 12 (RTD-0112). Sensing Principle: Platinum Thin-Film RTD. Range: -200°C to +850°C. Package: SMD_1206_Sensor."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Resistance Temperature Detectors (RTD) Item 12 (RTD-0112). Sensing Principle: Platinum Thin-Film RTD. Range: -200°C to +850°C. Package: SMD_1206_Sensor."
-},
   {
-  "templateId": "sensor_01_rtd_13",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_TEMPERATURE",
-  "name": "Resistance Temperature Detectors (RTD) Item 13 (RTD-0113)",
-  "componentName": "Resistance Temperature Detectors (RTD) Item 13 (RTD-0113)",
-  "designatorPrefix": "S",
-  "category": "sensors",
-  "subCategory": "Resistance Temperature Detectors (RTD)",
-  "familyType": "A. Resistance Temperature Detectors (RTD)",
-  "subType": "Resistance Temperature Detectors (RTD)",
-  "subSubType": "Resistance Temperature Detectors (RTD) Item 13 (RTD-0113)",
-  "series": "RTD",
-  "libraryTier": "real",
-  "manufacturer": "Honeywell / TE Connectivity",
-  "partNumber": "RTD-0113",
-  "manufacturerPartNumber": "RTD-0113",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=RTD-0113",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "THT",
-  "mountingType": "THT",
-  "footprint": "RTD_2Pin",
-  "defaultValue": "Resistance Temperature Detectors (RTD) Item 13 (RTD-0113)",
-  "defaultParams": {
-    "id": "rtd_13",
+    "templateId": "sensor_01_rtd_13",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_TEMPERATURE",
     "name": "Resistance Temperature Detectors (RTD) Item 13 (RTD-0113)",
-    "mfr": "Honeywell / TE Connectivity",
-    "sensingPrinciple": "Platinum Thin-Film RTD",
-    "measurementParameter": "Temperature",
-    "measurementRange": "-200°C to +850°C",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "Analog Voltage",
-    "interfaceProtocol": "Analog",
-    "pkg": "RTD_2Pin",
-    "mt": "THT"
-  },
-  "datasheetRatings": {
-    "id": "rtd_13",
-    "name": "Resistance Temperature Detectors (RTD) Item 13 (RTD-0113)",
-    "mfr": "Honeywell / TE Connectivity",
+    "componentName": "Resistance Temperature Detectors (RTD) Item 13 (RTD-0113)",
+    "designatorPrefix": "S",
+    "category": "sensors",
+    "subCategory": "Resistance Temperature Detectors (RTD)",
+    "familyType": "A. Resistance Temperature Detectors (RTD)",
+    "subType": "Resistance Temperature Detectors (RTD)",
+    "subSubType": "Resistance Temperature Detectors (RTD) Item 13 (RTD-0113)",
+    "series": "RTD",
+    "libraryTier": "real",
+    "manufacturer": "Honeywell / TE Connectivity",
     "partNumber": "RTD-0113",
-    "series": "RTD",
-    "sensingPrinciple": "Platinum Thin-Film RTD",
-    "measurementParameter": "Temperature",
-    "measurementRange": "-200°C to +850°C",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "Analog Voltage",
-    "interfaceProtocol": "Analog",
-    "pkg": "RTD_2Pin",
-    "mt": "THT"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "1",
-      "x": -20,
-      "y": 0,
-      "pinType": "passive"
-    },
-    {
-      "id": "2",
-      "name": "2",
-      "x": 20,
-      "y": 0,
-      "pinType": "passive"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "RTD-0113",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=RTD-0113",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "THT",
-    "packageCode": "RTD_2Pin",
     "mountingType": "THT",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 2.54,
-    "dimensionsMm": {
-      "width": 3,
-      "height": 15,
-      "depth": 3
+    "footprint": "RTD_2Pin",
+    "defaultValue": "Resistance Temperature Detectors (RTD) Item 13 (RTD-0113)",
+    "defaultParams": {
+      "id": "rtd_13",
+      "name": "Resistance Temperature Detectors (RTD) Item 13 (RTD-0113)",
+      "mfr": "Honeywell / TE Connectivity",
+      "sensingPrinciple": "Platinum Thin-Film RTD",
+      "measurementParameter": "Temperature",
+      "measurementRange": "-200°C to +850°C",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "Analog Voltage",
+      "interfaceProtocol": "Analog",
+      "pkg": "RTD_2Pin",
+      "mt": "THT"
     },
-    "bodyDimensionsMm": {
-      "width": 3,
-      "depth": 3,
-      "height": 6
+    "datasheetRatings": {
+      "id": "rtd_13",
+      "name": "Resistance Temperature Detectors (RTD) Item 13 (RTD-0113)",
+      "mfr": "Honeywell / TE Connectivity",
+      "partNumber": "RTD-0113",
+      "series": "RTD",
+      "sensingPrinciple": "Platinum Thin-Film RTD",
+      "measurementParameter": "Temperature",
+      "measurementRange": "-200°C to +850°C",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "Analog Voltage",
+      "interfaceProtocol": "Analog",
+      "pkg": "RTD_2Pin",
+      "mt": "THT"
     },
-    "courtyardMm": {
-      "width": 5,
-      "depth": 5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -1.27,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "1",
+        "name": "1",
+        "x": -20,
+        "y": 0,
+        "pinType": "passive"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": 1.27,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "2",
+        "name": "2",
+        "x": 20,
+        "y": 0,
+        "pinType": "passive"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "THT",
+      "packageCode": "RTD_2Pin",
+      "mountingType": "THT",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 2.54,
+      "dimensionsMm": {
+        "width": 3,
+        "height": 15,
+        "depth": 3
+      },
+      "bodyDimensionsMm": {
+        "width": 3,
+        "depth": 3,
+        "height": 6
+      },
+      "courtyardMm": {
+        "width": 5,
+        "depth": 5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -1.27,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": 1.27,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Resistance Temperature Detectors (RTD) Item 13 (RTD-0113). Sensing Principle: Platinum Thin-Film RTD. Range: -200°C to +850°C. Package: RTD_2Pin."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Resistance Temperature Detectors (RTD) Item 13 (RTD-0113). Sensing Principle: Platinum Thin-Film RTD. Range: -200°C to +850°C. Package: RTD_2Pin."
-},
   {
-  "templateId": "sensor_01_rtd_14",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_TEMPERATURE",
-  "name": "Resistance Temperature Detectors (RTD) Item 14 (RTD-0114)",
-  "componentName": "Resistance Temperature Detectors (RTD) Item 14 (RTD-0114)",
-  "designatorPrefix": "S",
-  "category": "sensors",
-  "subCategory": "Resistance Temperature Detectors (RTD)",
-  "familyType": "A. Resistance Temperature Detectors (RTD)",
-  "subType": "Resistance Temperature Detectors (RTD)",
-  "subSubType": "Resistance Temperature Detectors (RTD) Item 14 (RTD-0114)",
-  "series": "RTD",
-  "libraryTier": "real",
-  "manufacturer": "Honeywell / TE Connectivity",
-  "partNumber": "RTD-0114",
-  "manufacturerPartNumber": "RTD-0114",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=RTD-0114",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "THT",
-  "mountingType": "THT",
-  "footprint": "RTD_2Pin",
-  "defaultValue": "Resistance Temperature Detectors (RTD) Item 14 (RTD-0114)",
-  "defaultParams": {
-    "id": "rtd_14",
+    "templateId": "sensor_01_rtd_14",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_TEMPERATURE",
     "name": "Resistance Temperature Detectors (RTD) Item 14 (RTD-0114)",
-    "mfr": "Honeywell / TE Connectivity",
-    "sensingPrinciple": "Platinum Thin-Film RTD",
-    "measurementParameter": "Temperature",
-    "measurementRange": "-200°C to +850°C",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "Analog Voltage",
-    "interfaceProtocol": "Analog",
-    "pkg": "RTD_2Pin",
-    "mt": "THT"
-  },
-  "datasheetRatings": {
-    "id": "rtd_14",
-    "name": "Resistance Temperature Detectors (RTD) Item 14 (RTD-0114)",
-    "mfr": "Honeywell / TE Connectivity",
+    "componentName": "Resistance Temperature Detectors (RTD) Item 14 (RTD-0114)",
+    "designatorPrefix": "S",
+    "category": "sensors",
+    "subCategory": "Resistance Temperature Detectors (RTD)",
+    "familyType": "A. Resistance Temperature Detectors (RTD)",
+    "subType": "Resistance Temperature Detectors (RTD)",
+    "subSubType": "Resistance Temperature Detectors (RTD) Item 14 (RTD-0114)",
+    "series": "RTD",
+    "libraryTier": "real",
+    "manufacturer": "Honeywell / TE Connectivity",
     "partNumber": "RTD-0114",
-    "series": "RTD",
-    "sensingPrinciple": "Platinum Thin-Film RTD",
-    "measurementParameter": "Temperature",
-    "measurementRange": "-200°C to +850°C",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "Analog Voltage",
-    "interfaceProtocol": "Analog",
-    "pkg": "RTD_2Pin",
-    "mt": "THT"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "1",
-      "x": -20,
-      "y": 0,
-      "pinType": "passive"
-    },
-    {
-      "id": "2",
-      "name": "2",
-      "x": 20,
-      "y": 0,
-      "pinType": "passive"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "RTD-0114",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=RTD-0114",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "THT",
-    "packageCode": "RTD_2Pin",
     "mountingType": "THT",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 2.54,
-    "dimensionsMm": {
-      "width": 3,
-      "height": 15,
-      "depth": 3
+    "footprint": "RTD_2Pin",
+    "defaultValue": "Resistance Temperature Detectors (RTD) Item 14 (RTD-0114)",
+    "defaultParams": {
+      "id": "rtd_14",
+      "name": "Resistance Temperature Detectors (RTD) Item 14 (RTD-0114)",
+      "mfr": "Honeywell / TE Connectivity",
+      "sensingPrinciple": "Platinum Thin-Film RTD",
+      "measurementParameter": "Temperature",
+      "measurementRange": "-200°C to +850°C",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "Analog Voltage",
+      "interfaceProtocol": "Analog",
+      "pkg": "RTD_2Pin",
+      "mt": "THT"
     },
-    "bodyDimensionsMm": {
-      "width": 3,
-      "depth": 3,
-      "height": 6
+    "datasheetRatings": {
+      "id": "rtd_14",
+      "name": "Resistance Temperature Detectors (RTD) Item 14 (RTD-0114)",
+      "mfr": "Honeywell / TE Connectivity",
+      "partNumber": "RTD-0114",
+      "series": "RTD",
+      "sensingPrinciple": "Platinum Thin-Film RTD",
+      "measurementParameter": "Temperature",
+      "measurementRange": "-200°C to +850°C",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "Analog Voltage",
+      "interfaceProtocol": "Analog",
+      "pkg": "RTD_2Pin",
+      "mt": "THT"
     },
-    "courtyardMm": {
-      "width": 5,
-      "depth": 5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -1.27,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "1",
+        "name": "1",
+        "x": -20,
+        "y": 0,
+        "pinType": "passive"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": 1.27,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "2",
+        "name": "2",
+        "x": 20,
+        "y": 0,
+        "pinType": "passive"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "THT",
+      "packageCode": "RTD_2Pin",
+      "mountingType": "THT",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 2.54,
+      "dimensionsMm": {
+        "width": 3,
+        "height": 15,
+        "depth": 3
+      },
+      "bodyDimensionsMm": {
+        "width": 3,
+        "depth": 3,
+        "height": 6
+      },
+      "courtyardMm": {
+        "width": 5,
+        "depth": 5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -1.27,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": 1.27,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Resistance Temperature Detectors (RTD) Item 14 (RTD-0114). Sensing Principle: Platinum Thin-Film RTD. Range: -200°C to +850°C. Package: RTD_2Pin."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Resistance Temperature Detectors (RTD) Item 14 (RTD-0114). Sensing Principle: Platinum Thin-Film RTD. Range: -200°C to +850°C. Package: RTD_2Pin."
-},
   {
-  "templateId": "sensor_01_rtd_15",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_TEMPERATURE",
-  "name": "Resistance Temperature Detectors (RTD) Item 15 (RTD-0115)",
-  "componentName": "Resistance Temperature Detectors (RTD) Item 15 (RTD-0115)",
-  "designatorPrefix": "S",
-  "category": "sensors",
-  "subCategory": "Resistance Temperature Detectors (RTD)",
-  "familyType": "A. Resistance Temperature Detectors (RTD)",
-  "subType": "Resistance Temperature Detectors (RTD)",
-  "subSubType": "Resistance Temperature Detectors (RTD) Item 15 (RTD-0115)",
-  "series": "RTD",
-  "libraryTier": "real",
-  "manufacturer": "Honeywell / TE Connectivity",
-  "partNumber": "RTD-0115",
-  "manufacturerPartNumber": "RTD-0115",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=RTD-0115",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "SMD",
-  "mountingType": "SMD",
-  "footprint": "SMD_1206_Sensor",
-  "defaultValue": "Resistance Temperature Detectors (RTD) Item 15 (RTD-0115)",
-  "defaultParams": {
-    "id": "rtd_15",
+    "templateId": "sensor_01_rtd_15",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_TEMPERATURE",
     "name": "Resistance Temperature Detectors (RTD) Item 15 (RTD-0115)",
-    "mfr": "Honeywell / TE Connectivity",
-    "sensingPrinciple": "Platinum Thin-Film RTD",
-    "measurementParameter": "Temperature",
-    "measurementRange": "-200°C to +850°C",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "Analog Voltage",
-    "interfaceProtocol": "Analog",
-    "pkg": "SMD_1206_Sensor",
-    "mt": "SMD"
-  },
-  "datasheetRatings": {
-    "id": "rtd_15",
-    "name": "Resistance Temperature Detectors (RTD) Item 15 (RTD-0115)",
-    "mfr": "Honeywell / TE Connectivity",
+    "componentName": "Resistance Temperature Detectors (RTD) Item 15 (RTD-0115)",
+    "designatorPrefix": "S",
+    "category": "sensors",
+    "subCategory": "Resistance Temperature Detectors (RTD)",
+    "familyType": "A. Resistance Temperature Detectors (RTD)",
+    "subType": "Resistance Temperature Detectors (RTD)",
+    "subSubType": "Resistance Temperature Detectors (RTD) Item 15 (RTD-0115)",
+    "series": "RTD",
+    "libraryTier": "real",
+    "manufacturer": "Honeywell / TE Connectivity",
     "partNumber": "RTD-0115",
-    "series": "RTD",
-    "sensingPrinciple": "Platinum Thin-Film RTD",
-    "measurementParameter": "Temperature",
-    "measurementRange": "-200°C to +850°C",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "Analog Voltage",
-    "interfaceProtocol": "Analog",
-    "pkg": "SMD_1206_Sensor",
-    "mt": "SMD"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "1",
-      "x": -20,
-      "y": 0,
-      "pinType": "passive"
-    },
-    {
-      "id": "2",
-      "name": "2",
-      "x": 20,
-      "y": 0,
-      "pinType": "passive"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "RTD-0115",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=RTD-0115",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "SMD",
-    "packageCode": "SMD_1206_Sensor",
     "mountingType": "SMD",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 1.27,
-    "dimensionsMm": {
-      "width": 10,
-      "height": 6,
-      "depth": 10
+    "footprint": "SMD_1206_Sensor",
+    "defaultValue": "Resistance Temperature Detectors (RTD) Item 15 (RTD-0115)",
+    "defaultParams": {
+      "id": "rtd_15",
+      "name": "Resistance Temperature Detectors (RTD) Item 15 (RTD-0115)",
+      "mfr": "Honeywell / TE Connectivity",
+      "sensingPrinciple": "Platinum Thin-Film RTD",
+      "measurementParameter": "Temperature",
+      "measurementRange": "-200°C to +850°C",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "Analog Voltage",
+      "interfaceProtocol": "Analog",
+      "pkg": "SMD_1206_Sensor",
+      "mt": "SMD"
     },
-    "bodyDimensionsMm": {
-      "width": 8,
-      "depth": 8,
-      "height": 6
+    "datasheetRatings": {
+      "id": "rtd_15",
+      "name": "Resistance Temperature Detectors (RTD) Item 15 (RTD-0115)",
+      "mfr": "Honeywell / TE Connectivity",
+      "partNumber": "RTD-0115",
+      "series": "RTD",
+      "sensingPrinciple": "Platinum Thin-Film RTD",
+      "measurementParameter": "Temperature",
+      "measurementRange": "-200°C to +850°C",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "Analog Voltage",
+      "interfaceProtocol": "Analog",
+      "pkg": "SMD_1206_Sensor",
+      "mt": "SMD"
     },
-    "courtyardMm": {
-      "width": 12,
-      "depth": 12,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -1.2,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "1",
+        "name": "1",
+        "x": -20,
+        "y": 0,
+        "pinType": "passive"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": 1.2,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "2",
+        "name": "2",
+        "x": 20,
+        "y": 0,
+        "pinType": "passive"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "SMD",
+      "packageCode": "SMD_1206_Sensor",
+      "mountingType": "SMD",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 1.27,
+      "dimensionsMm": {
+        "width": 10,
+        "height": 6,
+        "depth": 10
+      },
+      "bodyDimensionsMm": {
+        "width": 8,
+        "depth": 8,
+        "height": 6
+      },
+      "courtyardMm": {
+        "width": 12,
+        "depth": 12,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -1.2,
+          "yMm": 0,
+          "drillMm": 0,
+          "padDiameterMm": 1.2,
+          "shape": "rect"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": 1.2,
+          "yMm": 0,
+          "drillMm": 0,
+          "padDiameterMm": 1.2,
+          "shape": "rect"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Resistance Temperature Detectors (RTD) Item 15 (RTD-0115). Sensing Principle: Platinum Thin-Film RTD. Range: -200°C to +850°C. Package: SMD_1206_Sensor."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Resistance Temperature Detectors (RTD) Item 15 (RTD-0115). Sensing Principle: Platinum Thin-Film RTD. Range: -200°C to +850°C. Package: SMD_1206_Sensor."
-},
   {
-  "templateId": "sensor_01_rtd_16",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_TEMPERATURE",
-  "name": "Resistance Temperature Detectors (RTD) Item 16 (RTD-0116)",
-  "componentName": "Resistance Temperature Detectors (RTD) Item 16 (RTD-0116)",
-  "designatorPrefix": "S",
-  "category": "sensors",
-  "subCategory": "Resistance Temperature Detectors (RTD)",
-  "familyType": "A. Resistance Temperature Detectors (RTD)",
-  "subType": "Resistance Temperature Detectors (RTD)",
-  "subSubType": "Resistance Temperature Detectors (RTD) Item 16 (RTD-0116)",
-  "series": "RTD",
-  "libraryTier": "real",
-  "manufacturer": "Honeywell / TE Connectivity",
-  "partNumber": "RTD-0116",
-  "manufacturerPartNumber": "RTD-0116",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=RTD-0116",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "THT",
-  "mountingType": "THT",
-  "footprint": "RTD_2Pin",
-  "defaultValue": "Resistance Temperature Detectors (RTD) Item 16 (RTD-0116)",
-  "defaultParams": {
-    "id": "rtd_16",
+    "templateId": "sensor_01_rtd_16",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_TEMPERATURE",
     "name": "Resistance Temperature Detectors (RTD) Item 16 (RTD-0116)",
-    "mfr": "Honeywell / TE Connectivity",
-    "sensingPrinciple": "Platinum Thin-Film RTD",
-    "measurementParameter": "Temperature",
-    "measurementRange": "-200°C to +850°C",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "Analog Voltage",
-    "interfaceProtocol": "Analog",
-    "pkg": "RTD_2Pin",
-    "mt": "THT"
-  },
-  "datasheetRatings": {
-    "id": "rtd_16",
-    "name": "Resistance Temperature Detectors (RTD) Item 16 (RTD-0116)",
-    "mfr": "Honeywell / TE Connectivity",
+    "componentName": "Resistance Temperature Detectors (RTD) Item 16 (RTD-0116)",
+    "designatorPrefix": "S",
+    "category": "sensors",
+    "subCategory": "Resistance Temperature Detectors (RTD)",
+    "familyType": "A. Resistance Temperature Detectors (RTD)",
+    "subType": "Resistance Temperature Detectors (RTD)",
+    "subSubType": "Resistance Temperature Detectors (RTD) Item 16 (RTD-0116)",
+    "series": "RTD",
+    "libraryTier": "real",
+    "manufacturer": "Honeywell / TE Connectivity",
     "partNumber": "RTD-0116",
-    "series": "RTD",
-    "sensingPrinciple": "Platinum Thin-Film RTD",
-    "measurementParameter": "Temperature",
-    "measurementRange": "-200°C to +850°C",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "Analog Voltage",
-    "interfaceProtocol": "Analog",
-    "pkg": "RTD_2Pin",
-    "mt": "THT"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "1",
-      "x": -20,
-      "y": 0,
-      "pinType": "passive"
-    },
-    {
-      "id": "2",
-      "name": "2",
-      "x": 20,
-      "y": 0,
-      "pinType": "passive"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "RTD-0116",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=RTD-0116",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "THT",
-    "packageCode": "RTD_2Pin",
     "mountingType": "THT",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 2.54,
-    "dimensionsMm": {
-      "width": 3,
-      "height": 15,
-      "depth": 3
+    "footprint": "RTD_2Pin",
+    "defaultValue": "Resistance Temperature Detectors (RTD) Item 16 (RTD-0116)",
+    "defaultParams": {
+      "id": "rtd_16",
+      "name": "Resistance Temperature Detectors (RTD) Item 16 (RTD-0116)",
+      "mfr": "Honeywell / TE Connectivity",
+      "sensingPrinciple": "Platinum Thin-Film RTD",
+      "measurementParameter": "Temperature",
+      "measurementRange": "-200°C to +850°C",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "Analog Voltage",
+      "interfaceProtocol": "Analog",
+      "pkg": "RTD_2Pin",
+      "mt": "THT"
     },
-    "bodyDimensionsMm": {
-      "width": 3,
-      "depth": 3,
-      "height": 6
+    "datasheetRatings": {
+      "id": "rtd_16",
+      "name": "Resistance Temperature Detectors (RTD) Item 16 (RTD-0116)",
+      "mfr": "Honeywell / TE Connectivity",
+      "partNumber": "RTD-0116",
+      "series": "RTD",
+      "sensingPrinciple": "Platinum Thin-Film RTD",
+      "measurementParameter": "Temperature",
+      "measurementRange": "-200°C to +850°C",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "Analog Voltage",
+      "interfaceProtocol": "Analog",
+      "pkg": "RTD_2Pin",
+      "mt": "THT"
     },
-    "courtyardMm": {
-      "width": 5,
-      "depth": 5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -1.27,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "1",
+        "name": "1",
+        "x": -20,
+        "y": 0,
+        "pinType": "passive"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": 1.27,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "2",
+        "name": "2",
+        "x": 20,
+        "y": 0,
+        "pinType": "passive"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "THT",
+      "packageCode": "RTD_2Pin",
+      "mountingType": "THT",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 2.54,
+      "dimensionsMm": {
+        "width": 3,
+        "height": 15,
+        "depth": 3
+      },
+      "bodyDimensionsMm": {
+        "width": 3,
+        "depth": 3,
+        "height": 6
+      },
+      "courtyardMm": {
+        "width": 5,
+        "depth": 5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -1.27,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": 1.27,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Resistance Temperature Detectors (RTD) Item 16 (RTD-0116). Sensing Principle: Platinum Thin-Film RTD. Range: -200°C to +850°C. Package: RTD_2Pin."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Resistance Temperature Detectors (RTD) Item 16 (RTD-0116). Sensing Principle: Platinum Thin-Film RTD. Range: -200°C to +850°C. Package: RTD_2Pin."
-},
   {
-  "templateId": "sensor_01_rtd_17",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_TEMPERATURE",
-  "name": "Resistance Temperature Detectors (RTD) Item 17 (RTD-0117)",
-  "componentName": "Resistance Temperature Detectors (RTD) Item 17 (RTD-0117)",
-  "designatorPrefix": "S",
-  "category": "sensors",
-  "subCategory": "Resistance Temperature Detectors (RTD)",
-  "familyType": "A. Resistance Temperature Detectors (RTD)",
-  "subType": "Resistance Temperature Detectors (RTD)",
-  "subSubType": "Resistance Temperature Detectors (RTD) Item 17 (RTD-0117)",
-  "series": "RTD",
-  "libraryTier": "real",
-  "manufacturer": "Honeywell / TE Connectivity",
-  "partNumber": "RTD-0117",
-  "manufacturerPartNumber": "RTD-0117",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=RTD-0117",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "THT",
-  "mountingType": "THT",
-  "footprint": "RTD_2Pin",
-  "defaultValue": "Resistance Temperature Detectors (RTD) Item 17 (RTD-0117)",
-  "defaultParams": {
-    "id": "rtd_17",
+    "templateId": "sensor_01_rtd_17",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_TEMPERATURE",
     "name": "Resistance Temperature Detectors (RTD) Item 17 (RTD-0117)",
-    "mfr": "Honeywell / TE Connectivity",
-    "sensingPrinciple": "Platinum Thin-Film RTD",
-    "measurementParameter": "Temperature",
-    "measurementRange": "-200°C to +850°C",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "Analog Voltage",
-    "interfaceProtocol": "Analog",
-    "pkg": "RTD_2Pin",
-    "mt": "THT"
-  },
-  "datasheetRatings": {
-    "id": "rtd_17",
-    "name": "Resistance Temperature Detectors (RTD) Item 17 (RTD-0117)",
-    "mfr": "Honeywell / TE Connectivity",
+    "componentName": "Resistance Temperature Detectors (RTD) Item 17 (RTD-0117)",
+    "designatorPrefix": "S",
+    "category": "sensors",
+    "subCategory": "Resistance Temperature Detectors (RTD)",
+    "familyType": "A. Resistance Temperature Detectors (RTD)",
+    "subType": "Resistance Temperature Detectors (RTD)",
+    "subSubType": "Resistance Temperature Detectors (RTD) Item 17 (RTD-0117)",
+    "series": "RTD",
+    "libraryTier": "real",
+    "manufacturer": "Honeywell / TE Connectivity",
     "partNumber": "RTD-0117",
-    "series": "RTD",
-    "sensingPrinciple": "Platinum Thin-Film RTD",
-    "measurementParameter": "Temperature",
-    "measurementRange": "-200°C to +850°C",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "Analog Voltage",
-    "interfaceProtocol": "Analog",
-    "pkg": "RTD_2Pin",
-    "mt": "THT"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "1",
-      "x": -20,
-      "y": 0,
-      "pinType": "passive"
-    },
-    {
-      "id": "2",
-      "name": "2",
-      "x": 20,
-      "y": 0,
-      "pinType": "passive"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "RTD-0117",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=RTD-0117",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "THT",
-    "packageCode": "RTD_2Pin",
     "mountingType": "THT",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 2.54,
-    "dimensionsMm": {
-      "width": 3,
-      "height": 15,
-      "depth": 3
+    "footprint": "RTD_2Pin",
+    "defaultValue": "Resistance Temperature Detectors (RTD) Item 17 (RTD-0117)",
+    "defaultParams": {
+      "id": "rtd_17",
+      "name": "Resistance Temperature Detectors (RTD) Item 17 (RTD-0117)",
+      "mfr": "Honeywell / TE Connectivity",
+      "sensingPrinciple": "Platinum Thin-Film RTD",
+      "measurementParameter": "Temperature",
+      "measurementRange": "-200°C to +850°C",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "Analog Voltage",
+      "interfaceProtocol": "Analog",
+      "pkg": "RTD_2Pin",
+      "mt": "THT"
     },
-    "bodyDimensionsMm": {
-      "width": 3,
-      "depth": 3,
-      "height": 6
+    "datasheetRatings": {
+      "id": "rtd_17",
+      "name": "Resistance Temperature Detectors (RTD) Item 17 (RTD-0117)",
+      "mfr": "Honeywell / TE Connectivity",
+      "partNumber": "RTD-0117",
+      "series": "RTD",
+      "sensingPrinciple": "Platinum Thin-Film RTD",
+      "measurementParameter": "Temperature",
+      "measurementRange": "-200°C to +850°C",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "Analog Voltage",
+      "interfaceProtocol": "Analog",
+      "pkg": "RTD_2Pin",
+      "mt": "THT"
     },
-    "courtyardMm": {
-      "width": 5,
-      "depth": 5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -1.27,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "1",
+        "name": "1",
+        "x": -20,
+        "y": 0,
+        "pinType": "passive"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": 1.27,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "2",
+        "name": "2",
+        "x": 20,
+        "y": 0,
+        "pinType": "passive"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "THT",
+      "packageCode": "RTD_2Pin",
+      "mountingType": "THT",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 2.54,
+      "dimensionsMm": {
+        "width": 3,
+        "height": 15,
+        "depth": 3
+      },
+      "bodyDimensionsMm": {
+        "width": 3,
+        "depth": 3,
+        "height": 6
+      },
+      "courtyardMm": {
+        "width": 5,
+        "depth": 5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -1.27,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": 1.27,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Resistance Temperature Detectors (RTD) Item 17 (RTD-0117). Sensing Principle: Platinum Thin-Film RTD. Range: -200°C to +850°C. Package: RTD_2Pin."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Resistance Temperature Detectors (RTD) Item 17 (RTD-0117). Sensing Principle: Platinum Thin-Film RTD. Range: -200°C to +850°C. Package: RTD_2Pin."
-},
   {
-  "templateId": "sensor_01_rtd_18",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_TEMPERATURE",
-  "name": "Resistance Temperature Detectors (RTD) Item 18 (RTD-0118)",
-  "componentName": "Resistance Temperature Detectors (RTD) Item 18 (RTD-0118)",
-  "designatorPrefix": "S",
-  "category": "sensors",
-  "subCategory": "Resistance Temperature Detectors (RTD)",
-  "familyType": "A. Resistance Temperature Detectors (RTD)",
-  "subType": "Resistance Temperature Detectors (RTD)",
-  "subSubType": "Resistance Temperature Detectors (RTD) Item 18 (RTD-0118)",
-  "series": "RTD",
-  "libraryTier": "real",
-  "manufacturer": "Honeywell / TE Connectivity",
-  "partNumber": "RTD-0118",
-  "manufacturerPartNumber": "RTD-0118",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=RTD-0118",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "SMD",
-  "mountingType": "SMD",
-  "footprint": "SMD_1206_Sensor",
-  "defaultValue": "Resistance Temperature Detectors (RTD) Item 18 (RTD-0118)",
-  "defaultParams": {
-    "id": "rtd_18",
+    "templateId": "sensor_01_rtd_18",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_TEMPERATURE",
     "name": "Resistance Temperature Detectors (RTD) Item 18 (RTD-0118)",
-    "mfr": "Honeywell / TE Connectivity",
-    "sensingPrinciple": "Platinum Thin-Film RTD",
-    "measurementParameter": "Temperature",
-    "measurementRange": "-200°C to +850°C",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "Analog Voltage",
-    "interfaceProtocol": "Analog",
-    "pkg": "SMD_1206_Sensor",
-    "mt": "SMD"
-  },
-  "datasheetRatings": {
-    "id": "rtd_18",
-    "name": "Resistance Temperature Detectors (RTD) Item 18 (RTD-0118)",
-    "mfr": "Honeywell / TE Connectivity",
+    "componentName": "Resistance Temperature Detectors (RTD) Item 18 (RTD-0118)",
+    "designatorPrefix": "S",
+    "category": "sensors",
+    "subCategory": "Resistance Temperature Detectors (RTD)",
+    "familyType": "A. Resistance Temperature Detectors (RTD)",
+    "subType": "Resistance Temperature Detectors (RTD)",
+    "subSubType": "Resistance Temperature Detectors (RTD) Item 18 (RTD-0118)",
+    "series": "RTD",
+    "libraryTier": "real",
+    "manufacturer": "Honeywell / TE Connectivity",
     "partNumber": "RTD-0118",
-    "series": "RTD",
-    "sensingPrinciple": "Platinum Thin-Film RTD",
-    "measurementParameter": "Temperature",
-    "measurementRange": "-200°C to +850°C",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "Analog Voltage",
-    "interfaceProtocol": "Analog",
-    "pkg": "SMD_1206_Sensor",
-    "mt": "SMD"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "1",
-      "x": -20,
-      "y": 0,
-      "pinType": "passive"
-    },
-    {
-      "id": "2",
-      "name": "2",
-      "x": 20,
-      "y": 0,
-      "pinType": "passive"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "RTD-0118",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=RTD-0118",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "SMD",
-    "packageCode": "SMD_1206_Sensor",
     "mountingType": "SMD",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 1.27,
-    "dimensionsMm": {
-      "width": 10,
-      "height": 6,
-      "depth": 10
+    "footprint": "SMD_1206_Sensor",
+    "defaultValue": "Resistance Temperature Detectors (RTD) Item 18 (RTD-0118)",
+    "defaultParams": {
+      "id": "rtd_18",
+      "name": "Resistance Temperature Detectors (RTD) Item 18 (RTD-0118)",
+      "mfr": "Honeywell / TE Connectivity",
+      "sensingPrinciple": "Platinum Thin-Film RTD",
+      "measurementParameter": "Temperature",
+      "measurementRange": "-200°C to +850°C",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "Analog Voltage",
+      "interfaceProtocol": "Analog",
+      "pkg": "SMD_1206_Sensor",
+      "mt": "SMD"
     },
-    "bodyDimensionsMm": {
-      "width": 8,
-      "depth": 8,
-      "height": 6
+    "datasheetRatings": {
+      "id": "rtd_18",
+      "name": "Resistance Temperature Detectors (RTD) Item 18 (RTD-0118)",
+      "mfr": "Honeywell / TE Connectivity",
+      "partNumber": "RTD-0118",
+      "series": "RTD",
+      "sensingPrinciple": "Platinum Thin-Film RTD",
+      "measurementParameter": "Temperature",
+      "measurementRange": "-200°C to +850°C",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "Analog Voltage",
+      "interfaceProtocol": "Analog",
+      "pkg": "SMD_1206_Sensor",
+      "mt": "SMD"
     },
-    "courtyardMm": {
-      "width": 12,
-      "depth": 12,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -1.2,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "1",
+        "name": "1",
+        "x": -20,
+        "y": 0,
+        "pinType": "passive"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": 1.2,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "2",
+        "name": "2",
+        "x": 20,
+        "y": 0,
+        "pinType": "passive"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "SMD",
+      "packageCode": "SMD_1206_Sensor",
+      "mountingType": "SMD",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 1.27,
+      "dimensionsMm": {
+        "width": 10,
+        "height": 6,
+        "depth": 10
+      },
+      "bodyDimensionsMm": {
+        "width": 8,
+        "depth": 8,
+        "height": 6
+      },
+      "courtyardMm": {
+        "width": 12,
+        "depth": 12,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -1.2,
+          "yMm": 0,
+          "drillMm": 0,
+          "padDiameterMm": 1.2,
+          "shape": "rect"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": 1.2,
+          "yMm": 0,
+          "drillMm": 0,
+          "padDiameterMm": 1.2,
+          "shape": "rect"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Resistance Temperature Detectors (RTD) Item 18 (RTD-0118). Sensing Principle: Platinum Thin-Film RTD. Range: -200°C to +850°C. Package: SMD_1206_Sensor."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Resistance Temperature Detectors (RTD) Item 18 (RTD-0118). Sensing Principle: Platinum Thin-Film RTD. Range: -200°C to +850°C. Package: SMD_1206_Sensor."
-},
   {
-  "templateId": "sensor_01_rtd_19",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_TEMPERATURE",
-  "name": "Resistance Temperature Detectors (RTD) Item 19 (RTD-0119)",
-  "componentName": "Resistance Temperature Detectors (RTD) Item 19 (RTD-0119)",
-  "designatorPrefix": "S",
-  "category": "sensors",
-  "subCategory": "Resistance Temperature Detectors (RTD)",
-  "familyType": "A. Resistance Temperature Detectors (RTD)",
-  "subType": "Resistance Temperature Detectors (RTD)",
-  "subSubType": "Resistance Temperature Detectors (RTD) Item 19 (RTD-0119)",
-  "series": "RTD",
-  "libraryTier": "real",
-  "manufacturer": "Honeywell / TE Connectivity",
-  "partNumber": "RTD-0119",
-  "manufacturerPartNumber": "RTD-0119",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=RTD-0119",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "THT",
-  "mountingType": "THT",
-  "footprint": "RTD_2Pin",
-  "defaultValue": "Resistance Temperature Detectors (RTD) Item 19 (RTD-0119)",
-  "defaultParams": {
-    "id": "rtd_19",
+    "templateId": "sensor_01_rtd_19",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_TEMPERATURE",
     "name": "Resistance Temperature Detectors (RTD) Item 19 (RTD-0119)",
-    "mfr": "Honeywell / TE Connectivity",
-    "sensingPrinciple": "Platinum Thin-Film RTD",
-    "measurementParameter": "Temperature",
-    "measurementRange": "-200°C to +850°C",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "Analog Voltage",
-    "interfaceProtocol": "Analog",
-    "pkg": "RTD_2Pin",
-    "mt": "THT"
-  },
-  "datasheetRatings": {
-    "id": "rtd_19",
-    "name": "Resistance Temperature Detectors (RTD) Item 19 (RTD-0119)",
-    "mfr": "Honeywell / TE Connectivity",
-    "partNumber": "RTD-0119",
+    "componentName": "Resistance Temperature Detectors (RTD) Item 19 (RTD-0119)",
+    "designatorPrefix": "S",
+    "category": "sensors",
+    "subCategory": "Resistance Temperature Detectors (RTD)",
+    "familyType": "A. Resistance Temperature Detectors (RTD)",
+    "subType": "Resistance Temperature Detectors (RTD)",
+    "subSubType": "Resistance Temperature Detectors (RTD) Item 19 (RTD-0119)",
     "series": "RTD",
-    "sensingPrinciple": "Platinum Thin-Film RTD",
-    "measurementParameter": "Temperature",
-    "measurementRange": "-200°C to +850°C",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "Analog Voltage",
-    "interfaceProtocol": "Analog",
-    "pkg": "RTD_2Pin",
-    "mt": "THT"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "1",
-      "x": -20,
-      "y": 0,
-      "pinType": "passive"
-    },
-    {
-      "id": "2",
-      "name": "2",
-      "x": 20,
-      "y": 0,
-      "pinType": "passive"
-    }
-  ],
-  "physicalSpec": {
+    "libraryTier": "real",
+    "manufacturer": "Honeywell / TE Connectivity",
+    "partNumber": "RTD-0119",
+    "manufacturerPartNumber": "RTD-0119",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=RTD-0119",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "THT",
-    "packageCode": "RTD_2Pin",
     "mountingType": "THT",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 2.54,
-    "dimensionsMm": {
-      "width": 3,
-      "height": 15,
-      "depth": 3
+    "footprint": "RTD_2Pin",
+    "defaultValue": "Resistance Temperature Detectors (RTD) Item 19 (RTD-0119)",
+    "defaultParams": {
+      "id": "rtd_19",
+      "name": "Resistance Temperature Detectors (RTD) Item 19 (RTD-0119)",
+      "mfr": "Honeywell / TE Connectivity",
+      "sensingPrinciple": "Platinum Thin-Film RTD",
+      "measurementParameter": "Temperature",
+      "measurementRange": "-200°C to +850°C",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "Analog Voltage",
+      "interfaceProtocol": "Analog",
+      "pkg": "RTD_2Pin",
+      "mt": "THT"
     },
-    "bodyDimensionsMm": {
-      "width": 3,
-      "depth": 3,
-      "height": 6
+    "datasheetRatings": {
+      "id": "rtd_19",
+      "name": "Resistance Temperature Detectors (RTD) Item 19 (RTD-0119)",
+      "mfr": "Honeywell / TE Connectivity",
+      "partNumber": "RTD-0119",
+      "series": "RTD",
+      "sensingPrinciple": "Platinum Thin-Film RTD",
+      "measurementParameter": "Temperature",
+      "measurementRange": "-200°C to +850°C",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "Analog Voltage",
+      "interfaceProtocol": "Analog",
+      "pkg": "RTD_2Pin",
+      "mt": "THT"
     },
-    "courtyardMm": {
-      "width": 5,
-      "depth": 5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -1.27,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "1",
+        "name": "1",
+        "x": -20,
+        "y": 0,
+        "pinType": "passive"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": 1.27,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "2",
+        "name": "2",
+        "x": 20,
+        "y": 0,
+        "pinType": "passive"
       }
-    ]
-  },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Resistance Temperature Detectors (RTD) Item 19 (RTD-0119). Sensing Principle: Platinum Thin-Film RTD. Range: -200°C to +850°C. Package: RTD_2Pin."
-},
+    ],
+    "physicalSpec": {
+      "packageType": "THT",
+      "packageCode": "RTD_2Pin",
+      "mountingType": "THT",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 2.54,
+      "dimensionsMm": {
+        "width": 3,
+        "height": 15,
+        "depth": 3
+      },
+      "bodyDimensionsMm": {
+        "width": 3,
+        "depth": 3,
+        "height": 6
+      },
+      "courtyardMm": {
+        "width": 5,
+        "depth": 5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -1.27,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": 1.27,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Resistance Temperature Detectors (RTD) Item 19 (RTD-0119). Sensing Principle: Platinum Thin-Film RTD. Range: -200°C to +850°C. Package: RTD_2Pin."
+  }
 ];
 
 export const SENSOR_SECTION_02_ENTRIES: ComponentTaxonomyEntry[] = [
@@ -15253,2045 +15253,2813 @@ export const SENSOR_SECTION_08_ENTRIES: ComponentTaxonomyEntry[] = [
 
 export const SENSOR_SECTION_09_ENTRIES: ComponentTaxonomyEntry[] = [
   {
-  "templateId": "sensor_09_press_meas_01",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_PRESSURE",
-  "name": "Pressure Measurement Types Item 01 (PRESS_MEAS-0901)",
-  "componentName": "Pressure Measurement Types Item 01 (PRESS_MEAS-0901)",
-  "designatorPrefix": "S",
-  "category": "sensors",
-  "subCategory": "Pressure Measurement Types",
-  "familyType": "C. Pressure Measurement Types",
-  "subType": "Pressure Measurement Types",
-  "subSubType": "Pressure Measurement Types Item 01 (PRESS_MEAS-0901)",
-  "series": "PRESS_MEAS",
-  "libraryTier": "real",
-  "manufacturer": "Bosch Sensortec / STMicroelectronics",
-  "partNumber": "PRESS_MEAS-0901",
-  "manufacturerPartNumber": "PRESS_MEAS-0901",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=PRESS_MEAS-0901",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "SMD",
-  "mountingType": "SMD",
-  "footprint": "LGA-8_MEMS",
-  "defaultValue": "Pressure Measurement Types Item 01 (PRESS_MEAS-0901)",
-  "defaultParams": {
-    "id": "press_meas_01",
+    "templateId": "sensor_09_press_meas_01",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_PRESSURE",
     "name": "Pressure Measurement Types Item 01 (PRESS_MEAS-0901)",
-    "mfr": "Bosch Sensortec / STMicroelectronics",
-    "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
-    "measurementParameter": "Pressure",
-    "measurementRange": "300 to 1100 hPa",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "datasheetRatings": {
-    "id": "press_meas_01",
-    "name": "Pressure Measurement Types Item 01 (PRESS_MEAS-0901)",
-    "mfr": "Bosch Sensortec / STMicroelectronics",
+    "componentName": "Pressure Measurement Types Item 01 (PRESS_MEAS-0901)",
+    "designatorPrefix": "S",
+    "category": "sensors",
+    "subCategory": "Pressure Measurement Types",
+    "familyType": "C. Pressure Measurement Types",
+    "subType": "Pressure Measurement Types",
+    "subSubType": "Pressure Measurement Types Item 01 (PRESS_MEAS-0901)",
+    "series": "PRESS_MEAS",
+    "libraryTier": "real",
+    "manufacturer": "Bosch Sensortec / STMicroelectronics",
     "partNumber": "PRESS_MEAS-0901",
-    "series": "PRESS_MEAS",
-    "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
-    "measurementParameter": "Pressure",
-    "measurementRange": "300 to 1100 hPa",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "VCC",
-      "x": -25,
-      "y": -12,
-      "pinType": "power"
-    },
-    {
-      "id": "2",
-      "name": "GND",
-      "x": -25,
-      "y": 12,
-      "pinType": "power"
-    },
-    {
-      "id": "3",
-      "name": "SCL",
-      "x": 25,
-      "y": -12,
-      "pinType": "input"
-    },
-    {
-      "id": "4",
-      "name": "SDA",
-      "x": 25,
-      "y": 12,
-      "pinType": "bidirectional"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "PRESS_MEAS-0901",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=PRESS_MEAS-0901",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "SMD",
-    "packageCode": "LGA-8_MEMS",
     "mountingType": "SMD",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 1.27,
-    "dimensionsMm": {
-      "width": 5,
-      "height": 1.2,
-      "depth": 6
+    "footprint": "LGA-8_MEMS",
+    "defaultValue": "Pressure Measurement Types Item 01 (PRESS_MEAS-0901)",
+    "defaultParams": {
+      "id": "press_meas_01",
+      "name": "Pressure Measurement Types Item 01 (PRESS_MEAS-0901)",
+      "mfr": "Bosch Sensortec / STMicroelectronics",
+      "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
+      "measurementParameter": "Pressure",
+      "measurementRange": "300 to 1100 hPa",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "bodyDimensionsMm": {
-      "width": 4,
-      "depth": 5,
-      "height": 1.2
+    "datasheetRatings": {
+      "id": "press_meas_01",
+      "name": "Pressure Measurement Types Item 01 (PRESS_MEAS-0901)",
+      "mfr": "Bosch Sensortec / STMicroelectronics",
+      "partNumber": "PRESS_MEAS-0901",
+      "series": "PRESS_MEAS",
+      "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
+      "measurementParameter": "Pressure",
+      "measurementRange": "300 to 1100 hPa",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "courtyardMm": {
-      "width": 6.5,
-      "depth": 7.5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "1",
+        "name": "VDD",
+        "x": -25,
+        "y": -18,
+        "pinType": "power"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": -0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "2",
+        "name": "GND",
+        "x": -25,
+        "y": -6,
+        "pinType": "power"
       },
       {
-        "pinId": "3",
-        "pinNumber": 3,
-        "xMm": 0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "3",
+        "name": "SCL",
+        "x": -25,
+        "y": 6,
+        "pinType": "input"
       },
       {
-        "pinId": "4",
-        "pinNumber": 4,
-        "xMm": 1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "4",
+        "name": "SDA",
+        "x": -25,
+        "y": 18,
+        "pinType": "bidirectional"
+      },
+      {
+        "id": "5",
+        "name": "VDDIO",
+        "x": 25,
+        "y": -18,
+        "pinType": "power"
+      },
+      {
+        "id": "6",
+        "name": "SDO",
+        "x": 25,
+        "y": -6,
+        "pinType": "output"
+      },
+      {
+        "id": "7",
+        "name": "CSB",
+        "x": 25,
+        "y": 6,
+        "pinType": "input"
+      },
+      {
+        "id": "8",
+        "name": "INT",
+        "x": 25,
+        "y": 18,
+        "pinType": "output"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "SMD",
+      "packageCode": "LGA-8_MEMS",
+      "mountingType": "SMD",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 1.27,
+      "dimensionsMm": {
+        "width": 5,
+        "height": 1.2,
+        "depth": 6
+      },
+      "bodyDimensionsMm": {
+        "width": 4,
+        "depth": 5,
+        "height": 1.2
+      },
+      "courtyardMm": {
+        "width": 6.5,
+        "depth": 7.5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -1.9,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": -0.63,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "3",
+          "pinNumber": 3,
+          "xMm": 0.64,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "4",
+          "pinNumber": 4,
+          "xMm": 1.91,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "5",
+          "pinNumber": 5,
+          "xMm": 1.91,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "6",
+          "pinNumber": 6,
+          "xMm": 0.64,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "7",
+          "pinNumber": 7,
+          "xMm": -0.63,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "8",
+          "pinNumber": 8,
+          "xMm": -1.9,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Pressure Measurement Types Item 01 (PRESS_MEAS-0901). Sensing Principle: Absolute / Gauge / Differential Diaphragm Deflection. Range: 300 to 1100 hPa. Package: LGA-8_MEMS."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Pressure Measurement Types Item 01 (PRESS_MEAS-0901). Sensing Principle: Absolute / Gauge / Differential Diaphragm Deflection. Range: 300 to 1100 hPa. Package: LGA-8_MEMS."
-},
   {
-  "templateId": "sensor_09_press_meas_02",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_PRESSURE",
-  "name": "Pressure Measurement Types Item 02 (PRESS_MEAS-0902)",
-  "componentName": "Pressure Measurement Types Item 02 (PRESS_MEAS-0902)",
-  "designatorPrefix": "S",
-  "category": "sensors",
-  "subCategory": "Pressure Measurement Types",
-  "familyType": "C. Pressure Measurement Types",
-  "subType": "Pressure Measurement Types",
-  "subSubType": "Pressure Measurement Types Item 02 (PRESS_MEAS-0902)",
-  "series": "PRESS_MEAS",
-  "libraryTier": "real",
-  "manufacturer": "Bosch Sensortec / STMicroelectronics",
-  "partNumber": "PRESS_MEAS-0902",
-  "manufacturerPartNumber": "PRESS_MEAS-0902",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=PRESS_MEAS-0902",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "SMD",
-  "mountingType": "SMD",
-  "footprint": "LGA-8_MEMS",
-  "defaultValue": "Pressure Measurement Types Item 02 (PRESS_MEAS-0902)",
-  "defaultParams": {
-    "id": "press_meas_02",
+    "templateId": "sensor_09_press_meas_02",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_PRESSURE",
     "name": "Pressure Measurement Types Item 02 (PRESS_MEAS-0902)",
-    "mfr": "Bosch Sensortec / STMicroelectronics",
-    "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
-    "measurementParameter": "Pressure",
-    "measurementRange": "300 to 1100 hPa",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "datasheetRatings": {
-    "id": "press_meas_02",
-    "name": "Pressure Measurement Types Item 02 (PRESS_MEAS-0902)",
-    "mfr": "Bosch Sensortec / STMicroelectronics",
+    "componentName": "Pressure Measurement Types Item 02 (PRESS_MEAS-0902)",
+    "designatorPrefix": "S",
+    "category": "sensors",
+    "subCategory": "Pressure Measurement Types",
+    "familyType": "C. Pressure Measurement Types",
+    "subType": "Pressure Measurement Types",
+    "subSubType": "Pressure Measurement Types Item 02 (PRESS_MEAS-0902)",
+    "series": "PRESS_MEAS",
+    "libraryTier": "real",
+    "manufacturer": "Bosch Sensortec / STMicroelectronics",
     "partNumber": "PRESS_MEAS-0902",
-    "series": "PRESS_MEAS",
-    "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
-    "measurementParameter": "Pressure",
-    "measurementRange": "300 to 1100 hPa",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "VCC",
-      "x": -25,
-      "y": -12,
-      "pinType": "power"
-    },
-    {
-      "id": "2",
-      "name": "GND",
-      "x": -25,
-      "y": 12,
-      "pinType": "power"
-    },
-    {
-      "id": "3",
-      "name": "SCL",
-      "x": 25,
-      "y": -12,
-      "pinType": "input"
-    },
-    {
-      "id": "4",
-      "name": "SDA",
-      "x": 25,
-      "y": 12,
-      "pinType": "bidirectional"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "PRESS_MEAS-0902",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=PRESS_MEAS-0902",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "SMD",
-    "packageCode": "LGA-8_MEMS",
     "mountingType": "SMD",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 1.27,
-    "dimensionsMm": {
-      "width": 5,
-      "height": 1.2,
-      "depth": 6
+    "footprint": "LGA-8_MEMS",
+    "defaultValue": "Pressure Measurement Types Item 02 (PRESS_MEAS-0902)",
+    "defaultParams": {
+      "id": "press_meas_02",
+      "name": "Pressure Measurement Types Item 02 (PRESS_MEAS-0902)",
+      "mfr": "Bosch Sensortec / STMicroelectronics",
+      "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
+      "measurementParameter": "Pressure",
+      "measurementRange": "300 to 1100 hPa",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "bodyDimensionsMm": {
-      "width": 4,
-      "depth": 5,
-      "height": 1.2
+    "datasheetRatings": {
+      "id": "press_meas_02",
+      "name": "Pressure Measurement Types Item 02 (PRESS_MEAS-0902)",
+      "mfr": "Bosch Sensortec / STMicroelectronics",
+      "partNumber": "PRESS_MEAS-0902",
+      "series": "PRESS_MEAS",
+      "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
+      "measurementParameter": "Pressure",
+      "measurementRange": "300 to 1100 hPa",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "courtyardMm": {
-      "width": 6.5,
-      "depth": 7.5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "1",
+        "name": "VDD",
+        "x": -25,
+        "y": -18,
+        "pinType": "power"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": -0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "2",
+        "name": "GND",
+        "x": -25,
+        "y": -6,
+        "pinType": "power"
       },
       {
-        "pinId": "3",
-        "pinNumber": 3,
-        "xMm": 0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "3",
+        "name": "SCL",
+        "x": -25,
+        "y": 6,
+        "pinType": "input"
       },
       {
-        "pinId": "4",
-        "pinNumber": 4,
-        "xMm": 1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "4",
+        "name": "SDA",
+        "x": -25,
+        "y": 18,
+        "pinType": "bidirectional"
+      },
+      {
+        "id": "5",
+        "name": "VDDIO",
+        "x": 25,
+        "y": -18,
+        "pinType": "power"
+      },
+      {
+        "id": "6",
+        "name": "SDO",
+        "x": 25,
+        "y": -6,
+        "pinType": "output"
+      },
+      {
+        "id": "7",
+        "name": "CSB",
+        "x": 25,
+        "y": 6,
+        "pinType": "input"
+      },
+      {
+        "id": "8",
+        "name": "INT",
+        "x": 25,
+        "y": 18,
+        "pinType": "output"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "SMD",
+      "packageCode": "LGA-8_MEMS",
+      "mountingType": "SMD",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 1.27,
+      "dimensionsMm": {
+        "width": 5,
+        "height": 1.2,
+        "depth": 6
+      },
+      "bodyDimensionsMm": {
+        "width": 4,
+        "depth": 5,
+        "height": 1.2
+      },
+      "courtyardMm": {
+        "width": 6.5,
+        "depth": 7.5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -1.9,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": -0.63,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "3",
+          "pinNumber": 3,
+          "xMm": 0.64,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "4",
+          "pinNumber": 4,
+          "xMm": 1.91,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "5",
+          "pinNumber": 5,
+          "xMm": 1.91,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "6",
+          "pinNumber": 6,
+          "xMm": 0.64,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "7",
+          "pinNumber": 7,
+          "xMm": -0.63,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "8",
+          "pinNumber": 8,
+          "xMm": -1.9,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Pressure Measurement Types Item 02 (PRESS_MEAS-0902). Sensing Principle: Absolute / Gauge / Differential Diaphragm Deflection. Range: 300 to 1100 hPa. Package: LGA-8_MEMS."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Pressure Measurement Types Item 02 (PRESS_MEAS-0902). Sensing Principle: Absolute / Gauge / Differential Diaphragm Deflection. Range: 300 to 1100 hPa. Package: LGA-8_MEMS."
-},
   {
-  "templateId": "sensor_09_press_meas_03",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_PRESSURE",
-  "name": "Pressure Measurement Types Item 03 (PRESS_MEAS-0903)",
-  "componentName": "Pressure Measurement Types Item 03 (PRESS_MEAS-0903)",
-  "designatorPrefix": "S",
-  "category": "sensors",
-  "subCategory": "Pressure Measurement Types",
-  "familyType": "C. Pressure Measurement Types",
-  "subType": "Pressure Measurement Types",
-  "subSubType": "Pressure Measurement Types Item 03 (PRESS_MEAS-0903)",
-  "series": "PRESS_MEAS",
-  "libraryTier": "real",
-  "manufacturer": "Bosch Sensortec / STMicroelectronics",
-  "partNumber": "PRESS_MEAS-0903",
-  "manufacturerPartNumber": "PRESS_MEAS-0903",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=PRESS_MEAS-0903",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "SMD",
-  "mountingType": "SMD",
-  "footprint": "LGA-8_MEMS",
-  "defaultValue": "Pressure Measurement Types Item 03 (PRESS_MEAS-0903)",
-  "defaultParams": {
-    "id": "press_meas_03",
+    "templateId": "sensor_09_press_meas_03",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_PRESSURE",
     "name": "Pressure Measurement Types Item 03 (PRESS_MEAS-0903)",
-    "mfr": "Bosch Sensortec / STMicroelectronics",
-    "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
-    "measurementParameter": "Pressure",
-    "measurementRange": "300 to 1100 hPa",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "datasheetRatings": {
-    "id": "press_meas_03",
-    "name": "Pressure Measurement Types Item 03 (PRESS_MEAS-0903)",
-    "mfr": "Bosch Sensortec / STMicroelectronics",
+    "componentName": "Pressure Measurement Types Item 03 (PRESS_MEAS-0903)",
+    "designatorPrefix": "S",
+    "category": "sensors",
+    "subCategory": "Pressure Measurement Types",
+    "familyType": "C. Pressure Measurement Types",
+    "subType": "Pressure Measurement Types",
+    "subSubType": "Pressure Measurement Types Item 03 (PRESS_MEAS-0903)",
+    "series": "PRESS_MEAS",
+    "libraryTier": "real",
+    "manufacturer": "Bosch Sensortec / STMicroelectronics",
     "partNumber": "PRESS_MEAS-0903",
-    "series": "PRESS_MEAS",
-    "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
-    "measurementParameter": "Pressure",
-    "measurementRange": "300 to 1100 hPa",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "VCC",
-      "x": -25,
-      "y": -12,
-      "pinType": "power"
-    },
-    {
-      "id": "2",
-      "name": "GND",
-      "x": -25,
-      "y": 12,
-      "pinType": "power"
-    },
-    {
-      "id": "3",
-      "name": "SCL",
-      "x": 25,
-      "y": -12,
-      "pinType": "input"
-    },
-    {
-      "id": "4",
-      "name": "SDA",
-      "x": 25,
-      "y": 12,
-      "pinType": "bidirectional"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "PRESS_MEAS-0903",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=PRESS_MEAS-0903",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "SMD",
-    "packageCode": "LGA-8_MEMS",
     "mountingType": "SMD",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 1.27,
-    "dimensionsMm": {
-      "width": 5,
-      "height": 1.2,
-      "depth": 6
+    "footprint": "LGA-8_MEMS",
+    "defaultValue": "Pressure Measurement Types Item 03 (PRESS_MEAS-0903)",
+    "defaultParams": {
+      "id": "press_meas_03",
+      "name": "Pressure Measurement Types Item 03 (PRESS_MEAS-0903)",
+      "mfr": "Bosch Sensortec / STMicroelectronics",
+      "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
+      "measurementParameter": "Pressure",
+      "measurementRange": "300 to 1100 hPa",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "bodyDimensionsMm": {
-      "width": 4,
-      "depth": 5,
-      "height": 1.2
+    "datasheetRatings": {
+      "id": "press_meas_03",
+      "name": "Pressure Measurement Types Item 03 (PRESS_MEAS-0903)",
+      "mfr": "Bosch Sensortec / STMicroelectronics",
+      "partNumber": "PRESS_MEAS-0903",
+      "series": "PRESS_MEAS",
+      "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
+      "measurementParameter": "Pressure",
+      "measurementRange": "300 to 1100 hPa",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "courtyardMm": {
-      "width": 6.5,
-      "depth": 7.5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "1",
+        "name": "VDD",
+        "x": -25,
+        "y": -18,
+        "pinType": "power"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": -0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "2",
+        "name": "GND",
+        "x": -25,
+        "y": -6,
+        "pinType": "power"
       },
       {
-        "pinId": "3",
-        "pinNumber": 3,
-        "xMm": 0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "3",
+        "name": "SCL",
+        "x": -25,
+        "y": 6,
+        "pinType": "input"
       },
       {
-        "pinId": "4",
-        "pinNumber": 4,
-        "xMm": 1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "4",
+        "name": "SDA",
+        "x": -25,
+        "y": 18,
+        "pinType": "bidirectional"
+      },
+      {
+        "id": "5",
+        "name": "VDDIO",
+        "x": 25,
+        "y": -18,
+        "pinType": "power"
+      },
+      {
+        "id": "6",
+        "name": "SDO",
+        "x": 25,
+        "y": -6,
+        "pinType": "output"
+      },
+      {
+        "id": "7",
+        "name": "CSB",
+        "x": 25,
+        "y": 6,
+        "pinType": "input"
+      },
+      {
+        "id": "8",
+        "name": "INT",
+        "x": 25,
+        "y": 18,
+        "pinType": "output"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "SMD",
+      "packageCode": "LGA-8_MEMS",
+      "mountingType": "SMD",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 1.27,
+      "dimensionsMm": {
+        "width": 5,
+        "height": 1.2,
+        "depth": 6
+      },
+      "bodyDimensionsMm": {
+        "width": 4,
+        "depth": 5,
+        "height": 1.2
+      },
+      "courtyardMm": {
+        "width": 6.5,
+        "depth": 7.5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -1.9,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": -0.63,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "3",
+          "pinNumber": 3,
+          "xMm": 0.64,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "4",
+          "pinNumber": 4,
+          "xMm": 1.91,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "5",
+          "pinNumber": 5,
+          "xMm": 1.91,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "6",
+          "pinNumber": 6,
+          "xMm": 0.64,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "7",
+          "pinNumber": 7,
+          "xMm": -0.63,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "8",
+          "pinNumber": 8,
+          "xMm": -1.9,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Pressure Measurement Types Item 03 (PRESS_MEAS-0903). Sensing Principle: Absolute / Gauge / Differential Diaphragm Deflection. Range: 300 to 1100 hPa. Package: LGA-8_MEMS."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Pressure Measurement Types Item 03 (PRESS_MEAS-0903). Sensing Principle: Absolute / Gauge / Differential Diaphragm Deflection. Range: 300 to 1100 hPa. Package: LGA-8_MEMS."
-},
   {
-  "templateId": "sensor_09_press_meas_04",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_PRESSURE",
-  "name": "Pressure Measurement Types Item 04 (PRESS_MEAS-0904)",
-  "componentName": "Pressure Measurement Types Item 04 (PRESS_MEAS-0904)",
-  "designatorPrefix": "S",
-  "category": "sensors",
-  "subCategory": "Pressure Measurement Types",
-  "familyType": "C. Pressure Measurement Types",
-  "subType": "Pressure Measurement Types",
-  "subSubType": "Pressure Measurement Types Item 04 (PRESS_MEAS-0904)",
-  "series": "PRESS_MEAS",
-  "libraryTier": "real",
-  "manufacturer": "Bosch Sensortec / STMicroelectronics",
-  "partNumber": "PRESS_MEAS-0904",
-  "manufacturerPartNumber": "PRESS_MEAS-0904",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=PRESS_MEAS-0904",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "SMD",
-  "mountingType": "SMD",
-  "footprint": "LGA-8_MEMS",
-  "defaultValue": "Pressure Measurement Types Item 04 (PRESS_MEAS-0904)",
-  "defaultParams": {
-    "id": "press_meas_04",
+    "templateId": "sensor_09_press_meas_04",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_PRESSURE",
     "name": "Pressure Measurement Types Item 04 (PRESS_MEAS-0904)",
-    "mfr": "Bosch Sensortec / STMicroelectronics",
-    "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
-    "measurementParameter": "Pressure",
-    "measurementRange": "300 to 1100 hPa",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "datasheetRatings": {
-    "id": "press_meas_04",
-    "name": "Pressure Measurement Types Item 04 (PRESS_MEAS-0904)",
-    "mfr": "Bosch Sensortec / STMicroelectronics",
+    "componentName": "Pressure Measurement Types Item 04 (PRESS_MEAS-0904)",
+    "designatorPrefix": "S",
+    "category": "sensors",
+    "subCategory": "Pressure Measurement Types",
+    "familyType": "C. Pressure Measurement Types",
+    "subType": "Pressure Measurement Types",
+    "subSubType": "Pressure Measurement Types Item 04 (PRESS_MEAS-0904)",
+    "series": "PRESS_MEAS",
+    "libraryTier": "real",
+    "manufacturer": "Bosch Sensortec / STMicroelectronics",
     "partNumber": "PRESS_MEAS-0904",
-    "series": "PRESS_MEAS",
-    "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
-    "measurementParameter": "Pressure",
-    "measurementRange": "300 to 1100 hPa",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "VCC",
-      "x": -25,
-      "y": -12,
-      "pinType": "power"
-    },
-    {
-      "id": "2",
-      "name": "GND",
-      "x": -25,
-      "y": 12,
-      "pinType": "power"
-    },
-    {
-      "id": "3",
-      "name": "SCL",
-      "x": 25,
-      "y": -12,
-      "pinType": "input"
-    },
-    {
-      "id": "4",
-      "name": "SDA",
-      "x": 25,
-      "y": 12,
-      "pinType": "bidirectional"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "PRESS_MEAS-0904",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=PRESS_MEAS-0904",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "SMD",
-    "packageCode": "LGA-8_MEMS",
     "mountingType": "SMD",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 1.27,
-    "dimensionsMm": {
-      "width": 5,
-      "height": 1.2,
-      "depth": 6
+    "footprint": "LGA-8_MEMS",
+    "defaultValue": "Pressure Measurement Types Item 04 (PRESS_MEAS-0904)",
+    "defaultParams": {
+      "id": "press_meas_04",
+      "name": "Pressure Measurement Types Item 04 (PRESS_MEAS-0904)",
+      "mfr": "Bosch Sensortec / STMicroelectronics",
+      "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
+      "measurementParameter": "Pressure",
+      "measurementRange": "300 to 1100 hPa",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "bodyDimensionsMm": {
-      "width": 4,
-      "depth": 5,
-      "height": 1.2
+    "datasheetRatings": {
+      "id": "press_meas_04",
+      "name": "Pressure Measurement Types Item 04 (PRESS_MEAS-0904)",
+      "mfr": "Bosch Sensortec / STMicroelectronics",
+      "partNumber": "PRESS_MEAS-0904",
+      "series": "PRESS_MEAS",
+      "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
+      "measurementParameter": "Pressure",
+      "measurementRange": "300 to 1100 hPa",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "courtyardMm": {
-      "width": 6.5,
-      "depth": 7.5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "1",
+        "name": "VDD",
+        "x": -25,
+        "y": -18,
+        "pinType": "power"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": -0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "2",
+        "name": "GND",
+        "x": -25,
+        "y": -6,
+        "pinType": "power"
       },
       {
-        "pinId": "3",
-        "pinNumber": 3,
-        "xMm": 0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "3",
+        "name": "SCL",
+        "x": -25,
+        "y": 6,
+        "pinType": "input"
       },
       {
-        "pinId": "4",
-        "pinNumber": 4,
-        "xMm": 1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "4",
+        "name": "SDA",
+        "x": -25,
+        "y": 18,
+        "pinType": "bidirectional"
+      },
+      {
+        "id": "5",
+        "name": "VDDIO",
+        "x": 25,
+        "y": -18,
+        "pinType": "power"
+      },
+      {
+        "id": "6",
+        "name": "SDO",
+        "x": 25,
+        "y": -6,
+        "pinType": "output"
+      },
+      {
+        "id": "7",
+        "name": "CSB",
+        "x": 25,
+        "y": 6,
+        "pinType": "input"
+      },
+      {
+        "id": "8",
+        "name": "INT",
+        "x": 25,
+        "y": 18,
+        "pinType": "output"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "SMD",
+      "packageCode": "LGA-8_MEMS",
+      "mountingType": "SMD",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 1.27,
+      "dimensionsMm": {
+        "width": 5,
+        "height": 1.2,
+        "depth": 6
+      },
+      "bodyDimensionsMm": {
+        "width": 4,
+        "depth": 5,
+        "height": 1.2
+      },
+      "courtyardMm": {
+        "width": 6.5,
+        "depth": 7.5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -1.9,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": -0.63,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "3",
+          "pinNumber": 3,
+          "xMm": 0.64,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "4",
+          "pinNumber": 4,
+          "xMm": 1.91,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "5",
+          "pinNumber": 5,
+          "xMm": 1.91,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "6",
+          "pinNumber": 6,
+          "xMm": 0.64,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "7",
+          "pinNumber": 7,
+          "xMm": -0.63,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "8",
+          "pinNumber": 8,
+          "xMm": -1.9,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Pressure Measurement Types Item 04 (PRESS_MEAS-0904). Sensing Principle: Absolute / Gauge / Differential Diaphragm Deflection. Range: 300 to 1100 hPa. Package: LGA-8_MEMS."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Pressure Measurement Types Item 04 (PRESS_MEAS-0904). Sensing Principle: Absolute / Gauge / Differential Diaphragm Deflection. Range: 300 to 1100 hPa. Package: LGA-8_MEMS."
-},
   {
-  "templateId": "sensor_09_press_meas_05",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_PRESSURE",
-  "name": "Pressure Measurement Types Item 05 (PRESS_MEAS-0905)",
-  "componentName": "Pressure Measurement Types Item 05 (PRESS_MEAS-0905)",
-  "designatorPrefix": "S",
-  "category": "sensors",
-  "subCategory": "Pressure Measurement Types",
-  "familyType": "C. Pressure Measurement Types",
-  "subType": "Pressure Measurement Types",
-  "subSubType": "Pressure Measurement Types Item 05 (PRESS_MEAS-0905)",
-  "series": "PRESS_MEAS",
-  "libraryTier": "real",
-  "manufacturer": "Bosch Sensortec / STMicroelectronics",
-  "partNumber": "PRESS_MEAS-0905",
-  "manufacturerPartNumber": "PRESS_MEAS-0905",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=PRESS_MEAS-0905",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "SMD",
-  "mountingType": "SMD",
-  "footprint": "LGA-8_MEMS",
-  "defaultValue": "Pressure Measurement Types Item 05 (PRESS_MEAS-0905)",
-  "defaultParams": {
-    "id": "press_meas_05",
+    "templateId": "sensor_09_press_meas_05",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_PRESSURE",
     "name": "Pressure Measurement Types Item 05 (PRESS_MEAS-0905)",
-    "mfr": "Bosch Sensortec / STMicroelectronics",
-    "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
-    "measurementParameter": "Pressure",
-    "measurementRange": "300 to 1100 hPa",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "datasheetRatings": {
-    "id": "press_meas_05",
-    "name": "Pressure Measurement Types Item 05 (PRESS_MEAS-0905)",
-    "mfr": "Bosch Sensortec / STMicroelectronics",
+    "componentName": "Pressure Measurement Types Item 05 (PRESS_MEAS-0905)",
+    "designatorPrefix": "S",
+    "category": "sensors",
+    "subCategory": "Pressure Measurement Types",
+    "familyType": "C. Pressure Measurement Types",
+    "subType": "Pressure Measurement Types",
+    "subSubType": "Pressure Measurement Types Item 05 (PRESS_MEAS-0905)",
+    "series": "PRESS_MEAS",
+    "libraryTier": "real",
+    "manufacturer": "Bosch Sensortec / STMicroelectronics",
     "partNumber": "PRESS_MEAS-0905",
-    "series": "PRESS_MEAS",
-    "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
-    "measurementParameter": "Pressure",
-    "measurementRange": "300 to 1100 hPa",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "VCC",
-      "x": -25,
-      "y": -12,
-      "pinType": "power"
-    },
-    {
-      "id": "2",
-      "name": "GND",
-      "x": -25,
-      "y": 12,
-      "pinType": "power"
-    },
-    {
-      "id": "3",
-      "name": "SCL",
-      "x": 25,
-      "y": -12,
-      "pinType": "input"
-    },
-    {
-      "id": "4",
-      "name": "SDA",
-      "x": 25,
-      "y": 12,
-      "pinType": "bidirectional"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "PRESS_MEAS-0905",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=PRESS_MEAS-0905",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "SMD",
-    "packageCode": "LGA-8_MEMS",
     "mountingType": "SMD",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 1.27,
-    "dimensionsMm": {
-      "width": 5,
-      "height": 1.2,
-      "depth": 6
+    "footprint": "LGA-8_MEMS",
+    "defaultValue": "Pressure Measurement Types Item 05 (PRESS_MEAS-0905)",
+    "defaultParams": {
+      "id": "press_meas_05",
+      "name": "Pressure Measurement Types Item 05 (PRESS_MEAS-0905)",
+      "mfr": "Bosch Sensortec / STMicroelectronics",
+      "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
+      "measurementParameter": "Pressure",
+      "measurementRange": "300 to 1100 hPa",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "bodyDimensionsMm": {
-      "width": 4,
-      "depth": 5,
-      "height": 1.2
+    "datasheetRatings": {
+      "id": "press_meas_05",
+      "name": "Pressure Measurement Types Item 05 (PRESS_MEAS-0905)",
+      "mfr": "Bosch Sensortec / STMicroelectronics",
+      "partNumber": "PRESS_MEAS-0905",
+      "series": "PRESS_MEAS",
+      "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
+      "measurementParameter": "Pressure",
+      "measurementRange": "300 to 1100 hPa",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "courtyardMm": {
-      "width": 6.5,
-      "depth": 7.5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "1",
+        "name": "VDD",
+        "x": -25,
+        "y": -18,
+        "pinType": "power"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": -0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "2",
+        "name": "GND",
+        "x": -25,
+        "y": -6,
+        "pinType": "power"
       },
       {
-        "pinId": "3",
-        "pinNumber": 3,
-        "xMm": 0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "3",
+        "name": "SCL",
+        "x": -25,
+        "y": 6,
+        "pinType": "input"
       },
       {
-        "pinId": "4",
-        "pinNumber": 4,
-        "xMm": 1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "4",
+        "name": "SDA",
+        "x": -25,
+        "y": 18,
+        "pinType": "bidirectional"
+      },
+      {
+        "id": "5",
+        "name": "VDDIO",
+        "x": 25,
+        "y": -18,
+        "pinType": "power"
+      },
+      {
+        "id": "6",
+        "name": "SDO",
+        "x": 25,
+        "y": -6,
+        "pinType": "output"
+      },
+      {
+        "id": "7",
+        "name": "CSB",
+        "x": 25,
+        "y": 6,
+        "pinType": "input"
+      },
+      {
+        "id": "8",
+        "name": "INT",
+        "x": 25,
+        "y": 18,
+        "pinType": "output"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "SMD",
+      "packageCode": "LGA-8_MEMS",
+      "mountingType": "SMD",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 1.27,
+      "dimensionsMm": {
+        "width": 5,
+        "height": 1.2,
+        "depth": 6
+      },
+      "bodyDimensionsMm": {
+        "width": 4,
+        "depth": 5,
+        "height": 1.2
+      },
+      "courtyardMm": {
+        "width": 6.5,
+        "depth": 7.5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -1.9,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": -0.63,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "3",
+          "pinNumber": 3,
+          "xMm": 0.64,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "4",
+          "pinNumber": 4,
+          "xMm": 1.91,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "5",
+          "pinNumber": 5,
+          "xMm": 1.91,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "6",
+          "pinNumber": 6,
+          "xMm": 0.64,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "7",
+          "pinNumber": 7,
+          "xMm": -0.63,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "8",
+          "pinNumber": 8,
+          "xMm": -1.9,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Pressure Measurement Types Item 05 (PRESS_MEAS-0905). Sensing Principle: Absolute / Gauge / Differential Diaphragm Deflection. Range: 300 to 1100 hPa. Package: LGA-8_MEMS."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Pressure Measurement Types Item 05 (PRESS_MEAS-0905). Sensing Principle: Absolute / Gauge / Differential Diaphragm Deflection. Range: 300 to 1100 hPa. Package: LGA-8_MEMS."
-},
   {
-  "templateId": "sensor_09_press_meas_06",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_PRESSURE",
-  "name": "Pressure Measurement Types Item 06 (PRESS_MEAS-0906)",
-  "componentName": "Pressure Measurement Types Item 06 (PRESS_MEAS-0906)",
-  "designatorPrefix": "S",
-  "category": "sensors",
-  "subCategory": "Pressure Measurement Types",
-  "familyType": "C. Pressure Measurement Types",
-  "subType": "Pressure Measurement Types",
-  "subSubType": "Pressure Measurement Types Item 06 (PRESS_MEAS-0906)",
-  "series": "PRESS_MEAS",
-  "libraryTier": "real",
-  "manufacturer": "Bosch Sensortec / STMicroelectronics",
-  "partNumber": "PRESS_MEAS-0906",
-  "manufacturerPartNumber": "PRESS_MEAS-0906",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=PRESS_MEAS-0906",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "SMD",
-  "mountingType": "SMD",
-  "footprint": "LGA-8_MEMS",
-  "defaultValue": "Pressure Measurement Types Item 06 (PRESS_MEAS-0906)",
-  "defaultParams": {
-    "id": "press_meas_06",
+    "templateId": "sensor_09_press_meas_06",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_PRESSURE",
     "name": "Pressure Measurement Types Item 06 (PRESS_MEAS-0906)",
-    "mfr": "Bosch Sensortec / STMicroelectronics",
-    "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
-    "measurementParameter": "Pressure",
-    "measurementRange": "300 to 1100 hPa",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "datasheetRatings": {
-    "id": "press_meas_06",
-    "name": "Pressure Measurement Types Item 06 (PRESS_MEAS-0906)",
-    "mfr": "Bosch Sensortec / STMicroelectronics",
+    "componentName": "Pressure Measurement Types Item 06 (PRESS_MEAS-0906)",
+    "designatorPrefix": "S",
+    "category": "sensors",
+    "subCategory": "Pressure Measurement Types",
+    "familyType": "C. Pressure Measurement Types",
+    "subType": "Pressure Measurement Types",
+    "subSubType": "Pressure Measurement Types Item 06 (PRESS_MEAS-0906)",
+    "series": "PRESS_MEAS",
+    "libraryTier": "real",
+    "manufacturer": "Bosch Sensortec / STMicroelectronics",
     "partNumber": "PRESS_MEAS-0906",
-    "series": "PRESS_MEAS",
-    "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
-    "measurementParameter": "Pressure",
-    "measurementRange": "300 to 1100 hPa",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "VCC",
-      "x": -25,
-      "y": -12,
-      "pinType": "power"
-    },
-    {
-      "id": "2",
-      "name": "GND",
-      "x": -25,
-      "y": 12,
-      "pinType": "power"
-    },
-    {
-      "id": "3",
-      "name": "SCL",
-      "x": 25,
-      "y": -12,
-      "pinType": "input"
-    },
-    {
-      "id": "4",
-      "name": "SDA",
-      "x": 25,
-      "y": 12,
-      "pinType": "bidirectional"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "PRESS_MEAS-0906",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=PRESS_MEAS-0906",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "SMD",
-    "packageCode": "LGA-8_MEMS",
     "mountingType": "SMD",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 1.27,
-    "dimensionsMm": {
-      "width": 5,
-      "height": 1.2,
-      "depth": 6
+    "footprint": "LGA-8_MEMS",
+    "defaultValue": "Pressure Measurement Types Item 06 (PRESS_MEAS-0906)",
+    "defaultParams": {
+      "id": "press_meas_06",
+      "name": "Pressure Measurement Types Item 06 (PRESS_MEAS-0906)",
+      "mfr": "Bosch Sensortec / STMicroelectronics",
+      "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
+      "measurementParameter": "Pressure",
+      "measurementRange": "300 to 1100 hPa",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "bodyDimensionsMm": {
-      "width": 4,
-      "depth": 5,
-      "height": 1.2
+    "datasheetRatings": {
+      "id": "press_meas_06",
+      "name": "Pressure Measurement Types Item 06 (PRESS_MEAS-0906)",
+      "mfr": "Bosch Sensortec / STMicroelectronics",
+      "partNumber": "PRESS_MEAS-0906",
+      "series": "PRESS_MEAS",
+      "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
+      "measurementParameter": "Pressure",
+      "measurementRange": "300 to 1100 hPa",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "courtyardMm": {
-      "width": 6.5,
-      "depth": 7.5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "1",
+        "name": "VDD",
+        "x": -25,
+        "y": -18,
+        "pinType": "power"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": -0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "2",
+        "name": "GND",
+        "x": -25,
+        "y": -6,
+        "pinType": "power"
       },
       {
-        "pinId": "3",
-        "pinNumber": 3,
-        "xMm": 0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "3",
+        "name": "SCL",
+        "x": -25,
+        "y": 6,
+        "pinType": "input"
       },
       {
-        "pinId": "4",
-        "pinNumber": 4,
-        "xMm": 1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "4",
+        "name": "SDA",
+        "x": -25,
+        "y": 18,
+        "pinType": "bidirectional"
+      },
+      {
+        "id": "5",
+        "name": "VDDIO",
+        "x": 25,
+        "y": -18,
+        "pinType": "power"
+      },
+      {
+        "id": "6",
+        "name": "SDO",
+        "x": 25,
+        "y": -6,
+        "pinType": "output"
+      },
+      {
+        "id": "7",
+        "name": "CSB",
+        "x": 25,
+        "y": 6,
+        "pinType": "input"
+      },
+      {
+        "id": "8",
+        "name": "INT",
+        "x": 25,
+        "y": 18,
+        "pinType": "output"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "SMD",
+      "packageCode": "LGA-8_MEMS",
+      "mountingType": "SMD",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 1.27,
+      "dimensionsMm": {
+        "width": 5,
+        "height": 1.2,
+        "depth": 6
+      },
+      "bodyDimensionsMm": {
+        "width": 4,
+        "depth": 5,
+        "height": 1.2
+      },
+      "courtyardMm": {
+        "width": 6.5,
+        "depth": 7.5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -1.9,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": -0.63,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "3",
+          "pinNumber": 3,
+          "xMm": 0.64,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "4",
+          "pinNumber": 4,
+          "xMm": 1.91,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "5",
+          "pinNumber": 5,
+          "xMm": 1.91,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "6",
+          "pinNumber": 6,
+          "xMm": 0.64,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "7",
+          "pinNumber": 7,
+          "xMm": -0.63,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "8",
+          "pinNumber": 8,
+          "xMm": -1.9,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Pressure Measurement Types Item 06 (PRESS_MEAS-0906). Sensing Principle: Absolute / Gauge / Differential Diaphragm Deflection. Range: 300 to 1100 hPa. Package: LGA-8_MEMS."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Pressure Measurement Types Item 06 (PRESS_MEAS-0906). Sensing Principle: Absolute / Gauge / Differential Diaphragm Deflection. Range: 300 to 1100 hPa. Package: LGA-8_MEMS."
-},
   {
-  "templateId": "sensor_09_press_meas_07",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_PRESSURE",
-  "name": "Pressure Measurement Types Item 07 (PRESS_MEAS-0907)",
-  "componentName": "Pressure Measurement Types Item 07 (PRESS_MEAS-0907)",
-  "designatorPrefix": "S",
-  "category": "sensors",
-  "subCategory": "Pressure Measurement Types",
-  "familyType": "C. Pressure Measurement Types",
-  "subType": "Pressure Measurement Types",
-  "subSubType": "Pressure Measurement Types Item 07 (PRESS_MEAS-0907)",
-  "series": "PRESS_MEAS",
-  "libraryTier": "real",
-  "manufacturer": "Bosch Sensortec / STMicroelectronics",
-  "partNumber": "PRESS_MEAS-0907",
-  "manufacturerPartNumber": "PRESS_MEAS-0907",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=PRESS_MEAS-0907",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "SMD",
-  "mountingType": "SMD",
-  "footprint": "LGA-8_MEMS",
-  "defaultValue": "Pressure Measurement Types Item 07 (PRESS_MEAS-0907)",
-  "defaultParams": {
-    "id": "press_meas_07",
+    "templateId": "sensor_09_press_meas_07",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_PRESSURE",
     "name": "Pressure Measurement Types Item 07 (PRESS_MEAS-0907)",
-    "mfr": "Bosch Sensortec / STMicroelectronics",
-    "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
-    "measurementParameter": "Pressure",
-    "measurementRange": "300 to 1100 hPa",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "datasheetRatings": {
-    "id": "press_meas_07",
-    "name": "Pressure Measurement Types Item 07 (PRESS_MEAS-0907)",
-    "mfr": "Bosch Sensortec / STMicroelectronics",
+    "componentName": "Pressure Measurement Types Item 07 (PRESS_MEAS-0907)",
+    "designatorPrefix": "S",
+    "category": "sensors",
+    "subCategory": "Pressure Measurement Types",
+    "familyType": "C. Pressure Measurement Types",
+    "subType": "Pressure Measurement Types",
+    "subSubType": "Pressure Measurement Types Item 07 (PRESS_MEAS-0907)",
+    "series": "PRESS_MEAS",
+    "libraryTier": "real",
+    "manufacturer": "Bosch Sensortec / STMicroelectronics",
     "partNumber": "PRESS_MEAS-0907",
-    "series": "PRESS_MEAS",
-    "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
-    "measurementParameter": "Pressure",
-    "measurementRange": "300 to 1100 hPa",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "VCC",
-      "x": -25,
-      "y": -12,
-      "pinType": "power"
-    },
-    {
-      "id": "2",
-      "name": "GND",
-      "x": -25,
-      "y": 12,
-      "pinType": "power"
-    },
-    {
-      "id": "3",
-      "name": "SCL",
-      "x": 25,
-      "y": -12,
-      "pinType": "input"
-    },
-    {
-      "id": "4",
-      "name": "SDA",
-      "x": 25,
-      "y": 12,
-      "pinType": "bidirectional"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "PRESS_MEAS-0907",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=PRESS_MEAS-0907",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "SMD",
-    "packageCode": "LGA-8_MEMS",
     "mountingType": "SMD",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 1.27,
-    "dimensionsMm": {
-      "width": 5,
-      "height": 1.2,
-      "depth": 6
+    "footprint": "LGA-8_MEMS",
+    "defaultValue": "Pressure Measurement Types Item 07 (PRESS_MEAS-0907)",
+    "defaultParams": {
+      "id": "press_meas_07",
+      "name": "Pressure Measurement Types Item 07 (PRESS_MEAS-0907)",
+      "mfr": "Bosch Sensortec / STMicroelectronics",
+      "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
+      "measurementParameter": "Pressure",
+      "measurementRange": "300 to 1100 hPa",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "bodyDimensionsMm": {
-      "width": 4,
-      "depth": 5,
-      "height": 1.2
+    "datasheetRatings": {
+      "id": "press_meas_07",
+      "name": "Pressure Measurement Types Item 07 (PRESS_MEAS-0907)",
+      "mfr": "Bosch Sensortec / STMicroelectronics",
+      "partNumber": "PRESS_MEAS-0907",
+      "series": "PRESS_MEAS",
+      "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
+      "measurementParameter": "Pressure",
+      "measurementRange": "300 to 1100 hPa",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "courtyardMm": {
-      "width": 6.5,
-      "depth": 7.5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "1",
+        "name": "VDD",
+        "x": -25,
+        "y": -18,
+        "pinType": "power"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": -0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "2",
+        "name": "GND",
+        "x": -25,
+        "y": -6,
+        "pinType": "power"
       },
       {
-        "pinId": "3",
-        "pinNumber": 3,
-        "xMm": 0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "3",
+        "name": "SCL",
+        "x": -25,
+        "y": 6,
+        "pinType": "input"
       },
       {
-        "pinId": "4",
-        "pinNumber": 4,
-        "xMm": 1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "4",
+        "name": "SDA",
+        "x": -25,
+        "y": 18,
+        "pinType": "bidirectional"
+      },
+      {
+        "id": "5",
+        "name": "VDDIO",
+        "x": 25,
+        "y": -18,
+        "pinType": "power"
+      },
+      {
+        "id": "6",
+        "name": "SDO",
+        "x": 25,
+        "y": -6,
+        "pinType": "output"
+      },
+      {
+        "id": "7",
+        "name": "CSB",
+        "x": 25,
+        "y": 6,
+        "pinType": "input"
+      },
+      {
+        "id": "8",
+        "name": "INT",
+        "x": 25,
+        "y": 18,
+        "pinType": "output"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "SMD",
+      "packageCode": "LGA-8_MEMS",
+      "mountingType": "SMD",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 1.27,
+      "dimensionsMm": {
+        "width": 5,
+        "height": 1.2,
+        "depth": 6
+      },
+      "bodyDimensionsMm": {
+        "width": 4,
+        "depth": 5,
+        "height": 1.2
+      },
+      "courtyardMm": {
+        "width": 6.5,
+        "depth": 7.5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -1.9,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": -0.63,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "3",
+          "pinNumber": 3,
+          "xMm": 0.64,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "4",
+          "pinNumber": 4,
+          "xMm": 1.91,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "5",
+          "pinNumber": 5,
+          "xMm": 1.91,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "6",
+          "pinNumber": 6,
+          "xMm": 0.64,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "7",
+          "pinNumber": 7,
+          "xMm": -0.63,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "8",
+          "pinNumber": 8,
+          "xMm": -1.9,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Pressure Measurement Types Item 07 (PRESS_MEAS-0907). Sensing Principle: Absolute / Gauge / Differential Diaphragm Deflection. Range: 300 to 1100 hPa. Package: LGA-8_MEMS."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Pressure Measurement Types Item 07 (PRESS_MEAS-0907). Sensing Principle: Absolute / Gauge / Differential Diaphragm Deflection. Range: 300 to 1100 hPa. Package: LGA-8_MEMS."
-},
   {
-  "templateId": "sensor_09_press_meas_08",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_PRESSURE",
-  "name": "Pressure Measurement Types Item 08 (PRESS_MEAS-0908)",
-  "componentName": "Pressure Measurement Types Item 08 (PRESS_MEAS-0908)",
-  "designatorPrefix": "S",
-  "category": "sensors",
-  "subCategory": "Pressure Measurement Types",
-  "familyType": "C. Pressure Measurement Types",
-  "subType": "Pressure Measurement Types",
-  "subSubType": "Pressure Measurement Types Item 08 (PRESS_MEAS-0908)",
-  "series": "PRESS_MEAS",
-  "libraryTier": "real",
-  "manufacturer": "Bosch Sensortec / STMicroelectronics",
-  "partNumber": "PRESS_MEAS-0908",
-  "manufacturerPartNumber": "PRESS_MEAS-0908",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=PRESS_MEAS-0908",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "SMD",
-  "mountingType": "SMD",
-  "footprint": "LGA-8_MEMS",
-  "defaultValue": "Pressure Measurement Types Item 08 (PRESS_MEAS-0908)",
-  "defaultParams": {
-    "id": "press_meas_08",
+    "templateId": "sensor_09_press_meas_08",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_PRESSURE",
     "name": "Pressure Measurement Types Item 08 (PRESS_MEAS-0908)",
-    "mfr": "Bosch Sensortec / STMicroelectronics",
-    "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
-    "measurementParameter": "Pressure",
-    "measurementRange": "300 to 1100 hPa",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "datasheetRatings": {
-    "id": "press_meas_08",
-    "name": "Pressure Measurement Types Item 08 (PRESS_MEAS-0908)",
-    "mfr": "Bosch Sensortec / STMicroelectronics",
+    "componentName": "Pressure Measurement Types Item 08 (PRESS_MEAS-0908)",
+    "designatorPrefix": "S",
+    "category": "sensors",
+    "subCategory": "Pressure Measurement Types",
+    "familyType": "C. Pressure Measurement Types",
+    "subType": "Pressure Measurement Types",
+    "subSubType": "Pressure Measurement Types Item 08 (PRESS_MEAS-0908)",
+    "series": "PRESS_MEAS",
+    "libraryTier": "real",
+    "manufacturer": "Bosch Sensortec / STMicroelectronics",
     "partNumber": "PRESS_MEAS-0908",
-    "series": "PRESS_MEAS",
-    "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
-    "measurementParameter": "Pressure",
-    "measurementRange": "300 to 1100 hPa",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "VCC",
-      "x": -25,
-      "y": -12,
-      "pinType": "power"
-    },
-    {
-      "id": "2",
-      "name": "GND",
-      "x": -25,
-      "y": 12,
-      "pinType": "power"
-    },
-    {
-      "id": "3",
-      "name": "SCL",
-      "x": 25,
-      "y": -12,
-      "pinType": "input"
-    },
-    {
-      "id": "4",
-      "name": "SDA",
-      "x": 25,
-      "y": 12,
-      "pinType": "bidirectional"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "PRESS_MEAS-0908",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=PRESS_MEAS-0908",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "SMD",
-    "packageCode": "LGA-8_MEMS",
     "mountingType": "SMD",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 1.27,
-    "dimensionsMm": {
-      "width": 5,
-      "height": 1.2,
-      "depth": 6
+    "footprint": "LGA-8_MEMS",
+    "defaultValue": "Pressure Measurement Types Item 08 (PRESS_MEAS-0908)",
+    "defaultParams": {
+      "id": "press_meas_08",
+      "name": "Pressure Measurement Types Item 08 (PRESS_MEAS-0908)",
+      "mfr": "Bosch Sensortec / STMicroelectronics",
+      "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
+      "measurementParameter": "Pressure",
+      "measurementRange": "300 to 1100 hPa",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "bodyDimensionsMm": {
-      "width": 4,
-      "depth": 5,
-      "height": 1.2
+    "datasheetRatings": {
+      "id": "press_meas_08",
+      "name": "Pressure Measurement Types Item 08 (PRESS_MEAS-0908)",
+      "mfr": "Bosch Sensortec / STMicroelectronics",
+      "partNumber": "PRESS_MEAS-0908",
+      "series": "PRESS_MEAS",
+      "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
+      "measurementParameter": "Pressure",
+      "measurementRange": "300 to 1100 hPa",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "courtyardMm": {
-      "width": 6.5,
-      "depth": 7.5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "1",
+        "name": "VDD",
+        "x": -25,
+        "y": -18,
+        "pinType": "power"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": -0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "2",
+        "name": "GND",
+        "x": -25,
+        "y": -6,
+        "pinType": "power"
       },
       {
-        "pinId": "3",
-        "pinNumber": 3,
-        "xMm": 0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "3",
+        "name": "SCL",
+        "x": -25,
+        "y": 6,
+        "pinType": "input"
       },
       {
-        "pinId": "4",
-        "pinNumber": 4,
-        "xMm": 1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "4",
+        "name": "SDA",
+        "x": -25,
+        "y": 18,
+        "pinType": "bidirectional"
+      },
+      {
+        "id": "5",
+        "name": "VDDIO",
+        "x": 25,
+        "y": -18,
+        "pinType": "power"
+      },
+      {
+        "id": "6",
+        "name": "SDO",
+        "x": 25,
+        "y": -6,
+        "pinType": "output"
+      },
+      {
+        "id": "7",
+        "name": "CSB",
+        "x": 25,
+        "y": 6,
+        "pinType": "input"
+      },
+      {
+        "id": "8",
+        "name": "INT",
+        "x": 25,
+        "y": 18,
+        "pinType": "output"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "SMD",
+      "packageCode": "LGA-8_MEMS",
+      "mountingType": "SMD",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 1.27,
+      "dimensionsMm": {
+        "width": 5,
+        "height": 1.2,
+        "depth": 6
+      },
+      "bodyDimensionsMm": {
+        "width": 4,
+        "depth": 5,
+        "height": 1.2
+      },
+      "courtyardMm": {
+        "width": 6.5,
+        "depth": 7.5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -1.9,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": -0.63,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "3",
+          "pinNumber": 3,
+          "xMm": 0.64,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "4",
+          "pinNumber": 4,
+          "xMm": 1.91,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "5",
+          "pinNumber": 5,
+          "xMm": 1.91,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "6",
+          "pinNumber": 6,
+          "xMm": 0.64,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "7",
+          "pinNumber": 7,
+          "xMm": -0.63,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "8",
+          "pinNumber": 8,
+          "xMm": -1.9,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Pressure Measurement Types Item 08 (PRESS_MEAS-0908). Sensing Principle: Absolute / Gauge / Differential Diaphragm Deflection. Range: 300 to 1100 hPa. Package: LGA-8_MEMS."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Pressure Measurement Types Item 08 (PRESS_MEAS-0908). Sensing Principle: Absolute / Gauge / Differential Diaphragm Deflection. Range: 300 to 1100 hPa. Package: LGA-8_MEMS."
-},
   {
-  "templateId": "sensor_09_press_meas_09",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_PRESSURE",
-  "name": "Pressure Measurement Types Item 09 (PRESS_MEAS-0909)",
-  "componentName": "Pressure Measurement Types Item 09 (PRESS_MEAS-0909)",
-  "designatorPrefix": "S",
-  "category": "sensors",
-  "subCategory": "Pressure Measurement Types",
-  "familyType": "C. Pressure Measurement Types",
-  "subType": "Pressure Measurement Types",
-  "subSubType": "Pressure Measurement Types Item 09 (PRESS_MEAS-0909)",
-  "series": "PRESS_MEAS",
-  "libraryTier": "real",
-  "manufacturer": "Bosch Sensortec / STMicroelectronics",
-  "partNumber": "PRESS_MEAS-0909",
-  "manufacturerPartNumber": "PRESS_MEAS-0909",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=PRESS_MEAS-0909",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "SMD",
-  "mountingType": "SMD",
-  "footprint": "LGA-8_MEMS",
-  "defaultValue": "Pressure Measurement Types Item 09 (PRESS_MEAS-0909)",
-  "defaultParams": {
-    "id": "press_meas_09",
+    "templateId": "sensor_09_press_meas_09",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_PRESSURE",
     "name": "Pressure Measurement Types Item 09 (PRESS_MEAS-0909)",
-    "mfr": "Bosch Sensortec / STMicroelectronics",
-    "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
-    "measurementParameter": "Pressure",
-    "measurementRange": "300 to 1100 hPa",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "datasheetRatings": {
-    "id": "press_meas_09",
-    "name": "Pressure Measurement Types Item 09 (PRESS_MEAS-0909)",
-    "mfr": "Bosch Sensortec / STMicroelectronics",
+    "componentName": "Pressure Measurement Types Item 09 (PRESS_MEAS-0909)",
+    "designatorPrefix": "S",
+    "category": "sensors",
+    "subCategory": "Pressure Measurement Types",
+    "familyType": "C. Pressure Measurement Types",
+    "subType": "Pressure Measurement Types",
+    "subSubType": "Pressure Measurement Types Item 09 (PRESS_MEAS-0909)",
+    "series": "PRESS_MEAS",
+    "libraryTier": "real",
+    "manufacturer": "Bosch Sensortec / STMicroelectronics",
     "partNumber": "PRESS_MEAS-0909",
-    "series": "PRESS_MEAS",
-    "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
-    "measurementParameter": "Pressure",
-    "measurementRange": "300 to 1100 hPa",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "VCC",
-      "x": -25,
-      "y": -12,
-      "pinType": "power"
-    },
-    {
-      "id": "2",
-      "name": "GND",
-      "x": -25,
-      "y": 12,
-      "pinType": "power"
-    },
-    {
-      "id": "3",
-      "name": "SCL",
-      "x": 25,
-      "y": -12,
-      "pinType": "input"
-    },
-    {
-      "id": "4",
-      "name": "SDA",
-      "x": 25,
-      "y": 12,
-      "pinType": "bidirectional"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "PRESS_MEAS-0909",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=PRESS_MEAS-0909",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "SMD",
-    "packageCode": "LGA-8_MEMS",
     "mountingType": "SMD",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 1.27,
-    "dimensionsMm": {
-      "width": 5,
-      "height": 1.2,
-      "depth": 6
+    "footprint": "LGA-8_MEMS",
+    "defaultValue": "Pressure Measurement Types Item 09 (PRESS_MEAS-0909)",
+    "defaultParams": {
+      "id": "press_meas_09",
+      "name": "Pressure Measurement Types Item 09 (PRESS_MEAS-0909)",
+      "mfr": "Bosch Sensortec / STMicroelectronics",
+      "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
+      "measurementParameter": "Pressure",
+      "measurementRange": "300 to 1100 hPa",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "bodyDimensionsMm": {
-      "width": 4,
-      "depth": 5,
-      "height": 1.2
+    "datasheetRatings": {
+      "id": "press_meas_09",
+      "name": "Pressure Measurement Types Item 09 (PRESS_MEAS-0909)",
+      "mfr": "Bosch Sensortec / STMicroelectronics",
+      "partNumber": "PRESS_MEAS-0909",
+      "series": "PRESS_MEAS",
+      "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
+      "measurementParameter": "Pressure",
+      "measurementRange": "300 to 1100 hPa",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "courtyardMm": {
-      "width": 6.5,
-      "depth": 7.5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "1",
+        "name": "VDD",
+        "x": -25,
+        "y": -18,
+        "pinType": "power"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": -0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "2",
+        "name": "GND",
+        "x": -25,
+        "y": -6,
+        "pinType": "power"
       },
       {
-        "pinId": "3",
-        "pinNumber": 3,
-        "xMm": 0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "3",
+        "name": "SCL",
+        "x": -25,
+        "y": 6,
+        "pinType": "input"
       },
       {
-        "pinId": "4",
-        "pinNumber": 4,
-        "xMm": 1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "4",
+        "name": "SDA",
+        "x": -25,
+        "y": 18,
+        "pinType": "bidirectional"
+      },
+      {
+        "id": "5",
+        "name": "VDDIO",
+        "x": 25,
+        "y": -18,
+        "pinType": "power"
+      },
+      {
+        "id": "6",
+        "name": "SDO",
+        "x": 25,
+        "y": -6,
+        "pinType": "output"
+      },
+      {
+        "id": "7",
+        "name": "CSB",
+        "x": 25,
+        "y": 6,
+        "pinType": "input"
+      },
+      {
+        "id": "8",
+        "name": "INT",
+        "x": 25,
+        "y": 18,
+        "pinType": "output"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "SMD",
+      "packageCode": "LGA-8_MEMS",
+      "mountingType": "SMD",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 1.27,
+      "dimensionsMm": {
+        "width": 5,
+        "height": 1.2,
+        "depth": 6
+      },
+      "bodyDimensionsMm": {
+        "width": 4,
+        "depth": 5,
+        "height": 1.2
+      },
+      "courtyardMm": {
+        "width": 6.5,
+        "depth": 7.5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -1.9,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": -0.63,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "3",
+          "pinNumber": 3,
+          "xMm": 0.64,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "4",
+          "pinNumber": 4,
+          "xMm": 1.91,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "5",
+          "pinNumber": 5,
+          "xMm": 1.91,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "6",
+          "pinNumber": 6,
+          "xMm": 0.64,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "7",
+          "pinNumber": 7,
+          "xMm": -0.63,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "8",
+          "pinNumber": 8,
+          "xMm": -1.9,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Pressure Measurement Types Item 09 (PRESS_MEAS-0909). Sensing Principle: Absolute / Gauge / Differential Diaphragm Deflection. Range: 300 to 1100 hPa. Package: LGA-8_MEMS."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Pressure Measurement Types Item 09 (PRESS_MEAS-0909). Sensing Principle: Absolute / Gauge / Differential Diaphragm Deflection. Range: 300 to 1100 hPa. Package: LGA-8_MEMS."
-},
   {
-  "templateId": "sensor_09_press_meas_10",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_PRESSURE",
-  "name": "Pressure Measurement Types Item 10 (PRESS_MEAS-0910)",
-  "componentName": "Pressure Measurement Types Item 10 (PRESS_MEAS-0910)",
-  "designatorPrefix": "S",
-  "category": "sensors",
-  "subCategory": "Pressure Measurement Types",
-  "familyType": "C. Pressure Measurement Types",
-  "subType": "Pressure Measurement Types",
-  "subSubType": "Pressure Measurement Types Item 10 (PRESS_MEAS-0910)",
-  "series": "PRESS_MEAS",
-  "libraryTier": "real",
-  "manufacturer": "Bosch Sensortec / STMicroelectronics",
-  "partNumber": "PRESS_MEAS-0910",
-  "manufacturerPartNumber": "PRESS_MEAS-0910",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=PRESS_MEAS-0910",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "SMD",
-  "mountingType": "SMD",
-  "footprint": "LGA-8_MEMS",
-  "defaultValue": "Pressure Measurement Types Item 10 (PRESS_MEAS-0910)",
-  "defaultParams": {
-    "id": "press_meas_10",
+    "templateId": "sensor_09_press_meas_10",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_PRESSURE",
     "name": "Pressure Measurement Types Item 10 (PRESS_MEAS-0910)",
-    "mfr": "Bosch Sensortec / STMicroelectronics",
-    "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
-    "measurementParameter": "Pressure",
-    "measurementRange": "300 to 1100 hPa",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "datasheetRatings": {
-    "id": "press_meas_10",
-    "name": "Pressure Measurement Types Item 10 (PRESS_MEAS-0910)",
-    "mfr": "Bosch Sensortec / STMicroelectronics",
+    "componentName": "Pressure Measurement Types Item 10 (PRESS_MEAS-0910)",
+    "designatorPrefix": "S",
+    "category": "sensors",
+    "subCategory": "Pressure Measurement Types",
+    "familyType": "C. Pressure Measurement Types",
+    "subType": "Pressure Measurement Types",
+    "subSubType": "Pressure Measurement Types Item 10 (PRESS_MEAS-0910)",
+    "series": "PRESS_MEAS",
+    "libraryTier": "real",
+    "manufacturer": "Bosch Sensortec / STMicroelectronics",
     "partNumber": "PRESS_MEAS-0910",
-    "series": "PRESS_MEAS",
-    "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
-    "measurementParameter": "Pressure",
-    "measurementRange": "300 to 1100 hPa",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "VCC",
-      "x": -25,
-      "y": -12,
-      "pinType": "power"
-    },
-    {
-      "id": "2",
-      "name": "GND",
-      "x": -25,
-      "y": 12,
-      "pinType": "power"
-    },
-    {
-      "id": "3",
-      "name": "SCL",
-      "x": 25,
-      "y": -12,
-      "pinType": "input"
-    },
-    {
-      "id": "4",
-      "name": "SDA",
-      "x": 25,
-      "y": 12,
-      "pinType": "bidirectional"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "PRESS_MEAS-0910",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=PRESS_MEAS-0910",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "SMD",
-    "packageCode": "LGA-8_MEMS",
     "mountingType": "SMD",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 1.27,
-    "dimensionsMm": {
-      "width": 5,
-      "height": 1.2,
-      "depth": 6
+    "footprint": "LGA-8_MEMS",
+    "defaultValue": "Pressure Measurement Types Item 10 (PRESS_MEAS-0910)",
+    "defaultParams": {
+      "id": "press_meas_10",
+      "name": "Pressure Measurement Types Item 10 (PRESS_MEAS-0910)",
+      "mfr": "Bosch Sensortec / STMicroelectronics",
+      "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
+      "measurementParameter": "Pressure",
+      "measurementRange": "300 to 1100 hPa",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "bodyDimensionsMm": {
-      "width": 4,
-      "depth": 5,
-      "height": 1.2
+    "datasheetRatings": {
+      "id": "press_meas_10",
+      "name": "Pressure Measurement Types Item 10 (PRESS_MEAS-0910)",
+      "mfr": "Bosch Sensortec / STMicroelectronics",
+      "partNumber": "PRESS_MEAS-0910",
+      "series": "PRESS_MEAS",
+      "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
+      "measurementParameter": "Pressure",
+      "measurementRange": "300 to 1100 hPa",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "courtyardMm": {
-      "width": 6.5,
-      "depth": 7.5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "1",
+        "name": "VDD",
+        "x": -25,
+        "y": -18,
+        "pinType": "power"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": -0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "2",
+        "name": "GND",
+        "x": -25,
+        "y": -6,
+        "pinType": "power"
       },
       {
-        "pinId": "3",
-        "pinNumber": 3,
-        "xMm": 0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "3",
+        "name": "SCL",
+        "x": -25,
+        "y": 6,
+        "pinType": "input"
       },
       {
-        "pinId": "4",
-        "pinNumber": 4,
-        "xMm": 1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "4",
+        "name": "SDA",
+        "x": -25,
+        "y": 18,
+        "pinType": "bidirectional"
+      },
+      {
+        "id": "5",
+        "name": "VDDIO",
+        "x": 25,
+        "y": -18,
+        "pinType": "power"
+      },
+      {
+        "id": "6",
+        "name": "SDO",
+        "x": 25,
+        "y": -6,
+        "pinType": "output"
+      },
+      {
+        "id": "7",
+        "name": "CSB",
+        "x": 25,
+        "y": 6,
+        "pinType": "input"
+      },
+      {
+        "id": "8",
+        "name": "INT",
+        "x": 25,
+        "y": 18,
+        "pinType": "output"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "SMD",
+      "packageCode": "LGA-8_MEMS",
+      "mountingType": "SMD",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 1.27,
+      "dimensionsMm": {
+        "width": 5,
+        "height": 1.2,
+        "depth": 6
+      },
+      "bodyDimensionsMm": {
+        "width": 4,
+        "depth": 5,
+        "height": 1.2
+      },
+      "courtyardMm": {
+        "width": 6.5,
+        "depth": 7.5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -1.9,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": -0.63,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "3",
+          "pinNumber": 3,
+          "xMm": 0.64,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "4",
+          "pinNumber": 4,
+          "xMm": 1.91,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "5",
+          "pinNumber": 5,
+          "xMm": 1.91,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "6",
+          "pinNumber": 6,
+          "xMm": 0.64,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "7",
+          "pinNumber": 7,
+          "xMm": -0.63,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "8",
+          "pinNumber": 8,
+          "xMm": -1.9,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Pressure Measurement Types Item 10 (PRESS_MEAS-0910). Sensing Principle: Absolute / Gauge / Differential Diaphragm Deflection. Range: 300 to 1100 hPa. Package: LGA-8_MEMS."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Pressure Measurement Types Item 10 (PRESS_MEAS-0910). Sensing Principle: Absolute / Gauge / Differential Diaphragm Deflection. Range: 300 to 1100 hPa. Package: LGA-8_MEMS."
-},
   {
-  "templateId": "sensor_09_press_meas_11",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_PRESSURE",
-  "name": "Pressure Measurement Types Item 11 (PRESS_MEAS-0911)",
-  "componentName": "Pressure Measurement Types Item 11 (PRESS_MEAS-0911)",
-  "designatorPrefix": "S",
-  "category": "sensors",
-  "subCategory": "Pressure Measurement Types",
-  "familyType": "C. Pressure Measurement Types",
-  "subType": "Pressure Measurement Types",
-  "subSubType": "Pressure Measurement Types Item 11 (PRESS_MEAS-0911)",
-  "series": "PRESS_MEAS",
-  "libraryTier": "real",
-  "manufacturer": "Bosch Sensortec / STMicroelectronics",
-  "partNumber": "PRESS_MEAS-0911",
-  "manufacturerPartNumber": "PRESS_MEAS-0911",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=PRESS_MEAS-0911",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "SMD",
-  "mountingType": "SMD",
-  "footprint": "LGA-8_MEMS",
-  "defaultValue": "Pressure Measurement Types Item 11 (PRESS_MEAS-0911)",
-  "defaultParams": {
-    "id": "press_meas_11",
+    "templateId": "sensor_09_press_meas_11",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_PRESSURE",
     "name": "Pressure Measurement Types Item 11 (PRESS_MEAS-0911)",
-    "mfr": "Bosch Sensortec / STMicroelectronics",
-    "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
-    "measurementParameter": "Pressure",
-    "measurementRange": "300 to 1100 hPa",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "datasheetRatings": {
-    "id": "press_meas_11",
-    "name": "Pressure Measurement Types Item 11 (PRESS_MEAS-0911)",
-    "mfr": "Bosch Sensortec / STMicroelectronics",
+    "componentName": "Pressure Measurement Types Item 11 (PRESS_MEAS-0911)",
+    "designatorPrefix": "S",
+    "category": "sensors",
+    "subCategory": "Pressure Measurement Types",
+    "familyType": "C. Pressure Measurement Types",
+    "subType": "Pressure Measurement Types",
+    "subSubType": "Pressure Measurement Types Item 11 (PRESS_MEAS-0911)",
+    "series": "PRESS_MEAS",
+    "libraryTier": "real",
+    "manufacturer": "Bosch Sensortec / STMicroelectronics",
     "partNumber": "PRESS_MEAS-0911",
-    "series": "PRESS_MEAS",
-    "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
-    "measurementParameter": "Pressure",
-    "measurementRange": "300 to 1100 hPa",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "VCC",
-      "x": -25,
-      "y": -12,
-      "pinType": "power"
-    },
-    {
-      "id": "2",
-      "name": "GND",
-      "x": -25,
-      "y": 12,
-      "pinType": "power"
-    },
-    {
-      "id": "3",
-      "name": "SCL",
-      "x": 25,
-      "y": -12,
-      "pinType": "input"
-    },
-    {
-      "id": "4",
-      "name": "SDA",
-      "x": 25,
-      "y": 12,
-      "pinType": "bidirectional"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "PRESS_MEAS-0911",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=PRESS_MEAS-0911",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "SMD",
-    "packageCode": "LGA-8_MEMS",
     "mountingType": "SMD",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 1.27,
-    "dimensionsMm": {
-      "width": 5,
-      "height": 1.2,
-      "depth": 6
+    "footprint": "LGA-8_MEMS",
+    "defaultValue": "Pressure Measurement Types Item 11 (PRESS_MEAS-0911)",
+    "defaultParams": {
+      "id": "press_meas_11",
+      "name": "Pressure Measurement Types Item 11 (PRESS_MEAS-0911)",
+      "mfr": "Bosch Sensortec / STMicroelectronics",
+      "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
+      "measurementParameter": "Pressure",
+      "measurementRange": "300 to 1100 hPa",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "bodyDimensionsMm": {
-      "width": 4,
-      "depth": 5,
-      "height": 1.2
+    "datasheetRatings": {
+      "id": "press_meas_11",
+      "name": "Pressure Measurement Types Item 11 (PRESS_MEAS-0911)",
+      "mfr": "Bosch Sensortec / STMicroelectronics",
+      "partNumber": "PRESS_MEAS-0911",
+      "series": "PRESS_MEAS",
+      "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
+      "measurementParameter": "Pressure",
+      "measurementRange": "300 to 1100 hPa",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "courtyardMm": {
-      "width": 6.5,
-      "depth": 7.5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "1",
+        "name": "VDD",
+        "x": -25,
+        "y": -18,
+        "pinType": "power"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": -0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "2",
+        "name": "GND",
+        "x": -25,
+        "y": -6,
+        "pinType": "power"
       },
       {
-        "pinId": "3",
-        "pinNumber": 3,
-        "xMm": 0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "3",
+        "name": "SCL",
+        "x": -25,
+        "y": 6,
+        "pinType": "input"
       },
       {
-        "pinId": "4",
-        "pinNumber": 4,
-        "xMm": 1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "4",
+        "name": "SDA",
+        "x": -25,
+        "y": 18,
+        "pinType": "bidirectional"
+      },
+      {
+        "id": "5",
+        "name": "VDDIO",
+        "x": 25,
+        "y": -18,
+        "pinType": "power"
+      },
+      {
+        "id": "6",
+        "name": "SDO",
+        "x": 25,
+        "y": -6,
+        "pinType": "output"
+      },
+      {
+        "id": "7",
+        "name": "CSB",
+        "x": 25,
+        "y": 6,
+        "pinType": "input"
+      },
+      {
+        "id": "8",
+        "name": "INT",
+        "x": 25,
+        "y": 18,
+        "pinType": "output"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "SMD",
+      "packageCode": "LGA-8_MEMS",
+      "mountingType": "SMD",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 1.27,
+      "dimensionsMm": {
+        "width": 5,
+        "height": 1.2,
+        "depth": 6
+      },
+      "bodyDimensionsMm": {
+        "width": 4,
+        "depth": 5,
+        "height": 1.2
+      },
+      "courtyardMm": {
+        "width": 6.5,
+        "depth": 7.5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -1.9,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": -0.63,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "3",
+          "pinNumber": 3,
+          "xMm": 0.64,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "4",
+          "pinNumber": 4,
+          "xMm": 1.91,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "5",
+          "pinNumber": 5,
+          "xMm": 1.91,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "6",
+          "pinNumber": 6,
+          "xMm": 0.64,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "7",
+          "pinNumber": 7,
+          "xMm": -0.63,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "8",
+          "pinNumber": 8,
+          "xMm": -1.9,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Pressure Measurement Types Item 11 (PRESS_MEAS-0911). Sensing Principle: Absolute / Gauge / Differential Diaphragm Deflection. Range: 300 to 1100 hPa. Package: LGA-8_MEMS."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Pressure Measurement Types Item 11 (PRESS_MEAS-0911). Sensing Principle: Absolute / Gauge / Differential Diaphragm Deflection. Range: 300 to 1100 hPa. Package: LGA-8_MEMS."
-},
   {
-  "templateId": "sensor_09_press_meas_12",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_PRESSURE",
-  "name": "Pressure Measurement Types Item 12 (PRESS_MEAS-0912)",
-  "componentName": "Pressure Measurement Types Item 12 (PRESS_MEAS-0912)",
-  "designatorPrefix": "S",
-  "category": "sensors",
-  "subCategory": "Pressure Measurement Types",
-  "familyType": "C. Pressure Measurement Types",
-  "subType": "Pressure Measurement Types",
-  "subSubType": "Pressure Measurement Types Item 12 (PRESS_MEAS-0912)",
-  "series": "PRESS_MEAS",
-  "libraryTier": "real",
-  "manufacturer": "Bosch Sensortec / STMicroelectronics",
-  "partNumber": "PRESS_MEAS-0912",
-  "manufacturerPartNumber": "PRESS_MEAS-0912",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=PRESS_MEAS-0912",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "SMD",
-  "mountingType": "SMD",
-  "footprint": "LGA-8_MEMS",
-  "defaultValue": "Pressure Measurement Types Item 12 (PRESS_MEAS-0912)",
-  "defaultParams": {
-    "id": "press_meas_12",
+    "templateId": "sensor_09_press_meas_12",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_PRESSURE",
     "name": "Pressure Measurement Types Item 12 (PRESS_MEAS-0912)",
-    "mfr": "Bosch Sensortec / STMicroelectronics",
-    "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
-    "measurementParameter": "Pressure",
-    "measurementRange": "300 to 1100 hPa",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "datasheetRatings": {
-    "id": "press_meas_12",
-    "name": "Pressure Measurement Types Item 12 (PRESS_MEAS-0912)",
-    "mfr": "Bosch Sensortec / STMicroelectronics",
-    "partNumber": "PRESS_MEAS-0912",
+    "componentName": "Pressure Measurement Types Item 12 (PRESS_MEAS-0912)",
+    "designatorPrefix": "S",
+    "category": "sensors",
+    "subCategory": "Pressure Measurement Types",
+    "familyType": "C. Pressure Measurement Types",
+    "subType": "Pressure Measurement Types",
+    "subSubType": "Pressure Measurement Types Item 12 (PRESS_MEAS-0912)",
     "series": "PRESS_MEAS",
-    "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
-    "measurementParameter": "Pressure",
-    "measurementRange": "300 to 1100 hPa",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "VCC",
-      "x": -25,
-      "y": -12,
-      "pinType": "power"
-    },
-    {
-      "id": "2",
-      "name": "GND",
-      "x": -25,
-      "y": 12,
-      "pinType": "power"
-    },
-    {
-      "id": "3",
-      "name": "SCL",
-      "x": 25,
-      "y": -12,
-      "pinType": "input"
-    },
-    {
-      "id": "4",
-      "name": "SDA",
-      "x": 25,
-      "y": 12,
-      "pinType": "bidirectional"
-    }
-  ],
-  "physicalSpec": {
+    "libraryTier": "real",
+    "manufacturer": "Bosch Sensortec / STMicroelectronics",
+    "partNumber": "PRESS_MEAS-0912",
+    "manufacturerPartNumber": "PRESS_MEAS-0912",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=PRESS_MEAS-0912",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "SMD",
-    "packageCode": "LGA-8_MEMS",
     "mountingType": "SMD",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 1.27,
-    "dimensionsMm": {
-      "width": 5,
-      "height": 1.2,
-      "depth": 6
+    "footprint": "LGA-8_MEMS",
+    "defaultValue": "Pressure Measurement Types Item 12 (PRESS_MEAS-0912)",
+    "defaultParams": {
+      "id": "press_meas_12",
+      "name": "Pressure Measurement Types Item 12 (PRESS_MEAS-0912)",
+      "mfr": "Bosch Sensortec / STMicroelectronics",
+      "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
+      "measurementParameter": "Pressure",
+      "measurementRange": "300 to 1100 hPa",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "bodyDimensionsMm": {
-      "width": 4,
-      "depth": 5,
-      "height": 1.2
+    "datasheetRatings": {
+      "id": "press_meas_12",
+      "name": "Pressure Measurement Types Item 12 (PRESS_MEAS-0912)",
+      "mfr": "Bosch Sensortec / STMicroelectronics",
+      "partNumber": "PRESS_MEAS-0912",
+      "series": "PRESS_MEAS",
+      "sensingPrinciple": "Absolute / Gauge / Differential Diaphragm Deflection",
+      "measurementParameter": "Pressure",
+      "measurementRange": "300 to 1100 hPa",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "courtyardMm": {
-      "width": 6.5,
-      "depth": 7.5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "1",
+        "name": "VDD",
+        "x": -25,
+        "y": -18,
+        "pinType": "power"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": -0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "2",
+        "name": "GND",
+        "x": -25,
+        "y": -6,
+        "pinType": "power"
       },
       {
-        "pinId": "3",
-        "pinNumber": 3,
-        "xMm": 0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "3",
+        "name": "SCL",
+        "x": -25,
+        "y": 6,
+        "pinType": "input"
       },
       {
-        "pinId": "4",
-        "pinNumber": 4,
-        "xMm": 1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "4",
+        "name": "SDA",
+        "x": -25,
+        "y": 18,
+        "pinType": "bidirectional"
+      },
+      {
+        "id": "5",
+        "name": "VDDIO",
+        "x": 25,
+        "y": -18,
+        "pinType": "power"
+      },
+      {
+        "id": "6",
+        "name": "SDO",
+        "x": 25,
+        "y": -6,
+        "pinType": "output"
+      },
+      {
+        "id": "7",
+        "name": "CSB",
+        "x": 25,
+        "y": 6,
+        "pinType": "input"
+      },
+      {
+        "id": "8",
+        "name": "INT",
+        "x": 25,
+        "y": 18,
+        "pinType": "output"
       }
-    ]
-  },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Pressure Measurement Types Item 12 (PRESS_MEAS-0912). Sensing Principle: Absolute / Gauge / Differential Diaphragm Deflection. Range: 300 to 1100 hPa. Package: LGA-8_MEMS."
-},
+    ],
+    "physicalSpec": {
+      "packageType": "SMD",
+      "packageCode": "LGA-8_MEMS",
+      "mountingType": "SMD",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 1.27,
+      "dimensionsMm": {
+        "width": 5,
+        "height": 1.2,
+        "depth": 6
+      },
+      "bodyDimensionsMm": {
+        "width": 4,
+        "depth": 5,
+        "height": 1.2
+      },
+      "courtyardMm": {
+        "width": 6.5,
+        "depth": 7.5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -1.9,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": -0.63,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "3",
+          "pinNumber": 3,
+          "xMm": 0.64,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "4",
+          "pinNumber": 4,
+          "xMm": 1.91,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "5",
+          "pinNumber": 5,
+          "xMm": 1.91,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "6",
+          "pinNumber": 6,
+          "xMm": 0.64,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "7",
+          "pinNumber": 7,
+          "xMm": -0.63,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "8",
+          "pinNumber": 8,
+          "xMm": -1.9,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Pressure Measurement Types Item 12 (PRESS_MEAS-0912). Sensing Principle: Absolute / Gauge / Differential Diaphragm Deflection. Range: 300 to 1100 hPa. Package: LGA-8_MEMS."
+  }
 ];
 
 export const SENSOR_SECTION_10_ENTRIES: ComponentTaxonomyEntry[] = [
@@ -33800,8 +34568,8 @@ export const SENSOR_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
   "source": "IPC / Manufacturer Datasheet",
   "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
   "simulationStatus": "behavioral",
-  "packageType": "THT",
-  "mountingType": "THT",
+  "packageType": "SMD",
+  "mountingType": "SMD",
   "footprint": "SOIC-8_Sensor",
   "defaultValue": "Tactile and Pressure Distribution Sensors Item 01 (TACTILE-1801)",
   "defaultParams": {
@@ -33826,7 +34594,7 @@ export const SENSOR_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
     "outputType": "Analog Voltage",
     "interfaceProtocol": "Analog",
     "pkg": "SOIC-8_Sensor",
-    "mt": "THT"
+    "mt": "SMD"
   },
   "datasheetRatings": {
     "id": "tactile_01",
@@ -33852,70 +34620,70 @@ export const SENSOR_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
     "outputType": "Analog Voltage",
     "interfaceProtocol": "Analog",
     "pkg": "SOIC-8_Sensor",
-    "mt": "THT"
+    "mt": "SMD"
   },
   "pins": [
     {
       "id": "1",
       "name": "VCC",
-      "x": -35,
+      "x": 35,
       "y": -24,
       "pinType": "power"
     },
     {
       "id": "2",
       "name": "GND",
-      "x": -35,
+      "x": 35,
       "y": -8,
       "pinType": "power"
     },
     {
       "id": "3",
       "name": "SCL",
-      "x": -35,
+      "x": 35,
       "y": 8,
       "pinType": "input"
     },
     {
       "id": "4",
       "name": "SDA",
-      "x": -35,
+      "x": 35,
       "y": 24,
       "pinType": "bidirectional"
     },
     {
       "id": "5",
       "name": "INT1",
-      "x": 35,
+      "x": -35,
       "y": 24,
       "pinType": "output"
     },
     {
       "id": "6",
       "name": "INT2",
-      "x": 35,
+      "x": -35,
       "y": 8,
       "pinType": "output"
     },
     {
       "id": "7",
       "name": "CS",
-      "x": 35,
+      "x": -35,
       "y": -8,
       "pinType": "input"
     },
     {
       "id": "8",
       "name": "SDO",
-      "x": 35,
+      "x": -35,
       "y": -24,
       "pinType": "output"
     }
   ],
   "physicalSpec": {
-    "packageType": "THT",
+    "packageType": "SMD",
     "packageCode": "SOIC-8_Sensor",
-    "mountingType": "THT",
+    "mountingType": "SMD",
     "placementClass": "single-semiconductor",
     "pinPitchMm": 2.54,
     "dimensionsMm": {
@@ -33939,72 +34707,72 @@ export const SENSOR_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
         "pinNumber": 1,
         "xMm": -2.7,
         "yMm": -1.91,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "2",
         "pinNumber": 2,
         "xMm": -2.7,
         "yMm": -0.64,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "3",
         "pinNumber": 3,
         "xMm": -2.7,
         "yMm": 0.64,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "4",
         "pinNumber": 4,
         "xMm": -2.7,
         "yMm": 1.91,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "5",
         "pinNumber": 5,
         "xMm": 2.7,
         "yMm": 1.91,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "6",
         "pinNumber": 6,
         "xMm": 2.7,
         "yMm": 0.64,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "7",
         "pinNumber": 7,
         "xMm": 2.7,
         "yMm": -0.64,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "8",
         "pinNumber": 8,
         "xMm": 2.7,
         "yMm": -1.91,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       }
     ]
   },
@@ -34034,8 +34802,8 @@ export const SENSOR_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
   "source": "IPC / Manufacturer Datasheet",
   "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
   "simulationStatus": "behavioral",
-  "packageType": "THT",
-  "mountingType": "THT",
+  "packageType": "SMD",
+  "mountingType": "SMD",
   "footprint": "SOIC-8_Sensor",
   "defaultValue": "Tactile and Pressure Distribution Sensors Item 02 (TACTILE-1802)",
   "defaultParams": {
@@ -34060,7 +34828,7 @@ export const SENSOR_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
     "outputType": "Analog Voltage",
     "interfaceProtocol": "Analog",
     "pkg": "SOIC-8_Sensor",
-    "mt": "THT"
+    "mt": "SMD"
   },
   "datasheetRatings": {
     "id": "tactile_02",
@@ -34086,70 +34854,70 @@ export const SENSOR_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
     "outputType": "Analog Voltage",
     "interfaceProtocol": "Analog",
     "pkg": "SOIC-8_Sensor",
-    "mt": "THT"
+    "mt": "SMD"
   },
   "pins": [
     {
       "id": "1",
       "name": "VCC",
-      "x": -35,
+      "x": 35,
       "y": -24,
       "pinType": "power"
     },
     {
       "id": "2",
       "name": "GND",
-      "x": -35,
+      "x": 35,
       "y": -8,
       "pinType": "power"
     },
     {
       "id": "3",
       "name": "SCL",
-      "x": -35,
+      "x": 35,
       "y": 8,
       "pinType": "input"
     },
     {
       "id": "4",
       "name": "SDA",
-      "x": -35,
+      "x": 35,
       "y": 24,
       "pinType": "bidirectional"
     },
     {
       "id": "5",
       "name": "INT1",
-      "x": 35,
+      "x": -35,
       "y": 24,
       "pinType": "output"
     },
     {
       "id": "6",
       "name": "INT2",
-      "x": 35,
+      "x": -35,
       "y": 8,
       "pinType": "output"
     },
     {
       "id": "7",
       "name": "CS",
-      "x": 35,
+      "x": -35,
       "y": -8,
       "pinType": "input"
     },
     {
       "id": "8",
       "name": "SDO",
-      "x": 35,
+      "x": -35,
       "y": -24,
       "pinType": "output"
     }
   ],
   "physicalSpec": {
-    "packageType": "THT",
+    "packageType": "SMD",
     "packageCode": "SOIC-8_Sensor",
-    "mountingType": "THT",
+    "mountingType": "SMD",
     "placementClass": "single-semiconductor",
     "pinPitchMm": 2.54,
     "dimensionsMm": {
@@ -34173,72 +34941,72 @@ export const SENSOR_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
         "pinNumber": 1,
         "xMm": -2.7,
         "yMm": -1.91,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "2",
         "pinNumber": 2,
         "xMm": -2.7,
         "yMm": -0.64,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "3",
         "pinNumber": 3,
         "xMm": -2.7,
         "yMm": 0.64,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "4",
         "pinNumber": 4,
         "xMm": -2.7,
         "yMm": 1.91,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "5",
         "pinNumber": 5,
         "xMm": 2.7,
         "yMm": 1.91,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "6",
         "pinNumber": 6,
         "xMm": 2.7,
         "yMm": 0.64,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "7",
         "pinNumber": 7,
         "xMm": 2.7,
         "yMm": -0.64,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "8",
         "pinNumber": 8,
         "xMm": 2.7,
         "yMm": -1.91,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       }
     ]
   },
@@ -34326,56 +35094,56 @@ export const SENSOR_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
     {
       "id": "1",
       "name": "VCC",
-      "x": -35,
+      "x": 35,
       "y": -24,
       "pinType": "power"
     },
     {
       "id": "2",
       "name": "GND",
-      "x": -35,
+      "x": 35,
       "y": -8,
       "pinType": "power"
     },
     {
       "id": "3",
       "name": "SCL",
-      "x": -35,
+      "x": 35,
       "y": 8,
       "pinType": "input"
     },
     {
       "id": "4",
       "name": "SDA",
-      "x": -35,
+      "x": 35,
       "y": 24,
       "pinType": "bidirectional"
     },
     {
       "id": "5",
       "name": "INT1",
-      "x": 35,
+      "x": -35,
       "y": 24,
       "pinType": "output"
     },
     {
       "id": "6",
       "name": "INT2",
-      "x": 35,
+      "x": -35,
       "y": 8,
       "pinType": "output"
     },
     {
       "id": "7",
       "name": "CS",
-      "x": 35,
+      "x": -35,
       "y": -8,
       "pinType": "input"
     },
     {
       "id": "8",
       "name": "SDO",
-      "x": 35,
+      "x": -35,
       "y": -24,
       "pinType": "output"
     }
@@ -34502,8 +35270,8 @@ export const SENSOR_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
   "source": "IPC / Manufacturer Datasheet",
   "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
   "simulationStatus": "behavioral",
-  "packageType": "THT",
-  "mountingType": "THT",
+  "packageType": "SMD",
+  "mountingType": "SMD",
   "footprint": "SOIC-8_Sensor",
   "defaultValue": "Tactile and Pressure Distribution Sensors Item 04 (TACTILE-1804)",
   "defaultParams": {
@@ -34528,7 +35296,7 @@ export const SENSOR_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
     "outputType": "Analog Voltage",
     "interfaceProtocol": "Analog",
     "pkg": "SOIC-8_Sensor",
-    "mt": "THT"
+    "mt": "SMD"
   },
   "datasheetRatings": {
     "id": "tactile_04",
@@ -34554,70 +35322,70 @@ export const SENSOR_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
     "outputType": "Analog Voltage",
     "interfaceProtocol": "Analog",
     "pkg": "SOIC-8_Sensor",
-    "mt": "THT"
+    "mt": "SMD"
   },
   "pins": [
     {
       "id": "1",
       "name": "VCC",
-      "x": -35,
+      "x": 35,
       "y": -24,
       "pinType": "power"
     },
     {
       "id": "2",
       "name": "GND",
-      "x": -35,
+      "x": 35,
       "y": -8,
       "pinType": "power"
     },
     {
       "id": "3",
       "name": "SCL",
-      "x": -35,
+      "x": 35,
       "y": 8,
       "pinType": "input"
     },
     {
       "id": "4",
       "name": "SDA",
-      "x": -35,
+      "x": 35,
       "y": 24,
       "pinType": "bidirectional"
     },
     {
       "id": "5",
       "name": "INT1",
-      "x": 35,
+      "x": -35,
       "y": 24,
       "pinType": "output"
     },
     {
       "id": "6",
       "name": "INT2",
-      "x": 35,
+      "x": -35,
       "y": 8,
       "pinType": "output"
     },
     {
       "id": "7",
       "name": "CS",
-      "x": 35,
+      "x": -35,
       "y": -8,
       "pinType": "input"
     },
     {
       "id": "8",
       "name": "SDO",
-      "x": 35,
+      "x": -35,
       "y": -24,
       "pinType": "output"
     }
   ],
   "physicalSpec": {
-    "packageType": "THT",
+    "packageType": "SMD",
     "packageCode": "SOIC-8_Sensor",
-    "mountingType": "THT",
+    "mountingType": "SMD",
     "placementClass": "single-semiconductor",
     "pinPitchMm": 2.54,
     "dimensionsMm": {
@@ -34641,72 +35409,72 @@ export const SENSOR_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
         "pinNumber": 1,
         "xMm": -2.7,
         "yMm": -1.91,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "2",
         "pinNumber": 2,
         "xMm": -2.7,
         "yMm": -0.64,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "3",
         "pinNumber": 3,
         "xMm": -2.7,
         "yMm": 0.64,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "4",
         "pinNumber": 4,
         "xMm": -2.7,
         "yMm": 1.91,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "5",
         "pinNumber": 5,
         "xMm": 2.7,
         "yMm": 1.91,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "6",
         "pinNumber": 6,
         "xMm": 2.7,
         "yMm": 0.64,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "7",
         "pinNumber": 7,
         "xMm": 2.7,
         "yMm": -0.64,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "8",
         "pinNumber": 8,
         "xMm": 2.7,
         "yMm": -1.91,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       }
     ]
   },
@@ -34736,8 +35504,8 @@ export const SENSOR_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
   "source": "IPC / Manufacturer Datasheet",
   "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
   "simulationStatus": "behavioral",
-  "packageType": "THT",
-  "mountingType": "THT",
+  "packageType": "SMD",
+  "mountingType": "SMD",
   "footprint": "SOIC-8_Sensor",
   "defaultValue": "Tactile and Pressure Distribution Sensors Item 05 (TACTILE-1805)",
   "defaultParams": {
@@ -34762,7 +35530,7 @@ export const SENSOR_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
     "outputType": "Analog Voltage",
     "interfaceProtocol": "Analog",
     "pkg": "SOIC-8_Sensor",
-    "mt": "THT"
+    "mt": "SMD"
   },
   "datasheetRatings": {
     "id": "tactile_05",
@@ -34788,70 +35556,70 @@ export const SENSOR_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
     "outputType": "Analog Voltage",
     "interfaceProtocol": "Analog",
     "pkg": "SOIC-8_Sensor",
-    "mt": "THT"
+    "mt": "SMD"
   },
   "pins": [
     {
       "id": "1",
       "name": "VCC",
-      "x": -35,
+      "x": 35,
       "y": -24,
       "pinType": "power"
     },
     {
       "id": "2",
       "name": "GND",
-      "x": -35,
+      "x": 35,
       "y": -8,
       "pinType": "power"
     },
     {
       "id": "3",
       "name": "SCL",
-      "x": -35,
+      "x": 35,
       "y": 8,
       "pinType": "input"
     },
     {
       "id": "4",
       "name": "SDA",
-      "x": -35,
+      "x": 35,
       "y": 24,
       "pinType": "bidirectional"
     },
     {
       "id": "5",
       "name": "INT1",
-      "x": 35,
+      "x": -35,
       "y": 24,
       "pinType": "output"
     },
     {
       "id": "6",
       "name": "INT2",
-      "x": 35,
+      "x": -35,
       "y": 8,
       "pinType": "output"
     },
     {
       "id": "7",
       "name": "CS",
-      "x": 35,
+      "x": -35,
       "y": -8,
       "pinType": "input"
     },
     {
       "id": "8",
       "name": "SDO",
-      "x": 35,
+      "x": -35,
       "y": -24,
       "pinType": "output"
     }
   ],
   "physicalSpec": {
-    "packageType": "THT",
+    "packageType": "SMD",
     "packageCode": "SOIC-8_Sensor",
-    "mountingType": "THT",
+    "mountingType": "SMD",
     "placementClass": "single-semiconductor",
     "pinPitchMm": 2.54,
     "dimensionsMm": {
@@ -34875,72 +35643,72 @@ export const SENSOR_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
         "pinNumber": 1,
         "xMm": -2.7,
         "yMm": -1.91,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "2",
         "pinNumber": 2,
         "xMm": -2.7,
         "yMm": -0.64,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "3",
         "pinNumber": 3,
         "xMm": -2.7,
         "yMm": 0.64,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "4",
         "pinNumber": 4,
         "xMm": -2.7,
         "yMm": 1.91,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "5",
         "pinNumber": 5,
         "xMm": 2.7,
         "yMm": 1.91,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "6",
         "pinNumber": 6,
         "xMm": 2.7,
         "yMm": 0.64,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "7",
         "pinNumber": 7,
         "xMm": 2.7,
         "yMm": -0.64,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "8",
         "pinNumber": 8,
         "xMm": 2.7,
         "yMm": -1.91,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       }
     ]
   },
@@ -35028,56 +35796,56 @@ export const SENSOR_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
     {
       "id": "1",
       "name": "VCC",
-      "x": -35,
+      "x": 35,
       "y": -24,
       "pinType": "power"
     },
     {
       "id": "2",
       "name": "GND",
-      "x": -35,
+      "x": 35,
       "y": -8,
       "pinType": "power"
     },
     {
       "id": "3",
       "name": "SCL",
-      "x": -35,
+      "x": 35,
       "y": 8,
       "pinType": "input"
     },
     {
       "id": "4",
       "name": "SDA",
-      "x": -35,
+      "x": 35,
       "y": 24,
       "pinType": "bidirectional"
     },
     {
       "id": "5",
       "name": "INT1",
-      "x": 35,
+      "x": -35,
       "y": 24,
       "pinType": "output"
     },
     {
       "id": "6",
       "name": "INT2",
-      "x": 35,
+      "x": -35,
       "y": 8,
       "pinType": "output"
     },
     {
       "id": "7",
       "name": "CS",
-      "x": 35,
+      "x": -35,
       "y": -8,
       "pinType": "input"
     },
     {
       "id": "8",
       "name": "SDO",
-      "x": 35,
+      "x": -35,
       "y": -24,
       "pinType": "output"
     }
@@ -35204,8 +35972,8 @@ export const SENSOR_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
   "source": "IPC / Manufacturer Datasheet",
   "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
   "simulationStatus": "behavioral",
-  "packageType": "THT",
-  "mountingType": "THT",
+  "packageType": "SMD",
+  "mountingType": "SMD",
   "footprint": "SOIC-8_Sensor",
   "defaultValue": "Tactile and Pressure Distribution Sensors Item 07 (TACTILE-1807)",
   "defaultParams": {
@@ -35230,7 +35998,7 @@ export const SENSOR_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
     "outputType": "Analog Voltage",
     "interfaceProtocol": "Analog",
     "pkg": "SOIC-8_Sensor",
-    "mt": "THT"
+    "mt": "SMD"
   },
   "datasheetRatings": {
     "id": "tactile_07",
@@ -35256,70 +36024,70 @@ export const SENSOR_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
     "outputType": "Analog Voltage",
     "interfaceProtocol": "Analog",
     "pkg": "SOIC-8_Sensor",
-    "mt": "THT"
+    "mt": "SMD"
   },
   "pins": [
     {
       "id": "1",
       "name": "VCC",
-      "x": -35,
+      "x": 35,
       "y": -24,
       "pinType": "power"
     },
     {
       "id": "2",
       "name": "GND",
-      "x": -35,
+      "x": 35,
       "y": -8,
       "pinType": "power"
     },
     {
       "id": "3",
       "name": "SCL",
-      "x": -35,
+      "x": 35,
       "y": 8,
       "pinType": "input"
     },
     {
       "id": "4",
       "name": "SDA",
-      "x": -35,
+      "x": 35,
       "y": 24,
       "pinType": "bidirectional"
     },
     {
       "id": "5",
       "name": "INT1",
-      "x": 35,
+      "x": -35,
       "y": 24,
       "pinType": "output"
     },
     {
       "id": "6",
       "name": "INT2",
-      "x": 35,
+      "x": -35,
       "y": 8,
       "pinType": "output"
     },
     {
       "id": "7",
       "name": "CS",
-      "x": 35,
+      "x": -35,
       "y": -8,
       "pinType": "input"
     },
     {
       "id": "8",
       "name": "SDO",
-      "x": 35,
+      "x": -35,
       "y": -24,
       "pinType": "output"
     }
   ],
   "physicalSpec": {
-    "packageType": "THT",
+    "packageType": "SMD",
     "packageCode": "SOIC-8_Sensor",
-    "mountingType": "THT",
+    "mountingType": "SMD",
     "placementClass": "single-semiconductor",
     "pinPitchMm": 2.54,
     "dimensionsMm": {
@@ -35343,72 +36111,72 @@ export const SENSOR_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
         "pinNumber": 1,
         "xMm": -2.7,
         "yMm": -1.91,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "2",
         "pinNumber": 2,
         "xMm": -2.7,
         "yMm": -0.64,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "3",
         "pinNumber": 3,
         "xMm": -2.7,
         "yMm": 0.64,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "4",
         "pinNumber": 4,
         "xMm": -2.7,
         "yMm": 1.91,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "5",
         "pinNumber": 5,
         "xMm": 2.7,
         "yMm": 1.91,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "6",
         "pinNumber": 6,
         "xMm": 2.7,
         "yMm": 0.64,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "7",
         "pinNumber": 7,
         "xMm": 2.7,
         "yMm": -0.64,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "8",
         "pinNumber": 8,
         "xMm": 2.7,
         "yMm": -1.91,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       }
     ]
   },
@@ -35438,8 +36206,8 @@ export const SENSOR_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
   "source": "IPC / Manufacturer Datasheet",
   "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
   "simulationStatus": "behavioral",
-  "packageType": "THT",
-  "mountingType": "THT",
+  "packageType": "SMD",
+  "mountingType": "SMD",
   "footprint": "SOIC-8_Sensor",
   "defaultValue": "Tactile and Pressure Distribution Sensors Item 08 (TACTILE-1808)",
   "defaultParams": {
@@ -35464,7 +36232,7 @@ export const SENSOR_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
     "outputType": "Analog Voltage",
     "interfaceProtocol": "Analog",
     "pkg": "SOIC-8_Sensor",
-    "mt": "THT"
+    "mt": "SMD"
   },
   "datasheetRatings": {
     "id": "tactile_08",
@@ -35490,70 +36258,70 @@ export const SENSOR_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
     "outputType": "Analog Voltage",
     "interfaceProtocol": "Analog",
     "pkg": "SOIC-8_Sensor",
-    "mt": "THT"
+    "mt": "SMD"
   },
   "pins": [
     {
       "id": "1",
       "name": "VCC",
-      "x": -35,
+      "x": 35,
       "y": -24,
       "pinType": "power"
     },
     {
       "id": "2",
       "name": "GND",
-      "x": -35,
+      "x": 35,
       "y": -8,
       "pinType": "power"
     },
     {
       "id": "3",
       "name": "SCL",
-      "x": -35,
+      "x": 35,
       "y": 8,
       "pinType": "input"
     },
     {
       "id": "4",
       "name": "SDA",
-      "x": -35,
+      "x": 35,
       "y": 24,
       "pinType": "bidirectional"
     },
     {
       "id": "5",
       "name": "INT1",
-      "x": 35,
+      "x": -35,
       "y": 24,
       "pinType": "output"
     },
     {
       "id": "6",
       "name": "INT2",
-      "x": 35,
+      "x": -35,
       "y": 8,
       "pinType": "output"
     },
     {
       "id": "7",
       "name": "CS",
-      "x": 35,
+      "x": -35,
       "y": -8,
       "pinType": "input"
     },
     {
       "id": "8",
       "name": "SDO",
-      "x": 35,
+      "x": -35,
       "y": -24,
       "pinType": "output"
     }
   ],
   "physicalSpec": {
-    "packageType": "THT",
+    "packageType": "SMD",
     "packageCode": "SOIC-8_Sensor",
-    "mountingType": "THT",
+    "mountingType": "SMD",
     "placementClass": "single-semiconductor",
     "pinPitchMm": 2.54,
     "dimensionsMm": {
@@ -35577,72 +36345,72 @@ export const SENSOR_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
         "pinNumber": 1,
         "xMm": -2.7,
         "yMm": -1.91,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "2",
         "pinNumber": 2,
         "xMm": -2.7,
         "yMm": -0.64,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "3",
         "pinNumber": 3,
         "xMm": -2.7,
         "yMm": 0.64,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "4",
         "pinNumber": 4,
         "xMm": -2.7,
         "yMm": 1.91,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "5",
         "pinNumber": 5,
         "xMm": 2.7,
         "yMm": 1.91,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "6",
         "pinNumber": 6,
         "xMm": 2.7,
         "yMm": 0.64,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "7",
         "pinNumber": 7,
         "xMm": 2.7,
         "yMm": -0.64,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "8",
         "pinNumber": 8,
         "xMm": 2.7,
         "yMm": -1.91,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       }
     ]
   },
@@ -35730,56 +36498,56 @@ export const SENSOR_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
     {
       "id": "1",
       "name": "VCC",
-      "x": -35,
+      "x": 35,
       "y": -24,
       "pinType": "power"
     },
     {
       "id": "2",
       "name": "GND",
-      "x": -35,
+      "x": 35,
       "y": -8,
       "pinType": "power"
     },
     {
       "id": "3",
       "name": "SCL",
-      "x": -35,
+      "x": 35,
       "y": 8,
       "pinType": "input"
     },
     {
       "id": "4",
       "name": "SDA",
-      "x": -35,
+      "x": 35,
       "y": 24,
       "pinType": "bidirectional"
     },
     {
       "id": "5",
       "name": "INT1",
-      "x": 35,
+      "x": -35,
       "y": 24,
       "pinType": "output"
     },
     {
       "id": "6",
       "name": "INT2",
-      "x": 35,
+      "x": -35,
       "y": 8,
       "pinType": "output"
     },
     {
       "id": "7",
       "name": "CS",
-      "x": 35,
+      "x": -35,
       "y": -8,
       "pinType": "input"
     },
     {
       "id": "8",
       "name": "SDO",
-      "x": 35,
+      "x": -35,
       "y": -24,
       "pinType": "output"
     }
@@ -35906,8 +36674,8 @@ export const SENSOR_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
   "source": "IPC / Manufacturer Datasheet",
   "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
   "simulationStatus": "behavioral",
-  "packageType": "THT",
-  "mountingType": "THT",
+  "packageType": "SMD",
+  "mountingType": "SMD",
   "footprint": "SOIC-8_Sensor",
   "defaultValue": "Tactile and Pressure Distribution Sensors Item 10 (TACTILE-1810)",
   "defaultParams": {
@@ -35932,7 +36700,7 @@ export const SENSOR_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
     "outputType": "Analog Voltage",
     "interfaceProtocol": "Analog",
     "pkg": "SOIC-8_Sensor",
-    "mt": "THT"
+    "mt": "SMD"
   },
   "datasheetRatings": {
     "id": "tactile_10",
@@ -35958,70 +36726,70 @@ export const SENSOR_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
     "outputType": "Analog Voltage",
     "interfaceProtocol": "Analog",
     "pkg": "SOIC-8_Sensor",
-    "mt": "THT"
+    "mt": "SMD"
   },
   "pins": [
     {
       "id": "1",
       "name": "VCC",
-      "x": -35,
+      "x": 35,
       "y": -24,
       "pinType": "power"
     },
     {
       "id": "2",
       "name": "GND",
-      "x": -35,
+      "x": 35,
       "y": -8,
       "pinType": "power"
     },
     {
       "id": "3",
       "name": "SCL",
-      "x": -35,
+      "x": 35,
       "y": 8,
       "pinType": "input"
     },
     {
       "id": "4",
       "name": "SDA",
-      "x": -35,
+      "x": 35,
       "y": 24,
       "pinType": "bidirectional"
     },
     {
       "id": "5",
       "name": "INT1",
-      "x": 35,
+      "x": -35,
       "y": 24,
       "pinType": "output"
     },
     {
       "id": "6",
       "name": "INT2",
-      "x": 35,
+      "x": -35,
       "y": 8,
       "pinType": "output"
     },
     {
       "id": "7",
       "name": "CS",
-      "x": 35,
+      "x": -35,
       "y": -8,
       "pinType": "input"
     },
     {
       "id": "8",
       "name": "SDO",
-      "x": 35,
+      "x": -35,
       "y": -24,
       "pinType": "output"
     }
   ],
   "physicalSpec": {
-    "packageType": "THT",
+    "packageType": "SMD",
     "packageCode": "SOIC-8_Sensor",
-    "mountingType": "THT",
+    "mountingType": "SMD",
     "placementClass": "single-semiconductor",
     "pinPitchMm": 2.54,
     "dimensionsMm": {
@@ -36045,72 +36813,72 @@ export const SENSOR_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
         "pinNumber": 1,
         "xMm": -2.7,
         "yMm": -1.91,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "2",
         "pinNumber": 2,
         "xMm": -2.7,
         "yMm": -0.64,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "3",
         "pinNumber": 3,
         "xMm": -2.7,
         "yMm": 0.64,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "4",
         "pinNumber": 4,
         "xMm": -2.7,
         "yMm": 1.91,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "5",
         "pinNumber": 5,
         "xMm": 2.7,
         "yMm": 1.91,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "6",
         "pinNumber": 6,
         "xMm": 2.7,
         "yMm": 0.64,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "7",
         "pinNumber": 7,
         "xMm": 2.7,
         "yMm": -0.64,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "8",
         "pinNumber": 8,
         "xMm": 2.7,
         "yMm": -1.91,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       }
     ]
   },
@@ -36140,8 +36908,8 @@ export const SENSOR_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
   "source": "IPC / Manufacturer Datasheet",
   "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
   "simulationStatus": "behavioral",
-  "packageType": "THT",
-  "mountingType": "THT",
+  "packageType": "SMD",
+  "mountingType": "SMD",
   "footprint": "SOIC-8_Sensor",
   "defaultValue": "Tactile and Pressure Distribution Sensors Item 11 (TACTILE-1811)",
   "defaultParams": {
@@ -36166,7 +36934,7 @@ export const SENSOR_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
     "outputType": "Analog Voltage",
     "interfaceProtocol": "Analog",
     "pkg": "SOIC-8_Sensor",
-    "mt": "THT"
+    "mt": "SMD"
   },
   "datasheetRatings": {
     "id": "tactile_11",
@@ -36192,70 +36960,70 @@ export const SENSOR_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
     "outputType": "Analog Voltage",
     "interfaceProtocol": "Analog",
     "pkg": "SOIC-8_Sensor",
-    "mt": "THT"
+    "mt": "SMD"
   },
   "pins": [
     {
       "id": "1",
       "name": "VCC",
-      "x": -35,
+      "x": 35,
       "y": -24,
       "pinType": "power"
     },
     {
       "id": "2",
       "name": "GND",
-      "x": -35,
+      "x": 35,
       "y": -8,
       "pinType": "power"
     },
     {
       "id": "3",
       "name": "SCL",
-      "x": -35,
+      "x": 35,
       "y": 8,
       "pinType": "input"
     },
     {
       "id": "4",
       "name": "SDA",
-      "x": -35,
+      "x": 35,
       "y": 24,
       "pinType": "bidirectional"
     },
     {
       "id": "5",
       "name": "INT1",
-      "x": 35,
+      "x": -35,
       "y": 24,
       "pinType": "output"
     },
     {
       "id": "6",
       "name": "INT2",
-      "x": 35,
+      "x": -35,
       "y": 8,
       "pinType": "output"
     },
     {
       "id": "7",
       "name": "CS",
-      "x": 35,
+      "x": -35,
       "y": -8,
       "pinType": "input"
     },
     {
       "id": "8",
       "name": "SDO",
-      "x": 35,
+      "x": -35,
       "y": -24,
       "pinType": "output"
     }
   ],
   "physicalSpec": {
-    "packageType": "THT",
+    "packageType": "SMD",
     "packageCode": "SOIC-8_Sensor",
-    "mountingType": "THT",
+    "mountingType": "SMD",
     "placementClass": "single-semiconductor",
     "pinPitchMm": 2.54,
     "dimensionsMm": {
@@ -36279,72 +37047,72 @@ export const SENSOR_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
         "pinNumber": 1,
         "xMm": -2.7,
         "yMm": -1.91,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "2",
         "pinNumber": 2,
         "xMm": -2.7,
         "yMm": -0.64,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "3",
         "pinNumber": 3,
         "xMm": -2.7,
         "yMm": 0.64,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "4",
         "pinNumber": 4,
         "xMm": -2.7,
         "yMm": 1.91,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "5",
         "pinNumber": 5,
         "xMm": 2.7,
         "yMm": 1.91,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "6",
         "pinNumber": 6,
         "xMm": 2.7,
         "yMm": 0.64,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "7",
         "pinNumber": 7,
         "xMm": 2.7,
         "yMm": -0.64,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       },
       {
         "pinId": "8",
         "pinNumber": 8,
         "xMm": 2.7,
         "yMm": -1.91,
-        "drillMm": 0.8,
+        "drillMm": 0,
         "padDiameterMm": 1.6,
-        "shape": "circle"
+        "shape": "rect"
       }
     ]
   },
@@ -36432,56 +37200,56 @@ export const SENSOR_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
     {
       "id": "1",
       "name": "VCC",
-      "x": -35,
+      "x": 35,
       "y": -24,
       "pinType": "power"
     },
     {
       "id": "2",
       "name": "GND",
-      "x": -35,
+      "x": 35,
       "y": -8,
       "pinType": "power"
     },
     {
       "id": "3",
       "name": "SCL",
-      "x": -35,
+      "x": 35,
       "y": 8,
       "pinType": "input"
     },
     {
       "id": "4",
       "name": "SDA",
-      "x": -35,
+      "x": 35,
       "y": 24,
       "pinType": "bidirectional"
     },
     {
       "id": "5",
       "name": "INT1",
-      "x": 35,
+      "x": -35,
       "y": 24,
       "pinType": "output"
     },
     {
       "id": "6",
       "name": "INT2",
-      "x": 35,
+      "x": -35,
       "y": 8,
       "pinType": "output"
     },
     {
       "id": "7",
       "name": "CS",
-      "x": 35,
+      "x": -35,
       "y": -8,
       "pinType": "input"
     },
     {
       "id": "8",
       "name": "SDO",
-      "x": 35,
+      "x": -35,
       "y": -24,
       "pinType": "output"
     }
@@ -91375,2385 +92143,2641 @@ export const SENSOR_SECTION_48_ENTRIES: ComponentTaxonomyEntry[] = [
 
 export const SENSOR_SECTION_49_ENTRIES: ComponentTaxonomyEntry[] = [
   {
-  "templateId": "sensor_49_opt_det_01",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_OPTICAL",
-  "name": "Optical Position and Detection Sensors Item 01 (OPT_DET-4901)",
-  "componentName": "Optical Position and Detection Sensors Item 01 (OPT_DET-4901)",
-  "designatorPrefix": "S",
-  "category": "sensors",
-  "subCategory": "Optical Position and Detection Sensors",
-  "familyType": "I. Optical Position and Detection Sensors",
-  "subType": "Optical Position and Detection Sensors",
-  "subSubType": "Optical Position and Detection Sensors Item 01 (OPT_DET-4901)",
-  "series": "OPT_DET",
-  "libraryTier": "real",
-  "manufacturer": "Vishay / Omron",
-  "partNumber": "OPT_DET-4901",
-  "manufacturerPartNumber": "OPT_DET-4901",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=OPT_DET-4901",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "THT",
-  "mountingType": "THT",
-  "footprint": "TO-92_Sensor",
-  "defaultValue": "Optical Position and Detection Sensors Item 01 (OPT_DET-4901)",
-  "defaultParams": {
-    "id": "opt_det_01",
+    "templateId": "sensor_49_opt_det_01",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_OPTICAL",
     "name": "Optical Position and Detection Sensors Item 01 (OPT_DET-4901)",
-    "mfr": "Vishay / Omron",
-    "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
-    "measurementParameter": "Edge Position & Optical Interruption",
-    "measurementRange": "0.5 mm to 15 mm slot",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "TO-92_Sensor",
-    "mt": "THT"
-  },
-  "datasheetRatings": {
-    "id": "opt_det_01",
-    "name": "Optical Position and Detection Sensors Item 01 (OPT_DET-4901)",
-    "mfr": "Vishay / Omron",
+    "componentName": "Optical Position and Detection Sensors Item 01 (OPT_DET-4901)",
+    "designatorPrefix": "S",
+    "category": "sensors",
+    "subCategory": "Optical Position and Detection Sensors",
+    "familyType": "I. Optical Position and Detection Sensors",
+    "subType": "Optical Position and Detection Sensors",
+    "subSubType": "Optical Position and Detection Sensors Item 01 (OPT_DET-4901)",
+    "series": "OPT_DET",
+    "libraryTier": "real",
+    "manufacturer": "Vishay / Omron",
     "partNumber": "OPT_DET-4901",
-    "series": "OPT_DET",
-    "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
-    "measurementParameter": "Edge Position & Optical Interruption",
-    "measurementRange": "0.5 mm to 15 mm slot",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "TO-92_Sensor",
-    "mt": "THT"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "VCC",
-      "x": -25,
-      "y": -12,
-      "pinType": "power"
-    },
-    {
-      "id": "2",
-      "name": "GND",
-      "x": -25,
-      "y": 12,
-      "pinType": "power"
-    },
-    {
-      "id": "3",
-      "name": "SCL",
-      "x": 25,
-      "y": -12,
-      "pinType": "input"
-    },
-    {
-      "id": "4",
-      "name": "SDA",
-      "x": 25,
-      "y": 12,
-      "pinType": "bidirectional"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "OPT_DET-4901",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=OPT_DET-4901",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "THT",
-    "packageCode": "TO-92_Sensor",
     "mountingType": "THT",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 2.54,
-    "dimensionsMm": {
-      "width": 4.5,
-      "height": 18,
-      "depth": 3.5
+    "footprint": "TO-92_Sensor",
+    "defaultValue": "Optical Position and Detection Sensors Item 01 (OPT_DET-4901)",
+    "defaultParams": {
+      "id": "opt_det_01",
+      "name": "Optical Position and Detection Sensors Item 01 (OPT_DET-4901)",
+      "mfr": "Vishay / Omron",
+      "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
+      "measurementParameter": "Edge Position & Optical Interruption",
+      "measurementRange": "0.5 mm to 15 mm slot",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "TO-92_Sensor",
+      "mt": "THT"
     },
-    "bodyDimensionsMm": {
-      "width": 4.5,
-      "depth": 3.5,
-      "height": 4.8
+    "datasheetRatings": {
+      "id": "opt_det_01",
+      "name": "Optical Position and Detection Sensors Item 01 (OPT_DET-4901)",
+      "mfr": "Vishay / Omron",
+      "partNumber": "OPT_DET-4901",
+      "series": "OPT_DET",
+      "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
+      "measurementParameter": "Edge Position & Optical Interruption",
+      "measurementRange": "0.5 mm to 15 mm slot",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "TO-92_Sensor",
+      "mt": "THT"
     },
-    "courtyardMm": {
-      "width": 6,
-      "depth": 5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -3.81,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "1",
+        "name": "VCC",
+        "x": -25,
+        "y": -12,
+        "pinType": "power"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": -1.27,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "2",
+        "name": "GND",
+        "x": -25,
+        "y": 12,
+        "pinType": "power"
       },
       {
-        "pinId": "3",
-        "pinNumber": 3,
-        "xMm": 1.27,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "3",
+        "name": "SCL",
+        "x": 25,
+        "y": -12,
+        "pinType": "input"
       },
       {
-        "pinId": "4",
-        "pinNumber": 4,
-        "xMm": 3.81,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "4",
+        "name": "SDA",
+        "x": 25,
+        "y": 12,
+        "pinType": "bidirectional"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "THT",
+      "packageCode": "TO-92_Sensor",
+      "mountingType": "THT",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 2.54,
+      "dimensionsMm": {
+        "width": 4.5,
+        "height": 18,
+        "depth": 3.5
+      },
+      "bodyDimensionsMm": {
+        "width": 4.5,
+        "depth": 3.5,
+        "height": 4.8
+      },
+      "courtyardMm": {
+        "width": 6,
+        "depth": 5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -3.81,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": -1.27,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        },
+        {
+          "pinId": "3",
+          "pinNumber": 3,
+          "xMm": 1.27,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        },
+        {
+          "pinId": "4",
+          "pinNumber": 4,
+          "xMm": 3.81,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Optical Position and Detection Sensors Item 01 (OPT_DET-4901). Sensing Principle: Slotted Interrupter & Reflective Optical Switch. Range: 0.5 mm to 15 mm slot. Package: TO-92_Sensor."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Optical Position and Detection Sensors Item 01 (OPT_DET-4901). Sensing Principle: Slotted Interrupter & Reflective Optical Switch. Range: 0.5 mm to 15 mm slot. Package: TO-92_Sensor."
-},
   {
-  "templateId": "sensor_49_opt_det_02",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_OPTICAL",
-  "name": "Optical Position and Detection Sensors Item 02 (OPT_DET-4902)",
-  "componentName": "Optical Position and Detection Sensors Item 02 (OPT_DET-4902)",
-  "designatorPrefix": "S",
-  "category": "sensors",
-  "subCategory": "Optical Position and Detection Sensors",
-  "familyType": "I. Optical Position and Detection Sensors",
-  "subType": "Optical Position and Detection Sensors",
-  "subSubType": "Optical Position and Detection Sensors Item 02 (OPT_DET-4902)",
-  "series": "OPT_DET",
-  "libraryTier": "real",
-  "manufacturer": "Vishay / Omron",
-  "partNumber": "OPT_DET-4902",
-  "manufacturerPartNumber": "OPT_DET-4902",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=OPT_DET-4902",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "THT",
-  "mountingType": "THT",
-  "footprint": "TO-92_Sensor",
-  "defaultValue": "Optical Position and Detection Sensors Item 02 (OPT_DET-4902)",
-  "defaultParams": {
-    "id": "opt_det_02",
+    "templateId": "sensor_49_opt_det_02",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_OPTICAL",
     "name": "Optical Position and Detection Sensors Item 02 (OPT_DET-4902)",
-    "mfr": "Vishay / Omron",
-    "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
-    "measurementParameter": "Edge Position & Optical Interruption",
-    "measurementRange": "0.5 mm to 15 mm slot",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "TO-92_Sensor",
-    "mt": "THT"
-  },
-  "datasheetRatings": {
-    "id": "opt_det_02",
-    "name": "Optical Position and Detection Sensors Item 02 (OPT_DET-4902)",
-    "mfr": "Vishay / Omron",
+    "componentName": "Optical Position and Detection Sensors Item 02 (OPT_DET-4902)",
+    "designatorPrefix": "S",
+    "category": "sensors",
+    "subCategory": "Optical Position and Detection Sensors",
+    "familyType": "I. Optical Position and Detection Sensors",
+    "subType": "Optical Position and Detection Sensors",
+    "subSubType": "Optical Position and Detection Sensors Item 02 (OPT_DET-4902)",
+    "series": "OPT_DET",
+    "libraryTier": "real",
+    "manufacturer": "Vishay / Omron",
     "partNumber": "OPT_DET-4902",
-    "series": "OPT_DET",
-    "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
-    "measurementParameter": "Edge Position & Optical Interruption",
-    "measurementRange": "0.5 mm to 15 mm slot",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "TO-92_Sensor",
-    "mt": "THT"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "VCC",
-      "x": -25,
-      "y": -12,
-      "pinType": "power"
-    },
-    {
-      "id": "2",
-      "name": "GND",
-      "x": -25,
-      "y": 12,
-      "pinType": "power"
-    },
-    {
-      "id": "3",
-      "name": "SCL",
-      "x": 25,
-      "y": -12,
-      "pinType": "input"
-    },
-    {
-      "id": "4",
-      "name": "SDA",
-      "x": 25,
-      "y": 12,
-      "pinType": "bidirectional"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "OPT_DET-4902",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=OPT_DET-4902",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "THT",
-    "packageCode": "TO-92_Sensor",
     "mountingType": "THT",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 2.54,
-    "dimensionsMm": {
-      "width": 4.5,
-      "height": 18,
-      "depth": 3.5
+    "footprint": "TO-92_Sensor",
+    "defaultValue": "Optical Position and Detection Sensors Item 02 (OPT_DET-4902)",
+    "defaultParams": {
+      "id": "opt_det_02",
+      "name": "Optical Position and Detection Sensors Item 02 (OPT_DET-4902)",
+      "mfr": "Vishay / Omron",
+      "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
+      "measurementParameter": "Edge Position & Optical Interruption",
+      "measurementRange": "0.5 mm to 15 mm slot",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "TO-92_Sensor",
+      "mt": "THT"
     },
-    "bodyDimensionsMm": {
-      "width": 4.5,
-      "depth": 3.5,
-      "height": 4.8
+    "datasheetRatings": {
+      "id": "opt_det_02",
+      "name": "Optical Position and Detection Sensors Item 02 (OPT_DET-4902)",
+      "mfr": "Vishay / Omron",
+      "partNumber": "OPT_DET-4902",
+      "series": "OPT_DET",
+      "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
+      "measurementParameter": "Edge Position & Optical Interruption",
+      "measurementRange": "0.5 mm to 15 mm slot",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "TO-92_Sensor",
+      "mt": "THT"
     },
-    "courtyardMm": {
-      "width": 6,
-      "depth": 5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -3.81,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "1",
+        "name": "VCC",
+        "x": -25,
+        "y": -12,
+        "pinType": "power"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": -1.27,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "2",
+        "name": "GND",
+        "x": -25,
+        "y": 12,
+        "pinType": "power"
       },
       {
-        "pinId": "3",
-        "pinNumber": 3,
-        "xMm": 1.27,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "3",
+        "name": "SCL",
+        "x": 25,
+        "y": -12,
+        "pinType": "input"
       },
       {
-        "pinId": "4",
-        "pinNumber": 4,
-        "xMm": 3.81,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "4",
+        "name": "SDA",
+        "x": 25,
+        "y": 12,
+        "pinType": "bidirectional"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "THT",
+      "packageCode": "TO-92_Sensor",
+      "mountingType": "THT",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 2.54,
+      "dimensionsMm": {
+        "width": 4.5,
+        "height": 18,
+        "depth": 3.5
+      },
+      "bodyDimensionsMm": {
+        "width": 4.5,
+        "depth": 3.5,
+        "height": 4.8
+      },
+      "courtyardMm": {
+        "width": 6,
+        "depth": 5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -3.81,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": -1.27,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        },
+        {
+          "pinId": "3",
+          "pinNumber": 3,
+          "xMm": 1.27,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        },
+        {
+          "pinId": "4",
+          "pinNumber": 4,
+          "xMm": 3.81,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Optical Position and Detection Sensors Item 02 (OPT_DET-4902). Sensing Principle: Slotted Interrupter & Reflective Optical Switch. Range: 0.5 mm to 15 mm slot. Package: TO-92_Sensor."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Optical Position and Detection Sensors Item 02 (OPT_DET-4902). Sensing Principle: Slotted Interrupter & Reflective Optical Switch. Range: 0.5 mm to 15 mm slot. Package: TO-92_Sensor."
-},
   {
-  "templateId": "sensor_49_opt_det_03",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_OPTICAL",
-  "name": "Optical Position and Detection Sensors Item 03 (OPT_DET-4903)",
-  "componentName": "Optical Position and Detection Sensors Item 03 (OPT_DET-4903)",
-  "designatorPrefix": "S",
-  "category": "sensors",
-  "subCategory": "Optical Position and Detection Sensors",
-  "familyType": "I. Optical Position and Detection Sensors",
-  "subType": "Optical Position and Detection Sensors",
-  "subSubType": "Optical Position and Detection Sensors Item 03 (OPT_DET-4903)",
-  "series": "OPT_DET",
-  "libraryTier": "real",
-  "manufacturer": "Vishay / Omron",
-  "partNumber": "OPT_DET-4903",
-  "manufacturerPartNumber": "OPT_DET-4903",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=OPT_DET-4903",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "SMD",
-  "mountingType": "SMD",
-  "footprint": "LGA-8_MEMS",
-  "defaultValue": "Optical Position and Detection Sensors Item 03 (OPT_DET-4903)",
-  "defaultParams": {
-    "id": "opt_det_03",
+    "templateId": "sensor_49_opt_det_03",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_OPTICAL",
     "name": "Optical Position and Detection Sensors Item 03 (OPT_DET-4903)",
-    "mfr": "Vishay / Omron",
-    "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
-    "measurementParameter": "Edge Position & Optical Interruption",
-    "measurementRange": "0.5 mm to 15 mm slot",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "datasheetRatings": {
-    "id": "opt_det_03",
-    "name": "Optical Position and Detection Sensors Item 03 (OPT_DET-4903)",
-    "mfr": "Vishay / Omron",
+    "componentName": "Optical Position and Detection Sensors Item 03 (OPT_DET-4903)",
+    "designatorPrefix": "S",
+    "category": "sensors",
+    "subCategory": "Optical Position and Detection Sensors",
+    "familyType": "I. Optical Position and Detection Sensors",
+    "subType": "Optical Position and Detection Sensors",
+    "subSubType": "Optical Position and Detection Sensors Item 03 (OPT_DET-4903)",
+    "series": "OPT_DET",
+    "libraryTier": "real",
+    "manufacturer": "Vishay / Omron",
     "partNumber": "OPT_DET-4903",
-    "series": "OPT_DET",
-    "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
-    "measurementParameter": "Edge Position & Optical Interruption",
-    "measurementRange": "0.5 mm to 15 mm slot",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "VCC",
-      "x": -25,
-      "y": -12,
-      "pinType": "power"
-    },
-    {
-      "id": "2",
-      "name": "GND",
-      "x": -25,
-      "y": 12,
-      "pinType": "power"
-    },
-    {
-      "id": "3",
-      "name": "SCL",
-      "x": 25,
-      "y": -12,
-      "pinType": "input"
-    },
-    {
-      "id": "4",
-      "name": "SDA",
-      "x": 25,
-      "y": 12,
-      "pinType": "bidirectional"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "OPT_DET-4903",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=OPT_DET-4903",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "SMD",
-    "packageCode": "LGA-8_MEMS",
     "mountingType": "SMD",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 1.27,
-    "dimensionsMm": {
-      "width": 5,
-      "height": 1.2,
-      "depth": 6
+    "footprint": "LGA-8_MEMS",
+    "defaultValue": "Optical Position and Detection Sensors Item 03 (OPT_DET-4903)",
+    "defaultParams": {
+      "id": "opt_det_03",
+      "name": "Optical Position and Detection Sensors Item 03 (OPT_DET-4903)",
+      "mfr": "Vishay / Omron",
+      "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
+      "measurementParameter": "Edge Position & Optical Interruption",
+      "measurementRange": "0.5 mm to 15 mm slot",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "bodyDimensionsMm": {
-      "width": 4,
-      "depth": 5,
-      "height": 1.2
+    "datasheetRatings": {
+      "id": "opt_det_03",
+      "name": "Optical Position and Detection Sensors Item 03 (OPT_DET-4903)",
+      "mfr": "Vishay / Omron",
+      "partNumber": "OPT_DET-4903",
+      "series": "OPT_DET",
+      "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
+      "measurementParameter": "Edge Position & Optical Interruption",
+      "measurementRange": "0.5 mm to 15 mm slot",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "courtyardMm": {
-      "width": 6.5,
-      "depth": 7.5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "1",
+        "name": "VDD",
+        "x": -25,
+        "y": -18,
+        "pinType": "power"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": -0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "2",
+        "name": "GND",
+        "x": -25,
+        "y": -6,
+        "pinType": "power"
       },
       {
-        "pinId": "3",
-        "pinNumber": 3,
-        "xMm": 0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "3",
+        "name": "SCL",
+        "x": -25,
+        "y": 6,
+        "pinType": "input"
       },
       {
-        "pinId": "4",
-        "pinNumber": 4,
-        "xMm": 1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "4",
+        "name": "SDA",
+        "x": -25,
+        "y": 18,
+        "pinType": "bidirectional"
+      },
+      {
+        "id": "5",
+        "name": "LEDA",
+        "x": 25,
+        "y": -18,
+        "pinType": "passive"
+      },
+      {
+        "id": "6",
+        "name": "LEDK",
+        "x": 25,
+        "y": -6,
+        "pinType": "passive"
+      },
+      {
+        "id": "7",
+        "name": "LDR",
+        "x": 25,
+        "y": 6,
+        "pinType": "passive"
+      },
+      {
+        "id": "8",
+        "name": "INT",
+        "x": 25,
+        "y": 18,
+        "pinType": "output"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "SMD",
+      "packageCode": "LGA-8_MEMS",
+      "mountingType": "SMD",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 1.27,
+      "dimensionsMm": {
+        "width": 5,
+        "height": 1.2,
+        "depth": 6
+      },
+      "bodyDimensionsMm": {
+        "width": 4,
+        "depth": 5,
+        "height": 1.2
+      },
+      "courtyardMm": {
+        "width": 6.5,
+        "depth": 7.5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -1.9,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": -0.63,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "3",
+          "pinNumber": 3,
+          "xMm": 0.64,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "4",
+          "pinNumber": 4,
+          "xMm": 1.91,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "5",
+          "pinNumber": 5,
+          "xMm": 1.91,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "6",
+          "pinNumber": 6,
+          "xMm": 0.64,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "7",
+          "pinNumber": 7,
+          "xMm": -0.63,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "8",
+          "pinNumber": 8,
+          "xMm": -1.9,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Optical Position and Detection Sensors Item 03 (OPT_DET-4903). Sensing Principle: Slotted Interrupter & Reflective Optical Switch. Range: 0.5 mm to 15 mm slot. Package: LGA-8_MEMS."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Optical Position and Detection Sensors Item 03 (OPT_DET-4903). Sensing Principle: Slotted Interrupter & Reflective Optical Switch. Range: 0.5 mm to 15 mm slot. Package: LGA-8_MEMS."
-},
   {
-  "templateId": "sensor_49_opt_det_04",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_OPTICAL",
-  "name": "Optical Position and Detection Sensors Item 04 (OPT_DET-4904)",
-  "componentName": "Optical Position and Detection Sensors Item 04 (OPT_DET-4904)",
-  "designatorPrefix": "S",
-  "category": "sensors",
-  "subCategory": "Optical Position and Detection Sensors",
-  "familyType": "I. Optical Position and Detection Sensors",
-  "subType": "Optical Position and Detection Sensors",
-  "subSubType": "Optical Position and Detection Sensors Item 04 (OPT_DET-4904)",
-  "series": "OPT_DET",
-  "libraryTier": "real",
-  "manufacturer": "Vishay / Omron",
-  "partNumber": "OPT_DET-4904",
-  "manufacturerPartNumber": "OPT_DET-4904",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=OPT_DET-4904",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "THT",
-  "mountingType": "THT",
-  "footprint": "TO-92_Sensor",
-  "defaultValue": "Optical Position and Detection Sensors Item 04 (OPT_DET-4904)",
-  "defaultParams": {
-    "id": "opt_det_04",
+    "templateId": "sensor_49_opt_det_04",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_OPTICAL",
     "name": "Optical Position and Detection Sensors Item 04 (OPT_DET-4904)",
-    "mfr": "Vishay / Omron",
-    "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
-    "measurementParameter": "Edge Position & Optical Interruption",
-    "measurementRange": "0.5 mm to 15 mm slot",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "TO-92_Sensor",
-    "mt": "THT"
-  },
-  "datasheetRatings": {
-    "id": "opt_det_04",
-    "name": "Optical Position and Detection Sensors Item 04 (OPT_DET-4904)",
-    "mfr": "Vishay / Omron",
+    "componentName": "Optical Position and Detection Sensors Item 04 (OPT_DET-4904)",
+    "designatorPrefix": "S",
+    "category": "sensors",
+    "subCategory": "Optical Position and Detection Sensors",
+    "familyType": "I. Optical Position and Detection Sensors",
+    "subType": "Optical Position and Detection Sensors",
+    "subSubType": "Optical Position and Detection Sensors Item 04 (OPT_DET-4904)",
+    "series": "OPT_DET",
+    "libraryTier": "real",
+    "manufacturer": "Vishay / Omron",
     "partNumber": "OPT_DET-4904",
-    "series": "OPT_DET",
-    "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
-    "measurementParameter": "Edge Position & Optical Interruption",
-    "measurementRange": "0.5 mm to 15 mm slot",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "TO-92_Sensor",
-    "mt": "THT"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "VCC",
-      "x": -25,
-      "y": -12,
-      "pinType": "power"
-    },
-    {
-      "id": "2",
-      "name": "GND",
-      "x": -25,
-      "y": 12,
-      "pinType": "power"
-    },
-    {
-      "id": "3",
-      "name": "SCL",
-      "x": 25,
-      "y": -12,
-      "pinType": "input"
-    },
-    {
-      "id": "4",
-      "name": "SDA",
-      "x": 25,
-      "y": 12,
-      "pinType": "bidirectional"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "OPT_DET-4904",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=OPT_DET-4904",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "THT",
-    "packageCode": "TO-92_Sensor",
     "mountingType": "THT",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 2.54,
-    "dimensionsMm": {
-      "width": 4.5,
-      "height": 18,
-      "depth": 3.5
+    "footprint": "TO-92_Sensor",
+    "defaultValue": "Optical Position and Detection Sensors Item 04 (OPT_DET-4904)",
+    "defaultParams": {
+      "id": "opt_det_04",
+      "name": "Optical Position and Detection Sensors Item 04 (OPT_DET-4904)",
+      "mfr": "Vishay / Omron",
+      "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
+      "measurementParameter": "Edge Position & Optical Interruption",
+      "measurementRange": "0.5 mm to 15 mm slot",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "TO-92_Sensor",
+      "mt": "THT"
     },
-    "bodyDimensionsMm": {
-      "width": 4.5,
-      "depth": 3.5,
-      "height": 4.8
+    "datasheetRatings": {
+      "id": "opt_det_04",
+      "name": "Optical Position and Detection Sensors Item 04 (OPT_DET-4904)",
+      "mfr": "Vishay / Omron",
+      "partNumber": "OPT_DET-4904",
+      "series": "OPT_DET",
+      "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
+      "measurementParameter": "Edge Position & Optical Interruption",
+      "measurementRange": "0.5 mm to 15 mm slot",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "TO-92_Sensor",
+      "mt": "THT"
     },
-    "courtyardMm": {
-      "width": 6,
-      "depth": 5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -3.81,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "1",
+        "name": "VCC",
+        "x": -25,
+        "y": -12,
+        "pinType": "power"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": -1.27,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "2",
+        "name": "GND",
+        "x": -25,
+        "y": 12,
+        "pinType": "power"
       },
       {
-        "pinId": "3",
-        "pinNumber": 3,
-        "xMm": 1.27,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "3",
+        "name": "SCL",
+        "x": 25,
+        "y": -12,
+        "pinType": "input"
       },
       {
-        "pinId": "4",
-        "pinNumber": 4,
-        "xMm": 3.81,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "4",
+        "name": "SDA",
+        "x": 25,
+        "y": 12,
+        "pinType": "bidirectional"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "THT",
+      "packageCode": "TO-92_Sensor",
+      "mountingType": "THT",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 2.54,
+      "dimensionsMm": {
+        "width": 4.5,
+        "height": 18,
+        "depth": 3.5
+      },
+      "bodyDimensionsMm": {
+        "width": 4.5,
+        "depth": 3.5,
+        "height": 4.8
+      },
+      "courtyardMm": {
+        "width": 6,
+        "depth": 5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -3.81,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": -1.27,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        },
+        {
+          "pinId": "3",
+          "pinNumber": 3,
+          "xMm": 1.27,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        },
+        {
+          "pinId": "4",
+          "pinNumber": 4,
+          "xMm": 3.81,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Optical Position and Detection Sensors Item 04 (OPT_DET-4904). Sensing Principle: Slotted Interrupter & Reflective Optical Switch. Range: 0.5 mm to 15 mm slot. Package: TO-92_Sensor."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Optical Position and Detection Sensors Item 04 (OPT_DET-4904). Sensing Principle: Slotted Interrupter & Reflective Optical Switch. Range: 0.5 mm to 15 mm slot. Package: TO-92_Sensor."
-},
   {
-  "templateId": "sensor_49_opt_det_05",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_OPTICAL",
-  "name": "Optical Position and Detection Sensors Item 05 (OPT_DET-4905)",
-  "componentName": "Optical Position and Detection Sensors Item 05 (OPT_DET-4905)",
-  "designatorPrefix": "S",
-  "category": "sensors",
-  "subCategory": "Optical Position and Detection Sensors",
-  "familyType": "I. Optical Position and Detection Sensors",
-  "subType": "Optical Position and Detection Sensors",
-  "subSubType": "Optical Position and Detection Sensors Item 05 (OPT_DET-4905)",
-  "series": "OPT_DET",
-  "libraryTier": "real",
-  "manufacturer": "Vishay / Omron",
-  "partNumber": "OPT_DET-4905",
-  "manufacturerPartNumber": "OPT_DET-4905",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=OPT_DET-4905",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "THT",
-  "mountingType": "THT",
-  "footprint": "TO-92_Sensor",
-  "defaultValue": "Optical Position and Detection Sensors Item 05 (OPT_DET-4905)",
-  "defaultParams": {
-    "id": "opt_det_05",
+    "templateId": "sensor_49_opt_det_05",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_OPTICAL",
     "name": "Optical Position and Detection Sensors Item 05 (OPT_DET-4905)",
-    "mfr": "Vishay / Omron",
-    "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
-    "measurementParameter": "Edge Position & Optical Interruption",
-    "measurementRange": "0.5 mm to 15 mm slot",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "TO-92_Sensor",
-    "mt": "THT"
-  },
-  "datasheetRatings": {
-    "id": "opt_det_05",
-    "name": "Optical Position and Detection Sensors Item 05 (OPT_DET-4905)",
-    "mfr": "Vishay / Omron",
+    "componentName": "Optical Position and Detection Sensors Item 05 (OPT_DET-4905)",
+    "designatorPrefix": "S",
+    "category": "sensors",
+    "subCategory": "Optical Position and Detection Sensors",
+    "familyType": "I. Optical Position and Detection Sensors",
+    "subType": "Optical Position and Detection Sensors",
+    "subSubType": "Optical Position and Detection Sensors Item 05 (OPT_DET-4905)",
+    "series": "OPT_DET",
+    "libraryTier": "real",
+    "manufacturer": "Vishay / Omron",
     "partNumber": "OPT_DET-4905",
-    "series": "OPT_DET",
-    "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
-    "measurementParameter": "Edge Position & Optical Interruption",
-    "measurementRange": "0.5 mm to 15 mm slot",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "TO-92_Sensor",
-    "mt": "THT"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "VCC",
-      "x": -25,
-      "y": -12,
-      "pinType": "power"
-    },
-    {
-      "id": "2",
-      "name": "GND",
-      "x": -25,
-      "y": 12,
-      "pinType": "power"
-    },
-    {
-      "id": "3",
-      "name": "SCL",
-      "x": 25,
-      "y": -12,
-      "pinType": "input"
-    },
-    {
-      "id": "4",
-      "name": "SDA",
-      "x": 25,
-      "y": 12,
-      "pinType": "bidirectional"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "OPT_DET-4905",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=OPT_DET-4905",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "THT",
-    "packageCode": "TO-92_Sensor",
     "mountingType": "THT",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 2.54,
-    "dimensionsMm": {
-      "width": 4.5,
-      "height": 18,
-      "depth": 3.5
+    "footprint": "TO-92_Sensor",
+    "defaultValue": "Optical Position and Detection Sensors Item 05 (OPT_DET-4905)",
+    "defaultParams": {
+      "id": "opt_det_05",
+      "name": "Optical Position and Detection Sensors Item 05 (OPT_DET-4905)",
+      "mfr": "Vishay / Omron",
+      "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
+      "measurementParameter": "Edge Position & Optical Interruption",
+      "measurementRange": "0.5 mm to 15 mm slot",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "TO-92_Sensor",
+      "mt": "THT"
     },
-    "bodyDimensionsMm": {
-      "width": 4.5,
-      "depth": 3.5,
-      "height": 4.8
+    "datasheetRatings": {
+      "id": "opt_det_05",
+      "name": "Optical Position and Detection Sensors Item 05 (OPT_DET-4905)",
+      "mfr": "Vishay / Omron",
+      "partNumber": "OPT_DET-4905",
+      "series": "OPT_DET",
+      "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
+      "measurementParameter": "Edge Position & Optical Interruption",
+      "measurementRange": "0.5 mm to 15 mm slot",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "TO-92_Sensor",
+      "mt": "THT"
     },
-    "courtyardMm": {
-      "width": 6,
-      "depth": 5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -3.81,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "1",
+        "name": "VCC",
+        "x": -25,
+        "y": -12,
+        "pinType": "power"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": -1.27,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "2",
+        "name": "GND",
+        "x": -25,
+        "y": 12,
+        "pinType": "power"
       },
       {
-        "pinId": "3",
-        "pinNumber": 3,
-        "xMm": 1.27,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "3",
+        "name": "SCL",
+        "x": 25,
+        "y": -12,
+        "pinType": "input"
       },
       {
-        "pinId": "4",
-        "pinNumber": 4,
-        "xMm": 3.81,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "4",
+        "name": "SDA",
+        "x": 25,
+        "y": 12,
+        "pinType": "bidirectional"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "THT",
+      "packageCode": "TO-92_Sensor",
+      "mountingType": "THT",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 2.54,
+      "dimensionsMm": {
+        "width": 4.5,
+        "height": 18,
+        "depth": 3.5
+      },
+      "bodyDimensionsMm": {
+        "width": 4.5,
+        "depth": 3.5,
+        "height": 4.8
+      },
+      "courtyardMm": {
+        "width": 6,
+        "depth": 5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -3.81,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": -1.27,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        },
+        {
+          "pinId": "3",
+          "pinNumber": 3,
+          "xMm": 1.27,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        },
+        {
+          "pinId": "4",
+          "pinNumber": 4,
+          "xMm": 3.81,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Optical Position and Detection Sensors Item 05 (OPT_DET-4905). Sensing Principle: Slotted Interrupter & Reflective Optical Switch. Range: 0.5 mm to 15 mm slot. Package: TO-92_Sensor."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Optical Position and Detection Sensors Item 05 (OPT_DET-4905). Sensing Principle: Slotted Interrupter & Reflective Optical Switch. Range: 0.5 mm to 15 mm slot. Package: TO-92_Sensor."
-},
   {
-  "templateId": "sensor_49_opt_det_06",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_OPTICAL",
-  "name": "Optical Position and Detection Sensors Item 06 (OPT_DET-4906)",
-  "componentName": "Optical Position and Detection Sensors Item 06 (OPT_DET-4906)",
-  "designatorPrefix": "S",
-  "category": "sensors",
-  "subCategory": "Optical Position and Detection Sensors",
-  "familyType": "I. Optical Position and Detection Sensors",
-  "subType": "Optical Position and Detection Sensors",
-  "subSubType": "Optical Position and Detection Sensors Item 06 (OPT_DET-4906)",
-  "series": "OPT_DET",
-  "libraryTier": "real",
-  "manufacturer": "Vishay / Omron",
-  "partNumber": "OPT_DET-4906",
-  "manufacturerPartNumber": "OPT_DET-4906",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=OPT_DET-4906",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "SMD",
-  "mountingType": "SMD",
-  "footprint": "LGA-8_MEMS",
-  "defaultValue": "Optical Position and Detection Sensors Item 06 (OPT_DET-4906)",
-  "defaultParams": {
-    "id": "opt_det_06",
+    "templateId": "sensor_49_opt_det_06",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_OPTICAL",
     "name": "Optical Position and Detection Sensors Item 06 (OPT_DET-4906)",
-    "mfr": "Vishay / Omron",
-    "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
-    "measurementParameter": "Edge Position & Optical Interruption",
-    "measurementRange": "0.5 mm to 15 mm slot",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "datasheetRatings": {
-    "id": "opt_det_06",
-    "name": "Optical Position and Detection Sensors Item 06 (OPT_DET-4906)",
-    "mfr": "Vishay / Omron",
+    "componentName": "Optical Position and Detection Sensors Item 06 (OPT_DET-4906)",
+    "designatorPrefix": "S",
+    "category": "sensors",
+    "subCategory": "Optical Position and Detection Sensors",
+    "familyType": "I. Optical Position and Detection Sensors",
+    "subType": "Optical Position and Detection Sensors",
+    "subSubType": "Optical Position and Detection Sensors Item 06 (OPT_DET-4906)",
+    "series": "OPT_DET",
+    "libraryTier": "real",
+    "manufacturer": "Vishay / Omron",
     "partNumber": "OPT_DET-4906",
-    "series": "OPT_DET",
-    "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
-    "measurementParameter": "Edge Position & Optical Interruption",
-    "measurementRange": "0.5 mm to 15 mm slot",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "VCC",
-      "x": -25,
-      "y": -12,
-      "pinType": "power"
-    },
-    {
-      "id": "2",
-      "name": "GND",
-      "x": -25,
-      "y": 12,
-      "pinType": "power"
-    },
-    {
-      "id": "3",
-      "name": "SCL",
-      "x": 25,
-      "y": -12,
-      "pinType": "input"
-    },
-    {
-      "id": "4",
-      "name": "SDA",
-      "x": 25,
-      "y": 12,
-      "pinType": "bidirectional"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "OPT_DET-4906",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=OPT_DET-4906",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "SMD",
-    "packageCode": "LGA-8_MEMS",
     "mountingType": "SMD",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 1.27,
-    "dimensionsMm": {
-      "width": 5,
-      "height": 1.2,
-      "depth": 6
+    "footprint": "LGA-8_MEMS",
+    "defaultValue": "Optical Position and Detection Sensors Item 06 (OPT_DET-4906)",
+    "defaultParams": {
+      "id": "opt_det_06",
+      "name": "Optical Position and Detection Sensors Item 06 (OPT_DET-4906)",
+      "mfr": "Vishay / Omron",
+      "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
+      "measurementParameter": "Edge Position & Optical Interruption",
+      "measurementRange": "0.5 mm to 15 mm slot",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "bodyDimensionsMm": {
-      "width": 4,
-      "depth": 5,
-      "height": 1.2
+    "datasheetRatings": {
+      "id": "opt_det_06",
+      "name": "Optical Position and Detection Sensors Item 06 (OPT_DET-4906)",
+      "mfr": "Vishay / Omron",
+      "partNumber": "OPT_DET-4906",
+      "series": "OPT_DET",
+      "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
+      "measurementParameter": "Edge Position & Optical Interruption",
+      "measurementRange": "0.5 mm to 15 mm slot",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "courtyardMm": {
-      "width": 6.5,
-      "depth": 7.5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "1",
+        "name": "VDD",
+        "x": -25,
+        "y": -18,
+        "pinType": "power"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": -0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "2",
+        "name": "GND",
+        "x": -25,
+        "y": -6,
+        "pinType": "power"
       },
       {
-        "pinId": "3",
-        "pinNumber": 3,
-        "xMm": 0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "3",
+        "name": "SCL",
+        "x": -25,
+        "y": 6,
+        "pinType": "input"
       },
       {
-        "pinId": "4",
-        "pinNumber": 4,
-        "xMm": 1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "4",
+        "name": "SDA",
+        "x": -25,
+        "y": 18,
+        "pinType": "bidirectional"
+      },
+      {
+        "id": "5",
+        "name": "LEDA",
+        "x": 25,
+        "y": -18,
+        "pinType": "passive"
+      },
+      {
+        "id": "6",
+        "name": "LEDK",
+        "x": 25,
+        "y": -6,
+        "pinType": "passive"
+      },
+      {
+        "id": "7",
+        "name": "LDR",
+        "x": 25,
+        "y": 6,
+        "pinType": "passive"
+      },
+      {
+        "id": "8",
+        "name": "INT",
+        "x": 25,
+        "y": 18,
+        "pinType": "output"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "SMD",
+      "packageCode": "LGA-8_MEMS",
+      "mountingType": "SMD",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 1.27,
+      "dimensionsMm": {
+        "width": 5,
+        "height": 1.2,
+        "depth": 6
+      },
+      "bodyDimensionsMm": {
+        "width": 4,
+        "depth": 5,
+        "height": 1.2
+      },
+      "courtyardMm": {
+        "width": 6.5,
+        "depth": 7.5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -1.9,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": -0.63,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "3",
+          "pinNumber": 3,
+          "xMm": 0.64,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "4",
+          "pinNumber": 4,
+          "xMm": 1.91,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "5",
+          "pinNumber": 5,
+          "xMm": 1.91,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "6",
+          "pinNumber": 6,
+          "xMm": 0.64,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "7",
+          "pinNumber": 7,
+          "xMm": -0.63,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "8",
+          "pinNumber": 8,
+          "xMm": -1.9,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Optical Position and Detection Sensors Item 06 (OPT_DET-4906). Sensing Principle: Slotted Interrupter & Reflective Optical Switch. Range: 0.5 mm to 15 mm slot. Package: LGA-8_MEMS."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Optical Position and Detection Sensors Item 06 (OPT_DET-4906). Sensing Principle: Slotted Interrupter & Reflective Optical Switch. Range: 0.5 mm to 15 mm slot. Package: LGA-8_MEMS."
-},
   {
-  "templateId": "sensor_49_opt_det_07",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_OPTICAL",
-  "name": "Optical Position and Detection Sensors Item 07 (OPT_DET-4907)",
-  "componentName": "Optical Position and Detection Sensors Item 07 (OPT_DET-4907)",
-  "designatorPrefix": "S",
-  "category": "sensors",
-  "subCategory": "Optical Position and Detection Sensors",
-  "familyType": "I. Optical Position and Detection Sensors",
-  "subType": "Optical Position and Detection Sensors",
-  "subSubType": "Optical Position and Detection Sensors Item 07 (OPT_DET-4907)",
-  "series": "OPT_DET",
-  "libraryTier": "real",
-  "manufacturer": "Vishay / Omron",
-  "partNumber": "OPT_DET-4907",
-  "manufacturerPartNumber": "OPT_DET-4907",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=OPT_DET-4907",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "THT",
-  "mountingType": "THT",
-  "footprint": "TO-92_Sensor",
-  "defaultValue": "Optical Position and Detection Sensors Item 07 (OPT_DET-4907)",
-  "defaultParams": {
-    "id": "opt_det_07",
+    "templateId": "sensor_49_opt_det_07",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_OPTICAL",
     "name": "Optical Position and Detection Sensors Item 07 (OPT_DET-4907)",
-    "mfr": "Vishay / Omron",
-    "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
-    "measurementParameter": "Edge Position & Optical Interruption",
-    "measurementRange": "0.5 mm to 15 mm slot",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "TO-92_Sensor",
-    "mt": "THT"
-  },
-  "datasheetRatings": {
-    "id": "opt_det_07",
-    "name": "Optical Position and Detection Sensors Item 07 (OPT_DET-4907)",
-    "mfr": "Vishay / Omron",
+    "componentName": "Optical Position and Detection Sensors Item 07 (OPT_DET-4907)",
+    "designatorPrefix": "S",
+    "category": "sensors",
+    "subCategory": "Optical Position and Detection Sensors",
+    "familyType": "I. Optical Position and Detection Sensors",
+    "subType": "Optical Position and Detection Sensors",
+    "subSubType": "Optical Position and Detection Sensors Item 07 (OPT_DET-4907)",
+    "series": "OPT_DET",
+    "libraryTier": "real",
+    "manufacturer": "Vishay / Omron",
     "partNumber": "OPT_DET-4907",
-    "series": "OPT_DET",
-    "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
-    "measurementParameter": "Edge Position & Optical Interruption",
-    "measurementRange": "0.5 mm to 15 mm slot",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "TO-92_Sensor",
-    "mt": "THT"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "VCC",
-      "x": -25,
-      "y": -12,
-      "pinType": "power"
-    },
-    {
-      "id": "2",
-      "name": "GND",
-      "x": -25,
-      "y": 12,
-      "pinType": "power"
-    },
-    {
-      "id": "3",
-      "name": "SCL",
-      "x": 25,
-      "y": -12,
-      "pinType": "input"
-    },
-    {
-      "id": "4",
-      "name": "SDA",
-      "x": 25,
-      "y": 12,
-      "pinType": "bidirectional"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "OPT_DET-4907",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=OPT_DET-4907",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "THT",
-    "packageCode": "TO-92_Sensor",
     "mountingType": "THT",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 2.54,
-    "dimensionsMm": {
-      "width": 4.5,
-      "height": 18,
-      "depth": 3.5
+    "footprint": "TO-92_Sensor",
+    "defaultValue": "Optical Position and Detection Sensors Item 07 (OPT_DET-4907)",
+    "defaultParams": {
+      "id": "opt_det_07",
+      "name": "Optical Position and Detection Sensors Item 07 (OPT_DET-4907)",
+      "mfr": "Vishay / Omron",
+      "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
+      "measurementParameter": "Edge Position & Optical Interruption",
+      "measurementRange": "0.5 mm to 15 mm slot",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "TO-92_Sensor",
+      "mt": "THT"
     },
-    "bodyDimensionsMm": {
-      "width": 4.5,
-      "depth": 3.5,
-      "height": 4.8
+    "datasheetRatings": {
+      "id": "opt_det_07",
+      "name": "Optical Position and Detection Sensors Item 07 (OPT_DET-4907)",
+      "mfr": "Vishay / Omron",
+      "partNumber": "OPT_DET-4907",
+      "series": "OPT_DET",
+      "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
+      "measurementParameter": "Edge Position & Optical Interruption",
+      "measurementRange": "0.5 mm to 15 mm slot",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "TO-92_Sensor",
+      "mt": "THT"
     },
-    "courtyardMm": {
-      "width": 6,
-      "depth": 5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -3.81,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "1",
+        "name": "VCC",
+        "x": -25,
+        "y": -12,
+        "pinType": "power"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": -1.27,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "2",
+        "name": "GND",
+        "x": -25,
+        "y": 12,
+        "pinType": "power"
       },
       {
-        "pinId": "3",
-        "pinNumber": 3,
-        "xMm": 1.27,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "3",
+        "name": "SCL",
+        "x": 25,
+        "y": -12,
+        "pinType": "input"
       },
       {
-        "pinId": "4",
-        "pinNumber": 4,
-        "xMm": 3.81,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "4",
+        "name": "SDA",
+        "x": 25,
+        "y": 12,
+        "pinType": "bidirectional"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "THT",
+      "packageCode": "TO-92_Sensor",
+      "mountingType": "THT",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 2.54,
+      "dimensionsMm": {
+        "width": 4.5,
+        "height": 18,
+        "depth": 3.5
+      },
+      "bodyDimensionsMm": {
+        "width": 4.5,
+        "depth": 3.5,
+        "height": 4.8
+      },
+      "courtyardMm": {
+        "width": 6,
+        "depth": 5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -3.81,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": -1.27,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        },
+        {
+          "pinId": "3",
+          "pinNumber": 3,
+          "xMm": 1.27,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        },
+        {
+          "pinId": "4",
+          "pinNumber": 4,
+          "xMm": 3.81,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Optical Position and Detection Sensors Item 07 (OPT_DET-4907). Sensing Principle: Slotted Interrupter & Reflective Optical Switch. Range: 0.5 mm to 15 mm slot. Package: TO-92_Sensor."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Optical Position and Detection Sensors Item 07 (OPT_DET-4907). Sensing Principle: Slotted Interrupter & Reflective Optical Switch. Range: 0.5 mm to 15 mm slot. Package: TO-92_Sensor."
-},
   {
-  "templateId": "sensor_49_opt_det_08",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_OPTICAL",
-  "name": "Optical Position and Detection Sensors Item 08 (OPT_DET-4908)",
-  "componentName": "Optical Position and Detection Sensors Item 08 (OPT_DET-4908)",
-  "designatorPrefix": "S",
-  "category": "sensors",
-  "subCategory": "Optical Position and Detection Sensors",
-  "familyType": "I. Optical Position and Detection Sensors",
-  "subType": "Optical Position and Detection Sensors",
-  "subSubType": "Optical Position and Detection Sensors Item 08 (OPT_DET-4908)",
-  "series": "OPT_DET",
-  "libraryTier": "real",
-  "manufacturer": "Vishay / Omron",
-  "partNumber": "OPT_DET-4908",
-  "manufacturerPartNumber": "OPT_DET-4908",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=OPT_DET-4908",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "THT",
-  "mountingType": "THT",
-  "footprint": "TO-92_Sensor",
-  "defaultValue": "Optical Position and Detection Sensors Item 08 (OPT_DET-4908)",
-  "defaultParams": {
-    "id": "opt_det_08",
+    "templateId": "sensor_49_opt_det_08",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_OPTICAL",
     "name": "Optical Position and Detection Sensors Item 08 (OPT_DET-4908)",
-    "mfr": "Vishay / Omron",
-    "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
-    "measurementParameter": "Edge Position & Optical Interruption",
-    "measurementRange": "0.5 mm to 15 mm slot",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "TO-92_Sensor",
-    "mt": "THT"
-  },
-  "datasheetRatings": {
-    "id": "opt_det_08",
-    "name": "Optical Position and Detection Sensors Item 08 (OPT_DET-4908)",
-    "mfr": "Vishay / Omron",
+    "componentName": "Optical Position and Detection Sensors Item 08 (OPT_DET-4908)",
+    "designatorPrefix": "S",
+    "category": "sensors",
+    "subCategory": "Optical Position and Detection Sensors",
+    "familyType": "I. Optical Position and Detection Sensors",
+    "subType": "Optical Position and Detection Sensors",
+    "subSubType": "Optical Position and Detection Sensors Item 08 (OPT_DET-4908)",
+    "series": "OPT_DET",
+    "libraryTier": "real",
+    "manufacturer": "Vishay / Omron",
     "partNumber": "OPT_DET-4908",
-    "series": "OPT_DET",
-    "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
-    "measurementParameter": "Edge Position & Optical Interruption",
-    "measurementRange": "0.5 mm to 15 mm slot",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "TO-92_Sensor",
-    "mt": "THT"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "VCC",
-      "x": -25,
-      "y": -12,
-      "pinType": "power"
-    },
-    {
-      "id": "2",
-      "name": "GND",
-      "x": -25,
-      "y": 12,
-      "pinType": "power"
-    },
-    {
-      "id": "3",
-      "name": "SCL",
-      "x": 25,
-      "y": -12,
-      "pinType": "input"
-    },
-    {
-      "id": "4",
-      "name": "SDA",
-      "x": 25,
-      "y": 12,
-      "pinType": "bidirectional"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "OPT_DET-4908",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=OPT_DET-4908",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "THT",
-    "packageCode": "TO-92_Sensor",
     "mountingType": "THT",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 2.54,
-    "dimensionsMm": {
-      "width": 4.5,
-      "height": 18,
-      "depth": 3.5
+    "footprint": "TO-92_Sensor",
+    "defaultValue": "Optical Position and Detection Sensors Item 08 (OPT_DET-4908)",
+    "defaultParams": {
+      "id": "opt_det_08",
+      "name": "Optical Position and Detection Sensors Item 08 (OPT_DET-4908)",
+      "mfr": "Vishay / Omron",
+      "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
+      "measurementParameter": "Edge Position & Optical Interruption",
+      "measurementRange": "0.5 mm to 15 mm slot",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "TO-92_Sensor",
+      "mt": "THT"
     },
-    "bodyDimensionsMm": {
-      "width": 4.5,
-      "depth": 3.5,
-      "height": 4.8
+    "datasheetRatings": {
+      "id": "opt_det_08",
+      "name": "Optical Position and Detection Sensors Item 08 (OPT_DET-4908)",
+      "mfr": "Vishay / Omron",
+      "partNumber": "OPT_DET-4908",
+      "series": "OPT_DET",
+      "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
+      "measurementParameter": "Edge Position & Optical Interruption",
+      "measurementRange": "0.5 mm to 15 mm slot",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "TO-92_Sensor",
+      "mt": "THT"
     },
-    "courtyardMm": {
-      "width": 6,
-      "depth": 5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -3.81,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "1",
+        "name": "VCC",
+        "x": -25,
+        "y": -12,
+        "pinType": "power"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": -1.27,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "2",
+        "name": "GND",
+        "x": -25,
+        "y": 12,
+        "pinType": "power"
       },
       {
-        "pinId": "3",
-        "pinNumber": 3,
-        "xMm": 1.27,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "3",
+        "name": "SCL",
+        "x": 25,
+        "y": -12,
+        "pinType": "input"
       },
       {
-        "pinId": "4",
-        "pinNumber": 4,
-        "xMm": 3.81,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "4",
+        "name": "SDA",
+        "x": 25,
+        "y": 12,
+        "pinType": "bidirectional"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "THT",
+      "packageCode": "TO-92_Sensor",
+      "mountingType": "THT",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 2.54,
+      "dimensionsMm": {
+        "width": 4.5,
+        "height": 18,
+        "depth": 3.5
+      },
+      "bodyDimensionsMm": {
+        "width": 4.5,
+        "depth": 3.5,
+        "height": 4.8
+      },
+      "courtyardMm": {
+        "width": 6,
+        "depth": 5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -3.81,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": -1.27,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        },
+        {
+          "pinId": "3",
+          "pinNumber": 3,
+          "xMm": 1.27,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        },
+        {
+          "pinId": "4",
+          "pinNumber": 4,
+          "xMm": 3.81,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Optical Position and Detection Sensors Item 08 (OPT_DET-4908). Sensing Principle: Slotted Interrupter & Reflective Optical Switch. Range: 0.5 mm to 15 mm slot. Package: TO-92_Sensor."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Optical Position and Detection Sensors Item 08 (OPT_DET-4908). Sensing Principle: Slotted Interrupter & Reflective Optical Switch. Range: 0.5 mm to 15 mm slot. Package: TO-92_Sensor."
-},
   {
-  "templateId": "sensor_49_opt_det_09",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_OPTICAL",
-  "name": "Optical Position and Detection Sensors Item 09 (OPT_DET-4909)",
-  "componentName": "Optical Position and Detection Sensors Item 09 (OPT_DET-4909)",
-  "designatorPrefix": "S",
-  "category": "sensors",
-  "subCategory": "Optical Position and Detection Sensors",
-  "familyType": "I. Optical Position and Detection Sensors",
-  "subType": "Optical Position and Detection Sensors",
-  "subSubType": "Optical Position and Detection Sensors Item 09 (OPT_DET-4909)",
-  "series": "OPT_DET",
-  "libraryTier": "real",
-  "manufacturer": "Vishay / Omron",
-  "partNumber": "OPT_DET-4909",
-  "manufacturerPartNumber": "OPT_DET-4909",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=OPT_DET-4909",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "SMD",
-  "mountingType": "SMD",
-  "footprint": "LGA-8_MEMS",
-  "defaultValue": "Optical Position and Detection Sensors Item 09 (OPT_DET-4909)",
-  "defaultParams": {
-    "id": "opt_det_09",
+    "templateId": "sensor_49_opt_det_09",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_OPTICAL",
     "name": "Optical Position and Detection Sensors Item 09 (OPT_DET-4909)",
-    "mfr": "Vishay / Omron",
-    "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
-    "measurementParameter": "Edge Position & Optical Interruption",
-    "measurementRange": "0.5 mm to 15 mm slot",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "datasheetRatings": {
-    "id": "opt_det_09",
-    "name": "Optical Position and Detection Sensors Item 09 (OPT_DET-4909)",
-    "mfr": "Vishay / Omron",
+    "componentName": "Optical Position and Detection Sensors Item 09 (OPT_DET-4909)",
+    "designatorPrefix": "S",
+    "category": "sensors",
+    "subCategory": "Optical Position and Detection Sensors",
+    "familyType": "I. Optical Position and Detection Sensors",
+    "subType": "Optical Position and Detection Sensors",
+    "subSubType": "Optical Position and Detection Sensors Item 09 (OPT_DET-4909)",
+    "series": "OPT_DET",
+    "libraryTier": "real",
+    "manufacturer": "Vishay / Omron",
     "partNumber": "OPT_DET-4909",
-    "series": "OPT_DET",
-    "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
-    "measurementParameter": "Edge Position & Optical Interruption",
-    "measurementRange": "0.5 mm to 15 mm slot",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "VCC",
-      "x": -25,
-      "y": -12,
-      "pinType": "power"
-    },
-    {
-      "id": "2",
-      "name": "GND",
-      "x": -25,
-      "y": 12,
-      "pinType": "power"
-    },
-    {
-      "id": "3",
-      "name": "SCL",
-      "x": 25,
-      "y": -12,
-      "pinType": "input"
-    },
-    {
-      "id": "4",
-      "name": "SDA",
-      "x": 25,
-      "y": 12,
-      "pinType": "bidirectional"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "OPT_DET-4909",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=OPT_DET-4909",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "SMD",
-    "packageCode": "LGA-8_MEMS",
     "mountingType": "SMD",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 1.27,
-    "dimensionsMm": {
-      "width": 5,
-      "height": 1.2,
-      "depth": 6
+    "footprint": "LGA-8_MEMS",
+    "defaultValue": "Optical Position and Detection Sensors Item 09 (OPT_DET-4909)",
+    "defaultParams": {
+      "id": "opt_det_09",
+      "name": "Optical Position and Detection Sensors Item 09 (OPT_DET-4909)",
+      "mfr": "Vishay / Omron",
+      "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
+      "measurementParameter": "Edge Position & Optical Interruption",
+      "measurementRange": "0.5 mm to 15 mm slot",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "bodyDimensionsMm": {
-      "width": 4,
-      "depth": 5,
-      "height": 1.2
+    "datasheetRatings": {
+      "id": "opt_det_09",
+      "name": "Optical Position and Detection Sensors Item 09 (OPT_DET-4909)",
+      "mfr": "Vishay / Omron",
+      "partNumber": "OPT_DET-4909",
+      "series": "OPT_DET",
+      "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
+      "measurementParameter": "Edge Position & Optical Interruption",
+      "measurementRange": "0.5 mm to 15 mm slot",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "courtyardMm": {
-      "width": 6.5,
-      "depth": 7.5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "1",
+        "name": "VDD",
+        "x": -25,
+        "y": -18,
+        "pinType": "power"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": -0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "2",
+        "name": "GND",
+        "x": -25,
+        "y": -6,
+        "pinType": "power"
       },
       {
-        "pinId": "3",
-        "pinNumber": 3,
-        "xMm": 0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "3",
+        "name": "SCL",
+        "x": -25,
+        "y": 6,
+        "pinType": "input"
       },
       {
-        "pinId": "4",
-        "pinNumber": 4,
-        "xMm": 1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "4",
+        "name": "SDA",
+        "x": -25,
+        "y": 18,
+        "pinType": "bidirectional"
+      },
+      {
+        "id": "5",
+        "name": "LEDA",
+        "x": 25,
+        "y": -18,
+        "pinType": "passive"
+      },
+      {
+        "id": "6",
+        "name": "LEDK",
+        "x": 25,
+        "y": -6,
+        "pinType": "passive"
+      },
+      {
+        "id": "7",
+        "name": "LDR",
+        "x": 25,
+        "y": 6,
+        "pinType": "passive"
+      },
+      {
+        "id": "8",
+        "name": "INT",
+        "x": 25,
+        "y": 18,
+        "pinType": "output"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "SMD",
+      "packageCode": "LGA-8_MEMS",
+      "mountingType": "SMD",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 1.27,
+      "dimensionsMm": {
+        "width": 5,
+        "height": 1.2,
+        "depth": 6
+      },
+      "bodyDimensionsMm": {
+        "width": 4,
+        "depth": 5,
+        "height": 1.2
+      },
+      "courtyardMm": {
+        "width": 6.5,
+        "depth": 7.5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -1.9,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": -0.63,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "3",
+          "pinNumber": 3,
+          "xMm": 0.64,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "4",
+          "pinNumber": 4,
+          "xMm": 1.91,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "5",
+          "pinNumber": 5,
+          "xMm": 1.91,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "6",
+          "pinNumber": 6,
+          "xMm": 0.64,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "7",
+          "pinNumber": 7,
+          "xMm": -0.63,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "8",
+          "pinNumber": 8,
+          "xMm": -1.9,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Optical Position and Detection Sensors Item 09 (OPT_DET-4909). Sensing Principle: Slotted Interrupter & Reflective Optical Switch. Range: 0.5 mm to 15 mm slot. Package: LGA-8_MEMS."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Optical Position and Detection Sensors Item 09 (OPT_DET-4909). Sensing Principle: Slotted Interrupter & Reflective Optical Switch. Range: 0.5 mm to 15 mm slot. Package: LGA-8_MEMS."
-},
   {
-  "templateId": "sensor_49_opt_det_10",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_OPTICAL",
-  "name": "Optical Position and Detection Sensors Item 10 (OPT_DET-4910)",
-  "componentName": "Optical Position and Detection Sensors Item 10 (OPT_DET-4910)",
-  "designatorPrefix": "S",
-  "category": "sensors",
-  "subCategory": "Optical Position and Detection Sensors",
-  "familyType": "I. Optical Position and Detection Sensors",
-  "subType": "Optical Position and Detection Sensors",
-  "subSubType": "Optical Position and Detection Sensors Item 10 (OPT_DET-4910)",
-  "series": "OPT_DET",
-  "libraryTier": "real",
-  "manufacturer": "Vishay / Omron",
-  "partNumber": "OPT_DET-4910",
-  "manufacturerPartNumber": "OPT_DET-4910",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=OPT_DET-4910",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "THT",
-  "mountingType": "THT",
-  "footprint": "TO-92_Sensor",
-  "defaultValue": "Optical Position and Detection Sensors Item 10 (OPT_DET-4910)",
-  "defaultParams": {
-    "id": "opt_det_10",
+    "templateId": "sensor_49_opt_det_10",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_OPTICAL",
     "name": "Optical Position and Detection Sensors Item 10 (OPT_DET-4910)",
-    "mfr": "Vishay / Omron",
-    "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
-    "measurementParameter": "Edge Position & Optical Interruption",
-    "measurementRange": "0.5 mm to 15 mm slot",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "TO-92_Sensor",
-    "mt": "THT"
-  },
-  "datasheetRatings": {
-    "id": "opt_det_10",
-    "name": "Optical Position and Detection Sensors Item 10 (OPT_DET-4910)",
-    "mfr": "Vishay / Omron",
+    "componentName": "Optical Position and Detection Sensors Item 10 (OPT_DET-4910)",
+    "designatorPrefix": "S",
+    "category": "sensors",
+    "subCategory": "Optical Position and Detection Sensors",
+    "familyType": "I. Optical Position and Detection Sensors",
+    "subType": "Optical Position and Detection Sensors",
+    "subSubType": "Optical Position and Detection Sensors Item 10 (OPT_DET-4910)",
+    "series": "OPT_DET",
+    "libraryTier": "real",
+    "manufacturer": "Vishay / Omron",
     "partNumber": "OPT_DET-4910",
-    "series": "OPT_DET",
-    "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
-    "measurementParameter": "Edge Position & Optical Interruption",
-    "measurementRange": "0.5 mm to 15 mm slot",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "TO-92_Sensor",
-    "mt": "THT"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "VCC",
-      "x": -25,
-      "y": -12,
-      "pinType": "power"
-    },
-    {
-      "id": "2",
-      "name": "GND",
-      "x": -25,
-      "y": 12,
-      "pinType": "power"
-    },
-    {
-      "id": "3",
-      "name": "SCL",
-      "x": 25,
-      "y": -12,
-      "pinType": "input"
-    },
-    {
-      "id": "4",
-      "name": "SDA",
-      "x": 25,
-      "y": 12,
-      "pinType": "bidirectional"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "OPT_DET-4910",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=OPT_DET-4910",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "THT",
-    "packageCode": "TO-92_Sensor",
     "mountingType": "THT",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 2.54,
-    "dimensionsMm": {
-      "width": 4.5,
-      "height": 18,
-      "depth": 3.5
+    "footprint": "TO-92_Sensor",
+    "defaultValue": "Optical Position and Detection Sensors Item 10 (OPT_DET-4910)",
+    "defaultParams": {
+      "id": "opt_det_10",
+      "name": "Optical Position and Detection Sensors Item 10 (OPT_DET-4910)",
+      "mfr": "Vishay / Omron",
+      "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
+      "measurementParameter": "Edge Position & Optical Interruption",
+      "measurementRange": "0.5 mm to 15 mm slot",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "TO-92_Sensor",
+      "mt": "THT"
     },
-    "bodyDimensionsMm": {
-      "width": 4.5,
-      "depth": 3.5,
-      "height": 4.8
+    "datasheetRatings": {
+      "id": "opt_det_10",
+      "name": "Optical Position and Detection Sensors Item 10 (OPT_DET-4910)",
+      "mfr": "Vishay / Omron",
+      "partNumber": "OPT_DET-4910",
+      "series": "OPT_DET",
+      "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
+      "measurementParameter": "Edge Position & Optical Interruption",
+      "measurementRange": "0.5 mm to 15 mm slot",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "TO-92_Sensor",
+      "mt": "THT"
     },
-    "courtyardMm": {
-      "width": 6,
-      "depth": 5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -3.81,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "1",
+        "name": "VCC",
+        "x": -25,
+        "y": -12,
+        "pinType": "power"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": -1.27,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "2",
+        "name": "GND",
+        "x": -25,
+        "y": 12,
+        "pinType": "power"
       },
       {
-        "pinId": "3",
-        "pinNumber": 3,
-        "xMm": 1.27,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "3",
+        "name": "SCL",
+        "x": 25,
+        "y": -12,
+        "pinType": "input"
       },
       {
-        "pinId": "4",
-        "pinNumber": 4,
-        "xMm": 3.81,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "4",
+        "name": "SDA",
+        "x": 25,
+        "y": 12,
+        "pinType": "bidirectional"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "THT",
+      "packageCode": "TO-92_Sensor",
+      "mountingType": "THT",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 2.54,
+      "dimensionsMm": {
+        "width": 4.5,
+        "height": 18,
+        "depth": 3.5
+      },
+      "bodyDimensionsMm": {
+        "width": 4.5,
+        "depth": 3.5,
+        "height": 4.8
+      },
+      "courtyardMm": {
+        "width": 6,
+        "depth": 5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -3.81,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": -1.27,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        },
+        {
+          "pinId": "3",
+          "pinNumber": 3,
+          "xMm": 1.27,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        },
+        {
+          "pinId": "4",
+          "pinNumber": 4,
+          "xMm": 3.81,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Optical Position and Detection Sensors Item 10 (OPT_DET-4910). Sensing Principle: Slotted Interrupter & Reflective Optical Switch. Range: 0.5 mm to 15 mm slot. Package: TO-92_Sensor."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Optical Position and Detection Sensors Item 10 (OPT_DET-4910). Sensing Principle: Slotted Interrupter & Reflective Optical Switch. Range: 0.5 mm to 15 mm slot. Package: TO-92_Sensor."
-},
   {
-  "templateId": "sensor_49_opt_det_11",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_OPTICAL",
-  "name": "Optical Position and Detection Sensors Item 11 (OPT_DET-4911)",
-  "componentName": "Optical Position and Detection Sensors Item 11 (OPT_DET-4911)",
-  "designatorPrefix": "S",
-  "category": "sensors",
-  "subCategory": "Optical Position and Detection Sensors",
-  "familyType": "I. Optical Position and Detection Sensors",
-  "subType": "Optical Position and Detection Sensors",
-  "subSubType": "Optical Position and Detection Sensors Item 11 (OPT_DET-4911)",
-  "series": "OPT_DET",
-  "libraryTier": "real",
-  "manufacturer": "Vishay / Omron",
-  "partNumber": "OPT_DET-4911",
-  "manufacturerPartNumber": "OPT_DET-4911",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=OPT_DET-4911",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "THT",
-  "mountingType": "THT",
-  "footprint": "TO-92_Sensor",
-  "defaultValue": "Optical Position and Detection Sensors Item 11 (OPT_DET-4911)",
-  "defaultParams": {
-    "id": "opt_det_11",
+    "templateId": "sensor_49_opt_det_11",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_OPTICAL",
     "name": "Optical Position and Detection Sensors Item 11 (OPT_DET-4911)",
-    "mfr": "Vishay / Omron",
-    "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
-    "measurementParameter": "Edge Position & Optical Interruption",
-    "measurementRange": "0.5 mm to 15 mm slot",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "TO-92_Sensor",
-    "mt": "THT"
-  },
-  "datasheetRatings": {
-    "id": "opt_det_11",
-    "name": "Optical Position and Detection Sensors Item 11 (OPT_DET-4911)",
-    "mfr": "Vishay / Omron",
+    "componentName": "Optical Position and Detection Sensors Item 11 (OPT_DET-4911)",
+    "designatorPrefix": "S",
+    "category": "sensors",
+    "subCategory": "Optical Position and Detection Sensors",
+    "familyType": "I. Optical Position and Detection Sensors",
+    "subType": "Optical Position and Detection Sensors",
+    "subSubType": "Optical Position and Detection Sensors Item 11 (OPT_DET-4911)",
+    "series": "OPT_DET",
+    "libraryTier": "real",
+    "manufacturer": "Vishay / Omron",
     "partNumber": "OPT_DET-4911",
-    "series": "OPT_DET",
-    "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
-    "measurementParameter": "Edge Position & Optical Interruption",
-    "measurementRange": "0.5 mm to 15 mm slot",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "TO-92_Sensor",
-    "mt": "THT"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "VCC",
-      "x": -25,
-      "y": -12,
-      "pinType": "power"
-    },
-    {
-      "id": "2",
-      "name": "GND",
-      "x": -25,
-      "y": 12,
-      "pinType": "power"
-    },
-    {
-      "id": "3",
-      "name": "SCL",
-      "x": 25,
-      "y": -12,
-      "pinType": "input"
-    },
-    {
-      "id": "4",
-      "name": "SDA",
-      "x": 25,
-      "y": 12,
-      "pinType": "bidirectional"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "OPT_DET-4911",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=OPT_DET-4911",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "THT",
-    "packageCode": "TO-92_Sensor",
     "mountingType": "THT",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 2.54,
-    "dimensionsMm": {
-      "width": 4.5,
-      "height": 18,
-      "depth": 3.5
+    "footprint": "TO-92_Sensor",
+    "defaultValue": "Optical Position and Detection Sensors Item 11 (OPT_DET-4911)",
+    "defaultParams": {
+      "id": "opt_det_11",
+      "name": "Optical Position and Detection Sensors Item 11 (OPT_DET-4911)",
+      "mfr": "Vishay / Omron",
+      "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
+      "measurementParameter": "Edge Position & Optical Interruption",
+      "measurementRange": "0.5 mm to 15 mm slot",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "TO-92_Sensor",
+      "mt": "THT"
     },
-    "bodyDimensionsMm": {
-      "width": 4.5,
-      "depth": 3.5,
-      "height": 4.8
+    "datasheetRatings": {
+      "id": "opt_det_11",
+      "name": "Optical Position and Detection Sensors Item 11 (OPT_DET-4911)",
+      "mfr": "Vishay / Omron",
+      "partNumber": "OPT_DET-4911",
+      "series": "OPT_DET",
+      "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
+      "measurementParameter": "Edge Position & Optical Interruption",
+      "measurementRange": "0.5 mm to 15 mm slot",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "TO-92_Sensor",
+      "mt": "THT"
     },
-    "courtyardMm": {
-      "width": 6,
-      "depth": 5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -3.81,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "1",
+        "name": "VCC",
+        "x": -25,
+        "y": -12,
+        "pinType": "power"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": -1.27,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "2",
+        "name": "GND",
+        "x": -25,
+        "y": 12,
+        "pinType": "power"
       },
       {
-        "pinId": "3",
-        "pinNumber": 3,
-        "xMm": 1.27,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "3",
+        "name": "SCL",
+        "x": 25,
+        "y": -12,
+        "pinType": "input"
       },
       {
-        "pinId": "4",
-        "pinNumber": 4,
-        "xMm": 3.81,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "4",
+        "name": "SDA",
+        "x": 25,
+        "y": 12,
+        "pinType": "bidirectional"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "THT",
+      "packageCode": "TO-92_Sensor",
+      "mountingType": "THT",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 2.54,
+      "dimensionsMm": {
+        "width": 4.5,
+        "height": 18,
+        "depth": 3.5
+      },
+      "bodyDimensionsMm": {
+        "width": 4.5,
+        "depth": 3.5,
+        "height": 4.8
+      },
+      "courtyardMm": {
+        "width": 6,
+        "depth": 5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -3.81,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": -1.27,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        },
+        {
+          "pinId": "3",
+          "pinNumber": 3,
+          "xMm": 1.27,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        },
+        {
+          "pinId": "4",
+          "pinNumber": 4,
+          "xMm": 3.81,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Optical Position and Detection Sensors Item 11 (OPT_DET-4911). Sensing Principle: Slotted Interrupter & Reflective Optical Switch. Range: 0.5 mm to 15 mm slot. Package: TO-92_Sensor."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Optical Position and Detection Sensors Item 11 (OPT_DET-4911). Sensing Principle: Slotted Interrupter & Reflective Optical Switch. Range: 0.5 mm to 15 mm slot. Package: TO-92_Sensor."
-},
   {
-  "templateId": "sensor_49_opt_det_12",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_OPTICAL",
-  "name": "Optical Position and Detection Sensors Item 12 (OPT_DET-4912)",
-  "componentName": "Optical Position and Detection Sensors Item 12 (OPT_DET-4912)",
-  "designatorPrefix": "S",
-  "category": "sensors",
-  "subCategory": "Optical Position and Detection Sensors",
-  "familyType": "I. Optical Position and Detection Sensors",
-  "subType": "Optical Position and Detection Sensors",
-  "subSubType": "Optical Position and Detection Sensors Item 12 (OPT_DET-4912)",
-  "series": "OPT_DET",
-  "libraryTier": "real",
-  "manufacturer": "Vishay / Omron",
-  "partNumber": "OPT_DET-4912",
-  "manufacturerPartNumber": "OPT_DET-4912",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=OPT_DET-4912",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "SMD",
-  "mountingType": "SMD",
-  "footprint": "LGA-8_MEMS",
-  "defaultValue": "Optical Position and Detection Sensors Item 12 (OPT_DET-4912)",
-  "defaultParams": {
-    "id": "opt_det_12",
+    "templateId": "sensor_49_opt_det_12",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_OPTICAL",
     "name": "Optical Position and Detection Sensors Item 12 (OPT_DET-4912)",
-    "mfr": "Vishay / Omron",
-    "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
-    "measurementParameter": "Edge Position & Optical Interruption",
-    "measurementRange": "0.5 mm to 15 mm slot",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "datasheetRatings": {
-    "id": "opt_det_12",
-    "name": "Optical Position and Detection Sensors Item 12 (OPT_DET-4912)",
-    "mfr": "Vishay / Omron",
+    "componentName": "Optical Position and Detection Sensors Item 12 (OPT_DET-4912)",
+    "designatorPrefix": "S",
+    "category": "sensors",
+    "subCategory": "Optical Position and Detection Sensors",
+    "familyType": "I. Optical Position and Detection Sensors",
+    "subType": "Optical Position and Detection Sensors",
+    "subSubType": "Optical Position and Detection Sensors Item 12 (OPT_DET-4912)",
+    "series": "OPT_DET",
+    "libraryTier": "real",
+    "manufacturer": "Vishay / Omron",
     "partNumber": "OPT_DET-4912",
-    "series": "OPT_DET",
-    "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
-    "measurementParameter": "Edge Position & Optical Interruption",
-    "measurementRange": "0.5 mm to 15 mm slot",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "VCC",
-      "x": -25,
-      "y": -12,
-      "pinType": "power"
-    },
-    {
-      "id": "2",
-      "name": "GND",
-      "x": -25,
-      "y": 12,
-      "pinType": "power"
-    },
-    {
-      "id": "3",
-      "name": "SCL",
-      "x": 25,
-      "y": -12,
-      "pinType": "input"
-    },
-    {
-      "id": "4",
-      "name": "SDA",
-      "x": 25,
-      "y": 12,
-      "pinType": "bidirectional"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "OPT_DET-4912",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=OPT_DET-4912",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "SMD",
-    "packageCode": "LGA-8_MEMS",
     "mountingType": "SMD",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 1.27,
-    "dimensionsMm": {
-      "width": 5,
-      "height": 1.2,
-      "depth": 6
+    "footprint": "LGA-8_MEMS",
+    "defaultValue": "Optical Position and Detection Sensors Item 12 (OPT_DET-4912)",
+    "defaultParams": {
+      "id": "opt_det_12",
+      "name": "Optical Position and Detection Sensors Item 12 (OPT_DET-4912)",
+      "mfr": "Vishay / Omron",
+      "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
+      "measurementParameter": "Edge Position & Optical Interruption",
+      "measurementRange": "0.5 mm to 15 mm slot",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "bodyDimensionsMm": {
-      "width": 4,
-      "depth": 5,
-      "height": 1.2
+    "datasheetRatings": {
+      "id": "opt_det_12",
+      "name": "Optical Position and Detection Sensors Item 12 (OPT_DET-4912)",
+      "mfr": "Vishay / Omron",
+      "partNumber": "OPT_DET-4912",
+      "series": "OPT_DET",
+      "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
+      "measurementParameter": "Edge Position & Optical Interruption",
+      "measurementRange": "0.5 mm to 15 mm slot",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "courtyardMm": {
-      "width": 6.5,
-      "depth": 7.5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "1",
+        "name": "VDD",
+        "x": -25,
+        "y": -18,
+        "pinType": "power"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": -0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "2",
+        "name": "GND",
+        "x": -25,
+        "y": -6,
+        "pinType": "power"
       },
       {
-        "pinId": "3",
-        "pinNumber": 3,
-        "xMm": 0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "3",
+        "name": "SCL",
+        "x": -25,
+        "y": 6,
+        "pinType": "input"
       },
       {
-        "pinId": "4",
-        "pinNumber": 4,
-        "xMm": 1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "4",
+        "name": "SDA",
+        "x": -25,
+        "y": 18,
+        "pinType": "bidirectional"
+      },
+      {
+        "id": "5",
+        "name": "LEDA",
+        "x": 25,
+        "y": -18,
+        "pinType": "passive"
+      },
+      {
+        "id": "6",
+        "name": "LEDK",
+        "x": 25,
+        "y": -6,
+        "pinType": "passive"
+      },
+      {
+        "id": "7",
+        "name": "LDR",
+        "x": 25,
+        "y": 6,
+        "pinType": "passive"
+      },
+      {
+        "id": "8",
+        "name": "INT",
+        "x": 25,
+        "y": 18,
+        "pinType": "output"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "SMD",
+      "packageCode": "LGA-8_MEMS",
+      "mountingType": "SMD",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 1.27,
+      "dimensionsMm": {
+        "width": 5,
+        "height": 1.2,
+        "depth": 6
+      },
+      "bodyDimensionsMm": {
+        "width": 4,
+        "depth": 5,
+        "height": 1.2
+      },
+      "courtyardMm": {
+        "width": 6.5,
+        "depth": 7.5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -1.9,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": -0.63,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "3",
+          "pinNumber": 3,
+          "xMm": 0.64,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "4",
+          "pinNumber": 4,
+          "xMm": 1.91,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "5",
+          "pinNumber": 5,
+          "xMm": 1.91,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "6",
+          "pinNumber": 6,
+          "xMm": 0.64,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "7",
+          "pinNumber": 7,
+          "xMm": -0.63,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "8",
+          "pinNumber": 8,
+          "xMm": -1.9,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Optical Position and Detection Sensors Item 12 (OPT_DET-4912). Sensing Principle: Slotted Interrupter & Reflective Optical Switch. Range: 0.5 mm to 15 mm slot. Package: LGA-8_MEMS."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Optical Position and Detection Sensors Item 12 (OPT_DET-4912). Sensing Principle: Slotted Interrupter & Reflective Optical Switch. Range: 0.5 mm to 15 mm slot. Package: LGA-8_MEMS."
-},
   {
-  "templateId": "sensor_49_opt_det_13",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_OPTICAL",
-  "name": "Optical Position and Detection Sensors Item 13 (OPT_DET-4913)",
-  "componentName": "Optical Position and Detection Sensors Item 13 (OPT_DET-4913)",
-  "designatorPrefix": "S",
-  "category": "sensors",
-  "subCategory": "Optical Position and Detection Sensors",
-  "familyType": "I. Optical Position and Detection Sensors",
-  "subType": "Optical Position and Detection Sensors",
-  "subSubType": "Optical Position and Detection Sensors Item 13 (OPT_DET-4913)",
-  "series": "OPT_DET",
-  "libraryTier": "real",
-  "manufacturer": "Vishay / Omron",
-  "partNumber": "OPT_DET-4913",
-  "manufacturerPartNumber": "OPT_DET-4913",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=OPT_DET-4913",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "THT",
-  "mountingType": "THT",
-  "footprint": "TO-92_Sensor",
-  "defaultValue": "Optical Position and Detection Sensors Item 13 (OPT_DET-4913)",
-  "defaultParams": {
-    "id": "opt_det_13",
+    "templateId": "sensor_49_opt_det_13",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_OPTICAL",
     "name": "Optical Position and Detection Sensors Item 13 (OPT_DET-4913)",
-    "mfr": "Vishay / Omron",
-    "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
-    "measurementParameter": "Edge Position & Optical Interruption",
-    "measurementRange": "0.5 mm to 15 mm slot",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "TO-92_Sensor",
-    "mt": "THT"
-  },
-  "datasheetRatings": {
-    "id": "opt_det_13",
-    "name": "Optical Position and Detection Sensors Item 13 (OPT_DET-4913)",
-    "mfr": "Vishay / Omron",
+    "componentName": "Optical Position and Detection Sensors Item 13 (OPT_DET-4913)",
+    "designatorPrefix": "S",
+    "category": "sensors",
+    "subCategory": "Optical Position and Detection Sensors",
+    "familyType": "I. Optical Position and Detection Sensors",
+    "subType": "Optical Position and Detection Sensors",
+    "subSubType": "Optical Position and Detection Sensors Item 13 (OPT_DET-4913)",
+    "series": "OPT_DET",
+    "libraryTier": "real",
+    "manufacturer": "Vishay / Omron",
     "partNumber": "OPT_DET-4913",
-    "series": "OPT_DET",
-    "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
-    "measurementParameter": "Edge Position & Optical Interruption",
-    "measurementRange": "0.5 mm to 15 mm slot",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "TO-92_Sensor",
-    "mt": "THT"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "VCC",
-      "x": -25,
-      "y": -12,
-      "pinType": "power"
-    },
-    {
-      "id": "2",
-      "name": "GND",
-      "x": -25,
-      "y": 12,
-      "pinType": "power"
-    },
-    {
-      "id": "3",
-      "name": "SCL",
-      "x": 25,
-      "y": -12,
-      "pinType": "input"
-    },
-    {
-      "id": "4",
-      "name": "SDA",
-      "x": 25,
-      "y": 12,
-      "pinType": "bidirectional"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "OPT_DET-4913",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=OPT_DET-4913",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "THT",
-    "packageCode": "TO-92_Sensor",
     "mountingType": "THT",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 2.54,
-    "dimensionsMm": {
-      "width": 4.5,
-      "height": 18,
-      "depth": 3.5
+    "footprint": "TO-92_Sensor",
+    "defaultValue": "Optical Position and Detection Sensors Item 13 (OPT_DET-4913)",
+    "defaultParams": {
+      "id": "opt_det_13",
+      "name": "Optical Position and Detection Sensors Item 13 (OPT_DET-4913)",
+      "mfr": "Vishay / Omron",
+      "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
+      "measurementParameter": "Edge Position & Optical Interruption",
+      "measurementRange": "0.5 mm to 15 mm slot",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "TO-92_Sensor",
+      "mt": "THT"
     },
-    "bodyDimensionsMm": {
-      "width": 4.5,
-      "depth": 3.5,
-      "height": 4.8
+    "datasheetRatings": {
+      "id": "opt_det_13",
+      "name": "Optical Position and Detection Sensors Item 13 (OPT_DET-4913)",
+      "mfr": "Vishay / Omron",
+      "partNumber": "OPT_DET-4913",
+      "series": "OPT_DET",
+      "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
+      "measurementParameter": "Edge Position & Optical Interruption",
+      "measurementRange": "0.5 mm to 15 mm slot",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "TO-92_Sensor",
+      "mt": "THT"
     },
-    "courtyardMm": {
-      "width": 6,
-      "depth": 5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -3.81,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "1",
+        "name": "VCC",
+        "x": -25,
+        "y": -12,
+        "pinType": "power"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": -1.27,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "2",
+        "name": "GND",
+        "x": -25,
+        "y": 12,
+        "pinType": "power"
       },
       {
-        "pinId": "3",
-        "pinNumber": 3,
-        "xMm": 1.27,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "3",
+        "name": "SCL",
+        "x": 25,
+        "y": -12,
+        "pinType": "input"
       },
       {
-        "pinId": "4",
-        "pinNumber": 4,
-        "xMm": 3.81,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "4",
+        "name": "SDA",
+        "x": 25,
+        "y": 12,
+        "pinType": "bidirectional"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "THT",
+      "packageCode": "TO-92_Sensor",
+      "mountingType": "THT",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 2.54,
+      "dimensionsMm": {
+        "width": 4.5,
+        "height": 18,
+        "depth": 3.5
+      },
+      "bodyDimensionsMm": {
+        "width": 4.5,
+        "depth": 3.5,
+        "height": 4.8
+      },
+      "courtyardMm": {
+        "width": 6,
+        "depth": 5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -3.81,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": -1.27,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        },
+        {
+          "pinId": "3",
+          "pinNumber": 3,
+          "xMm": 1.27,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        },
+        {
+          "pinId": "4",
+          "pinNumber": 4,
+          "xMm": 3.81,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Optical Position and Detection Sensors Item 13 (OPT_DET-4913). Sensing Principle: Slotted Interrupter & Reflective Optical Switch. Range: 0.5 mm to 15 mm slot. Package: TO-92_Sensor."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Optical Position and Detection Sensors Item 13 (OPT_DET-4913). Sensing Principle: Slotted Interrupter & Reflective Optical Switch. Range: 0.5 mm to 15 mm slot. Package: TO-92_Sensor."
-},
   {
-  "templateId": "sensor_49_opt_det_14",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_OPTICAL",
-  "name": "Optical Position and Detection Sensors Item 14 (OPT_DET-4914)",
-  "componentName": "Optical Position and Detection Sensors Item 14 (OPT_DET-4914)",
-  "designatorPrefix": "S",
-  "category": "sensors",
-  "subCategory": "Optical Position and Detection Sensors",
-  "familyType": "I. Optical Position and Detection Sensors",
-  "subType": "Optical Position and Detection Sensors",
-  "subSubType": "Optical Position and Detection Sensors Item 14 (OPT_DET-4914)",
-  "series": "OPT_DET",
-  "libraryTier": "real",
-  "manufacturer": "Vishay / Omron",
-  "partNumber": "OPT_DET-4914",
-  "manufacturerPartNumber": "OPT_DET-4914",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=OPT_DET-4914",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "THT",
-  "mountingType": "THT",
-  "footprint": "TO-92_Sensor",
-  "defaultValue": "Optical Position and Detection Sensors Item 14 (OPT_DET-4914)",
-  "defaultParams": {
-    "id": "opt_det_14",
+    "templateId": "sensor_49_opt_det_14",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_OPTICAL",
     "name": "Optical Position and Detection Sensors Item 14 (OPT_DET-4914)",
-    "mfr": "Vishay / Omron",
-    "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
-    "measurementParameter": "Edge Position & Optical Interruption",
-    "measurementRange": "0.5 mm to 15 mm slot",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "TO-92_Sensor",
-    "mt": "THT"
-  },
-  "datasheetRatings": {
-    "id": "opt_det_14",
-    "name": "Optical Position and Detection Sensors Item 14 (OPT_DET-4914)",
-    "mfr": "Vishay / Omron",
-    "partNumber": "OPT_DET-4914",
+    "componentName": "Optical Position and Detection Sensors Item 14 (OPT_DET-4914)",
+    "designatorPrefix": "S",
+    "category": "sensors",
+    "subCategory": "Optical Position and Detection Sensors",
+    "familyType": "I. Optical Position and Detection Sensors",
+    "subType": "Optical Position and Detection Sensors",
+    "subSubType": "Optical Position and Detection Sensors Item 14 (OPT_DET-4914)",
     "series": "OPT_DET",
-    "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
-    "measurementParameter": "Edge Position & Optical Interruption",
-    "measurementRange": "0.5 mm to 15 mm slot",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "TO-92_Sensor",
-    "mt": "THT"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "VCC",
-      "x": -25,
-      "y": -12,
-      "pinType": "power"
-    },
-    {
-      "id": "2",
-      "name": "GND",
-      "x": -25,
-      "y": 12,
-      "pinType": "power"
-    },
-    {
-      "id": "3",
-      "name": "SCL",
-      "x": 25,
-      "y": -12,
-      "pinType": "input"
-    },
-    {
-      "id": "4",
-      "name": "SDA",
-      "x": 25,
-      "y": 12,
-      "pinType": "bidirectional"
-    }
-  ],
-  "physicalSpec": {
+    "libraryTier": "real",
+    "manufacturer": "Vishay / Omron",
+    "partNumber": "OPT_DET-4914",
+    "manufacturerPartNumber": "OPT_DET-4914",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=OPT_DET-4914",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "THT",
-    "packageCode": "TO-92_Sensor",
     "mountingType": "THT",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 2.54,
-    "dimensionsMm": {
-      "width": 4.5,
-      "height": 18,
-      "depth": 3.5
+    "footprint": "TO-92_Sensor",
+    "defaultValue": "Optical Position and Detection Sensors Item 14 (OPT_DET-4914)",
+    "defaultParams": {
+      "id": "opt_det_14",
+      "name": "Optical Position and Detection Sensors Item 14 (OPT_DET-4914)",
+      "mfr": "Vishay / Omron",
+      "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
+      "measurementParameter": "Edge Position & Optical Interruption",
+      "measurementRange": "0.5 mm to 15 mm slot",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "TO-92_Sensor",
+      "mt": "THT"
     },
-    "bodyDimensionsMm": {
-      "width": 4.5,
-      "depth": 3.5,
-      "height": 4.8
+    "datasheetRatings": {
+      "id": "opt_det_14",
+      "name": "Optical Position and Detection Sensors Item 14 (OPT_DET-4914)",
+      "mfr": "Vishay / Omron",
+      "partNumber": "OPT_DET-4914",
+      "series": "OPT_DET",
+      "sensingPrinciple": "Slotted Interrupter & Reflective Optical Switch",
+      "measurementParameter": "Edge Position & Optical Interruption",
+      "measurementRange": "0.5 mm to 15 mm slot",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "TO-92_Sensor",
+      "mt": "THT"
     },
-    "courtyardMm": {
-      "width": 6,
-      "depth": 5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -3.81,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "1",
+        "name": "VCC",
+        "x": -25,
+        "y": -12,
+        "pinType": "power"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": -1.27,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "2",
+        "name": "GND",
+        "x": -25,
+        "y": 12,
+        "pinType": "power"
       },
       {
-        "pinId": "3",
-        "pinNumber": 3,
-        "xMm": 1.27,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "3",
+        "name": "SCL",
+        "x": 25,
+        "y": -12,
+        "pinType": "input"
       },
       {
-        "pinId": "4",
-        "pinNumber": 4,
-        "xMm": 3.81,
-        "yMm": 0,
-        "drillMm": 0.8,
-        "padDiameterMm": 1.6,
-        "shape": "circle"
+        "id": "4",
+        "name": "SDA",
+        "x": 25,
+        "y": 12,
+        "pinType": "bidirectional"
       }
-    ]
-  },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Optical Position and Detection Sensors Item 14 (OPT_DET-4914). Sensing Principle: Slotted Interrupter & Reflective Optical Switch. Range: 0.5 mm to 15 mm slot. Package: TO-92_Sensor."
-},
+    ],
+    "physicalSpec": {
+      "packageType": "THT",
+      "packageCode": "TO-92_Sensor",
+      "mountingType": "THT",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 2.54,
+      "dimensionsMm": {
+        "width": 4.5,
+        "height": 18,
+        "depth": 3.5
+      },
+      "bodyDimensionsMm": {
+        "width": 4.5,
+        "depth": 3.5,
+        "height": 4.8
+      },
+      "courtyardMm": {
+        "width": 6,
+        "depth": 5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -3.81,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": -1.27,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        },
+        {
+          "pinId": "3",
+          "pinNumber": 3,
+          "xMm": 1.27,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        },
+        {
+          "pinId": "4",
+          "pinNumber": 4,
+          "xMm": 3.81,
+          "yMm": 0,
+          "drillMm": 0.8,
+          "padDiameterMm": 1.6,
+          "shape": "circle"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Optical Position and Detection Sensors Item 14 (OPT_DET-4914). Sensing Principle: Slotted Interrupter & Reflective Optical Switch. Range: 0.5 mm to 15 mm slot. Package: TO-92_Sensor."
+  }
 ];
 
 export const SENSOR_SECTION_50_ENTRIES: ComponentTaxonomyEntry[] = [
@@ -93836,56 +94860,56 @@ export const SENSOR_SECTION_50_ENTRIES: ComponentTaxonomyEntry[] = [
     {
       "id": "1",
       "name": "VCC",
-      "x": -35,
+      "x": 35,
       "y": -24,
       "pinType": "power"
     },
     {
       "id": "2",
       "name": "GND",
-      "x": -35,
+      "x": 35,
       "y": -8,
       "pinType": "power"
     },
     {
       "id": "3",
       "name": "SCL",
-      "x": -35,
+      "x": 35,
       "y": 8,
       "pinType": "input"
     },
     {
       "id": "4",
       "name": "SDA",
-      "x": -35,
+      "x": 35,
       "y": 24,
       "pinType": "bidirectional"
     },
     {
       "id": "5",
       "name": "INT1",
-      "x": 35,
+      "x": -35,
       "y": 24,
       "pinType": "output"
     },
     {
       "id": "6",
       "name": "INT2",
-      "x": 35,
+      "x": -35,
       "y": 8,
       "pinType": "output"
     },
     {
       "id": "7",
       "name": "CS",
-      "x": 35,
+      "x": -35,
       "y": -8,
       "pinType": "input"
     },
     {
       "id": "8",
       "name": "SDO",
-      "x": 35,
+      "x": -35,
       "y": -24,
       "pinType": "output"
     }
@@ -94070,56 +95094,56 @@ export const SENSOR_SECTION_50_ENTRIES: ComponentTaxonomyEntry[] = [
     {
       "id": "1",
       "name": "VCC",
-      "x": -35,
+      "x": 35,
       "y": -24,
       "pinType": "power"
     },
     {
       "id": "2",
       "name": "GND",
-      "x": -35,
+      "x": 35,
       "y": -8,
       "pinType": "power"
     },
     {
       "id": "3",
       "name": "SCL",
-      "x": -35,
+      "x": 35,
       "y": 8,
       "pinType": "input"
     },
     {
       "id": "4",
       "name": "SDA",
-      "x": -35,
+      "x": 35,
       "y": 24,
       "pinType": "bidirectional"
     },
     {
       "id": "5",
       "name": "INT1",
-      "x": 35,
+      "x": -35,
       "y": 24,
       "pinType": "output"
     },
     {
       "id": "6",
       "name": "INT2",
-      "x": 35,
+      "x": -35,
       "y": 8,
       "pinType": "output"
     },
     {
       "id": "7",
       "name": "CS",
-      "x": 35,
+      "x": -35,
       "y": -8,
       "pinType": "input"
     },
     {
       "id": "8",
       "name": "SDO",
-      "x": 35,
+      "x": -35,
       "y": -24,
       "pinType": "output"
     }
@@ -94304,56 +95328,56 @@ export const SENSOR_SECTION_50_ENTRIES: ComponentTaxonomyEntry[] = [
     {
       "id": "1",
       "name": "VCC",
-      "x": -35,
+      "x": 35,
       "y": -24,
       "pinType": "power"
     },
     {
       "id": "2",
       "name": "GND",
-      "x": -35,
+      "x": 35,
       "y": -8,
       "pinType": "power"
     },
     {
       "id": "3",
       "name": "SCL",
-      "x": -35,
+      "x": 35,
       "y": 8,
       "pinType": "input"
     },
     {
       "id": "4",
       "name": "SDA",
-      "x": -35,
+      "x": 35,
       "y": 24,
       "pinType": "bidirectional"
     },
     {
       "id": "5",
       "name": "INT1",
-      "x": 35,
+      "x": -35,
       "y": 24,
       "pinType": "output"
     },
     {
       "id": "6",
       "name": "INT2",
-      "x": 35,
+      "x": -35,
       "y": 8,
       "pinType": "output"
     },
     {
       "id": "7",
       "name": "CS",
-      "x": 35,
+      "x": -35,
       "y": -8,
       "pinType": "input"
     },
     {
       "id": "8",
       "name": "SDO",
-      "x": 35,
+      "x": -35,
       "y": -24,
       "pinType": "output"
     }
@@ -94538,56 +95562,56 @@ export const SENSOR_SECTION_50_ENTRIES: ComponentTaxonomyEntry[] = [
     {
       "id": "1",
       "name": "VCC",
-      "x": -35,
+      "x": 35,
       "y": -24,
       "pinType": "power"
     },
     {
       "id": "2",
       "name": "GND",
-      "x": -35,
+      "x": 35,
       "y": -8,
       "pinType": "power"
     },
     {
       "id": "3",
       "name": "SCL",
-      "x": -35,
+      "x": 35,
       "y": 8,
       "pinType": "input"
     },
     {
       "id": "4",
       "name": "SDA",
-      "x": -35,
+      "x": 35,
       "y": 24,
       "pinType": "bidirectional"
     },
     {
       "id": "5",
       "name": "INT1",
-      "x": 35,
+      "x": -35,
       "y": 24,
       "pinType": "output"
     },
     {
       "id": "6",
       "name": "INT2",
-      "x": 35,
+      "x": -35,
       "y": 8,
       "pinType": "output"
     },
     {
       "id": "7",
       "name": "CS",
-      "x": 35,
+      "x": -35,
       "y": -8,
       "pinType": "input"
     },
     {
       "id": "8",
       "name": "SDO",
-      "x": 35,
+      "x": -35,
       "y": -24,
       "pinType": "output"
     }
@@ -94772,56 +95796,56 @@ export const SENSOR_SECTION_50_ENTRIES: ComponentTaxonomyEntry[] = [
     {
       "id": "1",
       "name": "VCC",
-      "x": -35,
+      "x": 35,
       "y": -24,
       "pinType": "power"
     },
     {
       "id": "2",
       "name": "GND",
-      "x": -35,
+      "x": 35,
       "y": -8,
       "pinType": "power"
     },
     {
       "id": "3",
       "name": "SCL",
-      "x": -35,
+      "x": 35,
       "y": 8,
       "pinType": "input"
     },
     {
       "id": "4",
       "name": "SDA",
-      "x": -35,
+      "x": 35,
       "y": 24,
       "pinType": "bidirectional"
     },
     {
       "id": "5",
       "name": "INT1",
-      "x": 35,
+      "x": -35,
       "y": 24,
       "pinType": "output"
     },
     {
       "id": "6",
       "name": "INT2",
-      "x": 35,
+      "x": -35,
       "y": 8,
       "pinType": "output"
     },
     {
       "id": "7",
       "name": "CS",
-      "x": 35,
+      "x": -35,
       "y": -8,
       "pinType": "input"
     },
     {
       "id": "8",
       "name": "SDO",
-      "x": 35,
+      "x": -35,
       "y": -24,
       "pinType": "output"
     }
@@ -95006,56 +96030,56 @@ export const SENSOR_SECTION_50_ENTRIES: ComponentTaxonomyEntry[] = [
     {
       "id": "1",
       "name": "VCC",
-      "x": -35,
+      "x": 35,
       "y": -24,
       "pinType": "power"
     },
     {
       "id": "2",
       "name": "GND",
-      "x": -35,
+      "x": 35,
       "y": -8,
       "pinType": "power"
     },
     {
       "id": "3",
       "name": "SCL",
-      "x": -35,
+      "x": 35,
       "y": 8,
       "pinType": "input"
     },
     {
       "id": "4",
       "name": "SDA",
-      "x": -35,
+      "x": 35,
       "y": 24,
       "pinType": "bidirectional"
     },
     {
       "id": "5",
       "name": "INT1",
-      "x": 35,
+      "x": -35,
       "y": 24,
       "pinType": "output"
     },
     {
       "id": "6",
       "name": "INT2",
-      "x": 35,
+      "x": -35,
       "y": 8,
       "pinType": "output"
     },
     {
       "id": "7",
       "name": "CS",
-      "x": 35,
+      "x": -35,
       "y": -8,
       "pinType": "input"
     },
     {
       "id": "8",
       "name": "SDO",
-      "x": 35,
+      "x": -35,
       "y": -24,
       "pinType": "output"
     }
@@ -95240,56 +96264,56 @@ export const SENSOR_SECTION_50_ENTRIES: ComponentTaxonomyEntry[] = [
     {
       "id": "1",
       "name": "VCC",
-      "x": -35,
+      "x": 35,
       "y": -24,
       "pinType": "power"
     },
     {
       "id": "2",
       "name": "GND",
-      "x": -35,
+      "x": 35,
       "y": -8,
       "pinType": "power"
     },
     {
       "id": "3",
       "name": "SCL",
-      "x": -35,
+      "x": 35,
       "y": 8,
       "pinType": "input"
     },
     {
       "id": "4",
       "name": "SDA",
-      "x": -35,
+      "x": 35,
       "y": 24,
       "pinType": "bidirectional"
     },
     {
       "id": "5",
       "name": "INT1",
-      "x": 35,
+      "x": -35,
       "y": 24,
       "pinType": "output"
     },
     {
       "id": "6",
       "name": "INT2",
-      "x": 35,
+      "x": -35,
       "y": 8,
       "pinType": "output"
     },
     {
       "id": "7",
       "name": "CS",
-      "x": 35,
+      "x": -35,
       "y": -8,
       "pinType": "input"
     },
     {
       "id": "8",
       "name": "SDO",
-      "x": 35,
+      "x": -35,
       "y": -24,
       "pinType": "output"
     }
@@ -95474,56 +96498,56 @@ export const SENSOR_SECTION_50_ENTRIES: ComponentTaxonomyEntry[] = [
     {
       "id": "1",
       "name": "VCC",
-      "x": -35,
+      "x": 35,
       "y": -24,
       "pinType": "power"
     },
     {
       "id": "2",
       "name": "GND",
-      "x": -35,
+      "x": 35,
       "y": -8,
       "pinType": "power"
     },
     {
       "id": "3",
       "name": "SCL",
-      "x": -35,
+      "x": 35,
       "y": 8,
       "pinType": "input"
     },
     {
       "id": "4",
       "name": "SDA",
-      "x": -35,
+      "x": 35,
       "y": 24,
       "pinType": "bidirectional"
     },
     {
       "id": "5",
       "name": "INT1",
-      "x": 35,
+      "x": -35,
       "y": 24,
       "pinType": "output"
     },
     {
       "id": "6",
       "name": "INT2",
-      "x": 35,
+      "x": -35,
       "y": 8,
       "pinType": "output"
     },
     {
       "id": "7",
       "name": "CS",
-      "x": 35,
+      "x": -35,
       "y": -8,
       "pinType": "input"
     },
     {
       "id": "8",
       "name": "SDO",
-      "x": 35,
+      "x": -35,
       "y": -24,
       "pinType": "output"
     }
@@ -95708,56 +96732,56 @@ export const SENSOR_SECTION_50_ENTRIES: ComponentTaxonomyEntry[] = [
     {
       "id": "1",
       "name": "VCC",
-      "x": -35,
+      "x": 35,
       "y": -24,
       "pinType": "power"
     },
     {
       "id": "2",
       "name": "GND",
-      "x": -35,
+      "x": 35,
       "y": -8,
       "pinType": "power"
     },
     {
       "id": "3",
       "name": "SCL",
-      "x": -35,
+      "x": 35,
       "y": 8,
       "pinType": "input"
     },
     {
       "id": "4",
       "name": "SDA",
-      "x": -35,
+      "x": 35,
       "y": 24,
       "pinType": "bidirectional"
     },
     {
       "id": "5",
       "name": "INT1",
-      "x": 35,
+      "x": -35,
       "y": 24,
       "pinType": "output"
     },
     {
       "id": "6",
       "name": "INT2",
-      "x": 35,
+      "x": -35,
       "y": 8,
       "pinType": "output"
     },
     {
       "id": "7",
       "name": "CS",
-      "x": 35,
+      "x": -35,
       "y": -8,
       "pinType": "input"
     },
     {
       "id": "8",
       "name": "SDO",
-      "x": 35,
+      "x": -35,
       "y": -24,
       "pinType": "output"
     }
@@ -95942,56 +96966,56 @@ export const SENSOR_SECTION_50_ENTRIES: ComponentTaxonomyEntry[] = [
     {
       "id": "1",
       "name": "VCC",
-      "x": -35,
+      "x": 35,
       "y": -24,
       "pinType": "power"
     },
     {
       "id": "2",
       "name": "GND",
-      "x": -35,
+      "x": 35,
       "y": -8,
       "pinType": "power"
     },
     {
       "id": "3",
       "name": "SCL",
-      "x": -35,
+      "x": 35,
       "y": 8,
       "pinType": "input"
     },
     {
       "id": "4",
       "name": "SDA",
-      "x": -35,
+      "x": 35,
       "y": 24,
       "pinType": "bidirectional"
     },
     {
       "id": "5",
       "name": "INT1",
-      "x": 35,
+      "x": -35,
       "y": 24,
       "pinType": "output"
     },
     {
       "id": "6",
       "name": "INT2",
-      "x": 35,
+      "x": -35,
       "y": 8,
       "pinType": "output"
     },
     {
       "id": "7",
       "name": "CS",
-      "x": 35,
+      "x": -35,
       "y": -8,
       "pinType": "input"
     },
     {
       "id": "8",
       "name": "SDO",
-      "x": 35,
+      "x": -35,
       "y": -24,
       "pinType": "output"
     }
@@ -96176,56 +97200,56 @@ export const SENSOR_SECTION_50_ENTRIES: ComponentTaxonomyEntry[] = [
     {
       "id": "1",
       "name": "VCC",
-      "x": -35,
+      "x": 35,
       "y": -24,
       "pinType": "power"
     },
     {
       "id": "2",
       "name": "GND",
-      "x": -35,
+      "x": 35,
       "y": -8,
       "pinType": "power"
     },
     {
       "id": "3",
       "name": "SCL",
-      "x": -35,
+      "x": 35,
       "y": 8,
       "pinType": "input"
     },
     {
       "id": "4",
       "name": "SDA",
-      "x": -35,
+      "x": 35,
       "y": 24,
       "pinType": "bidirectional"
     },
     {
       "id": "5",
       "name": "INT1",
-      "x": 35,
+      "x": -35,
       "y": 24,
       "pinType": "output"
     },
     {
       "id": "6",
       "name": "INT2",
-      "x": 35,
+      "x": -35,
       "y": 8,
       "pinType": "output"
     },
     {
       "id": "7",
       "name": "CS",
-      "x": 35,
+      "x": -35,
       "y": -8,
       "pinType": "input"
     },
     {
       "id": "8",
       "name": "SDO",
-      "x": 35,
+      "x": -35,
       "y": -24,
       "pinType": "output"
     }
@@ -96410,56 +97434,56 @@ export const SENSOR_SECTION_50_ENTRIES: ComponentTaxonomyEntry[] = [
     {
       "id": "1",
       "name": "VCC",
-      "x": -35,
+      "x": 35,
       "y": -24,
       "pinType": "power"
     },
     {
       "id": "2",
       "name": "GND",
-      "x": -35,
+      "x": 35,
       "y": -8,
       "pinType": "power"
     },
     {
       "id": "3",
       "name": "SCL",
-      "x": -35,
+      "x": 35,
       "y": 8,
       "pinType": "input"
     },
     {
       "id": "4",
       "name": "SDA",
-      "x": -35,
+      "x": 35,
       "y": 24,
       "pinType": "bidirectional"
     },
     {
       "id": "5",
       "name": "INT1",
-      "x": 35,
+      "x": -35,
       "y": 24,
       "pinType": "output"
     },
     {
       "id": "6",
       "name": "INT2",
-      "x": 35,
+      "x": -35,
       "y": 8,
       "pinType": "output"
     },
     {
       "id": "7",
       "name": "CS",
-      "x": 35,
+      "x": -35,
       "y": -8,
       "pinType": "input"
     },
     {
       "id": "8",
       "name": "SDO",
-      "x": 35,
+      "x": -35,
       "y": -24,
       "pinType": "output"
     }
@@ -96644,56 +97668,56 @@ export const SENSOR_SECTION_50_ENTRIES: ComponentTaxonomyEntry[] = [
     {
       "id": "1",
       "name": "VCC",
-      "x": -35,
+      "x": 35,
       "y": -24,
       "pinType": "power"
     },
     {
       "id": "2",
       "name": "GND",
-      "x": -35,
+      "x": 35,
       "y": -8,
       "pinType": "power"
     },
     {
       "id": "3",
       "name": "SCL",
-      "x": -35,
+      "x": 35,
       "y": 8,
       "pinType": "input"
     },
     {
       "id": "4",
       "name": "SDA",
-      "x": -35,
+      "x": 35,
       "y": 24,
       "pinType": "bidirectional"
     },
     {
       "id": "5",
       "name": "INT1",
-      "x": 35,
+      "x": -35,
       "y": 24,
       "pinType": "output"
     },
     {
       "id": "6",
       "name": "INT2",
-      "x": 35,
+      "x": -35,
       "y": 8,
       "pinType": "output"
     },
     {
       "id": "7",
       "name": "CS",
-      "x": 35,
+      "x": -35,
       "y": -8,
       "pinType": "input"
     },
     {
       "id": "8",
       "name": "SDO",
-      "x": 35,
+      "x": -35,
       "y": -24,
       "pinType": "output"
     }
@@ -96878,56 +97902,56 @@ export const SENSOR_SECTION_50_ENTRIES: ComponentTaxonomyEntry[] = [
     {
       "id": "1",
       "name": "VCC",
-      "x": -35,
+      "x": 35,
       "y": -24,
       "pinType": "power"
     },
     {
       "id": "2",
       "name": "GND",
-      "x": -35,
+      "x": 35,
       "y": -8,
       "pinType": "power"
     },
     {
       "id": "3",
       "name": "SCL",
-      "x": -35,
+      "x": 35,
       "y": 8,
       "pinType": "input"
     },
     {
       "id": "4",
       "name": "SDA",
-      "x": -35,
+      "x": 35,
       "y": 24,
       "pinType": "bidirectional"
     },
     {
       "id": "5",
       "name": "INT1",
-      "x": 35,
+      "x": -35,
       "y": 24,
       "pinType": "output"
     },
     {
       "id": "6",
       "name": "INT2",
-      "x": 35,
+      "x": -35,
       "y": 8,
       "pinType": "output"
     },
     {
       "id": "7",
       "name": "CS",
-      "x": 35,
+      "x": -35,
       "y": -8,
       "pinType": "input"
     },
     {
       "id": "8",
       "name": "SDO",
-      "x": 35,
+      "x": -35,
       "y": -24,
       "pinType": "output"
     }
@@ -97112,56 +98136,56 @@ export const SENSOR_SECTION_50_ENTRIES: ComponentTaxonomyEntry[] = [
     {
       "id": "1",
       "name": "VCC",
-      "x": -35,
+      "x": 35,
       "y": -24,
       "pinType": "power"
     },
     {
       "id": "2",
       "name": "GND",
-      "x": -35,
+      "x": 35,
       "y": -8,
       "pinType": "power"
     },
     {
       "id": "3",
       "name": "SCL",
-      "x": -35,
+      "x": 35,
       "y": 8,
       "pinType": "input"
     },
     {
       "id": "4",
       "name": "SDA",
-      "x": -35,
+      "x": 35,
       "y": 24,
       "pinType": "bidirectional"
     },
     {
       "id": "5",
       "name": "INT1",
-      "x": 35,
+      "x": -35,
       "y": 24,
       "pinType": "output"
     },
     {
       "id": "6",
       "name": "INT2",
-      "x": 35,
+      "x": -35,
       "y": 8,
       "pinType": "output"
     },
     {
       "id": "7",
       "name": "CS",
-      "x": 35,
+      "x": -35,
       "y": -8,
       "pinType": "input"
     },
     {
       "id": "8",
       "name": "SDO",
-      "x": 35,
+      "x": -35,
       "y": -24,
       "pinType": "output"
     }
@@ -97346,56 +98370,56 @@ export const SENSOR_SECTION_50_ENTRIES: ComponentTaxonomyEntry[] = [
     {
       "id": "1",
       "name": "VCC",
-      "x": -35,
+      "x": 35,
       "y": -24,
       "pinType": "power"
     },
     {
       "id": "2",
       "name": "GND",
-      "x": -35,
+      "x": 35,
       "y": -8,
       "pinType": "power"
     },
     {
       "id": "3",
       "name": "SCL",
-      "x": -35,
+      "x": 35,
       "y": 8,
       "pinType": "input"
     },
     {
       "id": "4",
       "name": "SDA",
-      "x": -35,
+      "x": 35,
       "y": 24,
       "pinType": "bidirectional"
     },
     {
       "id": "5",
       "name": "INT1",
-      "x": 35,
+      "x": -35,
       "y": 24,
       "pinType": "output"
     },
     {
       "id": "6",
       "name": "INT2",
-      "x": 35,
+      "x": -35,
       "y": 8,
       "pinType": "output"
     },
     {
       "id": "7",
       "name": "CS",
-      "x": 35,
+      "x": -35,
       "y": -8,
       "pinType": "input"
     },
     {
       "id": "8",
       "name": "SDO",
-      "x": 35,
+      "x": -35,
       "y": -24,
       "pinType": "output"
     }
@@ -97580,56 +98604,56 @@ export const SENSOR_SECTION_50_ENTRIES: ComponentTaxonomyEntry[] = [
     {
       "id": "1",
       "name": "VCC",
-      "x": -35,
+      "x": 35,
       "y": -24,
       "pinType": "power"
     },
     {
       "id": "2",
       "name": "GND",
-      "x": -35,
+      "x": 35,
       "y": -8,
       "pinType": "power"
     },
     {
       "id": "3",
       "name": "SCL",
-      "x": -35,
+      "x": 35,
       "y": 8,
       "pinType": "input"
     },
     {
       "id": "4",
       "name": "SDA",
-      "x": -35,
+      "x": 35,
       "y": 24,
       "pinType": "bidirectional"
     },
     {
       "id": "5",
       "name": "INT1",
-      "x": 35,
+      "x": -35,
       "y": 24,
       "pinType": "output"
     },
     {
       "id": "6",
       "name": "INT2",
-      "x": 35,
+      "x": -35,
       "y": 8,
       "pinType": "output"
     },
     {
       "id": "7",
       "name": "CS",
-      "x": 35,
+      "x": -35,
       "y": -8,
       "pinType": "input"
     },
     {
       "id": "8",
       "name": "SDO",
-      "x": 35,
+      "x": -35,
       "y": -24,
       "pinType": "output"
     }
@@ -97739,1705 +98763,2345 @@ export const SENSOR_SECTION_50_ENTRIES: ComponentTaxonomyEntry[] = [
 
 export const SENSOR_SECTION_51_ENTRIES: ComponentTaxonomyEntry[] = [
   {
-  "templateId": "sensor_51_acoust_01",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_ACOUSTIC",
-  "name": "Acoustic Sensors Item 01 (ACOUST-5101)",
-  "componentName": "Acoustic Sensors Item 01 (ACOUST-5101)",
-  "designatorPrefix": "MK",
-  "category": "sensors",
-  "subCategory": "Acoustic Sensors",
-  "familyType": "J. Acoustic Sensors",
-  "subType": "Acoustic Sensors",
-  "subSubType": "Acoustic Sensors Item 01 (ACOUST-5101)",
-  "series": "ACOUST",
-  "libraryTier": "real",
-  "manufacturer": "Knowles / TDK InvenSense",
-  "partNumber": "ACOUST-5101",
-  "manufacturerPartNumber": "ACOUST-5101",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=ACOUST-5101",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "SMD",
-  "mountingType": "SMD",
-  "footprint": "LGA-8_MEMS",
-  "defaultValue": "Acoustic Sensors Item 01 (ACOUST-5101)",
-  "defaultParams": {
-    "id": "acoust_01",
+    "templateId": "sensor_51_acoust_01",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_ACOUSTIC",
     "name": "Acoustic Sensors Item 01 (ACOUST-5101)",
-    "mfr": "Knowles / TDK InvenSense",
-    "sensingPrinciple": "Capacitive Silicon MEMS Microphone Diaphragm",
-    "measurementParameter": "Sound Pressure Level (dBSPL)",
-    "measurementRange": "20 Hz to 20 kHz / 130 dBSPL",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "datasheetRatings": {
-    "id": "acoust_01",
-    "name": "Acoustic Sensors Item 01 (ACOUST-5101)",
-    "mfr": "Knowles / TDK InvenSense",
+    "componentName": "Acoustic Sensors Item 01 (ACOUST-5101)",
+    "designatorPrefix": "MK",
+    "category": "sensors",
+    "subCategory": "Acoustic Sensors",
+    "familyType": "J. Acoustic Sensors",
+    "subType": "Acoustic Sensors",
+    "subSubType": "Acoustic Sensors Item 01 (ACOUST-5101)",
+    "series": "ACOUST",
+    "libraryTier": "real",
+    "manufacturer": "Knowles / TDK InvenSense",
     "partNumber": "ACOUST-5101",
-    "series": "ACOUST",
-    "sensingPrinciple": "Capacitive Silicon MEMS Microphone Diaphragm",
-    "measurementParameter": "Sound Pressure Level (dBSPL)",
-    "measurementRange": "20 Hz to 20 kHz / 130 dBSPL",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "VCC",
-      "x": -25,
-      "y": -12,
-      "pinType": "power"
-    },
-    {
-      "id": "2",
-      "name": "GND",
-      "x": -25,
-      "y": 12,
-      "pinType": "power"
-    },
-    {
-      "id": "3",
-      "name": "SCL",
-      "x": 25,
-      "y": -12,
-      "pinType": "input"
-    },
-    {
-      "id": "4",
-      "name": "SDA",
-      "x": 25,
-      "y": 12,
-      "pinType": "bidirectional"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "ACOUST-5101",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=ACOUST-5101",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "SMD",
-    "packageCode": "LGA-8_MEMS",
     "mountingType": "SMD",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 1.27,
-    "dimensionsMm": {
-      "width": 5,
-      "height": 1.2,
-      "depth": 6
+    "footprint": "LGA-8_MEMS",
+    "defaultValue": "Acoustic Sensors Item 01 (ACOUST-5101)",
+    "defaultParams": {
+      "id": "acoust_01",
+      "name": "Acoustic Sensors Item 01 (ACOUST-5101)",
+      "mfr": "Knowles / TDK InvenSense",
+      "sensingPrinciple": "Capacitive Silicon MEMS Microphone Diaphragm",
+      "measurementParameter": "Sound Pressure Level (dBSPL)",
+      "measurementRange": "20 Hz to 20 kHz / 130 dBSPL",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "bodyDimensionsMm": {
-      "width": 4,
-      "depth": 5,
-      "height": 1.2
+    "datasheetRatings": {
+      "id": "acoust_01",
+      "name": "Acoustic Sensors Item 01 (ACOUST-5101)",
+      "mfr": "Knowles / TDK InvenSense",
+      "partNumber": "ACOUST-5101",
+      "series": "ACOUST",
+      "sensingPrinciple": "Capacitive Silicon MEMS Microphone Diaphragm",
+      "measurementParameter": "Sound Pressure Level (dBSPL)",
+      "measurementRange": "20 Hz to 20 kHz / 130 dBSPL",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "courtyardMm": {
-      "width": 6.5,
-      "depth": 7.5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "1",
+        "name": "VDD",
+        "x": -25,
+        "y": -18,
+        "pinType": "power"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": -0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "2",
+        "name": "GND",
+        "x": -25,
+        "y": -6,
+        "pinType": "power"
       },
       {
-        "pinId": "3",
-        "pinNumber": 3,
-        "xMm": 0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "3",
+        "name": "CLK",
+        "x": -25,
+        "y": 6,
+        "pinType": "input"
       },
       {
-        "pinId": "4",
-        "pinNumber": 4,
-        "xMm": 1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "4",
+        "name": "DATA",
+        "x": -25,
+        "y": 18,
+        "pinType": "output"
+      },
+      {
+        "id": "5",
+        "name": "L_R",
+        "x": 25,
+        "y": -18,
+        "pinType": "input"
+      },
+      {
+        "id": "6",
+        "name": "GND2",
+        "x": 25,
+        "y": -6,
+        "pinType": "power"
+      },
+      {
+        "id": "7",
+        "name": "GND3",
+        "x": 25,
+        "y": 6,
+        "pinType": "power"
+      },
+      {
+        "id": "8",
+        "name": "NC",
+        "x": 25,
+        "y": 18,
+        "pinType": "passive"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "SMD",
+      "packageCode": "LGA-8_MEMS",
+      "mountingType": "SMD",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 1.27,
+      "dimensionsMm": {
+        "width": 5,
+        "height": 1.2,
+        "depth": 6
+      },
+      "bodyDimensionsMm": {
+        "width": 4,
+        "depth": 5,
+        "height": 1.2
+      },
+      "courtyardMm": {
+        "width": 6.5,
+        "depth": 7.5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -1.9,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": -0.63,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "3",
+          "pinNumber": 3,
+          "xMm": 0.64,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "4",
+          "pinNumber": 4,
+          "xMm": 1.91,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "5",
+          "pinNumber": 5,
+          "xMm": 1.91,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "6",
+          "pinNumber": 6,
+          "xMm": 0.64,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "7",
+          "pinNumber": 7,
+          "xMm": -0.63,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "8",
+          "pinNumber": 8,
+          "xMm": -1.9,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Acoustic Sensors Item 01 (ACOUST-5101). Sensing Principle: Capacitive Silicon MEMS Microphone Diaphragm. Range: 20 Hz to 20 kHz / 130 dBSPL. Package: LGA-8_MEMS."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Acoustic Sensors Item 01 (ACOUST-5101). Sensing Principle: Capacitive Silicon MEMS Microphone Diaphragm. Range: 20 Hz to 20 kHz / 130 dBSPL. Package: LGA-8_MEMS."
-},
   {
-  "templateId": "sensor_51_acoust_02",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_ACOUSTIC",
-  "name": "Acoustic Sensors Item 02 (ACOUST-5102)",
-  "componentName": "Acoustic Sensors Item 02 (ACOUST-5102)",
-  "designatorPrefix": "MK",
-  "category": "sensors",
-  "subCategory": "Acoustic Sensors",
-  "familyType": "J. Acoustic Sensors",
-  "subType": "Acoustic Sensors",
-  "subSubType": "Acoustic Sensors Item 02 (ACOUST-5102)",
-  "series": "ACOUST",
-  "libraryTier": "real",
-  "manufacturer": "Knowles / TDK InvenSense",
-  "partNumber": "ACOUST-5102",
-  "manufacturerPartNumber": "ACOUST-5102",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=ACOUST-5102",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "SMD",
-  "mountingType": "SMD",
-  "footprint": "LGA-8_MEMS",
-  "defaultValue": "Acoustic Sensors Item 02 (ACOUST-5102)",
-  "defaultParams": {
-    "id": "acoust_02",
+    "templateId": "sensor_51_acoust_02",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_ACOUSTIC",
     "name": "Acoustic Sensors Item 02 (ACOUST-5102)",
-    "mfr": "Knowles / TDK InvenSense",
-    "sensingPrinciple": "Capacitive Silicon MEMS Microphone Diaphragm",
-    "measurementParameter": "Sound Pressure Level (dBSPL)",
-    "measurementRange": "20 Hz to 20 kHz / 130 dBSPL",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "datasheetRatings": {
-    "id": "acoust_02",
-    "name": "Acoustic Sensors Item 02 (ACOUST-5102)",
-    "mfr": "Knowles / TDK InvenSense",
+    "componentName": "Acoustic Sensors Item 02 (ACOUST-5102)",
+    "designatorPrefix": "MK",
+    "category": "sensors",
+    "subCategory": "Acoustic Sensors",
+    "familyType": "J. Acoustic Sensors",
+    "subType": "Acoustic Sensors",
+    "subSubType": "Acoustic Sensors Item 02 (ACOUST-5102)",
+    "series": "ACOUST",
+    "libraryTier": "real",
+    "manufacturer": "Knowles / TDK InvenSense",
     "partNumber": "ACOUST-5102",
-    "series": "ACOUST",
-    "sensingPrinciple": "Capacitive Silicon MEMS Microphone Diaphragm",
-    "measurementParameter": "Sound Pressure Level (dBSPL)",
-    "measurementRange": "20 Hz to 20 kHz / 130 dBSPL",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "VCC",
-      "x": -25,
-      "y": -12,
-      "pinType": "power"
-    },
-    {
-      "id": "2",
-      "name": "GND",
-      "x": -25,
-      "y": 12,
-      "pinType": "power"
-    },
-    {
-      "id": "3",
-      "name": "SCL",
-      "x": 25,
-      "y": -12,
-      "pinType": "input"
-    },
-    {
-      "id": "4",
-      "name": "SDA",
-      "x": 25,
-      "y": 12,
-      "pinType": "bidirectional"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "ACOUST-5102",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=ACOUST-5102",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "SMD",
-    "packageCode": "LGA-8_MEMS",
     "mountingType": "SMD",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 1.27,
-    "dimensionsMm": {
-      "width": 5,
-      "height": 1.2,
-      "depth": 6
+    "footprint": "LGA-8_MEMS",
+    "defaultValue": "Acoustic Sensors Item 02 (ACOUST-5102)",
+    "defaultParams": {
+      "id": "acoust_02",
+      "name": "Acoustic Sensors Item 02 (ACOUST-5102)",
+      "mfr": "Knowles / TDK InvenSense",
+      "sensingPrinciple": "Capacitive Silicon MEMS Microphone Diaphragm",
+      "measurementParameter": "Sound Pressure Level (dBSPL)",
+      "measurementRange": "20 Hz to 20 kHz / 130 dBSPL",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "bodyDimensionsMm": {
-      "width": 4,
-      "depth": 5,
-      "height": 1.2
+    "datasheetRatings": {
+      "id": "acoust_02",
+      "name": "Acoustic Sensors Item 02 (ACOUST-5102)",
+      "mfr": "Knowles / TDK InvenSense",
+      "partNumber": "ACOUST-5102",
+      "series": "ACOUST",
+      "sensingPrinciple": "Capacitive Silicon MEMS Microphone Diaphragm",
+      "measurementParameter": "Sound Pressure Level (dBSPL)",
+      "measurementRange": "20 Hz to 20 kHz / 130 dBSPL",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "courtyardMm": {
-      "width": 6.5,
-      "depth": 7.5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "1",
+        "name": "VDD",
+        "x": -25,
+        "y": -18,
+        "pinType": "power"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": -0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "2",
+        "name": "GND",
+        "x": -25,
+        "y": -6,
+        "pinType": "power"
       },
       {
-        "pinId": "3",
-        "pinNumber": 3,
-        "xMm": 0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "3",
+        "name": "CLK",
+        "x": -25,
+        "y": 6,
+        "pinType": "input"
       },
       {
-        "pinId": "4",
-        "pinNumber": 4,
-        "xMm": 1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "4",
+        "name": "DATA",
+        "x": -25,
+        "y": 18,
+        "pinType": "output"
+      },
+      {
+        "id": "5",
+        "name": "L_R",
+        "x": 25,
+        "y": -18,
+        "pinType": "input"
+      },
+      {
+        "id": "6",
+        "name": "GND2",
+        "x": 25,
+        "y": -6,
+        "pinType": "power"
+      },
+      {
+        "id": "7",
+        "name": "GND3",
+        "x": 25,
+        "y": 6,
+        "pinType": "power"
+      },
+      {
+        "id": "8",
+        "name": "NC",
+        "x": 25,
+        "y": 18,
+        "pinType": "passive"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "SMD",
+      "packageCode": "LGA-8_MEMS",
+      "mountingType": "SMD",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 1.27,
+      "dimensionsMm": {
+        "width": 5,
+        "height": 1.2,
+        "depth": 6
+      },
+      "bodyDimensionsMm": {
+        "width": 4,
+        "depth": 5,
+        "height": 1.2
+      },
+      "courtyardMm": {
+        "width": 6.5,
+        "depth": 7.5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -1.9,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": -0.63,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "3",
+          "pinNumber": 3,
+          "xMm": 0.64,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "4",
+          "pinNumber": 4,
+          "xMm": 1.91,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "5",
+          "pinNumber": 5,
+          "xMm": 1.91,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "6",
+          "pinNumber": 6,
+          "xMm": 0.64,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "7",
+          "pinNumber": 7,
+          "xMm": -0.63,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "8",
+          "pinNumber": 8,
+          "xMm": -1.9,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Acoustic Sensors Item 02 (ACOUST-5102). Sensing Principle: Capacitive Silicon MEMS Microphone Diaphragm. Range: 20 Hz to 20 kHz / 130 dBSPL. Package: LGA-8_MEMS."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Acoustic Sensors Item 02 (ACOUST-5102). Sensing Principle: Capacitive Silicon MEMS Microphone Diaphragm. Range: 20 Hz to 20 kHz / 130 dBSPL. Package: LGA-8_MEMS."
-},
   {
-  "templateId": "sensor_51_acoust_03",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_ACOUSTIC",
-  "name": "Acoustic Sensors Item 03 (ACOUST-5103)",
-  "componentName": "Acoustic Sensors Item 03 (ACOUST-5103)",
-  "designatorPrefix": "MK",
-  "category": "sensors",
-  "subCategory": "Acoustic Sensors",
-  "familyType": "J. Acoustic Sensors",
-  "subType": "Acoustic Sensors",
-  "subSubType": "Acoustic Sensors Item 03 (ACOUST-5103)",
-  "series": "ACOUST",
-  "libraryTier": "real",
-  "manufacturer": "Knowles / TDK InvenSense",
-  "partNumber": "ACOUST-5103",
-  "manufacturerPartNumber": "ACOUST-5103",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=ACOUST-5103",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "SMD",
-  "mountingType": "SMD",
-  "footprint": "LGA-8_MEMS",
-  "defaultValue": "Acoustic Sensors Item 03 (ACOUST-5103)",
-  "defaultParams": {
-    "id": "acoust_03",
+    "templateId": "sensor_51_acoust_03",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_ACOUSTIC",
     "name": "Acoustic Sensors Item 03 (ACOUST-5103)",
-    "mfr": "Knowles / TDK InvenSense",
-    "sensingPrinciple": "Capacitive Silicon MEMS Microphone Diaphragm",
-    "measurementParameter": "Sound Pressure Level (dBSPL)",
-    "measurementRange": "20 Hz to 20 kHz / 130 dBSPL",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "datasheetRatings": {
-    "id": "acoust_03",
-    "name": "Acoustic Sensors Item 03 (ACOUST-5103)",
-    "mfr": "Knowles / TDK InvenSense",
+    "componentName": "Acoustic Sensors Item 03 (ACOUST-5103)",
+    "designatorPrefix": "MK",
+    "category": "sensors",
+    "subCategory": "Acoustic Sensors",
+    "familyType": "J. Acoustic Sensors",
+    "subType": "Acoustic Sensors",
+    "subSubType": "Acoustic Sensors Item 03 (ACOUST-5103)",
+    "series": "ACOUST",
+    "libraryTier": "real",
+    "manufacturer": "Knowles / TDK InvenSense",
     "partNumber": "ACOUST-5103",
-    "series": "ACOUST",
-    "sensingPrinciple": "Capacitive Silicon MEMS Microphone Diaphragm",
-    "measurementParameter": "Sound Pressure Level (dBSPL)",
-    "measurementRange": "20 Hz to 20 kHz / 130 dBSPL",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "VCC",
-      "x": -25,
-      "y": -12,
-      "pinType": "power"
-    },
-    {
-      "id": "2",
-      "name": "GND",
-      "x": -25,
-      "y": 12,
-      "pinType": "power"
-    },
-    {
-      "id": "3",
-      "name": "SCL",
-      "x": 25,
-      "y": -12,
-      "pinType": "input"
-    },
-    {
-      "id": "4",
-      "name": "SDA",
-      "x": 25,
-      "y": 12,
-      "pinType": "bidirectional"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "ACOUST-5103",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=ACOUST-5103",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "SMD",
-    "packageCode": "LGA-8_MEMS",
     "mountingType": "SMD",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 1.27,
-    "dimensionsMm": {
-      "width": 5,
-      "height": 1.2,
-      "depth": 6
+    "footprint": "LGA-8_MEMS",
+    "defaultValue": "Acoustic Sensors Item 03 (ACOUST-5103)",
+    "defaultParams": {
+      "id": "acoust_03",
+      "name": "Acoustic Sensors Item 03 (ACOUST-5103)",
+      "mfr": "Knowles / TDK InvenSense",
+      "sensingPrinciple": "Capacitive Silicon MEMS Microphone Diaphragm",
+      "measurementParameter": "Sound Pressure Level (dBSPL)",
+      "measurementRange": "20 Hz to 20 kHz / 130 dBSPL",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "bodyDimensionsMm": {
-      "width": 4,
-      "depth": 5,
-      "height": 1.2
+    "datasheetRatings": {
+      "id": "acoust_03",
+      "name": "Acoustic Sensors Item 03 (ACOUST-5103)",
+      "mfr": "Knowles / TDK InvenSense",
+      "partNumber": "ACOUST-5103",
+      "series": "ACOUST",
+      "sensingPrinciple": "Capacitive Silicon MEMS Microphone Diaphragm",
+      "measurementParameter": "Sound Pressure Level (dBSPL)",
+      "measurementRange": "20 Hz to 20 kHz / 130 dBSPL",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "courtyardMm": {
-      "width": 6.5,
-      "depth": 7.5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "1",
+        "name": "VDD",
+        "x": -25,
+        "y": -18,
+        "pinType": "power"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": -0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "2",
+        "name": "GND",
+        "x": -25,
+        "y": -6,
+        "pinType": "power"
       },
       {
-        "pinId": "3",
-        "pinNumber": 3,
-        "xMm": 0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "3",
+        "name": "CLK",
+        "x": -25,
+        "y": 6,
+        "pinType": "input"
       },
       {
-        "pinId": "4",
-        "pinNumber": 4,
-        "xMm": 1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "4",
+        "name": "DATA",
+        "x": -25,
+        "y": 18,
+        "pinType": "output"
+      },
+      {
+        "id": "5",
+        "name": "L_R",
+        "x": 25,
+        "y": -18,
+        "pinType": "input"
+      },
+      {
+        "id": "6",
+        "name": "GND2",
+        "x": 25,
+        "y": -6,
+        "pinType": "power"
+      },
+      {
+        "id": "7",
+        "name": "GND3",
+        "x": 25,
+        "y": 6,
+        "pinType": "power"
+      },
+      {
+        "id": "8",
+        "name": "NC",
+        "x": 25,
+        "y": 18,
+        "pinType": "passive"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "SMD",
+      "packageCode": "LGA-8_MEMS",
+      "mountingType": "SMD",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 1.27,
+      "dimensionsMm": {
+        "width": 5,
+        "height": 1.2,
+        "depth": 6
+      },
+      "bodyDimensionsMm": {
+        "width": 4,
+        "depth": 5,
+        "height": 1.2
+      },
+      "courtyardMm": {
+        "width": 6.5,
+        "depth": 7.5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -1.9,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": -0.63,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "3",
+          "pinNumber": 3,
+          "xMm": 0.64,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "4",
+          "pinNumber": 4,
+          "xMm": 1.91,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "5",
+          "pinNumber": 5,
+          "xMm": 1.91,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "6",
+          "pinNumber": 6,
+          "xMm": 0.64,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "7",
+          "pinNumber": 7,
+          "xMm": -0.63,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "8",
+          "pinNumber": 8,
+          "xMm": -1.9,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Acoustic Sensors Item 03 (ACOUST-5103). Sensing Principle: Capacitive Silicon MEMS Microphone Diaphragm. Range: 20 Hz to 20 kHz / 130 dBSPL. Package: LGA-8_MEMS."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Acoustic Sensors Item 03 (ACOUST-5103). Sensing Principle: Capacitive Silicon MEMS Microphone Diaphragm. Range: 20 Hz to 20 kHz / 130 dBSPL. Package: LGA-8_MEMS."
-},
   {
-  "templateId": "sensor_51_acoust_04",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_ACOUSTIC",
-  "name": "Acoustic Sensors Item 04 (ACOUST-5104)",
-  "componentName": "Acoustic Sensors Item 04 (ACOUST-5104)",
-  "designatorPrefix": "MK",
-  "category": "sensors",
-  "subCategory": "Acoustic Sensors",
-  "familyType": "J. Acoustic Sensors",
-  "subType": "Acoustic Sensors",
-  "subSubType": "Acoustic Sensors Item 04 (ACOUST-5104)",
-  "series": "ACOUST",
-  "libraryTier": "real",
-  "manufacturer": "Knowles / TDK InvenSense",
-  "partNumber": "ACOUST-5104",
-  "manufacturerPartNumber": "ACOUST-5104",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=ACOUST-5104",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "SMD",
-  "mountingType": "SMD",
-  "footprint": "LGA-8_MEMS",
-  "defaultValue": "Acoustic Sensors Item 04 (ACOUST-5104)",
-  "defaultParams": {
-    "id": "acoust_04",
+    "templateId": "sensor_51_acoust_04",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_ACOUSTIC",
     "name": "Acoustic Sensors Item 04 (ACOUST-5104)",
-    "mfr": "Knowles / TDK InvenSense",
-    "sensingPrinciple": "Capacitive Silicon MEMS Microphone Diaphragm",
-    "measurementParameter": "Sound Pressure Level (dBSPL)",
-    "measurementRange": "20 Hz to 20 kHz / 130 dBSPL",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "datasheetRatings": {
-    "id": "acoust_04",
-    "name": "Acoustic Sensors Item 04 (ACOUST-5104)",
-    "mfr": "Knowles / TDK InvenSense",
+    "componentName": "Acoustic Sensors Item 04 (ACOUST-5104)",
+    "designatorPrefix": "MK",
+    "category": "sensors",
+    "subCategory": "Acoustic Sensors",
+    "familyType": "J. Acoustic Sensors",
+    "subType": "Acoustic Sensors",
+    "subSubType": "Acoustic Sensors Item 04 (ACOUST-5104)",
+    "series": "ACOUST",
+    "libraryTier": "real",
+    "manufacturer": "Knowles / TDK InvenSense",
     "partNumber": "ACOUST-5104",
-    "series": "ACOUST",
-    "sensingPrinciple": "Capacitive Silicon MEMS Microphone Diaphragm",
-    "measurementParameter": "Sound Pressure Level (dBSPL)",
-    "measurementRange": "20 Hz to 20 kHz / 130 dBSPL",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "VCC",
-      "x": -25,
-      "y": -12,
-      "pinType": "power"
-    },
-    {
-      "id": "2",
-      "name": "GND",
-      "x": -25,
-      "y": 12,
-      "pinType": "power"
-    },
-    {
-      "id": "3",
-      "name": "SCL",
-      "x": 25,
-      "y": -12,
-      "pinType": "input"
-    },
-    {
-      "id": "4",
-      "name": "SDA",
-      "x": 25,
-      "y": 12,
-      "pinType": "bidirectional"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "ACOUST-5104",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=ACOUST-5104",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "SMD",
-    "packageCode": "LGA-8_MEMS",
     "mountingType": "SMD",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 1.27,
-    "dimensionsMm": {
-      "width": 5,
-      "height": 1.2,
-      "depth": 6
+    "footprint": "LGA-8_MEMS",
+    "defaultValue": "Acoustic Sensors Item 04 (ACOUST-5104)",
+    "defaultParams": {
+      "id": "acoust_04",
+      "name": "Acoustic Sensors Item 04 (ACOUST-5104)",
+      "mfr": "Knowles / TDK InvenSense",
+      "sensingPrinciple": "Capacitive Silicon MEMS Microphone Diaphragm",
+      "measurementParameter": "Sound Pressure Level (dBSPL)",
+      "measurementRange": "20 Hz to 20 kHz / 130 dBSPL",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "bodyDimensionsMm": {
-      "width": 4,
-      "depth": 5,
-      "height": 1.2
+    "datasheetRatings": {
+      "id": "acoust_04",
+      "name": "Acoustic Sensors Item 04 (ACOUST-5104)",
+      "mfr": "Knowles / TDK InvenSense",
+      "partNumber": "ACOUST-5104",
+      "series": "ACOUST",
+      "sensingPrinciple": "Capacitive Silicon MEMS Microphone Diaphragm",
+      "measurementParameter": "Sound Pressure Level (dBSPL)",
+      "measurementRange": "20 Hz to 20 kHz / 130 dBSPL",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "courtyardMm": {
-      "width": 6.5,
-      "depth": 7.5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "1",
+        "name": "VDD",
+        "x": -25,
+        "y": -18,
+        "pinType": "power"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": -0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "2",
+        "name": "GND",
+        "x": -25,
+        "y": -6,
+        "pinType": "power"
       },
       {
-        "pinId": "3",
-        "pinNumber": 3,
-        "xMm": 0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "3",
+        "name": "CLK",
+        "x": -25,
+        "y": 6,
+        "pinType": "input"
       },
       {
-        "pinId": "4",
-        "pinNumber": 4,
-        "xMm": 1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "4",
+        "name": "DATA",
+        "x": -25,
+        "y": 18,
+        "pinType": "output"
+      },
+      {
+        "id": "5",
+        "name": "L_R",
+        "x": 25,
+        "y": -18,
+        "pinType": "input"
+      },
+      {
+        "id": "6",
+        "name": "GND2",
+        "x": 25,
+        "y": -6,
+        "pinType": "power"
+      },
+      {
+        "id": "7",
+        "name": "GND3",
+        "x": 25,
+        "y": 6,
+        "pinType": "power"
+      },
+      {
+        "id": "8",
+        "name": "NC",
+        "x": 25,
+        "y": 18,
+        "pinType": "passive"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "SMD",
+      "packageCode": "LGA-8_MEMS",
+      "mountingType": "SMD",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 1.27,
+      "dimensionsMm": {
+        "width": 5,
+        "height": 1.2,
+        "depth": 6
+      },
+      "bodyDimensionsMm": {
+        "width": 4,
+        "depth": 5,
+        "height": 1.2
+      },
+      "courtyardMm": {
+        "width": 6.5,
+        "depth": 7.5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -1.9,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": -0.63,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "3",
+          "pinNumber": 3,
+          "xMm": 0.64,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "4",
+          "pinNumber": 4,
+          "xMm": 1.91,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "5",
+          "pinNumber": 5,
+          "xMm": 1.91,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "6",
+          "pinNumber": 6,
+          "xMm": 0.64,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "7",
+          "pinNumber": 7,
+          "xMm": -0.63,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "8",
+          "pinNumber": 8,
+          "xMm": -1.9,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Acoustic Sensors Item 04 (ACOUST-5104). Sensing Principle: Capacitive Silicon MEMS Microphone Diaphragm. Range: 20 Hz to 20 kHz / 130 dBSPL. Package: LGA-8_MEMS."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Acoustic Sensors Item 04 (ACOUST-5104). Sensing Principle: Capacitive Silicon MEMS Microphone Diaphragm. Range: 20 Hz to 20 kHz / 130 dBSPL. Package: LGA-8_MEMS."
-},
   {
-  "templateId": "sensor_51_acoust_05",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_ACOUSTIC",
-  "name": "Acoustic Sensors Item 05 (ACOUST-5105)",
-  "componentName": "Acoustic Sensors Item 05 (ACOUST-5105)",
-  "designatorPrefix": "MK",
-  "category": "sensors",
-  "subCategory": "Acoustic Sensors",
-  "familyType": "J. Acoustic Sensors",
-  "subType": "Acoustic Sensors",
-  "subSubType": "Acoustic Sensors Item 05 (ACOUST-5105)",
-  "series": "ACOUST",
-  "libraryTier": "real",
-  "manufacturer": "Knowles / TDK InvenSense",
-  "partNumber": "ACOUST-5105",
-  "manufacturerPartNumber": "ACOUST-5105",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=ACOUST-5105",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "SMD",
-  "mountingType": "SMD",
-  "footprint": "LGA-8_MEMS",
-  "defaultValue": "Acoustic Sensors Item 05 (ACOUST-5105)",
-  "defaultParams": {
-    "id": "acoust_05",
+    "templateId": "sensor_51_acoust_05",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_ACOUSTIC",
     "name": "Acoustic Sensors Item 05 (ACOUST-5105)",
-    "mfr": "Knowles / TDK InvenSense",
-    "sensingPrinciple": "Capacitive Silicon MEMS Microphone Diaphragm",
-    "measurementParameter": "Sound Pressure Level (dBSPL)",
-    "measurementRange": "20 Hz to 20 kHz / 130 dBSPL",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "datasheetRatings": {
-    "id": "acoust_05",
-    "name": "Acoustic Sensors Item 05 (ACOUST-5105)",
-    "mfr": "Knowles / TDK InvenSense",
+    "componentName": "Acoustic Sensors Item 05 (ACOUST-5105)",
+    "designatorPrefix": "MK",
+    "category": "sensors",
+    "subCategory": "Acoustic Sensors",
+    "familyType": "J. Acoustic Sensors",
+    "subType": "Acoustic Sensors",
+    "subSubType": "Acoustic Sensors Item 05 (ACOUST-5105)",
+    "series": "ACOUST",
+    "libraryTier": "real",
+    "manufacturer": "Knowles / TDK InvenSense",
     "partNumber": "ACOUST-5105",
-    "series": "ACOUST",
-    "sensingPrinciple": "Capacitive Silicon MEMS Microphone Diaphragm",
-    "measurementParameter": "Sound Pressure Level (dBSPL)",
-    "measurementRange": "20 Hz to 20 kHz / 130 dBSPL",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "VCC",
-      "x": -25,
-      "y": -12,
-      "pinType": "power"
-    },
-    {
-      "id": "2",
-      "name": "GND",
-      "x": -25,
-      "y": 12,
-      "pinType": "power"
-    },
-    {
-      "id": "3",
-      "name": "SCL",
-      "x": 25,
-      "y": -12,
-      "pinType": "input"
-    },
-    {
-      "id": "4",
-      "name": "SDA",
-      "x": 25,
-      "y": 12,
-      "pinType": "bidirectional"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "ACOUST-5105",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=ACOUST-5105",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "SMD",
-    "packageCode": "LGA-8_MEMS",
     "mountingType": "SMD",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 1.27,
-    "dimensionsMm": {
-      "width": 5,
-      "height": 1.2,
-      "depth": 6
+    "footprint": "LGA-8_MEMS",
+    "defaultValue": "Acoustic Sensors Item 05 (ACOUST-5105)",
+    "defaultParams": {
+      "id": "acoust_05",
+      "name": "Acoustic Sensors Item 05 (ACOUST-5105)",
+      "mfr": "Knowles / TDK InvenSense",
+      "sensingPrinciple": "Capacitive Silicon MEMS Microphone Diaphragm",
+      "measurementParameter": "Sound Pressure Level (dBSPL)",
+      "measurementRange": "20 Hz to 20 kHz / 130 dBSPL",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "bodyDimensionsMm": {
-      "width": 4,
-      "depth": 5,
-      "height": 1.2
+    "datasheetRatings": {
+      "id": "acoust_05",
+      "name": "Acoustic Sensors Item 05 (ACOUST-5105)",
+      "mfr": "Knowles / TDK InvenSense",
+      "partNumber": "ACOUST-5105",
+      "series": "ACOUST",
+      "sensingPrinciple": "Capacitive Silicon MEMS Microphone Diaphragm",
+      "measurementParameter": "Sound Pressure Level (dBSPL)",
+      "measurementRange": "20 Hz to 20 kHz / 130 dBSPL",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "courtyardMm": {
-      "width": 6.5,
-      "depth": 7.5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "1",
+        "name": "VDD",
+        "x": -25,
+        "y": -18,
+        "pinType": "power"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": -0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "2",
+        "name": "GND",
+        "x": -25,
+        "y": -6,
+        "pinType": "power"
       },
       {
-        "pinId": "3",
-        "pinNumber": 3,
-        "xMm": 0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "3",
+        "name": "CLK",
+        "x": -25,
+        "y": 6,
+        "pinType": "input"
       },
       {
-        "pinId": "4",
-        "pinNumber": 4,
-        "xMm": 1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "4",
+        "name": "DATA",
+        "x": -25,
+        "y": 18,
+        "pinType": "output"
+      },
+      {
+        "id": "5",
+        "name": "L_R",
+        "x": 25,
+        "y": -18,
+        "pinType": "input"
+      },
+      {
+        "id": "6",
+        "name": "GND2",
+        "x": 25,
+        "y": -6,
+        "pinType": "power"
+      },
+      {
+        "id": "7",
+        "name": "GND3",
+        "x": 25,
+        "y": 6,
+        "pinType": "power"
+      },
+      {
+        "id": "8",
+        "name": "NC",
+        "x": 25,
+        "y": 18,
+        "pinType": "passive"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "SMD",
+      "packageCode": "LGA-8_MEMS",
+      "mountingType": "SMD",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 1.27,
+      "dimensionsMm": {
+        "width": 5,
+        "height": 1.2,
+        "depth": 6
+      },
+      "bodyDimensionsMm": {
+        "width": 4,
+        "depth": 5,
+        "height": 1.2
+      },
+      "courtyardMm": {
+        "width": 6.5,
+        "depth": 7.5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -1.9,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": -0.63,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "3",
+          "pinNumber": 3,
+          "xMm": 0.64,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "4",
+          "pinNumber": 4,
+          "xMm": 1.91,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "5",
+          "pinNumber": 5,
+          "xMm": 1.91,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "6",
+          "pinNumber": 6,
+          "xMm": 0.64,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "7",
+          "pinNumber": 7,
+          "xMm": -0.63,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "8",
+          "pinNumber": 8,
+          "xMm": -1.9,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Acoustic Sensors Item 05 (ACOUST-5105). Sensing Principle: Capacitive Silicon MEMS Microphone Diaphragm. Range: 20 Hz to 20 kHz / 130 dBSPL. Package: LGA-8_MEMS."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Acoustic Sensors Item 05 (ACOUST-5105). Sensing Principle: Capacitive Silicon MEMS Microphone Diaphragm. Range: 20 Hz to 20 kHz / 130 dBSPL. Package: LGA-8_MEMS."
-},
   {
-  "templateId": "sensor_51_acoust_06",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_ACOUSTIC",
-  "name": "Acoustic Sensors Item 06 (ACOUST-5106)",
-  "componentName": "Acoustic Sensors Item 06 (ACOUST-5106)",
-  "designatorPrefix": "MK",
-  "category": "sensors",
-  "subCategory": "Acoustic Sensors",
-  "familyType": "J. Acoustic Sensors",
-  "subType": "Acoustic Sensors",
-  "subSubType": "Acoustic Sensors Item 06 (ACOUST-5106)",
-  "series": "ACOUST",
-  "libraryTier": "real",
-  "manufacturer": "Knowles / TDK InvenSense",
-  "partNumber": "ACOUST-5106",
-  "manufacturerPartNumber": "ACOUST-5106",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=ACOUST-5106",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "SMD",
-  "mountingType": "SMD",
-  "footprint": "LGA-8_MEMS",
-  "defaultValue": "Acoustic Sensors Item 06 (ACOUST-5106)",
-  "defaultParams": {
-    "id": "acoust_06",
+    "templateId": "sensor_51_acoust_06",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_ACOUSTIC",
     "name": "Acoustic Sensors Item 06 (ACOUST-5106)",
-    "mfr": "Knowles / TDK InvenSense",
-    "sensingPrinciple": "Capacitive Silicon MEMS Microphone Diaphragm",
-    "measurementParameter": "Sound Pressure Level (dBSPL)",
-    "measurementRange": "20 Hz to 20 kHz / 130 dBSPL",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "datasheetRatings": {
-    "id": "acoust_06",
-    "name": "Acoustic Sensors Item 06 (ACOUST-5106)",
-    "mfr": "Knowles / TDK InvenSense",
+    "componentName": "Acoustic Sensors Item 06 (ACOUST-5106)",
+    "designatorPrefix": "MK",
+    "category": "sensors",
+    "subCategory": "Acoustic Sensors",
+    "familyType": "J. Acoustic Sensors",
+    "subType": "Acoustic Sensors",
+    "subSubType": "Acoustic Sensors Item 06 (ACOUST-5106)",
+    "series": "ACOUST",
+    "libraryTier": "real",
+    "manufacturer": "Knowles / TDK InvenSense",
     "partNumber": "ACOUST-5106",
-    "series": "ACOUST",
-    "sensingPrinciple": "Capacitive Silicon MEMS Microphone Diaphragm",
-    "measurementParameter": "Sound Pressure Level (dBSPL)",
-    "measurementRange": "20 Hz to 20 kHz / 130 dBSPL",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "VCC",
-      "x": -25,
-      "y": -12,
-      "pinType": "power"
-    },
-    {
-      "id": "2",
-      "name": "GND",
-      "x": -25,
-      "y": 12,
-      "pinType": "power"
-    },
-    {
-      "id": "3",
-      "name": "SCL",
-      "x": 25,
-      "y": -12,
-      "pinType": "input"
-    },
-    {
-      "id": "4",
-      "name": "SDA",
-      "x": 25,
-      "y": 12,
-      "pinType": "bidirectional"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "ACOUST-5106",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=ACOUST-5106",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "SMD",
-    "packageCode": "LGA-8_MEMS",
     "mountingType": "SMD",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 1.27,
-    "dimensionsMm": {
-      "width": 5,
-      "height": 1.2,
-      "depth": 6
+    "footprint": "LGA-8_MEMS",
+    "defaultValue": "Acoustic Sensors Item 06 (ACOUST-5106)",
+    "defaultParams": {
+      "id": "acoust_06",
+      "name": "Acoustic Sensors Item 06 (ACOUST-5106)",
+      "mfr": "Knowles / TDK InvenSense",
+      "sensingPrinciple": "Capacitive Silicon MEMS Microphone Diaphragm",
+      "measurementParameter": "Sound Pressure Level (dBSPL)",
+      "measurementRange": "20 Hz to 20 kHz / 130 dBSPL",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "bodyDimensionsMm": {
-      "width": 4,
-      "depth": 5,
-      "height": 1.2
+    "datasheetRatings": {
+      "id": "acoust_06",
+      "name": "Acoustic Sensors Item 06 (ACOUST-5106)",
+      "mfr": "Knowles / TDK InvenSense",
+      "partNumber": "ACOUST-5106",
+      "series": "ACOUST",
+      "sensingPrinciple": "Capacitive Silicon MEMS Microphone Diaphragm",
+      "measurementParameter": "Sound Pressure Level (dBSPL)",
+      "measurementRange": "20 Hz to 20 kHz / 130 dBSPL",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "courtyardMm": {
-      "width": 6.5,
-      "depth": 7.5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "1",
+        "name": "VDD",
+        "x": -25,
+        "y": -18,
+        "pinType": "power"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": -0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "2",
+        "name": "GND",
+        "x": -25,
+        "y": -6,
+        "pinType": "power"
       },
       {
-        "pinId": "3",
-        "pinNumber": 3,
-        "xMm": 0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "3",
+        "name": "CLK",
+        "x": -25,
+        "y": 6,
+        "pinType": "input"
       },
       {
-        "pinId": "4",
-        "pinNumber": 4,
-        "xMm": 1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "4",
+        "name": "DATA",
+        "x": -25,
+        "y": 18,
+        "pinType": "output"
+      },
+      {
+        "id": "5",
+        "name": "L_R",
+        "x": 25,
+        "y": -18,
+        "pinType": "input"
+      },
+      {
+        "id": "6",
+        "name": "GND2",
+        "x": 25,
+        "y": -6,
+        "pinType": "power"
+      },
+      {
+        "id": "7",
+        "name": "GND3",
+        "x": 25,
+        "y": 6,
+        "pinType": "power"
+      },
+      {
+        "id": "8",
+        "name": "NC",
+        "x": 25,
+        "y": 18,
+        "pinType": "passive"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "SMD",
+      "packageCode": "LGA-8_MEMS",
+      "mountingType": "SMD",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 1.27,
+      "dimensionsMm": {
+        "width": 5,
+        "height": 1.2,
+        "depth": 6
+      },
+      "bodyDimensionsMm": {
+        "width": 4,
+        "depth": 5,
+        "height": 1.2
+      },
+      "courtyardMm": {
+        "width": 6.5,
+        "depth": 7.5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -1.9,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": -0.63,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "3",
+          "pinNumber": 3,
+          "xMm": 0.64,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "4",
+          "pinNumber": 4,
+          "xMm": 1.91,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "5",
+          "pinNumber": 5,
+          "xMm": 1.91,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "6",
+          "pinNumber": 6,
+          "xMm": 0.64,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "7",
+          "pinNumber": 7,
+          "xMm": -0.63,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "8",
+          "pinNumber": 8,
+          "xMm": -1.9,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Acoustic Sensors Item 06 (ACOUST-5106). Sensing Principle: Capacitive Silicon MEMS Microphone Diaphragm. Range: 20 Hz to 20 kHz / 130 dBSPL. Package: LGA-8_MEMS."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Acoustic Sensors Item 06 (ACOUST-5106). Sensing Principle: Capacitive Silicon MEMS Microphone Diaphragm. Range: 20 Hz to 20 kHz / 130 dBSPL. Package: LGA-8_MEMS."
-},
   {
-  "templateId": "sensor_51_acoust_07",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_ACOUSTIC",
-  "name": "Acoustic Sensors Item 07 (ACOUST-5107)",
-  "componentName": "Acoustic Sensors Item 07 (ACOUST-5107)",
-  "designatorPrefix": "MK",
-  "category": "sensors",
-  "subCategory": "Acoustic Sensors",
-  "familyType": "J. Acoustic Sensors",
-  "subType": "Acoustic Sensors",
-  "subSubType": "Acoustic Sensors Item 07 (ACOUST-5107)",
-  "series": "ACOUST",
-  "libraryTier": "real",
-  "manufacturer": "Knowles / TDK InvenSense",
-  "partNumber": "ACOUST-5107",
-  "manufacturerPartNumber": "ACOUST-5107",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=ACOUST-5107",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "SMD",
-  "mountingType": "SMD",
-  "footprint": "LGA-8_MEMS",
-  "defaultValue": "Acoustic Sensors Item 07 (ACOUST-5107)",
-  "defaultParams": {
-    "id": "acoust_07",
+    "templateId": "sensor_51_acoust_07",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_ACOUSTIC",
     "name": "Acoustic Sensors Item 07 (ACOUST-5107)",
-    "mfr": "Knowles / TDK InvenSense",
-    "sensingPrinciple": "Capacitive Silicon MEMS Microphone Diaphragm",
-    "measurementParameter": "Sound Pressure Level (dBSPL)",
-    "measurementRange": "20 Hz to 20 kHz / 130 dBSPL",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "datasheetRatings": {
-    "id": "acoust_07",
-    "name": "Acoustic Sensors Item 07 (ACOUST-5107)",
-    "mfr": "Knowles / TDK InvenSense",
+    "componentName": "Acoustic Sensors Item 07 (ACOUST-5107)",
+    "designatorPrefix": "MK",
+    "category": "sensors",
+    "subCategory": "Acoustic Sensors",
+    "familyType": "J. Acoustic Sensors",
+    "subType": "Acoustic Sensors",
+    "subSubType": "Acoustic Sensors Item 07 (ACOUST-5107)",
+    "series": "ACOUST",
+    "libraryTier": "real",
+    "manufacturer": "Knowles / TDK InvenSense",
     "partNumber": "ACOUST-5107",
-    "series": "ACOUST",
-    "sensingPrinciple": "Capacitive Silicon MEMS Microphone Diaphragm",
-    "measurementParameter": "Sound Pressure Level (dBSPL)",
-    "measurementRange": "20 Hz to 20 kHz / 130 dBSPL",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "VCC",
-      "x": -25,
-      "y": -12,
-      "pinType": "power"
-    },
-    {
-      "id": "2",
-      "name": "GND",
-      "x": -25,
-      "y": 12,
-      "pinType": "power"
-    },
-    {
-      "id": "3",
-      "name": "SCL",
-      "x": 25,
-      "y": -12,
-      "pinType": "input"
-    },
-    {
-      "id": "4",
-      "name": "SDA",
-      "x": 25,
-      "y": 12,
-      "pinType": "bidirectional"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "ACOUST-5107",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=ACOUST-5107",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "SMD",
-    "packageCode": "LGA-8_MEMS",
     "mountingType": "SMD",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 1.27,
-    "dimensionsMm": {
-      "width": 5,
-      "height": 1.2,
-      "depth": 6
+    "footprint": "LGA-8_MEMS",
+    "defaultValue": "Acoustic Sensors Item 07 (ACOUST-5107)",
+    "defaultParams": {
+      "id": "acoust_07",
+      "name": "Acoustic Sensors Item 07 (ACOUST-5107)",
+      "mfr": "Knowles / TDK InvenSense",
+      "sensingPrinciple": "Capacitive Silicon MEMS Microphone Diaphragm",
+      "measurementParameter": "Sound Pressure Level (dBSPL)",
+      "measurementRange": "20 Hz to 20 kHz / 130 dBSPL",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "bodyDimensionsMm": {
-      "width": 4,
-      "depth": 5,
-      "height": 1.2
+    "datasheetRatings": {
+      "id": "acoust_07",
+      "name": "Acoustic Sensors Item 07 (ACOUST-5107)",
+      "mfr": "Knowles / TDK InvenSense",
+      "partNumber": "ACOUST-5107",
+      "series": "ACOUST",
+      "sensingPrinciple": "Capacitive Silicon MEMS Microphone Diaphragm",
+      "measurementParameter": "Sound Pressure Level (dBSPL)",
+      "measurementRange": "20 Hz to 20 kHz / 130 dBSPL",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "courtyardMm": {
-      "width": 6.5,
-      "depth": 7.5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "1",
+        "name": "VDD",
+        "x": -25,
+        "y": -18,
+        "pinType": "power"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": -0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "2",
+        "name": "GND",
+        "x": -25,
+        "y": -6,
+        "pinType": "power"
       },
       {
-        "pinId": "3",
-        "pinNumber": 3,
-        "xMm": 0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "3",
+        "name": "CLK",
+        "x": -25,
+        "y": 6,
+        "pinType": "input"
       },
       {
-        "pinId": "4",
-        "pinNumber": 4,
-        "xMm": 1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "4",
+        "name": "DATA",
+        "x": -25,
+        "y": 18,
+        "pinType": "output"
+      },
+      {
+        "id": "5",
+        "name": "L_R",
+        "x": 25,
+        "y": -18,
+        "pinType": "input"
+      },
+      {
+        "id": "6",
+        "name": "GND2",
+        "x": 25,
+        "y": -6,
+        "pinType": "power"
+      },
+      {
+        "id": "7",
+        "name": "GND3",
+        "x": 25,
+        "y": 6,
+        "pinType": "power"
+      },
+      {
+        "id": "8",
+        "name": "NC",
+        "x": 25,
+        "y": 18,
+        "pinType": "passive"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "SMD",
+      "packageCode": "LGA-8_MEMS",
+      "mountingType": "SMD",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 1.27,
+      "dimensionsMm": {
+        "width": 5,
+        "height": 1.2,
+        "depth": 6
+      },
+      "bodyDimensionsMm": {
+        "width": 4,
+        "depth": 5,
+        "height": 1.2
+      },
+      "courtyardMm": {
+        "width": 6.5,
+        "depth": 7.5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -1.9,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": -0.63,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "3",
+          "pinNumber": 3,
+          "xMm": 0.64,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "4",
+          "pinNumber": 4,
+          "xMm": 1.91,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "5",
+          "pinNumber": 5,
+          "xMm": 1.91,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "6",
+          "pinNumber": 6,
+          "xMm": 0.64,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "7",
+          "pinNumber": 7,
+          "xMm": -0.63,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "8",
+          "pinNumber": 8,
+          "xMm": -1.9,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Acoustic Sensors Item 07 (ACOUST-5107). Sensing Principle: Capacitive Silicon MEMS Microphone Diaphragm. Range: 20 Hz to 20 kHz / 130 dBSPL. Package: LGA-8_MEMS."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Acoustic Sensors Item 07 (ACOUST-5107). Sensing Principle: Capacitive Silicon MEMS Microphone Diaphragm. Range: 20 Hz to 20 kHz / 130 dBSPL. Package: LGA-8_MEMS."
-},
   {
-  "templateId": "sensor_51_acoust_08",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_ACOUSTIC",
-  "name": "Acoustic Sensors Item 08 (ACOUST-5108)",
-  "componentName": "Acoustic Sensors Item 08 (ACOUST-5108)",
-  "designatorPrefix": "MK",
-  "category": "sensors",
-  "subCategory": "Acoustic Sensors",
-  "familyType": "J. Acoustic Sensors",
-  "subType": "Acoustic Sensors",
-  "subSubType": "Acoustic Sensors Item 08 (ACOUST-5108)",
-  "series": "ACOUST",
-  "libraryTier": "real",
-  "manufacturer": "Knowles / TDK InvenSense",
-  "partNumber": "ACOUST-5108",
-  "manufacturerPartNumber": "ACOUST-5108",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=ACOUST-5108",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "SMD",
-  "mountingType": "SMD",
-  "footprint": "LGA-8_MEMS",
-  "defaultValue": "Acoustic Sensors Item 08 (ACOUST-5108)",
-  "defaultParams": {
-    "id": "acoust_08",
+    "templateId": "sensor_51_acoust_08",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_ACOUSTIC",
     "name": "Acoustic Sensors Item 08 (ACOUST-5108)",
-    "mfr": "Knowles / TDK InvenSense",
-    "sensingPrinciple": "Capacitive Silicon MEMS Microphone Diaphragm",
-    "measurementParameter": "Sound Pressure Level (dBSPL)",
-    "measurementRange": "20 Hz to 20 kHz / 130 dBSPL",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "datasheetRatings": {
-    "id": "acoust_08",
-    "name": "Acoustic Sensors Item 08 (ACOUST-5108)",
-    "mfr": "Knowles / TDK InvenSense",
+    "componentName": "Acoustic Sensors Item 08 (ACOUST-5108)",
+    "designatorPrefix": "MK",
+    "category": "sensors",
+    "subCategory": "Acoustic Sensors",
+    "familyType": "J. Acoustic Sensors",
+    "subType": "Acoustic Sensors",
+    "subSubType": "Acoustic Sensors Item 08 (ACOUST-5108)",
+    "series": "ACOUST",
+    "libraryTier": "real",
+    "manufacturer": "Knowles / TDK InvenSense",
     "partNumber": "ACOUST-5108",
-    "series": "ACOUST",
-    "sensingPrinciple": "Capacitive Silicon MEMS Microphone Diaphragm",
-    "measurementParameter": "Sound Pressure Level (dBSPL)",
-    "measurementRange": "20 Hz to 20 kHz / 130 dBSPL",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "VCC",
-      "x": -25,
-      "y": -12,
-      "pinType": "power"
-    },
-    {
-      "id": "2",
-      "name": "GND",
-      "x": -25,
-      "y": 12,
-      "pinType": "power"
-    },
-    {
-      "id": "3",
-      "name": "SCL",
-      "x": 25,
-      "y": -12,
-      "pinType": "input"
-    },
-    {
-      "id": "4",
-      "name": "SDA",
-      "x": 25,
-      "y": 12,
-      "pinType": "bidirectional"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "ACOUST-5108",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=ACOUST-5108",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "SMD",
-    "packageCode": "LGA-8_MEMS",
     "mountingType": "SMD",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 1.27,
-    "dimensionsMm": {
-      "width": 5,
-      "height": 1.2,
-      "depth": 6
+    "footprint": "LGA-8_MEMS",
+    "defaultValue": "Acoustic Sensors Item 08 (ACOUST-5108)",
+    "defaultParams": {
+      "id": "acoust_08",
+      "name": "Acoustic Sensors Item 08 (ACOUST-5108)",
+      "mfr": "Knowles / TDK InvenSense",
+      "sensingPrinciple": "Capacitive Silicon MEMS Microphone Diaphragm",
+      "measurementParameter": "Sound Pressure Level (dBSPL)",
+      "measurementRange": "20 Hz to 20 kHz / 130 dBSPL",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "bodyDimensionsMm": {
-      "width": 4,
-      "depth": 5,
-      "height": 1.2
+    "datasheetRatings": {
+      "id": "acoust_08",
+      "name": "Acoustic Sensors Item 08 (ACOUST-5108)",
+      "mfr": "Knowles / TDK InvenSense",
+      "partNumber": "ACOUST-5108",
+      "series": "ACOUST",
+      "sensingPrinciple": "Capacitive Silicon MEMS Microphone Diaphragm",
+      "measurementParameter": "Sound Pressure Level (dBSPL)",
+      "measurementRange": "20 Hz to 20 kHz / 130 dBSPL",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "courtyardMm": {
-      "width": 6.5,
-      "depth": 7.5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "1",
+        "name": "VDD",
+        "x": -25,
+        "y": -18,
+        "pinType": "power"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": -0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "2",
+        "name": "GND",
+        "x": -25,
+        "y": -6,
+        "pinType": "power"
       },
       {
-        "pinId": "3",
-        "pinNumber": 3,
-        "xMm": 0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "3",
+        "name": "CLK",
+        "x": -25,
+        "y": 6,
+        "pinType": "input"
       },
       {
-        "pinId": "4",
-        "pinNumber": 4,
-        "xMm": 1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "4",
+        "name": "DATA",
+        "x": -25,
+        "y": 18,
+        "pinType": "output"
+      },
+      {
+        "id": "5",
+        "name": "L_R",
+        "x": 25,
+        "y": -18,
+        "pinType": "input"
+      },
+      {
+        "id": "6",
+        "name": "GND2",
+        "x": 25,
+        "y": -6,
+        "pinType": "power"
+      },
+      {
+        "id": "7",
+        "name": "GND3",
+        "x": 25,
+        "y": 6,
+        "pinType": "power"
+      },
+      {
+        "id": "8",
+        "name": "NC",
+        "x": 25,
+        "y": 18,
+        "pinType": "passive"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "SMD",
+      "packageCode": "LGA-8_MEMS",
+      "mountingType": "SMD",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 1.27,
+      "dimensionsMm": {
+        "width": 5,
+        "height": 1.2,
+        "depth": 6
+      },
+      "bodyDimensionsMm": {
+        "width": 4,
+        "depth": 5,
+        "height": 1.2
+      },
+      "courtyardMm": {
+        "width": 6.5,
+        "depth": 7.5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -1.9,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": -0.63,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "3",
+          "pinNumber": 3,
+          "xMm": 0.64,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "4",
+          "pinNumber": 4,
+          "xMm": 1.91,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "5",
+          "pinNumber": 5,
+          "xMm": 1.91,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "6",
+          "pinNumber": 6,
+          "xMm": 0.64,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "7",
+          "pinNumber": 7,
+          "xMm": -0.63,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "8",
+          "pinNumber": 8,
+          "xMm": -1.9,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Acoustic Sensors Item 08 (ACOUST-5108). Sensing Principle: Capacitive Silicon MEMS Microphone Diaphragm. Range: 20 Hz to 20 kHz / 130 dBSPL. Package: LGA-8_MEMS."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Acoustic Sensors Item 08 (ACOUST-5108). Sensing Principle: Capacitive Silicon MEMS Microphone Diaphragm. Range: 20 Hz to 20 kHz / 130 dBSPL. Package: LGA-8_MEMS."
-},
   {
-  "templateId": "sensor_51_acoust_09",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_ACOUSTIC",
-  "name": "Acoustic Sensors Item 09 (ACOUST-5109)",
-  "componentName": "Acoustic Sensors Item 09 (ACOUST-5109)",
-  "designatorPrefix": "MK",
-  "category": "sensors",
-  "subCategory": "Acoustic Sensors",
-  "familyType": "J. Acoustic Sensors",
-  "subType": "Acoustic Sensors",
-  "subSubType": "Acoustic Sensors Item 09 (ACOUST-5109)",
-  "series": "ACOUST",
-  "libraryTier": "real",
-  "manufacturer": "Knowles / TDK InvenSense",
-  "partNumber": "ACOUST-5109",
-  "manufacturerPartNumber": "ACOUST-5109",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=ACOUST-5109",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "SMD",
-  "mountingType": "SMD",
-  "footprint": "LGA-8_MEMS",
-  "defaultValue": "Acoustic Sensors Item 09 (ACOUST-5109)",
-  "defaultParams": {
-    "id": "acoust_09",
+    "templateId": "sensor_51_acoust_09",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_ACOUSTIC",
     "name": "Acoustic Sensors Item 09 (ACOUST-5109)",
-    "mfr": "Knowles / TDK InvenSense",
-    "sensingPrinciple": "Capacitive Silicon MEMS Microphone Diaphragm",
-    "measurementParameter": "Sound Pressure Level (dBSPL)",
-    "measurementRange": "20 Hz to 20 kHz / 130 dBSPL",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "datasheetRatings": {
-    "id": "acoust_09",
-    "name": "Acoustic Sensors Item 09 (ACOUST-5109)",
-    "mfr": "Knowles / TDK InvenSense",
+    "componentName": "Acoustic Sensors Item 09 (ACOUST-5109)",
+    "designatorPrefix": "MK",
+    "category": "sensors",
+    "subCategory": "Acoustic Sensors",
+    "familyType": "J. Acoustic Sensors",
+    "subType": "Acoustic Sensors",
+    "subSubType": "Acoustic Sensors Item 09 (ACOUST-5109)",
+    "series": "ACOUST",
+    "libraryTier": "real",
+    "manufacturer": "Knowles / TDK InvenSense",
     "partNumber": "ACOUST-5109",
-    "series": "ACOUST",
-    "sensingPrinciple": "Capacitive Silicon MEMS Microphone Diaphragm",
-    "measurementParameter": "Sound Pressure Level (dBSPL)",
-    "measurementRange": "20 Hz to 20 kHz / 130 dBSPL",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "VCC",
-      "x": -25,
-      "y": -12,
-      "pinType": "power"
-    },
-    {
-      "id": "2",
-      "name": "GND",
-      "x": -25,
-      "y": 12,
-      "pinType": "power"
-    },
-    {
-      "id": "3",
-      "name": "SCL",
-      "x": 25,
-      "y": -12,
-      "pinType": "input"
-    },
-    {
-      "id": "4",
-      "name": "SDA",
-      "x": 25,
-      "y": 12,
-      "pinType": "bidirectional"
-    }
-  ],
-  "physicalSpec": {
+    "manufacturerPartNumber": "ACOUST-5109",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=ACOUST-5109",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "SMD",
-    "packageCode": "LGA-8_MEMS",
     "mountingType": "SMD",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 1.27,
-    "dimensionsMm": {
-      "width": 5,
-      "height": 1.2,
-      "depth": 6
+    "footprint": "LGA-8_MEMS",
+    "defaultValue": "Acoustic Sensors Item 09 (ACOUST-5109)",
+    "defaultParams": {
+      "id": "acoust_09",
+      "name": "Acoustic Sensors Item 09 (ACOUST-5109)",
+      "mfr": "Knowles / TDK InvenSense",
+      "sensingPrinciple": "Capacitive Silicon MEMS Microphone Diaphragm",
+      "measurementParameter": "Sound Pressure Level (dBSPL)",
+      "measurementRange": "20 Hz to 20 kHz / 130 dBSPL",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "bodyDimensionsMm": {
-      "width": 4,
-      "depth": 5,
-      "height": 1.2
+    "datasheetRatings": {
+      "id": "acoust_09",
+      "name": "Acoustic Sensors Item 09 (ACOUST-5109)",
+      "mfr": "Knowles / TDK InvenSense",
+      "partNumber": "ACOUST-5109",
+      "series": "ACOUST",
+      "sensingPrinciple": "Capacitive Silicon MEMS Microphone Diaphragm",
+      "measurementParameter": "Sound Pressure Level (dBSPL)",
+      "measurementRange": "20 Hz to 20 kHz / 130 dBSPL",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "courtyardMm": {
-      "width": 6.5,
-      "depth": 7.5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "1",
+        "name": "VDD",
+        "x": -25,
+        "y": -18,
+        "pinType": "power"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": -0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "2",
+        "name": "GND",
+        "x": -25,
+        "y": -6,
+        "pinType": "power"
       },
       {
-        "pinId": "3",
-        "pinNumber": 3,
-        "xMm": 0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "3",
+        "name": "CLK",
+        "x": -25,
+        "y": 6,
+        "pinType": "input"
       },
       {
-        "pinId": "4",
-        "pinNumber": 4,
-        "xMm": 1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "4",
+        "name": "DATA",
+        "x": -25,
+        "y": 18,
+        "pinType": "output"
+      },
+      {
+        "id": "5",
+        "name": "L_R",
+        "x": 25,
+        "y": -18,
+        "pinType": "input"
+      },
+      {
+        "id": "6",
+        "name": "GND2",
+        "x": 25,
+        "y": -6,
+        "pinType": "power"
+      },
+      {
+        "id": "7",
+        "name": "GND3",
+        "x": 25,
+        "y": 6,
+        "pinType": "power"
+      },
+      {
+        "id": "8",
+        "name": "NC",
+        "x": 25,
+        "y": 18,
+        "pinType": "passive"
       }
-    ]
+    ],
+    "physicalSpec": {
+      "packageType": "SMD",
+      "packageCode": "LGA-8_MEMS",
+      "mountingType": "SMD",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 1.27,
+      "dimensionsMm": {
+        "width": 5,
+        "height": 1.2,
+        "depth": 6
+      },
+      "bodyDimensionsMm": {
+        "width": 4,
+        "depth": 5,
+        "height": 1.2
+      },
+      "courtyardMm": {
+        "width": 6.5,
+        "depth": 7.5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -1.9,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": -0.63,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "3",
+          "pinNumber": 3,
+          "xMm": 0.64,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "4",
+          "pinNumber": 4,
+          "xMm": 1.91,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "5",
+          "pinNumber": 5,
+          "xMm": 1.91,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "6",
+          "pinNumber": 6,
+          "xMm": 0.64,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "7",
+          "pinNumber": 7,
+          "xMm": -0.63,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "8",
+          "pinNumber": 8,
+          "xMm": -1.9,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Acoustic Sensors Item 09 (ACOUST-5109). Sensing Principle: Capacitive Silicon MEMS Microphone Diaphragm. Range: 20 Hz to 20 kHz / 130 dBSPL. Package: LGA-8_MEMS."
   },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Acoustic Sensors Item 09 (ACOUST-5109). Sensing Principle: Capacitive Silicon MEMS Microphone Diaphragm. Range: 20 Hz to 20 kHz / 130 dBSPL. Package: LGA-8_MEMS."
-},
   {
-  "templateId": "sensor_51_acoust_10",
-  "category25Id": "sensors_transducers",
-  "type": "SENSOR_ACOUSTIC",
-  "name": "Acoustic Sensors Item 10 (ACOUST-5110)",
-  "componentName": "Acoustic Sensors Item 10 (ACOUST-5110)",
-  "designatorPrefix": "MK",
-  "category": "sensors",
-  "subCategory": "Acoustic Sensors",
-  "familyType": "J. Acoustic Sensors",
-  "subType": "Acoustic Sensors",
-  "subSubType": "Acoustic Sensors Item 10 (ACOUST-5110)",
-  "series": "ACOUST",
-  "libraryTier": "real",
-  "manufacturer": "Knowles / TDK InvenSense",
-  "partNumber": "ACOUST-5110",
-  "manufacturerPartNumber": "ACOUST-5110",
-  "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=ACOUST-5110",
-  "source": "IPC / Manufacturer Datasheet",
-  "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
-  "simulationStatus": "behavioral",
-  "packageType": "SMD",
-  "mountingType": "SMD",
-  "footprint": "LGA-8_MEMS",
-  "defaultValue": "Acoustic Sensors Item 10 (ACOUST-5110)",
-  "defaultParams": {
-    "id": "acoust_10",
+    "templateId": "sensor_51_acoust_10",
+    "category25Id": "sensors_transducers",
+    "type": "SENSOR_ACOUSTIC",
     "name": "Acoustic Sensors Item 10 (ACOUST-5110)",
-    "mfr": "Knowles / TDK InvenSense",
-    "sensingPrinciple": "Capacitive Silicon MEMS Microphone Diaphragm",
-    "measurementParameter": "Sound Pressure Level (dBSPL)",
-    "measurementRange": "20 Hz to 20 kHz / 130 dBSPL",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "datasheetRatings": {
-    "id": "acoust_10",
-    "name": "Acoustic Sensors Item 10 (ACOUST-5110)",
-    "mfr": "Knowles / TDK InvenSense",
-    "partNumber": "ACOUST-5110",
+    "componentName": "Acoustic Sensors Item 10 (ACOUST-5110)",
+    "designatorPrefix": "MK",
+    "category": "sensors",
+    "subCategory": "Acoustic Sensors",
+    "familyType": "J. Acoustic Sensors",
+    "subType": "Acoustic Sensors",
+    "subSubType": "Acoustic Sensors Item 10 (ACOUST-5110)",
     "series": "ACOUST",
-    "sensingPrinciple": "Capacitive Silicon MEMS Microphone Diaphragm",
-    "measurementParameter": "Sound Pressure Level (dBSPL)",
-    "measurementRange": "20 Hz to 20 kHz / 130 dBSPL",
-    "sensitivity": "Standard Nominal",
-    "accuracy": "±0.5% FS",
-    "resolution": "16-bit / 0.01 units",
-    "repeatability": "±0.1% FS",
-    "linearity": "±0.2% FS",
-    "hysteresis": "±0.1% FS",
-    "responseTime": "10 ms",
-    "samplingRateHz": 100,
-    "operatingTempMinC": -40,
-    "operatingTempMaxC": 125,
-    "supplyVoltageV": 3.3,
-    "supplyCurrentMa": 5,
-    "outputType": "I2C / Digital",
-    "interfaceProtocol": "I2C",
-    "pkg": "LGA-8_MEMS",
-    "mt": "SMD"
-  },
-  "pins": [
-    {
-      "id": "1",
-      "name": "VCC",
-      "x": -25,
-      "y": -12,
-      "pinType": "power"
-    },
-    {
-      "id": "2",
-      "name": "GND",
-      "x": -25,
-      "y": 12,
-      "pinType": "power"
-    },
-    {
-      "id": "3",
-      "name": "SCL",
-      "x": 25,
-      "y": -12,
-      "pinType": "input"
-    },
-    {
-      "id": "4",
-      "name": "SDA",
-      "x": 25,
-      "y": 12,
-      "pinType": "bidirectional"
-    }
-  ],
-  "physicalSpec": {
+    "libraryTier": "real",
+    "manufacturer": "Knowles / TDK InvenSense",
+    "partNumber": "ACOUST-5110",
+    "manufacturerPartNumber": "ACOUST-5110",
+    "datasheetUrl": "https://www.alldatasheet.com/view.jsp?Searchword=ACOUST-5110",
+    "source": "IPC / Manufacturer Datasheet",
+    "simulationModel": "Sensor Transducer Behavioral MNA Simulation Model",
+    "simulationStatus": "behavioral",
     "packageType": "SMD",
-    "packageCode": "LGA-8_MEMS",
     "mountingType": "SMD",
-    "placementClass": "single-semiconductor",
-    "pinPitchMm": 1.27,
-    "dimensionsMm": {
-      "width": 5,
-      "height": 1.2,
-      "depth": 6
+    "footprint": "LGA-8_MEMS",
+    "defaultValue": "Acoustic Sensors Item 10 (ACOUST-5110)",
+    "defaultParams": {
+      "id": "acoust_10",
+      "name": "Acoustic Sensors Item 10 (ACOUST-5110)",
+      "mfr": "Knowles / TDK InvenSense",
+      "sensingPrinciple": "Capacitive Silicon MEMS Microphone Diaphragm",
+      "measurementParameter": "Sound Pressure Level (dBSPL)",
+      "measurementRange": "20 Hz to 20 kHz / 130 dBSPL",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "bodyDimensionsMm": {
-      "width": 4,
-      "depth": 5,
-      "height": 1.2
+    "datasheetRatings": {
+      "id": "acoust_10",
+      "name": "Acoustic Sensors Item 10 (ACOUST-5110)",
+      "mfr": "Knowles / TDK InvenSense",
+      "partNumber": "ACOUST-5110",
+      "series": "ACOUST",
+      "sensingPrinciple": "Capacitive Silicon MEMS Microphone Diaphragm",
+      "measurementParameter": "Sound Pressure Level (dBSPL)",
+      "measurementRange": "20 Hz to 20 kHz / 130 dBSPL",
+      "sensitivity": "Standard Nominal",
+      "accuracy": "±0.5% FS",
+      "resolution": "16-bit / 0.01 units",
+      "repeatability": "±0.1% FS",
+      "linearity": "±0.2% FS",
+      "hysteresis": "±0.1% FS",
+      "responseTime": "10 ms",
+      "samplingRateHz": 100,
+      "operatingTempMinC": -40,
+      "operatingTempMaxC": 125,
+      "supplyVoltageV": 3.3,
+      "supplyCurrentMa": 5,
+      "outputType": "I2C / Digital",
+      "interfaceProtocol": "I2C",
+      "pkg": "LGA-8_MEMS",
+      "mt": "SMD"
     },
-    "courtyardMm": {
-      "width": 6.5,
-      "depth": 7.5,
-      "margin": 0.5
-    },
-    "pads": [
+    "pins": [
       {
-        "pinId": "1",
-        "pinNumber": 1,
-        "xMm": -1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "1",
+        "name": "VDD",
+        "x": -25,
+        "y": -18,
+        "pinType": "power"
       },
       {
-        "pinId": "2",
-        "pinNumber": 2,
-        "xMm": -0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "2",
+        "name": "GND",
+        "x": -25,
+        "y": -6,
+        "pinType": "power"
       },
       {
-        "pinId": "3",
-        "pinNumber": 3,
-        "xMm": 0.64,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "3",
+        "name": "CLK",
+        "x": -25,
+        "y": 6,
+        "pinType": "input"
       },
       {
-        "pinId": "4",
-        "pinNumber": 4,
-        "xMm": 1.91,
-        "yMm": 0,
-        "drillMm": 0,
-        "padDiameterMm": 1.2,
-        "shape": "rect"
+        "id": "4",
+        "name": "DATA",
+        "x": -25,
+        "y": 18,
+        "pinType": "output"
+      },
+      {
+        "id": "5",
+        "name": "L_R",
+        "x": 25,
+        "y": -18,
+        "pinType": "input"
+      },
+      {
+        "id": "6",
+        "name": "GND2",
+        "x": 25,
+        "y": -6,
+        "pinType": "power"
+      },
+      {
+        "id": "7",
+        "name": "GND3",
+        "x": 25,
+        "y": 6,
+        "pinType": "power"
+      },
+      {
+        "id": "8",
+        "name": "NC",
+        "x": 25,
+        "y": 18,
+        "pinType": "passive"
       }
-    ]
-  },
-  "width": 80,
-  "height": 60,
-  "symbolSvg": "sensor",
-  "description": "Acoustic Sensors Item 10 (ACOUST-5110). Sensing Principle: Capacitive Silicon MEMS Microphone Diaphragm. Range: 20 Hz to 20 kHz / 130 dBSPL. Package: LGA-8_MEMS."
-},
+    ],
+    "physicalSpec": {
+      "packageType": "SMD",
+      "packageCode": "LGA-8_MEMS",
+      "mountingType": "SMD",
+      "placementClass": "single-semiconductor",
+      "pinPitchMm": 1.27,
+      "dimensionsMm": {
+        "width": 5,
+        "height": 1.2,
+        "depth": 6
+      },
+      "bodyDimensionsMm": {
+        "width": 4,
+        "depth": 5,
+        "height": 1.2
+      },
+      "courtyardMm": {
+        "width": 6.5,
+        "depth": 7.5,
+        "margin": 0.5
+      },
+      "pads": [
+        {
+          "pinId": "1",
+          "pinNumber": 1,
+          "xMm": -1.9,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "2",
+          "pinNumber": 2,
+          "xMm": -0.63,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "3",
+          "pinNumber": 3,
+          "xMm": 0.64,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "4",
+          "pinNumber": 4,
+          "xMm": 1.91,
+          "yMm": -2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "5",
+          "pinNumber": 5,
+          "xMm": 1.91,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "6",
+          "pinNumber": 6,
+          "xMm": 0.64,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "7",
+          "pinNumber": 7,
+          "xMm": -0.63,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        },
+        {
+          "pinId": "8",
+          "pinNumber": 8,
+          "xMm": -1.9,
+          "yMm": 2.1,
+          "drillMm": 0,
+          "padDiameterMm": 0.75,
+          "shape": "rect"
+        }
+      ]
+    },
+    "width": 80,
+    "height": 60,
+    "symbolSvg": "sensor",
+    "description": "Acoustic Sensors Item 10 (ACOUST-5110). Sensing Principle: Capacitive Silicon MEMS Microphone Diaphragm. Range: 20 Hz to 20 kHz / 130 dBSPL. Package: LGA-8_MEMS."
+  }
 ];
 
 export const SENSOR_SECTION_52_ENTRIES: ComponentTaxonomyEntry[] = [

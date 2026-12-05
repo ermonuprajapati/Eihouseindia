@@ -1,6 +1,11 @@
 import { CircuitComponent, PhysicalSpec } from '../types';
 import { resolvePhysicalSpec, resolveComponentMetadata, buildInlinePads } from './component-physical-registry';
+import { getCategory25ForComponent } from './component-categories-25';
 import { MASTER_TAXONOMY_ENTRIES, getTaxonomyEntryById } from './taxonomy';
+import {
+  enforceCatalogDatasheetStandard,
+  getCatalogDatasheetId,
+} from '@/modules/datasheets/catalog-datasheet-resolver';
 
 import type { ComponentTemplate } from './taxonomy/types';
 export type { ComponentTemplate };
@@ -466,8 +471,8 @@ export const COMPONENT_CATALOG: ComponentTemplate[] = [
       { id: 'reset', name: 'RESET', x: 30, y: 7, pinType: 'input' },
       { id: 'dio0', name: 'DIO0', x: 30, y: 20, pinType: 'bidirectional' },
     ],
-    footprint: 'Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical',
-    model3d: 'header_2pin_2.54mm',
+    footprint: 'Connector_PinHeader_2.54mm:PinHeader_2x04_P2.54mm_Vertical',
+    model3d: 'header_2x4_2.54mm',
     width: 75,
     height: 55,
     symbolSvg: 'rf_module',
@@ -673,7 +678,7 @@ export const COMPONENT_CATALOG: ComponentTemplate[] = [
     category: 'sources',
     subCategory: 'Batteries & Sources',
     simulationStatus: 'full_mna',
-    packageType: 'Module',
+    packageType: 'Chassis',
     defaultValue: '12V',
     defaultParams: { voltage: 12.0, internalResistance: 0.02, maxCurrentA: 5.0 },
     pins: [
@@ -681,7 +686,7 @@ export const COMPONENT_CATALOG: ComponentTemplate[] = [
       { id: 'n', name: 'GND', x: 0, y: 25, pinType: 'power' },
     ],
     footprint: 'Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical',
-    model3d: 'header_2pin_2.54mm',
+    model3d: 'dc_supply_12v',
     width: 35,
     height: 50,
     symbolSvg: 'dc_source',
@@ -870,7 +875,7 @@ export const COMPONENT_CATALOG: ComponentTemplate[] = [
       { id: 'pe', name: 'PE (Earth)', x: 25, y: 0, pinType: 'power' },
     ],
     footprint: 'Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical',
-    model3d: 'header_3pin_2.54mm',
+    model3d: 'ac_mains_230v',
     width: 60,
     height: 45,
     symbolSvg: 'ac_source',
@@ -1425,14 +1430,14 @@ export const COMPONENT_CATALOG: ComponentTemplate[] = [
     defaultValue: 'LM358P',
     defaultParams: { openLoopGain: 100000 },
     pins: [
-      { id: '1', name: '1OUT', x: -40, y: -30, pinType: 'output' },
-      { id: '2', name: '1IN-', x: -40, y: -10, pinType: 'input' },
-      { id: '3', name: '1IN+', x: -40, y: 10, pinType: 'input' },
-      { id: '4', name: 'GND', x: -40, y: 30, pinType: 'power' },
-      { id: '5', name: '2IN+', x: 40, y: 30, pinType: 'input' },
-      { id: '6', name: '2IN-', x: 40, y: 10, pinType: 'input' },
-      { id: '7', name: '2OUT', x: 40, y: -10, pinType: 'output' },
-      { id: '8', name: 'VCC', x: 40, y: -30, pinType: 'power' },
+      { id: '1', name: '1OUT', x: 40, y: -30, pinType: 'output' },
+      { id: '2', name: '1IN-', x: 40, y: -10, pinType: 'input' },
+      { id: '3', name: '1IN+', x: 40, y: 10, pinType: 'input' },
+      { id: '4', name: 'GND', x: 40, y: 30, pinType: 'power' },
+      { id: '5', name: '2IN+', x: -40, y: 30, pinType: 'input' },
+      { id: '6', name: '2IN-', x: -40, y: 10, pinType: 'input' },
+      { id: '7', name: '2OUT', x: -40, y: -10, pinType: 'output' },
+      { id: '8', name: 'VCC', x: -40, y: -30, pinType: 'power' },
     ],
     footprint: 'Package_DIP:DIP-8_W7.62mm',
     model3d: 'dip8_integrated_circuit',
@@ -1457,20 +1462,20 @@ export const COMPONENT_CATALOG: ComponentTemplate[] = [
     defaultValue: 'LM324N',
     defaultParams: { openLoopGain: 100000 },
     pins: [
-      { id: '1', name: '1OUT', x: -40, y: -45, pinType: 'output' },
-      { id: '2', name: '1IN-', x: -40, y: -30, pinType: 'input' },
-      { id: '3', name: '1IN+', x: -40, y: -15, pinType: 'input' },
-      { id: '4', name: 'VCC', x: -40, y: 0, pinType: 'power' },
-      { id: '5', name: '2IN+', x: -40, y: 15, pinType: 'input' },
-      { id: '6', name: '2IN-', x: -40, y: 30, pinType: 'input' },
-      { id: '7', name: '2OUT', x: -40, y: 45, pinType: 'output' },
-      { id: '8', name: '3OUT', x: 40, y: 45, pinType: 'output' },
-      { id: '9', name: '3IN-', x: 40, y: 30, pinType: 'input' },
-      { id: '10', name: '3IN+', x: 40, y: 15, pinType: 'input' },
-      { id: '11', name: 'GND', x: 40, y: 0, pinType: 'power' },
-      { id: '12', name: '4IN+', x: 40, y: -15, pinType: 'input' },
-      { id: '13', name: '4IN-', x: 40, y: -30, pinType: 'input' },
-      { id: '14', name: '4OUT', x: 40, y: -45, pinType: 'output' },
+      { id: '1', name: '1OUT', x: 40, y: -45, pinType: 'output' },
+      { id: '2', name: '1IN-', x: 40, y: -30, pinType: 'input' },
+      { id: '3', name: '1IN+', x: 40, y: -15, pinType: 'input' },
+      { id: '4', name: 'VCC', x: 40, y: 0, pinType: 'power' },
+      { id: '5', name: '2IN+', x: 40, y: 15, pinType: 'input' },
+      { id: '6', name: '2IN-', x: 40, y: 30, pinType: 'input' },
+      { id: '7', name: '2OUT', x: 40, y: 45, pinType: 'output' },
+      { id: '8', name: '3OUT', x: -40, y: 45, pinType: 'output' },
+      { id: '9', name: '3IN-', x: -40, y: 30, pinType: 'input' },
+      { id: '10', name: '3IN+', x: -40, y: 15, pinType: 'input' },
+      { id: '11', name: 'GND', x: -40, y: 0, pinType: 'power' },
+      { id: '12', name: '4IN+', x: -40, y: -15, pinType: 'input' },
+      { id: '13', name: '4IN-', x: -40, y: -30, pinType: 'input' },
+      { id: '14', name: '4OUT', x: -40, y: -45, pinType: 'output' },
     ],
     footprint: 'Package_DIP:DIP-14_W7.62mm',
     model3d: 'dip14_logic_ic',
@@ -1693,20 +1698,20 @@ export const COMPONENT_CATALOG: ComponentTemplate[] = [
     defaultValue: '74HC14',
     defaultParams: { vccNominal: 5.0, vHighThresh: 3.1, vLowThresh: 1.8 },
     pins: [
-      { id: '1', name: '1A', x: -40, y: -45, pinType: 'input' },
-      { id: '2', name: '1Y', x: -40, y: -30, pinType: 'output' },
-      { id: '3', name: '2A', x: -40, y: -15, pinType: 'input' },
-      { id: '4', name: '2Y', x: -40, y: 0, pinType: 'output' },
-      { id: '5', name: '3A', x: -40, y: 15, pinType: 'input' },
-      { id: '6', name: '3Y', x: -40, y: 30, pinType: 'output' },
-      { id: '7', name: 'GND', x: -40, y: 45, pinType: 'power' },
-      { id: '8', name: '4Y', x: 40, y: 45, pinType: 'output' },
-      { id: '9', name: '4A', x: 40, y: 30, pinType: 'input' },
-      { id: '10', name: '5Y', x: 40, y: 15, pinType: 'output' },
-      { id: '11', name: '5A', x: 40, y: 0, pinType: 'input' },
-      { id: '12', name: '6Y', x: 40, y: -15, pinType: 'output' },
-      { id: '13', name: '6A', x: 40, y: -30, pinType: 'input' },
-      { id: '14', name: 'VCC', x: 40, y: -45, pinType: 'power' },
+      { id: '1', name: '1A', x: 40, y: -45, pinType: 'input' },
+      { id: '2', name: '1Y', x: 40, y: -30, pinType: 'output' },
+      { id: '3', name: '2A', x: 40, y: -15, pinType: 'input' },
+      { id: '4', name: '2Y', x: 40, y: 0, pinType: 'output' },
+      { id: '5', name: '3A', x: 40, y: 15, pinType: 'input' },
+      { id: '6', name: '3Y', x: 40, y: 30, pinType: 'output' },
+      { id: '7', name: 'GND', x: 40, y: 45, pinType: 'power' },
+      { id: '8', name: '4Y', x: -40, y: 45, pinType: 'output' },
+      { id: '9', name: '4A', x: -40, y: 30, pinType: 'input' },
+      { id: '10', name: '5Y', x: -40, y: 15, pinType: 'output' },
+      { id: '11', name: '5A', x: -40, y: 0, pinType: 'input' },
+      { id: '12', name: '6Y', x: -40, y: -15, pinType: 'output' },
+      { id: '13', name: '6A', x: -40, y: -30, pinType: 'input' },
+      { id: '14', name: 'VCC', x: -40, y: -45, pinType: 'power' },
     ],
     footprint: 'Package_DIP:DIP-14_W7.62mm',
     model3d: 'dip14_logic_ic',
@@ -1731,20 +1736,20 @@ export const COMPONENT_CATALOG: ComponentTemplate[] = [
     defaultValue: '74HC04',
     defaultParams: { vccNominal: 5.0, propagationDelayNs: 8 },
     pins: [
-      { id: '1', name: '1A', x: -40, y: -45, pinType: 'input' },
-      { id: '2', name: '1Y', x: -40, y: -30, pinType: 'output' },
-      { id: '3', name: '2A', x: -40, y: -15, pinType: 'input' },
-      { id: '4', name: '2Y', x: -40, y: 0, pinType: 'output' },
-      { id: '5', name: '3A', x: -40, y: 15, pinType: 'input' },
-      { id: '6', name: '3Y', x: -40, y: 30, pinType: 'output' },
-      { id: '7', name: 'GND', x: -40, y: 45, pinType: 'power' },
-      { id: '8', name: '4Y', x: 40, y: 45, pinType: 'output' },
-      { id: '9', name: '4A', x: 40, y: 30, pinType: 'input' },
-      { id: '10', name: '5Y', x: 40, y: 15, pinType: 'output' },
-      { id: '11', name: '5A', x: 40, y: 0, pinType: 'input' },
-      { id: '12', name: '6Y', x: 40, y: -15, pinType: 'output' },
-      { id: '13', name: '6A', x: 40, y: -30, pinType: 'input' },
-      { id: '14', name: 'VCC', x: 40, y: -45, pinType: 'power' },
+      { id: '1', name: '1A', x: 40, y: -45, pinType: 'input' },
+      { id: '2', name: '1Y', x: 40, y: -30, pinType: 'output' },
+      { id: '3', name: '2A', x: 40, y: -15, pinType: 'input' },
+      { id: '4', name: '2Y', x: 40, y: 0, pinType: 'output' },
+      { id: '5', name: '3A', x: 40, y: 15, pinType: 'input' },
+      { id: '6', name: '3Y', x: 40, y: 30, pinType: 'output' },
+      { id: '7', name: 'GND', x: 40, y: 45, pinType: 'power' },
+      { id: '8', name: '4Y', x: -40, y: 45, pinType: 'output' },
+      { id: '9', name: '4A', x: -40, y: 30, pinType: 'input' },
+      { id: '10', name: '5Y', x: -40, y: 15, pinType: 'output' },
+      { id: '11', name: '5A', x: -40, y: 0, pinType: 'input' },
+      { id: '12', name: '6Y', x: -40, y: -15, pinType: 'output' },
+      { id: '13', name: '6A', x: -40, y: -30, pinType: 'input' },
+      { id: '14', name: 'VCC', x: -40, y: -45, pinType: 'power' },
     ],
     footprint: 'Package_DIP:DIP-14_W7.62mm',
     model3d: 'dip14_logic_ic',
@@ -1769,20 +1774,20 @@ export const COMPONENT_CATALOG: ComponentTemplate[] = [
     defaultValue: '74HC00',
     defaultParams: { vccNominal: 5.0, propagationDelayNs: 9 },
     pins: [
-      { id: '1', name: '1A', x: -40, y: -45, pinType: 'input' },
-      { id: '2', name: '1B', x: -40, y: -30, pinType: 'input' },
-      { id: '3', name: '1Y', x: -40, y: -15, pinType: 'output' },
-      { id: '4', name: '2A', x: -40, y: 0, pinType: 'input' },
-      { id: '5', name: '2B', x: -40, y: 15, pinType: 'input' },
-      { id: '6', name: '2Y', x: -40, y: 30, pinType: 'output' },
-      { id: '7', name: 'GND', x: -40, y: 45, pinType: 'power' },
-      { id: '8', name: '3Y', x: 40, y: 45, pinType: 'output' },
-      { id: '9', name: '3A', x: 40, y: 30, pinType: 'input' },
-      { id: '10', name: '3B', x: 40, y: 15, pinType: 'input' },
-      { id: '11', name: '4Y', x: 40, y: 0, pinType: 'output' },
-      { id: '12', name: '4A', x: 40, y: -15, pinType: 'input' },
-      { id: '13', name: '4B', x: 40, y: -30, pinType: 'input' },
-      { id: '14', name: 'VCC', x: 40, y: -45, pinType: 'power' },
+      { id: '1', name: '1A', x: 40, y: -45, pinType: 'input' },
+      { id: '2', name: '1B', x: 40, y: -30, pinType: 'input' },
+      { id: '3', name: '1Y', x: 40, y: -15, pinType: 'output' },
+      { id: '4', name: '2A', x: 40, y: 0, pinType: 'input' },
+      { id: '5', name: '2B', x: 40, y: 15, pinType: 'input' },
+      { id: '6', name: '2Y', x: 40, y: 30, pinType: 'output' },
+      { id: '7', name: 'GND', x: 40, y: 45, pinType: 'power' },
+      { id: '8', name: '3Y', x: -40, y: 45, pinType: 'output' },
+      { id: '9', name: '3A', x: -40, y: 30, pinType: 'input' },
+      { id: '10', name: '3B', x: -40, y: 15, pinType: 'input' },
+      { id: '11', name: '4Y', x: -40, y: 0, pinType: 'output' },
+      { id: '12', name: '4A', x: -40, y: -15, pinType: 'input' },
+      { id: '13', name: '4B', x: -40, y: -30, pinType: 'input' },
+      { id: '14', name: 'VCC', x: -40, y: -45, pinType: 'power' },
     ],
     footprint: 'Package_DIP:DIP-14_W7.62mm',
     model3d: 'dip14_logic_ic',
@@ -1807,20 +1812,20 @@ export const COMPONENT_CATALOG: ComponentTemplate[] = [
     defaultValue: '74HC08',
     defaultParams: { vccNominal: 5.0, propagationDelayNs: 9 },
     pins: [
-      { id: '1', name: '1A', x: -40, y: -45, pinType: 'input' },
-      { id: '2', name: '1B', x: -40, y: -30, pinType: 'input' },
-      { id: '3', name: '1Y', x: -40, y: -15, pinType: 'output' },
-      { id: '4', name: '2A', x: -40, y: 0, pinType: 'input' },
-      { id: '5', name: '2B', x: -40, y: 15, pinType: 'input' },
-      { id: '6', name: '2Y', x: -40, y: 30, pinType: 'output' },
-      { id: '7', name: 'GND', x: -40, y: 45, pinType: 'power' },
-      { id: '8', name: '3Y', x: 40, y: 45, pinType: 'output' },
-      { id: '9', name: '3A', x: 40, y: 30, pinType: 'input' },
-      { id: '10', name: '3B', x: 40, y: 15, pinType: 'input' },
-      { id: '11', name: '4Y', x: 40, y: 0, pinType: 'output' },
-      { id: '12', name: '4A', x: 40, y: -15, pinType: 'input' },
-      { id: '13', name: '4B', x: 40, y: -30, pinType: 'input' },
-      { id: '14', name: 'VCC', x: 40, y: -45, pinType: 'power' },
+      { id: '1', name: '1A', x: 40, y: -45, pinType: 'input' },
+      { id: '2', name: '1B', x: 40, y: -30, pinType: 'input' },
+      { id: '3', name: '1Y', x: 40, y: -15, pinType: 'output' },
+      { id: '4', name: '2A', x: 40, y: 0, pinType: 'input' },
+      { id: '5', name: '2B', x: 40, y: 15, pinType: 'input' },
+      { id: '6', name: '2Y', x: 40, y: 30, pinType: 'output' },
+      { id: '7', name: 'GND', x: 40, y: 45, pinType: 'power' },
+      { id: '8', name: '3Y', x: -40, y: 45, pinType: 'output' },
+      { id: '9', name: '3A', x: -40, y: 30, pinType: 'input' },
+      { id: '10', name: '3B', x: -40, y: 15, pinType: 'input' },
+      { id: '11', name: '4Y', x: -40, y: 0, pinType: 'output' },
+      { id: '12', name: '4A', x: -40, y: -15, pinType: 'input' },
+      { id: '13', name: '4B', x: -40, y: -30, pinType: 'input' },
+      { id: '14', name: 'VCC', x: -40, y: -45, pinType: 'power' },
     ],
     footprint: 'Package_DIP:DIP-14_W7.62mm',
     model3d: 'dip14_logic_ic',
@@ -1845,20 +1850,20 @@ export const COMPONENT_CATALOG: ComponentTemplate[] = [
     defaultValue: '74HC32',
     defaultParams: { vccNominal: 5.0, propagationDelayNs: 9 },
     pins: [
-      { id: '1', name: '1A', x: -40, y: -45, pinType: 'input' },
-      { id: '2', name: '1B', x: -40, y: -30, pinType: 'input' },
-      { id: '3', name: '1Y', x: -40, y: -15, pinType: 'output' },
-      { id: '4', name: '2A', x: -40, y: 0, pinType: 'input' },
-      { id: '5', name: '2B', x: -40, y: 15, pinType: 'input' },
-      { id: '6', name: '2Y', x: -40, y: 30, pinType: 'output' },
-      { id: '7', name: 'GND', x: -40, y: 45, pinType: 'power' },
-      { id: '8', name: '3Y', x: 40, y: 45, pinType: 'output' },
-      { id: '9', name: '3A', x: 40, y: 30, pinType: 'input' },
-      { id: '10', name: '3B', x: 40, y: 15, pinType: 'input' },
-      { id: '11', name: '4Y', x: 40, y: 0, pinType: 'output' },
-      { id: '12', name: '4A', x: 40, y: -15, pinType: 'input' },
-      { id: '13', name: '4B', x: 40, y: -30, pinType: 'input' },
-      { id: '14', name: 'VCC', x: 40, y: -45, pinType: 'power' },
+      { id: '1', name: '1A', x: 40, y: -45, pinType: 'input' },
+      { id: '2', name: '1B', x: 40, y: -30, pinType: 'input' },
+      { id: '3', name: '1Y', x: 40, y: -15, pinType: 'output' },
+      { id: '4', name: '2A', x: 40, y: 0, pinType: 'input' },
+      { id: '5', name: '2B', x: 40, y: 15, pinType: 'input' },
+      { id: '6', name: '2Y', x: 40, y: 30, pinType: 'output' },
+      { id: '7', name: 'GND', x: 40, y: 45, pinType: 'power' },
+      { id: '8', name: '3Y', x: -40, y: 45, pinType: 'output' },
+      { id: '9', name: '3A', x: -40, y: 30, pinType: 'input' },
+      { id: '10', name: '3B', x: -40, y: 15, pinType: 'input' },
+      { id: '11', name: '4Y', x: -40, y: 0, pinType: 'output' },
+      { id: '12', name: '4A', x: -40, y: -15, pinType: 'input' },
+      { id: '13', name: '4B', x: -40, y: -30, pinType: 'input' },
+      { id: '14', name: 'VCC', x: -40, y: -45, pinType: 'power' },
     ],
     footprint: 'Package_DIP:DIP-14_W7.62mm',
     model3d: 'dip14_logic_ic',
@@ -1883,20 +1888,20 @@ export const COMPONENT_CATALOG: ComponentTemplate[] = [
     defaultValue: '74HC86',
     defaultParams: { vccNominal: 5.0, propagationDelayNs: 11 },
     pins: [
-      { id: '1', name: '1A', x: -40, y: -45, pinType: 'input' },
-      { id: '2', name: '1B', x: -40, y: -30, pinType: 'input' },
-      { id: '3', name: '1Y', x: -40, y: -15, pinType: 'output' },
-      { id: '4', name: '2A', x: -40, y: 0, pinType: 'input' },
-      { id: '5', name: '2B', x: -40, y: 15, pinType: 'input' },
-      { id: '6', name: '2Y', x: -40, y: 30, pinType: 'output' },
-      { id: '7', name: 'GND', x: -40, y: 45, pinType: 'power' },
-      { id: '8', name: '3Y', x: 40, y: 45, pinType: 'output' },
-      { id: '9', name: '3A', x: 40, y: 30, pinType: 'input' },
-      { id: '10', name: '3B', x: 40, y: 15, pinType: 'input' },
-      { id: '11', name: '4Y', x: 40, y: 0, pinType: 'output' },
-      { id: '12', name: '4A', x: 40, y: -15, pinType: 'input' },
-      { id: '13', name: '4B', x: 40, y: -30, pinType: 'input' },
-      { id: '14', name: 'VCC', x: 40, y: -45, pinType: 'power' },
+      { id: '1', name: '1A', x: 40, y: -45, pinType: 'input' },
+      { id: '2', name: '1B', x: 40, y: -30, pinType: 'input' },
+      { id: '3', name: '1Y', x: 40, y: -15, pinType: 'output' },
+      { id: '4', name: '2A', x: 40, y: 0, pinType: 'input' },
+      { id: '5', name: '2B', x: 40, y: 15, pinType: 'input' },
+      { id: '6', name: '2Y', x: 40, y: 30, pinType: 'output' },
+      { id: '7', name: 'GND', x: 40, y: 45, pinType: 'power' },
+      { id: '8', name: '3Y', x: -40, y: 45, pinType: 'output' },
+      { id: '9', name: '3A', x: -40, y: 30, pinType: 'input' },
+      { id: '10', name: '3B', x: -40, y: 15, pinType: 'input' },
+      { id: '11', name: '4Y', x: -40, y: 0, pinType: 'output' },
+      { id: '12', name: '4A', x: -40, y: -15, pinType: 'input' },
+      { id: '13', name: '4B', x: -40, y: -30, pinType: 'input' },
+      { id: '14', name: 'VCC', x: -40, y: -45, pinType: 'power' },
     ],
     footprint: 'Package_DIP:DIP-14_W7.62mm',
     model3d: 'dip14_logic_ic',
@@ -1921,22 +1926,22 @@ export const COMPONENT_CATALOG: ComponentTemplate[] = [
     defaultValue: '74HC595',
     defaultParams: { bits: 8 },
     pins: [
-      { id: '1', name: 'QB', x: -40, y: -52.5, pinType: 'output' },
-      { id: '2', name: 'QC', x: -40, y: -37.5, pinType: 'output' },
-      { id: '3', name: 'QD', x: -40, y: -22.5, pinType: 'output' },
-      { id: '4', name: 'QE', x: -40, y: -7.5, pinType: 'output' },
-      { id: '5', name: 'QF', x: -40, y: 7.5, pinType: 'output' },
-      { id: '6', name: 'QG', x: -40, y: 22.5, pinType: 'output' },
-      { id: '7', name: 'QH', x: -40, y: 37.5, pinType: 'output' },
-      { id: '8', name: 'GND', x: -40, y: 52.5, pinType: 'power' },
-      { id: '9', name: "QH'", x: 40, y: 52.5, pinType: 'output' },
-      { id: '10', name: '~SRCLR', x: 40, y: 37.5, pinType: 'input' },
-      { id: '11', name: 'SRCLK', x: 40, y: 22.5, pinType: 'input' },
-      { id: '12', name: 'RCLK', x: 40, y: 7.5, pinType: 'input' },
-      { id: '13', name: '~OE', x: 40, y: -7.5, pinType: 'input' },
-      { id: '14', name: 'SER', x: 40, y: -22.5, pinType: 'input' },
-      { id: '15', name: 'QA', x: 40, y: -37.5, pinType: 'output' },
-      { id: '16', name: 'VCC', x: 40, y: -52.5, pinType: 'power' },
+      { id: '1', name: 'QB', x: 40, y: -52.5, pinType: 'output' },
+      { id: '2', name: 'QC', x: 40, y: -37.5, pinType: 'output' },
+      { id: '3', name: 'QD', x: 40, y: -22.5, pinType: 'output' },
+      { id: '4', name: 'QE', x: 40, y: -7.5, pinType: 'output' },
+      { id: '5', name: 'QF', x: 40, y: 7.5, pinType: 'output' },
+      { id: '6', name: 'QG', x: 40, y: 22.5, pinType: 'output' },
+      { id: '7', name: 'QH', x: 40, y: 37.5, pinType: 'output' },
+      { id: '8', name: 'GND', x: 40, y: 52.5, pinType: 'power' },
+      { id: '9', name: "QH'", x: -40, y: 52.5, pinType: 'output' },
+      { id: '10', name: '~SRCLR', x: -40, y: 37.5, pinType: 'input' },
+      { id: '11', name: 'SRCLK', x: -40, y: 22.5, pinType: 'input' },
+      { id: '12', name: 'RCLK', x: -40, y: 7.5, pinType: 'input' },
+      { id: '13', name: '~OE', x: -40, y: -7.5, pinType: 'input' },
+      { id: '14', name: 'SER', x: -40, y: -22.5, pinType: 'input' },
+      { id: '15', name: 'QA', x: -40, y: -37.5, pinType: 'output' },
+      { id: '16', name: 'VCC', x: -40, y: -52.5, pinType: 'power' },
     ],
     footprint: 'Package_DIP:DIP-16_W7.62mm',
     model3d: 'dip14_logic_ic',
@@ -1961,22 +1966,22 @@ export const COMPONENT_CATALOG: ComponentTemplate[] = [
     defaultValue: 'CD4017',
     defaultParams: { countLimit: 10 },
     pins: [
-      { id: '1', name: 'Q5', x: -40, y: -52.5, pinType: 'output' },
-      { id: '2', name: 'Q1', x: -40, y: -37.5, pinType: 'output' },
-      { id: '3', name: 'Q0', x: -40, y: -22.5, pinType: 'output' },
-      { id: '4', name: 'Q2', x: -40, y: -7.5, pinType: 'output' },
-      { id: '5', name: 'Q6', x: -40, y: 7.5, pinType: 'output' },
-      { id: '6', name: 'Q7', x: -40, y: 22.5, pinType: 'output' },
-      { id: '7', name: 'Q3', x: -40, y: 37.5, pinType: 'output' },
-      { id: '8', name: 'GND', x: -40, y: 52.5, pinType: 'power' },
-      { id: '9', name: 'Q8', x: 40, y: 52.5, pinType: 'output' },
-      { id: '10', name: 'Q4', x: 40, y: 37.5, pinType: 'output' },
-      { id: '11', name: 'Q9', x: 40, y: 22.5, pinType: 'output' },
-      { id: '12', name: 'CO', x: 40, y: 7.5, pinType: 'output' },
-      { id: '13', name: '~EN', x: 40, y: -7.5, pinType: 'input' },
-      { id: '14', name: 'CLK', x: 40, y: -22.5, pinType: 'input' },
-      { id: '15', name: 'RST', x: 40, y: -37.5, pinType: 'input' },
-      { id: '16', name: 'VDD', x: 40, y: -52.5, pinType: 'power' },
+      { id: '1', name: 'Q5', x: 40, y: -52.5, pinType: 'output' },
+      { id: '2', name: 'Q1', x: 40, y: -37.5, pinType: 'output' },
+      { id: '3', name: 'Q0', x: 40, y: -22.5, pinType: 'output' },
+      { id: '4', name: 'Q2', x: 40, y: -7.5, pinType: 'output' },
+      { id: '5', name: 'Q6', x: 40, y: 7.5, pinType: 'output' },
+      { id: '6', name: 'Q7', x: 40, y: 22.5, pinType: 'output' },
+      { id: '7', name: 'Q3', x: 40, y: 37.5, pinType: 'output' },
+      { id: '8', name: 'GND', x: 40, y: 52.5, pinType: 'power' },
+      { id: '9', name: 'Q8', x: -40, y: 52.5, pinType: 'output' },
+      { id: '10', name: 'Q4', x: -40, y: 37.5, pinType: 'output' },
+      { id: '11', name: 'Q9', x: -40, y: 22.5, pinType: 'output' },
+      { id: '12', name: 'CO', x: -40, y: 7.5, pinType: 'output' },
+      { id: '13', name: '~EN', x: -40, y: -7.5, pinType: 'input' },
+      { id: '14', name: 'CLK', x: -40, y: -22.5, pinType: 'input' },
+      { id: '15', name: 'RST', x: -40, y: -37.5, pinType: 'input' },
+      { id: '16', name: 'VDD', x: -40, y: -52.5, pinType: 'power' },
     ],
     footprint: 'Package_DIP:DIP-16_W7.62mm',
     model3d: 'dip14_logic_ic',
@@ -2001,22 +2006,22 @@ export const COMPONENT_CATALOG: ComponentTemplate[] = [
     defaultValue: 'ULN2003A',
     defaultParams: { maxCurrentA: 0.5 },
     pins: [
-      { id: '1', name: '1B', x: -40, y: -52.5, pinType: 'input' },
-      { id: '2', name: '2B', x: -40, y: -37.5, pinType: 'input' },
-      { id: '3', name: '3B', x: -40, y: -22.5, pinType: 'input' },
-      { id: '4', name: '4B', x: -40, y: -7.5, pinType: 'input' },
-      { id: '5', name: '5B', x: -40, y: 7.5, pinType: 'input' },
-      { id: '6', name: '6B', x: -40, y: 22.5, pinType: 'input' },
-      { id: '7', name: '7B', x: -40, y: 37.5, pinType: 'input' },
-      { id: '8', name: 'COM_E', x: -40, y: 52.5, pinType: 'power' },
-      { id: '9', name: 'COM_K', x: 40, y: 52.5, pinType: 'power' },
-      { id: '10', name: '7C', x: 40, y: 37.5, pinType: 'output' },
-      { id: '11', name: '6C', x: 40, y: 22.5, pinType: 'output' },
-      { id: '12', name: '5C', x: 40, y: 7.5, pinType: 'output' },
-      { id: '13', name: '4C', x: 40, y: -7.5, pinType: 'output' },
-      { id: '14', name: '3C', x: 40, y: -22.5, pinType: 'output' },
-      { id: '15', name: '2C', x: 40, y: -37.5, pinType: 'output' },
-      { id: '16', name: '1C', x: 40, y: -52.5, pinType: 'output' },
+      { id: '1', name: '1B', x: 40, y: -52.5, pinType: 'input' },
+      { id: '2', name: '2B', x: 40, y: -37.5, pinType: 'input' },
+      { id: '3', name: '3B', x: 40, y: -22.5, pinType: 'input' },
+      { id: '4', name: '4B', x: 40, y: -7.5, pinType: 'input' },
+      { id: '5', name: '5B', x: 40, y: 7.5, pinType: 'input' },
+      { id: '6', name: '6B', x: 40, y: 22.5, pinType: 'input' },
+      { id: '7', name: '7B', x: 40, y: 37.5, pinType: 'input' },
+      { id: '8', name: 'COM_E', x: 40, y: 52.5, pinType: 'power' },
+      { id: '9', name: 'COM_K', x: -40, y: 52.5, pinType: 'power' },
+      { id: '10', name: '7C', x: -40, y: 37.5, pinType: 'output' },
+      { id: '11', name: '6C', x: -40, y: 22.5, pinType: 'output' },
+      { id: '12', name: '5C', x: -40, y: 7.5, pinType: 'output' },
+      { id: '13', name: '4C', x: -40, y: -7.5, pinType: 'output' },
+      { id: '14', name: '3C', x: -40, y: -22.5, pinType: 'output' },
+      { id: '15', name: '2C', x: -40, y: -37.5, pinType: 'output' },
+      { id: '16', name: '1C', x: -40, y: -52.5, pinType: 'output' },
     ],
     footprint: 'Package_DIP:DIP-16_W7.62mm',
     model3d: 'dip14_logic_ic',
@@ -2041,22 +2046,22 @@ export const COMPONENT_CATALOG: ComponentTemplate[] = [
     defaultValue: 'L293D',
     defaultParams: { peakCurrentA: 1.2 },
     pins: [
-      { id: '1', name: '1,2EN', x: -40, y: -52.5, pinType: 'input' },
-      { id: '2', name: '1A', x: -40, y: -37.5, pinType: 'input' },
-      { id: '3', name: '1Y', x: -40, y: -22.5, pinType: 'output' },
-      { id: '4', name: 'GND', x: -40, y: -7.5, pinType: 'power' },
-      { id: '5', name: 'GND', x: -40, y: 7.5, pinType: 'power' },
-      { id: '6', name: '2Y', x: -40, y: 22.5, pinType: 'output' },
-      { id: '7', name: '2A', x: -40, y: 37.5, pinType: 'input' },
-      { id: '8', name: 'VCC2', x: -40, y: 52.5, pinType: 'power' },
-      { id: '9', name: '3,4EN', x: 40, y: 52.5, pinType: 'input' },
-      { id: '10', name: '3A', x: 40, y: 37.5, pinType: 'input' },
-      { id: '11', name: '3Y', x: 40, y: 22.5, pinType: 'output' },
-      { id: '12', name: 'GND', x: 40, y: 7.5, pinType: 'power' },
-      { id: '13', name: 'GND', x: 40, y: -7.5, pinType: 'power' },
-      { id: '14', name: '4Y', x: 40, y: -22.5, pinType: 'output' },
-      { id: '15', name: '4A', x: 40, y: -37.5, pinType: 'input' },
-      { id: '16', name: 'VCC1', x: 40, y: -52.5, pinType: 'power' },
+      { id: '1', name: '1,2EN', x: 40, y: -52.5, pinType: 'input' },
+      { id: '2', name: '1A', x: 40, y: -37.5, pinType: 'input' },
+      { id: '3', name: '1Y', x: 40, y: -22.5, pinType: 'output' },
+      { id: '4', name: 'GND', x: 40, y: -7.5, pinType: 'power' },
+      { id: '5', name: 'GND', x: 40, y: 7.5, pinType: 'power' },
+      { id: '6', name: '2Y', x: 40, y: 22.5, pinType: 'output' },
+      { id: '7', name: '2A', x: 40, y: 37.5, pinType: 'input' },
+      { id: '8', name: 'VCC2', x: 40, y: 52.5, pinType: 'power' },
+      { id: '9', name: '3,4EN', x: -40, y: 52.5, pinType: 'input' },
+      { id: '10', name: '3A', x: -40, y: 37.5, pinType: 'input' },
+      { id: '11', name: '3Y', x: -40, y: 22.5, pinType: 'output' },
+      { id: '12', name: 'GND', x: -40, y: 7.5, pinType: 'power' },
+      { id: '13', name: 'GND', x: -40, y: -7.5, pinType: 'power' },
+      { id: '14', name: '4Y', x: -40, y: -22.5, pinType: 'output' },
+      { id: '15', name: '4A', x: -40, y: -37.5, pinType: 'input' },
+      { id: '16', name: 'VCC1', x: -40, y: -52.5, pinType: 'power' },
     ],
     footprint: 'Package_DIP:DIP-16_W7.62mm',
     model3d: 'dip14_logic_ic',
@@ -2866,7 +2871,7 @@ export const COMPONENT_CATALOG: ComponentTemplate[] = [
       { id: 'sda', name: 'SDA', x: 30, y: -20, pinType: 'bidirectional' },
     ],
     footprint: 'Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical',
-    model3d: 'hcsr04_ultrasonic',
+    model3d: 'sensor_transducer',
     width: 60,
     height: 50,
     symbolSvg: 'sensor_motion',
@@ -2890,7 +2895,7 @@ export const COMPONENT_CATALOG: ComponentTemplate[] = [
       { id: 'ao', name: 'AO (Analog)', x: 30, y: -20, pinType: 'output' },
     ],
     footprint: 'Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical',
-    model3d: 'hcsr04_ultrasonic',
+    model3d: 'sensor_mq2_gas',
     width: 60,
     height: 50,
     symbolSvg: 'sensor_gas',
@@ -3100,7 +3105,7 @@ export const COMPONENT_CATALOG: ComponentTemplate[] = [
       { id: 'sda', name: 'SDA', x: 20, y: -25, pinType: 'bidirectional' },
     ],
     footprint: 'Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical',
-    model3d: 'hcsr04_ultrasonic',
+    model3d: 'display_oled',
     width: 60,
     height: 50,
     symbolSvg: 'display_oled',
@@ -3199,7 +3204,7 @@ export const COMPONENT_CATALOG: ComponentTemplate[] = [
       { id: 'n', name: '-', x: 25, y: 0, pinType: 'passive' },
     ],
     footprint: 'Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical',
-    model3d: 'header_2pin_2.54mm',
+    model3d: 'dc_motor_ff130',
     width: 50,
     height: 35,
     symbolSvg: 'actuator_motor',
@@ -4008,7 +4013,7 @@ export const COMPONENT_CATALOG: ComponentTemplate[] = [
       { id: 'load_l3', name: 'LOAD-L3', x: 35, y: 15, pinType: 'passive' },
     ],
     footprint: 'Connector_PinHeader_2.54mm:PinHeader_2x03_P2.54mm_Vertical',
-    model3d: 'header_2x3_2.54mm',
+    model3d: 'switchgear_changeover_3p',
     width: 80,
     height: 60,
     symbolSvg: 'switch',
@@ -4500,7 +4505,7 @@ export const COMPONENT_CATALOG: ComponentTemplate[] = [
       { id: '6_t3', name: '6/T3', x: 30, y: 25, pinType: 'output' },
     ],
     footprint: 'Connector_PinHeader_2.54mm:PinHeader_2x03_P2.54mm_Vertical',
-    model3d: 'header_2x3_2.54mm',
+    model3d: 'soft_starter_3p',
     width: 85,
     height: 65,
     symbolSvg: 'soft_starter',
@@ -4525,7 +4530,7 @@ export const COMPONENT_CATALOG: ComponentTemplate[] = [
       { id: 'v_neg', name: '0V (GND)', x: 35, y: 10, pinType: 'output' },
     ],
     footprint: 'Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical',
-    model3d: 'header_5pin_2.54mm',
+    model3d: 'smps_din_24v',
     width: 85,
     height: 55,
     symbolSvg: 'power_supply',
@@ -4597,7 +4602,7 @@ export const COMPONENT_CATALOG: ComponentTemplate[] = [
       { id: 'w2', name: 'W2', x: 30, y: 15, pinType: 'passive' },
     ],
     footprint: 'Connector_PinHeader_2.54mm:PinHeader_2x03_P2.54mm_Vertical',
-    model3d: 'header_2x3_2.54mm',
+    model3d: 'motor_3phase_iec',
     width: 80,
     height: 60,
     symbolSvg: 'motor_3p',
@@ -4687,6 +4692,16 @@ COMPONENT_CATALOG.forEach((template) => {
   template.manufacturer = template.manufacturer || meta.manufacturer;
   template.partNumber = template.partNumber || meta.partNumber;
   template.electricalParameters = template.electricalParameters || template.defaultParams;
+  if (!(template as { datasheetRatings?: Record<string, unknown> }).datasheetRatings) {
+    (template as { datasheetRatings: Record<string, unknown> }).datasheetRatings = {
+      partNumber: template.partNumber || template.defaultValue || template.type,
+      manufacturer: template.manufacturer || meta.manufacturer || 'Generic / Standard',
+      package: spec.packageCode || template.footprint || template.packageType || 'THT',
+      mountingType: template.mountingType,
+      pinCount: template.pins.length,
+      ...(template.defaultParams || {}),
+    };
+  }
   template.datasheetUrl = template.datasheetUrl || meta.datasheetUrl;
   template.source = template.source || meta.source;
   template.simulationModel = template.simulationModel || meta.simulationModel;
@@ -4694,28 +4709,160 @@ COMPONENT_CATALOG.forEach((template) => {
   template.symbolId = template.symbolId || template.symbolSvg || template.type.toLowerCase();
   template.footprintId = template.footprintId || template.footprint || spec.packageCode;
   template.model3dId = template.model3dId || template.model3d || template.type.toLowerCase();
+  const cat25 = getCategory25ForComponent(template);
+  template.category25Id = template.category25Id || cat25.id;
+  enforceCatalogDatasheetStandard(template, cat25.name);
 });
 
 // Additively merge Master 4-Level Taxonomy entries without mutating original 174 templates
+const seenTaxonomyIds = new Set<string>(
+  COMPONENT_CATALOG.map((t) => t.templateId).filter((id): id is string => Boolean(id))
+);
 MASTER_TAXONOMY_ENTRIES.forEach((taxEntry) => {
-  if (!COMPONENT_CATALOG.some((t) => t.templateId === taxEntry.templateId)) {
+  if (!seenTaxonomyIds.has(taxEntry.templateId)) {
+    seenTaxonomyIds.add(taxEntry.templateId);
     const spec = taxEntry.physicalSpec || resolvePhysicalSpec(taxEntry);
-    taxEntry.electricalParameters = taxEntry.electricalParameters || taxEntry.defaultParams || {};
+    const meta = resolveComponentMetadata(taxEntry);
+    const ep = (taxEntry.electricalParameters || taxEntry.defaultParams || {}) as Record<string, unknown>;
+    const ds = (taxEntry.datasheetRatings || {}) as Record<string, unknown>;
+    const nameParenMatch = taxEntry.name?.match(/\(([^)]+)\)\s*$/);
+    const inferredMfr =
+      taxEntry.manufacturer ||
+      (typeof ep.mfr === 'string' && ep.mfr) ||
+      (typeof ds.mfr === 'string' && ds.mfr) ||
+      (nameParenMatch ? nameParenMatch[1].trim() : undefined) ||
+      meta.manufacturer;
+    const inferredPart =
+      taxEntry.partNumber ||
+      taxEntry.manufacturerPartNumber ||
+      (typeof ep.partNumber === 'string' && ep.partNumber) ||
+      taxEntry.subSubType ||
+      meta.partNumber;
+    const inferredDsUrl =
+      taxEntry.datasheetUrl ||
+      (typeof ep.datasheet_url === 'string' && ep.datasheet_url) ||
+      (typeof ds.datasheet_url === 'string' && ds.datasheet_url) ||
+      meta.datasheetUrl;
+
+    const effectiveMount = taxEntry.mountingType || spec.mountingType || 'THT';
+    const isSmdEntry = effectiveMount === 'SMD' || taxEntry.packageType === 'SMD' || spec.packageType === 'SMD';
+
+    const rawDefaultParams = {
+      ...(taxEntry.electricalParameters || {}),
+      ...(taxEntry.defaultParams || {}),
+    } as Record<string, string | number | boolean>;
+    const rawElectricalParams = {
+      ...(taxEntry.defaultParams || {}),
+      ...(taxEntry.electricalParameters || {}),
+    } as Record<string, string | number | boolean>;
+    if (taxEntry.type === 'RESISTOR' && !rawDefaultParams.resistance && Number(rawDefaultParams.resistanceR) > 0) {
+      rawDefaultParams.resistance = Number(rawDefaultParams.resistanceR);
+      rawElectricalParams.resistance = Number(rawDefaultParams.resistanceR);
+    }
+    taxEntry.defaultParams = rawDefaultParams;
+    taxEntry.electricalParameters = rawElectricalParams;
     taxEntry.physicalSpec = spec.pads
       ? {
           ...spec,
-          pads: spec.pads.map((p) => ({
-            ...p,
-            drillMm: p.drillMm ?? 0,
-          })),
+          mountingType: effectiveMount,
+          packageType: taxEntry.packageType || spec.packageType || 'THT',
+          pads: spec.pads.map((p) => {
+            if (isSmdEntry) {
+              return { ...p, drillMm: 0 };
+            }
+            const drill = p.drillMm && p.drillMm > 0 ? p.drillMm : 0.8;
+            const minPad = Math.round((drill + 0.5) * 100) / 100;
+            return {
+              ...p,
+              drillMm: drill,
+              padDiameterMm: p.padDiameterMm > drill ? p.padDiameterMm : Math.max(minPad, p.padDiameterMm || 1.6),
+            };
+          }),
         }
       : spec;
-    taxEntry.packageType = spec.packageType || taxEntry.packageType || 'THT';
-    taxEntry.mountingType = spec.mountingType || taxEntry.mountingType || 'THT';
-    taxEntry.placementClass = spec.placementClass || taxEntry.placementClass || 'single-passive';
+    taxEntry.packageType = taxEntry.packageType || spec.packageType || 'THT';
+    taxEntry.mountingType = effectiveMount;
+    taxEntry.placementClass = taxEntry.placementClass || spec.placementClass || meta.placementClass || 'single-passive';
+    taxEntry.libraryTier = taxEntry.libraryTier || meta.libraryTier;
+    taxEntry.manufacturer = inferredMfr;
+    taxEntry.partNumber = inferredPart;
+    taxEntry.manufacturerPartNumber = taxEntry.manufacturerPartNumber || inferredPart;
+    taxEntry.datasheetUrl = inferredDsUrl;
+    taxEntry.source = taxEntry.source || meta.source;
+    taxEntry.simulationModel = taxEntry.simulationModel || meta.simulationModel;
+    taxEntry.symbolId = taxEntry.symbolId || taxEntry.symbolSvg || taxEntry.type.toLowerCase();
+    taxEntry.footprintId = taxEntry.footprintId || taxEntry.footprint || spec.packageCode;
+    taxEntry.model3dId = taxEntry.model3dId || taxEntry.model3d || taxEntry.type.toLowerCase();
+    enforceCatalogDatasheetStandard(taxEntry);
     COMPONENT_CATALOG.push(taxEntry);
   }
 });
+
+// O(1) lookup indexes across all 8,880 catalog + taxonomy entries
+const CATALOG_BY_TEMPLATE_ID = new Map<string, ComponentTemplate>();
+const CATALOG_BY_TYPE_UPPER = new Map<string, ComponentTemplate>();
+const CATALOG_BY_DATASHEET_ID = new Map<string, ComponentTemplate>();
+const CATALOG_BY_PART_UPPER = new Map<string, ComponentTemplate>();
+for (const entry of COMPONENT_CATALOG) {
+  if (entry.templateId && !CATALOG_BY_TEMPLATE_ID.has(entry.templateId)) {
+    CATALOG_BY_TEMPLATE_ID.set(entry.templateId, entry);
+  }
+  const typeKey = (entry.type || '').toUpperCase();
+  if (typeKey && !CATALOG_BY_TYPE_UPPER.has(typeKey)) {
+    CATALOG_BY_TYPE_UPPER.set(typeKey, entry);
+  }
+  const dsId = getCatalogDatasheetId(entry);
+  if (dsId && !CATALOG_BY_DATASHEET_ID.has(dsId.toLowerCase())) {
+    CATALOG_BY_DATASHEET_ID.set(dsId.toLowerCase(), entry);
+  }
+  const partKey = (entry.manufacturerPartNumber || entry.partNumber || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (partKey && !CATALOG_BY_PART_UPPER.has(partKey)) {
+    CATALOG_BY_PART_UPPER.set(partKey, entry);
+  }
+}
+
+export function findCatalogEntryByDatasheetSlug(slugSegments: string | string[]): ComponentTemplate | undefined {
+  const segments = Array.isArray(slugSegments) ? slugSegments : [slugSegments];
+  const rawLast = decodeURIComponent(segments[segments.length - 1] || '').trim();
+  if (!rawLast) return undefined;
+  const noExt = rawLast.replace(/\.(pdf|html|json)$/i, '');
+
+  const byDsId = CATALOG_BY_DATASHEET_ID.get(noExt.toLowerCase()) || CATALOG_BY_TEMPLATE_ID.get(noExt);
+  if (byDsId) return byDsId;
+
+  const byTax = getTaxonomyEntryById(noExt);
+  if (byTax) return byTax;
+
+  const byType = CATALOG_BY_TYPE_UPPER.get(noExt.toUpperCase());
+  if (byType) return byType;
+
+  const normPart = noExt.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (normPart) {
+    const byPart = CATALOG_BY_PART_UPPER.get(normPart);
+    if (byPart) return byPart;
+  }
+
+  const slugLower = noExt.toLowerCase();
+  return COMPONENT_CATALOG.find(
+    (c) =>
+      c.subSubType?.toLowerCase().replace(/[^a-z0-9]+/g, '_') === slugLower ||
+      c.partNumber?.toLowerCase().replace(/[^a-z0-9]+/g, '_') === slugLower
+  );
+}
+
+export function findCatalogTemplate(typeOrId: string, templateId?: string): ComponentTemplate | undefined {
+  if (templateId) {
+    const byTid = getTaxonomyEntryById(templateId) || CATALOG_BY_TEMPLATE_ID.get(templateId);
+    if (byTid) return byTid;
+  }
+  if (!typeOrId) return undefined;
+  const exact =
+    CATALOG_BY_TEMPLATE_ID.get(typeOrId) ||
+    getTaxonomyEntryById(typeOrId) ||
+    CATALOG_BY_TYPE_UPPER.get(typeOrId.toUpperCase());
+  if (exact) return exact;
+  return undefined;
+}
 
 export function getPhysicalSpecForComponent(
   type: string,
@@ -4725,7 +4872,7 @@ export function getPhysicalSpecForComponent(
   if (footprint || packageType) {
     return resolvePhysicalSpec({ type, packageType, footprint });
   }
-  const found = COMPONENT_CATALOG.find((c) => c.type === type);
+  const found = CATALOG_BY_TYPE_UPPER.get((type || '').toUpperCase());
   if (found?.physicalSpec) {
     return found.physicalSpec;
   }
@@ -4740,9 +4887,11 @@ export function createComponentInstance(
 ): CircuitComponent {
   let template: ComponentTemplate;
   if (typeof templateOrId === 'string') {
-    const fromTax = getTaxonomyEntryById(templateOrId);
-    const fromCat = COMPONENT_CATALOG.find((t) => t.templateId === templateOrId || (t.templateId && t.templateId.startsWith(templateOrId)) || t.type === templateOrId);
-    template = fromTax || fromCat || COMPONENT_CATALOG[0];
+    const exact = findCatalogTemplate(templateOrId);
+    const fromPrefix = exact
+      ? undefined
+      : COMPONENT_CATALOG.find((t) => t.templateId && t.templateId.startsWith(templateOrId));
+    template = exact || fromPrefix || COMPONENT_CATALOG[0];
   } else {
     template = templateOrId;
   }

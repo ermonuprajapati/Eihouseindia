@@ -8,17 +8,238 @@ import { UniversalExportFormat, runUniversalExport } from '@/modules/engineering
 import { Studio3DCanvas } from '@/modules/engineering-lab/studio-3d/Studio3DCanvas';
 import {
   BreadboardOccupancyMap,
+  HOLE_BY_ID,
+  BreadboardHole3D,
   getTieGroupForHole,
   START_X,
   PITCH_X,
   ROW_Z_MAP,
   computeComponentGroundElevation,
   flipComponent3D,
+  getComponentPinOffsets,
+  resolveComp3DMeta,
+  snapComponentToSurface,
 } from '@/modules/engineering-lab/studio-3d/breadboard-topology';
-import { resolve3DWireToSchematicConnections } from '@/modules/engineering-lab/studio-3d/breadboard-wire-resolver';
+import { resolve3DWireToSchematicConnections, getComponentPinHole, getHoleTieGroup } from '@/modules/engineering-lab/studio-3d/breadboard-wire-resolver';
+import { isSmdComponent, resolve3DModelType, getDynamicTaxonomyPins3D } from '@/modules/engineering-lab/studio-3d/resolve-3d-model';
 import { createComponentInstance, COMPONENT_CATALOG } from '@/modules/engineering-lab/circuit-engine/component-catalog';
+import { getTaxonomyEntryById } from '@/modules/engineering-lab/circuit-engine/taxonomy';
 import { TEMPLATE_555_ASTABLE } from '@/modules/engineering-lab/templates/starter-templates';
-import { Box, FilePlus, RefreshCw, Save, RotateCcw, RotateCw, Sliders, FlipHorizontal, Usb } from 'lucide-react';
+import { Box, FilePlus, RefreshCw, Save, RotateCcw, RotateCw, Sliders, FlipHorizontal, Usb, Trash2 } from 'lucide-react';
+
+export const VIRTUAL_3D_STORAGE_KEY = 'ei_house_virtual3d_project';
+
+export interface Reconcile3DSnapshotResult {
+  compsToAdd: CircuitComponent[];
+  compsToUpdate: CircuitComponent[];
+  compIdsToDelete: string[];
+  wiresToAdd: CircuitWire[];
+  wireIdsToDelete: string[];
+}
+
+/**
+ * Computes exact schematic diffs needed to keep EngineeringLabApp synchronized with a 3D Undo/Redo snapshot.
+ */
+export function compute3DSnapshotDiff(
+  targetComps: Component3D[],
+  targetWires: Wire3D[],
+  currentSchComps: CircuitComponent[],
+  currentSchWires: CircuitWire[],
+  allKnownSchWires: CircuitWire[] = currentSchWires,
+  wireSourceMap?: Record<string, string[]>
+): Reconcile3DSnapshotResult {
+  const targetCompIds = new Set(targetComps.map((c) => c.id));
+  const currentCompMap = new Map(currentSchComps.map((c) => [c.id, c]));
+
+  const compIdsToDelete = currentSchComps
+    .filter((c) => c.type !== 'GROUND' && c.type !== 'EARTH_PE' && c.type !== 'VCC' && !targetCompIds.has(c.id))
+    .map((c) => c.id);
+
+  const compsToAdd: CircuitComponent[] = [];
+  const compsToUpdate: CircuitComponent[] = [];
+  const nextSchComps: CircuitComponent[] = [...currentSchComps.filter((c) => !compIdsToDelete.includes(c.id))];
+
+  for (const c3d of targetComps) {
+    const existing = currentCompMap.get(c3d.id);
+    if (existing) {
+      const changed =
+        existing.x3d !== c3d.x3d ||
+        existing.y3d !== c3d.y3d ||
+        existing.z3d !== c3d.z3d ||
+        (existing.rot3d ?? 0) !== (c3d.rotY ?? 0) ||
+        JSON.stringify(existing.parameters || {}) !== JSON.stringify(c3d.parameters || {});
+      if (changed) {
+        compsToUpdate.push({
+          ...existing,
+          x3d: c3d.x3d,
+          y3d: c3d.y3d,
+          z3d: c3d.z3d,
+          rot3d: c3d.rotY,
+          parameters: {
+            ...existing.parameters,
+            ...c3d.parameters,
+            rotX: c3d.rotX ?? existing.parameters?.rotX ?? 0,
+            rotY: c3d.rotY ?? existing.parameters?.rotY ?? 0,
+            rotZ: c3d.rotZ ?? existing.parameters?.rotZ ?? 0,
+          },
+        });
+      }
+    } else {
+      const tmpl =
+        (c3d.templateId ? (getTaxonomyEntryById(c3d.templateId) || COMPONENT_CATALOG.find((t) => t.templateId === c3d.templateId)) : undefined) ||
+        COMPONENT_CATALOG.find((t) => t.type === String((c3d.parameters as Record<string, unknown> | undefined)?.originalType || c3d.type)) ||
+        COMPONENT_CATALOG.find((t) => t.type === c3d.type) ||
+        COMPONENT_CATALOG[0];
+      const slot = findFreeSchematicSlot(nextSchComps, c3d.pins ? { pins: c3d.pins } : undefined);
+      const created = createComponentInstance(c3d.templateId || tmpl, slot.x, slot.y, nextSchComps);
+      created.id = c3d.id;
+      created.label = c3d.label;
+      if (c3d.templateId) created.templateId = c3d.templateId;
+      if (c3d.footprint) created.footprint = c3d.footprint;
+      if (c3d.value) created.value = c3d.value;
+      created.x3d = c3d.x3d;
+      created.y3d = c3d.y3d;
+      created.z3d = c3d.z3d;
+      created.rot3d = c3d.rotY;
+      if (c3d.parameters) created.parameters = { ...created.parameters, ...c3d.parameters };
+      compsToAdd.push(created);
+      nextSchComps.push(created);
+    }
+  }
+
+  // Reconcile 3D user wires and restored schematic wires (handles wire3d_*, wire_bat_*, wire_bb_*, wire_leaf_leaf_*, and all mapped schematic wires)
+  const activeWireIds3d = new Set(targetWires.map((w) => w.id));
+  const targetBackedSchIds = new Set<string>();
+  for (const w3d of targetWires) {
+    const mappedIds = wireSourceMap?.[w3d.id];
+    if (mappedIds) {
+      mappedIds.forEach((id) => targetBackedSchIds.add(id));
+    }
+  }
+  const knownAllIds = new Set<string>();
+  if (wireSourceMap) {
+    Object.values(wireSourceMap).forEach((arr) => arr.forEach((id) => knownAllIds.add(id)));
+  }
+
+  const wireIdsToDelete: string[] = [];
+  for (const sw of currentSchWires) {
+    if (compIdsToDelete.includes(sw.fromCompId) || compIdsToDelete.includes(sw.toCompId)) {
+      wireIdsToDelete.push(sw.id);
+      continue;
+    }
+    const schPrefixMatch = sw.id.match(/^(wire3d_[^_]+(?:_[^_]+)*)_sch_\d+$/);
+    if (schPrefixMatch && !activeWireIds3d.has(schPrefixMatch[1])) {
+      wireIdsToDelete.push(sw.id);
+      continue;
+    }
+    if (knownAllIds.has(sw.id) && !targetBackedSchIds.has(sw.id)) {
+      wireIdsToDelete.push(sw.id);
+    }
+  }
+
+  const remainingWires = currentSchWires.filter((sw) => !wireIdsToDelete.includes(sw.id));
+  const wiresToAdd: CircuitWire[] = [];
+  const knownSchWireById = new Map<string, CircuitWire>();
+  for (const kw of [...currentSchWires, ...allKnownSchWires]) {
+    if (!knownSchWireById.has(kw.id)) knownSchWireById.set(kw.id, kw);
+  }
+
+  const hasWireEquivalent = (list: CircuitWire[], cand: CircuitWire) =>
+    list.some(
+      (sw) =>
+        sw.id === cand.id ||
+        (sw.fromCompId === cand.fromCompId &&
+          sw.fromPinId.toLowerCase() === cand.fromPinId.toLowerCase() &&
+          sw.toCompId === cand.toCompId &&
+          sw.toPinId.toLowerCase() === cand.toPinId.toLowerCase()) ||
+        (sw.fromCompId === cand.toCompId &&
+          sw.fromPinId.toLowerCase() === cand.toPinId.toLowerCase() &&
+          sw.toCompId === cand.fromCompId &&
+          sw.toPinId.toLowerCase() === cand.fromPinId.toLowerCase())
+    );
+
+  for (const w3d of targetWires) {
+    // 1. Restore mapped schematic wire(s) backed by this 3D wire (critical for NE555/LED/MCU wires on Console Undo)
+    const mappedIds = wireSourceMap?.[w3d.id];
+    if (mappedIds && mappedIds.length > 0) {
+      let restoredMapped = false;
+      for (const sid of mappedIds) {
+        const origWire = knownSchWireById.get(sid);
+        if (origWire && !hasWireEquivalent([...remainingWires, ...wiresToAdd], origWire)) {
+          wiresToAdd.push(origWire);
+          restoredMapped = true;
+        }
+      }
+      if (restoredMapped) continue;
+    }
+
+    if (w3d.id.startsWith('wire_bat_pos_') || w3d.id.startsWith('wire_bat_neg_')) {
+      const isPos = w3d.id.startsWith('wire_bat_pos_');
+      const batId = w3d.id.slice(isPos ? 'wire_bat_pos_'.length : 'wire_bat_neg_'.length);
+      const matchFn = (pid: string) =>
+        isPos ? ['p', '+', 'pos', '1', 'v_pos'].includes((pid || '').toLowerCase()) : ['n', '-', 'neg', '2', 'v_neg'].includes((pid || '').toLowerCase());
+      const alreadyExists = [...remainingWires, ...wiresToAdd].some(
+        (sw) => (sw.fromCompId === batId && matchFn(sw.fromPinId)) || (sw.toCompId === batId && matchFn(sw.toPinId))
+      );
+      if (!alreadyExists) {
+        const knownBatWire = allKnownSchWires.find(
+          (sw) => (sw.fromCompId === batId && matchFn(sw.fromPinId)) || (sw.toCompId === batId && matchFn(sw.toPinId))
+        );
+        if (knownBatWire) {
+          wiresToAdd.push(knownBatWire);
+        }
+      }
+      continue;
+    }
+
+    const fromIsComp = w3d.fromPin.compId !== 'breadboard' && !w3d.fromPin.compId.startsWith('breadboard');
+    const toIsComp = w3d.toPin.compId !== 'breadboard' && !w3d.toPin.compId.startsWith('breadboard');
+    if (fromIsComp && toIsComp && !w3d.id.startsWith('wire3d_')) {
+      const matchedKnown = allKnownSchWires.find(
+        (sw) =>
+          (sw.fromCompId === w3d.fromPin.compId &&
+            sw.fromPinId.toLowerCase() === w3d.fromPin.pinId.toLowerCase() &&
+            sw.toCompId === w3d.toPin.compId &&
+            sw.toPinId.toLowerCase() === w3d.toPin.pinId.toLowerCase()) ||
+          (sw.fromCompId === w3d.toPin.compId &&
+            sw.fromPinId.toLowerCase() === w3d.toPin.pinId.toLowerCase() &&
+            sw.toCompId === w3d.fromPin.compId &&
+            sw.toPinId.toLowerCase() === w3d.fromPin.pinId.toLowerCase())
+      );
+      if (matchedKnown && !hasWireEquivalent([...remainingWires, ...wiresToAdd], matchedKnown)) {
+        wiresToAdd.push(matchedKnown);
+        continue;
+      }
+    }
+
+    if (!w3d.id.startsWith('wire3d_') && !w3d.id.startsWith('wire_')) continue;
+    const resolved = resolve3DWireToSchematicConnections(w3d, targetWires, targetComps, nextSchComps, [...remainingWires, ...wiresToAdd]);
+    for (let idx = 0; idx < resolved.length; idx++) {
+      const rw = resolved[idx];
+      const resolvedId = w3d.id.startsWith('wire3d_') ? `${w3d.id}_sch_${idx}` : `${w3d.id}_restored_${idx}`;
+      const fromIsBbAnchor = w3d.fromPin.compId === 'breadboard' || w3d.fromPin.compId.startsWith('breadboard');
+      const toIsBbAnchor = w3d.toPin.compId === 'breadboard' || w3d.toPin.compId.startsWith('breadboard');
+      const candWire: CircuitWire = {
+        id: resolvedId,
+        fromCompId: rw.fromCompId,
+        fromPinId: rw.fromPinId,
+        toCompId: rw.toCompId,
+        toPinId: rw.toPinId,
+        color: rw.color,
+        tappedWireId: rw.tappedWireId,
+        junctionPoint: rw.junctionPoint,
+        fromHole3d: fromIsBbAnchor ? w3d.fromPin.pinId : undefined,
+        toHole3d: toIsBbAnchor ? w3d.toPin.pinId : undefined,
+        wire3dId: w3d.id,
+      };
+      if (!hasWireEquivalent([...remainingWires, ...wiresToAdd], candWire)) {
+        wiresToAdd.push(candWire);
+      }
+    }
+  }
+
+  return { compsToAdd, compsToUpdate, compIdsToDelete, wiresToAdd, wireIdsToDelete };
+}
 
 interface Virtual3dStudioProps {
   components: CircuitComponent[];
@@ -35,6 +256,8 @@ interface Virtual3dStudioProps {
   onAddWire: (wire: Omit<CircuitWire, 'id'> & { id?: string }) => void;
   onDeleteWire?: (wireId: string) => void;
   onDisconnectWire?: (wireId: string) => void;
+  onSyncProjectSnapshot?: (nextComps: CircuitComponent[], nextWires: CircuitWire[], skipHistory?: boolean) => void;
+  onRecordHistory?: () => void;
   isSimulating: boolean;
   simulationStates: Record<
     string,
@@ -67,6 +290,19 @@ interface Virtual3dStudioProps {
 interface Studio3DHistoryState {
   components: Component3D[];
   wires: Wire3D[];
+  wireSourceMap?: Record<string, string[]>;
+}
+
+function getSchematicFingerprint(comps: CircuitComponent[], wrs: CircuitWire[]): string {
+  const cs = comps
+    .map((c) => `${c.id}:${c.type}:${c.value || ''}:${c.footprint || ''}:${c.label || ''}:${c.rotation ?? 0}:${c.rot3d ?? ''}:${c.x3d ?? ''},${c.y3d ?? ''},${c.z3d ?? ''}`)
+    .sort()
+    .join(',');
+  const ws = wrs
+    .map((w) => `${w.id}:${w.fromCompId}.${w.fromPinId}->${w.toCompId}.${w.toPinId}:${w.netName || ''}:${w.tappedWireId || ''}`)
+    .sort()
+    .join(';');
+  return `${cs}#${ws}`;
 }
 
 /**
@@ -75,47 +311,46 @@ interface Studio3DHistoryState {
 export function mapCircuitCompTo3DType(comp: CircuitComponent): string {
   const type = comp.type || '';
   const model3d = comp.model3d || '';
+  const tmplId = comp.templateId || '';
 
-  if (type.includes('MEGA') || model3d.includes('mega')) return 'ARDUINO_MEGA';
-  if (type.includes('ARDUINO_NANO') || model3d.includes('nano')) return 'ARDUINO_NANO';
-  if (type.includes('ARDUINO') || type === 'MCU_ARDUINO_UNO' || model3d.includes('uno')) return 'ARDUINO_UNO';
-  if (type.includes('NODEMCU') || (type.includes('ESP8266') && !type.includes('ESP-01')) || model3d.includes('nodemcu')) return 'ESP8266_NODEMCU';
-  if (type.includes('ESP32') || model3d.includes('esp32')) return 'ESP32_DEVKIT';
-  if (type.includes('STM32') || type.includes('BLUEPILL') || model3d.includes('stm32') || model3d.includes('bluepill')) return 'STM32_BLUEPILL';
-  if (type.includes('RPI4') || type.includes('RASPBERRY_PI_4') || type.includes('PI_4') || model3d.includes('rpi4')) return 'RASPBERRY_PI_4';
-  if (type.includes('PICO') || model3d.includes('pico')) return 'RASPBERRY_PI_PICO';
-  if (type.includes('BATTERY') || type === 'DC_VOLTAGE') return 'BATTERY_9V';
-  if (type.includes('LED_RGB') || type.includes('RGB')) return 'LED_RGB';
-  if (type.includes('LED')) return 'LED';
-  if (type.includes('RESISTOR')) return 'RESISTOR';
-  if (type.includes('BUTTON') || type.includes('SWITCH')) {
-    return type.includes('SLIDE') ? 'SLIDE_SWITCH' : 'PUSHBUTTON';
-  }
-  if (type.includes('POTENTIOMETER')) return 'POTENTIOMETER';
-  if (type.includes('TIMER') || type.includes('555')) return 'TIMER_555';
-  if (type.includes('CAPACITOR')) {
-    return type.includes('ELECTROLYTIC') || model3d.includes('can') || model3d.includes('radial') || Boolean(comp.parameters?.polarized)
-      ? 'CAPACITOR_ELECTROLYTIC'
-      : 'CAPACITOR';
-  }
-  if (type.includes('ULTRASONIC') || type.includes('SR04')) return 'HC_SR04';
-  if (
-    type.includes('BLUETOOTH') ||
-    type.includes('HC05') ||
-    type.includes('HC06') ||
-    type.includes('RF_BLUETOOTH') ||
-    model3d.includes('bluetooth') ||
-    model3d.includes('hc05')
-  ) {
-    return 'MODULE_BLUETOOTH_HC05';
-  }
-  if (type.includes('SERVO')) return 'SERVO_SG90';
-  if (type.includes('LCD') || type.includes('1602')) return 'LCD_1602';
-  if (type.includes('BUZZER')) return 'BUZZER_ACTIVE';
-  if (type.includes('DIODE')) return 'DIODE';
-  if (type.includes('LDR')) return 'SENSOR_LDR';
+  if (type === 'GROUND' || type === 'EARTH_PE') return type;
 
-  return type;
+  // Legacy Studio3DCanvas non-canonical type aliases (preserved only for non-taxonomy legacy components)
+  if (!tmplId) {
+    if (type === 'TIMER_555') return 'TIMER_555';
+    if (type === 'BRIDGE_RECTIFIER') return 'BRIDGE_RECTIFIER';
+    if (
+      type.includes('BLUETOOTH') ||
+      type.includes('HC05') ||
+      type.includes('HC06') ||
+      type.includes('RF_BLUETOOTH') ||
+      model3d.includes('bluetooth') ||
+      model3d.includes('hc05')
+    ) {
+      return 'MODULE_BLUETOOTH_HC05';
+    }
+    if (type === 'CAPACITOR' && !type.includes('ELECTROLYTIC') && !type.includes('TANTALUM') && !model3d.includes('can') && !model3d.includes('radial') && !comp.parameters?.polarized) {
+      return 'CAPACITOR';
+    }
+    if (type === 'BJT_NPN' || type === 'TRANSISTOR_NPN') return 'BJT_NPN';
+    if (type === 'BJT_PNP' || type === 'TRANSISTOR_PNP') return 'BJT_PNP';
+    if (type === 'MOSFET_N') return 'MOSFET_N';
+    if (type === 'MOSFET_P') return 'MOSFET_P';
+    if (type === 'JFET_N') return 'JFET_N';
+    if (type === 'JFET_P') return 'JFET_P';
+    if (type === 'IGBT') return 'IGBT';
+    if (type === 'PHOTOTRANSISTOR') return 'PHOTOTRANSISTOR';
+    if (type === 'UJT' || type === 'PUT') return 'UJT';
+    if (type === 'REGULATOR_7805' || type === 'REGULATOR_LM317') return type;
+  }
+
+  return resolve3DModelType(type, comp.footprint || '', {
+    ...(comp.parameters || {}),
+    ...(tmplId ? { templateId: tmplId } : {}),
+    ...(model3d ? { model3d } : {}),
+    ...(comp.packageType ? { packageType: comp.packageType } : {}),
+    ...(comp.physicalSpec?.mountingType ? { mountingType: comp.physicalSpec.mountingType } : {}),
+  });
 }
 
 export const uncommittedWires3dCache = new Map<string, Wire3D>();
@@ -123,11 +358,62 @@ export function clearUncommittedWires3dCache() {
   uncommittedWires3dCache.clear();
 }
 
-export function findFreeSchematicSlot(existingComps: CircuitComponent[]): { x: number; y: number } {
+export function findFreeSchematicSlot(
+  existingComps: CircuitComponent[],
+  candidateHint?: { pins?: Array<{ x: number; y: number }>; width?: number; height?: number }
+): { x: number; y: number } {
+  const snap20 = (v: number) => Math.round(v / 20) * 20;
   if (!existingComps || existingComps.length === 0) {
     return { x: 260, y: 200 };
   }
-  const snap20 = (v: number) => Math.round(v / 20) * 20;
+
+  const getCompExtent = (c: { pins?: Array<{ x: number; y: number }>; width?: number; height?: number; type?: string }) => {
+    const typeU = (c.type || '').toUpperCase();
+    let minX = -(c.width ? c.width / 2 : 45);
+    let maxX = c.width ? c.width / 2 : 45;
+    let minY = -(c.height ? c.height / 2 : 35);
+    let maxY = c.height ? c.height / 2 : 35;
+    if (c.pins && c.pins.length > 0) {
+      for (const p of c.pins) {
+        if (p.x - 16 < minX) minX = p.x - 16;
+        if (p.x + 16 > maxX) maxX = p.x + 16;
+        if (p.y - 16 < minY) minY = p.y - 16;
+        if (p.y + 16 > maxY) maxY = p.y + 16;
+      }
+    }
+    if (typeU.includes('ARDUINO') || typeU.includes('ESP32') || typeU.includes('PICO') || typeU.includes('MEGA')) {
+      minX = Math.min(minX, -90);
+      maxX = Math.max(maxX, 90);
+      minY = Math.min(minY, -90);
+      maxY = Math.max(maxY, 90);
+    } else if (typeU.includes('LORA') || (c.pins?.length || 0) >= 8) {
+      minX = Math.min(minX, -60);
+      maxX = Math.max(maxX, 60);
+      minY = Math.min(minY, -50);
+      maxY = Math.max(maxY, 50);
+    }
+    return { minX: minX - 24, maxX: maxX + 24, minY: minY - 24, maxY: maxY + 24 };
+  };
+
+  const candExt = getCompExtent(candidateHint || {});
+  const existingBoxes = existingComps.map((c) => {
+    const ext = getCompExtent(c);
+    return {
+      minX: c.x + ext.minX,
+      maxX: c.x + ext.maxX,
+      minY: c.y + ext.minY,
+      maxY: c.y + ext.maxY,
+    };
+  });
+
+  const overlapsAny = (cx: number, cy: number) => {
+    const cMinX = cx + candExt.minX;
+    const cMaxX = cx + candExt.maxX;
+    const cMinY = cy + candExt.minY;
+    const cMaxY = cy + candExt.maxY;
+    return existingBoxes.some((b) => !(cMaxX <= b.minX || cMinX >= b.maxX || cMaxY <= b.minY || cMinY >= b.maxY));
+  };
+
   let minX = Infinity;
   let maxX = -Infinity;
   let minY = Infinity;
@@ -145,22 +431,29 @@ export function findFreeSchematicSlot(existingComps: CircuitComponent[]): { x: n
     maxY = 200;
   }
 
-  const startX = snap20(maxX + 120);
-  const baseY = snap20(minY + 40);
-
-  for (let colIdx = 0; colIdx < 10; colIdx++) {
-    const cx = startX + colIdx * 140;
-    for (let rowIdx = 0; rowIdx < 10; rowIdx++) {
-      const cy = baseY + rowIdx * 100;
-      const collision = existingComps.some(
-        (c) => Math.abs(cx - c.x) < 110 && Math.abs(cy - c.y) < 90
-      );
-      if (!collision) {
+  // Prefer placing neatly to the right/below within a standard schematic sheet before extending horizontally
+  const anchorRightX = Math.min(1120, snap20(maxX + Math.max(140, candExt.maxX - candExt.minX)));
+  const startY = Math.max(120, Math.min(540, snap20(minY + 40)));
+  for (let colIdx = 0; colIdx < 8; colIdx++) {
+    const cx = anchorRightX + (colIdx < 4 ? colIdx * 160 : -(colIdx - 3) * 160);
+    if (cx < 120) continue;
+    for (let rowIdx = 0; rowIdx < 7; rowIdx++) {
+      const cy = Math.max(120, startY + rowIdx * 120);
+      if (cy > 820) continue;
+      if (!overlapsAny(cx, cy)) {
         return { x: cx, y: cy };
       }
     }
   }
-  return { x: startX, y: baseY };
+
+  const overflowX = snap20(maxX + Math.max(160, candExt.maxX - candExt.minX));
+  for (let rowIdx = 0; rowIdx < 10; rowIdx++) {
+    const cy = Math.max(120, snap20(minY) + rowIdx * 120);
+    if (!overlapsAny(overflowX, cy)) {
+      return { x: overflowX, y: cy };
+    }
+  }
+  return { x: overflowX, y: Math.max(120, startY) };
 }
 
 export function Virtual3dStudio({
@@ -176,6 +469,8 @@ export function Virtual3dStudio({
   onDeleteComponent = () => {},
   onAddWire,
   onDeleteWire = () => {},
+  onSyncProjectSnapshot,
+  onRecordHistory,
   isSimulating,
   simulationStates,
   wireCurrents,
@@ -187,6 +482,7 @@ export function Virtual3dStudio({
   onTriggerImport,
 }: Virtual3dStudioProps) {
   const generatedWireSourceMapRef = useRef<Map<string, string[]>>(new Map());
+  const userDrawnWire3dIdsRef = useRef<Set<string>>(new Set());
   // Independent 3D Studio document state (Decoupled from 2D Schematic)
   const [independentComponents, setIndependentComponents] = useState<Component3D[] | null>(null);
   const [independentWires, setIndependentWires] = useState<Wire3D[] | null>(null);
@@ -230,13 +526,15 @@ export function Virtual3dStudio({
     model3d?: string,
     footprint?: string,
     packageType?: string,
-    mirrored?: boolean
+    mirrored?: boolean,
+    originalType?: string
   ): Record<string, string | number | boolean> => {
     const res: Record<string, string | number | boolean> = { ...(params || {}) };
     if (model3d) res.model3d = model3d;
     if (footprint) res.footprint = footprint;
     if (packageType) res.packageType = packageType;
     if (mirrored !== undefined) res.mirrored = mirrored;
+    if (originalType && !res.originalType) res.originalType = originalType;
     return res;
   };
 
@@ -246,11 +544,50 @@ export function Virtual3dStudio({
   // Priority 3: Large off-board modules & displays (Servos, LCD1602) -> Console right (x >= 95)
   // Priority 4: Batteries -> Console left (x <= -95, z = 0)
   // Priority 5: Large MCU boards (Uno, Mega) -> Console front (z = 65)
-  const getComponentPriority = (type: string): number => {
+  const getComponentPriority = (type: string, comp?: CircuitComponent): number => {
     const t = (type || '').toUpperCase();
     if (t.includes('UNO') || t.includes('MEGA') || t.includes('STM32')) return 5;
-    if (t.includes('BATTERY') || t === 'DC_VOLTAGE') return 4;
-    if (t.includes('SERVO') || t.includes('LCD') || t.includes('OLED')) return 3;
+    if (
+      t.includes('BATTERY') ||
+      t === 'DC_VOLTAGE' ||
+      t.includes('SUPPLY') ||
+      t.startsWith('AC_MAINS') ||
+      t.startsWith('AC_SOURCE') ||
+      t.startsWith('POWER_SOURCE') ||
+      t.startsWith('SIM_')
+    ) {
+      return 4;
+    }
+    if (
+      comp &&
+      (isSmdComponent(comp.type, comp.footprint, { ...comp.parameters, packageType: comp.packageType, mountingType: comp.physicalSpec?.mountingType }) ||
+        comp.packageType === 'Chassis' ||
+        comp.physicalSpec?.mountingType === 'Chassis' ||
+        comp.physicalSpec?.mountingType === 'PANEL_DIN')
+    ) {
+      return 3;
+    }
+    if (
+      t.includes('SERVO') ||
+      t.includes('LCD') ||
+      t === 'TRANSFORMER' ||
+      t === 'ELECTRIC_MOTOR' ||
+      t === 'MEASURING_INSTRUMENT' ||
+      t === 'SWITCHGEAR_CONTACTOR' ||
+      t === 'PROTECTION_FUSE_BREAKER' ||
+      t === 'SOLAR_POWER_SOURCE' ||
+      t === 'SMD_CHIP_IC' ||
+      t.startsWith('MOTOR_') ||
+      t.startsWith('METER_') ||
+      t.startsWith('CONTACTOR') ||
+      t.startsWith('STARTER') ||
+      t.startsWith('VFD') ||
+      t.includes('MCB') ||
+      t.includes('MCCB') ||
+      t.includes('SOLAR')
+    ) {
+      return 3;
+    }
     if (
       t.includes('NANO') || t.includes('ESP32') || t.includes('PICO') ||
       t === 'HC_SR04' || t === 'SENSOR_ULTRASONIC' || t.includes('BLUETOOTH') || t.includes('HC05')
@@ -278,9 +615,12 @@ export function Virtual3dStudio({
           return {
             id: comp.id,
             type: mappedType,
+            templateId: comp.templateId,
+            footprint: comp.footprint,
             label: comp.label,
             value: comp.value,
-            parameters: cleanParams(comp.parameters, comp.model3d, comp.footprint, comp.packageType, comp.mirrored),
+            pins: comp.pins,
+            parameters: cleanParams(comp.parameters, comp.model3d, comp.footprint, comp.packageType, comp.mirrored, comp.type),
             x3d: comp.x3d!,
             y3d: comp.y3d!,
             z3d: comp.z3d!,
@@ -307,16 +647,38 @@ export function Virtual3dStudio({
 
     // Priority-based sorting
     const sortedComps = [...physicalComponents].sort((a, b) => {
-      const pA = getComponentPriority(mapCircuitCompTo3DType(a));
-      const pB = getComponentPriority(mapCircuitCompTo3DType(b));
+      const pA = getComponentPriority(mapCircuitCompTo3DType(a), a);
+      const pB = getComponentPriority(mapCircuitCompTo3DType(b), b);
       return pA - pB;
     });
 
-    const isRavineStraddler = (t: string) => {
+    const isRavineStraddler = (t: string, comp?: CircuitComponent) => {
       const upper = t.toUpperCase();
+      if (upper === 'SMD_CHIP_IC') return false;
+      const fp = (comp?.footprint || '').toUpperCase();
+      const isThtDipIc =
+        comp?.packageType !== 'SMD' &&
+        (fp.includes('DIP') ||
+          upper.endsWith('_IC') ||
+          upper === 'MCU_8BIT' ||
+          upper === 'MCU_16BIT' ||
+          upper === 'MCU_ATMEGA328P' ||
+          upper === 'DRIVER_IR2104' ||
+          upper.startsWith('LOGIC_') ||
+          upper.startsWith('IC_'));
+      const isDualRowLora =
+        upper.includes('LORA') ||
+        (upper === 'SENSOR_TRANSDUCER' &&
+          `${comp?.type || ''} ${comp?.footprint || ''} ${comp?.value || ''} ${comp?.label || ''}`.toUpperCase().includes('LORA'));
       return (
+        isThtDipIc ||
+        isDualRowLora ||
         upper.includes('NANO') ||
         upper.includes('ESP32') ||
+        upper.includes('NODEMCU') ||
+        upper.includes('ESP8266') ||
+        upper.includes('BLUEPILL') ||
+        upper.includes('STM32') ||
         upper.includes('PICO') ||
         upper.includes('TIMER_555') ||
         upper.includes('555') ||
@@ -331,14 +693,24 @@ export function Virtual3dStudio({
       );
     };
 
-    const getStraddlerSpan = (t: string): number => {
-      const upper = t.toUpperCase();
-      if (upper.includes('PICO')) return 20;
-      if (upper.includes('NANO') || upper.includes('ESP32')) return 15;
-      if (upper.includes('28') || upper.includes('ATMEGA328P')) return 14;
-      if (upper.includes('16') || upper.includes('595') || upper.includes('4017') || upper.includes('2003') || upper.includes('293')) return 8;
-      if (upper.includes('14') || upper.includes('74HC') || upper.includes('324')) return 7;
-      return 4; // DIP-8, NE555, LM358
+    const getStraddlerPinCount = (t: string, comp?: CircuitComponent): number => {
+      if (comp?.pins?.length && comp.pins.length >= 6 && comp.pins.length % 2 === 0) {
+        return comp.pins.length;
+      }
+      const hint = `${t} ${comp?.footprint || ''} ${comp?.templateId || ''} ${comp?.value || ''}`.toUpperCase();
+      if (hint.includes('PICO') || hint.includes('BLUEPILL') || hint.includes('STM32')) return 40;
+      if (hint.includes('NANO') || hint.includes('ESP32') || hint.includes('NODEMCU') || hint.includes('ESP8266')) return 30;
+      const dipM = hint.match(/DIP[-_]?(\d+)/);
+      if (dipM) return Number(dipM[1]);
+      if (hint.includes('AT89') || hint.includes('8051')) return 40;
+      if (hint.includes('ATMEGA328') || hint.includes('DIP_28')) return 28;
+      if (hint.includes('595') || hint.includes('4017') || hint.includes('2003') || hint.includes('293')) return 16;
+      if (hint.includes('74HC') || hint.includes('324')) return 14;
+      return 8;
+    };
+
+    const getStraddlerSpan = (t: string, comp?: CircuitComponent): number => {
+      return Math.max(4, Math.floor(getStraddlerPinCount(t, comp) / 2));
     };
 
     // Ideal centered ravine positions across 63 columns
@@ -348,7 +720,7 @@ export function Virtual3dStudio({
       [14, 32, 50],
     ];
 
-    const straddlerComps = sortedComps.filter((c) => isRavineStraddler(mapCircuitCompTo3DType(c)));
+    const straddlerComps = sortedComps.filter((c) => isRavineStraddler(mapCircuitCompTo3DType(c), c));
     const totalStraddlers = straddlerComps.length;
     const straddlersPerBoard = Math.min(3, Math.ceil(totalStraddlers / Math.max(1, breadboardCount)));
 
@@ -369,9 +741,9 @@ export function Virtual3dStudio({
             const targetBoard = Math.round(-comp.z3d / 60.0);
             if (targetBoard >= 0 && targetBoard < breadboardCount && col >= 1 && col <= 63) {
               const mappedType = mapCircuitCompTo3DType(comp);
-              if (isRavineStraddler(mappedType)) {
+              if (isRavineStraddler(mappedType, comp)) {
                 boardStraddlerCount[targetBoard]++;
-                const span = getStraddlerSpan(mappedType);
+                const span = getStraddlerSpan(mappedType, comp);
                 const halfSpan = Math.ceil(span / 2);
                 for (let c = Math.max(1, col - halfSpan - 3); c <= Math.min(63, col + halfSpan + 3); c++) {
                   boardBlockedCols[targetBoard].add(c);
@@ -395,7 +767,7 @@ export function Virtual3dStudio({
       }
 
       const mappedType = mapCircuitCompTo3DType(comp);
-      const priority = getComponentPriority(mappedType);
+      const priority = getComponentPriority(mappedType, comp);
 
       // 1. Large Microcontrollers (Priority 5) -> In front of breadboard (z = 65, y = 0)
       if (['ARDUINO_UNO', 'ARDUINO_MEGA'].includes(mappedType) || priority === 5) {
@@ -404,7 +776,7 @@ export function Virtual3dStudio({
         mcuIdx++;
         posMap.set(comp.id, {
           x3d,
-          y3d: computeComponentGroundElevation(mappedType, x3d, z3d, breadboardCount > 0, 0, breadboardCount),
+          y3d: computeComponentGroundElevation(mappedType, x3d, z3d, breadboardCount > 0, 0, breadboardCount, comp as unknown as Component3D),
           z3d,
           rotY: 0,
           rotX: 0,
@@ -420,7 +792,7 @@ export function Virtual3dStudio({
         batteryIdx++;
         posMap.set(comp.id, {
           x3d,
-          y3d: computeComponentGroundElevation(mappedType, x3d, z3d, breadboardCount > 0, 0, breadboardCount),
+          y3d: computeComponentGroundElevation(mappedType, x3d, z3d, breadboardCount > 0, 0, breadboardCount, comp as unknown as Component3D),
           z3d,
           rotY: 0,
           rotX: 0,
@@ -429,14 +801,14 @@ export function Virtual3dStudio({
         continue;
       }
 
-      // 3. Large Off-Board Modules / Displays (Priority 3) -> Table surface to the right (x >= 95)
+      // 3. Large Off-Board Modules / Displays / SMD / Chassis (Priority 3) -> Table surface to the right (x >= 95)
       if (['SERVO_SG90', 'ACTUATOR_SERVO_SG90', 'LCD_1602', 'DISPLAY_LCD1602'].includes(mappedType) || priority === 3) {
         const x3d = 95 + (offboardModuleIdx % 2) * 45;
         const z3d = -35 + Math.floor(offboardModuleIdx / 2) * 45;
         offboardModuleIdx++;
         posMap.set(comp.id, {
           x3d,
-          y3d: computeComponentGroundElevation(mappedType, x3d, z3d, breadboardCount > 0, 0, breadboardCount),
+          y3d: computeComponentGroundElevation(mappedType, x3d, z3d, breadboardCount > 0, 0, breadboardCount, comp as unknown as Component3D),
           z3d,
           rotY: typeof comp.parameters?.rotY === 'number' ? comp.parameters.rotY : (comp.rot3d !== undefined ? comp.rot3d : (comp.rotation || 0)),
           rotX: typeof comp.parameters?.rotX === 'number' ? comp.parameters.rotX : 0,
@@ -447,49 +819,102 @@ export function Virtual3dStudio({
 
       // 4. Breadboard Placement (Priority 1 and Priority 2)
       if (breadboardCount > 0) {
-        if (isRavineStraddler(mappedType)) {
+        if (isRavineStraddler(mappedType, comp)) {
+          const span = getStraddlerSpan(mappedType, comp);
+          const halfSpan = Math.ceil(span / 2);
+          const isStraddlerColClear = (b: number, col: number): boolean => {
+            if (col - halfSpan < 2 || col + halfSpan > 62) return false;
+            for (let oc = col - halfSpan - 2; oc <= col + halfSpan + 2; oc++) {
+              if (boardBlockedCols[b].has(oc) || boardTopCols[b].has(oc) || boardBottomCols[b].has(oc)) {
+                return false;
+              }
+            }
+            return true;
+          };
+
           let targetBoard = -1;
+          let assignedCol = -1;
+          const pattern = STRADDLER_SLOTS[Math.min(2, Math.max(0, straddlersPerBoard - 1))];
+          const fallbackCols = Array.from({ length: 57 }, (_, i) => i + 4);
           for (let b = 0; b < breadboardCount; b++) {
-            if (boardStraddlerCount[b] < 3) {
+            const slotIdx = boardStraddlerCount[b];
+            const preferredCols = [
+              pattern[slotIdx % pattern.length],
+              ...pattern,
+              ...fallbackCols,
+            ];
+            const hitCol = preferredCols.find((col) => isStraddlerColClear(b, col));
+            if (hitCol !== undefined) {
               targetBoard = b;
+              assignedCol = hitCol;
               break;
             }
           }
 
-          if (targetBoard !== -1) {
-            const slotIdx = boardStraddlerCount[targetBoard];
+          if (targetBoard !== -1 && assignedCol !== -1) {
             boardStraddlerCount[targetBoard]++;
-            const pattern = STRADDLER_SLOTS[Math.min(2, Math.max(0, straddlersPerBoard - 1))];
-            const assignedCol = pattern[slotIdx % pattern.length];
-            const span = getStraddlerSpan(mappedType);
-            const isDip8or16 = mappedType === 'TIMER_555' || mappedType.includes('358') || mappedType.includes('595') || mappedType.includes('4017') || mappedType.includes('2003') || mappedType.includes('293') || mappedType.includes('16') || mappedType.includes('328') || mappedType.includes('DIP_8') || mappedType.includes('DIP_16') || mappedType.includes('DIP_28');
-            const colX = isDip8or16 ? START_X + (assignedCol - 0.5) * PITCH_X : START_X + (assignedCol - 1) * PITCH_X;
-            const z3d = -targetBoard * 60.0 + (mappedType.includes('NANO') ? 1.27 : 0);
-            const y3d = computeComponentGroundElevation(mappedType, colX, z3d, true, 0, breadboardCount);
+            const rawRotY = typeof comp.parameters?.rotY === 'number' ? comp.parameters.rotY : (comp.rot3d !== undefined ? comp.rot3d : (comp.rotation || 0));
+            const rawColX = START_X + (assignedCol - 1) * PITCH_X;
+            const rawZ = -targetBoard * 60.0;
+            const snapped = snapComponentToSurface(
+              {
+                id: comp.id,
+                type: mappedType,
+                templateId: comp.templateId,
+                footprint: comp.footprint,
+                label: comp.label,
+                value: comp.value,
+                pins: comp.pins,
+                parameters: comp.parameters,
+                x3d: rawColX,
+                y3d: 8.5,
+                z3d: rawZ,
+                rotY: rawRotY,
+              },
+              true,
+              breadboardCount
+            );
 
             // Block columns occupied by this IC + minimum 3 empty columns margin on each side
+            const finalCenterCol = Math.round((snapped.x3d - START_X) / PITCH_X) + 1;
             const halfSpan = Math.ceil(span / 2);
-            for (let c = Math.max(1, assignedCol - halfSpan - 3); c <= Math.min(63, assignedCol + halfSpan + 3); c++) {
+            for (let c = Math.max(1, finalCenterCol - halfSpan - 3); c <= Math.min(63, finalCenterCol + halfSpan + 3); c++) {
               boardBlockedCols[targetBoard].add(c);
             }
 
             posMap.set(comp.id, {
-              x3d: colX,
-              y3d,
-              z3d,
-              rotY: typeof comp.parameters?.rotY === 'number' ? comp.parameters.rotY : (comp.rot3d !== undefined ? comp.rot3d : (comp.rotation || 0)),
+              x3d: snapped.x3d,
+              y3d: snapped.y3d,
+              z3d: snapped.z3d,
+              rotY: snapped.rotY ?? rawRotY,
               rotX: typeof comp.parameters?.rotX === 'number' ? comp.parameters.rotX : 0,
               rotZ: typeof comp.parameters?.rotZ === 'number' ? comp.parameters.rotZ : 0,
             });
             continue;
           }
         } else {
-          // Passives & Breadboard Modules: spacious allocation with min 3-4 empty columns gap
+          // Passives & Breadboard Modules: spacious allocation honoring full multi-pin width without overlapping DIPs
           let targetBoard = -1;
           let assignedCol = -1;
           let isTopHalf = true;
 
+          const compOffsetsPre = getComponentPinOffsets(mappedType, comp as unknown as Component3D);
+          const maxAbsXPre = compOffsetsPre.length > 0 ? Math.max(...compOffsetsPre.map((o) => Math.abs(o.x))) : 5.08;
+          const halfColMargin = Math.max(2, Math.ceil(maxAbsXPre / PITCH_X) + 1);
+
           const CANDIDATE_COLS = [8, 14, 20, 26, 32, 38, 44, 50, 56];
+          const ALL_COLS = [...CANDIDATE_COLS, ...Array.from({ length: 57 }, (_, i) => i + 4).filter((c) => !CANDIDATE_COLS.includes(c))];
+
+          const isColClearForPart = (b: number, col: number, tryTop: boolean): boolean => {
+            if (col - halfColMargin < 1 || col + halfColMargin > 63) return false;
+            const targetCols = tryTop ? boardTopCols[b] : boardBottomCols[b];
+            for (let oc = col - halfColMargin; oc <= col + halfColMargin; oc++) {
+              if (boardBlockedCols[b].has(oc) || targetCols.has(oc)) {
+                return false;
+              }
+            }
+            return true;
+          };
 
           for (let b = 0; b < breadboardCount; b++) {
             const topCount = boardTopCols[b].size;
@@ -498,17 +923,8 @@ export function Virtual3dStudio({
             const halfOrder = preferTop ? [true, false] : [false, true];
 
             for (const tryTop of halfOrder) {
-              const targetCols = tryTop ? boardTopCols[b] : boardBottomCols[b];
-              for (const col of CANDIDATE_COLS) {
-                if (boardBlockedCols[b].has(col)) continue;
-                let hasConflict = false;
-                for (let oc = col - 3; oc <= col + 3; oc++) {
-                  if (targetCols.has(oc)) {
-                    hasConflict = true;
-                    break;
-                  }
-                }
-                if (!hasConflict) {
+              for (const col of ALL_COLS) {
+                if (isColClearForPart(b, col, tryTop)) {
                   targetBoard = b;
                   assignedCol = col;
                   isTopHalf = tryTop;
@@ -522,21 +938,38 @@ export function Virtual3dStudio({
 
           if (targetBoard !== -1) {
             const targetCols = isTopHalf ? boardTopCols[targetBoard] : boardBottomCols[targetBoard];
-            for (let oc = assignedCol - 2; oc <= assignedCol + 2; oc++) {
+            for (let oc = assignedCol - halfColMargin; oc <= assignedCol + halfColMargin; oc++) {
               targetCols.add(oc);
             }
 
-            const isEvenPin = mappedType === 'LED_RGB' || mappedType === 'ACTUATOR_RGB_LED' || mappedType === 'HC_SR04' || mappedType === 'SENSOR_ULTRASONIC' || mappedType.includes('BLUETOOTH') || mappedType.includes('HC05');
-            const colX = isEvenPin ? START_X + (assignedCol - 0.5) * PITCH_X : START_X + (assignedCol - 1) * PITCH_X;
+            const rawRotY = typeof comp.parameters?.rotY === 'number' ? comp.parameters.rotY : (comp.rot3d !== undefined ? comp.rot3d : (comp.rotation || 0));
+            const rawColX = START_X + (assignedCol - 1) * PITCH_X;
             const boardCenterZ = -targetBoard * 60.0;
-            const z3d = boardCenterZ + (isTopHalf ? ROW_Z_MAP.C : ROW_Z_MAP.H);
-            const y3d = computeComponentGroundElevation(mappedType, colX, z3d, true, 0, breadboardCount);
+            const rawZ = boardCenterZ + (isTopHalf ? ROW_Z_MAP.C : ROW_Z_MAP.H);
+            const snapped = snapComponentToSurface(
+              {
+                id: comp.id,
+                type: mappedType,
+                templateId: comp.templateId,
+                footprint: comp.footprint,
+                label: comp.label,
+                value: comp.value,
+                pins: comp.pins,
+                parameters: comp.parameters,
+                x3d: rawColX,
+                y3d: 8.5,
+                z3d: rawZ,
+                rotY: rawRotY,
+              },
+              true,
+              breadboardCount
+            );
 
             posMap.set(comp.id, {
-              x3d: colX,
-              y3d,
-              z3d,
-              rotY: typeof comp.parameters?.rotY === 'number' ? comp.parameters.rotY : (comp.rot3d !== undefined ? comp.rot3d : (comp.rotation || 0)),
+              x3d: snapped.x3d,
+              y3d: snapped.y3d,
+              z3d: snapped.z3d,
+              rotY: snapped.rotY ?? rawRotY,
               rotX: typeof comp.parameters?.rotX === 'number' ? comp.parameters.rotX : 0,
               rotZ: typeof comp.parameters?.rotZ === 'number' ? comp.parameters.rotZ : 0,
             });
@@ -551,7 +984,7 @@ export function Virtual3dStudio({
       const x3d = 95 + col * 40;
       const z3d = -35 + row * 45;
       consoleOverflowIdx++;
-      const y3d = computeComponentGroundElevation(mappedType, x3d, z3d, false, 0, breadboardCount);
+      const y3d = computeComponentGroundElevation(mappedType, x3d, z3d, false, 0, breadboardCount, comp as unknown as Component3D);
 
       posMap.set(comp.id, {
         x3d,
@@ -577,9 +1010,12 @@ export function Virtual3dStudio({
       return {
         id: comp.id,
         type: mappedType,
+        templateId: comp.templateId,
+        footprint: comp.footprint,
         label: comp.label,
         value: comp.value,
-        parameters: cleanParams(comp.parameters, comp.model3d, comp.footprint, comp.packageType, comp.mirrored),
+        pins: comp.pins,
+        parameters: cleanParams(comp.parameters, comp.model3d, comp.footprint, comp.packageType, comp.mirrored, comp.type),
         x3d: pos.x3d,
         y3d: pos.y3d,
         z3d: pos.z3d,
@@ -591,14 +1027,31 @@ export function Virtual3dStudio({
   }, [components, breadboardCount]);
 
   // Forensically synchronize changes made to components externally (e.g. Inspector MCU Physical Representation, Power switch, values, rotation, footprint)
+  const prevParentCompsRef = useRef<Map<string, CircuitComponent> | null>(null);
   useEffect(() => {
+    const prevParentMap = prevParentCompsRef.current;
+    const nextParentMap = new Map(components.map((c) => [c.id, c]));
+    prevParentCompsRef.current = nextParentMap;
     if (independentComponents === null) return;
     setIndependentComponents((prev) => {
       if (!prev) return prev;
       let changed = false;
-      const next = prev.map((c3d) => {
-        const matching = components.find((c) => c.id === c3d.id);
-        if (!matching) return c3d;
+      const next = prev
+        .filter((c3d) => {
+          const existsInParent = components.some((c) => c.id === c3d.id);
+          if (!existsInParent) changed = true;
+          return existsInParent;
+        })
+        .map((c3d) => {
+          const matching = components.find((c) => c.id === c3d.id);
+          if (!matching) return c3d;
+
+        const prevParent = prevParentMap?.get(c3d.id);
+        const parentPosChanged =
+          prevParent !== undefined &&
+          (matching.x3d !== prevParent.x3d ||
+            matching.y3d !== prevParent.y3d ||
+            matching.z3d !== prevParent.z3d);
 
         const mappedType = mapCircuitCompTo3DType(matching);
         const targetRot = matching.rot3d !== undefined ? matching.rot3d : (matching.rotation ?? 0);
@@ -612,6 +1065,8 @@ export function Virtual3dStudio({
 
         if (
           c3d.type !== mappedType ||
+          c3d.templateId !== matching.templateId ||
+          c3d.footprint !== matching.footprint ||
           c3d.value !== matching.value ||
           c3d.label !== matching.label ||
           paramsChanged ||
@@ -620,14 +1075,25 @@ export function Virtual3dStudio({
           rotZChanged ||
           model3dChanged ||
           footprintChanged ||
-          packageChanged
+          packageChanged ||
+          parentPosChanged
         ) {
           changed = true;
           return {
             ...c3d,
             type: mappedType,
+            templateId: matching.templateId,
+            footprint: matching.footprint,
             value: matching.value,
             label: matching.label,
+            pins: matching.pins,
+            ...(parentPosChanged
+              ? {
+                  x3d: typeof matching.x3d === 'number' ? matching.x3d : c3d.x3d,
+                  y3d: typeof matching.y3d === 'number' ? matching.y3d : c3d.y3d,
+                  z3d: typeof matching.z3d === 'number' ? matching.z3d : c3d.z3d,
+                }
+              : {}),
             rotY: targetRot,
             rotX: typeof matching.parameters?.rotX === 'number' ? matching.parameters.rotX : (c3d.rotX || 0),
             rotZ: typeof matching.parameters?.rotZ === 'number' ? matching.parameters.rotZ : (c3d.rotZ || 0),
@@ -637,6 +1103,7 @@ export function Virtual3dStudio({
               ...(matching.footprint ? { footprint: matching.footprint } : {}),
               ...(matching.packageType ? { packageType: matching.packageType } : {}),
               ...(matching.mirrored !== undefined ? { mirrored: matching.mirrored } : {}),
+              originalType: matching.type,
             },
           };
         }
@@ -644,13 +1111,26 @@ export function Virtual3dStudio({
       });
 
       // Synchronize newly added components from schematic library into active 3D view with spacious collision-free auto-layout
-      const existingIds = new Set(prev.map((c) => c.id));
+      // Merge existing 3D positions onto `components` first so new additions NEVER collide with user-placed parts on the breadboard
+      const prevById = new Map(prev.map((c) => [c.id, c]));
       const newlyAddedRaw = components.filter(
-        (c) => c.type !== 'GROUND' && c.type !== 'VCC' && !c.id.toLowerCase().startsWith('gnd') && !existingIds.has(c.id)
+        (c) => c.type !== 'GROUND' && c.type !== 'VCC' && !c.id.toLowerCase().startsWith('gnd') && !prevById.has(c.id)
       );
 
       if (newlyAddedRaw.length > 0) {
-        const autoAll = schematicTo3DComponents(true, components);
+        const mergedInputComps = components.map((c) => {
+          const ex = prevById.get(c.id);
+          return ex
+            ? {
+                ...c,
+                x3d: ex.x3d,
+                y3d: ex.y3d,
+                z3d: ex.z3d,
+                rot3d: ex.rotY,
+              }
+            : c;
+        });
+        const autoAll = schematicTo3DComponents(false, mergedInputComps);
         const autoPosMap = new Map(autoAll.map((c) => [c.id, c]));
 
         const newlyAdded = newlyAddedRaw.map((comp) => {
@@ -659,18 +1139,22 @@ export function Virtual3dStudio({
           return {
             id: comp.id,
             type: mapped,
+            templateId: comp.templateId,
+            footprint: comp.footprint,
             label: comp.label,
             value: comp.value,
+            pins: comp.pins,
             parameters: {
               ...(comp.parameters || {}),
               ...(comp.model3d ? { model3d: comp.model3d } : {}),
               ...(comp.footprint ? { footprint: comp.footprint } : {}),
               ...(comp.packageType ? { packageType: comp.packageType } : {}),
               ...(comp.mirrored !== undefined ? { mirrored: comp.mirrored } : {}),
+              originalType: comp.type,
             },
             x3d: comp.x3d ?? autoPos?.x3d ?? 0,
             y3d: comp.y3d ?? autoPos?.y3d ?? 8.5,
-            z3d: comp.z3d ?? autoPos?.z3d ?? 8.42,
+            z3d: comp.z3d ?? autoPos?.z3d ?? ROW_Z_MAP.H,
             rotY: comp.rot3d !== undefined ? comp.rot3d : (comp.rotation ?? 0),
             rotX: typeof comp.parameters?.rotX === 'number' ? comp.parameters.rotX : 0,
             rotZ: typeof comp.parameters?.rotZ === 'number' ? comp.parameters.rotZ : 0,
@@ -683,20 +1167,7 @@ export function Virtual3dStudio({
     });
   }, [components, independentComponents, schematicTo3DComponents]);
 
-  // Reconcile independent 3D wires when schematic wires change to prevent phantom lingering wires
-  useEffect(() => {
-    if (independentWires === null) return;
-    const validCompIds = new Set(components.map((c) => c.id));
-    setIndependentWires((prev) => {
-      if (!prev) return prev;
-      const valid = prev.filter(
-        (w) =>
-          (w.fromPin.compId === 'breadboard' || validCompIds.has(w.fromPin.compId)) &&
-          (w.toPin.compId === 'breadboard' || validCompIds.has(w.toPin.compId))
-      );
-      return valid.length !== prev.length ? valid : prev;
-    });
-  }, [wires, components, independentWires]);
+  // (Wire reconciliation effect runs cleanly below schematicTo3DWires declaration)
 
   // Helper: Resolve exact breadboard hole for a component's lead pin (supporting multi-breadboard bb_, bb2_, bb3_)
   const getBreadboardHoleForComponentPin = useCallback((comp: Component3D | null | undefined, pinId: string): string | null => {
@@ -709,57 +1180,31 @@ export function Virtual3dStudio({
     const isDip =
       comp.type === 'TIMER_555' ||
       comp.type === 'DIP_IC' ||
+      comp.type === 'DIP_PACKAGE' ||
       comp.type.includes('DIP') ||
       comp.type.includes('555') ||
       comp.type.includes('74HC') ||
       comp.type.includes('358') ||
       comp.type.includes('324') ||
+      comp.type.includes('741') ||
+      comp.type.includes('393') ||
       comp.type.includes('595') ||
       comp.type.includes('4017') ||
       comp.type.includes('2003') ||
-      comp.type.includes('293');
+      comp.type.includes('293') ||
+      comp.type.includes('ATMEGA') ||
+      comp.type.includes('IR2104') ||
+      comp.type.startsWith('LOGIC_') ||
+      comp.type.startsWith('IC_') ||
+      comp.type.endsWith('_IC') ||
+      ((comp.type === 'MCU_8BIT' || comp.type === 'MCU_16BIT') &&
+        ((comp.footprint || '').toUpperCase().includes('DIP') ||
+          (comp.value || '').toUpperCase().includes('AT89') ||
+          (comp.label || '').toUpperCase().includes('AT89') ||
+          (comp.templateId || '').includes('89s52')));
 
     if (isDip) {
-      const isDip16 = comp.type.includes('16') || comp.type.includes('595') || comp.type.includes('4017') || comp.type.includes('2003') || comp.type.includes('293');
-      const isDip14 = !isDip16 && (comp.type.includes('14') || comp.type.includes('74HC') || comp.type.includes('324'));
-
-      if (isDip16) {
-        const centerCol = Math.round((comp.x3d - START_X) / PITCH_X) + 1;
-        const pinNum = parseInt(pinId, 10);
-        if (!isNaN(pinNum) && pinNum >= 1 && pinNum <= 16) {
-          if (pinNum <= 8) {
-            const col = Math.max(1, Math.min(63, centerCol + (pinNum - 4)));
-            return `${boardPrefix}col_${col}_E`;
-          } else {
-            const col = Math.max(1, Math.min(63, centerCol + (13 - pinNum)));
-            return `${boardPrefix}col_${col}_F`;
-          }
-        }
-      } else if (isDip14) {
-        const centerCol = Math.round((comp.x3d - START_X) / PITCH_X) + 1;
-        const pinNum = parseInt(pinId, 10);
-        if (!isNaN(pinNum) && pinNum >= 1 && pinNum <= 14) {
-          if (pinNum <= 7) {
-            const col = Math.max(1, Math.min(63, centerCol + (pinNum - 4)));
-            return `${boardPrefix}col_${col}_E`;
-          } else {
-            const col = Math.max(1, Math.min(63, centerCol + (11 - pinNum)));
-            return `${boardPrefix}col_${col}_F`;
-          }
-        }
-      } else {
-        const centerCol = Math.round((comp.x3d - START_X) / PITCH_X - 0.5) + 1;
-        const pinNum = parseInt(pinId, 10);
-        if (!isNaN(pinNum) && pinNum >= 1 && pinNum <= 8) {
-          if (pinNum <= 4) {
-            const col = Math.max(1, Math.min(63, centerCol - 1 + (pinNum - 1)));
-            return `${boardPrefix}col_${col}_E`;
-          } else {
-            const col = Math.max(1, Math.min(63, centerCol - 1 + (8 - pinNum)));
-            return `${boardPrefix}col_${col}_F`;
-          }
-        }
-      }
+      return getComponentPinHole(comp, pinId);
     }
 
     const centerCol = Math.round((comp.x3d - START_X) / PITCH_X) + 1;
@@ -800,6 +1245,55 @@ export function Virtual3dStudio({
       return `${boardPrefix}col_${Math.max(1, Math.min(63, col))}_${rowLetter}`;
     }
 
+    if (comp.type === 'INDUCTOR') {
+      const isPin1 = pinId === '1' || pinId === 'p1' || pinId.toLowerCase().includes('in');
+      let colOffset = isPin1 ? -1 : 1;
+      let rowLetter = row;
+      if (rotY === 180) {
+        colOffset = -colOffset;
+      } else if (rotY === 90) {
+        colOffset = 0;
+        rowLetter = isPin1 ? 'E' : 'F';
+      } else if (rotY === 270) {
+        colOffset = 0;
+        rowLetter = isPin1 ? 'F' : 'E';
+      }
+      const col = centerCol + colOffset;
+      return `${boardPrefix}col_${Math.max(1, Math.min(63, col))}_${rowLetter}`;
+    }
+
+    if (comp.type === 'TRANSFORMER') {
+      const p = pinId.toLowerCase();
+      const isP1 = p === 'p1' || p === '1' || p.includes('pri 1') || p === 'pri1';
+      const isP2 = p === 'p2' || p === '2' || p.includes('pri 2') || p === 'pri2';
+      const isS1 = p === 's1' || p === '3' || p.includes('sec 1') || p === 'sec1';
+      let colOffset = isP1 || isP2 ? -2 : 2;
+      let rowLetter = isP1 || isS1 ? 'E' : 'F';
+      if (rotY === 180) {
+        colOffset = -colOffset;
+        rowLetter = rowLetter === 'E' ? 'F' : 'E';
+      } else if (rotY === 90) {
+        colOffset = rowLetter === 'E' ? -1 : 1;
+        rowLetter = isP1 || isP2 ? 'E' : 'F';
+      } else if (rotY === 270) {
+        colOffset = rowLetter === 'E' ? 1 : -1;
+        rowLetter = isP1 || isP2 ? 'F' : 'E';
+      }
+      const col = centerCol + colOffset;
+      return `${boardPrefix}col_${Math.max(1, Math.min(63, col))}_${rowLetter}`;
+    }
+
+    if (comp.type === 'CRYSTAL_RESONATOR' || comp.type.includes('CRYSTAL')) {
+      const isPin1 = pinId === '1' || pinId.toLowerCase() === 'xtal1';
+      let colOffset = isPin1 ? -1 : 1;
+      let rowLetter = row;
+      if (rotY === 180) colOffset = -colOffset;
+      else if (rotY === 90) { colOffset = 0; rowLetter = isPin1 ? 'E' : 'F'; }
+      else if (rotY === 270) { colOffset = 0; rowLetter = isPin1 ? 'F' : 'E'; }
+      const col = centerCol + colOffset;
+      return `${boardPrefix}col_${Math.max(1, Math.min(63, col))}_${rowLetter}`;
+    }
+
     if (comp.type === 'LED') {
       const p = pinId.toLowerCase();
       const isAnode = p === 'anode' || p === 'a' || p === '1' || p === '+';
@@ -831,6 +1325,17 @@ export function Virtual3dStudio({
         colOffset = 0;
         rowLetter = isAnode ? 'F' : 'E';
       }
+      const col = centerCol + colOffset;
+      return `${boardPrefix}col_${Math.max(1, Math.min(63, col))}_${rowLetter}`;
+    }
+
+    if (comp.type === 'BRIDGE_RECTIFIER' || comp.type.includes('BRIDGE')) {
+      let colOffset = 0;
+      let rowLetter = 'E';
+      if (pinId === '1' || pinId === '~1') { colOffset = -1; rowLetter = 'E'; }
+      else if (pinId === '2' || pinId === '~2') { colOffset = 1; rowLetter = 'E'; }
+      else if (pinId === '3' || pinId === '+') { colOffset = 1; rowLetter = 'F'; }
+      else if (pinId === '4' || pinId === '-') { colOffset = -1; rowLetter = 'F'; }
       const col = centerCol + colOffset;
       return `${boardPrefix}col_${Math.max(1, Math.min(63, col))}_${rowLetter}`;
     }
@@ -890,12 +1395,147 @@ export function Virtual3dStudio({
       return `${boardPrefix}col_${Math.max(1, Math.min(63, col))}_${row}`;
     }
 
-    if (comp.type === 'BJT_NPN' || comp.type === 'BJT_PNP' || comp.type === 'TRANSISTOR_NPN' || comp.type === 'TRANSISTOR_PNP') {
+    if (
+      comp.type === 'BJT_NPN' ||
+      comp.type === 'BJT_PNP' ||
+      comp.type === 'TRANSISTOR_NPN' ||
+      comp.type === 'TRANSISTOR_PNP' ||
+      comp.type === 'MOSFET_N' ||
+      comp.type === 'MOSFET_P' ||
+      comp.type === 'JFET_N' ||
+      comp.type === 'JFET_P' ||
+      comp.type === 'IGBT' ||
+      comp.type === 'UJT' ||
+      comp.type === 'PUT' ||
+      comp.type === 'PHOTOTRANSISTOR' ||
+      comp.type === 'TRANSISTOR' ||
+      comp.type === 'SCR' ||
+      comp.type === 'TRIAC' ||
+      comp.type.startsWith('THYRISTOR') ||
+      comp.type.startsWith('REGULATOR_')
+    ) {
       const p = (pinId || '').trim().toLowerCase();
       let colOffset = 0;
-      if (p === 'e' || p === 'emitter' || p === '1') colOffset = -1;
-      else if (p === 'b' || p === 'base' || p === '2') colOffset = 0;
-      else if (p === 'c' || p === 'collector' || p === '3') colOffset = 1;
+      if (p === 'e' || p === 'emitter' || p === 's' || p === 'source' || p === 'b1' || p === 'a' || p === 'mt1' || p === 'in' || p === '1') colOffset = -1;
+      else if (p === 'b' || p === 'base' || p === 'g' || p === 'gate' || p === 'k' || p === 'mt2' || p === 'gnd' || p === '2') colOffset = 0;
+      else if (p === 'c' || p === 'collector' || p === 'd' || p === 'drain' || p === 'b2' || p === 'out' || p === '3') colOffset = 1;
+      const col = centerCol + colOffset;
+      return `${boardPrefix}col_${Math.max(1, Math.min(63, col))}_${row}`;
+    }
+
+    if (
+      comp.type === 'ZENER_DIODE' ||
+      comp.type === 'SCHOTTKY_DIODE' ||
+      comp.type === 'DIAC' ||
+      comp.type === 'SIDAC' ||
+      comp.type === 'FUSIBLE_RESISTOR' ||
+      comp.type.startsWith('DIODE_') ||
+      comp.type.startsWith('FUSE') ||
+      comp.type.startsWith('PPTC') ||
+      comp.type.startsWith('MOV') ||
+      comp.type.startsWith('TVS') ||
+      comp.type.startsWith('ESD') ||
+      comp.type.startsWith('INRUSH') ||
+      comp.type === 'TCO' ||
+      comp.type.startsWith('THERMAL_')
+    ) {
+      const p = (pinId || '').trim().toLowerCase();
+      const isPin1 = p === '1' || p === 'a' || p === 'anode' || p === 'in' || p === 'line';
+      let colOffset = isPin1 ? -1 : 1;
+      let rowLetter = row;
+      if (rotY === 180) colOffset = -colOffset;
+      else if (rotY === 90) { colOffset = 0; rowLetter = isPin1 ? 'E' : 'F'; }
+      else if (rotY === 270) { colOffset = 0; rowLetter = isPin1 ? 'F' : 'E'; }
+      const col = centerCol + colOffset;
+      return `${boardPrefix}col_${Math.max(1, Math.min(63, col))}_${rowLetter}`;
+    }
+
+    if (comp.type === 'OPTOCOUPLER' || comp.type === 'SOLID_STATE_RELAY' || comp.type.startsWith('SSR_')) {
+      const pNum = parseInt(pinId, 10) || 1;
+      const isLeftSide = pNum <= 2 || pinId.toLowerCase().includes('in');
+      const isTopRow = pNum === 1 || pNum === 4 || pinId.includes('+');
+      const col = centerCol + (isLeftSide ? -1 : 1);
+      const rowLetter = isTopRow ? 'E' : 'F';
+      return `${boardPrefix}col_${Math.max(1, Math.min(63, col))}_${rowLetter}`;
+    }
+
+    if (comp.type.startsWith('CONN_') || comp.type.startsWith('HEADER_') || comp.type.startsWith('TERMINAL_')) {
+      const pNum = Math.max(1, parseInt(pinId, 10) || 1);
+      const col = centerCol + (pNum - 1);
+      return `${boardPrefix}col_${Math.max(1, Math.min(63, col))}_${row}`;
+    }
+
+    if (
+      (comp.type.startsWith('SENSOR_') && comp.type !== 'SENSOR_ULTRASONIC' && comp.type !== 'SENSOR_LDR') ||
+      comp.type.includes('LORA') ||
+      comp.type.includes('SX127') ||
+      comp.type.startsWith('RF_') ||
+      Boolean(comp.templateId)
+    ) {
+      const rawOrigType = String((comp.parameters as Record<string, unknown> | undefined)?.originalType || comp.type);
+      const effType =
+        !((comp.parameters as Record<string, unknown> | undefined)?.originalType) &&
+        `${comp.type} ${comp.footprint || ''} ${comp.value || ''} ${comp.label || ''}`.toUpperCase().includes('LORA')
+          ? 'MODULE_LORA_SX1278'
+          : rawOrigType;
+      const meta = resolveComp3DMeta(effType, comp);
+      const dynPins = meta ? getDynamicTaxonomyPins3D(effType, meta) : null;
+      if (dynPins && dynPins.length > 0) {
+        const pLow = pinId.trim().toLowerCase();
+        const pinNum = parseInt(pinId, 10);
+        const aliasGroup = (s: string): string => {
+          if (s === '3.3v' || s === '3v3' || s === 'vdd') return 'vcc';
+          if (s === 'rst' || s === 'res') return 'reset';
+          if (s === 'cs' || s === 'csn' || s === 'ss') return 'nss';
+          if (s === 'irq' || s === 'g0' || s === 'dio') return 'dio0';
+          return s;
+        };
+        const pAlias = aliasGroup(pLow);
+        const matched =
+          dynPins.find((dp) => {
+            const did = dp.id.toLowerCase();
+            const dlbl = dp.label.toLowerCase();
+            return did === pLow || dlbl === pLow || aliasGroup(did) === pAlias || aliasGroup(dlbl) === pAlias;
+          }) ||
+          (!isNaN(pinNum) && pinNum >= 1 && pinNum <= dynPins.length ? dynPins[pinNum - 1] : undefined);
+        if (matched) {
+          const rotRad = ((comp.rotY || 0) * Math.PI) / 180;
+          const cos = Math.cos(rotRad);
+          const sin = Math.sin(rotRad);
+          const rx = matched.x * cos + matched.z * sin;
+          const rz = -matched.x * sin + matched.z * cos;
+          const col = Math.max(1, Math.min(63, Math.round((comp.x3d + rx - START_X) / PITCH_X) + 1));
+          const wzRel = (comp.z3d ?? 0) + rz - boardCenterZ;
+          const rowLetter =
+            Math.abs(matched.z) < 0.25 && rotY % 180 === 0
+              ? row
+              : wzRel < -12.7
+              ? 'A'
+              : wzRel < -10.16
+              ? 'B'
+              : wzRel < -7.62
+              ? 'C'
+              : wzRel < -5.08
+              ? 'D'
+              : wzRel < 0
+              ? 'E'
+              : wzRel < 5.08
+              ? 'F'
+              : wzRel < 7.62
+              ? 'G'
+              : wzRel < 10.16
+              ? 'H'
+              : wzRel < 12.7
+              ? 'I'
+              : 'J';
+          return `${boardPrefix}col_${col}_${rowLetter}`;
+        }
+      }
+      const p = (pinId || '').trim().toLowerCase();
+      let colOffset = 0;
+      if (p === '1' || p === 'vcc' || p === '+') colOffset = -1;
+      else if (p === '2' || p === 'gnd' || p === '-') colOffset = 0;
+      else colOffset = 1;
       const col = centerCol + colOffset;
       return `${boardPrefix}col_${Math.max(1, Math.min(63, col))}_${row}`;
     }
@@ -906,12 +1546,104 @@ export function Virtual3dStudio({
   // Authentic Breadboard Power Rail Routing & Strict Zero-Shared-Holes Allocation
   const schematicTo3DWires = useCallback((srcWires: CircuitWire[] = wires, srcComps: CircuitComponent[] = components): Wire3D[] => {
     const comps3d = independentComponents !== null ? independentComponents : schematicTo3DComponents();
+    const lookupBoardHoleById = (holeId?: string): BreadboardHole3D | null => {
+      if (!holeId) return null;
+      const normHoleId = holeId.replace('rail_bot_', 'rail_bottom_');
+      const isB3 = normHoleId.startsWith('bb3_');
+      const isB2 = normHoleId.startsWith('bb2_');
+      if (isB3 && breadboardCount < 3) return null;
+      if (isB2 && breadboardCount < 2) return null;
+      const baseId = (isB2 || isB3) ? `bb_${normHoleId.slice(4)}` : normHoleId;
+      const base = HOLE_BY_ID.get(baseId);
+      if (!base) return null;
+      const offsetZ = isB3 ? -120.0 : isB2 ? -60.0 : 0.0;
+      const tgPrefix = isB3 ? 'bb3_' : isB2 ? 'bb2_' : 'bb_';
+      return (isB2 || isB3)
+        ? {
+            ...base,
+            id: normHoleId,
+            z: base.z + offsetZ,
+            tieGroup: `${tgPrefix}${base.tieGroup.slice(3)}`,
+          }
+        : base;
+    };
+    const isComponentSeatedOnBreadboard = (comp?: Component3D): boolean => {
+      if (!comp) return false;
+      const customPinHoles = (comp as { pinHoles?: Record<string, string> }).pinHoles ||
+        ((comp.parameters as Record<string, unknown> | undefined)?.pinHoles as Record<string, string> | undefined);
+      if (customPinHoles && Object.keys(customPinHoles).length > 0) return true;
+      const t = (comp.type || '').toUpperCase();
+      if (
+        t === 'ARDUINO_UNO' ||
+        t === 'ARDUINO_MEGA' ||
+        t === 'BATTERY_9V' ||
+        t === 'BATTERY' ||
+        t === 'HC_SR04' ||
+        t === 'SENSOR_ULTRASONIC' ||
+        t === 'SERVO_SG90' ||
+        t === 'ACTUATOR_SERVO_SG90' ||
+        t === 'LCD_1602' ||
+        t === 'DISPLAY_LCD1602' ||
+        t === 'MODULE_BLUETOOTH_HC05' ||
+        t.includes('BLUETOOTH')
+      ) {
+        return false;
+      }
+      if (breadboardCount <= 0) return false;
+      if (comp.y3d !== undefined && comp.y3d < 4.0) return false;
+      const bx = comp.x3d ?? 0;
+      const bz = comp.z3d ?? 0;
+      if (Math.abs(bx) > 83) return false;
+      const onB1 = Math.abs(bz) <= 27;
+      const onB2 = breadboardCount >= 2 && Math.abs(bz + 60) <= 27;
+      const onB3 = breadboardCount >= 3 && Math.abs(bz + 120) <= 27;
+      return onB1 || onB2 || onB3;
+    };
     if (srcWires.length === 0) {
-      return Array.from(uncommittedWires3dCache.values()).filter((w) => {
-        const fromValid = w.fromPin.compId === 'breadboard' || comps3d.some((c) => c.id === w.fromPin.compId);
-        const toValid = w.toPin.compId === 'breadboard' || comps3d.some((c) => c.id === w.toPin.compId);
-        return fromValid && toValid;
-      });
+      if (uncommittedWires3dCache.size === 0) return [];
+      const attachedTgs = new Set<string>();
+      for (const c3d of comps3d) {
+        if (!isComponentSeatedOnBreadboard(c3d)) continue;
+        const effType = String((c3d.parameters as Record<string, unknown> | undefined)?.originalType || c3d.type);
+        const entry = c3d.templateId ? getTaxonomyEntryById(c3d.templateId) : undefined;
+        const meta = resolveComp3DMeta(effType, c3d);
+        const pinIds = Array.from(
+          new Set([
+            ...(c3d.pins?.map((p) => p.id) || []),
+            ...(entry?.pins?.map((p) => p.id) || []),
+            ...(meta?.pins?.map((p) => p.id) || []),
+            '1', '2', '3', '4', 'a', 'k', 'r', 'g', 'b', 'c', 'cc', '+', '-',
+          ])
+        );
+        for (const p of pinIds) {
+          const holeId = getBreadboardHoleForComponentPin(c3d, p);
+          if (holeId && lookupBoardHoleById(holeId)) {
+            const tg = getHoleTieGroup(holeId);
+            if (tg) attachedTgs.add(tg);
+          }
+        }
+      }
+      const staged: Wire3D[] = [];
+      for (const [wId, cw] of Array.from(uncommittedWires3dCache.entries())) {
+        const fromIsBb = cw.fromPin.compId === 'breadboard' || cw.fromPin.compId.startsWith('breadboard');
+        const toIsBb = cw.toPin.compId === 'breadboard' || cw.toPin.compId.startsWith('breadboard');
+        const fromValid = fromIsBb ? Boolean(lookupBoardHoleById(cw.fromPin.pinId)) : comps3d.some((c) => c.id === cw.fromPin.compId);
+        const toValid = toIsBb ? Boolean(lookupBoardHoleById(cw.toPin.pinId)) : comps3d.some((c) => c.id === cw.toPin.compId);
+        if (!fromValid || !toValid) {
+          uncommittedWires3dCache.delete(wId);
+          continue;
+        }
+        if (fromIsBb && toIsBb) {
+          const tgA = getHoleTieGroup(cw.fromPin.pinId);
+          const tgB = getHoleTieGroup(cw.toPin.pinId);
+          if ((!tgA || !attachedTgs.has(tgA)) && (!tgB || !attachedTgs.has(tgB))) {
+            uncommittedWires3dCache.delete(wId);
+            continue;
+          }
+        }
+        staged.push(cw);
+      }
+      return staged;
     }
 
     const battery = srcComps.find(
@@ -927,9 +1659,9 @@ export function Virtual3dStudio({
     const seen3dPairs = new Set<string>();
     const occupancy = new BreadboardOccupancyMap();
 
-    // PHASE 1: Reserve exact hole coordinates for ALL component leads on the breadboard
+    // PHASE 1: Reserve exact hole coordinates for ALL component leads actually seated on the breadboard
     for (const c3d of comps3d) {
-      if (['ARDUINO_UNO', 'ARDUINO_MEGA', 'BATTERY_9V'].includes(c3d.type)) continue;
+      if (!isComponentSeatedOnBreadboard(c3d)) continue;
 
       if (c3d.type.includes('16') || c3d.type.includes('595') || c3d.type.includes('4017') || c3d.type.includes('2003') || c3d.type.includes('293')) {
         for (let p = 1; p <= 16; p++) {
@@ -945,8 +1677,26 @@ export function Virtual3dStudio({
             occupancy.occupy(holeId, { type: 'component_pin', ownerId: c3d.id, pinId: String(p) });
           }
         }
-      } else if (c3d.type === 'TIMER_555' || c3d.type === 'DIP_IC' || c3d.type.includes('358') || c3d.type.includes('DIP')) {
-        for (let p = 1; p <= 8; p++) {
+      } else if (
+        c3d.type === 'TIMER_555' ||
+        c3d.type === 'DIP_IC' ||
+        c3d.type === 'DIP_PACKAGE' ||
+        c3d.type.includes('358') ||
+        c3d.type.includes('DIP') ||
+        ((c3d.type === 'MCU_8BIT' || c3d.type === 'MCU_16BIT') &&
+          ((c3d.footprint || '').toUpperCase().includes('DIP') ||
+            (c3d.value || '').toUpperCase().includes('AT89') ||
+            (c3d.label || '').toUpperCase().includes('AT89') ||
+            (c3d.templateId || '').includes('89s52')))
+      ) {
+        const effDipType = String((c3d.parameters as Record<string, unknown> | undefined)?.originalType || c3d.type);
+        const dipMeta = resolveComp3DMeta(effDipType, c3d);
+        const dipHint = `${c3d.type} ${c3d.footprint || ''} ${c3d.templateId || ''} ${c3d.value || ''}`.toUpperCase();
+        const dipCount =
+          c3d.pins?.length ||
+          dipMeta?.pins?.length ||
+          (/AT89|89S52|8051|DIP[-_]?40/.test(dipHint) ? 40 : /ATMEGA328|DIP[-_]?28/.test(dipHint) ? 28 : 8);
+        for (let p = 1; p <= dipCount; p++) {
           const holeId = getBreadboardHoleForComponentPin(c3d, String(p));
           if (holeId) {
             occupancy.occupy(holeId, { type: 'component_pin', ownerId: c3d.id, pinId: String(p) });
@@ -959,6 +1709,18 @@ export function Virtual3dStudio({
         });
       } else if (c3d.type === 'CAPACITOR' || c3d.type === 'CAPACITOR_ELECTROLYTIC') {
         ['1', '2'].forEach((p) => {
+          const holeId = getBreadboardHoleForComponentPin(c3d, p);
+          if (holeId) occupancy.occupy(holeId, { type: 'component_pin', ownerId: c3d.id, pinId: p });
+        });
+      } else if (c3d.type === 'INDUCTOR') {
+        ['1', '2'].forEach((p) => {
+          const holeId = getBreadboardHoleForComponentPin(c3d, p);
+          if (holeId) occupancy.occupy(holeId, { type: 'component_pin', ownerId: c3d.id, pinId: p });
+        });
+      } else if (c3d.type === 'TRANSFORMER') {
+        const tTax = c3d.templateId ? getTaxonomyEntryById(c3d.templateId) : undefined;
+        const pList = tTax?.pins?.map((p) => p.id) || ['1', '2', '3', '4'];
+        pList.forEach((p) => {
           const holeId = getBreadboardHoleForComponentPin(c3d, p);
           if (holeId) occupancy.occupy(holeId, { type: 'component_pin', ownerId: c3d.id, pinId: p });
         });
@@ -1004,8 +1766,76 @@ export function Virtual3dStudio({
           const holeId = getBreadboardHoleForComponentPin(c3d, p);
           if (holeId) occupancy.occupy(holeId, { type: 'component_pin', ownerId: c3d.id, pinId: p });
         });
-      } else if (c3d.type === 'BJT_NPN' || c3d.type === 'BJT_PNP' || c3d.type === 'TRANSISTOR_NPN' || c3d.type === 'TRANSISTOR_PNP') {
-        ['e', 'b', 'c'].forEach((p) => {
+      } else if (c3d.type === 'BRIDGE_RECTIFIER' || c3d.type.includes('BRIDGE')) {
+        ['1', '2', '3', '4'].forEach((p) => {
+          const holeId = getBreadboardHoleForComponentPin(c3d, p);
+          if (holeId) occupancy.occupy(holeId, { type: 'component_pin', ownerId: c3d.id, pinId: p });
+        });
+      } else if (
+        c3d.type === 'BJT_NPN' ||
+        c3d.type === 'BJT_PNP' ||
+        c3d.type === 'TRANSISTOR_NPN' ||
+        c3d.type === 'TRANSISTOR_PNP' ||
+        c3d.type === 'MOSFET_N' ||
+        c3d.type === 'MOSFET_P' ||
+        c3d.type === 'JFET_N' ||
+        c3d.type === 'JFET_P' ||
+        c3d.type === 'IGBT' ||
+        c3d.type === 'UJT' ||
+        c3d.type === 'PUT' ||
+        c3d.type === 'PHOTOTRANSISTOR' ||
+        c3d.type === 'TRANSISTOR' ||
+        c3d.type === 'SCR' ||
+        c3d.type === 'TRIAC' ||
+        c3d.type.startsWith('THYRISTOR') ||
+        c3d.type.startsWith('REGULATOR_')
+      ) {
+        ['1', '2', '3', 'e', 'b', 'c', 's', 'g', 'd', 'a', 'k', 'mt1', 'mt2'].forEach((p) => {
+          const holeId = getBreadboardHoleForComponentPin(c3d, p);
+          if (holeId) occupancy.occupy(holeId, { type: 'component_pin', ownerId: c3d.id, pinId: p });
+        });
+      } else if (
+        c3d.type === 'ZENER_DIODE' ||
+        c3d.type === 'SCHOTTKY_DIODE' ||
+        c3d.type === 'DIAC' ||
+        c3d.type === 'SIDAC' ||
+        c3d.type === 'FUSIBLE_RESISTOR' ||
+        c3d.type.startsWith('DIODE_') ||
+        c3d.type.startsWith('FUSE') ||
+        c3d.type.startsWith('PPTC') ||
+        c3d.type.startsWith('MOV') ||
+        c3d.type.startsWith('TVS') ||
+        c3d.type.startsWith('ESD') ||
+        c3d.type.startsWith('INRUSH') ||
+        c3d.type === 'TCO' ||
+        c3d.type.startsWith('THERMAL_')
+      ) {
+        ['1', '2'].forEach((p) => {
+          const holeId = getBreadboardHoleForComponentPin(c3d, p);
+          if (holeId) occupancy.occupy(holeId, { type: 'component_pin', ownerId: c3d.id, pinId: p });
+        });
+      } else if (
+        c3d.type === 'OPTOCOUPLER' ||
+        c3d.type === 'SOLID_STATE_RELAY' ||
+        c3d.type.startsWith('SSR_') ||
+        c3d.type.startsWith('CONN_') ||
+        c3d.type.startsWith('HEADER_') ||
+        c3d.type.startsWith('TERMINAL_') ||
+        c3d.type.includes('LORA') ||
+        c3d.type.includes('SX127') ||
+        c3d.type.startsWith('RF_') ||
+        Boolean(c3d.templateId) ||
+        (c3d.type.startsWith('SENSOR_') && c3d.type !== 'SENSOR_ULTRASONIC' && c3d.type !== 'SENSOR_LDR')
+      ) {
+        const effType = String((c3d.parameters as Record<string, unknown> | undefined)?.originalType || c3d.type);
+        const entry = c3d.templateId ? getTaxonomyEntryById(c3d.templateId) : undefined;
+        const meta = resolveComp3DMeta(effType, c3d);
+        const pinIds =
+          c3d.pins?.map((p) => p.id) ||
+          entry?.pins?.map((p) => p.id) ||
+          meta?.pins?.map((p) => p.id) ||
+          ['1', '2', '3', '4'];
+        pinIds.forEach((p) => {
           const holeId = getBreadboardHoleForComponentPin(c3d, p);
           if (holeId) occupancy.occupy(holeId, { type: 'component_pin', ownerId: c3d.id, pinId: p });
         });
@@ -1015,21 +1845,7 @@ export function Virtual3dStudio({
     // Helper to determine if a component attaches wires directly to its pins rather than via breadboard spring clips
     const isDirectWireComponent = (comp?: Component3D) => {
       if (!comp) return false;
-      const t = (comp.type || '').toUpperCase();
-      return (
-        t === 'ARDUINO_UNO' ||
-        t === 'ARDUINO_MEGA' ||
-        t === 'BATTERY_9V' ||
-        t === 'BATTERY' ||
-        t === 'HC_SR04' ||
-        t === 'SENSOR_ULTRASONIC' ||
-        t === 'SERVO_SG90' ||
-        t === 'ACTUATOR_SERVO_SG90' ||
-        t === 'LCD_1602' ||
-        t === 'DISPLAY_LCD1602' ||
-        t === 'MODULE_BLUETOOTH_HC05' ||
-        t.includes('BLUETOOTH')
-      );
+      return !isComponentSeatedOnBreadboard(comp);
     };
 
     const normalizePinIdForComponent = (comp: Component3D, pin: string) => {
@@ -1087,14 +1903,38 @@ export function Virtual3dStudio({
       connectedCompIds.add(w.fromCompId);
       connectedCompIds.add(w.toCompId);
     });
+    const isBatPosPinId = (pid: string) => ['p', '+', 'pos', '1', 'v_pos'].includes((pid || '').toLowerCase());
+    const isBatNegPinId = (pid: string) => ['n', '-', 'neg', '2', 'v_neg'].includes((pid || '').toLowerCase());
+    const batPosWireIds = battery
+      ? srcWires
+          .filter(
+            (w) =>
+              (w.fromCompId === battery.id && isBatPosPinId(w.fromPinId)) ||
+              (w.toCompId === battery.id && isBatPosPinId(w.toPinId))
+          )
+          .map((w) => w.id)
+      : [];
+    const batNegWireIds = battery
+      ? srcWires
+          .filter(
+            (w) =>
+              (w.fromCompId === battery.id && isBatNegPinId(w.fromPinId)) ||
+              (w.toCompId === battery.id && isBatNegPinId(w.toPinId))
+          )
+          .map((w) => w.id)
+      : [];
+    const batPosConnected = batPosWireIds.length > 0;
+    const batNegConnected = batNegWireIds.length > 0;
     const batteryIsConnected = Boolean(battery && connectedCompIds.has(battery.id));
 
     gndCompIds.forEach((gndId) => {
       uf.union('__GLOBAL_GND__', `${gndId}:1`);
     });
 
-    if (battery && batteryIsConnected) {
+    if (battery && batNegConnected) {
       uf.union('__GLOBAL_GND__', `${battery.id}:-`);
+    }
+    if (battery && batPosConnected) {
       uf.union('__GLOBAL_VCC__', `${battery.id}:+`);
     }
 
@@ -1113,23 +1953,6 @@ export function Virtual3dStudio({
 
     const gndRoot = uf.find('__GLOBAL_GND__');
     const vccRoot = uf.find('__GLOBAL_VCC__');
-
-    const batPosConnected = Boolean(
-      battery &&
-        srcWires.some(
-          (w) =>
-            (w.fromCompId === battery.id && ['p', '+', 'pos'].includes(w.fromPinId.toLowerCase())) ||
-            (w.toCompId === battery.id && ['p', '+', 'pos'].includes(w.toPinId.toLowerCase()))
-        )
-    );
-    const batNegConnected = Boolean(
-      battery &&
-        srcWires.some(
-          (w) =>
-            (w.fromCompId === battery.id && ['n', '-', 'neg'].includes(w.fromPinId.toLowerCase())) ||
-            (w.toCompId === battery.id && ['n', '-', 'neg'].includes(w.toPinId.toLowerCase()))
-        )
-    );
 
     let needsPosRailBridge = false;
     let needsNegRailBridge = false;
@@ -1177,26 +2000,30 @@ export function Virtual3dStudio({
     // 1. Battery Connections to Top Rails at Col 1 ONLY if specific battery terminal has wires in circuit
     if (battery && batPosConnected) {
       const batPosHole = 'bb_rail_top_pos_1';
+      const batPosWireId = `wire_bat_pos_${battery.id}`;
       occupancy.occupy(batPosHole, { type: 'wire_end', ownerId: battery.id });
 
       outWires.push({
-        id: `wire_bat_pos_${battery.id}`,
+        id: batPosWireId,
         fromPin: { compId: battery.id, pinId: '+' },
         toPin: { compId: 'breadboard', pinId: batPosHole },
         color: '#EF4444',
       });
+      nextSourceMap.set(batPosWireId, batPosWireIds);
     }
 
     if (battery && batNegConnected) {
       const batNegHole = 'bb_rail_top_neg_1';
+      const batNegWireId = `wire_bat_neg_${battery.id}`;
       occupancy.occupy(batNegHole, { type: 'wire_end', ownerId: battery.id });
 
       outWires.push({
-        id: `wire_bat_neg_${battery.id}`,
+        id: batNegWireId,
         fromPin: { compId: battery.id, pinId: '-' },
         toPin: { compId: 'breadboard', pinId: batNegHole },
         color: '#1E293B',
       });
+      nextSourceMap.set(batNegWireId, batNegWireIds);
     }
 
     // 2. Power Rail Bridges connecting Top <-> Bottom Rails ONLY if components on BOTH top and bottom rails connect
@@ -1296,8 +2123,27 @@ export function Virtual3dStudio({
       }
     }
 
-    if (breadboardCount >= 3) {
-      if (batPosConnected) {
+    if (breadboardCount >= 3 && batteryIsConnected) {
+      let b3HasPos = false;
+      let b3HasNeg = false;
+      for (const comp of comps3d) {
+        if (isDirectWireComponent(comp)) continue;
+        const schComp = srcComps.find((sc) => sc.id === comp.id);
+        const pinIds = schComp?.pins?.map((p) => p.id) || ['1', '2', 'a', 'k', 'anode', 'cathode'];
+        for (const pid of pinIds) {
+          const k = getPinKey(comp.id, pid);
+          const root = uf.find(k);
+          if (root === vccRoot || root === gndRoot) {
+            const h = getBreadboardHoleForComponentPin(comp, pid);
+            if (h && h.startsWith('bb3_')) {
+              if (root === vccRoot) b3HasPos = true;
+              if (root === gndRoot) b3HasNeg = true;
+            }
+          }
+        }
+      }
+
+      if (b3HasPos && batPosConnected) {
         // Connect Board 2 Top Rails <-> Board 3 Bottom Rails
         const b2PosLeft = 'bb2_rail_top_pos_4';
         const b3PosLeft = 'bb3_rail_bottom_pos_4';
@@ -1311,7 +2157,7 @@ export function Virtual3dStudio({
         });
       }
 
-      if (batNegConnected) {
+      if (b3HasNeg && batNegConnected) {
         const b2NegLeft = 'bb2_rail_top_neg_4';
         const b3NegLeft = 'bb3_rail_bottom_neg_4';
         occupancy.occupy(b2NegLeft, { type: 'wire_end', ownerId: 'bb2_bb3_rail_bridge_neg_l' });
@@ -1380,9 +2226,49 @@ export function Virtual3dStudio({
       return { x, z };
     };
 
+    const pickPreferredOrFreeTgHole = (netWires: CircuitWire[], tg: string): BreadboardHole3D | null => {
+      for (const sw of netWires) {
+        for (const hId of [sw.fromHole3d, sw.toHole3d]) {
+          if (!hId || occupancy.isOccupied(hId)) continue;
+          const h = lookupBoardHoleById(hId);
+          if (h && h.tieGroup === tg) return h;
+        }
+      }
+      return occupancy.findFreeHoleInTieGroup(tg);
+    };
+
+    const pickPreferredOrFreeRailHole = (
+      netWires: CircuitWire[],
+      col: number,
+      railType: 'rail_top_pos' | 'rail_top_neg' | 'rail_bottom_pos' | 'rail_bottom_neg',
+      boardPrefix: string
+    ): BreadboardHole3D | null => {
+      const clampedCol = Math.max(1, Math.min(63, col));
+      const targetColX = lookupBoardHoleById(`${boardPrefix}col_${clampedCol}_E`)?.x;
+      for (const sw of netWires) {
+        for (const hId of [sw.fromHole3d, sw.toHole3d]) {
+          if (!hId || occupancy.isOccupied(hId)) continue;
+          const h = lookupBoardHoleById(hId);
+          const hPrefix = hId.startsWith('bb3_') ? 'bb3_' : hId.startsWith('bb2_') ? 'bb2_' : 'bb_';
+          const hCol = typeof h?.column === 'number'
+            ? h.column
+            : (targetColX !== undefined && h ? clampedCol + Math.round((h.x - targetColX) / 2.54) : col);
+          if (h && h.section === railType && hPrefix === boardPrefix && Math.abs(hCol - col) <= 8) return h;
+        }
+      }
+      return occupancy.findFreeRailHole(col, railType, boardPrefix);
+    };
+
     netsByRoot.forEach((netPins, root) => {
       const isGndNet = Boolean(battery && batNegConnected && root === gndRoot);
       const isPosNet = Boolean(battery && batPosConnected && root === vccRoot);
+      const powerNetWires = (isGndNet || isPosNet)
+        ? srcWires.filter((sw) => {
+            const k1 = getPinKey(sw.fromCompId, sw.fromPinId);
+            const k2 = getPinKey(sw.toCompId, sw.toPinId);
+            return uf.find(k1) === root || uf.find(k2) === root;
+          })
+        : [];
 
       // Collect unique breadboard tieGroups and MCU leaves for this net
       const tieGroupSet = new Set<string>();
@@ -1403,7 +2289,7 @@ export function Virtual3dStudio({
       const uniqueTieGroups = Array.from(tieGroupSet);
 
       if (isGndNet || isPosNet) {
-        // Power (+) / Ground (-) net: connect each unique tieGroup and each MCU pin to nearest rail hole
+        // Power (+) / Ground (-) net: connect each unique tieGroup and each MCU pin to nearest (or user-anchored) rail hole
         uniqueTieGroups.forEach((tg) => {
           let col = 25;
           const m = tg.match(/col_(\d+)/);
@@ -1417,8 +2303,8 @@ export function Virtual3dStudio({
             : isTop
             ? 'rail_top_pos'
             : 'rail_bottom_pos';
-          const railHole = occupancy.findFreeRailHole(col, railType, boardPrefix);
-          const compHole = occupancy.findFreeHoleInTieGroup(tg);
+          const railHole = pickPreferredOrFreeRailHole(powerNetWires, col, railType, boardPrefix);
+          const compHole = pickPreferredOrFreeTgHole(powerNetWires, tg);
           if (railHole && compHole) {
             const wireId = `wire_drop_${isGndNet ? 'gnd' : 'pos'}_${tg}`;
             occupancy.occupy(railHole.id, { type: 'wire_end', ownerId: wireId });
@@ -1475,7 +2361,7 @@ export function Virtual3dStudio({
             : isTop
             ? 'rail_top_pos'
             : 'rail_bottom_pos';
-          const railHole = occupancy.findFreeRailHole(col, railType, boardPrefix);
+          const railHole = pickPreferredOrFreeRailHole(powerNetWires, col, railType, boardPrefix);
           if (railHole) {
             const wireId = `wire_mcu_${isGndNet ? 'gnd' : 'pos'}_${leaf.compId}_${leaf.pinId}`;
             occupancy.occupy(railHole.id, { type: 'wire_end', ownerId: wireId });
@@ -1550,8 +2436,8 @@ export function Virtual3dStudio({
         for (const e of edges) {
           if (!tgUf.connected(e.tgA, e.tgB)) {
             tgUf.union(e.tgA, e.tgB);
-            const holeA = occupancy.findFreeHoleInTieGroup(e.tgA);
-            const holeB = occupancy.findFreeHoleInTieGroup(e.tgB);
+            const holeA = pickPreferredOrFreeTgHole(netWires, e.tgA);
+            const holeB = pickPreferredOrFreeTgHole(netWires, e.tgB);
             if (holeA && holeB) {
               const wireId = `wire_jumper_mst_${e.tgA}_${e.tgB}_${edgeIdx++}`;
               occupancy.occupy(holeA.id, { type: 'wire_end', ownerId: wireId });
@@ -1619,7 +2505,7 @@ export function Virtual3dStudio({
             }
           }
 
-          const freeHole = occupancy.findFreeHoleInTieGroup(bestTg);
+          const freeHole = pickPreferredOrFreeTgHole(netWires, bestTg);
           if (freeHole) {
             const wireId = `wire_mcu_leaf_${leaf.compId}_${leaf.pinId}`;
             occupancy.occupy(freeHole.id, { type: 'wire_end', ownerId: wireId });
@@ -1685,20 +2571,92 @@ export function Virtual3dStudio({
 
     generatedWireSourceMapRef.current = nextSourceMap;
 
+    // Collect valid component-anchored tie-groups to prevent 0-component orphan breadboard phantom wires
+    const componentAttachedTgs = new Set<string>();
+    occupancy.getOccupiedIds().forEach((hid) => {
+      const occ = occupancy.get(hid);
+      if (occ?.type === 'component_pin') {
+        const tg = getTieGroupForHole(hid);
+        if (tg) componentAttachedTgs.add(tg);
+      }
+    });
+    if (battery && batPosConnected) {
+      componentAttachedTgs.add('bb_tie_rail_top_pos');
+      if (needsPosRailBridge) componentAttachedTgs.add('bb_tie_rail_bottom_pos');
+    }
+    if (battery && batNegConnected) {
+      componentAttachedTgs.add('bb_tie_rail_top_neg');
+      if (needsNegRailBridge) componentAttachedTgs.add('bb_tie_rail_bottom_neg');
+    }
+
+    const directWireTgs = new Set<string>();
+    for (const cw of uncommittedWires3dCache.values()) {
+      const fBb = cw.fromPin.compId === 'breadboard' || cw.fromPin.compId.startsWith('breadboard');
+      const tBb = cw.toPin.compId === 'breadboard' || cw.toPin.compId.startsWith('breadboard');
+      if (!fBb && tBb && comps3d.some((c) => c.id === cw.fromPin.compId)) {
+        const tg = getHoleTieGroup(cw.toPin.pinId);
+        if (tg) directWireTgs.add(tg);
+      } else if (fBb && !tBb && comps3d.some((c) => c.id === cw.toPin.compId)) {
+        const tg = getHoleTieGroup(cw.fromPin.pinId);
+        if (tg) directWireTgs.add(tg);
+      }
+    }
+    const isTgEndpointAnchored = (tg: string, ignoreWireId: string, allList: Wire3D[]): boolean => {
+      if (componentAttachedTgs.has(tg) || directWireTgs.has(tg)) return true;
+      if (batteryIsConnected && tg.includes('rail_')) return true;
+      // Check if chained through another jumper to an anchored tie-group (handles 2-hop user bridges)
+      const visited = new Set<string>([tg]);
+      const queue = [tg];
+      while (queue.length > 0) {
+        const cur = queue.shift()!;
+        for (const ow of allList) {
+          if (ow.id === ignoreWireId) continue;
+          const oFromBb = ow.fromPin.compId === 'breadboard' || ow.fromPin.compId.startsWith('breadboard');
+          const oToBb = ow.toPin.compId === 'breadboard' || ow.toPin.compId.startsWith('breadboard');
+          if (!oFromBb || !oToBb) continue;
+          const oTgA = getHoleTieGroup(ow.fromPin.pinId);
+          const oTgB = getHoleTieGroup(ow.toPin.pinId);
+          const nextTg = oTgA === cur ? oTgB : oTgB === cur ? oTgA : null;
+          if (!nextTg || visited.has(nextTg)) continue;
+          if (componentAttachedTgs.has(nextTg) || directWireTgs.has(nextTg) || (batteryIsConnected && nextTg.includes('rail_'))) {
+            return true;
+          }
+          visited.add(nextTg);
+          queue.push(nextTg);
+        }
+      }
+      return false;
+    };
+
+    const stagedAll = [...outWires, ...Array.from(uncommittedWires3dCache.values())];
     for (const [wId, cw] of Array.from(uncommittedWires3dCache.entries())) {
       const fromIsBb = cw.fromPin.compId === 'breadboard' || cw.fromPin.compId.startsWith('breadboard');
       const toIsBb = cw.toPin.compId === 'breadboard' || cw.toPin.compId.startsWith('breadboard');
-      const fromValid = fromIsBb || comps3d.some((c) => c.id === cw.fromPin.compId);
-      const toValid = toIsBb || comps3d.some((c) => c.id === cw.toPin.compId);
+      const fromValid = fromIsBb ? Boolean(lookupBoardHoleById(cw.fromPin.pinId)) : comps3d.some((c) => c.id === cw.fromPin.compId);
+      const toValid = toIsBb ? Boolean(lookupBoardHoleById(cw.toPin.pinId)) : comps3d.some((c) => c.id === cw.toPin.compId);
       if (!fromValid || !toValid) {
         uncommittedWires3dCache.delete(wId);
+        userDrawnWire3dIdsRef.current.delete(wId);
         continue;
+      }
+      if (fromIsBb && toIsBb) {
+        const tgA = getHoleTieGroup(cw.fromPin.pinId);
+        const tgB = getHoleTieGroup(cw.toPin.pinId);
+        const aOk = Boolean(tgA && isTgEndpointAnchored(tgA, wId, stagedAll));
+        const bOk = Boolean(tgB && isTgEndpointAnchored(tgB, wId, stagedAll));
+        const isLiveUserStage = userDrawnWire3dIdsRef.current.has(wId) && (aOk || bOk);
+        if (!(aOk && bOk) && !isLiveUserStage) {
+          uncommittedWires3dCache.delete(wId);
+          userDrawnWire3dIdsRef.current.delete(wId);
+          continue;
+        }
       }
       if (!fromIsBb && !toIsBb) {
         const k1 = getPinKey(cw.fromPin.compId, cw.fromPin.pinId);
         const k2 = getPinKey(cw.toPin.compId, cw.toPin.pinId);
         if (uf.connected(k1, k2)) {
           uncommittedWires3dCache.delete(wId);
+          userDrawnWire3dIdsRef.current.delete(wId);
           continue;
         }
       }
@@ -1712,9 +2670,22 @@ export function Virtual3dStudio({
       if (w.id.startsWith('wire_bat_') || w.id.startsWith('wire_rail_bridge') || w.id.startsWith('wire_bb')) {
         return batteryIsConnected;
       }
-      if (uncommittedWires3dCache.has(w.id)) return true;
-      if (w.fromPin.compId !== 'breadboard' && !connectedCompIds.has(w.fromPin.compId)) return false;
-      if (w.toPin.compId !== 'breadboard' && !connectedCompIds.has(w.toPin.compId)) return false;
+      const fromIsBb = w.fromPin.compId === 'breadboard' || w.fromPin.compId.startsWith('breadboard');
+      const toIsBb = w.toPin.compId === 'breadboard' || w.toPin.compId.startsWith('breadboard');
+      if (fromIsBb && !lookupBoardHoleById(w.fromPin.pinId)) return false;
+      if (toIsBb && !lookupBoardHoleById(w.toPin.pinId)) return false;
+      if (uncommittedWires3dCache.has(w.id)) {
+        if (fromIsBb && toIsBb) {
+          const tgA = getHoleTieGroup(w.fromPin.pinId);
+          const tgB = getHoleTieGroup(w.toPin.pinId);
+          const aOk = Boolean(tgA && isTgEndpointAnchored(tgA, w.id, outWires));
+          const bOk = Boolean(tgB && isTgEndpointAnchored(tgB, w.id, outWires));
+          return (aOk && bOk) || (userDrawnWire3dIdsRef.current.has(w.id) && (aOk || bOk));
+        }
+        return true;
+      }
+      if (!fromIsBb && !connectedCompIds.has(w.fromPin.compId)) return false;
+      if (!toIsBb && !connectedCompIds.has(w.toPin.compId)) return false;
       return true;
     });
   }, [wires, components, independentComponents, schematicTo3DComponents, getBreadboardHoleForComponentPin, breadboardCount]);
@@ -1730,37 +2701,567 @@ export function Virtual3dStudio({
     return schematicTo3DWires();
   }, [independentWires, schematicTo3DWires]);
 
+  const knownSchWiresRef = useRef<Map<string, CircuitWire>>(new Map());
+  useEffect(() => {
+    wires.forEach((w) => knownSchWiresRef.current.set(w.id, w));
+  }, [wires]);
+
+  // Reconcile independent 3D wires when schematic wires OR component breadboard positions change
+  const prevParentWireSigsRef = useRef<Map<string, string> | null>(null);
+  const prevParentCompPosSigsRef = useRef<Map<string, string> | null>(null);
+  useEffect(() => {
+    const currWireSigs = new Map<string, string>(
+      wires.map((w) => [
+        w.id,
+        `${w.fromCompId}:${w.fromPinId}-${w.toCompId}:${w.toPinId}|${w.tappedWireId || ''}|${w.netName || ''}`,
+      ])
+    );
+    const prevWireSigs = prevParentWireSigsRef.current;
+    prevParentWireSigsRef.current = currWireSigs;
+
+    const currCompPosSigs = new Map<string, string>(
+      components.map((c) => [
+        c.id,
+        `${c.x3d ?? ''}|${c.y3d ?? ''}|${c.z3d ?? ''}|${c.rot3d ?? ''}|${c.footprint || ''}`,
+      ])
+    );
+    const prevCompPosSigs = prevParentCompPosSigsRef.current;
+    prevParentCompPosSigsRef.current = currCompPosSigs;
+
+    if (independentWires === null) return;
+
+    let compsMovedOrRotated = false;
+    if (prevCompPosSigs) {
+      currCompPosSigs.forEach((sig, id) => {
+        const old = prevCompPosSigs.get(id);
+        if (old && old !== sig) compsMovedOrRotated = true;
+      });
+      prevCompPosSigs.forEach((_, id) => {
+        if (!currCompPosSigs.has(id)) compsMovedOrRotated = true;
+      });
+    }
+
+    const removedSchIds = new Set<string>();
+    const addedSchIds = new Set<string>();
+    if (prevWireSigs) {
+      prevWireSigs.forEach((sig, id) => {
+        const curSig = currWireSigs.get(id);
+        if (!curSig) {
+          removedSchIds.add(id);
+        } else if (curSig !== sig) {
+          removedSchIds.add(id);
+          addedSchIds.add(id);
+        }
+      });
+      currWireSigs.forEach((_, id) => {
+        if (!prevWireSigs.has(id)) addedSchIds.add(id);
+      });
+    }
+    const currWireIds = new Set(currWireSigs.keys());
+
+    const validCompIds = new Set(components.map((c) => c.id));
+    const prevSourceMap = generatedWireSourceMapRef.current;
+    const synthesizedWires = (addedSchIds.size > 0 || compsMovedOrRotated) ? schematicTo3DWires() : null;
+
+    // Collect currently seated component tie-groups so orphaned breadboard-to-breadboard wires are pruned across moves/edits
+    const activeCompsList = independentComponents !== null ? independentComponents : schematicTo3DComponents();
+    const liveAttachedTgs = new Set<string>();
+    for (const c3d of activeCompsList) {
+      if (c3d.y3d !== undefined && c3d.y3d < 4.0 && !(c3d as { pinHoles?: Record<string, string> }).pinHoles) continue;
+      if (Math.abs(c3d.x3d ?? 0) > 83) continue;
+      const schC = components.find((sc) => sc.id === c3d.id);
+      const pinIds = c3d.pins?.map((p) => p.id) || schC?.pins?.map((p) => p.id) || ['1', '2', '3', '4', 'a', 'k', 'r', 'g', 'b', 'c', 'cc', '+', '-'];
+      for (const pid of pinIds) {
+        const hid = getBreadboardHoleForComponentPin(c3d, pid);
+        if (hid) {
+          const tg = getHoleTieGroup(hid);
+          if (tg) liveAttachedTgs.add(tg);
+        }
+      }
+    }
+    const hasConnectedBat = wires.some((sw) => {
+      const cFrom = components.find((c) => c.id === sw.fromCompId);
+      const cTo = components.find((c) => c.id === sw.toCompId);
+      return cFrom?.type === 'BATTERY' || cFrom?.type === 'BATTERY_9V' || cTo?.type === 'BATTERY' || cTo?.type === 'BATTERY_9V';
+    });
+
+    setIndependentWires((prev) => {
+      if (!prev) return prev;
+      const isPosPin = (pid: string) => ['p', '+', 'pos', '1', 'v_pos'].includes((pid || '').toLowerCase());
+      const isNegPin = (pid: string) => ['n', '-', 'neg', '2', 'v_neg'].includes((pid || '').toLowerCase());
+      const valid = prev.filter((w) => {
+        if (w.fromPin.compId !== 'breadboard' && !validCompIds.has(w.fromPin.compId)) return false;
+        if (w.toPin.compId !== 'breadboard' && !validCompIds.has(w.toPin.compId)) return false;
+        const fromBb = w.fromPin.compId === 'breadboard' || w.fromPin.compId.startsWith('breadboard');
+        const toBb = w.toPin.compId === 'breadboard' || w.toPin.compId.startsWith('breadboard');
+        // Refresh auto-generated breadboard drop/MST/bridge wires cleanly when components move/rotate columns
+        if (
+          compsMovedOrRotated &&
+          !w.id.startsWith('wire3d_') &&
+          !w.id.startsWith('wire_bat_') &&
+          !w.id.startsWith('wire_rail_bridge_') &&
+          !uncommittedWires3dCache.has(w.id)
+        ) {
+          return false;
+        }
+        if (fromBb && toBb && uncommittedWires3dCache.has(w.id)) {
+          const tgA = getHoleTieGroup(w.fromPin.pinId);
+          const tgB = getHoleTieGroup(w.toPin.pinId);
+          const aOk = Boolean(tgA && (liveAttachedTgs.has(tgA) || (hasConnectedBat && tgA.includes('rail_'))));
+          const bOk = Boolean(tgB && (liveAttachedTgs.has(tgB) || (hasConnectedBat && tgB.includes('rail_'))));
+          if (compsMovedOrRotated) userDrawnWire3dIdsRef.current.delete(w.id);
+          const keepLiveStage = userDrawnWire3dIdsRef.current.has(w.id) && (aOk || bOk);
+          if (!(aOk && bOk) && !keepLiveStage) {
+            uncommittedWires3dCache.delete(w.id);
+            return false;
+          }
+        }
+        if (w.id.startsWith('wire_bat_pos_')) {
+          const batId = w.id.slice('wire_bat_pos_'.length);
+          return wires.some((sw) => (sw.fromCompId === batId && isPosPin(sw.fromPinId)) || (sw.toCompId === batId && isPosPin(sw.toPinId)));
+        }
+        if (w.id.startsWith('wire_bat_neg_')) {
+          const batId = w.id.slice('wire_bat_neg_'.length);
+          return wires.some((sw) => (sw.fromCompId === batId && isNegPin(sw.fromPinId)) || (sw.toCompId === batId && isNegPin(sw.toPinId)));
+        }
+        if (w.id.startsWith('wire_rail_bridge_') || w.id.startsWith('wire_bb')) {
+          if (wires.length === 0) return false;
+        }
+        if (removedSchIds.size > 0 && !uncommittedWires3dCache.has(w.id)) {
+          if (removedSchIds.has(w.id)) return false;
+          for (const remId of removedSchIds) {
+            if (remId.startsWith(`${w.id}_sch_`)) return false;
+          }
+          const mappedSchIds = prevSourceMap.get(w.id);
+          if (mappedSchIds && mappedSchIds.some((sid) => removedSchIds.has(sid))) {
+            // Keep only if another active schematic wire still backs this 3D segment
+            if (!mappedSchIds.some((sid) => currWireIds.has(sid))) return false;
+          }
+        }
+        return true;
+      });
+
+      if (synthesizedWires && (addedSchIds.size > 0 || compsMovedOrRotated)) {
+        const pairKey = (a: { compId: string; pinId: string }, b: { compId: string; pinId: string }) => {
+          const k1 = `${a.compId}:${a.pinId.toLowerCase()}`;
+          const k2 = `${b.compId}:${b.pinId.toLowerCase()}`;
+          return k1 < k2 ? `${k1}|${k2}` : `${k2}|${k1}`;
+        };
+        const tgPairKey = (a: { compId: string; pinId: string }, b: { compId: string; pinId: string }) => {
+          const epA = a.compId === 'breadboard' || a.compId.startsWith('breadboard') ? `tg:${getHoleTieGroup(a.pinId) || a.pinId.toLowerCase()}` : `${a.compId}:${a.pinId.toLowerCase()}`;
+          const epB = b.compId === 'breadboard' || b.compId.startsWith('breadboard') ? `tg:${getHoleTieGroup(b.pinId) || b.pinId.toLowerCase()}` : `${b.compId}:${b.pinId.toLowerCase()}`;
+          return epA < epB ? `${epA}|${epB}` : `${epB}|${epA}`;
+        };
+        const existingIds = new Set(valid.map((w) => w.id));
+        const existingPairs = new Set(valid.map((w) => pairKey(w.fromPin, w.toPin)));
+        const existingTgPairs = new Set(valid.map((w) => tgPairKey(w.fromPin, w.toPin)));
+        const nextSourceMap = generatedWireSourceMapRef.current;
+
+        const restored: Wire3D[] = [];
+        for (const sw3d of synthesizedWires) {
+          if (existingIds.has(sw3d.id)) continue;
+          // Skip if an active user-drawn 3D wire or equivalent tie-group jumper already spawned these schematic wire(s)
+          // Never treat component-to-power-rail wires sharing bat:p/bat:n in sourceMap as replacing battery terminal leads or rail bridges
+          const srcIds = nextSourceMap.get(sw3d.id) || [];
+          const isFixedPowerRailLead =
+            sw3d.id.startsWith('wire_bat_') ||
+            sw3d.id.startsWith('wire_rail_bridge_') ||
+            sw3d.id.startsWith('wire_bb');
+          const hasLocal3DOrigin =
+            (!isFixedPowerRailLead && srcIds.some((sid) => existingIds.has(sid.split('_sch_')[0]))) ||
+            existingPairs.has(pairKey(sw3d.fromPin, sw3d.toPin)) ||
+            existingTgPairs.has(tgPairKey(sw3d.fromPin, sw3d.toPin));
+          if (hasLocal3DOrigin) continue;
+          const isFromAdded =
+            compsMovedOrRotated ||
+            sw3d.id.startsWith('wire_bat_') ||
+            addedSchIds.has(sw3d.id) ||
+            srcIds.some((sid) => addedSchIds.has(sid));
+          if (isFromAdded) {
+            existingIds.add(sw3d.id);
+            existingPairs.add(pairKey(sw3d.fromPin, sw3d.toPin));
+            existingTgPairs.add(tgPairKey(sw3d.fromPin, sw3d.toPin));
+            restored.push(sw3d);
+          }
+        }
+        if (restored.length > 0 || compsMovedOrRotated) {
+          return [...valid, ...restored];
+        }
+      }
+
+      return valid.length !== prev.length ? valid : prev;
+    });
+  }, [wires, components, independentWires, schematicTo3DWires]);
+
+  const persist3DSnapshot = useCallback(
+    (comps3d: Component3D[], wires3d: Wire3D[], schCompsList: CircuitComponent[] = components, schWiresList: CircuitWire[] = wires) => {
+      try {
+        if (typeof window === 'undefined' || typeof localStorage === 'undefined' || !localStorage) return;
+        const sourceMapRecord: Record<string, string[]> = {};
+        generatedWireSourceMapRef.current.forEach((vals, key) => {
+          sourceMapRecord[key] = [...vals];
+        });
+        const payload = {
+          version: '1.2',
+          projectId: project?.id || 'default',
+          schFingerprint: getSchematicFingerprint(schCompsList, schWiresList),
+          timestamp: new Date().toISOString(),
+          components3d: comps3d,
+          wires3d,
+          wireSourceMap: sourceMapRecord,
+        };
+        localStorage.setItem(VIRTUAL_3D_STORAGE_KEY, JSON.stringify(payload));
+      } catch {
+        // Ignore storage quota errors
+      }
+    },
+    [project?.id, components, wires]
+  );
+
+  // Hydrate persisted 3D workspace snapshot on mount if matching active project & matching schematic netlist
+  const hydratedStorageProjectRef = useRef<string | null>(null);
+  useEffect(() => {
+    const activePid = project?.id || 'default';
+    if (components.length === 0 && wires.length === 0) {
+      clearUncommittedWires3dCache();
+    }
+    if (hydratedStorageProjectRef.current === activePid) return;
+    if (hydratedStorageProjectRef.current !== null) {
+      clearUncommittedWires3dCache();
+    }
+    hydratedStorageProjectRef.current = activePid;
+    try {
+      if (typeof window === 'undefined' || typeof localStorage === 'undefined' || !localStorage) return;
+      const raw = localStorage.getItem(VIRTUAL_3D_STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as {
+        version?: string;
+        projectId?: string;
+        schFingerprint?: string;
+        components3d?: Component3D[];
+        wires3d?: Wire3D[];
+        wireSourceMap?: Record<string, string[]>;
+      };
+      const curFp = getSchematicFingerprint(components, wires);
+      if (
+        parsed &&
+        parsed.version === '1.2' &&
+        Array.isArray(parsed.components3d) &&
+        Array.isArray(parsed.wires3d) &&
+        (!parsed.projectId || parsed.projectId === activePid) &&
+        parsed.components3d.length > 0
+      ) {
+        if (parsed.wireSourceMap) {
+          Object.entries(parsed.wireSourceMap).forEach(([k, v]) => {
+            if (Array.isArray(v)) generatedWireSourceMapRef.current.set(k, v);
+          });
+        }
+        if (parsed.schFingerprint === curFp) {
+          const sameFpTgs = new Set<string>();
+          for (const mc of parsed.components3d) {
+            if (mc.y3d !== undefined && mc.y3d < 4.0 && !(mc as { pinHoles?: Record<string, string> }).pinHoles) continue;
+            if (Math.abs(mc.x3d ?? 0) > 83) continue;
+            const schMc = components.find((sc) => sc.id === mc.id);
+            const pIds = mc.pins?.map((p) => p.id) || schMc?.pins?.map((p) => p.id) || ['1', '2', '3', '4', 'a', 'k', 'r', 'g', 'b', 'c', 'cc', '+', '-'];
+            for (const pid of pIds) {
+              const hId = getBreadboardHoleForComponentPin(mc, pid);
+              if (hId) {
+                const tg = getHoleTieGroup(hId);
+                if (tg) sameFpTgs.add(tg);
+              }
+            }
+          }
+          const sameFpFilteredWires = parsed.wires3d.filter((w3d) => {
+            const fBb = w3d.fromPin.compId === 'breadboard' || w3d.fromPin.compId.startsWith('breadboard');
+            const tBb = w3d.toPin.compId === 'breadboard' || w3d.toPin.compId.startsWith('breadboard');
+            if (fBb && tBb && w3d.id.startsWith('wire3d_')) {
+              const tgA = getHoleTieGroup(w3d.fromPin.pinId);
+              const tgB = getHoleTieGroup(w3d.toPin.pinId);
+              const aOk = Boolean(tgA && (sameFpTgs.has(tgA) || tgA.includes('rail_')));
+              const bOk = Boolean(tgB && (sameFpTgs.has(tgB) || tgB.includes('rail_')));
+              if (!aOk || !bOk) return false;
+            }
+            return true;
+          });
+          sameFpFilteredWires.forEach((w3d) => {
+            if (w3d.id.startsWith('wire3d_') && (w3d.fromPin.compId === 'breadboard' || w3d.toPin.compId === 'breadboard')) {
+              uncommittedWires3dCache.set(w3d.id, w3d);
+            }
+          });
+          setIndependentComponents(parsed.components3d);
+          setIndependentWires(sameFpFilteredWires);
+        } else {
+          // Reconcile persisted 3D positions and exact user hole anchors when returning from Schematic/PCB
+          const parentIdSet = new Set(components.map((c) => c.id));
+          const savedCompById = new Map(parsed.components3d.map((c) => [c.id, c]));
+          const baseGenerated = schematicTo3DComponents();
+          const mergedComps = baseGenerated.map((gen) => {
+            const saved = savedCompById.get(gen.id);
+            if (!saved) return gen;
+            return {
+              ...saved,
+              type: gen.type,
+              templateId: gen.templateId,
+              footprint: gen.footprint,
+              label: gen.label,
+              value: gen.value,
+              pins: gen.pins,
+              parameters: {
+                ...gen.parameters,
+                ...(saved.parameters?.rotX !== undefined ? { rotX: saved.parameters.rotX } : {}),
+                ...(saved.parameters?.rotY !== undefined ? { rotY: saved.parameters.rotY } : {}),
+                ...(saved.parameters?.rotZ !== undefined ? { rotZ: saved.parameters.rotZ } : {}),
+              },
+            };
+          });
+          const mergedCompIdSet = new Set(mergedComps.map((c) => c.id));
+
+          const synthesized = schematicTo3DWires();
+          const curWireIds = new Set(wires.map((w) => w.id));
+          const pairKey = (a: { compId: string; pinId: string }, b: { compId: string; pinId: string }) => {
+            const k1 = `${a.compId}:${a.pinId.toLowerCase()}`;
+            const k2 = `${b.compId}:${b.pinId.toLowerCase()}`;
+            return k1 < k2 ? `${k1}|${k2}` : `${k2}|${k1}`;
+          };
+
+          const preservedWires: Wire3D[] = [];
+          const seenPairs = new Set<string>();
+          const coveredSchWireIds = new Set<string>();
+          const isValidPinEnd = (ep: { compId: string; pinId: string }) =>
+            ep.compId === 'breadboard' || ep.compId.startsWith('breadboard') || mergedCompIdSet.has(ep.compId);
+
+          const savedSourceMap = parsed.wireSourceMap || {};
+          const isPosBatPin = (pid: string) => ['p', '+', 'pos', '1', 'v_pos'].includes((pid || '').toLowerCase());
+          const isNegBatPin = (pid: string) => ['n', '-', 'neg', '2', 'v_neg'].includes((pid || '').toLowerCase());
+          const compAttachedTgs = new Set<string>();
+          for (const mc of mergedComps) {
+            const schMc = components.find((sc) => sc.id === mc.id);
+            const pIds = mc.pins?.map((p) => p.id) || schMc?.pins?.map((p) => p.id) || ['1', '2', 'a', 'k', 'gnd', 'vcc', 'miso', 'mosi', 'sck', 'nss', 'reset', 'dio0'];
+            for (const pid of pIds) {
+              const hId = getBreadboardHoleForComponentPin(mc, pid);
+              if (hId) {
+                const tg = getHoleTieGroup(hId);
+                if (tg) compAttachedTgs.add(tg);
+              }
+            }
+          }
+          const isHoleValidForBoard = (hid: string): boolean => {
+            const norm = hid.replace('rail_bot_', 'rail_bottom_');
+            if (norm.startsWith('bb3_') && breadboardCount < 3) return false;
+            if (norm.startsWith('bb2_') && breadboardCount < 2) return false;
+            const base = norm.startsWith('bb2_') || norm.startsWith('bb3_') ? `bb_${norm.slice(4)}` : norm;
+            return HOLE_BY_ID.has(base);
+          };
+          const tgPairKey = (a: { compId: string; pinId: string }, b: { compId: string; pinId: string }) => {
+            const epA = a.compId === 'breadboard' || a.compId.startsWith('breadboard') ? `tg:${getHoleTieGroup(a.pinId) || a.pinId.toLowerCase()}` : `${a.compId}:${a.pinId.toLowerCase()}`;
+            const epB = b.compId === 'breadboard' || b.compId.startsWith('breadboard') ? `tg:${getHoleTieGroup(b.pinId) || b.pinId.toLowerCase()}` : `${b.compId}:${b.pinId.toLowerCase()}`;
+            return epA < epB ? `${epA}|${epB}` : `${epB}|${epA}`;
+          };
+          const seenTgPairs = new Set<string>();
+
+          for (const sw of parsed.wires3d) {
+            if (!isValidPinEnd(sw.fromPin) || !isValidPinEnd(sw.toPin)) continue;
+            const fromBb = sw.fromPin.compId === 'breadboard' || sw.fromPin.compId.startsWith('breadboard');
+            const toBb = sw.toPin.compId === 'breadboard' || sw.toPin.compId.startsWith('breadboard');
+            if (fromBb && !isHoleValidForBoard(sw.fromPin.pinId)) continue;
+            if (toBb && !isHoleValidForBoard(sw.toPin.pinId)) continue;
+
+            const mappedSchIds = savedSourceMap[sw.id] || [];
+            const matchingPrefixSch = wires
+              .filter((cw) => cw.id.startsWith(`${sw.id}_sch_`) || cw.wire3dId === sw.id || cw.id === sw.id)
+              .map((cw) => cw.id);
+            const candidateSchIds = Array.from(new Set([...mappedSchIds, ...matchingPrefixSch]));
+            const survivingSchIds = candidateSchIds.filter((sid) => curWireIds.has(sid));
+
+            let shouldKeep = false;
+            if (survivingSchIds.length > 0) {
+              shouldKeep = true;
+              survivingSchIds.forEach((sid) => coveredSchWireIds.add(sid));
+            } else if (sw.id.startsWith('wire_bat_pos_')) {
+              const batId = sw.id.slice('wire_bat_pos_'.length);
+              shouldKeep = wires.some((cw) => (cw.fromCompId === batId && isPosBatPin(cw.fromPinId)) || (cw.toCompId === batId && isPosBatPin(cw.toPinId)));
+            } else if (sw.id.startsWith('wire_bat_neg_')) {
+              const batId = sw.id.slice('wire_bat_neg_'.length);
+              shouldKeep = wires.some((cw) => (cw.fromCompId === batId && isNegBatPin(cw.fromPinId)) || (cw.toCompId === batId && isNegBatPin(cw.toPinId)));
+            } else if (candidateSchIds.length === 0 && sw.id.startsWith('wire3d_') && (fromBb || toBb)) {
+              if (fromBb && toBb) {
+                const tgA = getHoleTieGroup(sw.fromPin.pinId);
+                const tgB = getHoleTieGroup(sw.toPin.pinId);
+                const aOk = Boolean(tgA && (compAttachedTgs.has(tgA) || tgA.includes('rail_')));
+                const bOk = Boolean(tgB && (compAttachedTgs.has(tgB) || tgB.includes('rail_')));
+                shouldKeep = aOk && bOk;
+              } else {
+                shouldKeep = true;
+              }
+            } else if (!fromBb && !toBb) {
+              shouldKeep = wires.some(
+                (cw) =>
+                  (cw.fromCompId === sw.fromPin.compId && cw.fromPinId.toLowerCase() === sw.fromPin.pinId.toLowerCase() && cw.toCompId === sw.toPin.compId && cw.toPinId.toLowerCase() === sw.toPin.pinId.toLowerCase()) ||
+                  (cw.fromCompId === sw.toPin.compId && cw.fromPinId.toLowerCase() === sw.toPin.pinId.toLowerCase() && cw.toCompId === sw.fromPin.compId && cw.toPinId.toLowerCase() === sw.fromPin.pinId.toLowerCase())
+              );
+            }
+
+            if (!shouldKeep) continue;
+            const pk = pairKey(sw.fromPin, sw.toPin);
+            const tpk = tgPairKey(sw.fromPin, sw.toPin);
+            if (seenPairs.has(pk) || seenTgPairs.has(tpk)) continue;
+            seenPairs.add(pk);
+            seenTgPairs.add(tpk);
+            preservedWires.push(sw);
+            if (sw.id.startsWith('wire3d_') && (fromBb || toBb) && survivingSchIds.length === 0) {
+              uncommittedWires3dCache.set(sw.id, sw);
+            }
+          }
+
+          const synthSourceMap = generatedWireSourceMapRef.current;
+          for (const genW of synthesized) {
+            const pk = pairKey(genW.fromPin, genW.toPin);
+            const tpk = tgPairKey(genW.fromPin, genW.toPin);
+            if (seenPairs.has(pk) || seenTgPairs.has(tpk) || preservedWires.some((pw) => pw.id === genW.id)) continue;
+            const genSrcIds = synthSourceMap.get(genW.id) || [];
+            if (genSrcIds.length > 0 && genSrcIds.every((sid) => coveredSchWireIds.has(sid))) {
+              continue;
+            }
+            seenPairs.add(pk);
+            seenTgPairs.add(tpk);
+            preservedWires.push(genW);
+          }
+
+          if (mergedComps.some((c) => parentIdSet.has(c.id)) || components.length === 0) {
+            setIndependentComponents(mergedComps);
+            setIndependentWires(preservedWires);
+          }
+        }
+      }
+    } catch {
+      // Ignore malformed JSON in storage
+    }
+  }, [project?.id, components, wires]);
+
+  // Apply an immutable 3D snapshot cleanly to BOTH 3D state and parent schematic state + persist localStorage
+  const apply3DSnapshot = useCallback(
+    (snapshot: Studio3DHistoryState) => {
+      const normalizedComps = snapshot.components.map((c) => ({
+        ...c,
+        parameters: c.parameters || {},
+      }));
+      setIndependentComponents(normalizedComps);
+      setIndependentWires(snapshot.wires);
+      if (snapshot.wireSourceMap) {
+        generatedWireSourceMapRef.current = new Map(Object.entries(snapshot.wireSourceMap));
+      }
+
+      // Re-seed uncommitted wires cache for single-ended/breadboard jumpers so reconciliation effect won't drop them
+      snapshot.wires.forEach((w3d) => {
+        if (w3d.id.startsWith('wire3d_')) {
+          const isFromBb = w3d.fromPin.compId === 'breadboard' || w3d.fromPin.compId.startsWith('breadboard');
+          const isToBb = w3d.toPin.compId === 'breadboard' || w3d.toPin.compId.startsWith('breadboard');
+          if (isFromBb || isToBb) {
+            uncommittedWires3dCache.set(w3d.id, w3d);
+          }
+        }
+      });
+
+      const diff = compute3DSnapshotDiff(
+        snapshot.components,
+        snapshot.wires,
+        components,
+        wires,
+        Array.from(knownSchWiresRef.current.values()),
+        snapshot.wireSourceMap
+      );
+
+      if (onSyncProjectSnapshot) {
+        const delCompSet = new Set(diff.compIdsToDelete);
+        const updCompMap = new Map(diff.compsToUpdate.map((c) => [c.id, c]));
+        const nextSchComps = [
+          ...components.filter((c) => !delCompSet.has(c.id)).map((c) => updCompMap.get(c.id) || c),
+          ...diff.compsToAdd,
+        ];
+        const delWireSet = new Set(diff.wireIdsToDelete);
+        const existingWireIds = new Set(wires.filter((w) => !delWireSet.has(w.id)).map((w) => w.id));
+        const nextSchWires = [
+          ...wires.filter((w) => !delWireSet.has(w.id)),
+          ...diff.wiresToAdd.filter((w) => !existingWireIds.has(w.id)),
+        ];
+        // Sync 3D Undo/Redo back to schematic cleanly without pushing a bogus forward entry onto Header Undo stack
+        onSyncProjectSnapshot(nextSchComps, nextSchWires, true);
+        persist3DSnapshot(snapshot.components, snapshot.wires, nextSchComps, nextSchWires);
+      } else {
+        diff.wireIdsToDelete.forEach((wid) => onDeleteWire(wid));
+        diff.compIdsToDelete.forEach((cid) => onDeleteComponent(cid));
+        diff.compsToAdd.forEach((c) => onAddComponent(c));
+        if (onUpdateComponent) {
+          diff.compsToUpdate.forEach((c) => onUpdateComponent(c));
+        }
+        diff.wiresToAdd.forEach((w) => {
+          if (onAddWire) onAddWire(w);
+        });
+        persist3DSnapshot(snapshot.components, snapshot.wires);
+      }
+    },
+    [components, wires, onAddComponent, onAddWire, onDeleteComponent, onDeleteWire, onUpdateComponent, onSyncProjectSnapshot, persist3DSnapshot]
+  );
+
   // Record an immutable snapshot to 3D undo history
   const record3DHistory = useCallback((currentComps: Component3D[], currentWires: Wire3D[]) => {
-    setUndoStack3D((prev) => [...prev.slice(-25), { components: currentComps, wires: currentWires }]);
+    if (generatedWireSourceMapRef.current.size === 0 && wires.length > 0) {
+      schematicTo3DWires();
+    }
+    const sourceMapRecord: Record<string, string[]> = {};
+    generatedWireSourceMapRef.current.forEach((vals, key) => {
+      sourceMapRecord[key] = [...vals];
+    });
+    const cloned: Studio3DHistoryState = {
+      components: currentComps.map((c) => ({ ...c, parameters: { ...(c.parameters || {}) } })),
+      wires: currentWires.map((w) => ({ ...w, fromPin: { ...w.fromPin }, toPin: { ...w.toPin } })),
+      wireSourceMap: sourceMapRecord,
+    };
+    setUndoStack3D((prev) => [...prev.slice(-25), cloned]);
     setRedoStack3D([]);
-  }, []);
+  }, [wires, schematicTo3DWires]);
 
-  // 3D Undo Handler
+  // 3D Undo Handler (persists across renders, tab switches, and localStorage)
   const handleUndo3D = useCallback(() => {
     if (undoStack3D.length === 0) return;
     const previous = undoStack3D[undoStack3D.length - 1];
+    const sourceMapRecord: Record<string, string[]> = {};
+    generatedWireSourceMapRef.current.forEach((vals, key) => {
+      sourceMapRecord[key] = [...vals];
+    });
+    const currentSnapshot: Studio3DHistoryState = {
+      components: activeComponents3d.map((c) => ({ ...c, parameters: { ...(c.parameters || {}) } })),
+      wires: activeWires3d.map((w) => ({ ...w, fromPin: { ...w.fromPin }, toPin: { ...w.toPin } })),
+      wireSourceMap: sourceMapRecord,
+    };
     setUndoStack3D((prev) => prev.slice(0, -1));
-    setRedoStack3D((prev) => [...prev, { components: activeComponents3d, wires: activeWires3d }]);
-    setIndependentComponents(previous.components);
-    setIndependentWires(previous.wires);
+    setRedoStack3D((prev) => [...prev, currentSnapshot]);
+    apply3DSnapshot(previous);
     onSelectComponent(null);
     onSelectWire(null);
     toast.info('Undo 3D Action');
-  }, [undoStack3D, activeComponents3d, activeWires3d, onSelectComponent, onSelectWire]);
+  }, [undoStack3D, activeComponents3d, activeWires3d, apply3DSnapshot, onSelectComponent, onSelectWire]);
 
-  // 3D Redo Handler
+  // 3D Redo Handler (persists across renders, tab switches, and localStorage)
   const handleRedo3D = useCallback(() => {
     if (redoStack3D.length === 0) return;
     const next = redoStack3D[redoStack3D.length - 1];
+    const sourceMapRecord: Record<string, string[]> = {};
+    generatedWireSourceMapRef.current.forEach((vals, key) => {
+      sourceMapRecord[key] = [...vals];
+    });
+    const currentSnapshot: Studio3DHistoryState = {
+      components: activeComponents3d.map((c) => ({ ...c, parameters: { ...(c.parameters || {}) } })),
+      wires: activeWires3d.map((w) => ({ ...w, fromPin: { ...w.fromPin }, toPin: { ...w.toPin } })),
+      wireSourceMap: sourceMapRecord,
+    };
     setRedoStack3D((prev) => prev.slice(0, -1));
-    setUndoStack3D((prev) => [...prev, { components: activeComponents3d, wires: activeWires3d }]);
-    setIndependentComponents(next.components);
-    setIndependentWires(next.wires);
+    setUndoStack3D((prev) => [...prev, currentSnapshot]);
+    apply3DSnapshot(next);
     onSelectComponent(null);
     onSelectWire(null);
     toast.info('Redo 3D Action');
-  }, [redoStack3D, activeComponents3d, activeWires3d, onSelectComponent, onSelectWire]);
+  }, [redoStack3D, activeComponents3d, activeWires3d, apply3DSnapshot, onSelectComponent, onSelectWire]);
 
   // Global Keyboard Shortcuts for 3D Studio Undo / Redo
   useEffect(() => {
@@ -1785,6 +3286,7 @@ export function Virtual3dStudio({
   // Top Bar Action: New Blank 3D Workbench
   const handleNewBlank3D = () => {
     record3DHistory(activeComponents3d, activeWires3d);
+    clearUncommittedWires3dCache();
     setIndependentComponents([]);
     setIndependentWires([]);
     onSelectComponent(null);
@@ -1928,6 +3430,69 @@ export function Virtual3dStudio({
     }
   }, [activeComponents3d, components, onUpdateComponent]);
 
+  // Shared helper: resolve newly completed schematic wires from 3D wires (including any previously staged uncommitted jumpers)
+  const resolveStaged3DWires = useCallback(
+    (
+      wiresToResolve: Wire3D[],
+      allWires3d: Wire3D[],
+      comps3dList: Component3D[],
+      schCompsList: CircuitComponent[],
+      baseSchWires: CircuitWire[]
+    ): { nextSchWires: CircuitWire[]; spawnedWires: CircuitWire[] } => {
+      const runningWires = [...baseSchWires];
+      const spawnedWires: CircuitWire[] = [];
+      for (const w of wiresToResolve) {
+        const isFromBb = w.fromPin.compId === 'breadboard' || w.fromPin.compId.startsWith('breadboard');
+        const isToBb = w.toPin.compId === 'breadboard' || w.toPin.compId.startsWith('breadboard');
+        const resolved = resolve3DWireToSchematicConnections(w, allWires3d, comps3dList, schCompsList, runningWires);
+        if (resolved.length > 0) {
+          uncommittedWires3dCache.delete(w.id);
+        } else if (w.id.startsWith('wire3d_') && (isFromBb || isToBb)) {
+          uncommittedWires3dCache.set(w.id, w);
+        }
+        for (let idx = 0; idx < resolved.length; idx++) {
+          const rw = resolved[idx];
+          const resolvedId = `${w.id}_sch_${idx}`;
+          const exists = runningWires.some(
+            (sw) =>
+              sw.id === resolvedId ||
+              (sw.fromCompId === rw.fromCompId &&
+                sw.fromPinId.toLowerCase() === rw.fromPinId.toLowerCase() &&
+                sw.toCompId === rw.toCompId &&
+                sw.toPinId.toLowerCase() === rw.toPinId.toLowerCase()) ||
+              (sw.fromCompId === rw.toCompId &&
+                sw.fromPinId.toLowerCase() === rw.toPinId.toLowerCase() &&
+                sw.toCompId === rw.fromCompId &&
+                sw.toPinId.toLowerCase() === rw.fromPinId.toLowerCase())
+          );
+          if (!exists) {
+            const newWire: CircuitWire = {
+              id: resolvedId,
+              fromCompId: rw.fromCompId,
+              fromPinId: rw.fromPinId,
+              toCompId: rw.toCompId,
+              toPinId: rw.toPinId,
+              color: rw.color,
+              tappedWireId: rw.tappedWireId,
+              junctionPoint: rw.junctionPoint,
+              fromHole3d: isFromBb ? w.fromPin.pinId : undefined,
+              toHole3d: isToBb ? w.toPin.pinId : undefined,
+              wire3dId: w.id,
+            };
+            const prevSrc = generatedWireSourceMapRef.current.get(w.id) || [];
+            if (!prevSrc.includes(resolvedId)) {
+              generatedWireSourceMapRef.current.set(w.id, [...prevSrc, resolvedId]);
+            }
+            runningWires.push(newWire);
+            spawnedWires.push(newWire);
+          }
+        }
+      }
+      return { nextSchWires: runningWires, spawnedWires };
+    },
+    []
+  );
+
   // Add component handler from 3D Add Drawer
   const handleAddComponent3D = useCallback((c3d: Component3D) => {
     record3DHistory(activeComponents3d, activeWires3d);
@@ -1952,20 +3517,63 @@ export function Virtual3dStudio({
     else if (c3d.type === 'LCD_1602') catalogType = 'DISPLAY_LCD1602';
     else if (c3d.type === 'BUZZER_ACTIVE') catalogType = 'ACTUATOR_BUZZER_ACTIVE';
     else if (c3d.type === 'DIODE') catalogType = 'DIODE';
+    else if (c3d.type === 'BRIDGE_RECTIFIER') catalogType = 'BRIDGE_RECTIFIER';
     else if (c3d.type === 'SENSOR_LDR') catalogType = 'SENSOR_LDR';
     else if (c3d.type === 'SLIDE_SWITCH') catalogType = 'SWITCH_SPST';
+    else if (c3d.type === 'INDUCTOR') catalogType = 'INDUCTOR';
+    else if (c3d.type === 'TRANSFORMER') catalogType = 'TRANSFORMER';
+    else if (c3d.type === 'BJT_NPN') catalogType = 'BJT_NPN';
+    else if (c3d.type === 'BJT_PNP') catalogType = 'BJT_PNP';
+    else if (c3d.type === 'MOSFET_N') catalogType = 'MOSFET_N';
+    else if (c3d.type === 'MOSFET_P') catalogType = 'MOSFET_P';
+    else if (c3d.type === 'JFET_N') catalogType = 'JFET_N';
+    else if (c3d.type === 'JFET_P') catalogType = 'JFET_P';
+    else if (c3d.type === 'IGBT') catalogType = 'IGBT';
+    else if (c3d.type === 'PHOTOTRANSISTOR') catalogType = 'PHOTOTRANSISTOR';
+    else if (c3d.type === 'UJT' || c3d.type === 'PUT') catalogType = 'UJT';
+    else if (c3d.type === 'TRANSISTOR_ARRAY') catalogType = 'TRANSISTOR_ARRAY';
+    else if (c3d.type === 'SCR') catalogType = 'SCR';
+    else if (c3d.type === 'TRIAC') catalogType = 'TRIAC';
+    else if (c3d.type === 'DIAC') catalogType = 'DIAC';
+    else if (c3d.type === 'SIDAC') catalogType = 'SIDAC';
+    else if (c3d.type === 'QUADRAC') catalogType = 'QUADRAC';
+    else if (c3d.type === 'GTO') catalogType = 'GTO';
+    else if (c3d.type === 'IGCT') catalogType = 'IGCT';
+    else if (c3d.type === 'ETO') catalogType = 'ETO';
+    else if (c3d.type === 'MCT') catalogType = 'MCT';
+    else if (c3d.type === 'SITH') catalogType = 'SITH';
+    else if (c3d.type === 'LASCR') catalogType = 'LASCR';
+    else if (c3d.type === 'SCS') catalogType = 'SCS';
+    else if (c3d.type === 'SHOCKLEY_DIODE') catalogType = 'SHOCKLEY_DIODE';
+    else if (c3d.type === 'SBS') catalogType = 'SBS';
+    else if (c3d.type === 'AC_SWITCH') catalogType = 'AC_SWITCH';
+    else if (c3d.type === 'THYRISTOR_MODULE') catalogType = 'THYRISTOR_MODULE';
+    else if (c3d.type.includes('_IC') || c3d.type === 'OPAMP_IC' || c3d.type === 'COMPARATOR_IC' || c3d.type === 'TIMER_IC' || c3d.type === 'LOGIC_IC' || c3d.type === 'REGULATOR_IC') catalogType = c3d.type;
+    else if (c3d.type.startsWith('MCU_') || c3d.type.startsWith('MPU_') || c3d.type === 'WIRELESS_MCU' || c3d.type === 'DSC' || c3d.type === 'DSP' || c3d.type === 'GPU_NPU' || c3d.type === 'CPLD' || c3d.type === 'FPGA' || c3d.type === 'SOC_FPGA') catalogType = c3d.type;
+    else if (c3d.type === 'LED' || c3d.type === 'IR_EMITTER' || c3d.type === 'LASER_DIODE' || c3d.type === 'OPTOCOUPLER' || c3d.type === 'SOLID_STATE_RELAY' || c3d.type === 'OPTICAL_SENSOR' || c3d.type === 'OPTICAL_TRANSCEIVER' || c3d.type === 'LED_DISPLAY' || c3d.type === 'LCD_DISPLAY' || c3d.type === 'TFT_DISPLAY' || c3d.type === 'OLED_DISPLAY' || c3d.type === 'MICROLED_DISPLAY' || c3d.type === 'EPAPER_DISPLAY' || c3d.type === 'SPECIALTY_DISPLAY' || c3d.type === 'TOUCH_PANEL' || c3d.type === 'DISPLAY_ACCESSORY') catalogType = c3d.type;
+    else if (c3d.type.startsWith('SENSOR_') || c3d.type === 'SENSOR') catalogType = c3d.type;
+    else if (c3d.type.startsWith('SWITCH_') || c3d.type.startsWith('RELAY_') || c3d.type.startsWith('SSR_') || c3d.type.startsWith('SOLENOID_') || c3d.type.startsWith('ELECTROMAGNET_') || c3d.type.startsWith('BUZZER_') || c3d.type.startsWith('SPEAKER_') || c3d.type.includes('HAPTIC') || (c3d.templateId && c3d.templateId.startsWith('switch_'))) catalogType = c3d.type;
+    else if (c3d.type.startsWith('CONN_') || c3d.type.startsWith('HEADER_') || c3d.type.startsWith('TERMINAL_') || c3d.type.includes('CONNECTOR') || c3d.type.includes('SOCKET') || (c3d.templateId && c3d.templateId.startsWith('conn_'))) catalogType = c3d.type;
+    else if (c3d.type.startsWith('BATTERY') || c3d.type.startsWith('POWER_SOURCE') || c3d.type.startsWith('POWER_SUPPLY') || c3d.type.startsWith('DCDC_') || c3d.type.startsWith('BENCH_SUPPLY') || c3d.type.startsWith('SUPERCAPACITOR_') || c3d.type.startsWith('SUPERCAP_') || c3d.type.startsWith('SOLAR_') || c3d.type.startsWith('FUEL_CELL_') || c3d.type.startsWith('HARVESTER_') || c3d.type.startsWith('SIM_') || c3d.type.startsWith('TEST_EQUIP_') || (c3d.templateId && c3d.templateId.startsWith('batt_'))) catalogType = c3d.type;
+    else if (c3d.type.startsWith('FUSE') || c3d.type.startsWith('PPTC') || c3d.type.startsWith('TVS') || c3d.type.startsWith('MOV') || c3d.type.startsWith('GDT') || c3d.type.startsWith('ESD') || c3d.type.startsWith('TCO') || c3d.type.startsWith('INRUSH') || c3d.type.startsWith('EFUSE') || c3d.type.startsWith('CROWBAR') || c3d.type.startsWith('SPD') || (c3d.templateId && c3d.templateId.startsWith('prot_'))) catalogType = c3d.type;
+    else if (c3d.type.startsWith('CONTACTOR') || c3d.type.startsWith('STARTER') || c3d.type.startsWith('SOFTSTARTER') || c3d.type.startsWith('VFD') || c3d.type.startsWith('ISOLATOR') || c3d.type.startsWith('CHANGEOVER') || c3d.type.startsWith('ATS') || c3d.type.startsWith('STS') || c3d.type.startsWith('CAM_SWITCH') || c3d.type.startsWith('SAFETY_') || c3d.type.startsWith('SWITCHGEAR_') || (c3d.templateId && c3d.templateId.startsWith('swg_'))) catalogType = c3d.type;
+    else if (c3d.type.startsWith('METER_') || (c3d.templateId && c3d.templateId.startsWith('meas_'))) catalogType = c3d.type;
+    else if (c3d.type.startsWith('MOTOR_') || c3d.type.startsWith('STEPPER_') || c3d.type.startsWith('SERVO_') || c3d.type.startsWith('GEAR_MOTOR') || c3d.type.startsWith('BRAKE_MOTOR') || c3d.type.startsWith('DRIVE_') || (c3d.templateId && c3d.templateId.startsWith('mot_'))) catalogType = c3d.type;
 
     const tmpl =
+      (c3d.templateId ? (getTaxonomyEntryById(c3d.templateId) || COMPONENT_CATALOG.find((t) => t.templateId === c3d.templateId)) : undefined) ||
       COMPONENT_CATALOG.find((t) => t.type === c3d.type) ||
       COMPONENT_CATALOG.find((t) => t.type === catalogType) ||
       (catalogType === 'RASPBERRY_PI_PICO' ? COMPONENT_CATALOG.find((t) => t.type === 'ARDUINO_UNO') : undefined) ||
       COMPONENT_CATALOG.find((t) => t.type === 'RESISTOR') ||
       COMPONENT_CATALOG[0];
 
-    const slot = findFreeSchematicSlot(components);
-    const newComp = createComponentInstance(tmpl, slot.x, slot.y, components);
+    const slot = findFreeSchematicSlot(components, { pins: c3d.pins as Array<{ x: number; y: number }> | undefined });
+    const newComp = createComponentInstance(c3d.templateId || tmpl, slot.x, slot.y, components);
     newComp.id = c3d.id;
     newComp.label = c3d.label;
+    if (c3d.templateId) newComp.templateId = c3d.templateId;
+    if (c3d.footprint) newComp.footprint = c3d.footprint;
     if (c3d.value) newComp.value = c3d.value;
     newComp.x3d = c3d.x3d;
     newComp.y3d = c3d.y3d;
@@ -1973,15 +3581,23 @@ export function Virtual3dStudio({
     newComp.rot3d = c3d.rotY;
     if (c3d.parameters) newComp.parameters = { ...newComp.parameters, ...c3d.parameters };
 
-    // Update local independent 3D state
-    setIndependentComponents((prev) => {
-      const current = prev !== null ? prev : activeComponents3d;
-      return [...current, c3d];
-    });
+    const nextComps3d = [...(independentComponents !== null ? independentComponents : activeComponents3d), c3d];
+    const nextSchComps = [...components, newComp];
+    const curWires3d = independentWires !== null ? independentWires : activeWires3d;
+    const stagedList = curWires3d.filter((w) => w.id.startsWith('wire3d_') || uncommittedWires3dCache.has(w.id));
+    const { nextSchWires, spawnedWires } = resolveStaged3DWires(stagedList, curWires3d, nextComps3d, nextSchComps, wires);
 
-    onAddComponent(newComp);
+    // Update local independent 3D state
+    setIndependentComponents(nextComps3d);
+
+    if (onSyncProjectSnapshot && spawnedWires.length > 0) {
+      onSyncProjectSnapshot(nextSchComps, nextSchWires);
+    } else {
+      onAddComponent(newComp);
+      spawnedWires.forEach((sw) => onAddWire(sw));
+    }
     toast.success(`Spawned ${c3d.label} in 3D workbench.`);
-  }, [components, activeComponents3d, activeWires3d, onAddComponent, record3DHistory]);
+  }, [components, wires, independentComponents, independentWires, activeComponents3d, activeWires3d, onAddComponent, onAddWire, onSyncProjectSnapshot, record3DHistory, resolveStaged3DWires]);
 
   // Update component position/rotation handler
   const handleUpdateComponent3D = useCallback((c3d: Component3D) => {
@@ -1991,15 +3607,14 @@ export function Virtual3dStudio({
     });
 
     const comp = components.find((c) => c.id === c3d.id);
-    if (comp && onUpdateComponent) {
-      const nextRot = ((((c3d.rotY % 360) + 360) % 360)) as 0 | 90 | 180 | 270;
-      onUpdateComponent({
+    if (comp) {
+      const updatedParentComp: CircuitComponent = {
         ...comp,
         x3d: c3d.x3d,
         y3d: c3d.y3d,
         z3d: c3d.z3d,
         rot3d: c3d.rotY,
-        rotation: [0, 90, 180, 270].includes(nextRot) ? nextRot : comp.rotation,
+        mirrored: c3d.parameters?.mirrored !== undefined ? Boolean(c3d.parameters.mirrored) : comp.mirrored,
         parameters: {
           ...comp.parameters,
           ...c3d.parameters,
@@ -2007,7 +3622,7 @@ export function Virtual3dStudio({
           rotY: c3d.rotY ?? comp.parameters?.rotY ?? 0,
           rotZ: c3d.rotZ ?? comp.parameters?.rotZ ?? 0,
         },
-      });
+      };
 
       // When component moves on the breadboard, resolve newly completed connections with plugged-in wires
       const nextComps3d = (independentComponents !== null ? independentComponents : activeComponents3d).map((c) =>
@@ -2015,104 +3630,85 @@ export function Virtual3dStudio({
       );
       const curWires3d = independentWires !== null ? independentWires : activeWires3d;
       const userWires3d = curWires3d.filter((w) => w.id.startsWith('wire3d_') || uncommittedWires3dCache.has(w.id));
-      const runningWires = [...wires];
-      for (const w of userWires3d) {
-        const isFromBb = w.fromPin.compId === 'breadboard' || w.fromPin.compId.startsWith('breadboard');
-        const isToBb = w.toPin.compId === 'breadboard' || w.toPin.compId.startsWith('breadboard');
-        if (isFromBb || isToBb) {
-          const resolved = resolve3DWireToSchematicConnections(w, curWires3d, nextComps3d, components, runningWires);
-          if (resolved.length > 0) {
-            uncommittedWires3dCache.delete(w.id);
-          }
-          for (let idx = 0; idx < resolved.length; idx++) {
-            const rw = resolved[idx];
-            const resolvedId = `${w.id}_sch_${idx}`;
-            const exists = runningWires.some(
-              (sw) =>
-                sw.id === resolvedId ||
-                (sw.fromCompId === rw.fromCompId &&
-                  sw.fromPinId === rw.fromPinId &&
-                  sw.toCompId === rw.toCompId &&
-                  sw.toPinId === rw.toPinId) ||
-                (sw.fromCompId === rw.toCompId &&
-                  sw.fromPinId === rw.toPinId &&
-                  sw.toCompId === rw.fromCompId &&
-                  sw.toPinId === rw.fromPinId)
-            );
-            if (!exists) {
-              const newWire: CircuitWire = {
-                id: resolvedId,
-                fromCompId: rw.fromCompId,
-                fromPinId: rw.fromPinId,
-                toCompId: rw.toCompId,
-                toPinId: rw.toPinId,
-                color: rw.color,
-                tappedWireId: rw.tappedWireId,
-                junctionPoint: rw.junctionPoint,
-              };
-              runningWires.push(newWire);
-              onAddWire(newWire);
-            }
-          }
-        }
+      const { nextSchWires, spawnedWires } = resolveStaged3DWires(userWires3d, curWires3d, nextComps3d, components, wires);
+      if (onSyncProjectSnapshot) {
+        const nextParentComps = components.map((c) => (c.id === c3d.id ? updatedParentComp : c));
+        // Skip duplicate per-frame undo pushes; drag-start already captures undo history once
+        onSyncProjectSnapshot(nextParentComps, nextSchWires, true);
+      } else {
+        if (onUpdateComponent) onUpdateComponent(updatedParentComp);
+        spawnedWires.forEach((nw) => onAddWire(nw));
       }
     } else if (onUpdateComponent3DPosition) {
       onUpdateComponent3DPosition(c3d.id, c3d.x3d, c3d.y3d, c3d.z3d);
     }
-  }, [activeComponents3d, activeWires3d, independentComponents, independentWires, components, wires, onAddWire, onUpdateComponent, onUpdateComponent3DPosition]);
+  }, [activeComponents3d, activeWires3d, independentComponents, independentWires, components, wires, onAddWire, onUpdateComponent, onUpdateComponent3DPosition, onSyncProjectSnapshot, resolveStaged3DWires]);
+
+  // Persist 3D mutations when using independent 3D state so reloads preserve the 3D scene
+  useEffect(() => {
+    if (independentComponents === null && independentWires === null) return;
+    persist3DSnapshot(activeComponents3d, activeWires3d);
+  }, [independentComponents, independentWires, activeComponents3d, activeWires3d, persist3DSnapshot]);
 
   const handleMirrorSelected = useCallback(() => {
     if (!selectedCompId) return;
     const comp = components.find((c) => c.id === selectedCompId);
     const c3d = activeComponents3d.find((c) => c.id === selectedCompId);
     if (!comp || !c3d) return;
+    record3DHistory(activeComponents3d, activeWires3d);
+    onRecordHistory?.();
     const flipped = flipComponent3D(c3d);
-    const nextMirrored = Boolean(flipped.parameters?.mirrored ?? !comp.mirrored);
-    if (onUpdateComponent) {
-      onUpdateComponent({
-        ...comp,
-        mirrored: nextMirrored,
-        parameters: { ...comp.parameters, mirrored: nextMirrored, rotY: flipped.rotY },
-      });
-    }
     handleUpdateComponent3D(flipped);
     toast.info(`Flipped ${comp.label} 180° (Yaw: ${flipped.rotY}°)`);
-  }, [selectedCompId, components, activeComponents3d, onUpdateComponent, handleUpdateComponent3D]);
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      if (e.key === 'f' || e.key === 'F') {
-        if (selectedCompId) {
-          e.preventDefault();
-          handleMirrorSelected();
-        }
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedCompId, handleMirrorSelected]);
+  }, [selectedCompId, components, activeComponents3d, activeWires3d, record3DHistory, onRecordHistory, handleUpdateComponent3D]);
 
   // Delete component from 3D studio
   const handleDeleteComponent3D = useCallback((id: string) => {
     record3DHistory(activeComponents3d, activeWires3d);
-    setIndependentComponents((prev) => {
-      const current = prev !== null ? prev : activeComponents3d;
-      return current.filter((c) => c.id !== id);
-    });
+    const remainingComps3d = activeComponents3d.filter((c) => c.id !== id);
+    const validTieGroupsAfterDelete = new Set<string>();
+    for (const mc of remainingComps3d) {
+      const schMc = components.find((sc) => sc.id === mc.id);
+      const pIds = mc.pins?.map((p) => p.id) || schMc?.pins?.map((p) => p.id) || ['1', '2', 'a', 'k', 'gnd', 'vcc'];
+      for (const pid of pIds) {
+        const hid = getBreadboardHoleForComponentPin(mc, pid);
+        if (hid) {
+          const tg = getHoleTieGroup(hid);
+          if (tg) validTieGroupsAfterDelete.add(tg);
+        }
+      }
+    }
+    const isOrphanAfterDelete = (w: Wire3D) => {
+      if (w.fromPin.compId === id || w.toPin.compId === id) return true;
+      const fromBb = w.fromPin.compId === 'breadboard' || w.fromPin.compId.startsWith('breadboard');
+      const toBb = w.toPin.compId === 'breadboard' || w.toPin.compId.startsWith('breadboard');
+      if (fromBb && toBb && uncommittedWires3dCache.has(w.id)) {
+        const tgA = getHoleTieGroup(w.fromPin.pinId);
+        const tgB = getHoleTieGroup(w.toPin.pinId);
+        const aOk = Boolean(tgA && (validTieGroupsAfterDelete.has(tgA) || tgA.includes('rail_')));
+        const bOk = Boolean(tgB && (validTieGroupsAfterDelete.has(tgB) || tgB.includes('rail_')));
+        if (!aOk || !bOk) {
+          userDrawnWire3dIdsRef.current.delete(w.id);
+          return true;
+        }
+      }
+      return false;
+    };
+
+    setIndependentComponents(remainingComps3d);
     setIndependentWires((prev) => {
       const current = prev !== null ? prev : activeWires3d;
-      return current.filter((w) => w.fromPin.compId !== id && w.toPin.compId !== id);
+      return current.filter((w) => !isOrphanAfterDelete(w));
     });
     for (const [wId, cw] of Array.from(uncommittedWires3dCache.entries())) {
-      if (cw.fromPin?.compId === id || cw.toPin?.compId === id) {
+      if (isOrphanAfterDelete(cw)) {
         uncommittedWires3dCache.delete(wId);
       }
     }
     onDeleteComponent(id);
     onSelectComponent(null);
     toast.info('Deleted 3D component and attached wires.');
-  }, [activeComponents3d, activeWires3d, onDeleteComponent, onSelectComponent, record3DHistory]);
+  }, [activeComponents3d, activeWires3d, components, getBreadboardHoleForComponentPin, onDeleteComponent, onSelectComponent, record3DHistory]);
 
   // Add 3D Wire handler
   const handleAddWire3D = useCallback((w3d: Wire3D) => {
@@ -2134,64 +3730,134 @@ export function Virtual3dStudio({
     }
 
     record3DHistory(activeComponents3d, activeWires3d);
+    userDrawnWire3dIdsRef.current.add(w3d.id);
     const nextWires3d = [...curWires3d, w3d];
     setIndependentWires(nextWires3d);
 
-    // Route BOTH breadboard wires AND direct component-to-component 3D wires through resolve3DWireToSchematicConnections
-    const resolved = resolve3DWireToSchematicConnections(
-      w3d,
-      nextWires3d,
-      activeComponents3d,
-      components,
-      wires
-    );
+    // Resolve the new 3D wire PLUS any staged uncommitted breadboard/rail jumpers (e.g. LoRa SPI/power jumpers)
+    const stagedAndNew = [w3d, ...Array.from(uncommittedWires3dCache.values()).filter((cw) => cw.id !== w3d.id)];
+    const { nextSchWires, spawnedWires } = resolveStaged3DWires(stagedAndNew, nextWires3d, activeComponents3d, components, wires);
 
-    if (resolved.length === 0) {
-      uncommittedWires3dCache.set(w3d.id, w3d);
-    } else {
-      uncommittedWires3dCache.delete(w3d.id);
-    }
-
-    for (let idx = 0; idx < resolved.length; idx++) {
-      const rw = resolved[idx];
-      const resolvedId = `${w3d.id}_sch_${idx}`;
-      onAddWire({
-        id: resolvedId,
-        fromCompId: rw.fromCompId,
-        fromPinId: rw.fromPinId,
-        toCompId: rw.toCompId,
-        toPinId: rw.toPinId,
-        color: rw.color,
-        tappedWireId: rw.tappedWireId,
-        junctionPoint: rw.junctionPoint,
+    if (spawnedWires.length > 0 && onSyncProjectSnapshot) {
+      const comp3dById = new Map(activeComponents3d.map((c) => [c.id, c]));
+      const syncedComps = components.map((sc) => {
+        const c3d = comp3dById.get(sc.id);
+        return c3d && (sc.x3d === undefined || sc.y3d === undefined || sc.z3d === undefined)
+          ? { ...sc, x3d: c3d.x3d, y3d: c3d.y3d, z3d: c3d.z3d, rot3d: c3d.rotY }
+          : sc;
       });
+      onSyncProjectSnapshot(syncedComps, nextSchWires);
+    } else {
+      spawnedWires.forEach((sw) => onAddWire(sw));
     }
     toast.success('Connected 3D Dupont jumper wire.');
-  }, [activeComponents3d, activeWires3d, independentWires, components, wires, onAddWire, record3DHistory]);
+  }, [activeComponents3d, activeWires3d, independentWires, components, wires, onAddWire, onSyncProjectSnapshot, record3DHistory, resolveStaged3DWires]);
 
-  // Delete 3D wire handler
+  // Delete 3D wire handler (propagates immediately to backing schematic CircuitWires so Solver drops power to 0)
   const handleDeleteWire3D = useCallback((wireId: string) => {
+    if (generatedWireSourceMapRef.current.size === 0 && wires.length > 0) {
+      schematicTo3DWires();
+    }
     record3DHistory(activeComponents3d, activeWires3d);
-    setIndependentWires((prev) => {
-      const current = prev !== null ? prev : activeWires3d;
-      return current.filter((w) => w.id !== wireId);
-    });
+    const targetWire = activeWires3d.find((w) => w.id === wireId);
 
     const idsToDelete = new Set<string>();
     if (wires.some((w) => w.id === wireId)) idsToDelete.add(wireId);
     wires.forEach((w) => {
-      if (w.id.startsWith(`${wireId}_sch_`)) idsToDelete.add(w.id);
+      if (w.id.startsWith(`${wireId}_sch_`) || w.id.startsWith(`${wireId}_restored_`)) idsToDelete.add(w.id);
     });
     const mapped = generatedWireSourceMapRef.current.get(wireId);
     if (mapped) {
       mapped.forEach((id) => idsToDelete.add(id));
     }
-    uncommittedWires3dCache.delete(wireId);
 
-    if (onDeleteWire) {
+    // Fallback for battery terminal leads & synthesized direct pin wires so disconnecting in 3D ALWAYS breaks the schematic net
+    if (wireId.startsWith('wire_bat_pos_')) {
+      const batId = wireId.slice('wire_bat_pos_'.length);
+      const isPos = (pid: string) => ['p', '+', 'pos', '1', 'v_pos'].includes((pid || '').toLowerCase());
+      wires.forEach((w) => {
+        if ((w.fromCompId === batId && isPos(w.fromPinId)) || (w.toCompId === batId && isPos(w.toPinId))) {
+          idsToDelete.add(w.id);
+        }
+      });
+    } else if (wireId.startsWith('wire_bat_neg_')) {
+      const batId = wireId.slice('wire_bat_neg_'.length);
+      const isNeg = (pid: string) => ['n', '-', 'neg', '2', 'v_neg'].includes((pid || '').toLowerCase());
+      wires.forEach((w) => {
+        if ((w.fromCompId === batId && isNeg(w.fromPinId)) || (w.toCompId === batId && isNeg(w.toPinId))) {
+          idsToDelete.add(w.id);
+        }
+      });
+    } else if (idsToDelete.size === 0 && targetWire) {
+      const resolvePinsAtEnd = (end: { compId: string; pinId: string }) => {
+        const out: Array<{ compId: string; pinId: string }> = [];
+        if (!end.compId) return out;
+        if (end.compId !== 'breadboard' && !end.compId.startsWith('breadboard')) {
+          out.push(end);
+        } else {
+          const tg = getHoleTieGroup(end.pinId);
+          if (tg) {
+            for (const c of activeComponents3d) {
+              const schC = components.find((sc) => sc.id === c.id);
+              const pinIds = schC?.pins?.map((p) => p.id) || ['1', '2', '3', 'a', 'k', 'r', 'g', 'b', 'cc'];
+              for (const pid of pinIds) {
+                const h = getBreadboardHoleForComponentPin(c, pid);
+                if (h && getHoleTieGroup(h) === tg) {
+                  out.push({ compId: c.id, pinId: pid });
+                }
+              }
+            }
+          }
+        }
+        return out;
+      };
+      const fromMatches = resolvePinsAtEnd(targetWire.fromPin);
+      const toMatches = resolvePinsAtEnd(targetWire.toPin);
+      for (const fm of fromMatches) {
+        for (const tm of toMatches) {
+          wires.forEach((w) => {
+            if (
+              (w.fromCompId === fm.compId && w.fromPinId.toLowerCase() === fm.pinId.toLowerCase() && w.toCompId === tm.compId && w.toPinId.toLowerCase() === tm.pinId.toLowerCase()) ||
+              (w.toCompId === fm.compId && w.toPinId.toLowerCase() === fm.pinId.toLowerCase() && w.fromCompId === tm.compId && w.fromPinId.toLowerCase() === tm.pinId.toLowerCase())
+            ) {
+              idsToDelete.add(w.id);
+            }
+          });
+        }
+      }
+      if (idsToDelete.size === 0) {
+        const checkPin = (compId: string, pinId: string) => {
+          if (!compId || compId === 'breadboard' || compId.startsWith('breadboard')) return;
+          const pL = (pinId || '').toLowerCase();
+          wires.forEach((w) => {
+            if (
+              (w.fromCompId === compId && (w.fromPinId || '').toLowerCase() === pL) ||
+              (w.toCompId === compId && (w.toPinId || '').toLowerCase() === pL)
+            ) {
+              idsToDelete.add(w.id);
+            }
+          });
+        };
+        checkPin(targetWire.fromPin.compId, targetWire.fromPin.pinId);
+        checkPin(targetWire.toPin.compId, targetWire.toPin.pinId);
+      }
+    }
+
+    uncommittedWires3dCache.delete(wireId);
+    if (independentWires !== null || idsToDelete.size === 0) {
+      setIndependentWires((prev) => {
+        const current = prev !== null ? prev : activeWires3d;
+        return current.filter((w) => w.id !== wireId);
+      });
+    }
+
+    if (onSyncProjectSnapshot && idsToDelete.size > 0) {
+      const nextSchWires = wires.filter((w) => !idsToDelete.has(w.id));
+      onSyncProjectSnapshot(components, nextSchWires);
+    } else if (onDeleteWire) {
       idsToDelete.forEach((id) => onDeleteWire(id));
     }
-  }, [activeComponents3d, activeWires3d, wires, onDeleteWire, record3DHistory]);
+  }, [activeComponents3d, activeWires3d, independentWires, components, wires, onDeleteWire, onSyncProjectSnapshot, record3DHistory, schematicTo3DWires, getBreadboardHoleForComponentPin]);
 
   // Update 3D Wire handler (e.g. color change)
   const handleUpdateWire3D = useCallback((w3d: Wire3D) => {
@@ -2229,10 +3895,13 @@ export function Virtual3dStudio({
       uncommittedWires3dCache.delete(w3d.id);
     }
 
+    const fromIsBbAnchor = w3d.fromPin.compId === 'breadboard' || w3d.fromPin.compId.startsWith('breadboard');
+    const toIsBbAnchor = w3d.toPin.compId === 'breadboard' || w3d.toPin.compId.startsWith('breadboard');
+    const spawnedWires: CircuitWire[] = [];
     for (let idx = 0; idx < resolved.length; idx++) {
       const rw = resolved[idx];
       const resolvedId = `${w3d.id}_sch_${idx}`;
-      onAddWire({
+      spawnedWires.push({
         id: resolvedId,
         fromCompId: rw.fromCompId,
         fromPinId: rw.fromPinId,
@@ -2241,12 +3910,93 @@ export function Virtual3dStudio({
         color: rw.color,
         tappedWireId: rw.tappedWireId,
         junctionPoint: rw.junctionPoint,
+        fromHole3d: fromIsBbAnchor ? w3d.fromPin.pinId : undefined,
+        toHole3d: toIsBbAnchor ? w3d.toPin.pinId : undefined,
+        wire3dId: w3d.id,
       });
     }
-  }, [activeComponents3d, activeWires3d, independentWires, components, wires, onDeleteWire, onAddWire, record3DHistory]);
+    if (spawnedWires.length > 0) {
+      generatedWireSourceMapRef.current.set(w3d.id, spawnedWires.map((sw) => sw.id));
+    }
+    if (onSyncProjectSnapshot) {
+      onSyncProjectSnapshot(components, [...remainingSchematicWires, ...spawnedWires]);
+    } else {
+      if (onDeleteWire) {
+        deletedIds.forEach((id) => onDeleteWire(id));
+      }
+      spawnedWires.forEach((sw) => onAddWire(sw));
+    }
+  }, [activeComponents3d, activeWires3d, independentWires, components, wires, onDeleteWire, onAddWire, onSyncProjectSnapshot, record3DHistory]);
+
+  const [studioMenu, setStudioMenu] = useState<{ x: number; y: number } | null>(null);
 
   return (
-    <div className="relative w-full h-full flex flex-col bg-[#070D18] select-none overflow-hidden">
+    <div
+      className="relative w-full h-full flex flex-col bg-[#070D18] select-none overflow-hidden"
+      onClick={() => {
+        if (studioMenu) setStudioMenu(null);
+      }}
+      onContextMenu={(e) => {
+        const targetEl = e.target as HTMLElement | null;
+        if (targetEl?.closest('input, textarea, select')) return;
+        // Let Studio3DCanvas handle context menus inside the 3D workbench area
+        if (targetEl?.closest('#virtual-3d-webgl-canvas')) return;
+        e.preventDefault();
+        setStudioMenu({ x: e.clientX, y: e.clientY });
+      }}
+    >
+      {studioMenu && (
+        <div
+          data-testid="virtual3d-console-context-menu"
+          className="fixed z-50 w-44 bg-[#0B1528] border border-slate-700 rounded-lg shadow-2xl p-1.5 font-mono text-xs text-slate-200 flex flex-col gap-0.5"
+          style={{
+            left: `${typeof window !== 'undefined' ? Math.max(8, Math.min(window.innerWidth - 190, studioMenu.x)) : studioMenu.x}px`,
+            top: `${typeof window !== 'undefined' ? Math.max(8, Math.min(window.innerHeight - 170, studioMenu.y)) : studioMenu.y}px`,
+          }}
+          onClick={(e) => e.stopPropagation()}
+          onContextMenu={(e) => e.preventDefault()}
+        >
+          <div className="px-2 py-1 text-[10px] text-cyan-400 font-bold uppercase tracking-wider border-b border-slate-800">
+            3D Studio Console
+          </div>
+          <button
+            type="button"
+            disabled={undoStack3D.length === 0}
+            onClick={() => {
+              handleUndo3D();
+              setStudioMenu(null);
+            }}
+            className={`w-full text-left px-2 py-1 rounded ${
+              undoStack3D.length > 0 ? 'hover:bg-slate-800 cursor-pointer' : 'opacity-40 cursor-not-allowed'
+            }`}
+          >
+            Undo 3D (Ctrl+Z)
+          </button>
+          <button
+            type="button"
+            disabled={redoStack3D.length === 0}
+            onClick={() => {
+              handleRedo3D();
+              setStudioMenu(null);
+            }}
+            className={`w-full text-left px-2 py-1 rounded ${
+              redoStack3D.length > 0 ? 'hover:bg-slate-800 cursor-pointer' : 'opacity-40 cursor-not-allowed'
+            }`}
+          >
+            Redo 3D (Ctrl+Y)
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              handleToggleBreadboard();
+              setStudioMenu(null);
+            }}
+            className="w-full text-left px-2 py-1 rounded hover:bg-slate-800 text-emerald-400 cursor-pointer"
+          >
+            Cycle Breadboards
+          </button>
+        </div>
+      )}
       {/* Top 3D Studio Toolbar */}
       <div className="h-11 bg-slate-900 border-b border-slate-800 flex items-center justify-between px-2 sm:px-4 z-10 shrink-0 overflow-x-auto overflow-y-hidden min-w-0 max-w-full no-scrollbar touch-scroll gap-2">
         <div className="flex items-center gap-2 shrink-0">
@@ -2319,6 +4069,32 @@ export function Virtual3dStudio({
               >
                 <FlipHorizontal className="w-3.5 h-3.5 text-amber-400" />
                 <span className="hidden sm:inline">Flip (F)</span>
+              </button>
+            </div>
+          )}
+
+          {/* 1-Click Delete Selected Component or Wire */}
+          {(selectedCompId || selectedWireId) && (
+            <div className="flex items-center gap-1 border-r border-slate-700/60 pr-1.5">
+              <button
+                type="button"
+                data-testid="3d-delete-selected-btn"
+                onMouseDown={(e) => e.stopPropagation()}
+                onPointerDown={(e) => e.stopPropagation()}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (selectedWireId) {
+                    handleDeleteWire3D(selectedWireId);
+                    onSelectWire(null);
+                  } else if (selectedCompId) {
+                    handleDeleteComponent3D(selectedCompId);
+                  }
+                }}
+                className="flex items-center gap-1 px-2 py-1 bg-rose-950/70 hover:bg-rose-900 border border-rose-700/70 text-rose-300 hover:text-white font-semibold rounded text-xs transition-colors cursor-pointer"
+                title={selectedWireId ? 'Delete selected 3D wire [Del]' : 'Delete selected 3D component [Del]'}
+              >
+                <Trash2 className="w-3.5 h-3.5 text-rose-400" />
+                <span className="hidden sm:inline">Delete</span>
               </button>
             </div>
           )}
@@ -2458,6 +4234,10 @@ export function Virtual3dStudio({
           onDeleteWire3D={handleDeleteWire3D}
           onUpdateWire3D={handleUpdateWire3D}
           onMirrorComponent={handleMirrorSelected}
+          onDragStart3D={() => {
+            record3DHistory(activeComponents3d, activeWires3d);
+            onRecordHistory?.();
+          }}
           isSimulating={isSimulating}
           simulationStates={simulationStates}
           wireCurrents={wireCurrents}

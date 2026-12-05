@@ -2,14 +2,17 @@
 
 import React, { useRef, useEffect, useState } from 'react';
 import { CircuitComponent, CircuitWire, WireRoutingStyle, PadSpec } from '@/modules/engineering-lab/types';
-import { COMPONENT_CATALOG } from '@/modules/engineering-lab/circuit-engine/component-catalog';
+import { COMPONENT_CATALOG, findCatalogTemplate } from '@/modules/engineering-lab/circuit-engine/component-catalog';
 import {
   resolvePhysicalSpec,
   resolveComponentMetadata,
 } from '@/modules/engineering-lab/circuit-engine/component-physical-registry';
 import { getSimulationBadgeInfo } from '@/modules/engineering-lab/circuit-engine/component-categories-25';
 import { getTaxonomyEntryById } from '@/modules/engineering-lab/circuit-engine/taxonomy';
-import { Sliders, RotateCw, Trash2, Zap, X, FlipHorizontal, ChevronLeft, ChevronRight, Copy, Cable, Check, Unplug, Cpu } from 'lucide-react';
+import { resolveCatalogDatasheetLinks } from '@/modules/datasheets/catalog-datasheet-resolver';
+import { CatalogDatasheetView } from '@/components/datasheets/CatalogDatasheetView';
+import type { ComponentTemplate } from '@/modules/engineering-lab/circuit-engine/taxonomy/types';
+import { Sliders, RotateCw, Trash2, Zap, X, FlipHorizontal, ChevronLeft, ChevronRight, Copy, Cable, Check, Unplug, Cpu, FileText, ExternalLink } from 'lucide-react';
 
 interface PropertiesInspectorProps {
   component: CircuitComponent | null;
@@ -383,6 +386,7 @@ export function PropertiesInspector({
 }: PropertiesInspectorProps) {
   const isResizingRef = useRef(false);
   const [pinFilterMode, setPinFilterMode] = useState<'all' | 'connected'>('all');
+  const [datasheetModalOpen, setDatasheetModalOpen] = useState(false);
 
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
@@ -724,7 +728,7 @@ export function PropertiesInspector({
       <div className="flex-1 overflow-y-auto p-3.5 space-y-4 text-xs scrollbar-thin scrollbar-thumb-slate-800">
         {/* COMPONENT IDENTITY & PHYSICAL CLASSIFICATION CARD */}
         {(() => {
-          const catComp = COMPONENT_CATALOG.find((c) => c.type === component.type);
+          const catComp = findCatalogTemplate(component.type, component.templateId);
           const meta = resolveComponentMetadata(component);
           const compName = catComp?.name || component.label || component.type.replace(/_/g, ' ');
           const partNum = meta.partNumber || catComp?.partNumber || component.parameters?.partNumber || component.value || '-';
@@ -811,9 +815,33 @@ export function PropertiesInspector({
             <span className="text-slate-500 font-normal">MNA Solver</span>
           </div>
 
-          {/* VOLTAGE SOURCES / BATTERY */}
-          {(type === 'DC_VOLTAGE' || type === 'BATTERY') && (
+          {/* VOLTAGE SOURCES / BATTERY / AC MAINS */}
+          {(type === 'DC_VOLTAGE' ||
+            type === 'BATTERY' ||
+            type === 'DC_SUPPLY_12V' ||
+            type === 'POWER_SUPPLY_24V' ||
+            type.startsWith('AC_MAINS') ||
+            type.startsWith('SIM_VOLTAGE') ||
+            type.startsWith('TEST_EQUIP')) && (
             <div className="space-y-3">
+              {type.startsWith('AC_MAINS') && (
+                <div className="space-y-1">
+                  <label className="text-[10px] uppercase font-mono text-amber-400 font-semibold block">
+                    AC Supply Phase Mode
+                  </label>
+                  <select
+                    value={String(parameters.phaseMode || '1-phase')}
+                    onChange={(e) => {
+                      const mode = e.target.value;
+                      updateParameter('phaseMode', mode, mode === '3-phase' ? '400V 3~ 50Hz' : '230V 50Hz');
+                    }}
+                    className="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 text-slate-100 font-mono text-xs"
+                  >
+                    <option value="1-phase">1-Phase Mains (230V~ 50Hz L-N-PE)</option>
+                    <option value="3-phase">3-Phase Industrial (400V 3~ 50Hz L1-L2-L3)</option>
+                  </select>
+                </div>
+              )}
               <div className="space-y-1">
                 <div className="flex items-center justify-between text-[10px] text-slate-400">
                   <span className="font-semibold uppercase font-mono">Nominal Source Voltage</span>
@@ -876,67 +904,66 @@ export function PropertiesInspector({
                   <span className="font-mono text-cyan-400 font-bold">{component.value}</span>
                 </div>
                 <div className="grid grid-cols-3 gap-2">
-                  <input
-                    type="number"
-                    step="any"
-                    min="0.01"
-                    value={
-                      Number(parameters.resistance ?? 1000) >= 1000000
-                        ? Number(parameters.resistance ?? 1000) / 1000000
-                        : Number(parameters.resistance ?? 1000) >= 1000
-                        ? Number(parameters.resistance ?? 1000) / 1000
-                        : Number(parameters.resistance ?? 1000)
-                    }
-                    onChange={(e) => {
-                      const raw = parseFloat(e.target.value);
-                      if (isNaN(raw) || raw <= 0) return;
-                      const unitMult = component.value.includes('M')
-                        ? 1000000
-                        : component.value.includes('k') || component.value.includes('K')
-                        ? 1000
-                        : 1;
-                      const finalOhms = raw * unitMult;
-                      const fmt =
-                        unitMult === 1000000
-                          ? `${raw}MΩ`
-                          : unitMult === 1000
-                          ? `${raw}kΩ`
-                          : `${raw}Ω`;
-                      updateParameter('resistance', finalOhms, fmt);
-                    }}
-                    className="col-span-2 bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 text-slate-100 font-mono font-bold focus:outline-none focus:border-cyan-500"
-                  />
-                  <select
-                    value={
-                      component.value.includes('M')
+                  {(() => {
+                    const currentOhms = Number(parameters.resistance ?? 1000);
+                    const activeUnit =
+                      currentOhms >= 1000000
                         ? 'M'
-                        : component.value.includes('k') || component.value.includes('K')
+                        : currentOhms >= 1000
                         ? 'k'
-                        : 'ohm'
-                    }
-                    onChange={(e) => {
-                      const currentOhms = Number(parameters.resistance ?? 1000);
-                      let baseVal = currentOhms;
-                      if (component.value.includes('M')) baseVal = currentOhms / 1000000;
-                      else if (component.value.includes('k') || component.value.includes('K')) baseVal = currentOhms / 1000;
-
-                      let newOhms = baseVal;
-                      let unitStr = 'Ω';
-                      if (e.target.value === 'k') {
-                        newOhms = baseVal * 1000;
-                        unitStr = 'kΩ';
-                      } else if (e.target.value === 'M') {
-                        newOhms = baseVal * 1000000;
-                        unitStr = 'MΩ';
-                      }
-                      updateParameter('resistance', newOhms, `${baseVal}${unitStr}`);
-                    }}
-                    className="col-span-1 bg-slate-950 border border-slate-800 rounded px-2 py-1.5 text-slate-300 font-mono text-xs focus:outline-none focus:border-cyan-500"
-                  >
-                    <option value="ohm">Ω</option>
-                    <option value="k">kΩ</option>
-                    <option value="M">MΩ</option>
-                  </select>
+                        : 'ohm';
+                    const displayNum =
+                      activeUnit === 'M'
+                        ? currentOhms / 1000000
+                        : activeUnit === 'k'
+                        ? currentOhms / 1000
+                        : currentOhms;
+                    return (
+                      <>
+                        <input
+                          type="number"
+                          step="any"
+                          min="0.01"
+                          value={displayNum}
+                          onChange={(e) => {
+                            const raw = parseFloat(e.target.value);
+                            if (isNaN(raw) || raw <= 0) return;
+                            const unitMult = activeUnit === 'M' ? 1000000 : activeUnit === 'k' ? 1000 : 1;
+                            const finalOhms = raw * unitMult;
+                            const fmt =
+                              unitMult === 1000000
+                                ? `${raw}MΩ`
+                                : unitMult === 1000
+                                ? `${raw}kΩ`
+                                : `${raw}Ω`;
+                            updateParameter('resistance', finalOhms, fmt);
+                          }}
+                          className="col-span-2 bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 text-slate-100 font-mono font-bold focus:outline-none focus:border-cyan-500"
+                        />
+                        <select
+                          value={activeUnit}
+                          onChange={(e) => {
+                            const baseVal = displayNum;
+                            let newOhms = baseVal;
+                            let unitStr = 'Ω';
+                            if (e.target.value === 'k') {
+                              newOhms = baseVal * 1000;
+                              unitStr = 'kΩ';
+                            } else if (e.target.value === 'M') {
+                              newOhms = baseVal * 1000000;
+                              unitStr = 'MΩ';
+                            }
+                            updateParameter('resistance', newOhms, `${baseVal}${unitStr}`);
+                          }}
+                          className="col-span-1 bg-slate-950 border border-slate-800 rounded px-2 py-1.5 text-slate-300 font-mono text-xs focus:outline-none focus:border-cyan-500"
+                        >
+                          <option value="ohm">Ω</option>
+                          <option value="k">kΩ</option>
+                          <option value="M">MΩ</option>
+                        </select>
+                      </>
+                    );
+                  })()}
                 </div>
               </div>
 
@@ -3204,7 +3231,7 @@ export function PropertiesInspector({
 
                 {/* 5. Physical Metadata & Accurate Footprint Preview */}
                 {(() => {
-                  const catComp = COMPONENT_CATALOG.find((c) => c.type === component.type);
+                  const catComp = findCatalogTemplate(component.type, component.templateId);
                   const spec = component.physicalSpec || catComp?.physicalSpec || resolvePhysicalSpec(component);
                   const isMcu =
                     component.type.startsWith('ARDUINO_') ||
@@ -3409,20 +3436,61 @@ export function PropertiesInspector({
                 {/* 6. Datasheet & Package Specifications */}
                 {(() => {
                   const tax = component.templateId ? getTaxonomyEntryById(component.templateId) : undefined;
-                  const family = component.familyType || tax?.familyType;
-                  const subType = component.subType || tax?.subType;
-                  const subSubType = component.subSubType || tax?.subSubType;
-                  const series = component.series || tax?.series;
-                  const mfr = component.manufacturer || tax?.manufacturer;
-                  const mpn = component.partNumber || component.manufacturerPartNumber || tax?.partNumber || tax?.manufacturerPartNumber;
-                  const tempMin = component.operatingTempMinC ?? tax?.operatingTempMinC;
-                  const tempMax = component.operatingTempMaxC ?? tax?.operatingTempMaxC;
-                  const ratings = tax?.datasheetRatings || {};
-                  const ratingEntries = Object.entries(ratings);
+                  const catComp = findCatalogTemplate(component.type, component.templateId);
+                  const family = component.familyType || tax?.familyType || catComp?.familyType;
+                  const subType = component.subType || tax?.subType || catComp?.subType;
+                  const subSubType = component.subSubType || tax?.subSubType || catComp?.subSubType;
+                  const series = component.series || tax?.series || catComp?.series;
+                  const mfr = component.manufacturer || tax?.manufacturer || catComp?.manufacturer;
+                  const mpn =
+                    component.partNumber ||
+                    component.manufacturerPartNumber ||
+                    tax?.partNumber ||
+                    tax?.manufacturerPartNumber ||
+                    catComp?.partNumber ||
+                    catComp?.manufacturerPartNumber;
+                  const tempMin = component.operatingTempMinC ?? tax?.operatingTempMinC ?? catComp?.operatingTempMinC;
+                  const tempMax = component.operatingTempMaxC ?? tax?.operatingTempMaxC ?? catComp?.operatingTempMaxC;
+                  const ratings = component.datasheetRatings || tax?.datasheetRatings || catComp?.datasheetRatings || {};
+                  const ratingEntries = Object.entries(ratings).filter(
+                    ([k]) => k !== 'id' && k !== 'name' && k !== 'datasheet_url' && k !== 'simulation_model_available'
+                  );
 
-                  if (!family && !subType && !subSubType && !series && ratingEntries.length === 0) {
-                    return null;
-                  }
+                  const resolvedTemplate: ComponentTemplate = {
+                    ...(catComp || {}),
+                    ...(tax || {}),
+                    templateId: component.templateId || catComp?.templateId,
+                    type: component.type,
+                    name: component.componentName || catComp?.name || component.label || component.type,
+                    designatorPrefix: catComp?.designatorPrefix || (component.designator || 'U').replace(/\d+$/, '') || 'U',
+                    category: component.category,
+                    familyType: family,
+                    subType,
+                    subSubType,
+                    series,
+                    manufacturer: mfr,
+                    partNumber: mpn,
+                    manufacturerPartNumber: component.manufacturerPartNumber || mpn,
+                    datasheetUrl: component.datasheetUrl || tax?.datasheetUrl || catComp?.datasheetUrl,
+                    operatingTempMinC: tempMin,
+                    operatingTempMaxC: tempMax,
+                    datasheetRatings: ratings,
+                    electricalParameters: component.parameters || catComp?.electricalParameters,
+                    defaultValue: component.value || catComp?.defaultValue || '',
+                    defaultParams: component.parameters || catComp?.defaultParams || {},
+                    pins: component.pins,
+                    footprint: component.footprint || catComp?.footprint || 'Standard',
+                    packageType: component.packageType || catComp?.packageType,
+                    mountingType: component.physicalSpec?.mountingType || catComp?.mountingType,
+                    physicalSpec: component.physicalSpec || catComp?.physicalSpec,
+                    width: component.width || catComp?.width || 60,
+                    height: component.height || catComp?.height || 40,
+                    symbolSvg: catComp?.symbolSvg || 'ic',
+                    description: catComp?.description || `${component.label || component.type} (${mpn || component.value})`,
+                    simulationModel: component.simulationModel || catComp?.simulationModel,
+                    libraryTier: component.libraryTier || catComp?.libraryTier,
+                  };
+                  const dsLinks = resolveCatalogDatasheetLinks(resolvedTemplate);
 
                   return (
                     <div className="space-y-2 pt-2 border-t border-slate-800/80">
@@ -3441,25 +3509,25 @@ export function PropertiesInspector({
                         {family && (
                           <div className="flex justify-between items-center text-slate-300">
                             <span className="text-slate-500">Family Type:</span>
-                            <span className="font-semibold text-cyan-300">{family}</span>
+                            <span className="font-semibold text-cyan-300 text-right max-w-[180px] truncate" title={family}>{family}</span>
                           </div>
                         )}
                         {subType && (
                           <div className="flex justify-between items-center text-slate-300">
                             <span className="text-slate-500">Subtype:</span>
-                            <span className="font-semibold text-slate-200">{subType}</span>
+                            <span className="font-semibold text-slate-200 text-right max-w-[180px] truncate" title={subType}>{subType}</span>
                           </div>
                         )}
                         {subSubType && (
                           <div className="flex justify-between items-center text-slate-300">
                             <span className="text-slate-500">Preset / Variant:</span>
-                            <span className="font-semibold text-emerald-400">{subSubType}</span>
+                            <span className="font-semibold text-emerald-400 text-right max-w-[180px] truncate" title={subSubType}>{subSubType}</span>
                           </div>
                         )}
                         {series && (
                           <div className="flex justify-between items-center text-slate-300">
                             <span className="text-slate-500">Series:</span>
-                            <span className="font-semibold text-purple-300">{series}</span>
+                            <span className="font-semibold text-purple-300 text-right max-w-[180px] truncate" title={series}>{series}</span>
                           </div>
                         )}
                         {(mfr || mpn) && (
@@ -3490,7 +3558,7 @@ export function PropertiesInspector({
                                   <span className="text-slate-500 capitalize truncate" title={k}>
                                     {k.replace(/([A-Z])/g, ' $1').toLowerCase()}:
                                   </span>
-                                  <span className="text-slate-300 font-semibold shrink-0">
+                                  <span className="text-slate-300 font-semibold shrink-0 max-w-[90px] truncate" title={String(v)}>
                                     {String(v)}
                                   </span>
                                 </div>
@@ -3498,7 +3566,68 @@ export function PropertiesInspector({
                             </div>
                           </div>
                         )}
+
+                        {/* Working Datasheet Actions */}
+                        <div className="pt-2 mt-1.5 border-t border-slate-800/80 grid grid-cols-2 gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setDatasheetModalOpen(true)}
+                            className="py-1.5 px-2 rounded bg-cyan-600/20 hover:bg-cyan-600/35 border border-cyan-500/50 text-cyan-300 font-semibold text-[10px] flex items-center justify-center gap-1 transition-colors cursor-pointer"
+                            title="Open Full Interactive Engineering Datasheet & Pinout"
+                          >
+                            <FileText className="w-3 h-3" />
+                            <span>View Datasheet</span>
+                          </button>
+                          <a
+                            href={dsLinks.verifiedManufacturerUrl || dsLinks.allDataSheetUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="py-1.5 px-2 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold text-[10px] flex items-center justify-center gap-1 transition-colors"
+                            title={dsLinks.verifiedManufacturerUrl ? 'Open Official Manufacturer Datasheet' : `Search ${dsLinks.cleanSearchTerm} on AllDataSheet`}
+                          >
+                            <span>{dsLinks.verifiedManufacturerUrl ? 'Mfr PDF' : 'AllDataSheet'}</span>
+                            <ExternalLink className="w-3 h-3 text-slate-400" />
+                          </a>
+                        </div>
                       </div>
+
+                      {datasheetModalOpen && (
+                        <div
+                          className="fixed inset-0 z-[100] bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4"
+                          onClick={() => setDatasheetModalOpen(false)}
+                        >
+                          <div
+                            className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl border border-slate-200"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <div className="flex items-center justify-between pb-3 mb-4 border-b border-slate-200">
+                              <span className="font-mono text-xs font-bold text-slate-600 uppercase">
+                                Interactive Engineering Datasheet · {dsLinks.partNumber}
+                              </span>
+                              <div className="flex items-center gap-2">
+                                <a
+                                  href={dsLinks.localDatasheetUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700"
+                                >
+                                  <span>Open Full Page</span>
+                                  <ExternalLink className="w-3 h-3" />
+                                </a>
+                                <button
+                                  type="button"
+                                  onClick={() => setDatasheetModalOpen(false)}
+                                  className="rounded-md p-1 text-slate-500 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"
+                                  aria-label="Close datasheet modal"
+                                >
+                                  <X className="w-4 h-4" />
+                                </button>
+                              </div>
+                            </div>
+                            <CatalogDatasheetView entry={resolvedTemplate} isModal />
+                          </div>
+                        </div>
+                      )}
                     </div>
                   );
                 })()}

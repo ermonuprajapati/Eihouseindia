@@ -2933,7 +2933,7 @@ export const CONNECTOR_SECTION_03_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_HEADER_1X6_127_SMD_SMD",
+  "footprint": "CONN_HEADER_1X6_127_SMD",
   "defaultValue": "FTSH-103-01-L-DV-01",
   "defaultParams": {
     "id": "conn_03_conn_header_127_01",
@@ -3110,7 +3110,7 @@ export const CONNECTOR_SECTION_03_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_HEADER_1X6_127_SMD_SMD",
+  "footprint": "CONN_HEADER_1X6_127_SMD",
   "defaultValue": "FTSH-103-01-L-DV-02",
   "defaultParams": {
     "id": "conn_03_conn_header_127_02",
@@ -3287,7 +3287,7 @@ export const CONNECTOR_SECTION_03_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_HEADER_1X6_127_SMD_SMD",
+  "footprint": "CONN_HEADER_1X6_127_SMD",
   "defaultValue": "FTSH-103-01-L-DV-03",
   "defaultParams": {
     "id": "conn_03_conn_header_127_03",
@@ -3464,7 +3464,7 @@ export const CONNECTOR_SECTION_03_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_HEADER_1X6_127_SMD_SMD",
+  "footprint": "CONN_HEADER_1X6_127_SMD",
   "defaultValue": "FTSH-103-01-L-DV-04",
   "defaultParams": {
     "id": "conn_03_conn_header_127_04",
@@ -3641,7 +3641,7 @@ export const CONNECTOR_SECTION_03_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_HEADER_1X6_127_SMD_SMD",
+  "footprint": "CONN_HEADER_1X6_127_SMD",
   "defaultValue": "FTSH-103-01-L-DV-05",
   "defaultParams": {
     "id": "conn_03_conn_header_127_05",
@@ -3818,7 +3818,7 @@ export const CONNECTOR_SECTION_03_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_HEADER_1X6_127_SMD_SMD",
+  "footprint": "CONN_HEADER_1X6_127_SMD",
   "defaultValue": "FTSH-103-01-L-DV-06",
   "defaultParams": {
     "id": "conn_03_conn_header_127_06",
@@ -3995,7 +3995,7 @@ export const CONNECTOR_SECTION_03_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_HEADER_1X6_127_SMD_SMD",
+  "footprint": "CONN_HEADER_1X6_127_SMD",
   "defaultValue": "FTSH-103-01-L-DV-07",
   "defaultParams": {
     "id": "conn_03_conn_header_127_07",
@@ -4172,7 +4172,7 @@ export const CONNECTOR_SECTION_03_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_HEADER_1X6_127_SMD_SMD",
+  "footprint": "CONN_HEADER_1X6_127_SMD",
   "defaultValue": "FTSH-103-01-L-DV-08",
   "defaultParams": {
     "id": "conn_03_conn_header_127_08",
@@ -4349,7 +4349,7 @@ export const CONNECTOR_SECTION_03_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_HEADER_1X6_127_SMD_SMD",
+  "footprint": "CONN_HEADER_1X6_127_SMD",
   "defaultValue": "FTSH-103-01-L-DV-09",
   "defaultParams": {
     "id": "conn_03_conn_header_127_09",
@@ -4526,7 +4526,7 @@ export const CONNECTOR_SECTION_03_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_HEADER_1X6_127_SMD_SMD",
+  "footprint": "CONN_HEADER_1X6_127_SMD",
   "defaultValue": "FTSH-103-01-L-DV-10",
   "defaultParams": {
     "id": "conn_03_conn_header_127_10",
@@ -10025,7 +10025,7 @@ export const CONNECTOR_SECTION_07_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_SHROUD_1X4_SMD_SMD",
+  "footprint": "CONN_SHROUD_1X4_SMD",
   "defaultValue": "DF11-4DP-2DSA-01",
   "defaultParams": {
     "id": "conn_07_conn_shroud_header_01",
@@ -10170,7 +10170,7 @@ export const CONNECTOR_SECTION_07_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_SHROUD_1X4_SMD_SMD",
+  "footprint": "CONN_SHROUD_1X4_SMD",
   "defaultValue": "DF11-4DP-2DSA-02",
   "defaultParams": {
     "id": "conn_07_conn_shroud_header_02",
@@ -10315,7 +10315,7 @@ export const CONNECTOR_SECTION_07_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_SHROUD_1X4_SMD_SMD",
+  "footprint": "CONN_SHROUD_1X4_SMD",
   "defaultValue": "DF11-4DP-2DSA-03",
   "defaultParams": {
     "id": "conn_07_conn_shroud_header_03",
@@ -10460,7 +10460,7 @@ export const CONNECTOR_SECTION_07_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_SHROUD_1X4_SMD_SMD",
+  "footprint": "CONN_SHROUD_1X4_SMD",
   "defaultValue": "DF11-4DP-2DSA-04",
   "defaultParams": {
     "id": "conn_07_conn_shroud_header_04",
@@ -10605,7 +10605,7 @@ export const CONNECTOR_SECTION_07_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_SHROUD_1X4_SMD_SMD",
+  "footprint": "CONN_SHROUD_1X4_SMD",
   "defaultValue": "DF11-4DP-2DSA-05",
   "defaultParams": {
     "id": "conn_07_conn_shroud_header_05",
@@ -10750,7 +10750,7 @@ export const CONNECTOR_SECTION_07_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_SHROUD_1X4_SMD_SMD",
+  "footprint": "CONN_SHROUD_1X4_SMD",
   "defaultValue": "DF11-4DP-2DSA-06",
   "defaultParams": {
     "id": "conn_07_conn_shroud_header_06",
@@ -10895,7 +10895,7 @@ export const CONNECTOR_SECTION_07_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_SHROUD_1X4_SMD_SMD",
+  "footprint": "CONN_SHROUD_1X4_SMD",
   "defaultValue": "DF11-4DP-2DSA-07",
   "defaultParams": {
     "id": "conn_07_conn_shroud_header_07",
@@ -11040,7 +11040,7 @@ export const CONNECTOR_SECTION_07_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_SHROUD_1X4_SMD_SMD",
+  "footprint": "CONN_SHROUD_1X4_SMD",
   "defaultValue": "DF11-4DP-2DSA-08",
   "defaultParams": {
     "id": "conn_07_conn_shroud_header_08",
@@ -11185,7 +11185,7 @@ export const CONNECTOR_SECTION_07_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_SHROUD_1X4_SMD_SMD",
+  "footprint": "CONN_SHROUD_1X4_SMD",
   "defaultValue": "DF11-4DP-2DSA-09",
   "defaultParams": {
     "id": "conn_07_conn_shroud_header_09",
@@ -11330,7 +11330,7 @@ export const CONNECTOR_SECTION_07_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_SHROUD_1X4_SMD_SMD",
+  "footprint": "CONN_SHROUD_1X4_SMD",
   "defaultValue": "DF11-4DP-2DSA-10",
   "defaultParams": {
     "id": "conn_07_conn_shroud_header_10",
@@ -11478,7 +11478,7 @@ export const CONNECTOR_SECTION_08_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_MEZZANINE_20PIN_SMD_SMD",
+  "footprint": "CONN_MEZZANINE_20PIN_SMD",
   "defaultValue": "FX10A-20P-01",
   "defaultParams": {
     "id": "conn_08_conn_mezzanine_01",
@@ -11879,7 +11879,7 @@ export const CONNECTOR_SECTION_08_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_MEZZANINE_20PIN_SMD_SMD",
+  "footprint": "CONN_MEZZANINE_20PIN_SMD",
   "defaultValue": "FX10A-20P-02",
   "defaultParams": {
     "id": "conn_08_conn_mezzanine_02",
@@ -12280,7 +12280,7 @@ export const CONNECTOR_SECTION_08_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_MEZZANINE_20PIN_SMD_SMD",
+  "footprint": "CONN_MEZZANINE_20PIN_SMD",
   "defaultValue": "FX10A-20P-03",
   "defaultParams": {
     "id": "conn_08_conn_mezzanine_03",
@@ -12681,7 +12681,7 @@ export const CONNECTOR_SECTION_08_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_MEZZANINE_20PIN_SMD_SMD",
+  "footprint": "CONN_MEZZANINE_20PIN_SMD",
   "defaultValue": "FX10A-20P-04",
   "defaultParams": {
     "id": "conn_08_conn_mezzanine_04",
@@ -13082,7 +13082,7 @@ export const CONNECTOR_SECTION_08_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_MEZZANINE_20PIN_SMD_SMD",
+  "footprint": "CONN_MEZZANINE_20PIN_SMD",
   "defaultValue": "FX10A-20P-05",
   "defaultParams": {
     "id": "conn_08_conn_mezzanine_05",
@@ -13483,7 +13483,7 @@ export const CONNECTOR_SECTION_08_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_MEZZANINE_20PIN_SMD_SMD",
+  "footprint": "CONN_MEZZANINE_20PIN_SMD",
   "defaultValue": "FX10A-20P-06",
   "defaultParams": {
     "id": "conn_08_conn_mezzanine_06",
@@ -13884,7 +13884,7 @@ export const CONNECTOR_SECTION_08_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_MEZZANINE_20PIN_SMD_SMD",
+  "footprint": "CONN_MEZZANINE_20PIN_SMD",
   "defaultValue": "FX10A-20P-07",
   "defaultParams": {
     "id": "conn_08_conn_mezzanine_07",
@@ -14285,7 +14285,7 @@ export const CONNECTOR_SECTION_08_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_MEZZANINE_20PIN_SMD_SMD",
+  "footprint": "CONN_MEZZANINE_20PIN_SMD",
   "defaultValue": "FX10A-20P-08",
   "defaultParams": {
     "id": "conn_08_conn_mezzanine_08",
@@ -14686,7 +14686,7 @@ export const CONNECTOR_SECTION_08_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_MEZZANINE_20PIN_SMD_SMD",
+  "footprint": "CONN_MEZZANINE_20PIN_SMD",
   "defaultValue": "FX10A-20P-09",
   "defaultParams": {
     "id": "conn_08_conn_mezzanine_09",
@@ -15087,7 +15087,7 @@ export const CONNECTOR_SECTION_08_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_MEZZANINE_20PIN_SMD_SMD",
+  "footprint": "CONN_MEZZANINE_20PIN_SMD",
   "defaultValue": "FX10A-20P-10",
   "defaultParams": {
     "id": "conn_08_conn_mezzanine_10",
@@ -24650,7 +24650,7 @@ export const CONNECTOR_SECTION_12_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_M2_KEY_M_SMD_SMD",
+  "footprint": "CONN_M2_KEY_M_SMD",
   "defaultValue": "2199230-4-01",
   "defaultParams": {
     "id": "conn_12_conn_m2_socket_01",
@@ -24987,7 +24987,7 @@ export const CONNECTOR_SECTION_12_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_M2_KEY_M_SMD_SMD",
+  "footprint": "CONN_M2_KEY_M_SMD",
   "defaultValue": "2199230-4-02",
   "defaultParams": {
     "id": "conn_12_conn_m2_socket_02",
@@ -25324,7 +25324,7 @@ export const CONNECTOR_SECTION_12_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_M2_KEY_M_SMD_SMD",
+  "footprint": "CONN_M2_KEY_M_SMD",
   "defaultValue": "2199230-4-03",
   "defaultParams": {
     "id": "conn_12_conn_m2_socket_03",
@@ -25661,7 +25661,7 @@ export const CONNECTOR_SECTION_12_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_M2_KEY_M_SMD_SMD",
+  "footprint": "CONN_M2_KEY_M_SMD",
   "defaultValue": "2199230-4-04",
   "defaultParams": {
     "id": "conn_12_conn_m2_socket_04",
@@ -25998,7 +25998,7 @@ export const CONNECTOR_SECTION_12_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_M2_KEY_M_SMD_SMD",
+  "footprint": "CONN_M2_KEY_M_SMD",
   "defaultValue": "2199230-4-05",
   "defaultParams": {
     "id": "conn_12_conn_m2_socket_05",
@@ -26335,7 +26335,7 @@ export const CONNECTOR_SECTION_12_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_M2_KEY_M_SMD_SMD",
+  "footprint": "CONN_M2_KEY_M_SMD",
   "defaultValue": "2199230-4-06",
   "defaultParams": {
     "id": "conn_12_conn_m2_socket_06",
@@ -26672,7 +26672,7 @@ export const CONNECTOR_SECTION_12_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_M2_KEY_M_SMD_SMD",
+  "footprint": "CONN_M2_KEY_M_SMD",
   "defaultValue": "2199230-4-07",
   "defaultParams": {
     "id": "conn_12_conn_m2_socket_07",
@@ -27009,7 +27009,7 @@ export const CONNECTOR_SECTION_12_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_M2_KEY_M_SMD_SMD",
+  "footprint": "CONN_M2_KEY_M_SMD",
   "defaultValue": "2199230-4-08",
   "defaultParams": {
     "id": "conn_12_conn_m2_socket_08",
@@ -27346,7 +27346,7 @@ export const CONNECTOR_SECTION_12_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_M2_KEY_M_SMD_SMD",
+  "footprint": "CONN_M2_KEY_M_SMD",
   "defaultValue": "2199230-4-09",
   "defaultParams": {
     "id": "conn_12_conn_m2_socket_09",
@@ -27683,7 +27683,7 @@ export const CONNECTOR_SECTION_12_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_M2_KEY_M_SMD_SMD",
+  "footprint": "CONN_M2_KEY_M_SMD",
   "defaultValue": "2199230-4-10",
   "defaultParams": {
     "id": "conn_12_conn_m2_socket_10",
@@ -39608,7 +39608,7 @@ export const CONNECTOR_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_JST_SH_4PIN_SMD_SMD",
+  "footprint": "CONN_JST_SH_4PIN_SMD",
   "defaultValue": "BM04B-SRSS-TB-01",
   "defaultParams": {
     "id": "conn_18_conn_jst_sh_01",
@@ -39753,7 +39753,7 @@ export const CONNECTOR_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_JST_SH_4PIN_SMD_SMD",
+  "footprint": "CONN_JST_SH_4PIN_SMD",
   "defaultValue": "BM04B-SRSS-TB-02",
   "defaultParams": {
     "id": "conn_18_conn_jst_sh_02",
@@ -39898,7 +39898,7 @@ export const CONNECTOR_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_JST_SH_4PIN_SMD_SMD",
+  "footprint": "CONN_JST_SH_4PIN_SMD",
   "defaultValue": "BM04B-SRSS-TB-03",
   "defaultParams": {
     "id": "conn_18_conn_jst_sh_03",
@@ -40043,7 +40043,7 @@ export const CONNECTOR_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_JST_SH_4PIN_SMD_SMD",
+  "footprint": "CONN_JST_SH_4PIN_SMD",
   "defaultValue": "BM04B-SRSS-TB-04",
   "defaultParams": {
     "id": "conn_18_conn_jst_sh_04",
@@ -40188,7 +40188,7 @@ export const CONNECTOR_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_JST_SH_4PIN_SMD_SMD",
+  "footprint": "CONN_JST_SH_4PIN_SMD",
   "defaultValue": "BM04B-SRSS-TB-05",
   "defaultParams": {
     "id": "conn_18_conn_jst_sh_05",
@@ -40333,7 +40333,7 @@ export const CONNECTOR_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_JST_SH_4PIN_SMD_SMD",
+  "footprint": "CONN_JST_SH_4PIN_SMD",
   "defaultValue": "BM04B-SRSS-TB-06",
   "defaultParams": {
     "id": "conn_18_conn_jst_sh_06",
@@ -40478,7 +40478,7 @@ export const CONNECTOR_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_JST_SH_4PIN_SMD_SMD",
+  "footprint": "CONN_JST_SH_4PIN_SMD",
   "defaultValue": "BM04B-SRSS-TB-07",
   "defaultParams": {
     "id": "conn_18_conn_jst_sh_07",
@@ -40623,7 +40623,7 @@ export const CONNECTOR_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_JST_SH_4PIN_SMD_SMD",
+  "footprint": "CONN_JST_SH_4PIN_SMD",
   "defaultValue": "BM04B-SRSS-TB-08",
   "defaultParams": {
     "id": "conn_18_conn_jst_sh_08",
@@ -40768,7 +40768,7 @@ export const CONNECTOR_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_JST_SH_4PIN_SMD_SMD",
+  "footprint": "CONN_JST_SH_4PIN_SMD",
   "defaultValue": "BM04B-SRSS-TB-09",
   "defaultParams": {
     "id": "conn_18_conn_jst_sh_09",
@@ -40913,7 +40913,7 @@ export const CONNECTOR_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_JST_SH_4PIN_SMD_SMD",
+  "footprint": "CONN_JST_SH_4PIN_SMD",
   "defaultValue": "BM04B-SRSS-TB-10",
   "defaultParams": {
     "id": "conn_18_conn_jst_sh_10",
@@ -45580,7 +45580,7 @@ export const CONNECTOR_SECTION_22_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_PICOBLADE_4PIN_SMD_SMD",
+  "footprint": "CONN_PICOBLADE_4PIN_SMD",
   "defaultValue": "53261-0471-01",
   "defaultParams": {
     "id": "conn_22_conn_molex_picoblade_01",
@@ -45725,7 +45725,7 @@ export const CONNECTOR_SECTION_22_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_PICOBLADE_4PIN_SMD_SMD",
+  "footprint": "CONN_PICOBLADE_4PIN_SMD",
   "defaultValue": "53261-0471-02",
   "defaultParams": {
     "id": "conn_22_conn_molex_picoblade_02",
@@ -45870,7 +45870,7 @@ export const CONNECTOR_SECTION_22_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_PICOBLADE_4PIN_SMD_SMD",
+  "footprint": "CONN_PICOBLADE_4PIN_SMD",
   "defaultValue": "53261-0471-03",
   "defaultParams": {
     "id": "conn_22_conn_molex_picoblade_03",
@@ -46015,7 +46015,7 @@ export const CONNECTOR_SECTION_22_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_PICOBLADE_4PIN_SMD_SMD",
+  "footprint": "CONN_PICOBLADE_4PIN_SMD",
   "defaultValue": "53261-0471-04",
   "defaultParams": {
     "id": "conn_22_conn_molex_picoblade_04",
@@ -46160,7 +46160,7 @@ export const CONNECTOR_SECTION_22_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_PICOBLADE_4PIN_SMD_SMD",
+  "footprint": "CONN_PICOBLADE_4PIN_SMD",
   "defaultValue": "53261-0471-05",
   "defaultParams": {
     "id": "conn_22_conn_molex_picoblade_05",
@@ -46305,7 +46305,7 @@ export const CONNECTOR_SECTION_22_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_PICOBLADE_4PIN_SMD_SMD",
+  "footprint": "CONN_PICOBLADE_4PIN_SMD",
   "defaultValue": "53261-0471-06",
   "defaultParams": {
     "id": "conn_22_conn_molex_picoblade_06",
@@ -46450,7 +46450,7 @@ export const CONNECTOR_SECTION_22_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_PICOBLADE_4PIN_SMD_SMD",
+  "footprint": "CONN_PICOBLADE_4PIN_SMD",
   "defaultValue": "53261-0471-07",
   "defaultParams": {
     "id": "conn_22_conn_molex_picoblade_07",
@@ -46595,7 +46595,7 @@ export const CONNECTOR_SECTION_22_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_PICOBLADE_4PIN_SMD_SMD",
+  "footprint": "CONN_PICOBLADE_4PIN_SMD",
   "defaultValue": "53261-0471-08",
   "defaultParams": {
     "id": "conn_22_conn_molex_picoblade_08",
@@ -46740,7 +46740,7 @@ export const CONNECTOR_SECTION_22_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_PICOBLADE_4PIN_SMD_SMD",
+  "footprint": "CONN_PICOBLADE_4PIN_SMD",
   "defaultValue": "53261-0471-09",
   "defaultParams": {
     "id": "conn_22_conn_molex_picoblade_09",
@@ -46885,7 +46885,7 @@ export const CONNECTOR_SECTION_22_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_PICOBLADE_4PIN_SMD_SMD",
+  "footprint": "CONN_PICOBLADE_4PIN_SMD",
   "defaultValue": "53261-0471-10",
   "defaultParams": {
     "id": "conn_22_conn_molex_picoblade_10",
@@ -50752,7 +50752,7 @@ export const CONNECTOR_SECTION_26_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_FPC_05MM_10PIN_SMD_SMD",
+  "footprint": "CONN_FPC_05MM_10PIN_SMD",
   "defaultValue": "0545501071-01",
   "defaultParams": {
     "id": "conn_26_conn_ffc_fpc_zif_01",
@@ -50993,7 +50993,7 @@ export const CONNECTOR_SECTION_26_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_FPC_05MM_10PIN_SMD_SMD",
+  "footprint": "CONN_FPC_05MM_10PIN_SMD",
   "defaultValue": "0545501071-02",
   "defaultParams": {
     "id": "conn_26_conn_ffc_fpc_zif_02",
@@ -51234,7 +51234,7 @@ export const CONNECTOR_SECTION_26_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_FPC_05MM_10PIN_SMD_SMD",
+  "footprint": "CONN_FPC_05MM_10PIN_SMD",
   "defaultValue": "0545501071-03",
   "defaultParams": {
     "id": "conn_26_conn_ffc_fpc_zif_03",
@@ -51475,7 +51475,7 @@ export const CONNECTOR_SECTION_26_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_FPC_05MM_10PIN_SMD_SMD",
+  "footprint": "CONN_FPC_05MM_10PIN_SMD",
   "defaultValue": "0545501071-04",
   "defaultParams": {
     "id": "conn_26_conn_ffc_fpc_zif_04",
@@ -51716,7 +51716,7 @@ export const CONNECTOR_SECTION_26_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_FPC_05MM_10PIN_SMD_SMD",
+  "footprint": "CONN_FPC_05MM_10PIN_SMD",
   "defaultValue": "0545501071-05",
   "defaultParams": {
     "id": "conn_26_conn_ffc_fpc_zif_05",
@@ -51957,7 +51957,7 @@ export const CONNECTOR_SECTION_26_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_FPC_05MM_10PIN_SMD_SMD",
+  "footprint": "CONN_FPC_05MM_10PIN_SMD",
   "defaultValue": "0545501071-06",
   "defaultParams": {
     "id": "conn_26_conn_ffc_fpc_zif_06",
@@ -52198,7 +52198,7 @@ export const CONNECTOR_SECTION_26_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_FPC_05MM_10PIN_SMD_SMD",
+  "footprint": "CONN_FPC_05MM_10PIN_SMD",
   "defaultValue": "0545501071-07",
   "defaultParams": {
     "id": "conn_26_conn_ffc_fpc_zif_07",
@@ -52439,7 +52439,7 @@ export const CONNECTOR_SECTION_26_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_FPC_05MM_10PIN_SMD_SMD",
+  "footprint": "CONN_FPC_05MM_10PIN_SMD",
   "defaultValue": "0545501071-08",
   "defaultParams": {
     "id": "conn_26_conn_ffc_fpc_zif_08",
@@ -52680,7 +52680,7 @@ export const CONNECTOR_SECTION_26_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_FPC_05MM_10PIN_SMD_SMD",
+  "footprint": "CONN_FPC_05MM_10PIN_SMD",
   "defaultValue": "0545501071-09",
   "defaultParams": {
     "id": "conn_26_conn_ffc_fpc_zif_09",
@@ -52921,7 +52921,7 @@ export const CONNECTOR_SECTION_26_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_FPC_05MM_10PIN_SMD_SMD",
+  "footprint": "CONN_FPC_05MM_10PIN_SMD",
   "defaultValue": "0545501071-10",
   "defaultParams": {
     "id": "conn_26_conn_ffc_fpc_zif_10",
@@ -88370,7 +88370,7 @@ export const CONNECTOR_SECTION_52_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_MICRO_USB_B_SMD_SMD",
+  "footprint": "CONN_MICRO_USB_B_SMD",
   "defaultValue": "ZX62D-B-5PA8-01",
   "defaultParams": {
     "id": "conn_52_conn_micro_usb_01",
@@ -88531,7 +88531,7 @@ export const CONNECTOR_SECTION_52_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_MICRO_USB_B_SMD_SMD",
+  "footprint": "CONN_MICRO_USB_B_SMD",
   "defaultValue": "ZX62D-B-5PA8-02",
   "defaultParams": {
     "id": "conn_52_conn_micro_usb_02",
@@ -88692,7 +88692,7 @@ export const CONNECTOR_SECTION_52_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_MICRO_USB_B_SMD_SMD",
+  "footprint": "CONN_MICRO_USB_B_SMD",
   "defaultValue": "ZX62D-B-5PA8-03",
   "defaultParams": {
     "id": "conn_52_conn_micro_usb_03",
@@ -88853,7 +88853,7 @@ export const CONNECTOR_SECTION_52_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_MICRO_USB_B_SMD_SMD",
+  "footprint": "CONN_MICRO_USB_B_SMD",
   "defaultValue": "ZX62D-B-5PA8-04",
   "defaultParams": {
     "id": "conn_52_conn_micro_usb_04",
@@ -89014,7 +89014,7 @@ export const CONNECTOR_SECTION_52_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_MICRO_USB_B_SMD_SMD",
+  "footprint": "CONN_MICRO_USB_B_SMD",
   "defaultValue": "ZX62D-B-5PA8-05",
   "defaultParams": {
     "id": "conn_52_conn_micro_usb_05",
@@ -89175,7 +89175,7 @@ export const CONNECTOR_SECTION_52_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_MICRO_USB_B_SMD_SMD",
+  "footprint": "CONN_MICRO_USB_B_SMD",
   "defaultValue": "ZX62D-B-5PA8-06",
   "defaultParams": {
     "id": "conn_52_conn_micro_usb_06",
@@ -89336,7 +89336,7 @@ export const CONNECTOR_SECTION_52_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_MICRO_USB_B_SMD_SMD",
+  "footprint": "CONN_MICRO_USB_B_SMD",
   "defaultValue": "ZX62D-B-5PA8-07",
   "defaultParams": {
     "id": "conn_52_conn_micro_usb_07",
@@ -89497,7 +89497,7 @@ export const CONNECTOR_SECTION_52_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_MICRO_USB_B_SMD_SMD",
+  "footprint": "CONN_MICRO_USB_B_SMD",
   "defaultValue": "ZX62D-B-5PA8-08",
   "defaultParams": {
     "id": "conn_52_conn_micro_usb_08",
@@ -89658,7 +89658,7 @@ export const CONNECTOR_SECTION_52_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_MICRO_USB_B_SMD_SMD",
+  "footprint": "CONN_MICRO_USB_B_SMD",
   "defaultValue": "ZX62D-B-5PA8-09",
   "defaultParams": {
     "id": "conn_52_conn_micro_usb_09",
@@ -89819,7 +89819,7 @@ export const CONNECTOR_SECTION_52_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_MICRO_USB_B_SMD_SMD",
+  "footprint": "CONN_MICRO_USB_B_SMD",
   "defaultValue": "ZX62D-B-5PA8-10",
   "defaultParams": {
     "id": "conn_52_conn_micro_usb_10",
@@ -89983,7 +89983,7 @@ export const CONNECTOR_SECTION_53_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_USB_C_16PIN_SMD_SMD",
+  "footprint": "CONN_USB_C_16PIN_SMD",
   "defaultValue": "USB4085-GF-A-01",
   "defaultParams": {
     "id": "conn_53_conn_usb_c_01",
@@ -90320,7 +90320,7 @@ export const CONNECTOR_SECTION_53_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_USB_C_16PIN_SMD_SMD",
+  "footprint": "CONN_USB_C_16PIN_SMD",
   "defaultValue": "USB4085-GF-A-02",
   "defaultParams": {
     "id": "conn_53_conn_usb_c_02",
@@ -90657,7 +90657,7 @@ export const CONNECTOR_SECTION_53_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_USB_C_16PIN_SMD_SMD",
+  "footprint": "CONN_USB_C_16PIN_SMD",
   "defaultValue": "USB4085-GF-A-03",
   "defaultParams": {
     "id": "conn_53_conn_usb_c_03",
@@ -90994,7 +90994,7 @@ export const CONNECTOR_SECTION_53_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_USB_C_16PIN_SMD_SMD",
+  "footprint": "CONN_USB_C_16PIN_SMD",
   "defaultValue": "USB4085-GF-A-04",
   "defaultParams": {
     "id": "conn_53_conn_usb_c_04",
@@ -91331,7 +91331,7 @@ export const CONNECTOR_SECTION_53_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_USB_C_16PIN_SMD_SMD",
+  "footprint": "CONN_USB_C_16PIN_SMD",
   "defaultValue": "USB4085-GF-A-05",
   "defaultParams": {
     "id": "conn_53_conn_usb_c_05",
@@ -91668,7 +91668,7 @@ export const CONNECTOR_SECTION_53_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_USB_C_16PIN_SMD_SMD",
+  "footprint": "CONN_USB_C_16PIN_SMD",
   "defaultValue": "USB4085-GF-A-06",
   "defaultParams": {
     "id": "conn_53_conn_usb_c_06",
@@ -92005,7 +92005,7 @@ export const CONNECTOR_SECTION_53_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_USB_C_16PIN_SMD_SMD",
+  "footprint": "CONN_USB_C_16PIN_SMD",
   "defaultValue": "USB4085-GF-A-07",
   "defaultParams": {
     "id": "conn_53_conn_usb_c_07",
@@ -92342,7 +92342,7 @@ export const CONNECTOR_SECTION_53_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_USB_C_16PIN_SMD_SMD",
+  "footprint": "CONN_USB_C_16PIN_SMD",
   "defaultValue": "USB4085-GF-A-08",
   "defaultParams": {
     "id": "conn_53_conn_usb_c_08",
@@ -92679,7 +92679,7 @@ export const CONNECTOR_SECTION_53_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_USB_C_16PIN_SMD_SMD",
+  "footprint": "CONN_USB_C_16PIN_SMD",
   "defaultValue": "USB4085-GF-A-09",
   "defaultParams": {
     "id": "conn_53_conn_usb_c_09",
@@ -93016,7 +93016,7 @@ export const CONNECTOR_SECTION_53_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_USB_C_16PIN_SMD_SMD",
+  "footprint": "CONN_USB_C_16PIN_SMD",
   "defaultValue": "USB4085-GF-A-10",
   "defaultParams": {
     "id": "conn_53_conn_usb_c_10",
@@ -122498,7 +122498,7 @@ export const CONNECTOR_SECTION_68_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_MICROSD_8PIN_SMD_SMD",
+  "footprint": "CONN_MICROSD_8PIN_SMD",
   "defaultValue": "104031-0811-01",
   "defaultParams": {
     "id": "conn_68_conn_sd_socket_01",
@@ -122707,7 +122707,7 @@ export const CONNECTOR_SECTION_68_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_MICROSD_8PIN_SMD_SMD",
+  "footprint": "CONN_MICROSD_8PIN_SMD",
   "defaultValue": "104031-0811-02",
   "defaultParams": {
     "id": "conn_68_conn_sd_socket_02",
@@ -122916,7 +122916,7 @@ export const CONNECTOR_SECTION_68_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_MICROSD_8PIN_SMD_SMD",
+  "footprint": "CONN_MICROSD_8PIN_SMD",
   "defaultValue": "104031-0811-03",
   "defaultParams": {
     "id": "conn_68_conn_sd_socket_03",
@@ -123125,7 +123125,7 @@ export const CONNECTOR_SECTION_68_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_MICROSD_8PIN_SMD_SMD",
+  "footprint": "CONN_MICROSD_8PIN_SMD",
   "defaultValue": "104031-0811-04",
   "defaultParams": {
     "id": "conn_68_conn_sd_socket_04",
@@ -123334,7 +123334,7 @@ export const CONNECTOR_SECTION_68_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_MICROSD_8PIN_SMD_SMD",
+  "footprint": "CONN_MICROSD_8PIN_SMD",
   "defaultValue": "104031-0811-05",
   "defaultParams": {
     "id": "conn_68_conn_sd_socket_05",
@@ -123543,7 +123543,7 @@ export const CONNECTOR_SECTION_68_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_MICROSD_8PIN_SMD_SMD",
+  "footprint": "CONN_MICROSD_8PIN_SMD",
   "defaultValue": "104031-0811-06",
   "defaultParams": {
     "id": "conn_68_conn_sd_socket_06",
@@ -123752,7 +123752,7 @@ export const CONNECTOR_SECTION_68_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_MICROSD_8PIN_SMD_SMD",
+  "footprint": "CONN_MICROSD_8PIN_SMD",
   "defaultValue": "104031-0811-07",
   "defaultParams": {
     "id": "conn_68_conn_sd_socket_07",
@@ -123961,7 +123961,7 @@ export const CONNECTOR_SECTION_68_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_MICROSD_8PIN_SMD_SMD",
+  "footprint": "CONN_MICROSD_8PIN_SMD",
   "defaultValue": "104031-0811-08",
   "defaultParams": {
     "id": "conn_68_conn_sd_socket_08",
@@ -124170,7 +124170,7 @@ export const CONNECTOR_SECTION_68_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_MICROSD_8PIN_SMD_SMD",
+  "footprint": "CONN_MICROSD_8PIN_SMD",
   "defaultValue": "104031-0811-09",
   "defaultParams": {
     "id": "conn_68_conn_sd_socket_09",
@@ -124379,7 +124379,7 @@ export const CONNECTOR_SECTION_68_ENTRIES: ComponentTaxonomyEntry[] = [
   "simulationStatus": "behavioral",
   "packageType": "SMD",
   "mountingType": "SMD",
-  "footprint": "CONN_MICROSD_8PIN_SMD_SMD",
+  "footprint": "CONN_MICROSD_8PIN_SMD",
   "defaultValue": "104031-0811-10",
   "defaultParams": {
     "id": "conn_68_conn_sd_socket_10",

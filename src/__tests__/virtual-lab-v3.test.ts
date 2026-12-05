@@ -1776,10 +1776,11 @@ describe('Virtual Lab v3 Verification Suite', () => {
       // 2. DIP-28 IC (ATmega328P) 28 pins at 2.54mm pitch and 7.62mm row spacing
       const dip28Pins = getComponentPinOffsets('ATMEGA328P');
       expect(dip28Pins.length).toBe(28);
-      // Row E pins are at z = -3.81, Row F pins are at z = +3.81 (ravine straddle)
+      // Row E pins proceed Top-Right -> Top-Left at z = -3.81; Row F pins proceed Bottom-Left -> Bottom-Right at z = +3.81
       expect(dip28Pins[0].z).toBeCloseTo(-3.81, 2);
       expect(dip28Pins[14].z).toBeCloseTo(3.81, 2);
-      expect(dip28Pins[1].x - dip28Pins[0].x).toBeCloseTo(2.54, 2);
+      expect(dip28Pins[0].x - dip28Pins[1].x).toBeCloseTo(2.54, 2);
+      expect(dip28Pins[15].x - dip28Pins[14].x).toBeCloseTo(2.54, 2);
 
       // 3. Potentiometer 3-pin offsets
       const potPins = getComponentPinOffsets('POTENTIOMETER');

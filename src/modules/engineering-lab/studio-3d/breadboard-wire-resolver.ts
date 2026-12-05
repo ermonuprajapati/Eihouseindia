@@ -3,7 +3,9 @@ import {
   START_X,
   PITCH_X,
   getTieGroupForHole as getTieGroupFromTopology,
+  resolveComp3DMeta,
 } from './breadboard-topology';
+import { getDynamicTaxonomyPins3D, isSmdComponent } from './resolve-3d-model';
 import {
   getCanonicalPinWorldPos,
   resolveShortestNetWire,
@@ -121,13 +123,28 @@ export function getComponentPinHole(comp: Component3D, pinId: string): string | 
     if (pinId === '2' && (ph.k || ph.cathode)) return ph.k || ph.cathode;
   }
 
-  // Non-breadboard components (microcontrollers & standalone power sources)
+  // Non-breadboard components (microcontrollers, motors & standalone power sources)
+  const effectiveTypeUpper = String((comp.parameters as any)?.originalType || comp.type || '').toUpperCase();
   if (
+    isSmdComponent(comp.type, comp.footprint, comp.parameters) ||
     comp.type === 'ARDUINO_UNO' ||
     comp.type === 'ARDUINO_MEGA' ||
     comp.type === 'BATTERY' ||
     comp.type === 'BATTERY_9V' ||
     comp.type === 'POTENTIOMETER' ||
+    effectiveTypeUpper === 'DC_VOLTAGE' ||
+    effectiveTypeUpper === 'DC_SUPPLY_12V' ||
+    effectiveTypeUpper === 'POWER_SUPPLY_24V' ||
+    effectiveTypeUpper.startsWith('AC_MAINS') ||
+    effectiveTypeUpper.startsWith('AC_SOURCE') ||
+    effectiveTypeUpper === 'BATTERY_LEAD_ACID' ||
+    effectiveTypeUpper === 'ELECTRIC_MOTOR' ||
+    effectiveTypeUpper === 'MOTOR_3PHASE' ||
+    effectiveTypeUpper === 'ACTUATOR_DC_MOTOR' ||
+    effectiveTypeUpper === 'ACTUATOR_DC_FAN' ||
+    effectiveTypeUpper === 'ACTUATOR_STEPPER_NEMA17' ||
+    effectiveTypeUpper === 'VFD_DRIVE' ||
+    effectiveTypeUpper === 'SOFT_STARTER' ||
     comp.id.toLowerCase().startsWith('uno') ||
     comp.id.toLowerCase().startsWith('ard') ||
     comp.id.toLowerCase().startsWith('bat')
@@ -143,62 +160,137 @@ export function getComponentPinHole(comp: Component3D, pinId: string): string | 
   const isDip =
     comp.type === 'TIMER_555' ||
     comp.type === 'DIP_IC' ||
+    comp.type === 'DIP_PACKAGE' ||
     comp.type.includes('DIP') ||
     comp.type.includes('555') ||
     comp.type.includes('74HC') ||
     comp.type.includes('358') ||
     comp.type.includes('324') ||
+    comp.type.includes('741') ||
+    comp.type.includes('393') ||
     comp.type.includes('595') ||
     comp.type.includes('4017') ||
     comp.type.includes('2003') ||
-    comp.type.includes('293');
+    comp.type.includes('293') ||
+    comp.type.includes('ATMEGA') ||
+    comp.type.includes('IR2104') ||
+    comp.type.startsWith('LOGIC_') ||
+    comp.type.startsWith('IC_') ||
+    comp.type.endsWith('_IC') ||
+    ((comp.type === 'MCU_8BIT' || comp.type === 'MCU_16BIT') &&
+      ((comp.footprint || '').toUpperCase().includes('DIP') ||
+        (comp.value || '').toUpperCase().includes('AT89') ||
+        (comp.label || '').toUpperCase().includes('AT89') ||
+        (comp.templateId || '').includes('89s52')));
 
   if (isDip) {
+    // Unified DIP-4..DIP-40 hole resolution (supports 555/LM358, 74HC14/32, L293D/ULN2003/74HC595/CD4017, ATmega328P DIP-28, AT89S52 DIP-40)
+    const meta = resolveComp3DMeta(String((comp.parameters as any)?.originalType || comp.type), comp);
+    const dynPins = meta ? getDynamicTaxonomyPins3D(String((comp.parameters as any)?.originalType || comp.type), meta) : null;
+    if (dynPins && dynPins.length >= 4 && dynPins.length % 2 === 0 && dynPins.some((p) => Math.abs(p.z) >= 3.5)) {
+      const pLower = pinId.trim().toLowerCase();
+      let matched = dynPins.find((p) => p.id.toLowerCase() === pLower || p.label.toLowerCase() === pLower);
+      if (!matched) {
+        const pNum = parseInt(pinId, 10);
+        if (!isNaN(pNum) && pNum >= 1 && pNum <= dynPins.length) {
+          matched = dynPins[pNum - 1];
+        }
+      }
+      if (matched) {
+        const rotRad = ((comp.rotY || 0) * Math.PI) / 180;
+        const cos = Math.cos(rotRad);
+        const sin = Math.sin(rotRad);
+        const rx = matched.x * cos + matched.z * sin;
+        const rz = -matched.x * sin + matched.z * cos;
+        const wx = comp.x3d + rx;
+        const wzRel = (comp.z3d ?? 0) + rz - boardCenterZ;
+        const col = Math.max(1, Math.min(63, Math.round((wx - START_X) / PITCH_X) + 1));
+        const rowLetter =
+          wzRel < -12.7
+            ? 'A'
+            : wzRel < -10.16
+            ? 'B'
+            : wzRel < -7.62
+            ? 'C'
+            : wzRel < -5.08
+            ? 'D'
+            : wzRel < 0
+            ? 'E'
+            : wzRel < 5.08
+            ? 'F'
+            : wzRel < 7.62
+            ? 'G'
+            : wzRel < 10.16
+            ? 'H'
+            : wzRel < 12.7
+            ? 'I'
+            : 'J';
+        return `${boardPrefix}col_${col}_${rowLetter}`;
+      }
+    }
+
+    const hintDip = `${comp.type} ${comp.footprint || ''} ${comp.templateId || ''} ${comp.value || ''} ${comp.label || ''}`.toUpperCase();
     const isDip16 =
-      comp.type.includes('16') ||
+      hintDip.includes('DIP-16') ||
+      hintDip.includes('DIP_16') ||
+      hintDip.includes('DIP16') ||
       comp.type.includes('595') ||
       comp.type.includes('4017') ||
       comp.type.includes('2003') ||
       comp.type.includes('293');
     const isDip14 =
-      !isDip16 && (comp.type.includes('14') || comp.type.includes('74HC') || comp.type.includes('324'));
+      !isDip16 &&
+      (hintDip.includes('DIP-14') ||
+        hintDip.includes('DIP_14') ||
+        hintDip.includes('DIP14') ||
+        comp.type.includes('74HC') ||
+        comp.type.includes('324'));
+    const dipMatch = hintDip.match(/DIP[-_]?(\d+)/);
+    const pinTotal = dipMatch ? Number(dipMatch[1]) : isDip16 ? 16 : isDip14 ? 14 : /AT89|89S52|8051/.test(hintDip) ? 40 : /ATMEGA328|328P/.test(hintDip) ? 28 : 8;
+    const halfPins = Math.max(2, Math.floor(pinTotal / 2));
+    const startLocalX = -((halfPins - 1) * PITCH_X) / 2;
+    const isWideDip =
+      hintDip.includes('15.24') ||
+      hintDip.includes('600') ||
+      pinTotal >= 40 ||
+      (hintDip.includes('DIP-28') && !hintDip.includes('7.62') && hintDip.includes('MCU'));
+    const rowZ = isWideDip ? 7.62 : 3.81;
 
-    if (isDip16) {
-      const centerCol = Math.round((comp.x3d - START_X) / PITCH_X) + 1;
-      const pinNum = parseInt(pinId, 10);
-      if (!isNaN(pinNum) && pinNum >= 1 && pinNum <= 16) {
-        if (pinNum <= 8) {
-          const col = Math.max(1, Math.min(63, centerCol + (pinNum - 4)));
-          return `${boardPrefix}col_${col}_E`;
-        } else {
-          const col = Math.max(1, Math.min(63, centerCol + (13 - pinNum)));
-          return `${boardPrefix}col_${col}_F`;
-        }
-      }
-    } else if (isDip14) {
-      const centerCol = Math.round((comp.x3d - START_X) / PITCH_X) + 1;
-      const pinNum = parseInt(pinId, 10);
-      if (!isNaN(pinNum) && pinNum >= 1 && pinNum <= 14) {
-        if (pinNum <= 7) {
-          const col = Math.max(1, Math.min(63, centerCol + (pinNum - 4)));
-          return `${boardPrefix}col_${col}_E`;
-        } else {
-          const col = Math.max(1, Math.min(63, centerCol + (11 - pinNum)));
-          return `${boardPrefix}col_${col}_F`;
-        }
-      }
-    } else {
-      const centerCol = Math.round((comp.x3d - START_X) / PITCH_X - 0.5) + 1;
-      const pinNum = parseInt(pinId, 10);
-      if (!isNaN(pinNum) && pinNum >= 1 && pinNum <= 8) {
-        if (pinNum <= 4) {
-          const col = Math.max(1, Math.min(63, centerCol - 1 + (pinNum - 1)));
-          return `${boardPrefix}col_${col}_E`;
-        } else {
-          const col = Math.max(1, Math.min(63, centerCol - 1 + (8 - pinNum)));
-          return `${boardPrefix}col_${col}_F`;
-        }
-      }
+    const pinNum = parseInt(pinId, 10);
+    if (!isNaN(pinNum) && pinNum >= 1 && pinNum <= pinTotal) {
+      // Pin 1..halfPins: Top-Right (+X) -> Top-Left (-X) at -rowZ; halfPins+1..pinTotal: Bottom-Left (-X) -> Bottom-Right (+X) at +rowZ
+      const isTopRow = pinNum <= halfPins;
+      const localX = isTopRow
+        ? -startLocalX - (pinNum - 1) * PITCH_X
+        : startLocalX + (pinNum - halfPins - 1) * PITCH_X;
+      const localZ = isTopRow ? -rowZ : rowZ;
+      const rotRad = ((comp.rotY || 0) * Math.PI) / 180;
+      const cos = Math.cos(rotRad);
+      const sin = Math.sin(rotRad);
+      const wx = comp.x3d + (localX * cos + localZ * sin);
+      const wzRel = (comp.z3d ?? 0) + (-localX * sin + localZ * cos) - boardCenterZ;
+      const col = Math.max(1, Math.min(63, Math.round((wx - START_X) / PITCH_X) + 1));
+      const rowLetter =
+        wzRel < -12.7
+          ? 'A'
+          : wzRel < -10.16
+          ? 'B'
+          : wzRel < -7.62
+          ? 'C'
+          : wzRel < -5.08
+          ? 'D'
+          : wzRel < 0
+          ? 'E'
+          : wzRel < 5.08
+          ? 'F'
+          : wzRel < 7.62
+          ? 'G'
+          : wzRel < 10.16
+          ? 'H'
+          : wzRel < 12.7
+          ? 'I'
+          : 'J';
+      return `${boardPrefix}col_${col}_${rowLetter}`;
     }
   }
 
@@ -293,6 +385,68 @@ export function getComponentPinHole(comp: Component3D, pinId: string): string | 
     else if (p === 'b' || p === '4' || p === 'blue') colOffset = 2;
     const col = centerCol + colOffset;
     return `${boardPrefix}col_${Math.max(1, Math.min(63, col))}_${row}`;
+  }
+
+  // Dynamic multi-pin THT fallback using shared 3D geometry offsets (before 2-pin fallback)
+  const inferredLora =
+    !((comp.parameters as Record<string, unknown> | undefined)?.originalType) &&
+    `${comp.type} ${comp.footprint || ''} ${comp.value || ''} ${comp.label || ''}`.toUpperCase().includes('LORA')
+      ? 'MODULE_LORA_SX1278'
+      : String((comp.parameters as Record<string, unknown> | undefined)?.originalType || comp.type);
+  const metaDyn = resolveComp3DMeta(inferredLora, comp);
+  const dynPins = metaDyn ? getDynamicTaxonomyPins3D(inferredLora, metaDyn) : null;
+  if (dynPins && dynPins.length >= 2) {
+    const pLow = pinId.trim().toLowerCase();
+    const pinNum = parseInt(pinId, 10);
+    const aliasGroup = (s: string): string => {
+      if (s === '3.3v' || s === '3v3' || s === 'vdd') return 'vcc';
+      if (s === 'rst' || s === 'res') return 'reset';
+      if (s === 'cs' || s === 'csn' || s === 'ss') return 'nss';
+      if (s === 'irq' || s === 'g0' || s === 'dio') return 'dio0';
+      return s;
+    };
+    const pAlias = aliasGroup(pLow);
+    const matchedDyn =
+      dynPins.find((p) => {
+        const pid = p.id.toLowerCase();
+        const plbl = p.label.toLowerCase();
+        return pid === pLow || plbl === pLow || aliasGroup(pid) === pAlias || aliasGroup(plbl) === pAlias;
+      }) ||
+      (!isNaN(pinNum) && pinNum >= 1 && pinNum <= dynPins.length ? dynPins[pinNum - 1] : undefined);
+    if (matchedDyn) {
+      const rotRad = ((comp.rotY || 0) * Math.PI) / 180;
+      const cos = Math.cos(rotRad);
+      const sin = Math.sin(rotRad);
+      const rx = matchedDyn.x * cos + matchedDyn.z * sin;
+      const rz = -matchedDyn.x * sin + matchedDyn.z * cos;
+      const wx = comp.x3d + rx;
+      const wzRel = (comp.z3d ?? 0) + rz - boardCenterZ;
+      const col = Math.max(1, Math.min(63, Math.round((wx - START_X) / PITCH_X) + 1));
+      const rowLetter =
+        Math.abs(matchedDyn.z) < 0.25 && rotY % 180 === 0
+          ? row
+          : wzRel < -12.7
+          ? 'A'
+          : wzRel < -10.16
+          ? 'B'
+          : wzRel < -7.62
+          ? 'C'
+          : wzRel < -5.08
+          ? 'D'
+          : wzRel < 0
+          ? 'E'
+          : wzRel < 5.08
+          ? 'F'
+          : wzRel < 7.62
+          ? 'G'
+          : wzRel < 10.16
+          ? 'H'
+          : wzRel < 12.7
+          ? 'I'
+          : 'J';
+      return `${boardPrefix}col_${col}_${rowLetter}`;
+    }
+    return null;
   }
 
   // Fallback for 2-pin components
@@ -418,6 +572,21 @@ export function canonicalizePinIdForSchematic(comp: CircuitComponent | undefined
   );
   if (foundA) return foundA.id;
 
+  // 8. RF/LoRa SPI & control aliases matched only against existing component pins
+  const rfAliasGroups = [
+    ['reset', 'rst', 'res'],
+    ['nss', 'cs', 'csn', 'ss'],
+    ['dio0', 'irq', 'g0', 'dio'],
+  ];
+  for (const grp of rfAliasGroups) {
+    if (grp.includes(rawLower)) {
+      const foundRf = comp.pins.find(
+        (p) => grp.includes(p.id.toLowerCase()) || grp.includes((p.name || '').toLowerCase())
+      );
+      if (foundRf) return foundRf.id;
+    }
+  }
+
   return rawPinId;
 }
 
@@ -456,6 +625,14 @@ export function resolve3DWireToSchematicConnections(
   const parsedFrom = parseEndpoint(w3d?.fromPin || (w3d as WireWithHoles)?.fromHole);
   const parsedTo = parseEndpoint(w3d?.toPin || (w3d as WireWithHoles)?.toHole);
   if (!parsedFrom || !parsedTo) return [];
+  if (
+    (parsedFrom.compId === 'breadboard' || parsedFrom.compId.startsWith('breadboard')) &&
+    (parsedTo.compId === 'breadboard' || parsedTo.compId.startsWith('breadboard'))
+  ) {
+    const exactFromTg = getHoleTieGroup(parsedFrom.pinId);
+    const exactToTg = getHoleTieGroup(parsedTo.pinId);
+    if (exactFromTg && exactToTg && exactFromTg === exactToTg) return [];
+  }
 
   // Build a set of valid schematic component IDs
   const validCompIds = new Set(
@@ -483,8 +660,14 @@ export function resolve3DWireToSchematicConnections(
       }
     }
     if (comp3d.type === 'LED' || comp3d.type === 'led') pinsToCheck.push('a', 'k', '1', '2', 'anode', 'cathode');
-    else if (comp3d.type === 'TIMER_555' || comp3d.type.includes('DIP')) {
-      for (let i = 1; i <= 16; i++) pinsToCheck.push(String(i));
+    else if (comp3d.type === 'TIMER_555' || comp3d.type.includes('DIP') || comp3d.type.startsWith('MCU_') || comp3d.type.startsWith('IC_') || comp3d.type.startsWith('LOGIC_')) {
+      const dipLimit = (schComp?.pins?.length && schComp.pins.length > 16) ? schComp.pins.length : ((comp3d.footprint || '').includes('40') || (comp3d.value || '').toUpperCase().includes('AT89')) ? 40 : 28;
+      for (let i = 1; i <= dipLimit; i++) pinsToCheck.push(String(i));
+    } else if (
+      `${comp3d.type} ${String(customComp.parameters?.originalType || '')} ${comp3d.footprint || ''} ${comp3d.value || ''} ${comp3d.label || ''}`.toUpperCase().includes('LORA') ||
+      `${comp3d.type} ${String(customComp.parameters?.originalType || '')}`.toUpperCase().includes('SX127')
+    ) {
+      pinsToCheck.push('gnd', 'vcc', '3.3v', 'miso', 'mosi', 'sck', 'nss', 'reset', 'dio0', '1', '2', '3', '4', '5', '6', '7', '8');
     } else {
       pinsToCheck.push('1', '2', 'a', 'b', 'c', 'd', 'r', 'g', 'cc');
     }
@@ -585,6 +768,7 @@ export function resolve3DWireToSchematicConnections(
   };
 
   for (const wire of allWires) {
+    if (wire === w3d || (wire.id && w3d.id && wire.id === w3d.id)) continue;
     const wFrom = parseEndpoint(wire?.fromPin || (wire as WireWithHoles)?.fromHole);
     const wTo = parseEndpoint(wire?.toPin || (wire as WireWithHoles)?.toHole);
     if (!wFrom || !wTo) continue;
@@ -664,8 +848,17 @@ export function resolve3DWireToSchematicConnections(
       }
     }
 
-    // Prioritize pins seated in the exact clicked column/hole tieGroup over multi-hop columns
-    return directPins.length > 0 ? directPins : bridgedPins;
+    // Merge direct and bridged pins (deduped), preserving isDirectHole score priority in bestPair
+    const seenCandKeys = new Set<string>();
+    const merged: CandidatePin[] = [];
+    for (const cand of [...directPins, ...bridgedPins]) {
+      const ck = `${cand.compId}:${cand.pinId}`;
+      if (!seenCandKeys.has(ck)) {
+        seenCandKeys.add(ck);
+        merged.push(cand);
+      }
+    }
+    return merged;
   };
 
   const fromCandidates = resolveEndpoint(parsedFrom);

@@ -66,8 +66,9 @@ export interface SchematicEditorPanelProps {
   onDeleteComponent: (id: string) => void;
   onAddWire: (wire: Omit<CircuitWire, 'id'> & { id?: string }) => void;
   onDeleteWire: (wireId: string) => void;
-  onUpdateComponents: (comps: CircuitComponent[]) => void;
-  onUpdateWires: (wires: CircuitWire[]) => void;
+  onUpdateComponents: (comps: CircuitComponent[], skipHistory?: boolean) => void;
+  onUpdateWires: (wires: CircuitWire[], skipHistory?: boolean) => void;
+  onBeforeDragMove?: () => void;
   onFinishPlacing?: (comp: CircuitComponent) => void;
   onCancelPlacing?: () => void;
   onUndo?: () => void;
@@ -77,6 +78,21 @@ export interface SchematicEditorPanelProps {
   onExportProject?: (format: UniversalExportFormat) => void;
   onTriggerImport?: () => void;
   onSaveProject?: () => void;
+  isSimulating?: boolean;
+  simulationStates?: Record<string, {
+    on?: boolean;
+    onRed?: boolean;
+    onGreen?: boolean;
+    onBlue?: boolean;
+    redBrightness?: number;
+    greenBrightness?: number;
+    blueBrightness?: number;
+    rLevel?: number;
+    gLevel?: number;
+    bLevel?: number;
+    status?: string;
+    burned?: boolean;
+  }>;
 }
 
 export function SchematicEditorPanel({
@@ -98,6 +114,7 @@ export function SchematicEditorPanel({
   onDeleteWire,
   onUpdateComponents,
   onUpdateWires,
+  onBeforeDragMove,
   onFinishPlacing,
   onCancelPlacing,
   onUndo,
@@ -107,17 +124,39 @@ export function SchematicEditorPanel({
   onSaveProject,
   canUndo = false,
   canRedo = false,
+  isSimulating = false,
+  simulationStates = {},
 }: SchematicEditorPanelProps) {
   // Primary Tool Selection
   const [tool, setTool] = useState<SchematicTool>('select');
 
-  // Context Menu state
+  // Context Menu state + outside-click dismiss anywhere on console/viewport
   const [contextMenu, setContextMenu] = useState<{
     x: number;
     y: number;
     type: 'component' | 'wire' | 'canvas';
     targetId?: string;
   } | null>(null);
+
+  useEffect(() => {
+    if (!contextMenu) return;
+    const handleOutside = (e: Event) => {
+      const targetEl = e.target as HTMLElement | null;
+      if (targetEl?.closest('[data-testid="sch-context-menu"]')) return;
+      setContextMenu(null);
+    };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setContextMenu(null);
+    };
+    window.addEventListener('pointerdown', handleOutside);
+    window.addEventListener('mousedown', handleOutside);
+    window.addEventListener('keydown', handleEsc);
+    return () => {
+      window.removeEventListener('pointerdown', handleOutside);
+      window.removeEventListener('mousedown', handleOutside);
+      window.removeEventListener('keydown', handleEsc);
+    };
+  }, [contextMenu]);
 
   // Ruler measurement state
   const [rulerStart, setRulerStart] = useState<{ x: number; y: number } | null>(null);
@@ -146,6 +185,14 @@ export function SchematicEditorPanel({
   const [draggingItem, setDraggingItem] = useState<{ type: string; id: string; startX: number; startY: number } | null>(null);
   const [resizingImage, setResizingImage] = useState<{ id: string; handle: string; startX: number; startY: number; origW: number; origH: number; origX: number; origY: number } | null>(null);
 
+  // Mobile Touch Gestures State
+  const editorTouchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const editorTouchPanStartRef = useRef<{ x: number; y: number } | null>(null);
+  const editorPinchDistRef = useRef<number | null>(null);
+  const editorPinchZoomRef = useRef<number>(1);
+  const editorTouchDraggingRef = useRef<boolean>(false);
+  const editorLongPressRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   // Initial Session State Restored from session store (keyed by project.id)
   const initialSession = useMemo(() => loadEditorViewport(project.id), [project.id]);
 
@@ -168,6 +215,7 @@ export function SchematicEditorPanel({
   // Component Dragging State (Single component)
   const [draggingCompId, setDraggingCompId] = useState<string | null>(null);
   const [compDragOffset, setCompDragOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const dragHistoryCapturedRef = useRef(false);
 
   // Wire Segment Dragging State (Orthogonal sliding)
   const [draggingSegment, setDraggingSegment] = useState<{
@@ -986,6 +1034,10 @@ export function SchematicEditorPanel({
     } else if (marqueeBox) {
       setMarqueeBox((prev) => (prev ? { ...prev, x2: wCoord.x, y2: wCoord.y } : null));
     } else if (groupDragStartPos && selectedCompIds.length > 0) {
+      if (!dragHistoryCapturedRef.current) {
+        dragHistoryCapturedRef.current = true;
+        onBeforeDragMove?.();
+      }
       const dx = wCoord.x - groupDragStartPos.x;
       const dy = wCoord.y - groupDragStartPos.y;
       onUpdateComponents(
@@ -1007,9 +1059,14 @@ export function SchematicEditorPanel({
             };
           }
           return c;
-        })
+        }),
+        true
       );
     } else if (draggingCompId) {
+      if (!dragHistoryCapturedRef.current) {
+        dragHistoryCapturedRef.current = true;
+        onBeforeDragMove?.();
+      }
       const newX = sheetConfig.snapToGrid
         ? Math.round((wCoord.x - compDragOffset.x) / sheetConfig.gridStep) * sheetConfig.gridStep
         : wCoord.x - compDragOffset.x;
@@ -1020,6 +1077,10 @@ export function SchematicEditorPanel({
     } else if (draggingSegment) {
       const targetWire = wires.find((w) => w.id === draggingSegment.wireId);
       if (targetWire && draggingSegment.initialVertices && draggingSegment.initialVertices.length >= 2) {
+        if (!dragHistoryCapturedRef.current) {
+          dragHistoryCapturedRef.current = true;
+          onBeforeDragMove?.();
+        }
         const targetCoord = draggingSegment.isHorizontal ? wCoord.y : wCoord.x;
         const updatedWaypoints = slideWireSegment(
           draggingSegment.initialVertices,
@@ -1052,12 +1113,17 @@ export function SchematicEditorPanel({
           }
         }
         onUpdateWires(
-          wires.map((w) => (w.id === targetWire.id ? wireToCommit : w))
+          wires.map((w) => (w.id === targetWire.id ? wireToCommit : w)),
+          true
         );
       }
     } else if (draggingWireCorner) {
       const targetWire = wires.find((w) => w.id === draggingWireCorner.wireId);
       if (targetWire) {
+        if (!dragHistoryCapturedRef.current) {
+          dragHistoryCapturedRef.current = true;
+          onBeforeDragMove?.();
+        }
         const rw = routedWires.find((r) => r.wireId === targetWire.id);
         const fullPoints = draggingWireCorner.initialVertices || (rw ? [...rw.points] : [
           { x: 0, y: 0 },
@@ -1094,7 +1160,8 @@ export function SchematicEditorPanel({
           }
         }
         onUpdateWires(
-          wires.map((w) => (w.id === targetWire.id ? wireToCommit : w))
+          wires.map((w) => (w.id === targetWire.id ? wireToCommit : w)),
+          true
         );
       }
     } else if (draggingItem) {
@@ -1179,6 +1246,7 @@ export function SchematicEditorPanel({
         clearWireSelection();
       }
     }
+    dragHistoryCapturedRef.current = false;
     setDragStartClient(null);
     setIsDraggingCanvas(false);
     setDraggingCompId(null);
@@ -1454,7 +1522,7 @@ export function SchematicEditorPanel({
         <div
           ref={containerRef}
           data-testid="sch-canvas-viewport"
-          className={`flex-1 h-full overflow-hidden relative ${
+          className={`flex-1 h-full overflow-hidden relative select-none touch-none ${
             sheetConfig.theme === 'dark' ? 'bg-[#060B14]' : 'bg-[#D8D4C8]'
           } ${
             tool === 'pan' || isDraggingCanvas
@@ -1468,9 +1536,123 @@ export function SchematicEditorPanel({
           onMouseDown={handleMouseDown}
           onMouseMove={handleMouseMove}
           onMouseUp={handleMouseUp}
+          onTouchStart={(e) => {
+            if (e.touches.length === 2) {
+              if (editorLongPressRef.current) {
+                clearTimeout(editorLongPressRef.current);
+                editorLongPressRef.current = null;
+              }
+              const dist = Math.hypot(
+                e.touches[0].clientX - e.touches[1].clientX,
+                e.touches[0].clientY - e.touches[1].clientY
+              );
+              editorPinchDistRef.current = dist;
+              editorPinchZoomRef.current = zoom;
+              return;
+            }
+            if (e.touches.length === 1) {
+              const t = e.touches[0];
+              setContextMenu(null);
+              editorTouchStartRef.current = { x: t.clientX, y: t.clientY };
+              editorTouchPanStartRef.current = { x: t.clientX - pan.x, y: t.clientY - pan.y };
+              editorTouchDraggingRef.current = false;
+
+              // Wire / Bus / NoConnect pin tap handling
+              if (tool === 'wire' || tool === 'bus' || tool === 'noconnect') {
+                const target = e.target as Element | null;
+                const pinEl = target?.closest?.('[data-pin-id]') as Element | null;
+                if (pinEl) {
+                  const pinId = pinEl.getAttribute('data-pin-id');
+                  const targetCompId = pinEl.getAttribute('data-comp-id');
+                  if (pinId && targetCompId) {
+                    const comp = components.find((c) => c.id === targetCompId);
+                    const pinObj = comp?.pins?.find((p) => p.id === pinId);
+                    if (comp && pinObj) {
+                      const pPos = getCanonicalPinWorldPos(comp, pinObj);
+                      pinHandledOnMouseDownRef.current = { compId: targetCompId, pinId };
+                      handlePinClick({ button: 0, clientX: t.clientX, clientY: t.clientY, stopPropagation: () => {} } as unknown as React.MouseEvent, targetCompId, pinId, pPos.x, pPos.y);
+                      return;
+                    }
+                  }
+                }
+              }
+
+              // Component placement from library OR wire waypoint click OR pan
+              if (currentPlacingComp || activeWireStart) {
+                handleMouseDown({ button: 0, clientX: t.clientX, clientY: t.clientY, preventDefault: () => {} } as unknown as React.MouseEvent);
+              }
+            }
+          }}
+          onTouchMove={(e) => {
+            if (e.touches.length === 2 && editorPinchDistRef.current) {
+              const dist = Math.hypot(
+                e.touches[0].clientX - e.touches[1].clientX,
+                e.touches[0].clientY - e.touches[1].clientY
+              );
+              const nextZoom = Math.max(0.25, Math.min(3.5, editorPinchZoomRef.current * (dist / editorPinchDistRef.current)));
+              setZoom(nextZoom);
+              return;
+            }
+            if (e.touches.length === 1) {
+              const t = e.touches[0];
+              if (editorTouchStartRef.current && Math.hypot(t.clientX - editorTouchStartRef.current.x, t.clientY - editorTouchStartRef.current.y) > 5) {
+                if (editorLongPressRef.current) {
+                  clearTimeout(editorLongPressRef.current);
+                  editorLongPressRef.current = null;
+                }
+                editorTouchDraggingRef.current = true;
+              }
+              if (draggingCompId || groupDragStartPos || draggingSegment || draggingWireCorner || draggingItem || resizingImage || currentPlacingComp || activeWireStart) {
+                handleMouseMove({ clientX: t.clientX, clientY: t.clientY } as unknown as React.MouseEvent);
+              } else if (editorTouchPanStartRef.current && editorTouchDraggingRef.current) {
+                setPan({
+                  x: t.clientX - editorTouchPanStartRef.current.x,
+                  y: t.clientY - editorTouchPanStartRef.current.y,
+                });
+              }
+            }
+          }}
+          onTouchEnd={(e) => {
+            if (editorLongPressRef.current) {
+              clearTimeout(editorLongPressRef.current);
+              editorLongPressRef.current = null;
+            }
+            if (e.touches.length < 2) editorPinchDistRef.current = null;
+            if (e.touches.length === 0) {
+              const endTouch = e.changedTouches[0];
+              if (!editorTouchDraggingRef.current && !draggingCompId && !groupDragStartPos && tool !== 'wire' && !currentPlacingComp && endTouch) {
+                const target = e.target as Element | null;
+                if (!target?.closest?.('[data-pin-id]') && !target?.closest?.('.sch-components-layer > g')) {
+                  onSelectComponent(null);
+                  updateSelectedCompIds([]);
+                  clearWireSelection();
+                }
+              }
+              editorTouchStartRef.current = null;
+              editorTouchPanStartRef.current = null;
+              editorTouchDraggingRef.current = false;
+              handleMouseUp(endTouch ? ({ clientX: endTouch.clientX, clientY: endTouch.clientY } as unknown as MouseEvent) : undefined);
+            }
+          }}
+          onTouchCancel={() => {
+            if (editorLongPressRef.current) {
+              clearTimeout(editorLongPressRef.current);
+              editorLongPressRef.current = null;
+            }
+            editorPinchDistRef.current = null;
+            editorTouchStartRef.current = null;
+            editorTouchPanStartRef.current = null;
+            editorTouchDraggingRef.current = false;
+            handleMouseUp();
+          }}
           onWheel={handleWheel}
           onContextMenu={(e) => {
+            const targetEl = e.target as HTMLElement | null;
+            if (targetEl?.closest('button, input, textarea, select, [data-testid="sch-context-menu"]')) {
+              return;
+            }
             e.preventDefault();
+            e.stopPropagation();
             setContextMenu({ x: e.clientX, y: e.clientY, type: 'canvas' });
           }}
         >
@@ -1801,6 +1983,63 @@ export function SchematicEditorPanel({
                   return (
                     <g
                       key={comp.id}
+                      onTouchStart={(e) => {
+                        if (tool === 'eraser') {
+                          e.stopPropagation();
+                          onDeleteComponent(comp.id);
+                          return;
+                        }
+                        if (tool === 'wire' || tool === 'bus' || tool === 'noconnect') {
+                          const target = e.target as Element | null;
+                          const pinEl = target?.closest?.('[data-pin-id]') as Element | null;
+                          if (pinEl) {
+                            e.stopPropagation();
+                            const pinId = pinEl.getAttribute('data-pin-id');
+                            const targetCompId = pinEl.getAttribute('data-comp-id') || comp.id;
+                            const pinObj = comp.pins?.find((p) => p.id === pinId);
+                            if (pinId && pinObj && e.touches.length === 1) {
+                              const t = e.touches[0];
+                              const pinPos = getCanonicalPinWorldPos(comp, pinObj);
+                              pinHandledOnMouseDownRef.current = { compId: targetCompId, pinId };
+                              handlePinClick({ button: 0, clientX: t.clientX, clientY: t.clientY, stopPropagation: () => {} } as unknown as React.MouseEvent, targetCompId, pinId, pinPos.x, pinPos.y);
+                            }
+                            return;
+                          }
+                          if (activeWireStart) {
+                            e.stopPropagation();
+                            return;
+                          }
+                        }
+                        if (e.touches.length === 1 && (tool === 'select' || tool === 'wire')) {
+                          e.stopPropagation();
+                          const t = e.touches[0];
+                          const wCoord = clientToWorld(t.clientX, t.clientY);
+                          editorTouchStartRef.current = { x: t.clientX, y: t.clientY };
+                          editorTouchDraggingRef.current = false;
+                          if (editorLongPressRef.current) clearTimeout(editorLongPressRef.current);
+                          const cx = t.clientX;
+                          const cy = t.clientY;
+                          editorLongPressRef.current = setTimeout(() => {
+                            setDraggingCompId(null);
+                            setGroupDragStartPos(null);
+                            setContextMenu({ x: cx, y: cy, type: 'component', targetId: comp.id });
+                          }, 480);
+                          if (isMultiSelected && selectedCompIds.length > 1) {
+                            setGroupDragStartPos(wCoord);
+                            const posMap = new Map<string, { x: number; y: number }>();
+                            components.forEach((c) => {
+                              if (selectedCompIds.includes(c.id)) posMap.set(c.id, { x: c.x ?? 0, y: c.y ?? 0 });
+                            });
+                            setGroupInitialPositions(posMap);
+                          } else {
+                            onSelectComponent(comp.id);
+                            updateSelectedCompIds([comp.id]);
+                            clearWireSelection();
+                            setDraggingCompId(comp.id);
+                            setCompDragOffset({ x: wCoord.x - posX, y: wCoord.y - posY });
+                          }
+                        }
+                      }}
                       onContextMenu={(e) => {
                         e.preventDefault();
                         e.stopPropagation();
@@ -1896,6 +2135,8 @@ export function SchematicEditorPanel({
                         isSelected={isSelected}
                         theme={sheetConfig.theme}
                         isWiringMode={tool === 'wire' || tool === 'bus' || tool === 'noconnect'}
+                        isSimulating={isSimulating}
+                        simState={simulationStates?.[comp.id]}
                         onPinClick={handlePinClick}
                         onPinHover={setHoveredPinId}
                         hoveredPinId={hoveredPinId}
@@ -2169,15 +2410,90 @@ export function SchematicEditorPanel({
             );
           })()}
 
+          {/* Bottom-Center Docked Component 1-Click Action Bar */}
+          {(() => {
+            if (
+              !selectedCompId ||
+              activeSelectedWireId ||
+              draggingCompId ||
+              draggingSegment ||
+              draggingWireCorner ||
+              isDraggingCanvas ||
+              marqueeBox !== null
+            ) {
+              return null;
+            }
+            const targetComp = components.find((c) => c.id === selectedCompId);
+            if (!targetComp) return null;
+
+            return (
+              <div
+                data-testid="sch-comp-action-pill"
+                className="sch-comp-action-pill absolute bottom-5 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2 bg-[#0B1528]/95 border border-cyan-500/60 px-3.5 py-1.5 rounded-xl shadow-2xl backdrop-blur font-mono text-xs select-none pointer-events-auto animate-in fade-in slide-in-from-bottom-2 duration-150"
+                onMouseDown={(e) => e.stopPropagation()}
+                onPointerDown={(e) => e.stopPropagation()}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <span className="text-cyan-300 font-bold truncate max-w-[140px]">
+                  {targetComp.designator || targetComp.label || targetComp.type}
+                </span>
+                <div className="h-4 w-px bg-slate-700 mx-0.5" />
+                <button
+                  type="button"
+                  data-testid="pill-rotate-component"
+                  onMouseDown={(e) => e.stopPropagation()}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onRotateComponent(selectedCompId);
+                  }}
+                  className="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-cyan-300 rounded text-xs transition-colors cursor-pointer"
+                  title="Rotate component 90° [R]"
+                >
+                  Rotate [R]
+                </button>
+                <button
+                  type="button"
+                  data-testid="pill-delete-component"
+                  onMouseDown={(e) => e.stopPropagation()}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onDeleteComponent(selectedCompId);
+                    onSelectComponent(null);
+                  }}
+                  className="px-2.5 py-1 bg-rose-950/80 hover:bg-rose-900 border border-rose-600/70 text-rose-200 rounded flex items-center gap-1.5 text-xs font-semibold transition-colors cursor-pointer"
+                  title="Delete selected component [Del]"
+                >
+                  <Trash2 className="w-3.5 h-3.5 text-rose-400" />
+                  <span>Delete</span>
+                </button>
+                <button
+                  type="button"
+                  data-testid="pill-close-component"
+                  onMouseDown={(e) => e.stopPropagation()}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectComponent(null);
+                  }}
+                  className="text-slate-400 hover:text-white p-1 rounded hover:bg-slate-800 transition-colors cursor-pointer"
+                  title="Deselect component"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            );
+          })()}
+
           {/* Right-Click Context Menu */}
           {contextMenu && (
             <div
               data-testid="sch-context-menu"
-              className="fixed z-50 bg-slate-900 border border-slate-700 shadow-2xl rounded-lg p-1.5 w-48 text-xs font-mono text-slate-200 select-none flex flex-col gap-0.5"
+              className="fixed z-50 bg-slate-900 border border-slate-700 shadow-2xl rounded-lg p-1 w-44 text-[11px] font-mono text-slate-200 select-none flex flex-col gap-0.5"
               style={{
-                left: Math.min(contextMenu.x, (typeof window !== 'undefined' ? window.innerWidth : 1000) - 200),
+                left: Math.min(contextMenu.x, (typeof window !== 'undefined' ? window.innerWidth : 1000) - 185),
                 top: Math.min(contextMenu.y, (typeof window !== 'undefined' ? window.innerHeight : 800) - 200),
               }}
+              onMouseDown={(e) => e.stopPropagation()}
+              onPointerDown={(e) => e.stopPropagation()}
               onClick={(e) => e.stopPropagation()}
             >
               {contextMenu.type === 'component' && (

@@ -481,4 +481,48 @@ void loop() {
       { pin: 1, name: 'GP1 (UART0 RX)', type: 'comm' },
     ],
   },
+  {
+    id: 'at89s52',
+    name: 'AT89S52 (8051 8-Bit MCU, DIP-40)',
+    shortName: 'AT89S52 (8051)',
+    mcu: 'AT89S52',
+    architecture: '8-bit CMOS MCS-51 / 8051 Core (11.0592 MHz)',
+    flashBytes: 8192,
+    flashLabel: '8 KB In-System Programmable Flash',
+    ramBytes: 256,
+    ramLabel: '256 Bytes Internal RAM',
+    clockMhz: 11.0592,
+    supportedCompiler: 'SDCC 8051 / Keil C51 + Virtual High-Level Pin Bridge',
+    buildFormat: '.hex',
+    runtime: '8051 Port Bridge (P0..P3 / DIP-40 Pinout)',
+    cpuEmulationLevel: 'high_level_api',
+    supportedPeripherals: ['GPIO Ports P0-P3', 'Timers T0/T1/T2', 'UART (P3.0/P3.1)', 'INT0/INT1'],
+    unsupportedPeripherals: ['External XDATA SRAM bus cycle-exact ALE wait states'],
+    physicalUploadAvailability: 'manual_binary_download',
+    simulationEngine: 'Virtual 8051 Port & Pin Runtime (P0_0..P3_7 & DIP-40 Pins 1..40)',
+    isExecutable: true,
+    limitations: 'Executes 8051 I/O port logic (P0_0..P3_7, P1.0..P3.7, and DIP-40 pins 1..40) at behavioral millisecond resolution.',
+    defaultSketch: `// AT89S52 (8051 DIP-40) LED & Motor Control Sketch
+void setup() {
+  pinMode(P1_0, OUTPUT);
+  pinMode(P2_0, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(P1_0, HIGH);
+  digitalWrite(P2_0, LOW);
+  delay(500);
+  digitalWrite(P1_0, LOW);
+  digitalWrite(P2_0, HIGH);
+  delay(500);
+}`,
+    pinout: [
+      { pin: 'P1_0', name: 'P1.0 / T2 (Pin 1)', type: 'digital' },
+      { pin: 'P1_1', name: 'P1.1 / T2EX (Pin 2)', type: 'digital' },
+      { pin: 'P3_0', name: 'P3.0 / RXD (Pin 10)', type: 'comm' },
+      { pin: 'P3_1', name: 'P3.1 / TXD (Pin 11)', type: 'comm' },
+      { pin: 'P2_0', name: 'P2.0 / A8 (Pin 21)', type: 'digital' },
+      { pin: 'P0_0', name: 'P0.0 / AD0 (Pin 39)', type: 'digital' },
+    ],
+  },
 ];

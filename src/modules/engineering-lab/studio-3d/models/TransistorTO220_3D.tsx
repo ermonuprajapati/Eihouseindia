@@ -1,13 +1,14 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useEffect } from 'react';
 import * as THREE from 'three';
 
 export interface TransistorTO220_3DProps {
   position?: [number, number, number];
   rotation?: [number, number, number];
-  partName?: string; // e.g. 'IRF540N', 'IRF9540N', 'LM7805'
-  pinLabels?: [string, string, string]; // e.g. ['G', 'D', 'S'] or ['IN', 'GND', 'OUT']
+  partName?: string; // e.g. 'IRF540N', 'FGA25N120ANTD', 'LM7805', 'LM2596', 'MBR20100CT'
+  pinLabels?: string[]; // e.g. ['G', 'D', 'S'], ['G', 'C', 'E'], ['G', 'C', 'KE', 'E'], ['IN', 'GND', 'OUT']
+  deviceCategory?: 'igbt' | 'mosfet' | 'bjt' | 'thyristor' | 'regulator' | 'diode';
   isSelected?: boolean;
   onPinClick?: (pinName: string, worldPos: THREE.Vector3) => void;
   hoveredPin?: string | null;
@@ -17,27 +18,32 @@ export interface TransistorTO220_3DProps {
 /**
  * Hardware-grade TO-220 Power Package 3D Model
  * Metallic heatsink tab with mounting hole, molded black epoxy body,
- * laser-etched silkscreen, and 3 robust metallic leads at 2.54mm pitch.
+ * laser-etched silkscreen, and 2, 3, or 5 robust metallic leads at 2.54mm pitch.
  */
 export function TransistorTO220_3D({
   position = [0, 0, 0],
   rotation = [0, 0, 0],
   partName = 'IRF540N',
   pinLabels = ['G', 'D', 'S'],
+  deviceCategory,
   isSelected = false,
   onPinClick,
   hoveredPin,
   onHoverPin,
 }: TransistorTO220_3DProps) {
+  const safeLabels = pinLabels.length >= 2 ? pinLabels : ['1', '2', '3'];
+  const pinCount = safeLabels.length;
+  const bodyWidth = pinCount >= 5 ? 14.2 : 10.0;
+
   const materials = useMemo(() => {
     return {
       heatsinkTab: new THREE.MeshStandardMaterial({
-        color: '#D1D5DB', // Stamped aluminum / nickel-plated copper tab
+        color: '#D1D5DB',
         metalness: 0.95,
         roughness: 0.2,
       }),
       bodyBlack: new THREE.MeshStandardMaterial({
-        color: isSelected ? '#38BDF8' : '#18181B', // Molded epoxy body
+        color: isSelected ? '#38BDF8' : '#18181B',
         roughness: 0.6,
         metalness: 0.1,
       }),
@@ -52,7 +58,12 @@ export function TransistorTO220_3D({
     };
   }, [isSelected]);
 
-  // Silkscreen texture on front face
+  useEffect(() => {
+    return () => {
+      Object.values(materials).forEach((m) => m.dispose());
+    };
+  }, [materials]);
+
   const silkscreenTexture = useMemo(() => {
     if (typeof document === 'undefined') return null;
     const canvas = document.createElement('canvas');
@@ -72,72 +83,108 @@ export function TransistorTO220_3D({
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.font = 'bold 54px monospace';
-    ctx.fillText(partName.toUpperCase(), 256, 160);
+    ctx.fillText(partName.toUpperCase(), 256, 155, 450);
 
-    ctx.font = '32px monospace';
+    const pUp = partName.toUpperCase();
+    const lblUp = safeLabels.map((l) => l.toUpperCase());
+    const looksLikeIgbt =
+      deviceCategory === 'igbt' ||
+      (lblUp.includes('C') && lblUp.includes('E') && lblUp.includes('G')) ||
+      /IGBT|IRG4|IRG7|STGW|STGF|IKW|IKZ|FGA|FGH|FGD|HGTG|NGTB|IXGH|RJH|APT\d+GF|CM\d+DY|FF\d+R|FS\d+R|SKM/.test(pUp);
+    const looksLikeBjt = deviceCategory === 'bjt' || (lblUp.includes('B') && lblUp.includes('C') && lblUp.includes('E'));
+    const looksLikeThyristor =
+      deviceCategory === 'thyristor' || lblUp.includes('A1') || (lblUp.includes('A') && lblUp.includes('K') && lblUp.includes('G'));
+
+    ctx.font = '30px monospace';
     ctx.fillStyle = '#94A3B8';
-    ctx.fillText('HEXFET POWER', 256, 250);
+    const subTitle =
+      deviceCategory === 'diode' || pinCount === 2
+        ? 'POWER SCHOTTKY'
+        : pinCount >= 5
+        ? 'SWITCHING REG TO-220-5'
+        : deviceCategory === 'regulator' || safeLabels[0] === 'IN'
+        ? 'LINEAR REGULATOR'
+        : looksLikeIgbt
+        ? pinCount === 4
+          ? '4-PIN KELVIN IGBT'
+          : 'IGBT POWER'
+        : looksLikeBjt
+        ? 'BJT POWER'
+        : looksLikeThyristor
+        ? 'THYRISTOR / SCR'
+        : pinCount === 4
+        ? '4-PIN SiC MOSFET'
+        : 'HEXFET POWER';
+    ctx.fillText(subTitle, 256, 245, 450);
 
-    // Pinout labels
-    ctx.font = 'bold 56px monospace';
-    ctx.fillStyle = '#38BDF8';
-    ctx.fillText(pinLabels[0], 95, 410);
-    ctx.fillStyle = '#F59E0B';
-    ctx.fillText(pinLabels[1], 256, 410);
-    ctx.fillStyle = '#10B981';
-    ctx.fillText(pinLabels[2], 417, 410);
+    const colors = ['#38BDF8', '#F59E0B', '#10B981', '#EC4899', '#A855F7'];
+    ctx.font = `bold ${pinCount >= 5 ? 36 : pinCount === 4 ? 42 : 52}px monospace`;
+    safeLabels.forEach((lbl, idx) => {
+      const px = ((idx + 0.5) / pinCount) * 460 + 26;
+      ctx.fillStyle = colors[idx % colors.length];
+      ctx.fillText(lbl, px, 410, 440 / pinCount);
+    });
 
     const texture = new THREE.CanvasTexture(canvas);
     texture.needsUpdate = true;
     return texture;
-  }, [partName, pinLabels]);
+  }, [partName, safeLabels, pinCount, deviceCategory]);
 
-  // 3 Pins at standard 2.54mm breadboard pitch: Pin 1 at -2.54, Pin 2 at 0, Pin 3 at 2.54
-  // Standard TO-220 body: 10mm wide x 9mm high x 4.5mm deep, centered at y = 6.5
-  // Tab extends from y = 11.0 to y = 17.0 (height 6mm)
-  const pins = [
-    { name: pinLabels[0].toLowerCase(), label: pinLabels[0], x: -2.54 },
-    { name: pinLabels[1].toLowerCase(), label: pinLabels[1], x: 0 },
-    { name: pinLabels[2].toLowerCase(), label: pinLabels[2], x: 2.54 },
-  ];
+  useEffect(() => {
+    return () => {
+      silkscreenTexture?.dispose();
+    };
+  }, [silkscreenTexture]);
+
+  const pins = useMemo(() => {
+    if (pinCount === 2) {
+      return [
+        { name: safeLabels[0].toLowerCase(), label: safeLabels[0], x: -2.54 },
+        { name: safeLabels[1].toLowerCase(), label: safeLabels[1], x: 2.54 },
+      ];
+    }
+    const startX = -((pinCount - 1) * 2.54) / 2;
+    return safeLabels.map((lbl, idx) => ({
+      name: lbl.toLowerCase(),
+      label: lbl,
+      x: startX + idx * 2.54,
+    }));
+  }, [safeLabels, pinCount]);
 
   return (
     <group position={position} rotation={rotation}>
-      {/* 1. Metal Heatsink Backplate & Tab (10.2mm x 15mm x 1.3mm) with hole */}
+      {/* 1. Metal Heatsink Backplate & Tab with Mounting Hole */}
       <mesh position={[0, 9.5, -2.2]} material={materials.heatsinkTab} castShadow>
-        <boxGeometry args={[10.2, 15.0, 1.3]} />
+        <boxGeometry args={[bodyWidth + 0.2, 15.0, 1.3]} />
       </mesh>
-      {/* Tab Mounting Hole (3.6mm dia) */}
       <mesh position={[0, 14.5, -2.2]} rotation={[Math.PI / 2, 0, 0]}>
         <cylinderGeometry args={[1.8, 1.8, 1.35, 24]} />
         <meshBasicMaterial color="#090D16" />
       </mesh>
 
-      {/* 2. Molded Black Epoxy Lower Body (10.0mm x 9.0mm x 3.2mm) */}
+      {/* 2. Molded Black Epoxy Lower Body */}
       <mesh position={[0, 6.5, 0.0]} material={materials.bodyBlack} castShadow>
-        <boxGeometry args={[10.0, 9.0, 3.2]} />
+        <boxGeometry args={[bodyWidth, 9.0, 3.2]} />
       </mesh>
 
       {/* 3. Laser-etched Silkscreen on Front Face */}
       {silkscreenTexture && (
         <mesh position={[0, 6.5, 1.62]}>
-          <planeGeometry args={[9.4, 8.4]} />
+          <planeGeometry args={[bodyWidth - 0.6, 8.4]} />
           <meshBasicMaterial map={silkscreenTexture} />
         </mesh>
       )}
 
-      {/* 4. 3 Robust Rectangular Metallic Leads entering body at y = 4.0 and extending into breadboard (z = 0) */}
+      {/* 4. Robust Rectangular Metallic Leads entering body at y = 4.0 and extending into breadboard */}
       {pins.map((p) => {
-        const isHovered = hoveredPin === p.name || hoveredPin === p.label || (hoveredPin && hoveredPin.toLowerCase() === p.name);
+        const isHovered = hoveredPin === p.name || hoveredPin === p.label || Boolean(hoveredPin && hoveredPin.toLowerCase() === p.name);
 
         return (
           <group key={p.name}>
-            {/* Lead shank extending from y = 4.0 down into breadboard to y = -7.0 */}
             <mesh position={[p.x, -1.5, 0.0]} material={materials.silverLead}>
               <boxGeometry args={[0.7, 11.0, 0.5]} />
             </mesh>
 
-            {/* Interactive Pin with Generous Hit-Sphere & Hover Highlight Ring */}
             <group position={[p.x, 0, 0.0]}>
               <mesh material={isHovered ? materials.pinHover : materials.silverLead}>
                 <sphereGeometry args={[isHovered ? 0.9 : 0.6, 12, 12]} />
@@ -148,7 +195,6 @@ export function TransistorTO220_3D({
                   <meshBasicMaterial color="#38BDF8" side={THREE.DoubleSide} />
                 </mesh>
               )}
-              {/* Invisible Hit-Sphere */}
               <mesh
                 renderOrder={100}
                 onPointerDown={(e) => {

@@ -18,6 +18,7 @@ export * from './16-measuring-instruments';
 export * from './17-electric-motors';
 
 import { ComponentTaxonomyEntry } from './types';
+import { enforceCatalogDatasheetStandard } from '../../../datasheets/catalog-datasheet-resolver';
 import { RESISTOR_TAXONOMY_ENTRIES } from './01-resistors';
 import { CAPACITOR_TAXONOMY_ENTRIES } from './02-capacitors';
 import { INDUCTOR_TAXONOMY_ENTRIES } from './03-inductors';
@@ -58,6 +59,7 @@ export const MASTER_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
 
 const taxonomyIdMap = new Map<string, ComponentTaxonomyEntry>();
 MASTER_TAXONOMY_ENTRIES.forEach((entry) => {
+  enforceCatalogDatasheetStandard(entry);
   taxonomyIdMap.set(entry.templateId, entry);
 });
 

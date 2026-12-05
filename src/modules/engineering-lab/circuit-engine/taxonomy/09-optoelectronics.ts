@@ -2091,10 +2091,10 @@ export const OPTO_SECTION_02_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "R_A", "x": -20, "y": -10, "pinType": "passive"},
-      {"id": "2", "name": "G_A", "x": -20, "y": 10, "pinType": "passive"},
-      {"id": "3", "name": "B_A", "x": 20, "y": 10, "pinType": "passive"},
-      {"id": "4", "name": "COM_K", "x": 20, "y": -10, "pinType": "passive"}
+      {"id": "1", "name": "R_A", "x": 20, "y": -10, "pinType": "passive"},
+      {"id": "2", "name": "G_A", "x": 20, "y": 10, "pinType": "passive"},
+      {"id": "3", "name": "B_A", "x": -20, "y": 10, "pinType": "passive"},
+      {"id": "4", "name": "COM_K", "x": -20, "y": -10, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "SMD",
@@ -2177,10 +2177,10 @@ export const OPTO_SECTION_02_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "R_A", "x": -20, "y": -10, "pinType": "passive"},
-      {"id": "2", "name": "G_A", "x": -20, "y": 10, "pinType": "passive"},
-      {"id": "3", "name": "B_A", "x": 20, "y": 10, "pinType": "passive"},
-      {"id": "4", "name": "COM_K", "x": 20, "y": -10, "pinType": "passive"}
+      {"id": "1", "name": "R_A", "x": 20, "y": -10, "pinType": "passive"},
+      {"id": "2", "name": "G_A", "x": 20, "y": 10, "pinType": "passive"},
+      {"id": "3", "name": "B_A", "x": -20, "y": 10, "pinType": "passive"},
+      {"id": "4", "name": "COM_K", "x": -20, "y": -10, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "SMD",
@@ -3130,14 +3130,14 @@ export const OPTO_SECTION_03_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "NC", "x": -25, "y": -20, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -25, "y": -7, "pinType": "passive"},
-      {"id": "3", "name": "K", "x": -25, "y": 7, "pinType": "passive"},
-      {"id": "4", "name": "NC", "x": -25, "y": 20, "pinType": "passive"},
-      {"id": "5", "name": "GND", "x": 25, "y": 20, "pinType": "power"},
-      {"id": "6", "name": "VO", "x": 25, "y": 7, "pinType": "output"},
-      {"id": "7", "name": "VE", "x": 25, "y": -7, "pinType": "input"},
-      {"id": "8", "name": "VCC", "x": 25, "y": -20, "pinType": "power"}
+      {"id": "1", "name": "NC", "x": 25, "y": -20, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 25, "y": -7, "pinType": "passive"},
+      {"id": "3", "name": "K", "x": 25, "y": 7, "pinType": "passive"},
+      {"id": "4", "name": "NC", "x": 25, "y": 20, "pinType": "passive"},
+      {"id": "5", "name": "GND", "x": -25, "y": 20, "pinType": "power"},
+      {"id": "6", "name": "VO", "x": -25, "y": 7, "pinType": "output"},
+      {"id": "7", "name": "VE", "x": -25, "y": -7, "pinType": "input"},
+      {"id": "8", "name": "VCC", "x": -25, "y": -20, "pinType": "power"}
     ],
     "physicalSpec": {
       "packageType": "SMD",
@@ -3226,14 +3226,14 @@ export const OPTO_SECTION_03_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "NC", "x": -25, "y": -20, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -25, "y": -7, "pinType": "passive"},
-      {"id": "3", "name": "K", "x": -25, "y": 7, "pinType": "passive"},
-      {"id": "4", "name": "NC", "x": -25, "y": 20, "pinType": "passive"},
-      {"id": "5", "name": "GND", "x": 25, "y": 20, "pinType": "power"},
-      {"id": "6", "name": "VO", "x": 25, "y": 7, "pinType": "output"},
-      {"id": "7", "name": "VE", "x": 25, "y": -7, "pinType": "input"},
-      {"id": "8", "name": "VCC", "x": 25, "y": -20, "pinType": "power"}
+      {"id": "1", "name": "NC", "x": 25, "y": -20, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 25, "y": -7, "pinType": "passive"},
+      {"id": "3", "name": "K", "x": 25, "y": 7, "pinType": "passive"},
+      {"id": "4", "name": "NC", "x": 25, "y": 20, "pinType": "passive"},
+      {"id": "5", "name": "GND", "x": -25, "y": 20, "pinType": "power"},
+      {"id": "6", "name": "VO", "x": -25, "y": 7, "pinType": "output"},
+      {"id": "7", "name": "VE", "x": -25, "y": -7, "pinType": "input"},
+      {"id": "8", "name": "VCC", "x": -25, "y": -20, "pinType": "power"}
     ],
     "physicalSpec": {
       "packageType": "SMD",
@@ -3295,7 +3295,7 @@ export const OPTO_SECTION_03_ENTRIES: ComponentTaxonomyEntry[] = [
     "simulationStatus": "behavioral",
     "packageType": "SMD",
     "mountingType": "SMD",
-    "footprint": "DIP-16_Opto",
+    "footprint": "SOP-16_Opto",
     "defaultValue": "Titan Micro TM1814 4-Channel Single-Wire RGBW Controller SOP-16",
     "defaultParams": {
       "id": "tm1814_driver_sop16",
@@ -3306,7 +3306,7 @@ export const OPTO_SECTION_03_ENTRIES: ComponentTaxonomyEntry[] = [
       "if": 30,
       "protocol": "NZR 4-Channel",
       "pins": 16,
-      "pkg": "DIP-16_Opto",
+      "pkg": "SOP-16_Opto",
       "mt": "SMD"
     },
     "datasheetRatings": {
@@ -3318,31 +3318,31 @@ export const OPTO_SECTION_03_ENTRIES: ComponentTaxonomyEntry[] = [
       "if": 30,
       "protocol": "NZR 4-Channel",
       "pins": 16,
-      "pkg": "DIP-16_Opto",
+      "pkg": "SOP-16_Opto",
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "A1", "x": -30, "y": -42, "pinType": "passive"},
-      {"id": "2", "name": "K1", "x": -30, "y": -30, "pinType": "passive"},
-      {"id": "3", "name": "A2", "x": -30, "y": -18, "pinType": "passive"},
-      {"id": "4", "name": "K2", "x": -30, "y": -6, "pinType": "passive"},
-      {"id": "5", "name": "A3", "x": -30, "y": 6, "pinType": "passive"},
-      {"id": "6", "name": "K3", "x": -30, "y": 18, "pinType": "passive"},
-      {"id": "7", "name": "A4", "x": -30, "y": 30, "pinType": "passive"},
-      {"id": "8", "name": "K4", "x": -30, "y": 42, "pinType": "passive"},
-      {"id": "9", "name": "E4", "x": 30, "y": 42, "pinType": "passive"},
-      {"id": "10", "name": "C4", "x": 30, "y": 30, "pinType": "passive"},
-      {"id": "11", "name": "E3", "x": 30, "y": 18, "pinType": "passive"},
-      {"id": "12", "name": "C3", "x": 30, "y": 6, "pinType": "passive"},
-      {"id": "13", "name": "E2", "x": 30, "y": -6, "pinType": "passive"},
-      {"id": "14", "name": "C2", "x": 30, "y": -18, "pinType": "passive"},
-      {"id": "15", "name": "E1", "x": 30, "y": -30, "pinType": "passive"},
-      {"id": "16", "name": "C1", "x": 30, "y": -42, "pinType": "passive"}
+      {"id": "1", "name": "A1", "x": 30, "y": -42, "pinType": "passive"},
+      {"id": "2", "name": "K1", "x": 30, "y": -30, "pinType": "passive"},
+      {"id": "3", "name": "A2", "x": 30, "y": -18, "pinType": "passive"},
+      {"id": "4", "name": "K2", "x": 30, "y": -6, "pinType": "passive"},
+      {"id": "5", "name": "A3", "x": 30, "y": 6, "pinType": "passive"},
+      {"id": "6", "name": "K3", "x": 30, "y": 18, "pinType": "passive"},
+      {"id": "7", "name": "A4", "x": 30, "y": 30, "pinType": "passive"},
+      {"id": "8", "name": "K4", "x": 30, "y": 42, "pinType": "passive"},
+      {"id": "9", "name": "E4", "x": -30, "y": 42, "pinType": "passive"},
+      {"id": "10", "name": "C4", "x": -30, "y": 30, "pinType": "passive"},
+      {"id": "11", "name": "E3", "x": -30, "y": 18, "pinType": "passive"},
+      {"id": "12", "name": "C3", "x": -30, "y": 6, "pinType": "passive"},
+      {"id": "13", "name": "E2", "x": -30, "y": -6, "pinType": "passive"},
+      {"id": "14", "name": "C2", "x": -30, "y": -18, "pinType": "passive"},
+      {"id": "15", "name": "E1", "x": -30, "y": -30, "pinType": "passive"},
+      {"id": "16", "name": "C1", "x": -30, "y": -42, "pinType": "passive"}
     ],
     "physicalSpec": {
-      "packageType": "THT",
-      "packageCode": "DIP-16_Opto",
-      "mountingType": "THT",
+      "packageType": "SMD",
+      "packageCode": "SOP-16_Opto",
+      "mountingType": "SMD",
       "placementClass": "ic-dip",
       "pinPitchMm": 2.54,
       "dimensionsMm": {
@@ -3361,28 +3361,28 @@ export const OPTO_SECTION_03_ENTRIES: ComponentTaxonomyEntry[] = [
         "margin": 0.5
       },
       "pads": [
-        {"pinId": "1", "pinNumber": 1, "xMm": -3.81, "yMm": -8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "2", "pinNumber": 2, "xMm": -3.81, "yMm": -6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "3", "pinNumber": 3, "xMm": -3.81, "yMm": -3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "4", "pinNumber": 4, "xMm": -3.81, "yMm": -1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "5", "pinNumber": 5, "xMm": -3.81, "yMm": 1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "6", "pinNumber": 6, "xMm": -3.81, "yMm": 3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "7", "pinNumber": 7, "xMm": -3.81, "yMm": 6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "8", "pinNumber": 8, "xMm": -3.81, "yMm": 8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "9", "pinNumber": 9, "xMm": 3.81, "yMm": 8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "10", "pinNumber": 10, "xMm": 3.81, "yMm": 6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "11", "pinNumber": 11, "xMm": 3.81, "yMm": 3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "12", "pinNumber": 12, "xMm": 3.81, "yMm": 1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "13", "pinNumber": 13, "xMm": 3.81, "yMm": -1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "14", "pinNumber": 14, "xMm": 3.81, "yMm": -3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "15", "pinNumber": 15, "xMm": 3.81, "yMm": -6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "16", "pinNumber": 16, "xMm": 3.81, "yMm": -8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"}
+        {"pinId": "1", "pinNumber": 1, "xMm": -3.81, "yMm": -8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "2", "pinNumber": 2, "xMm": -3.81, "yMm": -6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "3", "pinNumber": 3, "xMm": -3.81, "yMm": -3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "4", "pinNumber": 4, "xMm": -3.81, "yMm": -1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "5", "pinNumber": 5, "xMm": -3.81, "yMm": 1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "6", "pinNumber": 6, "xMm": -3.81, "yMm": 3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "7", "pinNumber": 7, "xMm": -3.81, "yMm": 6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "8", "pinNumber": 8, "xMm": -3.81, "yMm": 8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "9", "pinNumber": 9, "xMm": 3.81, "yMm": 8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "10", "pinNumber": 10, "xMm": 3.81, "yMm": 6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "11", "pinNumber": 11, "xMm": 3.81, "yMm": 3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "12", "pinNumber": 12, "xMm": 3.81, "yMm": 1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "13", "pinNumber": 13, "xMm": 3.81, "yMm": -1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "14", "pinNumber": 14, "xMm": 3.81, "yMm": -3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "15", "pinNumber": 15, "xMm": 3.81, "yMm": -6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "16", "pinNumber": 16, "xMm": 3.81, "yMm": -8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"}
       ]
     },
     "width": 80,
     "height": 60,
     "symbolSvg": "led",
-    "description": "Titan Micro TM1814 4-Channel Single-Wire RGBW Controller SOP-16. Package: DIP-16_Opto."
+    "description": "Titan Micro TM1814 4-Channel Single-Wire RGBW Controller SOP-16. Package: SOP-16_Opto."
   },
 ];
 
@@ -4271,8 +4271,8 @@ export const OPTO_SECTION_05_ENTRIES: ComponentTaxonomyEntry[] = [
     "source": "IPC / Manufacturer Datasheet",
     "simulationModel": "Optoelectronic Behavioral Diode/Display Simulation Model",
     "simulationStatus": "behavioral",
-    "packageType": "THT",
-    "mountingType": "THT",
+    "packageType": "SMD",
+    "mountingType": "SMD",
     "footprint": "LED_Star_20mm",
     "defaultValue": "1W Cool White High-Power LED on 20mm Star PCB",
     "defaultParams": {
@@ -4357,8 +4357,8 @@ export const OPTO_SECTION_05_ENTRIES: ComponentTaxonomyEntry[] = [
     "source": "IPC / Manufacturer Datasheet",
     "simulationModel": "Optoelectronic Behavioral Diode/Display Simulation Model",
     "simulationStatus": "behavioral",
-    "packageType": "THT",
-    "mountingType": "THT",
+    "packageType": "SMD",
+    "mountingType": "SMD",
     "footprint": "LED_Star_20mm",
     "defaultValue": "1W Warm White High-Power LED on 20mm Star PCB",
     "defaultParams": {
@@ -4443,8 +4443,8 @@ export const OPTO_SECTION_05_ENTRIES: ComponentTaxonomyEntry[] = [
     "source": "IPC / Manufacturer Datasheet",
     "simulationModel": "Optoelectronic Behavioral Diode/Display Simulation Model",
     "simulationStatus": "behavioral",
-    "packageType": "THT",
-    "mountingType": "THT",
+    "packageType": "SMD",
+    "mountingType": "SMD",
     "footprint": "LED_Star_20mm",
     "defaultValue": "3W Cool White High-Power LED on 20mm Star PCB",
     "defaultParams": {
@@ -4529,8 +4529,8 @@ export const OPTO_SECTION_05_ENTRIES: ComponentTaxonomyEntry[] = [
     "source": "IPC / Manufacturer Datasheet",
     "simulationModel": "Optoelectronic Behavioral Diode/Display Simulation Model",
     "simulationStatus": "behavioral",
-    "packageType": "THT",
-    "mountingType": "THT",
+    "packageType": "SMD",
+    "mountingType": "SMD",
     "footprint": "LED_Star_20mm",
     "defaultValue": "3W Royal Blue Actinic Coral LED 450nm Star PCB",
     "defaultParams": {
@@ -4615,8 +4615,8 @@ export const OPTO_SECTION_05_ENTRIES: ComponentTaxonomyEntry[] = [
     "source": "IPC / Manufacturer Datasheet",
     "simulationModel": "Optoelectronic Behavioral Diode/Display Simulation Model",
     "simulationStatus": "behavioral",
-    "packageType": "THT",
-    "mountingType": "THT",
+    "packageType": "SMD",
+    "mountingType": "SMD",
     "footprint": "LED_Star_20mm",
     "defaultValue": "3W Plant-Grow Deep Red LED 660nm Star PCB",
     "defaultParams": {
@@ -5134,8 +5134,8 @@ export const OPTO_SECTION_06_ENTRIES: ComponentTaxonomyEntry[] = [
     "source": "IPC / Manufacturer Datasheet",
     "simulationModel": "Optoelectronic Behavioral Diode/Display Simulation Model",
     "simulationStatus": "behavioral",
-    "packageType": "THT",
-    "mountingType": "THT",
+    "packageType": "SMD",
+    "mountingType": "SMD",
     "footprint": "LED_Star_20mm",
     "defaultValue": "5W Round COB LED Array 28mm Aluminium Substrate",
     "defaultParams": {
@@ -5218,8 +5218,8 @@ export const OPTO_SECTION_06_ENTRIES: ComponentTaxonomyEntry[] = [
     "source": "IPC / Manufacturer Datasheet",
     "simulationModel": "Optoelectronic Behavioral Diode/Display Simulation Model",
     "simulationStatus": "behavioral",
-    "packageType": "THT",
-    "mountingType": "THT",
+    "packageType": "SMD",
+    "mountingType": "SMD",
     "footprint": "LED_Star_20mm",
     "defaultValue": "10W Square COB LED Array 20x20mm 12V DC",
     "defaultParams": {
@@ -5302,8 +5302,8 @@ export const OPTO_SECTION_06_ENTRIES: ComponentTaxonomyEntry[] = [
     "source": "IPC / Manufacturer Datasheet",
     "simulationModel": "Optoelectronic Behavioral Diode/Display Simulation Model",
     "simulationStatus": "behavioral",
-    "packageType": "THT",
-    "mountingType": "THT",
+    "packageType": "SMD",
+    "mountingType": "SMD",
     "footprint": "LED_Star_20mm",
     "defaultValue": "20W High-Intensity COB LED Module 32V",
     "defaultParams": {
@@ -5386,8 +5386,8 @@ export const OPTO_SECTION_06_ENTRIES: ComponentTaxonomyEntry[] = [
     "source": "IPC / Manufacturer Datasheet",
     "simulationModel": "Optoelectronic Behavioral Diode/Display Simulation Model",
     "simulationStatus": "behavioral",
-    "packageType": "THT",
-    "mountingType": "THT",
+    "packageType": "SMD",
+    "mountingType": "SMD",
     "footprint": "LED_Star_20mm",
     "defaultValue": "30W Industrial Floodlight COB LED Module",
     "defaultParams": {
@@ -5470,8 +5470,8 @@ export const OPTO_SECTION_06_ENTRIES: ComponentTaxonomyEntry[] = [
     "source": "IPC / Manufacturer Datasheet",
     "simulationModel": "Optoelectronic Behavioral Diode/Display Simulation Model",
     "simulationStatus": "behavioral",
-    "packageType": "THT",
-    "mountingType": "THT",
+    "packageType": "SMD",
+    "mountingType": "SMD",
     "footprint": "LED_Star_20mm",
     "defaultValue": "50W Commercial High-Bay COB LED Module",
     "defaultParams": {
@@ -5554,8 +5554,8 @@ export const OPTO_SECTION_06_ENTRIES: ComponentTaxonomyEntry[] = [
     "source": "IPC / Manufacturer Datasheet",
     "simulationModel": "Optoelectronic Behavioral Diode/Display Simulation Model",
     "simulationStatus": "behavioral",
-    "packageType": "THT",
-    "mountingType": "THT",
+    "packageType": "SMD",
+    "mountingType": "SMD",
     "footprint": "LED_Star_20mm",
     "defaultValue": "100W Stadium/High-Mast COB LED Array",
     "defaultParams": {
@@ -5638,8 +5638,8 @@ export const OPTO_SECTION_06_ENTRIES: ComponentTaxonomyEntry[] = [
     "source": "IPC / Manufacturer Datasheet",
     "simulationModel": "Optoelectronic Behavioral Diode/Display Simulation Model",
     "simulationStatus": "behavioral",
-    "packageType": "THT",
-    "mountingType": "THT",
+    "packageType": "SMD",
+    "mountingType": "SMD",
     "footprint": "LED_Star_20mm",
     "defaultValue": "Bridgelux Vero 18 Array High-CRI Commercial Lighting COB",
     "defaultParams": {
@@ -5722,8 +5722,8 @@ export const OPTO_SECTION_06_ENTRIES: ComponentTaxonomyEntry[] = [
     "source": "IPC / Manufacturer Datasheet",
     "simulationModel": "Optoelectronic Behavioral Diode/Display Simulation Model",
     "simulationStatus": "behavioral",
-    "packageType": "THT",
-    "mountingType": "THT",
+    "packageType": "SMD",
+    "mountingType": "SMD",
     "footprint": "LED_Star_20mm",
     "defaultValue": "Cree XLamp CXA1512 High-Density Multi-Die COB",
     "defaultParams": {
@@ -8117,10 +8117,10 @@ export const OPTO_SECTION_08_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "R_A", "x": -20, "y": -10, "pinType": "passive"},
-      {"id": "2", "name": "G_A", "x": -20, "y": 10, "pinType": "passive"},
-      {"id": "3", "name": "B_A", "x": 20, "y": 10, "pinType": "passive"},
-      {"id": "4", "name": "COM_K", "x": 20, "y": -10, "pinType": "passive"}
+      {"id": "1", "name": "R_A", "x": 20, "y": -10, "pinType": "passive"},
+      {"id": "2", "name": "G_A", "x": 20, "y": 10, "pinType": "passive"},
+      {"id": "3", "name": "B_A", "x": -20, "y": 10, "pinType": "passive"},
+      {"id": "4", "name": "COM_K", "x": -20, "y": -10, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "SMD",
@@ -8205,10 +8205,10 @@ export const OPTO_SECTION_08_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "R_A", "x": -20, "y": -10, "pinType": "passive"},
-      {"id": "2", "name": "G_A", "x": -20, "y": 10, "pinType": "passive"},
-      {"id": "3", "name": "B_A", "x": 20, "y": 10, "pinType": "passive"},
-      {"id": "4", "name": "COM_K", "x": 20, "y": -10, "pinType": "passive"}
+      {"id": "1", "name": "R_A", "x": 20, "y": -10, "pinType": "passive"},
+      {"id": "2", "name": "G_A", "x": 20, "y": 10, "pinType": "passive"},
+      {"id": "3", "name": "B_A", "x": -20, "y": 10, "pinType": "passive"},
+      {"id": "4", "name": "COM_K", "x": -20, "y": -10, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "SMD",
@@ -9921,8 +9921,8 @@ export const OPTO_SECTION_09_ENTRIES: ComponentTaxonomyEntry[] = [
     "source": "IPC / Manufacturer Datasheet",
     "simulationModel": "Optoelectronic Behavioral Diode/Display Simulation Model",
     "simulationStatus": "behavioral",
-    "packageType": "THT",
-    "mountingType": "THT",
+    "packageType": "SMD",
+    "mountingType": "SMD",
     "footprint": "LED_Star_20mm",
     "defaultValue": "3W 850nm High-Power Night-Vision Surveillance Star LED",
     "defaultParams": {
@@ -10005,8 +10005,8 @@ export const OPTO_SECTION_09_ENTRIES: ComponentTaxonomyEntry[] = [
     "source": "IPC / Manufacturer Datasheet",
     "simulationModel": "Optoelectronic Behavioral Diode/Display Simulation Model",
     "simulationStatus": "behavioral",
-    "packageType": "THT",
-    "mountingType": "THT",
+    "packageType": "SMD",
+    "mountingType": "SMD",
     "footprint": "LED_Star_20mm",
     "defaultValue": "3W 940nm Stealth Covert Surveillance IR Star LED",
     "defaultParams": {
@@ -10171,8 +10171,8 @@ export const OPTO_SECTION_09_ENTRIES: ComponentTaxonomyEntry[] = [
     "source": "IPC / Manufacturer Datasheet",
     "simulationModel": "Optoelectronic Behavioral Diode/Display Simulation Model",
     "simulationStatus": "behavioral",
-    "packageType": "THT",
-    "mountingType": "THT",
+    "packageType": "SMD",
+    "mountingType": "SMD",
     "footprint": "LED_Star_20mm",
     "defaultValue": "48-LED 850nm High-Density CCTV Camera Illuminator Board",
     "defaultParams": {
@@ -10335,8 +10335,8 @@ export const OPTO_SECTION_09_ENTRIES: ComponentTaxonomyEntry[] = [
     "source": "IPC / Manufacturer Datasheet",
     "simulationModel": "Optoelectronic Behavioral Diode/Display Simulation Model",
     "simulationStatus": "behavioral",
-    "packageType": "THT",
-    "mountingType": "THT",
+    "packageType": "SMD",
+    "mountingType": "SMD",
     "footprint": "LED_Star_20mm",
     "defaultValue": "SWIR 1050nm-1650nm Broadband Hyperspectral Emitter",
     "defaultParams": {
@@ -10830,8 +10830,8 @@ export const OPTO_SECTION_10_ENTRIES: ComponentTaxonomyEntry[] = [
     "source": "IPC / Manufacturer Datasheet",
     "simulationModel": "Optoelectronic Behavioral Diode/Display Simulation Model",
     "simulationStatus": "behavioral",
-    "packageType": "THT",
-    "mountingType": "THT",
+    "packageType": "SMD",
+    "mountingType": "SMD",
     "footprint": "LED_Star_20mm",
     "defaultValue": "3W UV-A 365nm Forensic & NDT Inspection Star LED",
     "defaultParams": {
@@ -11435,10 +11435,10 @@ export const OPTO_SECTION_10_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "R_A", "x": -20, "y": -10, "pinType": "passive"},
-      {"id": "2", "name": "G_A", "x": -20, "y": 10, "pinType": "passive"},
-      {"id": "3", "name": "B_A", "x": 20, "y": 10, "pinType": "passive"},
-      {"id": "4", "name": "COM_K", "x": 20, "y": -10, "pinType": "passive"}
+      {"id": "1", "name": "R_A", "x": 20, "y": -10, "pinType": "passive"},
+      {"id": "2", "name": "G_A", "x": 20, "y": 10, "pinType": "passive"},
+      {"id": "3", "name": "B_A", "x": -20, "y": 10, "pinType": "passive"},
+      {"id": "4", "name": "COM_K", "x": -20, "y": -10, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "SMD",
@@ -13908,10 +13908,10 @@ export const OPTO_SECTION_13_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "R_A", "x": -20, "y": -10, "pinType": "passive"},
-      {"id": "2", "name": "G_A", "x": -20, "y": 10, "pinType": "passive"},
-      {"id": "3", "name": "B_A", "x": 20, "y": 10, "pinType": "passive"},
-      {"id": "4", "name": "COM_K", "x": 20, "y": -10, "pinType": "passive"}
+      {"id": "1", "name": "R_A", "x": 20, "y": -10, "pinType": "passive"},
+      {"id": "2", "name": "G_A", "x": 20, "y": 10, "pinType": "passive"},
+      {"id": "3", "name": "B_A", "x": -20, "y": 10, "pinType": "passive"},
+      {"id": "4", "name": "COM_K", "x": -20, "y": -10, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "SMD",
@@ -13996,10 +13996,10 @@ export const OPTO_SECTION_13_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "R_A", "x": -20, "y": -10, "pinType": "passive"},
-      {"id": "2", "name": "G_A", "x": -20, "y": 10, "pinType": "passive"},
-      {"id": "3", "name": "B_A", "x": 20, "y": 10, "pinType": "passive"},
-      {"id": "4", "name": "COM_K", "x": 20, "y": -10, "pinType": "passive"}
+      {"id": "1", "name": "R_A", "x": 20, "y": -10, "pinType": "passive"},
+      {"id": "2", "name": "G_A", "x": 20, "y": 10, "pinType": "passive"},
+      {"id": "3", "name": "B_A", "x": -20, "y": 10, "pinType": "passive"},
+      {"id": "4", "name": "COM_K", "x": -20, "y": -10, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "SMD",
@@ -14565,8 +14565,8 @@ export const OPTO_SECTION_13_ENTRIES: ComponentTaxonomyEntry[] = [
     "source": "IPC / Manufacturer Datasheet",
     "simulationModel": "Optoelectronic Behavioral Diode/Display Simulation Model",
     "simulationStatus": "behavioral",
-    "packageType": "THT",
-    "mountingType": "THT",
+    "packageType": "SMD",
+    "mountingType": "SMD",
     "footprint": "LED_Star_20mm",
     "defaultValue": "850nm 50W High-Density Industrial Heating VCSEL Module",
     "defaultParams": {
@@ -16302,22 +16302,22 @@ export const OPTO_SECTION_15_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A1", "x": -30, "y": -42, "pinType": "passive"},
-      {"id": "2", "name": "K1", "x": -30, "y": -30, "pinType": "passive"},
-      {"id": "3", "name": "A2", "x": -30, "y": -18, "pinType": "passive"},
-      {"id": "4", "name": "K2", "x": -30, "y": -6, "pinType": "passive"},
-      {"id": "5", "name": "A3", "x": -30, "y": 6, "pinType": "passive"},
-      {"id": "6", "name": "K3", "x": -30, "y": 18, "pinType": "passive"},
-      {"id": "7", "name": "A4", "x": -30, "y": 30, "pinType": "passive"},
-      {"id": "8", "name": "K4", "x": -30, "y": 42, "pinType": "passive"},
-      {"id": "9", "name": "E4", "x": 30, "y": 42, "pinType": "passive"},
-      {"id": "10", "name": "C4", "x": 30, "y": 30, "pinType": "passive"},
-      {"id": "11", "name": "E3", "x": 30, "y": 18, "pinType": "passive"},
-      {"id": "12", "name": "C3", "x": 30, "y": 6, "pinType": "passive"},
-      {"id": "13", "name": "E2", "x": 30, "y": -6, "pinType": "passive"},
-      {"id": "14", "name": "C2", "x": 30, "y": -18, "pinType": "passive"},
-      {"id": "15", "name": "E1", "x": 30, "y": -30, "pinType": "passive"},
-      {"id": "16", "name": "C1", "x": 30, "y": -42, "pinType": "passive"}
+      {"id": "1", "name": "A1", "x": 30, "y": -42, "pinType": "passive"},
+      {"id": "2", "name": "K1", "x": 30, "y": -30, "pinType": "passive"},
+      {"id": "3", "name": "A2", "x": 30, "y": -18, "pinType": "passive"},
+      {"id": "4", "name": "K2", "x": 30, "y": -6, "pinType": "passive"},
+      {"id": "5", "name": "A3", "x": 30, "y": 6, "pinType": "passive"},
+      {"id": "6", "name": "K3", "x": 30, "y": 18, "pinType": "passive"},
+      {"id": "7", "name": "A4", "x": 30, "y": 30, "pinType": "passive"},
+      {"id": "8", "name": "K4", "x": 30, "y": 42, "pinType": "passive"},
+      {"id": "9", "name": "E4", "x": -30, "y": 42, "pinType": "passive"},
+      {"id": "10", "name": "C4", "x": -30, "y": 30, "pinType": "passive"},
+      {"id": "11", "name": "E3", "x": -30, "y": 18, "pinType": "passive"},
+      {"id": "12", "name": "C3", "x": -30, "y": 6, "pinType": "passive"},
+      {"id": "13", "name": "E2", "x": -30, "y": -6, "pinType": "passive"},
+      {"id": "14", "name": "C2", "x": -30, "y": -18, "pinType": "passive"},
+      {"id": "15", "name": "E1", "x": -30, "y": -30, "pinType": "passive"},
+      {"id": "16", "name": "C1", "x": -30, "y": -42, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -16494,14 +16494,14 @@ export const OPTO_SECTION_15_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "NC", "x": -25, "y": -20, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -25, "y": -7, "pinType": "passive"},
-      {"id": "3", "name": "K", "x": -25, "y": 7, "pinType": "passive"},
-      {"id": "4", "name": "NC", "x": -25, "y": 20, "pinType": "passive"},
-      {"id": "5", "name": "GND", "x": 25, "y": 20, "pinType": "power"},
-      {"id": "6", "name": "VO", "x": 25, "y": 7, "pinType": "output"},
-      {"id": "7", "name": "VE", "x": 25, "y": -7, "pinType": "input"},
-      {"id": "8", "name": "VCC", "x": 25, "y": -20, "pinType": "power"}
+      {"id": "1", "name": "NC", "x": 25, "y": -20, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 25, "y": -7, "pinType": "passive"},
+      {"id": "3", "name": "K", "x": 25, "y": 7, "pinType": "passive"},
+      {"id": "4", "name": "NC", "x": 25, "y": 20, "pinType": "passive"},
+      {"id": "5", "name": "GND", "x": -25, "y": 20, "pinType": "power"},
+      {"id": "6", "name": "VO", "x": -25, "y": 7, "pinType": "output"},
+      {"id": "7", "name": "VE", "x": -25, "y": -7, "pinType": "input"},
+      {"id": "8", "name": "VCC", "x": -25, "y": -20, "pinType": "power"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -16677,10 +16677,10 @@ export const OPTO_SECTION_16_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -10, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 10, "pinType": "passive"},
-      {"id": "3", "name": "E", "x": 25, "y": 10, "pinType": "passive"},
-      {"id": "4", "name": "C", "x": 25, "y": -10, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -10, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 10, "pinType": "passive"},
+      {"id": "3", "name": "E", "x": -25, "y": 10, "pinType": "passive"},
+      {"id": "4", "name": "C", "x": -25, "y": -10, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -16765,10 +16765,10 @@ export const OPTO_SECTION_16_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -10, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 10, "pinType": "passive"},
-      {"id": "3", "name": "E", "x": 25, "y": 10, "pinType": "passive"},
-      {"id": "4", "name": "C", "x": 25, "y": -10, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -10, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 10, "pinType": "passive"},
+      {"id": "3", "name": "E", "x": -25, "y": 10, "pinType": "passive"},
+      {"id": "4", "name": "C", "x": -25, "y": -10, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "SMD",
@@ -16853,10 +16853,10 @@ export const OPTO_SECTION_16_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -10, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 10, "pinType": "passive"},
-      {"id": "3", "name": "E", "x": 25, "y": 10, "pinType": "passive"},
-      {"id": "4", "name": "C", "x": 25, "y": -10, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -10, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 10, "pinType": "passive"},
+      {"id": "3", "name": "E", "x": -25, "y": 10, "pinType": "passive"},
+      {"id": "4", "name": "C", "x": -25, "y": -10, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -16939,12 +16939,12 @@ export const OPTO_SECTION_16_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -15, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 0, "pinType": "passive"},
-      {"id": "3", "name": "NC", "x": -25, "y": 15, "pinType": "passive"},
-      {"id": "4", "name": "E", "x": 25, "y": 15, "pinType": "passive"},
-      {"id": "5", "name": "C", "x": 25, "y": 0, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": 25, "y": -15, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -15, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 0, "pinType": "passive"},
+      {"id": "3", "name": "NC", "x": 25, "y": 15, "pinType": "passive"},
+      {"id": "4", "name": "E", "x": -25, "y": 15, "pinType": "passive"},
+      {"id": "5", "name": "C", "x": -25, "y": 0, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": -25, "y": -15, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -17029,12 +17029,12 @@ export const OPTO_SECTION_16_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -15, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 0, "pinType": "passive"},
-      {"id": "3", "name": "NC", "x": -25, "y": 15, "pinType": "passive"},
-      {"id": "4", "name": "E", "x": 25, "y": 15, "pinType": "passive"},
-      {"id": "5", "name": "C", "x": 25, "y": 0, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": 25, "y": -15, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -15, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 0, "pinType": "passive"},
+      {"id": "3", "name": "NC", "x": 25, "y": 15, "pinType": "passive"},
+      {"id": "4", "name": "E", "x": -25, "y": 15, "pinType": "passive"},
+      {"id": "5", "name": "C", "x": -25, "y": 0, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": -25, "y": -15, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -17121,12 +17121,12 @@ export const OPTO_SECTION_16_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -15, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 0, "pinType": "passive"},
-      {"id": "3", "name": "NC", "x": -25, "y": 15, "pinType": "passive"},
-      {"id": "4", "name": "E", "x": 25, "y": 15, "pinType": "passive"},
-      {"id": "5", "name": "C", "x": 25, "y": 0, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": 25, "y": -15, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -15, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 0, "pinType": "passive"},
+      {"id": "3", "name": "NC", "x": 25, "y": 15, "pinType": "passive"},
+      {"id": "4", "name": "E", "x": -25, "y": 15, "pinType": "passive"},
+      {"id": "5", "name": "C", "x": -25, "y": 0, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": -25, "y": -15, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -17211,12 +17211,12 @@ export const OPTO_SECTION_16_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -15, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 0, "pinType": "passive"},
-      {"id": "3", "name": "NC", "x": -25, "y": 15, "pinType": "passive"},
-      {"id": "4", "name": "E", "x": 25, "y": 15, "pinType": "passive"},
-      {"id": "5", "name": "C", "x": 25, "y": 0, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": 25, "y": -15, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -15, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 0, "pinType": "passive"},
+      {"id": "3", "name": "NC", "x": 25, "y": 15, "pinType": "passive"},
+      {"id": "4", "name": "E", "x": -25, "y": 15, "pinType": "passive"},
+      {"id": "5", "name": "C", "x": -25, "y": 0, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": -25, "y": -15, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -17303,14 +17303,14 @@ export const OPTO_SECTION_16_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "NC", "x": -25, "y": -20, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -25, "y": -7, "pinType": "passive"},
-      {"id": "3", "name": "K", "x": -25, "y": 7, "pinType": "passive"},
-      {"id": "4", "name": "NC", "x": -25, "y": 20, "pinType": "passive"},
-      {"id": "5", "name": "GND", "x": 25, "y": 20, "pinType": "power"},
-      {"id": "6", "name": "VO", "x": 25, "y": 7, "pinType": "output"},
-      {"id": "7", "name": "VE", "x": 25, "y": -7, "pinType": "input"},
-      {"id": "8", "name": "VCC", "x": 25, "y": -20, "pinType": "power"}
+      {"id": "1", "name": "NC", "x": 25, "y": -20, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 25, "y": -7, "pinType": "passive"},
+      {"id": "3", "name": "K", "x": 25, "y": 7, "pinType": "passive"},
+      {"id": "4", "name": "NC", "x": 25, "y": 20, "pinType": "passive"},
+      {"id": "5", "name": "GND", "x": -25, "y": 20, "pinType": "power"},
+      {"id": "6", "name": "VO", "x": -25, "y": 7, "pinType": "output"},
+      {"id": "7", "name": "VE", "x": -25, "y": -7, "pinType": "input"},
+      {"id": "8", "name": "VCC", "x": -25, "y": -20, "pinType": "power"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -17399,22 +17399,22 @@ export const OPTO_SECTION_16_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A1", "x": -30, "y": -42, "pinType": "passive"},
-      {"id": "2", "name": "K1", "x": -30, "y": -30, "pinType": "passive"},
-      {"id": "3", "name": "A2", "x": -30, "y": -18, "pinType": "passive"},
-      {"id": "4", "name": "K2", "x": -30, "y": -6, "pinType": "passive"},
-      {"id": "5", "name": "A3", "x": -30, "y": 6, "pinType": "passive"},
-      {"id": "6", "name": "K3", "x": -30, "y": 18, "pinType": "passive"},
-      {"id": "7", "name": "A4", "x": -30, "y": 30, "pinType": "passive"},
-      {"id": "8", "name": "K4", "x": -30, "y": 42, "pinType": "passive"},
-      {"id": "9", "name": "E4", "x": 30, "y": 42, "pinType": "passive"},
-      {"id": "10", "name": "C4", "x": 30, "y": 30, "pinType": "passive"},
-      {"id": "11", "name": "E3", "x": 30, "y": 18, "pinType": "passive"},
-      {"id": "12", "name": "C3", "x": 30, "y": 6, "pinType": "passive"},
-      {"id": "13", "name": "E2", "x": 30, "y": -6, "pinType": "passive"},
-      {"id": "14", "name": "C2", "x": 30, "y": -18, "pinType": "passive"},
-      {"id": "15", "name": "E1", "x": 30, "y": -30, "pinType": "passive"},
-      {"id": "16", "name": "C1", "x": 30, "y": -42, "pinType": "passive"}
+      {"id": "1", "name": "A1", "x": 30, "y": -42, "pinType": "passive"},
+      {"id": "2", "name": "K1", "x": 30, "y": -30, "pinType": "passive"},
+      {"id": "3", "name": "A2", "x": 30, "y": -18, "pinType": "passive"},
+      {"id": "4", "name": "K2", "x": 30, "y": -6, "pinType": "passive"},
+      {"id": "5", "name": "A3", "x": 30, "y": 6, "pinType": "passive"},
+      {"id": "6", "name": "K3", "x": 30, "y": 18, "pinType": "passive"},
+      {"id": "7", "name": "A4", "x": 30, "y": 30, "pinType": "passive"},
+      {"id": "8", "name": "K4", "x": 30, "y": 42, "pinType": "passive"},
+      {"id": "9", "name": "E4", "x": -30, "y": 42, "pinType": "passive"},
+      {"id": "10", "name": "C4", "x": -30, "y": 30, "pinType": "passive"},
+      {"id": "11", "name": "E3", "x": -30, "y": 18, "pinType": "passive"},
+      {"id": "12", "name": "C3", "x": -30, "y": 6, "pinType": "passive"},
+      {"id": "13", "name": "E2", "x": -30, "y": -6, "pinType": "passive"},
+      {"id": "14", "name": "C2", "x": -30, "y": -18, "pinType": "passive"},
+      {"id": "15", "name": "E1", "x": -30, "y": -30, "pinType": "passive"},
+      {"id": "16", "name": "C1", "x": -30, "y": -42, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -17512,12 +17512,12 @@ export const OPTO_SECTION_17_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -15, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 0, "pinType": "passive"},
-      {"id": "3", "name": "NC", "x": -25, "y": 15, "pinType": "passive"},
-      {"id": "4", "name": "E", "x": 25, "y": 15, "pinType": "passive"},
-      {"id": "5", "name": "C", "x": 25, "y": 0, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": 25, "y": -15, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -15, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 0, "pinType": "passive"},
+      {"id": "3", "name": "NC", "x": 25, "y": 15, "pinType": "passive"},
+      {"id": "4", "name": "E", "x": -25, "y": 15, "pinType": "passive"},
+      {"id": "5", "name": "C", "x": -25, "y": 0, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": -25, "y": -15, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -17602,12 +17602,12 @@ export const OPTO_SECTION_17_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -15, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 0, "pinType": "passive"},
-      {"id": "3", "name": "NC", "x": -25, "y": 15, "pinType": "passive"},
-      {"id": "4", "name": "E", "x": 25, "y": 15, "pinType": "passive"},
-      {"id": "5", "name": "C", "x": 25, "y": 0, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": 25, "y": -15, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -15, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 0, "pinType": "passive"},
+      {"id": "3", "name": "NC", "x": 25, "y": 15, "pinType": "passive"},
+      {"id": "4", "name": "E", "x": -25, "y": 15, "pinType": "passive"},
+      {"id": "5", "name": "C", "x": -25, "y": 0, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": -25, "y": -15, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -17694,14 +17694,14 @@ export const OPTO_SECTION_17_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "NC", "x": -25, "y": -20, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -25, "y": -7, "pinType": "passive"},
-      {"id": "3", "name": "K", "x": -25, "y": 7, "pinType": "passive"},
-      {"id": "4", "name": "NC", "x": -25, "y": 20, "pinType": "passive"},
-      {"id": "5", "name": "GND", "x": 25, "y": 20, "pinType": "power"},
-      {"id": "6", "name": "VO", "x": 25, "y": 7, "pinType": "output"},
-      {"id": "7", "name": "VE", "x": 25, "y": -7, "pinType": "input"},
-      {"id": "8", "name": "VCC", "x": 25, "y": -20, "pinType": "power"}
+      {"id": "1", "name": "NC", "x": 25, "y": -20, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 25, "y": -7, "pinType": "passive"},
+      {"id": "3", "name": "K", "x": 25, "y": 7, "pinType": "passive"},
+      {"id": "4", "name": "NC", "x": 25, "y": 20, "pinType": "passive"},
+      {"id": "5", "name": "GND", "x": -25, "y": 20, "pinType": "power"},
+      {"id": "6", "name": "VO", "x": -25, "y": 7, "pinType": "output"},
+      {"id": "7", "name": "VE", "x": -25, "y": -7, "pinType": "input"},
+      {"id": "8", "name": "VCC", "x": -25, "y": -20, "pinType": "power"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -17790,14 +17790,14 @@ export const OPTO_SECTION_17_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "NC", "x": -25, "y": -20, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -25, "y": -7, "pinType": "passive"},
-      {"id": "3", "name": "K", "x": -25, "y": 7, "pinType": "passive"},
-      {"id": "4", "name": "NC", "x": -25, "y": 20, "pinType": "passive"},
-      {"id": "5", "name": "GND", "x": 25, "y": 20, "pinType": "power"},
-      {"id": "6", "name": "VO", "x": 25, "y": 7, "pinType": "output"},
-      {"id": "7", "name": "VE", "x": 25, "y": -7, "pinType": "input"},
-      {"id": "8", "name": "VCC", "x": 25, "y": -20, "pinType": "power"}
+      {"id": "1", "name": "NC", "x": 25, "y": -20, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 25, "y": -7, "pinType": "passive"},
+      {"id": "3", "name": "K", "x": 25, "y": 7, "pinType": "passive"},
+      {"id": "4", "name": "NC", "x": 25, "y": 20, "pinType": "passive"},
+      {"id": "5", "name": "GND", "x": -25, "y": 20, "pinType": "power"},
+      {"id": "6", "name": "VO", "x": -25, "y": 7, "pinType": "output"},
+      {"id": "7", "name": "VE", "x": -25, "y": -7, "pinType": "input"},
+      {"id": "8", "name": "VCC", "x": -25, "y": -20, "pinType": "power"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -17886,14 +17886,14 @@ export const OPTO_SECTION_17_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "NC", "x": -25, "y": -20, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -25, "y": -7, "pinType": "passive"},
-      {"id": "3", "name": "K", "x": -25, "y": 7, "pinType": "passive"},
-      {"id": "4", "name": "NC", "x": -25, "y": 20, "pinType": "passive"},
-      {"id": "5", "name": "GND", "x": 25, "y": 20, "pinType": "power"},
-      {"id": "6", "name": "VO", "x": 25, "y": 7, "pinType": "output"},
-      {"id": "7", "name": "VE", "x": 25, "y": -7, "pinType": "input"},
-      {"id": "8", "name": "VCC", "x": 25, "y": -20, "pinType": "power"}
+      {"id": "1", "name": "NC", "x": 25, "y": -20, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 25, "y": -7, "pinType": "passive"},
+      {"id": "3", "name": "K", "x": 25, "y": 7, "pinType": "passive"},
+      {"id": "4", "name": "NC", "x": 25, "y": 20, "pinType": "passive"},
+      {"id": "5", "name": "GND", "x": -25, "y": 20, "pinType": "power"},
+      {"id": "6", "name": "VO", "x": -25, "y": 7, "pinType": "output"},
+      {"id": "7", "name": "VE", "x": -25, "y": -7, "pinType": "input"},
+      {"id": "8", "name": "VCC", "x": -25, "y": -20, "pinType": "power"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -17980,12 +17980,12 @@ export const OPTO_SECTION_17_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -15, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 0, "pinType": "passive"},
-      {"id": "3", "name": "NC", "x": -25, "y": 15, "pinType": "passive"},
-      {"id": "4", "name": "E", "x": 25, "y": 15, "pinType": "passive"},
-      {"id": "5", "name": "C", "x": 25, "y": 0, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": 25, "y": -15, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -15, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 0, "pinType": "passive"},
+      {"id": "3", "name": "NC", "x": 25, "y": 15, "pinType": "passive"},
+      {"id": "4", "name": "E", "x": -25, "y": 15, "pinType": "passive"},
+      {"id": "5", "name": "C", "x": -25, "y": 0, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": -25, "y": -15, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -18073,14 +18073,14 @@ export const OPTO_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "NC", "x": -25, "y": -20, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -25, "y": -7, "pinType": "passive"},
-      {"id": "3", "name": "K", "x": -25, "y": 7, "pinType": "passive"},
-      {"id": "4", "name": "NC", "x": -25, "y": 20, "pinType": "passive"},
-      {"id": "5", "name": "GND", "x": 25, "y": 20, "pinType": "power"},
-      {"id": "6", "name": "VO", "x": 25, "y": 7, "pinType": "output"},
-      {"id": "7", "name": "VE", "x": 25, "y": -7, "pinType": "input"},
-      {"id": "8", "name": "VCC", "x": 25, "y": -20, "pinType": "power"}
+      {"id": "1", "name": "NC", "x": 25, "y": -20, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 25, "y": -7, "pinType": "passive"},
+      {"id": "3", "name": "K", "x": 25, "y": 7, "pinType": "passive"},
+      {"id": "4", "name": "NC", "x": 25, "y": 20, "pinType": "passive"},
+      {"id": "5", "name": "GND", "x": -25, "y": 20, "pinType": "power"},
+      {"id": "6", "name": "VO", "x": -25, "y": 7, "pinType": "output"},
+      {"id": "7", "name": "VE", "x": -25, "y": -7, "pinType": "input"},
+      {"id": "8", "name": "VCC", "x": -25, "y": -20, "pinType": "power"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -18167,14 +18167,14 @@ export const OPTO_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "NC", "x": -25, "y": -20, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -25, "y": -7, "pinType": "passive"},
-      {"id": "3", "name": "K", "x": -25, "y": 7, "pinType": "passive"},
-      {"id": "4", "name": "NC", "x": -25, "y": 20, "pinType": "passive"},
-      {"id": "5", "name": "GND", "x": 25, "y": 20, "pinType": "power"},
-      {"id": "6", "name": "VO", "x": 25, "y": 7, "pinType": "output"},
-      {"id": "7", "name": "VE", "x": 25, "y": -7, "pinType": "input"},
-      {"id": "8", "name": "VCC", "x": 25, "y": -20, "pinType": "power"}
+      {"id": "1", "name": "NC", "x": 25, "y": -20, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 25, "y": -7, "pinType": "passive"},
+      {"id": "3", "name": "K", "x": 25, "y": 7, "pinType": "passive"},
+      {"id": "4", "name": "NC", "x": 25, "y": 20, "pinType": "passive"},
+      {"id": "5", "name": "GND", "x": -25, "y": 20, "pinType": "power"},
+      {"id": "6", "name": "VO", "x": -25, "y": 7, "pinType": "output"},
+      {"id": "7", "name": "VE", "x": -25, "y": -7, "pinType": "input"},
+      {"id": "8", "name": "VCC", "x": -25, "y": -20, "pinType": "power"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -18261,14 +18261,14 @@ export const OPTO_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "NC", "x": -25, "y": -20, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -25, "y": -7, "pinType": "passive"},
-      {"id": "3", "name": "K", "x": -25, "y": 7, "pinType": "passive"},
-      {"id": "4", "name": "NC", "x": -25, "y": 20, "pinType": "passive"},
-      {"id": "5", "name": "GND", "x": 25, "y": 20, "pinType": "power"},
-      {"id": "6", "name": "VO", "x": 25, "y": 7, "pinType": "output"},
-      {"id": "7", "name": "VE", "x": 25, "y": -7, "pinType": "input"},
-      {"id": "8", "name": "VCC", "x": 25, "y": -20, "pinType": "power"}
+      {"id": "1", "name": "NC", "x": 25, "y": -20, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 25, "y": -7, "pinType": "passive"},
+      {"id": "3", "name": "K", "x": 25, "y": 7, "pinType": "passive"},
+      {"id": "4", "name": "NC", "x": 25, "y": 20, "pinType": "passive"},
+      {"id": "5", "name": "GND", "x": -25, "y": 20, "pinType": "power"},
+      {"id": "6", "name": "VO", "x": -25, "y": 7, "pinType": "output"},
+      {"id": "7", "name": "VE", "x": -25, "y": -7, "pinType": "input"},
+      {"id": "8", "name": "VCC", "x": -25, "y": -20, "pinType": "power"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -18353,12 +18353,12 @@ export const OPTO_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -15, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 0, "pinType": "passive"},
-      {"id": "3", "name": "NC", "x": -25, "y": 15, "pinType": "passive"},
-      {"id": "4", "name": "E", "x": 25, "y": 15, "pinType": "passive"},
-      {"id": "5", "name": "C", "x": 25, "y": 0, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": 25, "y": -15, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -15, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 0, "pinType": "passive"},
+      {"id": "3", "name": "NC", "x": 25, "y": 15, "pinType": "passive"},
+      {"id": "4", "name": "E", "x": -25, "y": 15, "pinType": "passive"},
+      {"id": "5", "name": "C", "x": -25, "y": 0, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": -25, "y": -15, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "SMD",
@@ -18441,10 +18441,10 @@ export const OPTO_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -10, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 10, "pinType": "passive"},
-      {"id": "3", "name": "E", "x": 25, "y": 10, "pinType": "passive"},
-      {"id": "4", "name": "C", "x": 25, "y": -10, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -10, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 10, "pinType": "passive"},
+      {"id": "3", "name": "E", "x": -25, "y": 10, "pinType": "passive"},
+      {"id": "4", "name": "C", "x": -25, "y": -10, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "SMD",
@@ -18527,14 +18527,14 @@ export const OPTO_SECTION_18_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "NC", "x": -25, "y": -20, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -25, "y": -7, "pinType": "passive"},
-      {"id": "3", "name": "K", "x": -25, "y": 7, "pinType": "passive"},
-      {"id": "4", "name": "NC", "x": -25, "y": 20, "pinType": "passive"},
-      {"id": "5", "name": "GND", "x": 25, "y": 20, "pinType": "power"},
-      {"id": "6", "name": "VO", "x": 25, "y": 7, "pinType": "output"},
-      {"id": "7", "name": "VE", "x": 25, "y": -7, "pinType": "input"},
-      {"id": "8", "name": "VCC", "x": 25, "y": -20, "pinType": "power"}
+      {"id": "1", "name": "NC", "x": 25, "y": -20, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 25, "y": -7, "pinType": "passive"},
+      {"id": "3", "name": "K", "x": 25, "y": 7, "pinType": "passive"},
+      {"id": "4", "name": "NC", "x": 25, "y": 20, "pinType": "passive"},
+      {"id": "5", "name": "GND", "x": -25, "y": 20, "pinType": "power"},
+      {"id": "6", "name": "VO", "x": -25, "y": 7, "pinType": "output"},
+      {"id": "7", "name": "VE", "x": -25, "y": -7, "pinType": "input"},
+      {"id": "8", "name": "VCC", "x": -25, "y": -20, "pinType": "power"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -18624,14 +18624,14 @@ export const OPTO_SECTION_19_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "NC", "x": -25, "y": -20, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -25, "y": -7, "pinType": "passive"},
-      {"id": "3", "name": "K", "x": -25, "y": 7, "pinType": "passive"},
-      {"id": "4", "name": "NC", "x": -25, "y": 20, "pinType": "passive"},
-      {"id": "5", "name": "GND", "x": 25, "y": 20, "pinType": "power"},
-      {"id": "6", "name": "VO", "x": 25, "y": 7, "pinType": "output"},
-      {"id": "7", "name": "VE", "x": 25, "y": -7, "pinType": "input"},
-      {"id": "8", "name": "VCC", "x": 25, "y": -20, "pinType": "power"}
+      {"id": "1", "name": "NC", "x": 25, "y": -20, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 25, "y": -7, "pinType": "passive"},
+      {"id": "3", "name": "K", "x": 25, "y": 7, "pinType": "passive"},
+      {"id": "4", "name": "NC", "x": 25, "y": 20, "pinType": "passive"},
+      {"id": "5", "name": "GND", "x": -25, "y": 20, "pinType": "power"},
+      {"id": "6", "name": "VO", "x": -25, "y": 7, "pinType": "output"},
+      {"id": "7", "name": "VE", "x": -25, "y": -7, "pinType": "input"},
+      {"id": "8", "name": "VCC", "x": -25, "y": -20, "pinType": "power"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -18718,14 +18718,14 @@ export const OPTO_SECTION_19_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "NC", "x": -25, "y": -20, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -25, "y": -7, "pinType": "passive"},
-      {"id": "3", "name": "K", "x": -25, "y": 7, "pinType": "passive"},
-      {"id": "4", "name": "NC", "x": -25, "y": 20, "pinType": "passive"},
-      {"id": "5", "name": "GND", "x": 25, "y": 20, "pinType": "power"},
-      {"id": "6", "name": "VO", "x": 25, "y": 7, "pinType": "output"},
-      {"id": "7", "name": "VE", "x": 25, "y": -7, "pinType": "input"},
-      {"id": "8", "name": "VCC", "x": 25, "y": -20, "pinType": "power"}
+      {"id": "1", "name": "NC", "x": 25, "y": -20, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 25, "y": -7, "pinType": "passive"},
+      {"id": "3", "name": "K", "x": 25, "y": 7, "pinType": "passive"},
+      {"id": "4", "name": "NC", "x": 25, "y": 20, "pinType": "passive"},
+      {"id": "5", "name": "GND", "x": -25, "y": 20, "pinType": "power"},
+      {"id": "6", "name": "VO", "x": -25, "y": 7, "pinType": "output"},
+      {"id": "7", "name": "VE", "x": -25, "y": -7, "pinType": "input"},
+      {"id": "8", "name": "VCC", "x": -25, "y": -20, "pinType": "power"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -18812,14 +18812,14 @@ export const OPTO_SECTION_19_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "NC", "x": -25, "y": -20, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -25, "y": -7, "pinType": "passive"},
-      {"id": "3", "name": "K", "x": -25, "y": 7, "pinType": "passive"},
-      {"id": "4", "name": "NC", "x": -25, "y": 20, "pinType": "passive"},
-      {"id": "5", "name": "GND", "x": 25, "y": 20, "pinType": "power"},
-      {"id": "6", "name": "VO", "x": 25, "y": 7, "pinType": "output"},
-      {"id": "7", "name": "VE", "x": 25, "y": -7, "pinType": "input"},
-      {"id": "8", "name": "VCC", "x": 25, "y": -20, "pinType": "power"}
+      {"id": "1", "name": "NC", "x": 25, "y": -20, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 25, "y": -7, "pinType": "passive"},
+      {"id": "3", "name": "K", "x": 25, "y": 7, "pinType": "passive"},
+      {"id": "4", "name": "NC", "x": 25, "y": 20, "pinType": "passive"},
+      {"id": "5", "name": "GND", "x": -25, "y": 20, "pinType": "power"},
+      {"id": "6", "name": "VO", "x": -25, "y": 7, "pinType": "output"},
+      {"id": "7", "name": "VE", "x": -25, "y": -7, "pinType": "input"},
+      {"id": "8", "name": "VCC", "x": -25, "y": -20, "pinType": "power"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -18906,14 +18906,14 @@ export const OPTO_SECTION_19_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "NC", "x": -25, "y": -20, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -25, "y": -7, "pinType": "passive"},
-      {"id": "3", "name": "K", "x": -25, "y": 7, "pinType": "passive"},
-      {"id": "4", "name": "NC", "x": -25, "y": 20, "pinType": "passive"},
-      {"id": "5", "name": "GND", "x": 25, "y": 20, "pinType": "power"},
-      {"id": "6", "name": "VO", "x": 25, "y": 7, "pinType": "output"},
-      {"id": "7", "name": "VE", "x": 25, "y": -7, "pinType": "input"},
-      {"id": "8", "name": "VCC", "x": 25, "y": -20, "pinType": "power"}
+      {"id": "1", "name": "NC", "x": 25, "y": -20, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 25, "y": -7, "pinType": "passive"},
+      {"id": "3", "name": "K", "x": 25, "y": 7, "pinType": "passive"},
+      {"id": "4", "name": "NC", "x": 25, "y": 20, "pinType": "passive"},
+      {"id": "5", "name": "GND", "x": -25, "y": 20, "pinType": "power"},
+      {"id": "6", "name": "VO", "x": -25, "y": 7, "pinType": "output"},
+      {"id": "7", "name": "VE", "x": -25, "y": -7, "pinType": "input"},
+      {"id": "8", "name": "VCC", "x": -25, "y": -20, "pinType": "power"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -18998,14 +18998,14 @@ export const OPTO_SECTION_19_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "NC", "x": -25, "y": -20, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -25, "y": -7, "pinType": "passive"},
-      {"id": "3", "name": "K", "x": -25, "y": 7, "pinType": "passive"},
-      {"id": "4", "name": "NC", "x": -25, "y": 20, "pinType": "passive"},
-      {"id": "5", "name": "GND", "x": 25, "y": 20, "pinType": "power"},
-      {"id": "6", "name": "VO", "x": 25, "y": 7, "pinType": "output"},
-      {"id": "7", "name": "VE", "x": 25, "y": -7, "pinType": "input"},
-      {"id": "8", "name": "VCC", "x": 25, "y": -20, "pinType": "power"}
+      {"id": "1", "name": "NC", "x": 25, "y": -20, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 25, "y": -7, "pinType": "passive"},
+      {"id": "3", "name": "K", "x": 25, "y": 7, "pinType": "passive"},
+      {"id": "4", "name": "NC", "x": 25, "y": 20, "pinType": "passive"},
+      {"id": "5", "name": "GND", "x": -25, "y": 20, "pinType": "power"},
+      {"id": "6", "name": "VO", "x": -25, "y": 7, "pinType": "output"},
+      {"id": "7", "name": "VE", "x": -25, "y": -7, "pinType": "input"},
+      {"id": "8", "name": "VCC", "x": -25, "y": -20, "pinType": "power"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -19092,14 +19092,14 @@ export const OPTO_SECTION_19_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "NC", "x": -25, "y": -20, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -25, "y": -7, "pinType": "passive"},
-      {"id": "3", "name": "K", "x": -25, "y": 7, "pinType": "passive"},
-      {"id": "4", "name": "NC", "x": -25, "y": 20, "pinType": "passive"},
-      {"id": "5", "name": "GND", "x": 25, "y": 20, "pinType": "power"},
-      {"id": "6", "name": "VO", "x": 25, "y": 7, "pinType": "output"},
-      {"id": "7", "name": "VE", "x": 25, "y": -7, "pinType": "input"},
-      {"id": "8", "name": "VCC", "x": 25, "y": -20, "pinType": "power"}
+      {"id": "1", "name": "NC", "x": 25, "y": -20, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 25, "y": -7, "pinType": "passive"},
+      {"id": "3", "name": "K", "x": 25, "y": 7, "pinType": "passive"},
+      {"id": "4", "name": "NC", "x": 25, "y": 20, "pinType": "passive"},
+      {"id": "5", "name": "GND", "x": -25, "y": 20, "pinType": "power"},
+      {"id": "6", "name": "VO", "x": -25, "y": 7, "pinType": "output"},
+      {"id": "7", "name": "VE", "x": -25, "y": -7, "pinType": "input"},
+      {"id": "8", "name": "VCC", "x": -25, "y": -20, "pinType": "power"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -19186,14 +19186,14 @@ export const OPTO_SECTION_19_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "NC", "x": -25, "y": -20, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -25, "y": -7, "pinType": "passive"},
-      {"id": "3", "name": "K", "x": -25, "y": 7, "pinType": "passive"},
-      {"id": "4", "name": "NC", "x": -25, "y": 20, "pinType": "passive"},
-      {"id": "5", "name": "GND", "x": 25, "y": 20, "pinType": "power"},
-      {"id": "6", "name": "VO", "x": 25, "y": 7, "pinType": "output"},
-      {"id": "7", "name": "VE", "x": 25, "y": -7, "pinType": "input"},
-      {"id": "8", "name": "VCC", "x": 25, "y": -20, "pinType": "power"}
+      {"id": "1", "name": "NC", "x": 25, "y": -20, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 25, "y": -7, "pinType": "passive"},
+      {"id": "3", "name": "K", "x": 25, "y": 7, "pinType": "passive"},
+      {"id": "4", "name": "NC", "x": 25, "y": 20, "pinType": "passive"},
+      {"id": "5", "name": "GND", "x": -25, "y": 20, "pinType": "power"},
+      {"id": "6", "name": "VO", "x": -25, "y": 7, "pinType": "output"},
+      {"id": "7", "name": "VE", "x": -25, "y": -7, "pinType": "input"},
+      {"id": "8", "name": "VCC", "x": -25, "y": -20, "pinType": "power"}
     ],
     "physicalSpec": {
       "packageType": "SMD",
@@ -19278,12 +19278,12 @@ export const OPTO_SECTION_19_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -15, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 0, "pinType": "passive"},
-      {"id": "3", "name": "NC", "x": -25, "y": 15, "pinType": "passive"},
-      {"id": "4", "name": "E", "x": 25, "y": 15, "pinType": "passive"},
-      {"id": "5", "name": "C", "x": 25, "y": 0, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": 25, "y": -15, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -15, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 0, "pinType": "passive"},
+      {"id": "3", "name": "NC", "x": 25, "y": 15, "pinType": "passive"},
+      {"id": "4", "name": "E", "x": -25, "y": 15, "pinType": "passive"},
+      {"id": "5", "name": "C", "x": -25, "y": 0, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": -25, "y": -15, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -19368,12 +19368,12 @@ export const OPTO_SECTION_19_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -15, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 0, "pinType": "passive"},
-      {"id": "3", "name": "NC", "x": -25, "y": 15, "pinType": "passive"},
-      {"id": "4", "name": "E", "x": 25, "y": 15, "pinType": "passive"},
-      {"id": "5", "name": "C", "x": 25, "y": 0, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": 25, "y": -15, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -15, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 0, "pinType": "passive"},
+      {"id": "3", "name": "NC", "x": 25, "y": 15, "pinType": "passive"},
+      {"id": "4", "name": "E", "x": -25, "y": 15, "pinType": "passive"},
+      {"id": "5", "name": "C", "x": -25, "y": 0, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": -25, "y": -15, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -19458,12 +19458,12 @@ export const OPTO_SECTION_19_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -15, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 0, "pinType": "passive"},
-      {"id": "3", "name": "NC", "x": -25, "y": 15, "pinType": "passive"},
-      {"id": "4", "name": "E", "x": 25, "y": 15, "pinType": "passive"},
-      {"id": "5", "name": "C", "x": 25, "y": 0, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": 25, "y": -15, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -15, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 0, "pinType": "passive"},
+      {"id": "3", "name": "NC", "x": 25, "y": 15, "pinType": "passive"},
+      {"id": "4", "name": "E", "x": -25, "y": 15, "pinType": "passive"},
+      {"id": "5", "name": "C", "x": -25, "y": 0, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": -25, "y": -15, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -19551,12 +19551,12 @@ export const OPTO_SECTION_20_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -15, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 0, "pinType": "passive"},
-      {"id": "3", "name": "NC", "x": -25, "y": 15, "pinType": "passive"},
-      {"id": "4", "name": "E", "x": 25, "y": 15, "pinType": "passive"},
-      {"id": "5", "name": "C", "x": 25, "y": 0, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": 25, "y": -15, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -15, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 0, "pinType": "passive"},
+      {"id": "3", "name": "NC", "x": 25, "y": 15, "pinType": "passive"},
+      {"id": "4", "name": "E", "x": -25, "y": 15, "pinType": "passive"},
+      {"id": "5", "name": "C", "x": -25, "y": 0, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": -25, "y": -15, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -19641,12 +19641,12 @@ export const OPTO_SECTION_20_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -15, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 0, "pinType": "passive"},
-      {"id": "3", "name": "NC", "x": -25, "y": 15, "pinType": "passive"},
-      {"id": "4", "name": "E", "x": 25, "y": 15, "pinType": "passive"},
-      {"id": "5", "name": "C", "x": 25, "y": 0, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": 25, "y": -15, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -15, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 0, "pinType": "passive"},
+      {"id": "3", "name": "NC", "x": 25, "y": 15, "pinType": "passive"},
+      {"id": "4", "name": "E", "x": -25, "y": 15, "pinType": "passive"},
+      {"id": "5", "name": "C", "x": -25, "y": 0, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": -25, "y": -15, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -19731,12 +19731,12 @@ export const OPTO_SECTION_20_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -15, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 0, "pinType": "passive"},
-      {"id": "3", "name": "NC", "x": -25, "y": 15, "pinType": "passive"},
-      {"id": "4", "name": "E", "x": 25, "y": 15, "pinType": "passive"},
-      {"id": "5", "name": "C", "x": 25, "y": 0, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": 25, "y": -15, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -15, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 0, "pinType": "passive"},
+      {"id": "3", "name": "NC", "x": 25, "y": 15, "pinType": "passive"},
+      {"id": "4", "name": "E", "x": -25, "y": 15, "pinType": "passive"},
+      {"id": "5", "name": "C", "x": -25, "y": 0, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": -25, "y": -15, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -19821,12 +19821,12 @@ export const OPTO_SECTION_20_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -15, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 0, "pinType": "passive"},
-      {"id": "3", "name": "NC", "x": -25, "y": 15, "pinType": "passive"},
-      {"id": "4", "name": "E", "x": 25, "y": 15, "pinType": "passive"},
-      {"id": "5", "name": "C", "x": 25, "y": 0, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": 25, "y": -15, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -15, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 0, "pinType": "passive"},
+      {"id": "3", "name": "NC", "x": 25, "y": 15, "pinType": "passive"},
+      {"id": "4", "name": "E", "x": -25, "y": 15, "pinType": "passive"},
+      {"id": "5", "name": "C", "x": -25, "y": 0, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": -25, "y": -15, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -19911,12 +19911,12 @@ export const OPTO_SECTION_20_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -15, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 0, "pinType": "passive"},
-      {"id": "3", "name": "NC", "x": -25, "y": 15, "pinType": "passive"},
-      {"id": "4", "name": "E", "x": 25, "y": 15, "pinType": "passive"},
-      {"id": "5", "name": "C", "x": 25, "y": 0, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": 25, "y": -15, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -15, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 0, "pinType": "passive"},
+      {"id": "3", "name": "NC", "x": 25, "y": 15, "pinType": "passive"},
+      {"id": "4", "name": "E", "x": -25, "y": 15, "pinType": "passive"},
+      {"id": "5", "name": "C", "x": -25, "y": 0, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": -25, "y": -15, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -20001,12 +20001,12 @@ export const OPTO_SECTION_20_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -15, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 0, "pinType": "passive"},
-      {"id": "3", "name": "NC", "x": -25, "y": 15, "pinType": "passive"},
-      {"id": "4", "name": "E", "x": 25, "y": 15, "pinType": "passive"},
-      {"id": "5", "name": "C", "x": 25, "y": 0, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": 25, "y": -15, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -15, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 0, "pinType": "passive"},
+      {"id": "3", "name": "NC", "x": 25, "y": 15, "pinType": "passive"},
+      {"id": "4", "name": "E", "x": -25, "y": 15, "pinType": "passive"},
+      {"id": "5", "name": "C", "x": -25, "y": 0, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": -25, "y": -15, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -20091,12 +20091,12 @@ export const OPTO_SECTION_20_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -15, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 0, "pinType": "passive"},
-      {"id": "3", "name": "NC", "x": -25, "y": 15, "pinType": "passive"},
-      {"id": "4", "name": "E", "x": 25, "y": 15, "pinType": "passive"},
-      {"id": "5", "name": "C", "x": 25, "y": 0, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": 25, "y": -15, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -15, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 0, "pinType": "passive"},
+      {"id": "3", "name": "NC", "x": 25, "y": 15, "pinType": "passive"},
+      {"id": "4", "name": "E", "x": -25, "y": 15, "pinType": "passive"},
+      {"id": "5", "name": "C", "x": -25, "y": 0, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": -25, "y": -15, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -20182,12 +20182,12 @@ export const OPTO_SECTION_21_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -15, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 0, "pinType": "passive"},
-      {"id": "3", "name": "NC", "x": -25, "y": 15, "pinType": "passive"},
-      {"id": "4", "name": "E", "x": 25, "y": 15, "pinType": "passive"},
-      {"id": "5", "name": "C", "x": 25, "y": 0, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": 25, "y": -15, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -15, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 0, "pinType": "passive"},
+      {"id": "3", "name": "NC", "x": 25, "y": 15, "pinType": "passive"},
+      {"id": "4", "name": "E", "x": -25, "y": 15, "pinType": "passive"},
+      {"id": "5", "name": "C", "x": -25, "y": 0, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": -25, "y": -15, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -20270,12 +20270,12 @@ export const OPTO_SECTION_21_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -15, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 0, "pinType": "passive"},
-      {"id": "3", "name": "NC", "x": -25, "y": 15, "pinType": "passive"},
-      {"id": "4", "name": "E", "x": 25, "y": 15, "pinType": "passive"},
-      {"id": "5", "name": "C", "x": 25, "y": 0, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": 25, "y": -15, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -15, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 0, "pinType": "passive"},
+      {"id": "3", "name": "NC", "x": 25, "y": 15, "pinType": "passive"},
+      {"id": "4", "name": "E", "x": -25, "y": 15, "pinType": "passive"},
+      {"id": "5", "name": "C", "x": -25, "y": 0, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": -25, "y": -15, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -20358,12 +20358,12 @@ export const OPTO_SECTION_21_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -15, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 0, "pinType": "passive"},
-      {"id": "3", "name": "NC", "x": -25, "y": 15, "pinType": "passive"},
-      {"id": "4", "name": "E", "x": 25, "y": 15, "pinType": "passive"},
-      {"id": "5", "name": "C", "x": 25, "y": 0, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": 25, "y": -15, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -15, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 0, "pinType": "passive"},
+      {"id": "3", "name": "NC", "x": 25, "y": 15, "pinType": "passive"},
+      {"id": "4", "name": "E", "x": -25, "y": 15, "pinType": "passive"},
+      {"id": "5", "name": "C", "x": -25, "y": 0, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": -25, "y": -15, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -20446,12 +20446,12 @@ export const OPTO_SECTION_21_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -15, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 0, "pinType": "passive"},
-      {"id": "3", "name": "NC", "x": -25, "y": 15, "pinType": "passive"},
-      {"id": "4", "name": "E", "x": 25, "y": 15, "pinType": "passive"},
-      {"id": "5", "name": "C", "x": 25, "y": 0, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": 25, "y": -15, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -15, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 0, "pinType": "passive"},
+      {"id": "3", "name": "NC", "x": 25, "y": 15, "pinType": "passive"},
+      {"id": "4", "name": "E", "x": -25, "y": 15, "pinType": "passive"},
+      {"id": "5", "name": "C", "x": -25, "y": 0, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": -25, "y": -15, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -20536,14 +20536,14 @@ export const OPTO_SECTION_21_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "NC", "x": -25, "y": -20, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -25, "y": -7, "pinType": "passive"},
-      {"id": "3", "name": "K", "x": -25, "y": 7, "pinType": "passive"},
-      {"id": "4", "name": "NC", "x": -25, "y": 20, "pinType": "passive"},
-      {"id": "5", "name": "GND", "x": 25, "y": 20, "pinType": "power"},
-      {"id": "6", "name": "VO", "x": 25, "y": 7, "pinType": "output"},
-      {"id": "7", "name": "VE", "x": 25, "y": -7, "pinType": "input"},
-      {"id": "8", "name": "VCC", "x": 25, "y": -20, "pinType": "power"}
+      {"id": "1", "name": "NC", "x": 25, "y": -20, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 25, "y": -7, "pinType": "passive"},
+      {"id": "3", "name": "K", "x": 25, "y": 7, "pinType": "passive"},
+      {"id": "4", "name": "NC", "x": 25, "y": 20, "pinType": "passive"},
+      {"id": "5", "name": "GND", "x": -25, "y": 20, "pinType": "power"},
+      {"id": "6", "name": "VO", "x": -25, "y": 7, "pinType": "output"},
+      {"id": "7", "name": "VE", "x": -25, "y": -7, "pinType": "input"},
+      {"id": "8", "name": "VCC", "x": -25, "y": -20, "pinType": "power"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -20633,14 +20633,14 @@ export const OPTO_SECTION_22_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "NC", "x": -25, "y": -20, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -25, "y": -7, "pinType": "passive"},
-      {"id": "3", "name": "K", "x": -25, "y": 7, "pinType": "passive"},
-      {"id": "4", "name": "NC", "x": -25, "y": 20, "pinType": "passive"},
-      {"id": "5", "name": "GND", "x": 25, "y": 20, "pinType": "power"},
-      {"id": "6", "name": "VO", "x": 25, "y": 7, "pinType": "output"},
-      {"id": "7", "name": "VE", "x": 25, "y": -7, "pinType": "input"},
-      {"id": "8", "name": "VCC", "x": 25, "y": -20, "pinType": "power"}
+      {"id": "1", "name": "NC", "x": 25, "y": -20, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 25, "y": -7, "pinType": "passive"},
+      {"id": "3", "name": "K", "x": 25, "y": 7, "pinType": "passive"},
+      {"id": "4", "name": "NC", "x": 25, "y": 20, "pinType": "passive"},
+      {"id": "5", "name": "GND", "x": -25, "y": 20, "pinType": "power"},
+      {"id": "6", "name": "VO", "x": -25, "y": 7, "pinType": "output"},
+      {"id": "7", "name": "VE", "x": -25, "y": -7, "pinType": "input"},
+      {"id": "8", "name": "VCC", "x": -25, "y": -20, "pinType": "power"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -20727,14 +20727,14 @@ export const OPTO_SECTION_22_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "NC", "x": -25, "y": -20, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -25, "y": -7, "pinType": "passive"},
-      {"id": "3", "name": "K", "x": -25, "y": 7, "pinType": "passive"},
-      {"id": "4", "name": "NC", "x": -25, "y": 20, "pinType": "passive"},
-      {"id": "5", "name": "GND", "x": 25, "y": 20, "pinType": "power"},
-      {"id": "6", "name": "VO", "x": 25, "y": 7, "pinType": "output"},
-      {"id": "7", "name": "VE", "x": 25, "y": -7, "pinType": "input"},
-      {"id": "8", "name": "VCC", "x": 25, "y": -20, "pinType": "power"}
+      {"id": "1", "name": "NC", "x": 25, "y": -20, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 25, "y": -7, "pinType": "passive"},
+      {"id": "3", "name": "K", "x": 25, "y": 7, "pinType": "passive"},
+      {"id": "4", "name": "NC", "x": 25, "y": 20, "pinType": "passive"},
+      {"id": "5", "name": "GND", "x": -25, "y": 20, "pinType": "power"},
+      {"id": "6", "name": "VO", "x": -25, "y": 7, "pinType": "output"},
+      {"id": "7", "name": "VE", "x": -25, "y": -7, "pinType": "input"},
+      {"id": "8", "name": "VCC", "x": -25, "y": -20, "pinType": "power"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -20821,14 +20821,14 @@ export const OPTO_SECTION_22_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "NC", "x": -25, "y": -20, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -25, "y": -7, "pinType": "passive"},
-      {"id": "3", "name": "K", "x": -25, "y": 7, "pinType": "passive"},
-      {"id": "4", "name": "NC", "x": -25, "y": 20, "pinType": "passive"},
-      {"id": "5", "name": "GND", "x": 25, "y": 20, "pinType": "power"},
-      {"id": "6", "name": "VO", "x": 25, "y": 7, "pinType": "output"},
-      {"id": "7", "name": "VE", "x": 25, "y": -7, "pinType": "input"},
-      {"id": "8", "name": "VCC", "x": 25, "y": -20, "pinType": "power"}
+      {"id": "1", "name": "NC", "x": 25, "y": -20, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 25, "y": -7, "pinType": "passive"},
+      {"id": "3", "name": "K", "x": 25, "y": 7, "pinType": "passive"},
+      {"id": "4", "name": "NC", "x": 25, "y": 20, "pinType": "passive"},
+      {"id": "5", "name": "GND", "x": -25, "y": 20, "pinType": "power"},
+      {"id": "6", "name": "VO", "x": -25, "y": 7, "pinType": "output"},
+      {"id": "7", "name": "VE", "x": -25, "y": -7, "pinType": "input"},
+      {"id": "8", "name": "VCC", "x": -25, "y": -20, "pinType": "power"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -20913,14 +20913,14 @@ export const OPTO_SECTION_22_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "NC", "x": -25, "y": -20, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -25, "y": -7, "pinType": "passive"},
-      {"id": "3", "name": "K", "x": -25, "y": 7, "pinType": "passive"},
-      {"id": "4", "name": "NC", "x": -25, "y": 20, "pinType": "passive"},
-      {"id": "5", "name": "GND", "x": 25, "y": 20, "pinType": "power"},
-      {"id": "6", "name": "VO", "x": 25, "y": 7, "pinType": "output"},
-      {"id": "7", "name": "VE", "x": 25, "y": -7, "pinType": "input"},
-      {"id": "8", "name": "VCC", "x": 25, "y": -20, "pinType": "power"}
+      {"id": "1", "name": "NC", "x": 25, "y": -20, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 25, "y": -7, "pinType": "passive"},
+      {"id": "3", "name": "K", "x": 25, "y": 7, "pinType": "passive"},
+      {"id": "4", "name": "NC", "x": 25, "y": 20, "pinType": "passive"},
+      {"id": "5", "name": "GND", "x": -25, "y": 20, "pinType": "power"},
+      {"id": "6", "name": "VO", "x": -25, "y": 7, "pinType": "output"},
+      {"id": "7", "name": "VE", "x": -25, "y": -7, "pinType": "input"},
+      {"id": "8", "name": "VCC", "x": -25, "y": -20, "pinType": "power"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -21005,14 +21005,14 @@ export const OPTO_SECTION_22_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "NC", "x": -25, "y": -20, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -25, "y": -7, "pinType": "passive"},
-      {"id": "3", "name": "K", "x": -25, "y": 7, "pinType": "passive"},
-      {"id": "4", "name": "NC", "x": -25, "y": 20, "pinType": "passive"},
-      {"id": "5", "name": "GND", "x": 25, "y": 20, "pinType": "power"},
-      {"id": "6", "name": "VO", "x": 25, "y": 7, "pinType": "output"},
-      {"id": "7", "name": "VE", "x": 25, "y": -7, "pinType": "input"},
-      {"id": "8", "name": "VCC", "x": 25, "y": -20, "pinType": "power"}
+      {"id": "1", "name": "NC", "x": 25, "y": -20, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 25, "y": -7, "pinType": "passive"},
+      {"id": "3", "name": "K", "x": 25, "y": 7, "pinType": "passive"},
+      {"id": "4", "name": "NC", "x": 25, "y": 20, "pinType": "passive"},
+      {"id": "5", "name": "GND", "x": -25, "y": 20, "pinType": "power"},
+      {"id": "6", "name": "VO", "x": -25, "y": 7, "pinType": "output"},
+      {"id": "7", "name": "VE", "x": -25, "y": -7, "pinType": "input"},
+      {"id": "8", "name": "VCC", "x": -25, "y": -20, "pinType": "power"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -21097,14 +21097,14 @@ export const OPTO_SECTION_22_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "NC", "x": -25, "y": -20, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -25, "y": -7, "pinType": "passive"},
-      {"id": "3", "name": "K", "x": -25, "y": 7, "pinType": "passive"},
-      {"id": "4", "name": "NC", "x": -25, "y": 20, "pinType": "passive"},
-      {"id": "5", "name": "GND", "x": 25, "y": 20, "pinType": "power"},
-      {"id": "6", "name": "VO", "x": 25, "y": 7, "pinType": "output"},
-      {"id": "7", "name": "VE", "x": 25, "y": -7, "pinType": "input"},
-      {"id": "8", "name": "VCC", "x": 25, "y": -20, "pinType": "power"}
+      {"id": "1", "name": "NC", "x": 25, "y": -20, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 25, "y": -7, "pinType": "passive"},
+      {"id": "3", "name": "K", "x": 25, "y": 7, "pinType": "passive"},
+      {"id": "4", "name": "NC", "x": 25, "y": 20, "pinType": "passive"},
+      {"id": "5", "name": "GND", "x": -25, "y": 20, "pinType": "power"},
+      {"id": "6", "name": "VO", "x": -25, "y": 7, "pinType": "output"},
+      {"id": "7", "name": "VE", "x": -25, "y": -7, "pinType": "input"},
+      {"id": "8", "name": "VCC", "x": -25, "y": -20, "pinType": "power"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -21189,14 +21189,14 @@ export const OPTO_SECTION_22_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "NC", "x": -25, "y": -20, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -25, "y": -7, "pinType": "passive"},
-      {"id": "3", "name": "K", "x": -25, "y": 7, "pinType": "passive"},
-      {"id": "4", "name": "NC", "x": -25, "y": 20, "pinType": "passive"},
-      {"id": "5", "name": "GND", "x": 25, "y": 20, "pinType": "power"},
-      {"id": "6", "name": "VO", "x": 25, "y": 7, "pinType": "output"},
-      {"id": "7", "name": "VE", "x": 25, "y": -7, "pinType": "input"},
-      {"id": "8", "name": "VCC", "x": 25, "y": -20, "pinType": "power"}
+      {"id": "1", "name": "NC", "x": 25, "y": -20, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 25, "y": -7, "pinType": "passive"},
+      {"id": "3", "name": "K", "x": 25, "y": 7, "pinType": "passive"},
+      {"id": "4", "name": "NC", "x": 25, "y": 20, "pinType": "passive"},
+      {"id": "5", "name": "GND", "x": -25, "y": 20, "pinType": "power"},
+      {"id": "6", "name": "VO", "x": -25, "y": 7, "pinType": "output"},
+      {"id": "7", "name": "VE", "x": -25, "y": -7, "pinType": "input"},
+      {"id": "8", "name": "VCC", "x": -25, "y": -20, "pinType": "power"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -21283,10 +21283,10 @@ export const OPTO_SECTION_22_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -10, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 10, "pinType": "passive"},
-      {"id": "3", "name": "E", "x": 25, "y": 10, "pinType": "passive"},
-      {"id": "4", "name": "C", "x": 25, "y": -10, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -10, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 10, "pinType": "passive"},
+      {"id": "3", "name": "E", "x": -25, "y": 10, "pinType": "passive"},
+      {"id": "4", "name": "C", "x": -25, "y": -10, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -21369,12 +21369,12 @@ export const OPTO_SECTION_22_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -15, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 0, "pinType": "passive"},
-      {"id": "3", "name": "NC", "x": -25, "y": 15, "pinType": "passive"},
-      {"id": "4", "name": "E", "x": 25, "y": 15, "pinType": "passive"},
-      {"id": "5", "name": "C", "x": 25, "y": 0, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": 25, "y": -15, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -15, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 0, "pinType": "passive"},
+      {"id": "3", "name": "NC", "x": 25, "y": 15, "pinType": "passive"},
+      {"id": "4", "name": "E", "x": -25, "y": 15, "pinType": "passive"},
+      {"id": "5", "name": "C", "x": -25, "y": 0, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": -25, "y": -15, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -21462,14 +21462,14 @@ export const OPTO_SECTION_23_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "NC", "x": -25, "y": -20, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -25, "y": -7, "pinType": "passive"},
-      {"id": "3", "name": "K", "x": -25, "y": 7, "pinType": "passive"},
-      {"id": "4", "name": "NC", "x": -25, "y": 20, "pinType": "passive"},
-      {"id": "5", "name": "GND", "x": 25, "y": 20, "pinType": "power"},
-      {"id": "6", "name": "VO", "x": 25, "y": 7, "pinType": "output"},
-      {"id": "7", "name": "VE", "x": 25, "y": -7, "pinType": "input"},
-      {"id": "8", "name": "VCC", "x": 25, "y": -20, "pinType": "power"}
+      {"id": "1", "name": "NC", "x": 25, "y": -20, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 25, "y": -7, "pinType": "passive"},
+      {"id": "3", "name": "K", "x": 25, "y": 7, "pinType": "passive"},
+      {"id": "4", "name": "NC", "x": 25, "y": 20, "pinType": "passive"},
+      {"id": "5", "name": "GND", "x": -25, "y": 20, "pinType": "power"},
+      {"id": "6", "name": "VO", "x": -25, "y": 7, "pinType": "output"},
+      {"id": "7", "name": "VE", "x": -25, "y": -7, "pinType": "input"},
+      {"id": "8", "name": "VCC", "x": -25, "y": -20, "pinType": "power"}
     ],
     "physicalSpec": {
       "packageType": "SMD",
@@ -21556,14 +21556,14 @@ export const OPTO_SECTION_23_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "NC", "x": -25, "y": -20, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -25, "y": -7, "pinType": "passive"},
-      {"id": "3", "name": "K", "x": -25, "y": 7, "pinType": "passive"},
-      {"id": "4", "name": "NC", "x": -25, "y": 20, "pinType": "passive"},
-      {"id": "5", "name": "GND", "x": 25, "y": 20, "pinType": "power"},
-      {"id": "6", "name": "VO", "x": 25, "y": 7, "pinType": "output"},
-      {"id": "7", "name": "VE", "x": 25, "y": -7, "pinType": "input"},
-      {"id": "8", "name": "VCC", "x": 25, "y": -20, "pinType": "power"}
+      {"id": "1", "name": "NC", "x": 25, "y": -20, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 25, "y": -7, "pinType": "passive"},
+      {"id": "3", "name": "K", "x": 25, "y": 7, "pinType": "passive"},
+      {"id": "4", "name": "NC", "x": 25, "y": 20, "pinType": "passive"},
+      {"id": "5", "name": "GND", "x": -25, "y": 20, "pinType": "power"},
+      {"id": "6", "name": "VO", "x": -25, "y": 7, "pinType": "output"},
+      {"id": "7", "name": "VE", "x": -25, "y": -7, "pinType": "input"},
+      {"id": "8", "name": "VCC", "x": -25, "y": -20, "pinType": "power"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -21648,12 +21648,12 @@ export const OPTO_SECTION_23_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -15, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 0, "pinType": "passive"},
-      {"id": "3", "name": "NC", "x": -25, "y": 15, "pinType": "passive"},
-      {"id": "4", "name": "E", "x": 25, "y": 15, "pinType": "passive"},
-      {"id": "5", "name": "C", "x": 25, "y": 0, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": 25, "y": -15, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -15, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 0, "pinType": "passive"},
+      {"id": "3", "name": "NC", "x": 25, "y": 15, "pinType": "passive"},
+      {"id": "4", "name": "E", "x": -25, "y": 15, "pinType": "passive"},
+      {"id": "5", "name": "C", "x": -25, "y": 0, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": -25, "y": -15, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "SMD",
@@ -21736,12 +21736,12 @@ export const OPTO_SECTION_23_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -15, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 0, "pinType": "passive"},
-      {"id": "3", "name": "NC", "x": -25, "y": 15, "pinType": "passive"},
-      {"id": "4", "name": "E", "x": 25, "y": 15, "pinType": "passive"},
-      {"id": "5", "name": "C", "x": 25, "y": 0, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": 25, "y": -15, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -15, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 0, "pinType": "passive"},
+      {"id": "3", "name": "NC", "x": 25, "y": 15, "pinType": "passive"},
+      {"id": "4", "name": "E", "x": -25, "y": 15, "pinType": "passive"},
+      {"id": "5", "name": "C", "x": -25, "y": 0, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": -25, "y": -15, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "SMD",
@@ -21824,14 +21824,14 @@ export const OPTO_SECTION_23_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "NC", "x": -25, "y": -20, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -25, "y": -7, "pinType": "passive"},
-      {"id": "3", "name": "K", "x": -25, "y": 7, "pinType": "passive"},
-      {"id": "4", "name": "NC", "x": -25, "y": 20, "pinType": "passive"},
-      {"id": "5", "name": "GND", "x": 25, "y": 20, "pinType": "power"},
-      {"id": "6", "name": "VO", "x": 25, "y": 7, "pinType": "output"},
-      {"id": "7", "name": "VE", "x": 25, "y": -7, "pinType": "input"},
-      {"id": "8", "name": "VCC", "x": 25, "y": -20, "pinType": "power"}
+      {"id": "1", "name": "NC", "x": 25, "y": -20, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 25, "y": -7, "pinType": "passive"},
+      {"id": "3", "name": "K", "x": 25, "y": 7, "pinType": "passive"},
+      {"id": "4", "name": "NC", "x": 25, "y": 20, "pinType": "passive"},
+      {"id": "5", "name": "GND", "x": -25, "y": 20, "pinType": "power"},
+      {"id": "6", "name": "VO", "x": -25, "y": 7, "pinType": "output"},
+      {"id": "7", "name": "VE", "x": -25, "y": -7, "pinType": "input"},
+      {"id": "8", "name": "VCC", "x": -25, "y": -20, "pinType": "power"}
     ],
     "physicalSpec": {
       "packageType": "SMD",
@@ -21916,14 +21916,14 @@ export const OPTO_SECTION_23_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "NC", "x": -25, "y": -20, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -25, "y": -7, "pinType": "passive"},
-      {"id": "3", "name": "K", "x": -25, "y": 7, "pinType": "passive"},
-      {"id": "4", "name": "NC", "x": -25, "y": 20, "pinType": "passive"},
-      {"id": "5", "name": "GND", "x": 25, "y": 20, "pinType": "power"},
-      {"id": "6", "name": "VO", "x": 25, "y": 7, "pinType": "output"},
-      {"id": "7", "name": "VE", "x": 25, "y": -7, "pinType": "input"},
-      {"id": "8", "name": "VCC", "x": 25, "y": -20, "pinType": "power"}
+      {"id": "1", "name": "NC", "x": 25, "y": -20, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 25, "y": -7, "pinType": "passive"},
+      {"id": "3", "name": "K", "x": 25, "y": 7, "pinType": "passive"},
+      {"id": "4", "name": "NC", "x": 25, "y": 20, "pinType": "passive"},
+      {"id": "5", "name": "GND", "x": -25, "y": 20, "pinType": "power"},
+      {"id": "6", "name": "VO", "x": -25, "y": 7, "pinType": "output"},
+      {"id": "7", "name": "VE", "x": -25, "y": -7, "pinType": "input"},
+      {"id": "8", "name": "VCC", "x": -25, "y": -20, "pinType": "power"}
     ],
     "physicalSpec": {
       "packageType": "SMD",
@@ -22008,14 +22008,14 @@ export const OPTO_SECTION_23_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "NC", "x": -25, "y": -20, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -25, "y": -7, "pinType": "passive"},
-      {"id": "3", "name": "K", "x": -25, "y": 7, "pinType": "passive"},
-      {"id": "4", "name": "NC", "x": -25, "y": 20, "pinType": "passive"},
-      {"id": "5", "name": "GND", "x": 25, "y": 20, "pinType": "power"},
-      {"id": "6", "name": "VO", "x": 25, "y": 7, "pinType": "output"},
-      {"id": "7", "name": "VE", "x": 25, "y": -7, "pinType": "input"},
-      {"id": "8", "name": "VCC", "x": 25, "y": -20, "pinType": "power"}
+      {"id": "1", "name": "NC", "x": 25, "y": -20, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 25, "y": -7, "pinType": "passive"},
+      {"id": "3", "name": "K", "x": 25, "y": 7, "pinType": "passive"},
+      {"id": "4", "name": "NC", "x": 25, "y": 20, "pinType": "passive"},
+      {"id": "5", "name": "GND", "x": -25, "y": 20, "pinType": "power"},
+      {"id": "6", "name": "VO", "x": -25, "y": 7, "pinType": "output"},
+      {"id": "7", "name": "VE", "x": -25, "y": -7, "pinType": "input"},
+      {"id": "8", "name": "VCC", "x": -25, "y": -20, "pinType": "power"}
     ],
     "physicalSpec": {
       "packageType": "SMD",
@@ -22077,7 +22077,7 @@ export const OPTO_SECTION_23_ENTRIES: ComponentTaxonomyEntry[] = [
     "simulationStatus": "behavioral",
     "packageType": "SMD",
     "mountingType": "SMD",
-    "footprint": "DIP-16_Opto",
+    "footprint": "SOP-16_Opto",
     "defaultValue": "ISO7741 Quad-Channel High-Speed Galvanic Isolator SOIC-16",
     "defaultParams": {
       "id": "iso7741_quad_digital",
@@ -22086,7 +22086,7 @@ export const OPTO_SECTION_23_ENTRIES: ComponentTaxonomyEntry[] = [
       "visol": 5000,
       "speedMbps": 100,
       "pins": 16,
-      "pkg": "DIP-16_Opto",
+      "pkg": "SOP-16_Opto",
       "mt": "SMD"
     },
     "datasheetRatings": {
@@ -22096,31 +22096,31 @@ export const OPTO_SECTION_23_ENTRIES: ComponentTaxonomyEntry[] = [
       "visol": 5000,
       "speedMbps": 100,
       "pins": 16,
-      "pkg": "DIP-16_Opto",
+      "pkg": "SOP-16_Opto",
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "A1", "x": -30, "y": -42, "pinType": "passive"},
-      {"id": "2", "name": "K1", "x": -30, "y": -30, "pinType": "passive"},
-      {"id": "3", "name": "A2", "x": -30, "y": -18, "pinType": "passive"},
-      {"id": "4", "name": "K2", "x": -30, "y": -6, "pinType": "passive"},
-      {"id": "5", "name": "A3", "x": -30, "y": 6, "pinType": "passive"},
-      {"id": "6", "name": "K3", "x": -30, "y": 18, "pinType": "passive"},
-      {"id": "7", "name": "A4", "x": -30, "y": 30, "pinType": "passive"},
-      {"id": "8", "name": "K4", "x": -30, "y": 42, "pinType": "passive"},
-      {"id": "9", "name": "E4", "x": 30, "y": 42, "pinType": "passive"},
-      {"id": "10", "name": "C4", "x": 30, "y": 30, "pinType": "passive"},
-      {"id": "11", "name": "E3", "x": 30, "y": 18, "pinType": "passive"},
-      {"id": "12", "name": "C3", "x": 30, "y": 6, "pinType": "passive"},
-      {"id": "13", "name": "E2", "x": 30, "y": -6, "pinType": "passive"},
-      {"id": "14", "name": "C2", "x": 30, "y": -18, "pinType": "passive"},
-      {"id": "15", "name": "E1", "x": 30, "y": -30, "pinType": "passive"},
-      {"id": "16", "name": "C1", "x": 30, "y": -42, "pinType": "passive"}
+      {"id": "1", "name": "A1", "x": 30, "y": -42, "pinType": "passive"},
+      {"id": "2", "name": "K1", "x": 30, "y": -30, "pinType": "passive"},
+      {"id": "3", "name": "A2", "x": 30, "y": -18, "pinType": "passive"},
+      {"id": "4", "name": "K2", "x": 30, "y": -6, "pinType": "passive"},
+      {"id": "5", "name": "A3", "x": 30, "y": 6, "pinType": "passive"},
+      {"id": "6", "name": "K3", "x": 30, "y": 18, "pinType": "passive"},
+      {"id": "7", "name": "A4", "x": 30, "y": 30, "pinType": "passive"},
+      {"id": "8", "name": "K4", "x": 30, "y": 42, "pinType": "passive"},
+      {"id": "9", "name": "E4", "x": -30, "y": 42, "pinType": "passive"},
+      {"id": "10", "name": "C4", "x": -30, "y": 30, "pinType": "passive"},
+      {"id": "11", "name": "E3", "x": -30, "y": 18, "pinType": "passive"},
+      {"id": "12", "name": "C3", "x": -30, "y": 6, "pinType": "passive"},
+      {"id": "13", "name": "E2", "x": -30, "y": -6, "pinType": "passive"},
+      {"id": "14", "name": "C2", "x": -30, "y": -18, "pinType": "passive"},
+      {"id": "15", "name": "E1", "x": -30, "y": -30, "pinType": "passive"},
+      {"id": "16", "name": "C1", "x": -30, "y": -42, "pinType": "passive"}
     ],
     "physicalSpec": {
-      "packageType": "THT",
-      "packageCode": "DIP-16_Opto",
-      "mountingType": "THT",
+      "packageType": "SMD",
+      "packageCode": "SOP-16_Opto",
+      "mountingType": "SMD",
       "placementClass": "ic-dip",
       "pinPitchMm": 2.54,
       "dimensionsMm": {
@@ -22139,28 +22139,28 @@ export const OPTO_SECTION_23_ENTRIES: ComponentTaxonomyEntry[] = [
         "margin": 0.5
       },
       "pads": [
-        {"pinId": "1", "pinNumber": 1, "xMm": -3.81, "yMm": -8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "2", "pinNumber": 2, "xMm": -3.81, "yMm": -6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "3", "pinNumber": 3, "xMm": -3.81, "yMm": -3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "4", "pinNumber": 4, "xMm": -3.81, "yMm": -1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "5", "pinNumber": 5, "xMm": -3.81, "yMm": 1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "6", "pinNumber": 6, "xMm": -3.81, "yMm": 3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "7", "pinNumber": 7, "xMm": -3.81, "yMm": 6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "8", "pinNumber": 8, "xMm": -3.81, "yMm": 8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "9", "pinNumber": 9, "xMm": 3.81, "yMm": 8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "10", "pinNumber": 10, "xMm": 3.81, "yMm": 6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "11", "pinNumber": 11, "xMm": 3.81, "yMm": 3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "12", "pinNumber": 12, "xMm": 3.81, "yMm": 1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "13", "pinNumber": 13, "xMm": 3.81, "yMm": -1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "14", "pinNumber": 14, "xMm": 3.81, "yMm": -3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "15", "pinNumber": 15, "xMm": 3.81, "yMm": -6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "16", "pinNumber": 16, "xMm": 3.81, "yMm": -8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"}
+        {"pinId": "1", "pinNumber": 1, "xMm": -3.81, "yMm": -8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "2", "pinNumber": 2, "xMm": -3.81, "yMm": -6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "3", "pinNumber": 3, "xMm": -3.81, "yMm": -3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "4", "pinNumber": 4, "xMm": -3.81, "yMm": -1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "5", "pinNumber": 5, "xMm": -3.81, "yMm": 1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "6", "pinNumber": 6, "xMm": -3.81, "yMm": 3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "7", "pinNumber": 7, "xMm": -3.81, "yMm": 6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "8", "pinNumber": 8, "xMm": -3.81, "yMm": 8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "9", "pinNumber": 9, "xMm": 3.81, "yMm": 8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "10", "pinNumber": 10, "xMm": 3.81, "yMm": 6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "11", "pinNumber": 11, "xMm": 3.81, "yMm": 3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "12", "pinNumber": 12, "xMm": 3.81, "yMm": 1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "13", "pinNumber": 13, "xMm": 3.81, "yMm": -1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "14", "pinNumber": 14, "xMm": 3.81, "yMm": -3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "15", "pinNumber": 15, "xMm": 3.81, "yMm": -6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "16", "pinNumber": 16, "xMm": 3.81, "yMm": -8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"}
       ]
     },
     "width": 80,
     "height": 60,
     "symbolSvg": "optocoupler",
-    "description": "ISO7741 Quad-Channel High-Speed Galvanic Isolator SOIC-16. Package: DIP-16_Opto."
+    "description": "ISO7741 Quad-Channel High-Speed Galvanic Isolator SOIC-16. Package: SOP-16_Opto."
   },
   {
     "templateId": "opto_23_max14930_quad_digital",
@@ -22185,7 +22185,7 @@ export const OPTO_SECTION_23_ENTRIES: ComponentTaxonomyEntry[] = [
     "simulationStatus": "behavioral",
     "packageType": "SMD",
     "mountingType": "SMD",
-    "footprint": "DIP-16_Opto",
+    "footprint": "SOP-16_Opto",
     "defaultValue": "MAX14930 4-Channel 150Mbps Unidirectional Digital Isolator",
     "defaultParams": {
       "id": "max14930_quad_digital",
@@ -22194,7 +22194,7 @@ export const OPTO_SECTION_23_ENTRIES: ComponentTaxonomyEntry[] = [
       "visol": 2750,
       "speedMbps": 150,
       "pins": 16,
-      "pkg": "DIP-16_Opto",
+      "pkg": "SOP-16_Opto",
       "mt": "SMD"
     },
     "datasheetRatings": {
@@ -22204,31 +22204,31 @@ export const OPTO_SECTION_23_ENTRIES: ComponentTaxonomyEntry[] = [
       "visol": 2750,
       "speedMbps": 150,
       "pins": 16,
-      "pkg": "DIP-16_Opto",
+      "pkg": "SOP-16_Opto",
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "A1", "x": -30, "y": -42, "pinType": "passive"},
-      {"id": "2", "name": "K1", "x": -30, "y": -30, "pinType": "passive"},
-      {"id": "3", "name": "A2", "x": -30, "y": -18, "pinType": "passive"},
-      {"id": "4", "name": "K2", "x": -30, "y": -6, "pinType": "passive"},
-      {"id": "5", "name": "A3", "x": -30, "y": 6, "pinType": "passive"},
-      {"id": "6", "name": "K3", "x": -30, "y": 18, "pinType": "passive"},
-      {"id": "7", "name": "A4", "x": -30, "y": 30, "pinType": "passive"},
-      {"id": "8", "name": "K4", "x": -30, "y": 42, "pinType": "passive"},
-      {"id": "9", "name": "E4", "x": 30, "y": 42, "pinType": "passive"},
-      {"id": "10", "name": "C4", "x": 30, "y": 30, "pinType": "passive"},
-      {"id": "11", "name": "E3", "x": 30, "y": 18, "pinType": "passive"},
-      {"id": "12", "name": "C3", "x": 30, "y": 6, "pinType": "passive"},
-      {"id": "13", "name": "E2", "x": 30, "y": -6, "pinType": "passive"},
-      {"id": "14", "name": "C2", "x": 30, "y": -18, "pinType": "passive"},
-      {"id": "15", "name": "E1", "x": 30, "y": -30, "pinType": "passive"},
-      {"id": "16", "name": "C1", "x": 30, "y": -42, "pinType": "passive"}
+      {"id": "1", "name": "A1", "x": 30, "y": -42, "pinType": "passive"},
+      {"id": "2", "name": "K1", "x": 30, "y": -30, "pinType": "passive"},
+      {"id": "3", "name": "A2", "x": 30, "y": -18, "pinType": "passive"},
+      {"id": "4", "name": "K2", "x": 30, "y": -6, "pinType": "passive"},
+      {"id": "5", "name": "A3", "x": 30, "y": 6, "pinType": "passive"},
+      {"id": "6", "name": "K3", "x": 30, "y": 18, "pinType": "passive"},
+      {"id": "7", "name": "A4", "x": 30, "y": 30, "pinType": "passive"},
+      {"id": "8", "name": "K4", "x": 30, "y": 42, "pinType": "passive"},
+      {"id": "9", "name": "E4", "x": -30, "y": 42, "pinType": "passive"},
+      {"id": "10", "name": "C4", "x": -30, "y": 30, "pinType": "passive"},
+      {"id": "11", "name": "E3", "x": -30, "y": 18, "pinType": "passive"},
+      {"id": "12", "name": "C3", "x": -30, "y": 6, "pinType": "passive"},
+      {"id": "13", "name": "E2", "x": -30, "y": -6, "pinType": "passive"},
+      {"id": "14", "name": "C2", "x": -30, "y": -18, "pinType": "passive"},
+      {"id": "15", "name": "E1", "x": -30, "y": -30, "pinType": "passive"},
+      {"id": "16", "name": "C1", "x": -30, "y": -42, "pinType": "passive"}
     ],
     "physicalSpec": {
-      "packageType": "THT",
-      "packageCode": "DIP-16_Opto",
-      "mountingType": "THT",
+      "packageType": "SMD",
+      "packageCode": "SOP-16_Opto",
+      "mountingType": "SMD",
       "placementClass": "ic-dip",
       "pinPitchMm": 2.54,
       "dimensionsMm": {
@@ -22247,28 +22247,28 @@ export const OPTO_SECTION_23_ENTRIES: ComponentTaxonomyEntry[] = [
         "margin": 0.5
       },
       "pads": [
-        {"pinId": "1", "pinNumber": 1, "xMm": -3.81, "yMm": -8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "2", "pinNumber": 2, "xMm": -3.81, "yMm": -6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "3", "pinNumber": 3, "xMm": -3.81, "yMm": -3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "4", "pinNumber": 4, "xMm": -3.81, "yMm": -1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "5", "pinNumber": 5, "xMm": -3.81, "yMm": 1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "6", "pinNumber": 6, "xMm": -3.81, "yMm": 3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "7", "pinNumber": 7, "xMm": -3.81, "yMm": 6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "8", "pinNumber": 8, "xMm": -3.81, "yMm": 8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "9", "pinNumber": 9, "xMm": 3.81, "yMm": 8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "10", "pinNumber": 10, "xMm": 3.81, "yMm": 6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "11", "pinNumber": 11, "xMm": 3.81, "yMm": 3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "12", "pinNumber": 12, "xMm": 3.81, "yMm": 1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "13", "pinNumber": 13, "xMm": 3.81, "yMm": -1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "14", "pinNumber": 14, "xMm": 3.81, "yMm": -3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "15", "pinNumber": 15, "xMm": 3.81, "yMm": -6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "16", "pinNumber": 16, "xMm": 3.81, "yMm": -8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"}
+        {"pinId": "1", "pinNumber": 1, "xMm": -3.81, "yMm": -8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "2", "pinNumber": 2, "xMm": -3.81, "yMm": -6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "3", "pinNumber": 3, "xMm": -3.81, "yMm": -3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "4", "pinNumber": 4, "xMm": -3.81, "yMm": -1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "5", "pinNumber": 5, "xMm": -3.81, "yMm": 1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "6", "pinNumber": 6, "xMm": -3.81, "yMm": 3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "7", "pinNumber": 7, "xMm": -3.81, "yMm": 6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "8", "pinNumber": 8, "xMm": -3.81, "yMm": 8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "9", "pinNumber": 9, "xMm": 3.81, "yMm": 8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "10", "pinNumber": 10, "xMm": 3.81, "yMm": 6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "11", "pinNumber": 11, "xMm": 3.81, "yMm": 3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "12", "pinNumber": 12, "xMm": 3.81, "yMm": 1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "13", "pinNumber": 13, "xMm": 3.81, "yMm": -1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "14", "pinNumber": 14, "xMm": 3.81, "yMm": -3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "15", "pinNumber": 15, "xMm": 3.81, "yMm": -6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "16", "pinNumber": 16, "xMm": 3.81, "yMm": -8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"}
       ]
     },
     "width": 80,
     "height": 60,
     "symbolSvg": "optocoupler",
-    "description": "MAX14930 4-Channel 150Mbps Unidirectional Digital Isolator. Package: DIP-16_Opto."
+    "description": "MAX14930 4-Channel 150Mbps Unidirectional Digital Isolator. Package: SOP-16_Opto."
   },
   {
     "templateId": "opto_23_fod073l_dual_15mbps_so8",
@@ -22318,14 +22318,14 @@ export const OPTO_SECTION_23_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "NC", "x": -25, "y": -20, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -25, "y": -7, "pinType": "passive"},
-      {"id": "3", "name": "K", "x": -25, "y": 7, "pinType": "passive"},
-      {"id": "4", "name": "NC", "x": -25, "y": 20, "pinType": "passive"},
-      {"id": "5", "name": "GND", "x": 25, "y": 20, "pinType": "power"},
-      {"id": "6", "name": "VO", "x": 25, "y": 7, "pinType": "output"},
-      {"id": "7", "name": "VE", "x": 25, "y": -7, "pinType": "input"},
-      {"id": "8", "name": "VCC", "x": 25, "y": -20, "pinType": "power"}
+      {"id": "1", "name": "NC", "x": 25, "y": -20, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 25, "y": -7, "pinType": "passive"},
+      {"id": "3", "name": "K", "x": 25, "y": 7, "pinType": "passive"},
+      {"id": "4", "name": "NC", "x": 25, "y": 20, "pinType": "passive"},
+      {"id": "5", "name": "GND", "x": -25, "y": 20, "pinType": "power"},
+      {"id": "6", "name": "VO", "x": -25, "y": 7, "pinType": "output"},
+      {"id": "7", "name": "VE", "x": -25, "y": -7, "pinType": "input"},
+      {"id": "8", "name": "VCC", "x": -25, "y": -20, "pinType": "power"}
     ],
     "physicalSpec": {
       "packageType": "SMD",
@@ -22412,14 +22412,14 @@ export const OPTO_SECTION_23_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "NC", "x": -25, "y": -20, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -25, "y": -7, "pinType": "passive"},
-      {"id": "3", "name": "K", "x": -25, "y": 7, "pinType": "passive"},
-      {"id": "4", "name": "NC", "x": -25, "y": 20, "pinType": "passive"},
-      {"id": "5", "name": "GND", "x": 25, "y": 20, "pinType": "power"},
-      {"id": "6", "name": "VO", "x": 25, "y": 7, "pinType": "output"},
-      {"id": "7", "name": "VE", "x": 25, "y": -7, "pinType": "input"},
-      {"id": "8", "name": "VCC", "x": 25, "y": -20, "pinType": "power"}
+      {"id": "1", "name": "NC", "x": 25, "y": -20, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 25, "y": -7, "pinType": "passive"},
+      {"id": "3", "name": "K", "x": 25, "y": 7, "pinType": "passive"},
+      {"id": "4", "name": "NC", "x": 25, "y": 20, "pinType": "passive"},
+      {"id": "5", "name": "GND", "x": -25, "y": 20, "pinType": "power"},
+      {"id": "6", "name": "VO", "x": -25, "y": 7, "pinType": "output"},
+      {"id": "7", "name": "VE", "x": -25, "y": -7, "pinType": "input"},
+      {"id": "8", "name": "VCC", "x": -25, "y": -20, "pinType": "power"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -22504,12 +22504,12 @@ export const OPTO_SECTION_23_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -15, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 0, "pinType": "passive"},
-      {"id": "3", "name": "NC", "x": -25, "y": 15, "pinType": "passive"},
-      {"id": "4", "name": "E", "x": 25, "y": 15, "pinType": "passive"},
-      {"id": "5", "name": "C", "x": 25, "y": 0, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": 25, "y": -15, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -15, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 0, "pinType": "passive"},
+      {"id": "3", "name": "NC", "x": 25, "y": 15, "pinType": "passive"},
+      {"id": "4", "name": "E", "x": -25, "y": 15, "pinType": "passive"},
+      {"id": "5", "name": "C", "x": -25, "y": 0, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": -25, "y": -15, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "SMD",
@@ -22599,14 +22599,14 @@ export const OPTO_SECTION_24_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "NC", "x": -25, "y": -20, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -25, "y": -7, "pinType": "passive"},
-      {"id": "3", "name": "K", "x": -25, "y": 7, "pinType": "passive"},
-      {"id": "4", "name": "NC", "x": -25, "y": 20, "pinType": "passive"},
-      {"id": "5", "name": "GND", "x": 25, "y": 20, "pinType": "power"},
-      {"id": "6", "name": "VO", "x": 25, "y": 7, "pinType": "output"},
-      {"id": "7", "name": "VE", "x": 25, "y": -7, "pinType": "input"},
-      {"id": "8", "name": "VCC", "x": 25, "y": -20, "pinType": "power"}
+      {"id": "1", "name": "NC", "x": 25, "y": -20, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 25, "y": -7, "pinType": "passive"},
+      {"id": "3", "name": "K", "x": 25, "y": 7, "pinType": "passive"},
+      {"id": "4", "name": "NC", "x": 25, "y": 20, "pinType": "passive"},
+      {"id": "5", "name": "GND", "x": -25, "y": 20, "pinType": "power"},
+      {"id": "6", "name": "VO", "x": -25, "y": 7, "pinType": "output"},
+      {"id": "7", "name": "VE", "x": -25, "y": -7, "pinType": "input"},
+      {"id": "8", "name": "VCC", "x": -25, "y": -20, "pinType": "power"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -22668,7 +22668,7 @@ export const OPTO_SECTION_24_ENTRIES: ComponentTaxonomyEntry[] = [
     "simulationStatus": "behavioral",
     "packageType": "SMD",
     "mountingType": "SMD",
-    "footprint": "DIP-16_Opto",
+    "footprint": "SOP-16_Opto",
     "defaultValue": "ACPL-332J 2.5A IGBT Gate Driver with Desaturation Protection",
     "defaultParams": {
       "id": "acpl_332j_2a_desat",
@@ -22678,7 +22678,7 @@ export const OPTO_SECTION_24_ENTRIES: ComponentTaxonomyEntry[] = [
       "iPeak": 2.5,
       "desat": true,
       "pins": 16,
-      "pkg": "DIP-16_Opto",
+      "pkg": "SOP-16_Opto",
       "mt": "SMD"
     },
     "datasheetRatings": {
@@ -22689,31 +22689,31 @@ export const OPTO_SECTION_24_ENTRIES: ComponentTaxonomyEntry[] = [
       "iPeak": 2.5,
       "desat": true,
       "pins": 16,
-      "pkg": "DIP-16_Opto",
+      "pkg": "SOP-16_Opto",
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "A1", "x": -30, "y": -42, "pinType": "passive"},
-      {"id": "2", "name": "K1", "x": -30, "y": -30, "pinType": "passive"},
-      {"id": "3", "name": "A2", "x": -30, "y": -18, "pinType": "passive"},
-      {"id": "4", "name": "K2", "x": -30, "y": -6, "pinType": "passive"},
-      {"id": "5", "name": "A3", "x": -30, "y": 6, "pinType": "passive"},
-      {"id": "6", "name": "K3", "x": -30, "y": 18, "pinType": "passive"},
-      {"id": "7", "name": "A4", "x": -30, "y": 30, "pinType": "passive"},
-      {"id": "8", "name": "K4", "x": -30, "y": 42, "pinType": "passive"},
-      {"id": "9", "name": "E4", "x": 30, "y": 42, "pinType": "passive"},
-      {"id": "10", "name": "C4", "x": 30, "y": 30, "pinType": "passive"},
-      {"id": "11", "name": "E3", "x": 30, "y": 18, "pinType": "passive"},
-      {"id": "12", "name": "C3", "x": 30, "y": 6, "pinType": "passive"},
-      {"id": "13", "name": "E2", "x": 30, "y": -6, "pinType": "passive"},
-      {"id": "14", "name": "C2", "x": 30, "y": -18, "pinType": "passive"},
-      {"id": "15", "name": "E1", "x": 30, "y": -30, "pinType": "passive"},
-      {"id": "16", "name": "C1", "x": 30, "y": -42, "pinType": "passive"}
+      {"id": "1", "name": "A1", "x": 30, "y": -42, "pinType": "passive"},
+      {"id": "2", "name": "K1", "x": 30, "y": -30, "pinType": "passive"},
+      {"id": "3", "name": "A2", "x": 30, "y": -18, "pinType": "passive"},
+      {"id": "4", "name": "K2", "x": 30, "y": -6, "pinType": "passive"},
+      {"id": "5", "name": "A3", "x": 30, "y": 6, "pinType": "passive"},
+      {"id": "6", "name": "K3", "x": 30, "y": 18, "pinType": "passive"},
+      {"id": "7", "name": "A4", "x": 30, "y": 30, "pinType": "passive"},
+      {"id": "8", "name": "K4", "x": 30, "y": 42, "pinType": "passive"},
+      {"id": "9", "name": "E4", "x": -30, "y": 42, "pinType": "passive"},
+      {"id": "10", "name": "C4", "x": -30, "y": 30, "pinType": "passive"},
+      {"id": "11", "name": "E3", "x": -30, "y": 18, "pinType": "passive"},
+      {"id": "12", "name": "C3", "x": -30, "y": 6, "pinType": "passive"},
+      {"id": "13", "name": "E2", "x": -30, "y": -6, "pinType": "passive"},
+      {"id": "14", "name": "C2", "x": -30, "y": -18, "pinType": "passive"},
+      {"id": "15", "name": "E1", "x": -30, "y": -30, "pinType": "passive"},
+      {"id": "16", "name": "C1", "x": -30, "y": -42, "pinType": "passive"}
     ],
     "physicalSpec": {
-      "packageType": "THT",
-      "packageCode": "DIP-16_Opto",
-      "mountingType": "THT",
+      "packageType": "SMD",
+      "packageCode": "SOP-16_Opto",
+      "mountingType": "SMD",
       "placementClass": "ic-dip",
       "pinPitchMm": 2.54,
       "dimensionsMm": {
@@ -22732,28 +22732,28 @@ export const OPTO_SECTION_24_ENTRIES: ComponentTaxonomyEntry[] = [
         "margin": 0.5
       },
       "pads": [
-        {"pinId": "1", "pinNumber": 1, "xMm": -3.81, "yMm": -8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "2", "pinNumber": 2, "xMm": -3.81, "yMm": -6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "3", "pinNumber": 3, "xMm": -3.81, "yMm": -3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "4", "pinNumber": 4, "xMm": -3.81, "yMm": -1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "5", "pinNumber": 5, "xMm": -3.81, "yMm": 1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "6", "pinNumber": 6, "xMm": -3.81, "yMm": 3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "7", "pinNumber": 7, "xMm": -3.81, "yMm": 6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "8", "pinNumber": 8, "xMm": -3.81, "yMm": 8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "9", "pinNumber": 9, "xMm": 3.81, "yMm": 8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "10", "pinNumber": 10, "xMm": 3.81, "yMm": 6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "11", "pinNumber": 11, "xMm": 3.81, "yMm": 3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "12", "pinNumber": 12, "xMm": 3.81, "yMm": 1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "13", "pinNumber": 13, "xMm": 3.81, "yMm": -1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "14", "pinNumber": 14, "xMm": 3.81, "yMm": -3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "15", "pinNumber": 15, "xMm": 3.81, "yMm": -6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "16", "pinNumber": 16, "xMm": 3.81, "yMm": -8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"}
+        {"pinId": "1", "pinNumber": 1, "xMm": -3.81, "yMm": -8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "2", "pinNumber": 2, "xMm": -3.81, "yMm": -6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "3", "pinNumber": 3, "xMm": -3.81, "yMm": -3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "4", "pinNumber": 4, "xMm": -3.81, "yMm": -1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "5", "pinNumber": 5, "xMm": -3.81, "yMm": 1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "6", "pinNumber": 6, "xMm": -3.81, "yMm": 3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "7", "pinNumber": 7, "xMm": -3.81, "yMm": 6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "8", "pinNumber": 8, "xMm": -3.81, "yMm": 8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "9", "pinNumber": 9, "xMm": 3.81, "yMm": 8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "10", "pinNumber": 10, "xMm": 3.81, "yMm": 6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "11", "pinNumber": 11, "xMm": 3.81, "yMm": 3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "12", "pinNumber": 12, "xMm": 3.81, "yMm": 1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "13", "pinNumber": 13, "xMm": 3.81, "yMm": -1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "14", "pinNumber": 14, "xMm": 3.81, "yMm": -3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "15", "pinNumber": 15, "xMm": 3.81, "yMm": -6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "16", "pinNumber": 16, "xMm": 3.81, "yMm": -8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"}
       ]
     },
     "width": 80,
     "height": 60,
     "symbolSvg": "optocoupler",
-    "description": "ACPL-332J 2.5A IGBT Gate Driver with Desaturation Protection. Package: DIP-16_Opto."
+    "description": "ACPL-332J 2.5A IGBT Gate Driver with Desaturation Protection. Package: SOP-16_Opto."
   },
   {
     "templateId": "opto_24_acpl_p343_4a_rail",
@@ -22803,12 +22803,12 @@ export const OPTO_SECTION_24_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -15, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 0, "pinType": "passive"},
-      {"id": "3", "name": "NC", "x": -25, "y": 15, "pinType": "passive"},
-      {"id": "4", "name": "E", "x": 25, "y": 15, "pinType": "passive"},
-      {"id": "5", "name": "C", "x": 25, "y": 0, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": 25, "y": -15, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -15, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 0, "pinType": "passive"},
+      {"id": "3", "name": "NC", "x": 25, "y": 15, "pinType": "passive"},
+      {"id": "4", "name": "E", "x": -25, "y": 15, "pinType": "passive"},
+      {"id": "5", "name": "C", "x": -25, "y": 0, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": -25, "y": -15, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "SMD",
@@ -22891,12 +22891,12 @@ export const OPTO_SECTION_24_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -15, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 0, "pinType": "passive"},
-      {"id": "3", "name": "NC", "x": -25, "y": 15, "pinType": "passive"},
-      {"id": "4", "name": "E", "x": 25, "y": 15, "pinType": "passive"},
-      {"id": "5", "name": "C", "x": 25, "y": 0, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": 25, "y": -15, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -15, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 0, "pinType": "passive"},
+      {"id": "3", "name": "NC", "x": 25, "y": 15, "pinType": "passive"},
+      {"id": "4", "name": "E", "x": -25, "y": 15, "pinType": "passive"},
+      {"id": "5", "name": "C", "x": -25, "y": 0, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": -25, "y": -15, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "SMD",
@@ -22981,14 +22981,14 @@ export const OPTO_SECTION_24_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "NC", "x": -25, "y": -20, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -25, "y": -7, "pinType": "passive"},
-      {"id": "3", "name": "K", "x": -25, "y": 7, "pinType": "passive"},
-      {"id": "4", "name": "NC", "x": -25, "y": 20, "pinType": "passive"},
-      {"id": "5", "name": "GND", "x": 25, "y": 20, "pinType": "power"},
-      {"id": "6", "name": "VO", "x": 25, "y": 7, "pinType": "output"},
-      {"id": "7", "name": "VE", "x": 25, "y": -7, "pinType": "input"},
-      {"id": "8", "name": "VCC", "x": 25, "y": -20, "pinType": "power"}
+      {"id": "1", "name": "NC", "x": 25, "y": -20, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 25, "y": -7, "pinType": "passive"},
+      {"id": "3", "name": "K", "x": 25, "y": 7, "pinType": "passive"},
+      {"id": "4", "name": "NC", "x": 25, "y": 20, "pinType": "passive"},
+      {"id": "5", "name": "GND", "x": -25, "y": 20, "pinType": "power"},
+      {"id": "6", "name": "VO", "x": -25, "y": 7, "pinType": "output"},
+      {"id": "7", "name": "VE", "x": -25, "y": -7, "pinType": "input"},
+      {"id": "8", "name": "VCC", "x": -25, "y": -20, "pinType": "power"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -23075,14 +23075,14 @@ export const OPTO_SECTION_24_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "NC", "x": -25, "y": -20, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -25, "y": -7, "pinType": "passive"},
-      {"id": "3", "name": "K", "x": -25, "y": 7, "pinType": "passive"},
-      {"id": "4", "name": "NC", "x": -25, "y": 20, "pinType": "passive"},
-      {"id": "5", "name": "GND", "x": 25, "y": 20, "pinType": "power"},
-      {"id": "6", "name": "VO", "x": 25, "y": 7, "pinType": "output"},
-      {"id": "7", "name": "VE", "x": 25, "y": -7, "pinType": "input"},
-      {"id": "8", "name": "VCC", "x": 25, "y": -20, "pinType": "power"}
+      {"id": "1", "name": "NC", "x": 25, "y": -20, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 25, "y": -7, "pinType": "passive"},
+      {"id": "3", "name": "K", "x": 25, "y": 7, "pinType": "passive"},
+      {"id": "4", "name": "NC", "x": 25, "y": 20, "pinType": "passive"},
+      {"id": "5", "name": "GND", "x": -25, "y": 20, "pinType": "power"},
+      {"id": "6", "name": "VO", "x": -25, "y": 7, "pinType": "output"},
+      {"id": "7", "name": "VE", "x": -25, "y": -7, "pinType": "input"},
+      {"id": "8", "name": "VCC", "x": -25, "y": -20, "pinType": "power"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -23169,14 +23169,14 @@ export const OPTO_SECTION_24_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "NC", "x": -25, "y": -20, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -25, "y": -7, "pinType": "passive"},
-      {"id": "3", "name": "K", "x": -25, "y": 7, "pinType": "passive"},
-      {"id": "4", "name": "NC", "x": -25, "y": 20, "pinType": "passive"},
-      {"id": "5", "name": "GND", "x": 25, "y": 20, "pinType": "power"},
-      {"id": "6", "name": "VO", "x": 25, "y": 7, "pinType": "output"},
-      {"id": "7", "name": "VE", "x": 25, "y": -7, "pinType": "input"},
-      {"id": "8", "name": "VCC", "x": 25, "y": -20, "pinType": "power"}
+      {"id": "1", "name": "NC", "x": 25, "y": -20, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 25, "y": -7, "pinType": "passive"},
+      {"id": "3", "name": "K", "x": 25, "y": 7, "pinType": "passive"},
+      {"id": "4", "name": "NC", "x": 25, "y": 20, "pinType": "passive"},
+      {"id": "5", "name": "GND", "x": -25, "y": 20, "pinType": "power"},
+      {"id": "6", "name": "VO", "x": -25, "y": 7, "pinType": "output"},
+      {"id": "7", "name": "VE", "x": -25, "y": -7, "pinType": "input"},
+      {"id": "8", "name": "VCC", "x": -25, "y": -20, "pinType": "power"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -23261,12 +23261,12 @@ export const OPTO_SECTION_24_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -15, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 0, "pinType": "passive"},
-      {"id": "3", "name": "NC", "x": -25, "y": 15, "pinType": "passive"},
-      {"id": "4", "name": "E", "x": 25, "y": 15, "pinType": "passive"},
-      {"id": "5", "name": "C", "x": 25, "y": 0, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": 25, "y": -15, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -15, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 0, "pinType": "passive"},
+      {"id": "3", "name": "NC", "x": 25, "y": 15, "pinType": "passive"},
+      {"id": "4", "name": "E", "x": -25, "y": 15, "pinType": "passive"},
+      {"id": "5", "name": "C", "x": -25, "y": 0, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": -25, "y": -15, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "SMD",
@@ -23326,7 +23326,7 @@ export const OPTO_SECTION_24_ENTRIES: ComponentTaxonomyEntry[] = [
     "simulationStatus": "behavioral",
     "packageType": "SMD",
     "mountingType": "SMD",
-    "footprint": "DIP-16_Opto",
+    "footprint": "SOP-16_Opto",
     "defaultValue": "Si8233 Dual High-Side/Low-Side Isolated Driver SOIC-16",
     "defaultParams": {
       "id": "si8233_dual_isolated_driver",
@@ -23336,7 +23336,7 @@ export const OPTO_SECTION_24_ENTRIES: ComponentTaxonomyEntry[] = [
       "iPeak": 4,
       "deadtime": true,
       "pins": 16,
-      "pkg": "DIP-16_Opto",
+      "pkg": "SOP-16_Opto",
       "mt": "SMD"
     },
     "datasheetRatings": {
@@ -23347,31 +23347,31 @@ export const OPTO_SECTION_24_ENTRIES: ComponentTaxonomyEntry[] = [
       "iPeak": 4,
       "deadtime": true,
       "pins": 16,
-      "pkg": "DIP-16_Opto",
+      "pkg": "SOP-16_Opto",
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "A1", "x": -30, "y": -42, "pinType": "passive"},
-      {"id": "2", "name": "K1", "x": -30, "y": -30, "pinType": "passive"},
-      {"id": "3", "name": "A2", "x": -30, "y": -18, "pinType": "passive"},
-      {"id": "4", "name": "K2", "x": -30, "y": -6, "pinType": "passive"},
-      {"id": "5", "name": "A3", "x": -30, "y": 6, "pinType": "passive"},
-      {"id": "6", "name": "K3", "x": -30, "y": 18, "pinType": "passive"},
-      {"id": "7", "name": "A4", "x": -30, "y": 30, "pinType": "passive"},
-      {"id": "8", "name": "K4", "x": -30, "y": 42, "pinType": "passive"},
-      {"id": "9", "name": "E4", "x": 30, "y": 42, "pinType": "passive"},
-      {"id": "10", "name": "C4", "x": 30, "y": 30, "pinType": "passive"},
-      {"id": "11", "name": "E3", "x": 30, "y": 18, "pinType": "passive"},
-      {"id": "12", "name": "C3", "x": 30, "y": 6, "pinType": "passive"},
-      {"id": "13", "name": "E2", "x": 30, "y": -6, "pinType": "passive"},
-      {"id": "14", "name": "C2", "x": 30, "y": -18, "pinType": "passive"},
-      {"id": "15", "name": "E1", "x": 30, "y": -30, "pinType": "passive"},
-      {"id": "16", "name": "C1", "x": 30, "y": -42, "pinType": "passive"}
+      {"id": "1", "name": "A1", "x": 30, "y": -42, "pinType": "passive"},
+      {"id": "2", "name": "K1", "x": 30, "y": -30, "pinType": "passive"},
+      {"id": "3", "name": "A2", "x": 30, "y": -18, "pinType": "passive"},
+      {"id": "4", "name": "K2", "x": 30, "y": -6, "pinType": "passive"},
+      {"id": "5", "name": "A3", "x": 30, "y": 6, "pinType": "passive"},
+      {"id": "6", "name": "K3", "x": 30, "y": 18, "pinType": "passive"},
+      {"id": "7", "name": "A4", "x": 30, "y": 30, "pinType": "passive"},
+      {"id": "8", "name": "K4", "x": 30, "y": 42, "pinType": "passive"},
+      {"id": "9", "name": "E4", "x": -30, "y": 42, "pinType": "passive"},
+      {"id": "10", "name": "C4", "x": -30, "y": 30, "pinType": "passive"},
+      {"id": "11", "name": "E3", "x": -30, "y": 18, "pinType": "passive"},
+      {"id": "12", "name": "C3", "x": -30, "y": 6, "pinType": "passive"},
+      {"id": "13", "name": "E2", "x": -30, "y": -6, "pinType": "passive"},
+      {"id": "14", "name": "C2", "x": -30, "y": -18, "pinType": "passive"},
+      {"id": "15", "name": "E1", "x": -30, "y": -30, "pinType": "passive"},
+      {"id": "16", "name": "C1", "x": -30, "y": -42, "pinType": "passive"}
     ],
     "physicalSpec": {
-      "packageType": "THT",
-      "packageCode": "DIP-16_Opto",
-      "mountingType": "THT",
+      "packageType": "SMD",
+      "packageCode": "SOP-16_Opto",
+      "mountingType": "SMD",
       "placementClass": "ic-dip",
       "pinPitchMm": 2.54,
       "dimensionsMm": {
@@ -23390,28 +23390,28 @@ export const OPTO_SECTION_24_ENTRIES: ComponentTaxonomyEntry[] = [
         "margin": 0.5
       },
       "pads": [
-        {"pinId": "1", "pinNumber": 1, "xMm": -3.81, "yMm": -8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "2", "pinNumber": 2, "xMm": -3.81, "yMm": -6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "3", "pinNumber": 3, "xMm": -3.81, "yMm": -3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "4", "pinNumber": 4, "xMm": -3.81, "yMm": -1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "5", "pinNumber": 5, "xMm": -3.81, "yMm": 1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "6", "pinNumber": 6, "xMm": -3.81, "yMm": 3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "7", "pinNumber": 7, "xMm": -3.81, "yMm": 6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "8", "pinNumber": 8, "xMm": -3.81, "yMm": 8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "9", "pinNumber": 9, "xMm": 3.81, "yMm": 8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "10", "pinNumber": 10, "xMm": 3.81, "yMm": 6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "11", "pinNumber": 11, "xMm": 3.81, "yMm": 3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "12", "pinNumber": 12, "xMm": 3.81, "yMm": 1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "13", "pinNumber": 13, "xMm": 3.81, "yMm": -1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "14", "pinNumber": 14, "xMm": 3.81, "yMm": -3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "15", "pinNumber": 15, "xMm": 3.81, "yMm": -6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "16", "pinNumber": 16, "xMm": 3.81, "yMm": -8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"}
+        {"pinId": "1", "pinNumber": 1, "xMm": -3.81, "yMm": -8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "2", "pinNumber": 2, "xMm": -3.81, "yMm": -6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "3", "pinNumber": 3, "xMm": -3.81, "yMm": -3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "4", "pinNumber": 4, "xMm": -3.81, "yMm": -1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "5", "pinNumber": 5, "xMm": -3.81, "yMm": 1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "6", "pinNumber": 6, "xMm": -3.81, "yMm": 3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "7", "pinNumber": 7, "xMm": -3.81, "yMm": 6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "8", "pinNumber": 8, "xMm": -3.81, "yMm": 8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "9", "pinNumber": 9, "xMm": 3.81, "yMm": 8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "10", "pinNumber": 10, "xMm": 3.81, "yMm": 6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "11", "pinNumber": 11, "xMm": 3.81, "yMm": 3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "12", "pinNumber": 12, "xMm": 3.81, "yMm": 1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "13", "pinNumber": 13, "xMm": 3.81, "yMm": -1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "14", "pinNumber": 14, "xMm": 3.81, "yMm": -3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "15", "pinNumber": 15, "xMm": 3.81, "yMm": -6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "16", "pinNumber": 16, "xMm": 3.81, "yMm": -8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"}
       ]
     },
     "width": 80,
     "height": 60,
     "symbolSvg": "optocoupler",
-    "description": "Si8233 Dual High-Side/Low-Side Isolated Driver SOIC-16. Package: DIP-16_Opto."
+    "description": "Si8233 Dual High-Side/Low-Side Isolated Driver SOIC-16. Package: SOP-16_Opto."
   },
   {
     "templateId": "opto_24_adum4223_isolated_half_bridge",
@@ -23436,7 +23436,7 @@ export const OPTO_SECTION_24_ENTRIES: ComponentTaxonomyEntry[] = [
     "simulationStatus": "behavioral",
     "packageType": "SMD",
     "mountingType": "SMD",
-    "footprint": "DIP-16_Opto",
+    "footprint": "SOP-16_Opto",
     "defaultValue": "ADuM4223 4A Isolated Half-Bridge Gate Driver SOIC-16",
     "defaultParams": {
       "id": "adum4223_isolated_half_bridge",
@@ -23445,7 +23445,7 @@ export const OPTO_SECTION_24_ENTRIES: ComponentTaxonomyEntry[] = [
       "visol": 5000,
       "iPeak": 4,
       "pins": 16,
-      "pkg": "DIP-16_Opto",
+      "pkg": "SOP-16_Opto",
       "mt": "SMD"
     },
     "datasheetRatings": {
@@ -23455,31 +23455,31 @@ export const OPTO_SECTION_24_ENTRIES: ComponentTaxonomyEntry[] = [
       "visol": 5000,
       "iPeak": 4,
       "pins": 16,
-      "pkg": "DIP-16_Opto",
+      "pkg": "SOP-16_Opto",
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "A1", "x": -30, "y": -42, "pinType": "passive"},
-      {"id": "2", "name": "K1", "x": -30, "y": -30, "pinType": "passive"},
-      {"id": "3", "name": "A2", "x": -30, "y": -18, "pinType": "passive"},
-      {"id": "4", "name": "K2", "x": -30, "y": -6, "pinType": "passive"},
-      {"id": "5", "name": "A3", "x": -30, "y": 6, "pinType": "passive"},
-      {"id": "6", "name": "K3", "x": -30, "y": 18, "pinType": "passive"},
-      {"id": "7", "name": "A4", "x": -30, "y": 30, "pinType": "passive"},
-      {"id": "8", "name": "K4", "x": -30, "y": 42, "pinType": "passive"},
-      {"id": "9", "name": "E4", "x": 30, "y": 42, "pinType": "passive"},
-      {"id": "10", "name": "C4", "x": 30, "y": 30, "pinType": "passive"},
-      {"id": "11", "name": "E3", "x": 30, "y": 18, "pinType": "passive"},
-      {"id": "12", "name": "C3", "x": 30, "y": 6, "pinType": "passive"},
-      {"id": "13", "name": "E2", "x": 30, "y": -6, "pinType": "passive"},
-      {"id": "14", "name": "C2", "x": 30, "y": -18, "pinType": "passive"},
-      {"id": "15", "name": "E1", "x": 30, "y": -30, "pinType": "passive"},
-      {"id": "16", "name": "C1", "x": 30, "y": -42, "pinType": "passive"}
+      {"id": "1", "name": "A1", "x": 30, "y": -42, "pinType": "passive"},
+      {"id": "2", "name": "K1", "x": 30, "y": -30, "pinType": "passive"},
+      {"id": "3", "name": "A2", "x": 30, "y": -18, "pinType": "passive"},
+      {"id": "4", "name": "K2", "x": 30, "y": -6, "pinType": "passive"},
+      {"id": "5", "name": "A3", "x": 30, "y": 6, "pinType": "passive"},
+      {"id": "6", "name": "K3", "x": 30, "y": 18, "pinType": "passive"},
+      {"id": "7", "name": "A4", "x": 30, "y": 30, "pinType": "passive"},
+      {"id": "8", "name": "K4", "x": 30, "y": 42, "pinType": "passive"},
+      {"id": "9", "name": "E4", "x": -30, "y": 42, "pinType": "passive"},
+      {"id": "10", "name": "C4", "x": -30, "y": 30, "pinType": "passive"},
+      {"id": "11", "name": "E3", "x": -30, "y": 18, "pinType": "passive"},
+      {"id": "12", "name": "C3", "x": -30, "y": 6, "pinType": "passive"},
+      {"id": "13", "name": "E2", "x": -30, "y": -6, "pinType": "passive"},
+      {"id": "14", "name": "C2", "x": -30, "y": -18, "pinType": "passive"},
+      {"id": "15", "name": "E1", "x": -30, "y": -30, "pinType": "passive"},
+      {"id": "16", "name": "C1", "x": -30, "y": -42, "pinType": "passive"}
     ],
     "physicalSpec": {
-      "packageType": "THT",
-      "packageCode": "DIP-16_Opto",
-      "mountingType": "THT",
+      "packageType": "SMD",
+      "packageCode": "SOP-16_Opto",
+      "mountingType": "SMD",
       "placementClass": "ic-dip",
       "pinPitchMm": 2.54,
       "dimensionsMm": {
@@ -23498,28 +23498,28 @@ export const OPTO_SECTION_24_ENTRIES: ComponentTaxonomyEntry[] = [
         "margin": 0.5
       },
       "pads": [
-        {"pinId": "1", "pinNumber": 1, "xMm": -3.81, "yMm": -8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "2", "pinNumber": 2, "xMm": -3.81, "yMm": -6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "3", "pinNumber": 3, "xMm": -3.81, "yMm": -3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "4", "pinNumber": 4, "xMm": -3.81, "yMm": -1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "5", "pinNumber": 5, "xMm": -3.81, "yMm": 1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "6", "pinNumber": 6, "xMm": -3.81, "yMm": 3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "7", "pinNumber": 7, "xMm": -3.81, "yMm": 6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "8", "pinNumber": 8, "xMm": -3.81, "yMm": 8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "9", "pinNumber": 9, "xMm": 3.81, "yMm": 8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "10", "pinNumber": 10, "xMm": 3.81, "yMm": 6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "11", "pinNumber": 11, "xMm": 3.81, "yMm": 3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "12", "pinNumber": 12, "xMm": 3.81, "yMm": 1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "13", "pinNumber": 13, "xMm": 3.81, "yMm": -1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "14", "pinNumber": 14, "xMm": 3.81, "yMm": -3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "15", "pinNumber": 15, "xMm": 3.81, "yMm": -6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "16", "pinNumber": 16, "xMm": 3.81, "yMm": -8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"}
+        {"pinId": "1", "pinNumber": 1, "xMm": -3.81, "yMm": -8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "2", "pinNumber": 2, "xMm": -3.81, "yMm": -6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "3", "pinNumber": 3, "xMm": -3.81, "yMm": -3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "4", "pinNumber": 4, "xMm": -3.81, "yMm": -1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "5", "pinNumber": 5, "xMm": -3.81, "yMm": 1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "6", "pinNumber": 6, "xMm": -3.81, "yMm": 3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "7", "pinNumber": 7, "xMm": -3.81, "yMm": 6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "8", "pinNumber": 8, "xMm": -3.81, "yMm": 8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "9", "pinNumber": 9, "xMm": 3.81, "yMm": 8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "10", "pinNumber": 10, "xMm": 3.81, "yMm": 6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "11", "pinNumber": 11, "xMm": 3.81, "yMm": 3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "12", "pinNumber": 12, "xMm": 3.81, "yMm": 1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "13", "pinNumber": 13, "xMm": 3.81, "yMm": -1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "14", "pinNumber": 14, "xMm": 3.81, "yMm": -3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "15", "pinNumber": 15, "xMm": 3.81, "yMm": -6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "16", "pinNumber": 16, "xMm": 3.81, "yMm": -8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"}
       ]
     },
     "width": 80,
     "height": 60,
     "symbolSvg": "optocoupler",
-    "description": "ADuM4223 4A Isolated Half-Bridge Gate Driver SOIC-16. Package: DIP-16_Opto."
+    "description": "ADuM4223 4A Isolated Half-Bridge Gate Driver SOIC-16. Package: SOP-16_Opto."
   },
   {
     "templateId": "opto_24_ucc21520_dual_isolated_ti",
@@ -23544,7 +23544,7 @@ export const OPTO_SECTION_24_ENTRIES: ComponentTaxonomyEntry[] = [
     "simulationStatus": "behavioral",
     "packageType": "SMD",
     "mountingType": "SMD",
-    "footprint": "DIP-16_Opto",
+    "footprint": "SOP-16_Opto",
     "defaultValue": "UCC21520 4A/6A Dual-Channel Isolated Gate Driver SOIC-16",
     "defaultParams": {
       "id": "ucc21520_dual_isolated_ti",
@@ -23554,7 +23554,7 @@ export const OPTO_SECTION_24_ENTRIES: ComponentTaxonomyEntry[] = [
       "iPeak": 6,
       "cmti": 100,
       "pins": 16,
-      "pkg": "DIP-16_Opto",
+      "pkg": "SOP-16_Opto",
       "mt": "SMD"
     },
     "datasheetRatings": {
@@ -23565,31 +23565,31 @@ export const OPTO_SECTION_24_ENTRIES: ComponentTaxonomyEntry[] = [
       "iPeak": 6,
       "cmti": 100,
       "pins": 16,
-      "pkg": "DIP-16_Opto",
+      "pkg": "SOP-16_Opto",
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "A1", "x": -30, "y": -42, "pinType": "passive"},
-      {"id": "2", "name": "K1", "x": -30, "y": -30, "pinType": "passive"},
-      {"id": "3", "name": "A2", "x": -30, "y": -18, "pinType": "passive"},
-      {"id": "4", "name": "K2", "x": -30, "y": -6, "pinType": "passive"},
-      {"id": "5", "name": "A3", "x": -30, "y": 6, "pinType": "passive"},
-      {"id": "6", "name": "K3", "x": -30, "y": 18, "pinType": "passive"},
-      {"id": "7", "name": "A4", "x": -30, "y": 30, "pinType": "passive"},
-      {"id": "8", "name": "K4", "x": -30, "y": 42, "pinType": "passive"},
-      {"id": "9", "name": "E4", "x": 30, "y": 42, "pinType": "passive"},
-      {"id": "10", "name": "C4", "x": 30, "y": 30, "pinType": "passive"},
-      {"id": "11", "name": "E3", "x": 30, "y": 18, "pinType": "passive"},
-      {"id": "12", "name": "C3", "x": 30, "y": 6, "pinType": "passive"},
-      {"id": "13", "name": "E2", "x": 30, "y": -6, "pinType": "passive"},
-      {"id": "14", "name": "C2", "x": 30, "y": -18, "pinType": "passive"},
-      {"id": "15", "name": "E1", "x": 30, "y": -30, "pinType": "passive"},
-      {"id": "16", "name": "C1", "x": 30, "y": -42, "pinType": "passive"}
+      {"id": "1", "name": "A1", "x": 30, "y": -42, "pinType": "passive"},
+      {"id": "2", "name": "K1", "x": 30, "y": -30, "pinType": "passive"},
+      {"id": "3", "name": "A2", "x": 30, "y": -18, "pinType": "passive"},
+      {"id": "4", "name": "K2", "x": 30, "y": -6, "pinType": "passive"},
+      {"id": "5", "name": "A3", "x": 30, "y": 6, "pinType": "passive"},
+      {"id": "6", "name": "K3", "x": 30, "y": 18, "pinType": "passive"},
+      {"id": "7", "name": "A4", "x": 30, "y": 30, "pinType": "passive"},
+      {"id": "8", "name": "K4", "x": 30, "y": 42, "pinType": "passive"},
+      {"id": "9", "name": "E4", "x": -30, "y": 42, "pinType": "passive"},
+      {"id": "10", "name": "C4", "x": -30, "y": 30, "pinType": "passive"},
+      {"id": "11", "name": "E3", "x": -30, "y": 18, "pinType": "passive"},
+      {"id": "12", "name": "C3", "x": -30, "y": 6, "pinType": "passive"},
+      {"id": "13", "name": "E2", "x": -30, "y": -6, "pinType": "passive"},
+      {"id": "14", "name": "C2", "x": -30, "y": -18, "pinType": "passive"},
+      {"id": "15", "name": "E1", "x": -30, "y": -30, "pinType": "passive"},
+      {"id": "16", "name": "C1", "x": -30, "y": -42, "pinType": "passive"}
     ],
     "physicalSpec": {
-      "packageType": "THT",
-      "packageCode": "DIP-16_Opto",
-      "mountingType": "THT",
+      "packageType": "SMD",
+      "packageCode": "SOP-16_Opto",
+      "mountingType": "SMD",
       "placementClass": "ic-dip",
       "pinPitchMm": 2.54,
       "dimensionsMm": {
@@ -23608,28 +23608,28 @@ export const OPTO_SECTION_24_ENTRIES: ComponentTaxonomyEntry[] = [
         "margin": 0.5
       },
       "pads": [
-        {"pinId": "1", "pinNumber": 1, "xMm": -3.81, "yMm": -8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "2", "pinNumber": 2, "xMm": -3.81, "yMm": -6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "3", "pinNumber": 3, "xMm": -3.81, "yMm": -3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "4", "pinNumber": 4, "xMm": -3.81, "yMm": -1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "5", "pinNumber": 5, "xMm": -3.81, "yMm": 1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "6", "pinNumber": 6, "xMm": -3.81, "yMm": 3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "7", "pinNumber": 7, "xMm": -3.81, "yMm": 6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "8", "pinNumber": 8, "xMm": -3.81, "yMm": 8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "9", "pinNumber": 9, "xMm": 3.81, "yMm": 8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "10", "pinNumber": 10, "xMm": 3.81, "yMm": 6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "11", "pinNumber": 11, "xMm": 3.81, "yMm": 3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "12", "pinNumber": 12, "xMm": 3.81, "yMm": 1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "13", "pinNumber": 13, "xMm": 3.81, "yMm": -1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "14", "pinNumber": 14, "xMm": 3.81, "yMm": -3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "15", "pinNumber": 15, "xMm": 3.81, "yMm": -6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "16", "pinNumber": 16, "xMm": 3.81, "yMm": -8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"}
+        {"pinId": "1", "pinNumber": 1, "xMm": -3.81, "yMm": -8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "2", "pinNumber": 2, "xMm": -3.81, "yMm": -6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "3", "pinNumber": 3, "xMm": -3.81, "yMm": -3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "4", "pinNumber": 4, "xMm": -3.81, "yMm": -1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "5", "pinNumber": 5, "xMm": -3.81, "yMm": 1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "6", "pinNumber": 6, "xMm": -3.81, "yMm": 3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "7", "pinNumber": 7, "xMm": -3.81, "yMm": 6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "8", "pinNumber": 8, "xMm": -3.81, "yMm": 8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "9", "pinNumber": 9, "xMm": 3.81, "yMm": 8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "10", "pinNumber": 10, "xMm": 3.81, "yMm": 6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "11", "pinNumber": 11, "xMm": 3.81, "yMm": 3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "12", "pinNumber": 12, "xMm": 3.81, "yMm": 1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "13", "pinNumber": 13, "xMm": 3.81, "yMm": -1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "14", "pinNumber": 14, "xMm": 3.81, "yMm": -3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "15", "pinNumber": 15, "xMm": 3.81, "yMm": -6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "16", "pinNumber": 16, "xMm": 3.81, "yMm": -8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"}
       ]
     },
     "width": 80,
     "height": 60,
     "symbolSvg": "optocoupler",
-    "description": "UCC21520 4A/6A Dual-Channel Isolated Gate Driver SOIC-16. Package: DIP-16_Opto."
+    "description": "UCC21520 4A/6A Dual-Channel Isolated Gate Driver SOIC-16. Package: SOP-16_Opto."
   },
   {
     "templateId": "opto_24_ncv57000_automotive_driver",
@@ -23654,7 +23654,7 @@ export const OPTO_SECTION_24_ENTRIES: ComponentTaxonomyEntry[] = [
     "simulationStatus": "behavioral",
     "packageType": "SMD",
     "mountingType": "SMD",
-    "footprint": "DIP-16_Opto",
+    "footprint": "SOP-16_Opto",
     "defaultValue": "NCV57000 AEC-Q100 High-Current Isolated IGBT Gate Driver",
     "defaultParams": {
       "id": "ncv57000_automotive_driver",
@@ -23664,7 +23664,7 @@ export const OPTO_SECTION_24_ENTRIES: ComponentTaxonomyEntry[] = [
       "iPeak": 5,
       "desat": true,
       "pins": 16,
-      "pkg": "DIP-16_Opto",
+      "pkg": "SOP-16_Opto",
       "mt": "SMD"
     },
     "datasheetRatings": {
@@ -23675,31 +23675,31 @@ export const OPTO_SECTION_24_ENTRIES: ComponentTaxonomyEntry[] = [
       "iPeak": 5,
       "desat": true,
       "pins": 16,
-      "pkg": "DIP-16_Opto",
+      "pkg": "SOP-16_Opto",
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "A1", "x": -30, "y": -42, "pinType": "passive"},
-      {"id": "2", "name": "K1", "x": -30, "y": -30, "pinType": "passive"},
-      {"id": "3", "name": "A2", "x": -30, "y": -18, "pinType": "passive"},
-      {"id": "4", "name": "K2", "x": -30, "y": -6, "pinType": "passive"},
-      {"id": "5", "name": "A3", "x": -30, "y": 6, "pinType": "passive"},
-      {"id": "6", "name": "K3", "x": -30, "y": 18, "pinType": "passive"},
-      {"id": "7", "name": "A4", "x": -30, "y": 30, "pinType": "passive"},
-      {"id": "8", "name": "K4", "x": -30, "y": 42, "pinType": "passive"},
-      {"id": "9", "name": "E4", "x": 30, "y": 42, "pinType": "passive"},
-      {"id": "10", "name": "C4", "x": 30, "y": 30, "pinType": "passive"},
-      {"id": "11", "name": "E3", "x": 30, "y": 18, "pinType": "passive"},
-      {"id": "12", "name": "C3", "x": 30, "y": 6, "pinType": "passive"},
-      {"id": "13", "name": "E2", "x": 30, "y": -6, "pinType": "passive"},
-      {"id": "14", "name": "C2", "x": 30, "y": -18, "pinType": "passive"},
-      {"id": "15", "name": "E1", "x": 30, "y": -30, "pinType": "passive"},
-      {"id": "16", "name": "C1", "x": 30, "y": -42, "pinType": "passive"}
+      {"id": "1", "name": "A1", "x": 30, "y": -42, "pinType": "passive"},
+      {"id": "2", "name": "K1", "x": 30, "y": -30, "pinType": "passive"},
+      {"id": "3", "name": "A2", "x": 30, "y": -18, "pinType": "passive"},
+      {"id": "4", "name": "K2", "x": 30, "y": -6, "pinType": "passive"},
+      {"id": "5", "name": "A3", "x": 30, "y": 6, "pinType": "passive"},
+      {"id": "6", "name": "K3", "x": 30, "y": 18, "pinType": "passive"},
+      {"id": "7", "name": "A4", "x": 30, "y": 30, "pinType": "passive"},
+      {"id": "8", "name": "K4", "x": 30, "y": 42, "pinType": "passive"},
+      {"id": "9", "name": "E4", "x": -30, "y": 42, "pinType": "passive"},
+      {"id": "10", "name": "C4", "x": -30, "y": 30, "pinType": "passive"},
+      {"id": "11", "name": "E3", "x": -30, "y": 18, "pinType": "passive"},
+      {"id": "12", "name": "C3", "x": -30, "y": 6, "pinType": "passive"},
+      {"id": "13", "name": "E2", "x": -30, "y": -6, "pinType": "passive"},
+      {"id": "14", "name": "C2", "x": -30, "y": -18, "pinType": "passive"},
+      {"id": "15", "name": "E1", "x": -30, "y": -30, "pinType": "passive"},
+      {"id": "16", "name": "C1", "x": -30, "y": -42, "pinType": "passive"}
     ],
     "physicalSpec": {
-      "packageType": "THT",
-      "packageCode": "DIP-16_Opto",
-      "mountingType": "THT",
+      "packageType": "SMD",
+      "packageCode": "SOP-16_Opto",
+      "mountingType": "SMD",
       "placementClass": "ic-dip",
       "pinPitchMm": 2.54,
       "dimensionsMm": {
@@ -23718,28 +23718,28 @@ export const OPTO_SECTION_24_ENTRIES: ComponentTaxonomyEntry[] = [
         "margin": 0.5
       },
       "pads": [
-        {"pinId": "1", "pinNumber": 1, "xMm": -3.81, "yMm": -8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "2", "pinNumber": 2, "xMm": -3.81, "yMm": -6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "3", "pinNumber": 3, "xMm": -3.81, "yMm": -3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "4", "pinNumber": 4, "xMm": -3.81, "yMm": -1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "5", "pinNumber": 5, "xMm": -3.81, "yMm": 1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "6", "pinNumber": 6, "xMm": -3.81, "yMm": 3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "7", "pinNumber": 7, "xMm": -3.81, "yMm": 6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "8", "pinNumber": 8, "xMm": -3.81, "yMm": 8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "9", "pinNumber": 9, "xMm": 3.81, "yMm": 8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "10", "pinNumber": 10, "xMm": 3.81, "yMm": 6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "11", "pinNumber": 11, "xMm": 3.81, "yMm": 3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "12", "pinNumber": 12, "xMm": 3.81, "yMm": 1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "13", "pinNumber": 13, "xMm": 3.81, "yMm": -1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "14", "pinNumber": 14, "xMm": 3.81, "yMm": -3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "15", "pinNumber": 15, "xMm": 3.81, "yMm": -6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "16", "pinNumber": 16, "xMm": 3.81, "yMm": -8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"}
+        {"pinId": "1", "pinNumber": 1, "xMm": -3.81, "yMm": -8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "2", "pinNumber": 2, "xMm": -3.81, "yMm": -6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "3", "pinNumber": 3, "xMm": -3.81, "yMm": -3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "4", "pinNumber": 4, "xMm": -3.81, "yMm": -1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "5", "pinNumber": 5, "xMm": -3.81, "yMm": 1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "6", "pinNumber": 6, "xMm": -3.81, "yMm": 3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "7", "pinNumber": 7, "xMm": -3.81, "yMm": 6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "8", "pinNumber": 8, "xMm": -3.81, "yMm": 8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "9", "pinNumber": 9, "xMm": 3.81, "yMm": 8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "10", "pinNumber": 10, "xMm": 3.81, "yMm": 6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "11", "pinNumber": 11, "xMm": 3.81, "yMm": 3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "12", "pinNumber": 12, "xMm": 3.81, "yMm": 1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "13", "pinNumber": 13, "xMm": 3.81, "yMm": -1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "14", "pinNumber": 14, "xMm": 3.81, "yMm": -3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "15", "pinNumber": 15, "xMm": 3.81, "yMm": -6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "16", "pinNumber": 16, "xMm": 3.81, "yMm": -8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"}
       ]
     },
     "width": 80,
     "height": 60,
     "symbolSvg": "optocoupler",
-    "description": "NCV57000 AEC-Q100 High-Current Isolated IGBT Gate Driver. Package: DIP-16_Opto."
+    "description": "NCV57000 AEC-Q100 High-Current Isolated IGBT Gate Driver. Package: SOP-16_Opto."
   },
 ];
 
@@ -23792,10 +23792,10 @@ export const OPTO_SECTION_25_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -10, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 10, "pinType": "passive"},
-      {"id": "3", "name": "E", "x": 25, "y": 10, "pinType": "passive"},
-      {"id": "4", "name": "C", "x": 25, "y": -10, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -10, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 10, "pinType": "passive"},
+      {"id": "3", "name": "E", "x": -25, "y": 10, "pinType": "passive"},
+      {"id": "4", "name": "C", "x": -25, "y": -10, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -23878,10 +23878,10 @@ export const OPTO_SECTION_25_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -10, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 10, "pinType": "passive"},
-      {"id": "3", "name": "E", "x": 25, "y": 10, "pinType": "passive"},
-      {"id": "4", "name": "C", "x": 25, "y": -10, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -10, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 10, "pinType": "passive"},
+      {"id": "3", "name": "E", "x": -25, "y": 10, "pinType": "passive"},
+      {"id": "4", "name": "C", "x": -25, "y": -10, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -23964,14 +23964,14 @@ export const OPTO_SECTION_25_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "NC", "x": -25, "y": -20, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -25, "y": -7, "pinType": "passive"},
-      {"id": "3", "name": "K", "x": -25, "y": 7, "pinType": "passive"},
-      {"id": "4", "name": "NC", "x": -25, "y": 20, "pinType": "passive"},
-      {"id": "5", "name": "GND", "x": 25, "y": 20, "pinType": "power"},
-      {"id": "6", "name": "VO", "x": 25, "y": 7, "pinType": "output"},
-      {"id": "7", "name": "VE", "x": 25, "y": -7, "pinType": "input"},
-      {"id": "8", "name": "VCC", "x": 25, "y": -20, "pinType": "power"}
+      {"id": "1", "name": "NC", "x": 25, "y": -20, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 25, "y": -7, "pinType": "passive"},
+      {"id": "3", "name": "K", "x": 25, "y": 7, "pinType": "passive"},
+      {"id": "4", "name": "NC", "x": 25, "y": 20, "pinType": "passive"},
+      {"id": "5", "name": "GND", "x": -25, "y": 20, "pinType": "power"},
+      {"id": "6", "name": "VO", "x": -25, "y": 7, "pinType": "output"},
+      {"id": "7", "name": "VE", "x": -25, "y": -7, "pinType": "input"},
+      {"id": "8", "name": "VCC", "x": -25, "y": -20, "pinType": "power"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -24058,10 +24058,10 @@ export const OPTO_SECTION_25_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -10, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 10, "pinType": "passive"},
-      {"id": "3", "name": "E", "x": 25, "y": 10, "pinType": "passive"},
-      {"id": "4", "name": "C", "x": 25, "y": -10, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -10, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 10, "pinType": "passive"},
+      {"id": "3", "name": "E", "x": -25, "y": 10, "pinType": "passive"},
+      {"id": "4", "name": "C", "x": -25, "y": -10, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "SMD",
@@ -24144,12 +24144,12 @@ export const OPTO_SECTION_25_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -15, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 0, "pinType": "passive"},
-      {"id": "3", "name": "NC", "x": -25, "y": 15, "pinType": "passive"},
-      {"id": "4", "name": "E", "x": 25, "y": 15, "pinType": "passive"},
-      {"id": "5", "name": "C", "x": 25, "y": 0, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": 25, "y": -15, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -15, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 0, "pinType": "passive"},
+      {"id": "3", "name": "NC", "x": 25, "y": 15, "pinType": "passive"},
+      {"id": "4", "name": "E", "x": -25, "y": 15, "pinType": "passive"},
+      {"id": "5", "name": "C", "x": -25, "y": 0, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": -25, "y": -15, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -24234,10 +24234,10 @@ export const OPTO_SECTION_25_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -10, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 10, "pinType": "passive"},
-      {"id": "3", "name": "E", "x": 25, "y": 10, "pinType": "passive"},
-      {"id": "4", "name": "C", "x": 25, "y": -10, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -10, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 10, "pinType": "passive"},
+      {"id": "3", "name": "E", "x": -25, "y": 10, "pinType": "passive"},
+      {"id": "4", "name": "C", "x": -25, "y": -10, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "SMD",
@@ -24320,10 +24320,10 @@ export const OPTO_SECTION_25_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -10, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 10, "pinType": "passive"},
-      {"id": "3", "name": "E", "x": 25, "y": 10, "pinType": "passive"},
-      {"id": "4", "name": "C", "x": 25, "y": -10, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -10, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 10, "pinType": "passive"},
+      {"id": "3", "name": "E", "x": -25, "y": 10, "pinType": "passive"},
+      {"id": "4", "name": "C", "x": -25, "y": -10, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -24406,12 +24406,12 @@ export const OPTO_SECTION_25_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -15, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 0, "pinType": "passive"},
-      {"id": "3", "name": "NC", "x": -25, "y": 15, "pinType": "passive"},
-      {"id": "4", "name": "E", "x": 25, "y": 15, "pinType": "passive"},
-      {"id": "5", "name": "C", "x": 25, "y": 0, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": 25, "y": -15, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -15, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 0, "pinType": "passive"},
+      {"id": "3", "name": "NC", "x": 25, "y": 15, "pinType": "passive"},
+      {"id": "4", "name": "E", "x": -25, "y": 15, "pinType": "passive"},
+      {"id": "5", "name": "C", "x": -25, "y": 0, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": -25, "y": -15, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "SMD",
@@ -24496,10 +24496,10 @@ export const OPTO_SECTION_25_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -10, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 10, "pinType": "passive"},
-      {"id": "3", "name": "E", "x": 25, "y": 10, "pinType": "passive"},
-      {"id": "4", "name": "C", "x": 25, "y": -10, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -10, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 10, "pinType": "passive"},
+      {"id": "3", "name": "E", "x": -25, "y": 10, "pinType": "passive"},
+      {"id": "4", "name": "C", "x": -25, "y": -10, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -24840,10 +24840,10 @@ export const OPTO_SECTION_25_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -10, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 10, "pinType": "passive"},
-      {"id": "3", "name": "E", "x": 25, "y": 10, "pinType": "passive"},
-      {"id": "4", "name": "C", "x": 25, "y": -10, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -10, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 10, "pinType": "passive"},
+      {"id": "3", "name": "E", "x": -25, "y": 10, "pinType": "passive"},
+      {"id": "4", "name": "C", "x": -25, "y": -10, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -24928,10 +24928,10 @@ export const OPTO_SECTION_25_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -10, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 10, "pinType": "passive"},
-      {"id": "3", "name": "E", "x": 25, "y": 10, "pinType": "passive"},
-      {"id": "4", "name": "C", "x": 25, "y": -10, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -10, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 10, "pinType": "passive"},
+      {"id": "3", "name": "E", "x": -25, "y": 10, "pinType": "passive"},
+      {"id": "4", "name": "C", "x": -25, "y": -10, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -25499,14 +25499,14 @@ export const OPTO_SECTION_26_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "NC", "x": -25, "y": -20, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -25, "y": -7, "pinType": "passive"},
-      {"id": "3", "name": "K", "x": -25, "y": 7, "pinType": "passive"},
-      {"id": "4", "name": "NC", "x": -25, "y": 20, "pinType": "passive"},
-      {"id": "5", "name": "GND", "x": 25, "y": 20, "pinType": "power"},
-      {"id": "6", "name": "VO", "x": 25, "y": 7, "pinType": "output"},
-      {"id": "7", "name": "VE", "x": 25, "y": -7, "pinType": "input"},
-      {"id": "8", "name": "VCC", "x": 25, "y": -20, "pinType": "power"}
+      {"id": "1", "name": "NC", "x": 25, "y": -20, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 25, "y": -7, "pinType": "passive"},
+      {"id": "3", "name": "K", "x": 25, "y": 7, "pinType": "passive"},
+      {"id": "4", "name": "NC", "x": 25, "y": 20, "pinType": "passive"},
+      {"id": "5", "name": "GND", "x": -25, "y": 20, "pinType": "power"},
+      {"id": "6", "name": "VO", "x": -25, "y": 7, "pinType": "output"},
+      {"id": "7", "name": "VE", "x": -25, "y": -7, "pinType": "input"},
+      {"id": "8", "name": "VCC", "x": -25, "y": -20, "pinType": "power"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -25726,7 +25726,7 @@ export const OPTO_SECTION_26_ENTRIES: ComponentTaxonomyEntry[] = [
     "simulationStatus": "behavioral",
     "packageType": "THT",
     "mountingType": "THT",
-    "footprint": "LED_0805",
+    "footprint": "Opto_Radial_THT",
     "defaultValue": "BPW34 High-Speed High-Sensitivity Silicon PIN Photodiode",
     "defaultParams": {
       "id": "bpw34_silicon_pin_photodiode",
@@ -25735,7 +25735,7 @@ export const OPTO_SECTION_26_ENTRIES: ComponentTaxonomyEntry[] = [
       "wlPeak": 900,
       "areaMm2": 7.5,
       "pins": 2,
-      "pkg": "LED_0805",
+      "pkg": "Opto_Radial_THT",
       "mt": "THT"
     },
     "datasheetRatings": {
@@ -25745,7 +25745,7 @@ export const OPTO_SECTION_26_ENTRIES: ComponentTaxonomyEntry[] = [
       "wlPeak": 900,
       "areaMm2": 7.5,
       "pins": 2,
-      "pkg": "LED_0805",
+      "pkg": "Opto_Radial_THT",
       "mt": "THT"
     },
     "pins": [
@@ -25753,9 +25753,9 @@ export const OPTO_SECTION_26_ENTRIES: ComponentTaxonomyEntry[] = [
       {"id": "2", "name": "K", "x": 20, "y": 0, "pinType": "passive"}
     ],
     "physicalSpec": {
-      "packageType": "SMD",
-      "packageCode": "LED_0805",
-      "mountingType": "SMD",
+      "packageType": "THT",
+      "packageCode": "Opto_Radial_THT",
+      "mountingType": "THT",
       "placementClass": "single-semiconductor",
       "pinPitchMm": 1.9,
       "dimensionsMm": {
@@ -25774,8 +25774,8 @@ export const OPTO_SECTION_26_ENTRIES: ComponentTaxonomyEntry[] = [
         "margin": 0.25
       },
       "pads": [
-        {"pinId": "1", "pinNumber": 1, "xMm": -0.95, "yMm": 0, "drillMm": 0, "padDiameterMm": 0.8, "shape": "rect"},
-        {"pinId": "2", "pinNumber": 2, "xMm": 0.95, "yMm": 0, "drillMm": 0, "padDiameterMm": 0.8, "shape": "rect"}
+        {"pinId": "1", "pinNumber": 1, "xMm": -0.95, "yMm": 0, "drillMm": 0.8, "padDiameterMm": 0.8, "shape": "circle"},
+        {"pinId": "2", "pinNumber": 2, "xMm": 0.95, "yMm": 0, "drillMm": 0.8, "padDiameterMm": 0.8, "shape": "circle"}
       ]
     },
     "width": 80,
@@ -26675,12 +26675,12 @@ export const OPTO_SECTION_28_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -15, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 0, "pinType": "passive"},
-      {"id": "3", "name": "NC", "x": -25, "y": 15, "pinType": "passive"},
-      {"id": "4", "name": "E", "x": 25, "y": 15, "pinType": "passive"},
-      {"id": "5", "name": "C", "x": 25, "y": 0, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": 25, "y": -15, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -15, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 0, "pinType": "passive"},
+      {"id": "3", "name": "NC", "x": 25, "y": 15, "pinType": "passive"},
+      {"id": "4", "name": "E", "x": -25, "y": 15, "pinType": "passive"},
+      {"id": "5", "name": "C", "x": -25, "y": 0, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": -25, "y": -15, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "SMD",
@@ -26763,12 +26763,12 @@ export const OPTO_SECTION_28_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -15, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 0, "pinType": "passive"},
-      {"id": "3", "name": "NC", "x": -25, "y": 15, "pinType": "passive"},
-      {"id": "4", "name": "E", "x": 25, "y": 15, "pinType": "passive"},
-      {"id": "5", "name": "C", "x": 25, "y": 0, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": 25, "y": -15, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -15, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 0, "pinType": "passive"},
+      {"id": "3", "name": "NC", "x": 25, "y": 15, "pinType": "passive"},
+      {"id": "4", "name": "E", "x": -25, "y": 15, "pinType": "passive"},
+      {"id": "5", "name": "C", "x": -25, "y": 0, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": -25, "y": -15, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "SMD",
@@ -26851,10 +26851,10 @@ export const OPTO_SECTION_28_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -10, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 10, "pinType": "passive"},
-      {"id": "3", "name": "E", "x": 25, "y": 10, "pinType": "passive"},
-      {"id": "4", "name": "C", "x": 25, "y": -10, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -10, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 10, "pinType": "passive"},
+      {"id": "3", "name": "E", "x": -25, "y": 10, "pinType": "passive"},
+      {"id": "4", "name": "C", "x": -25, "y": -10, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "SMD",
@@ -26910,8 +26910,8 @@ export const OPTO_SECTION_28_ENTRIES: ComponentTaxonomyEntry[] = [
     "source": "IPC / Manufacturer Datasheet",
     "simulationModel": "Optoelectronic Behavioral Diode/Display Simulation Model",
     "simulationStatus": "behavioral",
-    "packageType": "THT",
-    "mountingType": "THT",
+    "packageType": "SMD",
+    "mountingType": "SMD",
     "footprint": "SOIC-8_Opto",
     "defaultValue": "TCS3200 Programmable Color Light-to-Frequency Converter Sensor",
     "defaultParams": {
@@ -26933,14 +26933,14 @@ export const OPTO_SECTION_28_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "NC", "x": -25, "y": -20, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -25, "y": -7, "pinType": "passive"},
-      {"id": "3", "name": "K", "x": -25, "y": 7, "pinType": "passive"},
-      {"id": "4", "name": "NC", "x": -25, "y": 20, "pinType": "passive"},
-      {"id": "5", "name": "GND", "x": 25, "y": 20, "pinType": "power"},
-      {"id": "6", "name": "VO", "x": 25, "y": 7, "pinType": "output"},
-      {"id": "7", "name": "VE", "x": 25, "y": -7, "pinType": "input"},
-      {"id": "8", "name": "VCC", "x": 25, "y": -20, "pinType": "power"}
+      {"id": "1", "name": "NC", "x": 25, "y": -20, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 25, "y": -7, "pinType": "passive"},
+      {"id": "3", "name": "K", "x": 25, "y": 7, "pinType": "passive"},
+      {"id": "4", "name": "NC", "x": 25, "y": 20, "pinType": "passive"},
+      {"id": "5", "name": "GND", "x": -25, "y": 20, "pinType": "power"},
+      {"id": "6", "name": "VO", "x": -25, "y": 7, "pinType": "output"},
+      {"id": "7", "name": "VE", "x": -25, "y": -7, "pinType": "input"},
+      {"id": "8", "name": "VCC", "x": -25, "y": -20, "pinType": "power"}
     ],
     "physicalSpec": {
       "packageType": "SMD",
@@ -27023,12 +27023,12 @@ export const OPTO_SECTION_28_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "A", "x": -25, "y": -15, "pinType": "passive"},
-      {"id": "2", "name": "K", "x": -25, "y": 0, "pinType": "passive"},
-      {"id": "3", "name": "NC", "x": -25, "y": 15, "pinType": "passive"},
-      {"id": "4", "name": "E", "x": 25, "y": 15, "pinType": "passive"},
-      {"id": "5", "name": "C", "x": 25, "y": 0, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": 25, "y": -15, "pinType": "passive"}
+      {"id": "1", "name": "A", "x": 25, "y": -15, "pinType": "passive"},
+      {"id": "2", "name": "K", "x": 25, "y": 0, "pinType": "passive"},
+      {"id": "3", "name": "NC", "x": 25, "y": 15, "pinType": "passive"},
+      {"id": "4", "name": "E", "x": -25, "y": 15, "pinType": "passive"},
+      {"id": "5", "name": "C", "x": -25, "y": 0, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": -25, "y": -15, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "SMD",
@@ -27109,14 +27109,14 @@ export const OPTO_SECTION_28_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "NC", "x": -25, "y": -20, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -25, "y": -7, "pinType": "passive"},
-      {"id": "3", "name": "K", "x": -25, "y": 7, "pinType": "passive"},
-      {"id": "4", "name": "NC", "x": -25, "y": 20, "pinType": "passive"},
-      {"id": "5", "name": "GND", "x": 25, "y": 20, "pinType": "power"},
-      {"id": "6", "name": "VO", "x": 25, "y": 7, "pinType": "output"},
-      {"id": "7", "name": "VE", "x": 25, "y": -7, "pinType": "input"},
-      {"id": "8", "name": "VCC", "x": 25, "y": -20, "pinType": "power"}
+      {"id": "1", "name": "NC", "x": 25, "y": -20, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 25, "y": -7, "pinType": "passive"},
+      {"id": "3", "name": "K", "x": 25, "y": 7, "pinType": "passive"},
+      {"id": "4", "name": "NC", "x": 25, "y": 20, "pinType": "passive"},
+      {"id": "5", "name": "GND", "x": -25, "y": 20, "pinType": "power"},
+      {"id": "6", "name": "VO", "x": -25, "y": 7, "pinType": "output"},
+      {"id": "7", "name": "VE", "x": -25, "y": -7, "pinType": "input"},
+      {"id": "8", "name": "VCC", "x": -25, "y": -20, "pinType": "power"}
     ],
     "physicalSpec": {
       "packageType": "SMD",
@@ -27346,7 +27346,7 @@ export const OPTO_SECTION_28_ENTRIES: ComponentTaxonomyEntry[] = [
     "simulationStatus": "behavioral",
     "packageType": "SMD",
     "mountingType": "SMD",
-    "footprint": "DIP-16_Opto",
+    "footprint": "SOP-16_Opto",
     "defaultValue": "AS7262 6-Channel Visible Spectral ID Color Sensor I2C/UART",
     "defaultParams": {
       "id": "as7262_6channel_visible_spec",
@@ -27355,7 +27355,7 @@ export const OPTO_SECTION_28_ENTRIES: ComponentTaxonomyEntry[] = [
       "channels": 6,
       "interface": "I2C/UART",
       "pins": 16,
-      "pkg": "DIP-16_Opto",
+      "pkg": "SOP-16_Opto",
       "mt": "SMD"
     },
     "datasheetRatings": {
@@ -27365,31 +27365,31 @@ export const OPTO_SECTION_28_ENTRIES: ComponentTaxonomyEntry[] = [
       "channels": 6,
       "interface": "I2C/UART",
       "pins": 16,
-      "pkg": "DIP-16_Opto",
+      "pkg": "SOP-16_Opto",
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "A1", "x": -30, "y": -42, "pinType": "passive"},
-      {"id": "2", "name": "K1", "x": -30, "y": -30, "pinType": "passive"},
-      {"id": "3", "name": "A2", "x": -30, "y": -18, "pinType": "passive"},
-      {"id": "4", "name": "K2", "x": -30, "y": -6, "pinType": "passive"},
-      {"id": "5", "name": "A3", "x": -30, "y": 6, "pinType": "passive"},
-      {"id": "6", "name": "K3", "x": -30, "y": 18, "pinType": "passive"},
-      {"id": "7", "name": "A4", "x": -30, "y": 30, "pinType": "passive"},
-      {"id": "8", "name": "K4", "x": -30, "y": 42, "pinType": "passive"},
-      {"id": "9", "name": "E4", "x": 30, "y": 42, "pinType": "passive"},
-      {"id": "10", "name": "C4", "x": 30, "y": 30, "pinType": "passive"},
-      {"id": "11", "name": "E3", "x": 30, "y": 18, "pinType": "passive"},
-      {"id": "12", "name": "C3", "x": 30, "y": 6, "pinType": "passive"},
-      {"id": "13", "name": "E2", "x": 30, "y": -6, "pinType": "passive"},
-      {"id": "14", "name": "C2", "x": 30, "y": -18, "pinType": "passive"},
-      {"id": "15", "name": "E1", "x": 30, "y": -30, "pinType": "passive"},
-      {"id": "16", "name": "C1", "x": 30, "y": -42, "pinType": "passive"}
+      {"id": "1", "name": "A1", "x": 30, "y": -42, "pinType": "passive"},
+      {"id": "2", "name": "K1", "x": 30, "y": -30, "pinType": "passive"},
+      {"id": "3", "name": "A2", "x": 30, "y": -18, "pinType": "passive"},
+      {"id": "4", "name": "K2", "x": 30, "y": -6, "pinType": "passive"},
+      {"id": "5", "name": "A3", "x": 30, "y": 6, "pinType": "passive"},
+      {"id": "6", "name": "K3", "x": 30, "y": 18, "pinType": "passive"},
+      {"id": "7", "name": "A4", "x": 30, "y": 30, "pinType": "passive"},
+      {"id": "8", "name": "K4", "x": 30, "y": 42, "pinType": "passive"},
+      {"id": "9", "name": "E4", "x": -30, "y": 42, "pinType": "passive"},
+      {"id": "10", "name": "C4", "x": -30, "y": 30, "pinType": "passive"},
+      {"id": "11", "name": "E3", "x": -30, "y": 18, "pinType": "passive"},
+      {"id": "12", "name": "C3", "x": -30, "y": 6, "pinType": "passive"},
+      {"id": "13", "name": "E2", "x": -30, "y": -6, "pinType": "passive"},
+      {"id": "14", "name": "C2", "x": -30, "y": -18, "pinType": "passive"},
+      {"id": "15", "name": "E1", "x": -30, "y": -30, "pinType": "passive"},
+      {"id": "16", "name": "C1", "x": -30, "y": -42, "pinType": "passive"}
     ],
     "physicalSpec": {
-      "packageType": "THT",
-      "packageCode": "DIP-16_Opto",
-      "mountingType": "THT",
+      "packageType": "SMD",
+      "packageCode": "SOP-16_Opto",
+      "mountingType": "SMD",
       "placementClass": "ic-dip",
       "pinPitchMm": 2.54,
       "dimensionsMm": {
@@ -27408,28 +27408,28 @@ export const OPTO_SECTION_28_ENTRIES: ComponentTaxonomyEntry[] = [
         "margin": 0.5
       },
       "pads": [
-        {"pinId": "1", "pinNumber": 1, "xMm": -3.81, "yMm": -8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "2", "pinNumber": 2, "xMm": -3.81, "yMm": -6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "3", "pinNumber": 3, "xMm": -3.81, "yMm": -3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "4", "pinNumber": 4, "xMm": -3.81, "yMm": -1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "5", "pinNumber": 5, "xMm": -3.81, "yMm": 1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "6", "pinNumber": 6, "xMm": -3.81, "yMm": 3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "7", "pinNumber": 7, "xMm": -3.81, "yMm": 6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "8", "pinNumber": 8, "xMm": -3.81, "yMm": 8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "9", "pinNumber": 9, "xMm": 3.81, "yMm": 8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "10", "pinNumber": 10, "xMm": 3.81, "yMm": 6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "11", "pinNumber": 11, "xMm": 3.81, "yMm": 3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "12", "pinNumber": 12, "xMm": 3.81, "yMm": 1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "13", "pinNumber": 13, "xMm": 3.81, "yMm": -1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "14", "pinNumber": 14, "xMm": 3.81, "yMm": -3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "15", "pinNumber": 15, "xMm": 3.81, "yMm": -6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "16", "pinNumber": 16, "xMm": 3.81, "yMm": -8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"}
+        {"pinId": "1", "pinNumber": 1, "xMm": -3.81, "yMm": -8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "2", "pinNumber": 2, "xMm": -3.81, "yMm": -6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "3", "pinNumber": 3, "xMm": -3.81, "yMm": -3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "4", "pinNumber": 4, "xMm": -3.81, "yMm": -1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "5", "pinNumber": 5, "xMm": -3.81, "yMm": 1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "6", "pinNumber": 6, "xMm": -3.81, "yMm": 3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "7", "pinNumber": 7, "xMm": -3.81, "yMm": 6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "8", "pinNumber": 8, "xMm": -3.81, "yMm": 8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "9", "pinNumber": 9, "xMm": 3.81, "yMm": 8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "10", "pinNumber": 10, "xMm": 3.81, "yMm": 6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "11", "pinNumber": 11, "xMm": 3.81, "yMm": 3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "12", "pinNumber": 12, "xMm": 3.81, "yMm": 1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "13", "pinNumber": 13, "xMm": 3.81, "yMm": -1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "14", "pinNumber": 14, "xMm": 3.81, "yMm": -3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "15", "pinNumber": 15, "xMm": 3.81, "yMm": -6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "16", "pinNumber": 16, "xMm": 3.81, "yMm": -8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"}
       ]
     },
     "width": 80,
     "height": 60,
     "symbolSvg": "optical_sensor",
-    "description": "AS7262 6-Channel Visible Spectral ID Color Sensor I2C/UART. Package: DIP-16_Opto."
+    "description": "AS7262 6-Channel Visible Spectral ID Color Sensor I2C/UART. Package: SOP-16_Opto."
   },
   {
     "templateId": "opto_28_as7263_6channel_near_ir_spec",
@@ -27454,7 +27454,7 @@ export const OPTO_SECTION_28_ENTRIES: ComponentTaxonomyEntry[] = [
     "simulationStatus": "behavioral",
     "packageType": "SMD",
     "mountingType": "SMD",
-    "footprint": "DIP-16_Opto",
+    "footprint": "SOP-16_Opto",
     "defaultValue": "AS7263 6-Channel Near-Infrared Spectral Sensor I2C/UART",
     "defaultParams": {
       "id": "as7263_6channel_near_ir_spec",
@@ -27463,7 +27463,7 @@ export const OPTO_SECTION_28_ENTRIES: ComponentTaxonomyEntry[] = [
       "channels": 6,
       "interface": "I2C/UART",
       "pins": 16,
-      "pkg": "DIP-16_Opto",
+      "pkg": "SOP-16_Opto",
       "mt": "SMD"
     },
     "datasheetRatings": {
@@ -27473,31 +27473,31 @@ export const OPTO_SECTION_28_ENTRIES: ComponentTaxonomyEntry[] = [
       "channels": 6,
       "interface": "I2C/UART",
       "pins": 16,
-      "pkg": "DIP-16_Opto",
+      "pkg": "SOP-16_Opto",
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "A1", "x": -30, "y": -42, "pinType": "passive"},
-      {"id": "2", "name": "K1", "x": -30, "y": -30, "pinType": "passive"},
-      {"id": "3", "name": "A2", "x": -30, "y": -18, "pinType": "passive"},
-      {"id": "4", "name": "K2", "x": -30, "y": -6, "pinType": "passive"},
-      {"id": "5", "name": "A3", "x": -30, "y": 6, "pinType": "passive"},
-      {"id": "6", "name": "K3", "x": -30, "y": 18, "pinType": "passive"},
-      {"id": "7", "name": "A4", "x": -30, "y": 30, "pinType": "passive"},
-      {"id": "8", "name": "K4", "x": -30, "y": 42, "pinType": "passive"},
-      {"id": "9", "name": "E4", "x": 30, "y": 42, "pinType": "passive"},
-      {"id": "10", "name": "C4", "x": 30, "y": 30, "pinType": "passive"},
-      {"id": "11", "name": "E3", "x": 30, "y": 18, "pinType": "passive"},
-      {"id": "12", "name": "C3", "x": 30, "y": 6, "pinType": "passive"},
-      {"id": "13", "name": "E2", "x": 30, "y": -6, "pinType": "passive"},
-      {"id": "14", "name": "C2", "x": 30, "y": -18, "pinType": "passive"},
-      {"id": "15", "name": "E1", "x": 30, "y": -30, "pinType": "passive"},
-      {"id": "16", "name": "C1", "x": 30, "y": -42, "pinType": "passive"}
+      {"id": "1", "name": "A1", "x": 30, "y": -42, "pinType": "passive"},
+      {"id": "2", "name": "K1", "x": 30, "y": -30, "pinType": "passive"},
+      {"id": "3", "name": "A2", "x": 30, "y": -18, "pinType": "passive"},
+      {"id": "4", "name": "K2", "x": 30, "y": -6, "pinType": "passive"},
+      {"id": "5", "name": "A3", "x": 30, "y": 6, "pinType": "passive"},
+      {"id": "6", "name": "K3", "x": 30, "y": 18, "pinType": "passive"},
+      {"id": "7", "name": "A4", "x": 30, "y": 30, "pinType": "passive"},
+      {"id": "8", "name": "K4", "x": 30, "y": 42, "pinType": "passive"},
+      {"id": "9", "name": "E4", "x": -30, "y": 42, "pinType": "passive"},
+      {"id": "10", "name": "C4", "x": -30, "y": 30, "pinType": "passive"},
+      {"id": "11", "name": "E3", "x": -30, "y": 18, "pinType": "passive"},
+      {"id": "12", "name": "C3", "x": -30, "y": 6, "pinType": "passive"},
+      {"id": "13", "name": "E2", "x": -30, "y": -6, "pinType": "passive"},
+      {"id": "14", "name": "C2", "x": -30, "y": -18, "pinType": "passive"},
+      {"id": "15", "name": "E1", "x": -30, "y": -30, "pinType": "passive"},
+      {"id": "16", "name": "C1", "x": -30, "y": -42, "pinType": "passive"}
     ],
     "physicalSpec": {
-      "packageType": "THT",
-      "packageCode": "DIP-16_Opto",
-      "mountingType": "THT",
+      "packageType": "SMD",
+      "packageCode": "SOP-16_Opto",
+      "mountingType": "SMD",
       "placementClass": "ic-dip",
       "pinPitchMm": 2.54,
       "dimensionsMm": {
@@ -27516,28 +27516,28 @@ export const OPTO_SECTION_28_ENTRIES: ComponentTaxonomyEntry[] = [
         "margin": 0.5
       },
       "pads": [
-        {"pinId": "1", "pinNumber": 1, "xMm": -3.81, "yMm": -8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "2", "pinNumber": 2, "xMm": -3.81, "yMm": -6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "3", "pinNumber": 3, "xMm": -3.81, "yMm": -3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "4", "pinNumber": 4, "xMm": -3.81, "yMm": -1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "5", "pinNumber": 5, "xMm": -3.81, "yMm": 1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "6", "pinNumber": 6, "xMm": -3.81, "yMm": 3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "7", "pinNumber": 7, "xMm": -3.81, "yMm": 6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "8", "pinNumber": 8, "xMm": -3.81, "yMm": 8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "9", "pinNumber": 9, "xMm": 3.81, "yMm": 8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "10", "pinNumber": 10, "xMm": 3.81, "yMm": 6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "11", "pinNumber": 11, "xMm": 3.81, "yMm": 3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "12", "pinNumber": 12, "xMm": 3.81, "yMm": 1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "13", "pinNumber": 13, "xMm": 3.81, "yMm": -1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "14", "pinNumber": 14, "xMm": 3.81, "yMm": -3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "15", "pinNumber": 15, "xMm": 3.81, "yMm": -6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "16", "pinNumber": 16, "xMm": 3.81, "yMm": -8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"}
+        {"pinId": "1", "pinNumber": 1, "xMm": -3.81, "yMm": -8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "2", "pinNumber": 2, "xMm": -3.81, "yMm": -6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "3", "pinNumber": 3, "xMm": -3.81, "yMm": -3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "4", "pinNumber": 4, "xMm": -3.81, "yMm": -1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "5", "pinNumber": 5, "xMm": -3.81, "yMm": 1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "6", "pinNumber": 6, "xMm": -3.81, "yMm": 3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "7", "pinNumber": 7, "xMm": -3.81, "yMm": 6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "8", "pinNumber": 8, "xMm": -3.81, "yMm": 8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "9", "pinNumber": 9, "xMm": 3.81, "yMm": 8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "10", "pinNumber": 10, "xMm": 3.81, "yMm": 6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "11", "pinNumber": 11, "xMm": 3.81, "yMm": 3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "12", "pinNumber": 12, "xMm": 3.81, "yMm": 1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "13", "pinNumber": 13, "xMm": 3.81, "yMm": -1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "14", "pinNumber": 14, "xMm": 3.81, "yMm": -3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "15", "pinNumber": 15, "xMm": 3.81, "yMm": -6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "16", "pinNumber": 16, "xMm": 3.81, "yMm": -8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"}
       ]
     },
     "width": 80,
     "height": 60,
     "symbolSvg": "optical_sensor",
-    "description": "AS7263 6-Channel Near-Infrared Spectral Sensor I2C/UART. Package: DIP-16_Opto."
+    "description": "AS7263 6-Channel Near-Infrared Spectral Sensor I2C/UART. Package: SOP-16_Opto."
   },
   {
     "templateId": "opto_28_si1145_uv_index_ir_sensor",
@@ -27583,14 +27583,14 @@ export const OPTO_SECTION_28_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "NC", "x": -25, "y": -20, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -25, "y": -7, "pinType": "passive"},
-      {"id": "3", "name": "K", "x": -25, "y": 7, "pinType": "passive"},
-      {"id": "4", "name": "NC", "x": -25, "y": 20, "pinType": "passive"},
-      {"id": "5", "name": "GND", "x": 25, "y": 20, "pinType": "power"},
-      {"id": "6", "name": "VO", "x": 25, "y": 7, "pinType": "output"},
-      {"id": "7", "name": "VE", "x": 25, "y": -7, "pinType": "input"},
-      {"id": "8", "name": "VCC", "x": 25, "y": -20, "pinType": "power"}
+      {"id": "1", "name": "NC", "x": 25, "y": -20, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 25, "y": -7, "pinType": "passive"},
+      {"id": "3", "name": "K", "x": 25, "y": 7, "pinType": "passive"},
+      {"id": "4", "name": "NC", "x": 25, "y": 20, "pinType": "passive"},
+      {"id": "5", "name": "GND", "x": -25, "y": 20, "pinType": "power"},
+      {"id": "6", "name": "VO", "x": -25, "y": 7, "pinType": "output"},
+      {"id": "7", "name": "VE", "x": -25, "y": -7, "pinType": "input"},
+      {"id": "8", "name": "VCC", "x": -25, "y": -20, "pinType": "power"}
     ],
     "physicalSpec": {
       "packageType": "SMD",
@@ -27730,7 +27730,7 @@ export const OPTO_SECTION_28_ENTRIES: ComponentTaxonomyEntry[] = [
     "simulationStatus": "behavioral",
     "packageType": "SMD",
     "mountingType": "SMD",
-    "footprint": "DIP-16_Opto",
+    "footprint": "SOP-16_Opto",
     "defaultValue": "MAX30102 High-Sensitivity Pulse Oximeter & Heart-Rate Sensor",
     "defaultParams": {
       "id": "max30102_pulse_oximeter_heart",
@@ -27738,7 +27738,7 @@ export const OPTO_SECTION_28_ENTRIES: ComponentTaxonomyEntry[] = [
       "mfr": "Analog Devices",
       "interface": "I2C",
       "pins": 14,
-      "pkg": "DIP-16_Opto",
+      "pkg": "SOP-16_Opto",
       "mt": "SMD"
     },
     "datasheetRatings": {
@@ -27747,31 +27747,31 @@ export const OPTO_SECTION_28_ENTRIES: ComponentTaxonomyEntry[] = [
       "mfr": "Analog Devices",
       "interface": "I2C",
       "pins": 14,
-      "pkg": "DIP-16_Opto",
+      "pkg": "SOP-16_Opto",
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "A1", "x": -30, "y": -42, "pinType": "passive"},
-      {"id": "2", "name": "K1", "x": -30, "y": -30, "pinType": "passive"},
-      {"id": "3", "name": "A2", "x": -30, "y": -18, "pinType": "passive"},
-      {"id": "4", "name": "K2", "x": -30, "y": -6, "pinType": "passive"},
-      {"id": "5", "name": "A3", "x": -30, "y": 6, "pinType": "passive"},
-      {"id": "6", "name": "K3", "x": -30, "y": 18, "pinType": "passive"},
-      {"id": "7", "name": "A4", "x": -30, "y": 30, "pinType": "passive"},
-      {"id": "8", "name": "K4", "x": -30, "y": 42, "pinType": "passive"},
-      {"id": "9", "name": "E4", "x": 30, "y": 42, "pinType": "passive"},
-      {"id": "10", "name": "C4", "x": 30, "y": 30, "pinType": "passive"},
-      {"id": "11", "name": "E3", "x": 30, "y": 18, "pinType": "passive"},
-      {"id": "12", "name": "C3", "x": 30, "y": 6, "pinType": "passive"},
-      {"id": "13", "name": "E2", "x": 30, "y": -6, "pinType": "passive"},
-      {"id": "14", "name": "C2", "x": 30, "y": -18, "pinType": "passive"},
-      {"id": "15", "name": "E1", "x": 30, "y": -30, "pinType": "passive"},
-      {"id": "16", "name": "C1", "x": 30, "y": -42, "pinType": "passive"}
+      {"id": "1", "name": "A1", "x": 30, "y": -42, "pinType": "passive"},
+      {"id": "2", "name": "K1", "x": 30, "y": -30, "pinType": "passive"},
+      {"id": "3", "name": "A2", "x": 30, "y": -18, "pinType": "passive"},
+      {"id": "4", "name": "K2", "x": 30, "y": -6, "pinType": "passive"},
+      {"id": "5", "name": "A3", "x": 30, "y": 6, "pinType": "passive"},
+      {"id": "6", "name": "K3", "x": 30, "y": 18, "pinType": "passive"},
+      {"id": "7", "name": "A4", "x": 30, "y": 30, "pinType": "passive"},
+      {"id": "8", "name": "K4", "x": 30, "y": 42, "pinType": "passive"},
+      {"id": "9", "name": "E4", "x": -30, "y": 42, "pinType": "passive"},
+      {"id": "10", "name": "C4", "x": -30, "y": 30, "pinType": "passive"},
+      {"id": "11", "name": "E3", "x": -30, "y": 18, "pinType": "passive"},
+      {"id": "12", "name": "C3", "x": -30, "y": 6, "pinType": "passive"},
+      {"id": "13", "name": "E2", "x": -30, "y": -6, "pinType": "passive"},
+      {"id": "14", "name": "C2", "x": -30, "y": -18, "pinType": "passive"},
+      {"id": "15", "name": "E1", "x": -30, "y": -30, "pinType": "passive"},
+      {"id": "16", "name": "C1", "x": -30, "y": -42, "pinType": "passive"}
     ],
     "physicalSpec": {
-      "packageType": "THT",
-      "packageCode": "DIP-16_Opto",
-      "mountingType": "THT",
+      "packageType": "SMD",
+      "packageCode": "SOP-16_Opto",
+      "mountingType": "SMD",
       "placementClass": "ic-dip",
       "pinPitchMm": 2.54,
       "dimensionsMm": {
@@ -27790,28 +27790,28 @@ export const OPTO_SECTION_28_ENTRIES: ComponentTaxonomyEntry[] = [
         "margin": 0.5
       },
       "pads": [
-        {"pinId": "1", "pinNumber": 1, "xMm": -3.81, "yMm": -8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "2", "pinNumber": 2, "xMm": -3.81, "yMm": -6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "3", "pinNumber": 3, "xMm": -3.81, "yMm": -3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "4", "pinNumber": 4, "xMm": -3.81, "yMm": -1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "5", "pinNumber": 5, "xMm": -3.81, "yMm": 1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "6", "pinNumber": 6, "xMm": -3.81, "yMm": 3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "7", "pinNumber": 7, "xMm": -3.81, "yMm": 6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "8", "pinNumber": 8, "xMm": -3.81, "yMm": 8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "9", "pinNumber": 9, "xMm": 3.81, "yMm": 8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "10", "pinNumber": 10, "xMm": 3.81, "yMm": 6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "11", "pinNumber": 11, "xMm": 3.81, "yMm": 3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "12", "pinNumber": 12, "xMm": 3.81, "yMm": 1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "13", "pinNumber": 13, "xMm": 3.81, "yMm": -1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "14", "pinNumber": 14, "xMm": 3.81, "yMm": -3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "15", "pinNumber": 15, "xMm": 3.81, "yMm": -6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "16", "pinNumber": 16, "xMm": 3.81, "yMm": -8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"}
+        {"pinId": "1", "pinNumber": 1, "xMm": -3.81, "yMm": -8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "2", "pinNumber": 2, "xMm": -3.81, "yMm": -6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "3", "pinNumber": 3, "xMm": -3.81, "yMm": -3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "4", "pinNumber": 4, "xMm": -3.81, "yMm": -1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "5", "pinNumber": 5, "xMm": -3.81, "yMm": 1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "6", "pinNumber": 6, "xMm": -3.81, "yMm": 3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "7", "pinNumber": 7, "xMm": -3.81, "yMm": 6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "8", "pinNumber": 8, "xMm": -3.81, "yMm": 8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "9", "pinNumber": 9, "xMm": 3.81, "yMm": 8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "10", "pinNumber": 10, "xMm": 3.81, "yMm": 6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "11", "pinNumber": 11, "xMm": 3.81, "yMm": 3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "12", "pinNumber": 12, "xMm": 3.81, "yMm": 1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "13", "pinNumber": 13, "xMm": 3.81, "yMm": -1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "14", "pinNumber": 14, "xMm": 3.81, "yMm": -3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "15", "pinNumber": 15, "xMm": 3.81, "yMm": -6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "16", "pinNumber": 16, "xMm": 3.81, "yMm": -8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"}
       ]
     },
     "width": 80,
     "height": 60,
     "symbolSvg": "optical_sensor",
-    "description": "MAX30102 High-Sensitivity Pulse Oximeter & Heart-Rate Sensor. Package: DIP-16_Opto."
+    "description": "MAX30102 High-Sensitivity Pulse Oximeter & Heart-Rate Sensor. Package: SOP-16_Opto."
   },
   {
     "templateId": "opto_28_pmw3360_optical_mouse_sensor",
@@ -27859,22 +27859,22 @@ export const OPTO_SECTION_28_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A1", "x": -30, "y": -42, "pinType": "passive"},
-      {"id": "2", "name": "K1", "x": -30, "y": -30, "pinType": "passive"},
-      {"id": "3", "name": "A2", "x": -30, "y": -18, "pinType": "passive"},
-      {"id": "4", "name": "K2", "x": -30, "y": -6, "pinType": "passive"},
-      {"id": "5", "name": "A3", "x": -30, "y": 6, "pinType": "passive"},
-      {"id": "6", "name": "K3", "x": -30, "y": 18, "pinType": "passive"},
-      {"id": "7", "name": "A4", "x": -30, "y": 30, "pinType": "passive"},
-      {"id": "8", "name": "K4", "x": -30, "y": 42, "pinType": "passive"},
-      {"id": "9", "name": "E4", "x": 30, "y": 42, "pinType": "passive"},
-      {"id": "10", "name": "C4", "x": 30, "y": 30, "pinType": "passive"},
-      {"id": "11", "name": "E3", "x": 30, "y": 18, "pinType": "passive"},
-      {"id": "12", "name": "C3", "x": 30, "y": 6, "pinType": "passive"},
-      {"id": "13", "name": "E2", "x": 30, "y": -6, "pinType": "passive"},
-      {"id": "14", "name": "C2", "x": 30, "y": -18, "pinType": "passive"},
-      {"id": "15", "name": "E1", "x": 30, "y": -30, "pinType": "passive"},
-      {"id": "16", "name": "C1", "x": 30, "y": -42, "pinType": "passive"}
+      {"id": "1", "name": "A1", "x": 30, "y": -42, "pinType": "passive"},
+      {"id": "2", "name": "K1", "x": 30, "y": -30, "pinType": "passive"},
+      {"id": "3", "name": "A2", "x": 30, "y": -18, "pinType": "passive"},
+      {"id": "4", "name": "K2", "x": 30, "y": -6, "pinType": "passive"},
+      {"id": "5", "name": "A3", "x": 30, "y": 6, "pinType": "passive"},
+      {"id": "6", "name": "K3", "x": 30, "y": 18, "pinType": "passive"},
+      {"id": "7", "name": "A4", "x": 30, "y": 30, "pinType": "passive"},
+      {"id": "8", "name": "K4", "x": 30, "y": 42, "pinType": "passive"},
+      {"id": "9", "name": "E4", "x": -30, "y": 42, "pinType": "passive"},
+      {"id": "10", "name": "C4", "x": -30, "y": 30, "pinType": "passive"},
+      {"id": "11", "name": "E3", "x": -30, "y": 18, "pinType": "passive"},
+      {"id": "12", "name": "C3", "x": -30, "y": 6, "pinType": "passive"},
+      {"id": "13", "name": "E2", "x": -30, "y": -6, "pinType": "passive"},
+      {"id": "14", "name": "C2", "x": -30, "y": -18, "pinType": "passive"},
+      {"id": "15", "name": "E1", "x": -30, "y": -30, "pinType": "passive"},
+      {"id": "16", "name": "C1", "x": -30, "y": -42, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -30712,7 +30712,7 @@ export const OPTO_SECTION_32_ENTRIES: ComponentTaxonomyEntry[] = [
     "simulationStatus": "behavioral",
     "packageType": "SMD",
     "mountingType": "SMD",
-    "footprint": "DIP-16_Opto",
+    "footprint": "SOP-16_Opto",
     "defaultValue": "MAX3748 3.3V 3.2Gbps Multirate Limiting Post-Amplifier IC",
     "defaultParams": {
       "id": "max3748_post_amp",
@@ -30720,7 +30720,7 @@ export const OPTO_SECTION_32_ENTRIES: ComponentTaxonomyEntry[] = [
       "mfr": "Maxim",
       "speedGbps": 3.2,
       "pins": 16,
-      "pkg": "DIP-16_Opto",
+      "pkg": "SOP-16_Opto",
       "mt": "SMD"
     },
     "datasheetRatings": {
@@ -30729,31 +30729,31 @@ export const OPTO_SECTION_32_ENTRIES: ComponentTaxonomyEntry[] = [
       "mfr": "Maxim",
       "speedGbps": 3.2,
       "pins": 16,
-      "pkg": "DIP-16_Opto",
+      "pkg": "SOP-16_Opto",
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "A1", "x": -30, "y": -42, "pinType": "passive"},
-      {"id": "2", "name": "K1", "x": -30, "y": -30, "pinType": "passive"},
-      {"id": "3", "name": "A2", "x": -30, "y": -18, "pinType": "passive"},
-      {"id": "4", "name": "K2", "x": -30, "y": -6, "pinType": "passive"},
-      {"id": "5", "name": "A3", "x": -30, "y": 6, "pinType": "passive"},
-      {"id": "6", "name": "K3", "x": -30, "y": 18, "pinType": "passive"},
-      {"id": "7", "name": "A4", "x": -30, "y": 30, "pinType": "passive"},
-      {"id": "8", "name": "K4", "x": -30, "y": 42, "pinType": "passive"},
-      {"id": "9", "name": "E4", "x": 30, "y": 42, "pinType": "passive"},
-      {"id": "10", "name": "C4", "x": 30, "y": 30, "pinType": "passive"},
-      {"id": "11", "name": "E3", "x": 30, "y": 18, "pinType": "passive"},
-      {"id": "12", "name": "C3", "x": 30, "y": 6, "pinType": "passive"},
-      {"id": "13", "name": "E2", "x": 30, "y": -6, "pinType": "passive"},
-      {"id": "14", "name": "C2", "x": 30, "y": -18, "pinType": "passive"},
-      {"id": "15", "name": "E1", "x": 30, "y": -30, "pinType": "passive"},
-      {"id": "16", "name": "C1", "x": 30, "y": -42, "pinType": "passive"}
+      {"id": "1", "name": "A1", "x": 30, "y": -42, "pinType": "passive"},
+      {"id": "2", "name": "K1", "x": 30, "y": -30, "pinType": "passive"},
+      {"id": "3", "name": "A2", "x": 30, "y": -18, "pinType": "passive"},
+      {"id": "4", "name": "K2", "x": 30, "y": -6, "pinType": "passive"},
+      {"id": "5", "name": "A3", "x": 30, "y": 6, "pinType": "passive"},
+      {"id": "6", "name": "K3", "x": 30, "y": 18, "pinType": "passive"},
+      {"id": "7", "name": "A4", "x": 30, "y": 30, "pinType": "passive"},
+      {"id": "8", "name": "K4", "x": 30, "y": 42, "pinType": "passive"},
+      {"id": "9", "name": "E4", "x": -30, "y": 42, "pinType": "passive"},
+      {"id": "10", "name": "C4", "x": -30, "y": 30, "pinType": "passive"},
+      {"id": "11", "name": "E3", "x": -30, "y": 18, "pinType": "passive"},
+      {"id": "12", "name": "C3", "x": -30, "y": 6, "pinType": "passive"},
+      {"id": "13", "name": "E2", "x": -30, "y": -6, "pinType": "passive"},
+      {"id": "14", "name": "C2", "x": -30, "y": -18, "pinType": "passive"},
+      {"id": "15", "name": "E1", "x": -30, "y": -30, "pinType": "passive"},
+      {"id": "16", "name": "C1", "x": -30, "y": -42, "pinType": "passive"}
     ],
     "physicalSpec": {
-      "packageType": "THT",
-      "packageCode": "DIP-16_Opto",
-      "mountingType": "THT",
+      "packageType": "SMD",
+      "packageCode": "SOP-16_Opto",
+      "mountingType": "SMD",
       "placementClass": "ic-dip",
       "pinPitchMm": 2.54,
       "dimensionsMm": {
@@ -30772,28 +30772,28 @@ export const OPTO_SECTION_32_ENTRIES: ComponentTaxonomyEntry[] = [
         "margin": 0.5
       },
       "pads": [
-        {"pinId": "1", "pinNumber": 1, "xMm": -3.81, "yMm": -8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "2", "pinNumber": 2, "xMm": -3.81, "yMm": -6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "3", "pinNumber": 3, "xMm": -3.81, "yMm": -3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "4", "pinNumber": 4, "xMm": -3.81, "yMm": -1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "5", "pinNumber": 5, "xMm": -3.81, "yMm": 1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "6", "pinNumber": 6, "xMm": -3.81, "yMm": 3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "7", "pinNumber": 7, "xMm": -3.81, "yMm": 6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "8", "pinNumber": 8, "xMm": -3.81, "yMm": 8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "9", "pinNumber": 9, "xMm": 3.81, "yMm": 8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "10", "pinNumber": 10, "xMm": 3.81, "yMm": 6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "11", "pinNumber": 11, "xMm": 3.81, "yMm": 3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "12", "pinNumber": 12, "xMm": 3.81, "yMm": 1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "13", "pinNumber": 13, "xMm": 3.81, "yMm": -1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "14", "pinNumber": 14, "xMm": 3.81, "yMm": -3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "15", "pinNumber": 15, "xMm": 3.81, "yMm": -6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "16", "pinNumber": 16, "xMm": 3.81, "yMm": -8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"}
+        {"pinId": "1", "pinNumber": 1, "xMm": -3.81, "yMm": -8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "2", "pinNumber": 2, "xMm": -3.81, "yMm": -6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "3", "pinNumber": 3, "xMm": -3.81, "yMm": -3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "4", "pinNumber": 4, "xMm": -3.81, "yMm": -1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "5", "pinNumber": 5, "xMm": -3.81, "yMm": 1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "6", "pinNumber": 6, "xMm": -3.81, "yMm": 3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "7", "pinNumber": 7, "xMm": -3.81, "yMm": 6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "8", "pinNumber": 8, "xMm": -3.81, "yMm": 8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "9", "pinNumber": 9, "xMm": 3.81, "yMm": 8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "10", "pinNumber": 10, "xMm": 3.81, "yMm": 6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "11", "pinNumber": 11, "xMm": 3.81, "yMm": 3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "12", "pinNumber": 12, "xMm": 3.81, "yMm": 1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "13", "pinNumber": 13, "xMm": 3.81, "yMm": -1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "14", "pinNumber": 14, "xMm": 3.81, "yMm": -3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "15", "pinNumber": 15, "xMm": 3.81, "yMm": -6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "16", "pinNumber": 16, "xMm": 3.81, "yMm": -8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"}
       ]
     },
     "width": 80,
     "height": 60,
     "symbolSvg": "optical_transceiver",
-    "description": "MAX3748 3.3V 3.2Gbps Multirate Limiting Post-Amplifier IC. Package: DIP-16_Opto."
+    "description": "MAX3748 3.3V 3.2Gbps Multirate Limiting Post-Amplifier IC. Package: SOP-16_Opto."
   },
   {
     "templateId": "opto_32_max3735_laser_driver",
@@ -30818,7 +30818,7 @@ export const OPTO_SECTION_32_ENTRIES: ComponentTaxonomyEntry[] = [
     "simulationStatus": "behavioral",
     "packageType": "SMD",
     "mountingType": "SMD",
-    "footprint": "DIP-16_Opto",
+    "footprint": "SOP-16_Opto",
     "defaultValue": "MAX3735 3.3V 2.7Gbps SFP Laser Diode Driver IC",
     "defaultParams": {
       "id": "max3735_laser_driver",
@@ -30826,7 +30826,7 @@ export const OPTO_SECTION_32_ENTRIES: ComponentTaxonomyEntry[] = [
       "mfr": "Maxim",
       "speedGbps": 2.7,
       "pins": 24,
-      "pkg": "DIP-16_Opto",
+      "pkg": "SOP-16_Opto",
       "mt": "SMD"
     },
     "datasheetRatings": {
@@ -30835,31 +30835,31 @@ export const OPTO_SECTION_32_ENTRIES: ComponentTaxonomyEntry[] = [
       "mfr": "Maxim",
       "speedGbps": 2.7,
       "pins": 24,
-      "pkg": "DIP-16_Opto",
+      "pkg": "SOP-16_Opto",
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "A1", "x": -30, "y": -42, "pinType": "passive"},
-      {"id": "2", "name": "K1", "x": -30, "y": -30, "pinType": "passive"},
-      {"id": "3", "name": "A2", "x": -30, "y": -18, "pinType": "passive"},
-      {"id": "4", "name": "K2", "x": -30, "y": -6, "pinType": "passive"},
-      {"id": "5", "name": "A3", "x": -30, "y": 6, "pinType": "passive"},
-      {"id": "6", "name": "K3", "x": -30, "y": 18, "pinType": "passive"},
-      {"id": "7", "name": "A4", "x": -30, "y": 30, "pinType": "passive"},
-      {"id": "8", "name": "K4", "x": -30, "y": 42, "pinType": "passive"},
-      {"id": "9", "name": "E4", "x": 30, "y": 42, "pinType": "passive"},
-      {"id": "10", "name": "C4", "x": 30, "y": 30, "pinType": "passive"},
-      {"id": "11", "name": "E3", "x": 30, "y": 18, "pinType": "passive"},
-      {"id": "12", "name": "C3", "x": 30, "y": 6, "pinType": "passive"},
-      {"id": "13", "name": "E2", "x": 30, "y": -6, "pinType": "passive"},
-      {"id": "14", "name": "C2", "x": 30, "y": -18, "pinType": "passive"},
-      {"id": "15", "name": "E1", "x": 30, "y": -30, "pinType": "passive"},
-      {"id": "16", "name": "C1", "x": 30, "y": -42, "pinType": "passive"}
+      {"id": "1", "name": "A1", "x": 30, "y": -42, "pinType": "passive"},
+      {"id": "2", "name": "K1", "x": 30, "y": -30, "pinType": "passive"},
+      {"id": "3", "name": "A2", "x": 30, "y": -18, "pinType": "passive"},
+      {"id": "4", "name": "K2", "x": 30, "y": -6, "pinType": "passive"},
+      {"id": "5", "name": "A3", "x": 30, "y": 6, "pinType": "passive"},
+      {"id": "6", "name": "K3", "x": 30, "y": 18, "pinType": "passive"},
+      {"id": "7", "name": "A4", "x": 30, "y": 30, "pinType": "passive"},
+      {"id": "8", "name": "K4", "x": 30, "y": 42, "pinType": "passive"},
+      {"id": "9", "name": "E4", "x": -30, "y": 42, "pinType": "passive"},
+      {"id": "10", "name": "C4", "x": -30, "y": 30, "pinType": "passive"},
+      {"id": "11", "name": "E3", "x": -30, "y": 18, "pinType": "passive"},
+      {"id": "12", "name": "C3", "x": -30, "y": 6, "pinType": "passive"},
+      {"id": "13", "name": "E2", "x": -30, "y": -6, "pinType": "passive"},
+      {"id": "14", "name": "C2", "x": -30, "y": -18, "pinType": "passive"},
+      {"id": "15", "name": "E1", "x": -30, "y": -30, "pinType": "passive"},
+      {"id": "16", "name": "C1", "x": -30, "y": -42, "pinType": "passive"}
     ],
     "physicalSpec": {
-      "packageType": "THT",
-      "packageCode": "DIP-16_Opto",
-      "mountingType": "THT",
+      "packageType": "SMD",
+      "packageCode": "SOP-16_Opto",
+      "mountingType": "SMD",
       "placementClass": "ic-dip",
       "pinPitchMm": 2.54,
       "dimensionsMm": {
@@ -30878,28 +30878,28 @@ export const OPTO_SECTION_32_ENTRIES: ComponentTaxonomyEntry[] = [
         "margin": 0.5
       },
       "pads": [
-        {"pinId": "1", "pinNumber": 1, "xMm": -3.81, "yMm": -8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "2", "pinNumber": 2, "xMm": -3.81, "yMm": -6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "3", "pinNumber": 3, "xMm": -3.81, "yMm": -3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "4", "pinNumber": 4, "xMm": -3.81, "yMm": -1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "5", "pinNumber": 5, "xMm": -3.81, "yMm": 1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "6", "pinNumber": 6, "xMm": -3.81, "yMm": 3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "7", "pinNumber": 7, "xMm": -3.81, "yMm": 6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "8", "pinNumber": 8, "xMm": -3.81, "yMm": 8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "9", "pinNumber": 9, "xMm": 3.81, "yMm": 8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "10", "pinNumber": 10, "xMm": 3.81, "yMm": 6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "11", "pinNumber": 11, "xMm": 3.81, "yMm": 3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "12", "pinNumber": 12, "xMm": 3.81, "yMm": 1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "13", "pinNumber": 13, "xMm": 3.81, "yMm": -1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "14", "pinNumber": 14, "xMm": 3.81, "yMm": -3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "15", "pinNumber": 15, "xMm": 3.81, "yMm": -6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "16", "pinNumber": 16, "xMm": 3.81, "yMm": -8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"}
+        {"pinId": "1", "pinNumber": 1, "xMm": -3.81, "yMm": -8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "2", "pinNumber": 2, "xMm": -3.81, "yMm": -6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "3", "pinNumber": 3, "xMm": -3.81, "yMm": -3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "4", "pinNumber": 4, "xMm": -3.81, "yMm": -1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "5", "pinNumber": 5, "xMm": -3.81, "yMm": 1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "6", "pinNumber": 6, "xMm": -3.81, "yMm": 3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "7", "pinNumber": 7, "xMm": -3.81, "yMm": 6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "8", "pinNumber": 8, "xMm": -3.81, "yMm": 8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "9", "pinNumber": 9, "xMm": 3.81, "yMm": 8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "10", "pinNumber": 10, "xMm": 3.81, "yMm": 6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "11", "pinNumber": 11, "xMm": 3.81, "yMm": 3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "12", "pinNumber": 12, "xMm": 3.81, "yMm": 1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "13", "pinNumber": 13, "xMm": 3.81, "yMm": -1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "14", "pinNumber": 14, "xMm": 3.81, "yMm": -3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "15", "pinNumber": 15, "xMm": 3.81, "yMm": -6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "16", "pinNumber": 16, "xMm": 3.81, "yMm": -8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"}
       ]
     },
     "width": 80,
     "height": 60,
     "symbolSvg": "optical_transceiver",
-    "description": "MAX3735 3.3V 2.7Gbps SFP Laser Diode Driver IC. Package: DIP-16_Opto."
+    "description": "MAX3735 3.3V 2.7Gbps SFP Laser Diode Driver IC. Package: SOP-16_Opto."
   },
   {
     "templateId": "opto_32_onet1151l_laser_modulator",
@@ -30924,7 +30924,7 @@ export const OPTO_SECTION_32_ENTRIES: ComponentTaxonomyEntry[] = [
     "simulationStatus": "behavioral",
     "packageType": "SMD",
     "mountingType": "SMD",
-    "footprint": "DIP-16_Opto",
+    "footprint": "SOP-16_Opto",
     "defaultValue": "ONET1151L 11.3Gbps SFP+ Laser Diode Modulator Driver",
     "defaultParams": {
       "id": "onet1151l_laser_modulator",
@@ -30932,7 +30932,7 @@ export const OPTO_SECTION_32_ENTRIES: ComponentTaxonomyEntry[] = [
       "mfr": "Texas Instruments",
       "speedGbps": 11.3,
       "pins": 16,
-      "pkg": "DIP-16_Opto",
+      "pkg": "SOP-16_Opto",
       "mt": "SMD"
     },
     "datasheetRatings": {
@@ -30941,31 +30941,31 @@ export const OPTO_SECTION_32_ENTRIES: ComponentTaxonomyEntry[] = [
       "mfr": "Texas Instruments",
       "speedGbps": 11.3,
       "pins": 16,
-      "pkg": "DIP-16_Opto",
+      "pkg": "SOP-16_Opto",
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "A1", "x": -30, "y": -42, "pinType": "passive"},
-      {"id": "2", "name": "K1", "x": -30, "y": -30, "pinType": "passive"},
-      {"id": "3", "name": "A2", "x": -30, "y": -18, "pinType": "passive"},
-      {"id": "4", "name": "K2", "x": -30, "y": -6, "pinType": "passive"},
-      {"id": "5", "name": "A3", "x": -30, "y": 6, "pinType": "passive"},
-      {"id": "6", "name": "K3", "x": -30, "y": 18, "pinType": "passive"},
-      {"id": "7", "name": "A4", "x": -30, "y": 30, "pinType": "passive"},
-      {"id": "8", "name": "K4", "x": -30, "y": 42, "pinType": "passive"},
-      {"id": "9", "name": "E4", "x": 30, "y": 42, "pinType": "passive"},
-      {"id": "10", "name": "C4", "x": 30, "y": 30, "pinType": "passive"},
-      {"id": "11", "name": "E3", "x": 30, "y": 18, "pinType": "passive"},
-      {"id": "12", "name": "C3", "x": 30, "y": 6, "pinType": "passive"},
-      {"id": "13", "name": "E2", "x": 30, "y": -6, "pinType": "passive"},
-      {"id": "14", "name": "C2", "x": 30, "y": -18, "pinType": "passive"},
-      {"id": "15", "name": "E1", "x": 30, "y": -30, "pinType": "passive"},
-      {"id": "16", "name": "C1", "x": 30, "y": -42, "pinType": "passive"}
+      {"id": "1", "name": "A1", "x": 30, "y": -42, "pinType": "passive"},
+      {"id": "2", "name": "K1", "x": 30, "y": -30, "pinType": "passive"},
+      {"id": "3", "name": "A2", "x": 30, "y": -18, "pinType": "passive"},
+      {"id": "4", "name": "K2", "x": 30, "y": -6, "pinType": "passive"},
+      {"id": "5", "name": "A3", "x": 30, "y": 6, "pinType": "passive"},
+      {"id": "6", "name": "K3", "x": 30, "y": 18, "pinType": "passive"},
+      {"id": "7", "name": "A4", "x": 30, "y": 30, "pinType": "passive"},
+      {"id": "8", "name": "K4", "x": 30, "y": 42, "pinType": "passive"},
+      {"id": "9", "name": "E4", "x": -30, "y": 42, "pinType": "passive"},
+      {"id": "10", "name": "C4", "x": -30, "y": 30, "pinType": "passive"},
+      {"id": "11", "name": "E3", "x": -30, "y": 18, "pinType": "passive"},
+      {"id": "12", "name": "C3", "x": -30, "y": 6, "pinType": "passive"},
+      {"id": "13", "name": "E2", "x": -30, "y": -6, "pinType": "passive"},
+      {"id": "14", "name": "C2", "x": -30, "y": -18, "pinType": "passive"},
+      {"id": "15", "name": "E1", "x": -30, "y": -30, "pinType": "passive"},
+      {"id": "16", "name": "C1", "x": -30, "y": -42, "pinType": "passive"}
     ],
     "physicalSpec": {
-      "packageType": "THT",
-      "packageCode": "DIP-16_Opto",
-      "mountingType": "THT",
+      "packageType": "SMD",
+      "packageCode": "SOP-16_Opto",
+      "mountingType": "SMD",
       "placementClass": "ic-dip",
       "pinPitchMm": 2.54,
       "dimensionsMm": {
@@ -30984,28 +30984,28 @@ export const OPTO_SECTION_32_ENTRIES: ComponentTaxonomyEntry[] = [
         "margin": 0.5
       },
       "pads": [
-        {"pinId": "1", "pinNumber": 1, "xMm": -3.81, "yMm": -8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "2", "pinNumber": 2, "xMm": -3.81, "yMm": -6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "3", "pinNumber": 3, "xMm": -3.81, "yMm": -3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "4", "pinNumber": 4, "xMm": -3.81, "yMm": -1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "5", "pinNumber": 5, "xMm": -3.81, "yMm": 1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "6", "pinNumber": 6, "xMm": -3.81, "yMm": 3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "7", "pinNumber": 7, "xMm": -3.81, "yMm": 6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "8", "pinNumber": 8, "xMm": -3.81, "yMm": 8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "9", "pinNumber": 9, "xMm": 3.81, "yMm": 8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "10", "pinNumber": 10, "xMm": 3.81, "yMm": 6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "11", "pinNumber": 11, "xMm": 3.81, "yMm": 3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "12", "pinNumber": 12, "xMm": 3.81, "yMm": 1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "13", "pinNumber": 13, "xMm": 3.81, "yMm": -1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "14", "pinNumber": 14, "xMm": 3.81, "yMm": -3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "15", "pinNumber": 15, "xMm": 3.81, "yMm": -6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "16", "pinNumber": 16, "xMm": 3.81, "yMm": -8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"}
+        {"pinId": "1", "pinNumber": 1, "xMm": -3.81, "yMm": -8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "2", "pinNumber": 2, "xMm": -3.81, "yMm": -6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "3", "pinNumber": 3, "xMm": -3.81, "yMm": -3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "4", "pinNumber": 4, "xMm": -3.81, "yMm": -1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "5", "pinNumber": 5, "xMm": -3.81, "yMm": 1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "6", "pinNumber": 6, "xMm": -3.81, "yMm": 3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "7", "pinNumber": 7, "xMm": -3.81, "yMm": 6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "8", "pinNumber": 8, "xMm": -3.81, "yMm": 8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "9", "pinNumber": 9, "xMm": 3.81, "yMm": 8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "10", "pinNumber": 10, "xMm": 3.81, "yMm": 6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "11", "pinNumber": 11, "xMm": 3.81, "yMm": 3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "12", "pinNumber": 12, "xMm": 3.81, "yMm": 1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "13", "pinNumber": 13, "xMm": 3.81, "yMm": -1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "14", "pinNumber": 14, "xMm": 3.81, "yMm": -3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "15", "pinNumber": 15, "xMm": 3.81, "yMm": -6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "16", "pinNumber": 16, "xMm": 3.81, "yMm": -8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"}
       ]
     },
     "width": 80,
     "height": 60,
     "symbolSvg": "optical_transceiver",
-    "description": "ONET1151L 11.3Gbps SFP+ Laser Diode Modulator Driver. Package: DIP-16_Opto."
+    "description": "ONET1151L 11.3Gbps SFP+ Laser Diode Modulator Driver. Package: SOP-16_Opto."
   },
   {
     "templateId": "opto_32_onet8501p_limiting_amp",
@@ -31030,7 +31030,7 @@ export const OPTO_SECTION_32_ENTRIES: ComponentTaxonomyEntry[] = [
     "simulationStatus": "behavioral",
     "packageType": "SMD",
     "mountingType": "SMD",
-    "footprint": "DIP-16_Opto",
+    "footprint": "SOP-16_Opto",
     "defaultValue": "ONET8501P 11.3Gbps Rate-Selectable Limiting Amplifier",
     "defaultParams": {
       "id": "onet8501p_limiting_amp",
@@ -31038,7 +31038,7 @@ export const OPTO_SECTION_32_ENTRIES: ComponentTaxonomyEntry[] = [
       "mfr": "Texas Instruments",
       "speedGbps": 11.3,
       "pins": 16,
-      "pkg": "DIP-16_Opto",
+      "pkg": "SOP-16_Opto",
       "mt": "SMD"
     },
     "datasheetRatings": {
@@ -31047,31 +31047,31 @@ export const OPTO_SECTION_32_ENTRIES: ComponentTaxonomyEntry[] = [
       "mfr": "Texas Instruments",
       "speedGbps": 11.3,
       "pins": 16,
-      "pkg": "DIP-16_Opto",
+      "pkg": "SOP-16_Opto",
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "A1", "x": -30, "y": -42, "pinType": "passive"},
-      {"id": "2", "name": "K1", "x": -30, "y": -30, "pinType": "passive"},
-      {"id": "3", "name": "A2", "x": -30, "y": -18, "pinType": "passive"},
-      {"id": "4", "name": "K2", "x": -30, "y": -6, "pinType": "passive"},
-      {"id": "5", "name": "A3", "x": -30, "y": 6, "pinType": "passive"},
-      {"id": "6", "name": "K3", "x": -30, "y": 18, "pinType": "passive"},
-      {"id": "7", "name": "A4", "x": -30, "y": 30, "pinType": "passive"},
-      {"id": "8", "name": "K4", "x": -30, "y": 42, "pinType": "passive"},
-      {"id": "9", "name": "E4", "x": 30, "y": 42, "pinType": "passive"},
-      {"id": "10", "name": "C4", "x": 30, "y": 30, "pinType": "passive"},
-      {"id": "11", "name": "E3", "x": 30, "y": 18, "pinType": "passive"},
-      {"id": "12", "name": "C3", "x": 30, "y": 6, "pinType": "passive"},
-      {"id": "13", "name": "E2", "x": 30, "y": -6, "pinType": "passive"},
-      {"id": "14", "name": "C2", "x": 30, "y": -18, "pinType": "passive"},
-      {"id": "15", "name": "E1", "x": 30, "y": -30, "pinType": "passive"},
-      {"id": "16", "name": "C1", "x": 30, "y": -42, "pinType": "passive"}
+      {"id": "1", "name": "A1", "x": 30, "y": -42, "pinType": "passive"},
+      {"id": "2", "name": "K1", "x": 30, "y": -30, "pinType": "passive"},
+      {"id": "3", "name": "A2", "x": 30, "y": -18, "pinType": "passive"},
+      {"id": "4", "name": "K2", "x": 30, "y": -6, "pinType": "passive"},
+      {"id": "5", "name": "A3", "x": 30, "y": 6, "pinType": "passive"},
+      {"id": "6", "name": "K3", "x": 30, "y": 18, "pinType": "passive"},
+      {"id": "7", "name": "A4", "x": 30, "y": 30, "pinType": "passive"},
+      {"id": "8", "name": "K4", "x": 30, "y": 42, "pinType": "passive"},
+      {"id": "9", "name": "E4", "x": -30, "y": 42, "pinType": "passive"},
+      {"id": "10", "name": "C4", "x": -30, "y": 30, "pinType": "passive"},
+      {"id": "11", "name": "E3", "x": -30, "y": 18, "pinType": "passive"},
+      {"id": "12", "name": "C3", "x": -30, "y": 6, "pinType": "passive"},
+      {"id": "13", "name": "E2", "x": -30, "y": -6, "pinType": "passive"},
+      {"id": "14", "name": "C2", "x": -30, "y": -18, "pinType": "passive"},
+      {"id": "15", "name": "E1", "x": -30, "y": -30, "pinType": "passive"},
+      {"id": "16", "name": "C1", "x": -30, "y": -42, "pinType": "passive"}
     ],
     "physicalSpec": {
-      "packageType": "THT",
-      "packageCode": "DIP-16_Opto",
-      "mountingType": "THT",
+      "packageType": "SMD",
+      "packageCode": "SOP-16_Opto",
+      "mountingType": "SMD",
       "placementClass": "ic-dip",
       "pinPitchMm": 2.54,
       "dimensionsMm": {
@@ -31090,28 +31090,28 @@ export const OPTO_SECTION_32_ENTRIES: ComponentTaxonomyEntry[] = [
         "margin": 0.5
       },
       "pads": [
-        {"pinId": "1", "pinNumber": 1, "xMm": -3.81, "yMm": -8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "2", "pinNumber": 2, "xMm": -3.81, "yMm": -6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "3", "pinNumber": 3, "xMm": -3.81, "yMm": -3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "4", "pinNumber": 4, "xMm": -3.81, "yMm": -1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "5", "pinNumber": 5, "xMm": -3.81, "yMm": 1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "6", "pinNumber": 6, "xMm": -3.81, "yMm": 3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "7", "pinNumber": 7, "xMm": -3.81, "yMm": 6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "8", "pinNumber": 8, "xMm": -3.81, "yMm": 8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "9", "pinNumber": 9, "xMm": 3.81, "yMm": 8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "10", "pinNumber": 10, "xMm": 3.81, "yMm": 6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "11", "pinNumber": 11, "xMm": 3.81, "yMm": 3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "12", "pinNumber": 12, "xMm": 3.81, "yMm": 1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "13", "pinNumber": 13, "xMm": 3.81, "yMm": -1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "14", "pinNumber": 14, "xMm": 3.81, "yMm": -3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "15", "pinNumber": 15, "xMm": 3.81, "yMm": -6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "16", "pinNumber": 16, "xMm": 3.81, "yMm": -8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"}
+        {"pinId": "1", "pinNumber": 1, "xMm": -3.81, "yMm": -8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "2", "pinNumber": 2, "xMm": -3.81, "yMm": -6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "3", "pinNumber": 3, "xMm": -3.81, "yMm": -3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "4", "pinNumber": 4, "xMm": -3.81, "yMm": -1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "5", "pinNumber": 5, "xMm": -3.81, "yMm": 1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "6", "pinNumber": 6, "xMm": -3.81, "yMm": 3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "7", "pinNumber": 7, "xMm": -3.81, "yMm": 6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "8", "pinNumber": 8, "xMm": -3.81, "yMm": 8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "9", "pinNumber": 9, "xMm": 3.81, "yMm": 8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "10", "pinNumber": 10, "xMm": 3.81, "yMm": 6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "11", "pinNumber": 11, "xMm": 3.81, "yMm": 3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "12", "pinNumber": 12, "xMm": 3.81, "yMm": 1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "13", "pinNumber": 13, "xMm": 3.81, "yMm": -1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "14", "pinNumber": 14, "xMm": 3.81, "yMm": -3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "15", "pinNumber": 15, "xMm": 3.81, "yMm": -6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "16", "pinNumber": 16, "xMm": 3.81, "yMm": -8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"}
       ]
     },
     "width": 80,
     "height": 60,
     "symbolSvg": "optical_transceiver",
-    "description": "ONET8501P 11.3Gbps Rate-Selectable Limiting Amplifier. Package: DIP-16_Opto."
+    "description": "ONET8501P 11.3Gbps Rate-Selectable Limiting Amplifier. Package: SOP-16_Opto."
   },
   {
     "templateId": "opto_32_adn2870_cw_driver",
@@ -31136,7 +31136,7 @@ export const OPTO_SECTION_32_ENTRIES: ComponentTaxonomyEntry[] = [
     "simulationStatus": "behavioral",
     "packageType": "SMD",
     "mountingType": "SMD",
-    "footprint": "DIP-16_Opto",
+    "footprint": "SOP-16_Opto",
     "defaultValue": "ADN2870 3.3V SFP Optical Laser Diode Driver with Dual-Loop APC",
     "defaultParams": {
       "id": "adn2870_cw_driver",
@@ -31144,7 +31144,7 @@ export const OPTO_SECTION_32_ENTRIES: ComponentTaxonomyEntry[] = [
       "mfr": "Analog Devices",
       "speedGbps": 3.2,
       "pins": 24,
-      "pkg": "DIP-16_Opto",
+      "pkg": "SOP-16_Opto",
       "mt": "SMD"
     },
     "datasheetRatings": {
@@ -31153,31 +31153,31 @@ export const OPTO_SECTION_32_ENTRIES: ComponentTaxonomyEntry[] = [
       "mfr": "Analog Devices",
       "speedGbps": 3.2,
       "pins": 24,
-      "pkg": "DIP-16_Opto",
+      "pkg": "SOP-16_Opto",
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "A1", "x": -30, "y": -42, "pinType": "passive"},
-      {"id": "2", "name": "K1", "x": -30, "y": -30, "pinType": "passive"},
-      {"id": "3", "name": "A2", "x": -30, "y": -18, "pinType": "passive"},
-      {"id": "4", "name": "K2", "x": -30, "y": -6, "pinType": "passive"},
-      {"id": "5", "name": "A3", "x": -30, "y": 6, "pinType": "passive"},
-      {"id": "6", "name": "K3", "x": -30, "y": 18, "pinType": "passive"},
-      {"id": "7", "name": "A4", "x": -30, "y": 30, "pinType": "passive"},
-      {"id": "8", "name": "K4", "x": -30, "y": 42, "pinType": "passive"},
-      {"id": "9", "name": "E4", "x": 30, "y": 42, "pinType": "passive"},
-      {"id": "10", "name": "C4", "x": 30, "y": 30, "pinType": "passive"},
-      {"id": "11", "name": "E3", "x": 30, "y": 18, "pinType": "passive"},
-      {"id": "12", "name": "C3", "x": 30, "y": 6, "pinType": "passive"},
-      {"id": "13", "name": "E2", "x": 30, "y": -6, "pinType": "passive"},
-      {"id": "14", "name": "C2", "x": 30, "y": -18, "pinType": "passive"},
-      {"id": "15", "name": "E1", "x": 30, "y": -30, "pinType": "passive"},
-      {"id": "16", "name": "C1", "x": 30, "y": -42, "pinType": "passive"}
+      {"id": "1", "name": "A1", "x": 30, "y": -42, "pinType": "passive"},
+      {"id": "2", "name": "K1", "x": 30, "y": -30, "pinType": "passive"},
+      {"id": "3", "name": "A2", "x": 30, "y": -18, "pinType": "passive"},
+      {"id": "4", "name": "K2", "x": 30, "y": -6, "pinType": "passive"},
+      {"id": "5", "name": "A3", "x": 30, "y": 6, "pinType": "passive"},
+      {"id": "6", "name": "K3", "x": 30, "y": 18, "pinType": "passive"},
+      {"id": "7", "name": "A4", "x": 30, "y": 30, "pinType": "passive"},
+      {"id": "8", "name": "K4", "x": 30, "y": 42, "pinType": "passive"},
+      {"id": "9", "name": "E4", "x": -30, "y": 42, "pinType": "passive"},
+      {"id": "10", "name": "C4", "x": -30, "y": 30, "pinType": "passive"},
+      {"id": "11", "name": "E3", "x": -30, "y": 18, "pinType": "passive"},
+      {"id": "12", "name": "C3", "x": -30, "y": 6, "pinType": "passive"},
+      {"id": "13", "name": "E2", "x": -30, "y": -6, "pinType": "passive"},
+      {"id": "14", "name": "C2", "x": -30, "y": -18, "pinType": "passive"},
+      {"id": "15", "name": "E1", "x": -30, "y": -30, "pinType": "passive"},
+      {"id": "16", "name": "C1", "x": -30, "y": -42, "pinType": "passive"}
     ],
     "physicalSpec": {
-      "packageType": "THT",
-      "packageCode": "DIP-16_Opto",
-      "mountingType": "THT",
+      "packageType": "SMD",
+      "packageCode": "SOP-16_Opto",
+      "mountingType": "SMD",
       "placementClass": "ic-dip",
       "pinPitchMm": 2.54,
       "dimensionsMm": {
@@ -31196,28 +31196,28 @@ export const OPTO_SECTION_32_ENTRIES: ComponentTaxonomyEntry[] = [
         "margin": 0.5
       },
       "pads": [
-        {"pinId": "1", "pinNumber": 1, "xMm": -3.81, "yMm": -8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "2", "pinNumber": 2, "xMm": -3.81, "yMm": -6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "3", "pinNumber": 3, "xMm": -3.81, "yMm": -3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "4", "pinNumber": 4, "xMm": -3.81, "yMm": -1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "5", "pinNumber": 5, "xMm": -3.81, "yMm": 1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "6", "pinNumber": 6, "xMm": -3.81, "yMm": 3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "7", "pinNumber": 7, "xMm": -3.81, "yMm": 6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "8", "pinNumber": 8, "xMm": -3.81, "yMm": 8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "9", "pinNumber": 9, "xMm": 3.81, "yMm": 8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "10", "pinNumber": 10, "xMm": 3.81, "yMm": 6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "11", "pinNumber": 11, "xMm": 3.81, "yMm": 3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "12", "pinNumber": 12, "xMm": 3.81, "yMm": 1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "13", "pinNumber": 13, "xMm": 3.81, "yMm": -1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "14", "pinNumber": 14, "xMm": 3.81, "yMm": -3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "15", "pinNumber": 15, "xMm": 3.81, "yMm": -6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "16", "pinNumber": 16, "xMm": 3.81, "yMm": -8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"}
+        {"pinId": "1", "pinNumber": 1, "xMm": -3.81, "yMm": -8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "2", "pinNumber": 2, "xMm": -3.81, "yMm": -6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "3", "pinNumber": 3, "xMm": -3.81, "yMm": -3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "4", "pinNumber": 4, "xMm": -3.81, "yMm": -1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "5", "pinNumber": 5, "xMm": -3.81, "yMm": 1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "6", "pinNumber": 6, "xMm": -3.81, "yMm": 3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "7", "pinNumber": 7, "xMm": -3.81, "yMm": 6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "8", "pinNumber": 8, "xMm": -3.81, "yMm": 8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "9", "pinNumber": 9, "xMm": 3.81, "yMm": 8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "10", "pinNumber": 10, "xMm": 3.81, "yMm": 6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "11", "pinNumber": 11, "xMm": 3.81, "yMm": 3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "12", "pinNumber": 12, "xMm": 3.81, "yMm": 1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "13", "pinNumber": 13, "xMm": 3.81, "yMm": -1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "14", "pinNumber": 14, "xMm": 3.81, "yMm": -3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "15", "pinNumber": 15, "xMm": 3.81, "yMm": -6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "16", "pinNumber": 16, "xMm": 3.81, "yMm": -8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"}
       ]
     },
     "width": 80,
     "height": 60,
     "symbolSvg": "optical_transceiver",
-    "description": "ADN2870 3.3V SFP Optical Laser Diode Driver with Dual-Loop APC. Package: DIP-16_Opto."
+    "description": "ADN2870 3.3V SFP Optical Laser Diode Driver with Dual-Loop APC. Package: SOP-16_Opto."
   },
   {
     "templateId": "opto_32_ds1878_sfp_controller",
@@ -31242,7 +31242,7 @@ export const OPTO_SECTION_32_ENTRIES: ComponentTaxonomyEntry[] = [
     "simulationStatus": "behavioral",
     "packageType": "SMD",
     "mountingType": "SMD",
-    "footprint": "DIP-16_Opto",
+    "footprint": "SOP-16_Opto",
     "defaultValue": "DS1878 SFP+ Controller with Diagnostic Monitoring & Calibration",
     "defaultParams": {
       "id": "ds1878_sfp_controller",
@@ -31250,7 +31250,7 @@ export const OPTO_SECTION_32_ENTRIES: ComponentTaxonomyEntry[] = [
       "mfr": "Maxim",
       "interface": "I2C",
       "pins": 28,
-      "pkg": "DIP-16_Opto",
+      "pkg": "SOP-16_Opto",
       "mt": "SMD"
     },
     "datasheetRatings": {
@@ -31259,31 +31259,31 @@ export const OPTO_SECTION_32_ENTRIES: ComponentTaxonomyEntry[] = [
       "mfr": "Maxim",
       "interface": "I2C",
       "pins": 28,
-      "pkg": "DIP-16_Opto",
+      "pkg": "SOP-16_Opto",
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "A1", "x": -30, "y": -42, "pinType": "passive"},
-      {"id": "2", "name": "K1", "x": -30, "y": -30, "pinType": "passive"},
-      {"id": "3", "name": "A2", "x": -30, "y": -18, "pinType": "passive"},
-      {"id": "4", "name": "K2", "x": -30, "y": -6, "pinType": "passive"},
-      {"id": "5", "name": "A3", "x": -30, "y": 6, "pinType": "passive"},
-      {"id": "6", "name": "K3", "x": -30, "y": 18, "pinType": "passive"},
-      {"id": "7", "name": "A4", "x": -30, "y": 30, "pinType": "passive"},
-      {"id": "8", "name": "K4", "x": -30, "y": 42, "pinType": "passive"},
-      {"id": "9", "name": "E4", "x": 30, "y": 42, "pinType": "passive"},
-      {"id": "10", "name": "C4", "x": 30, "y": 30, "pinType": "passive"},
-      {"id": "11", "name": "E3", "x": 30, "y": 18, "pinType": "passive"},
-      {"id": "12", "name": "C3", "x": 30, "y": 6, "pinType": "passive"},
-      {"id": "13", "name": "E2", "x": 30, "y": -6, "pinType": "passive"},
-      {"id": "14", "name": "C2", "x": 30, "y": -18, "pinType": "passive"},
-      {"id": "15", "name": "E1", "x": 30, "y": -30, "pinType": "passive"},
-      {"id": "16", "name": "C1", "x": 30, "y": -42, "pinType": "passive"}
+      {"id": "1", "name": "A1", "x": 30, "y": -42, "pinType": "passive"},
+      {"id": "2", "name": "K1", "x": 30, "y": -30, "pinType": "passive"},
+      {"id": "3", "name": "A2", "x": 30, "y": -18, "pinType": "passive"},
+      {"id": "4", "name": "K2", "x": 30, "y": -6, "pinType": "passive"},
+      {"id": "5", "name": "A3", "x": 30, "y": 6, "pinType": "passive"},
+      {"id": "6", "name": "K3", "x": 30, "y": 18, "pinType": "passive"},
+      {"id": "7", "name": "A4", "x": 30, "y": 30, "pinType": "passive"},
+      {"id": "8", "name": "K4", "x": 30, "y": 42, "pinType": "passive"},
+      {"id": "9", "name": "E4", "x": -30, "y": 42, "pinType": "passive"},
+      {"id": "10", "name": "C4", "x": -30, "y": 30, "pinType": "passive"},
+      {"id": "11", "name": "E3", "x": -30, "y": 18, "pinType": "passive"},
+      {"id": "12", "name": "C3", "x": -30, "y": 6, "pinType": "passive"},
+      {"id": "13", "name": "E2", "x": -30, "y": -6, "pinType": "passive"},
+      {"id": "14", "name": "C2", "x": -30, "y": -18, "pinType": "passive"},
+      {"id": "15", "name": "E1", "x": -30, "y": -30, "pinType": "passive"},
+      {"id": "16", "name": "C1", "x": -30, "y": -42, "pinType": "passive"}
     ],
     "physicalSpec": {
-      "packageType": "THT",
-      "packageCode": "DIP-16_Opto",
-      "mountingType": "THT",
+      "packageType": "SMD",
+      "packageCode": "SOP-16_Opto",
+      "mountingType": "SMD",
       "placementClass": "ic-dip",
       "pinPitchMm": 2.54,
       "dimensionsMm": {
@@ -31302,28 +31302,28 @@ export const OPTO_SECTION_32_ENTRIES: ComponentTaxonomyEntry[] = [
         "margin": 0.5
       },
       "pads": [
-        {"pinId": "1", "pinNumber": 1, "xMm": -3.81, "yMm": -8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "2", "pinNumber": 2, "xMm": -3.81, "yMm": -6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "3", "pinNumber": 3, "xMm": -3.81, "yMm": -3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "4", "pinNumber": 4, "xMm": -3.81, "yMm": -1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "5", "pinNumber": 5, "xMm": -3.81, "yMm": 1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "6", "pinNumber": 6, "xMm": -3.81, "yMm": 3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "7", "pinNumber": 7, "xMm": -3.81, "yMm": 6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "8", "pinNumber": 8, "xMm": -3.81, "yMm": 8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "9", "pinNumber": 9, "xMm": 3.81, "yMm": 8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "10", "pinNumber": 10, "xMm": 3.81, "yMm": 6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "11", "pinNumber": 11, "xMm": 3.81, "yMm": 3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "12", "pinNumber": 12, "xMm": 3.81, "yMm": 1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "13", "pinNumber": 13, "xMm": 3.81, "yMm": -1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "14", "pinNumber": 14, "xMm": 3.81, "yMm": -3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "15", "pinNumber": 15, "xMm": 3.81, "yMm": -6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "16", "pinNumber": 16, "xMm": 3.81, "yMm": -8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"}
+        {"pinId": "1", "pinNumber": 1, "xMm": -3.81, "yMm": -8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "2", "pinNumber": 2, "xMm": -3.81, "yMm": -6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "3", "pinNumber": 3, "xMm": -3.81, "yMm": -3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "4", "pinNumber": 4, "xMm": -3.81, "yMm": -1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "5", "pinNumber": 5, "xMm": -3.81, "yMm": 1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "6", "pinNumber": 6, "xMm": -3.81, "yMm": 3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "7", "pinNumber": 7, "xMm": -3.81, "yMm": 6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "8", "pinNumber": 8, "xMm": -3.81, "yMm": 8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "9", "pinNumber": 9, "xMm": 3.81, "yMm": 8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "10", "pinNumber": 10, "xMm": 3.81, "yMm": 6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "11", "pinNumber": 11, "xMm": 3.81, "yMm": 3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "12", "pinNumber": 12, "xMm": 3.81, "yMm": 1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "13", "pinNumber": 13, "xMm": 3.81, "yMm": -1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "14", "pinNumber": 14, "xMm": 3.81, "yMm": -3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "15", "pinNumber": 15, "xMm": 3.81, "yMm": -6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "16", "pinNumber": 16, "xMm": 3.81, "yMm": -8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"}
       ]
     },
     "width": 80,
     "height": 60,
     "symbolSvg": "optical_transceiver",
-    "description": "DS1878 SFP+ Controller with Diagnostic Monitoring & Calibration. Package: DIP-16_Opto."
+    "description": "DS1878 SFP+ Controller with Diagnostic Monitoring & Calibration. Package: SOP-16_Opto."
   },
   {
     "templateId": "opto_32_cdr_reclocking_retimer_25g",
@@ -31348,7 +31348,7 @@ export const OPTO_SECTION_32_ENTRIES: ComponentTaxonomyEntry[] = [
     "simulationStatus": "behavioral",
     "packageType": "SMD",
     "mountingType": "SMD",
-    "footprint": "DIP-16_Opto",
+    "footprint": "SOP-16_Opto",
     "defaultValue": "25Gbps Dual-Channel Clock and Data Recovery (CDR) Retimer",
     "defaultParams": {
       "id": "cdr_reclocking_retimer_25g",
@@ -31356,7 +31356,7 @@ export const OPTO_SECTION_32_ENTRIES: ComponentTaxonomyEntry[] = [
       "mfr": "Macom",
       "speedGbps": 25,
       "pins": 32,
-      "pkg": "DIP-16_Opto",
+      "pkg": "SOP-16_Opto",
       "mt": "SMD"
     },
     "datasheetRatings": {
@@ -31365,31 +31365,31 @@ export const OPTO_SECTION_32_ENTRIES: ComponentTaxonomyEntry[] = [
       "mfr": "Macom",
       "speedGbps": 25,
       "pins": 32,
-      "pkg": "DIP-16_Opto",
+      "pkg": "SOP-16_Opto",
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "A1", "x": -30, "y": -42, "pinType": "passive"},
-      {"id": "2", "name": "K1", "x": -30, "y": -30, "pinType": "passive"},
-      {"id": "3", "name": "A2", "x": -30, "y": -18, "pinType": "passive"},
-      {"id": "4", "name": "K2", "x": -30, "y": -6, "pinType": "passive"},
-      {"id": "5", "name": "A3", "x": -30, "y": 6, "pinType": "passive"},
-      {"id": "6", "name": "K3", "x": -30, "y": 18, "pinType": "passive"},
-      {"id": "7", "name": "A4", "x": -30, "y": 30, "pinType": "passive"},
-      {"id": "8", "name": "K4", "x": -30, "y": 42, "pinType": "passive"},
-      {"id": "9", "name": "E4", "x": 30, "y": 42, "pinType": "passive"},
-      {"id": "10", "name": "C4", "x": 30, "y": 30, "pinType": "passive"},
-      {"id": "11", "name": "E3", "x": 30, "y": 18, "pinType": "passive"},
-      {"id": "12", "name": "C3", "x": 30, "y": 6, "pinType": "passive"},
-      {"id": "13", "name": "E2", "x": 30, "y": -6, "pinType": "passive"},
-      {"id": "14", "name": "C2", "x": 30, "y": -18, "pinType": "passive"},
-      {"id": "15", "name": "E1", "x": 30, "y": -30, "pinType": "passive"},
-      {"id": "16", "name": "C1", "x": 30, "y": -42, "pinType": "passive"}
+      {"id": "1", "name": "A1", "x": 30, "y": -42, "pinType": "passive"},
+      {"id": "2", "name": "K1", "x": 30, "y": -30, "pinType": "passive"},
+      {"id": "3", "name": "A2", "x": 30, "y": -18, "pinType": "passive"},
+      {"id": "4", "name": "K2", "x": 30, "y": -6, "pinType": "passive"},
+      {"id": "5", "name": "A3", "x": 30, "y": 6, "pinType": "passive"},
+      {"id": "6", "name": "K3", "x": 30, "y": 18, "pinType": "passive"},
+      {"id": "7", "name": "A4", "x": 30, "y": 30, "pinType": "passive"},
+      {"id": "8", "name": "K4", "x": 30, "y": 42, "pinType": "passive"},
+      {"id": "9", "name": "E4", "x": -30, "y": 42, "pinType": "passive"},
+      {"id": "10", "name": "C4", "x": -30, "y": 30, "pinType": "passive"},
+      {"id": "11", "name": "E3", "x": -30, "y": 18, "pinType": "passive"},
+      {"id": "12", "name": "C3", "x": -30, "y": 6, "pinType": "passive"},
+      {"id": "13", "name": "E2", "x": -30, "y": -6, "pinType": "passive"},
+      {"id": "14", "name": "C2", "x": -30, "y": -18, "pinType": "passive"},
+      {"id": "15", "name": "E1", "x": -30, "y": -30, "pinType": "passive"},
+      {"id": "16", "name": "C1", "x": -30, "y": -42, "pinType": "passive"}
     ],
     "physicalSpec": {
-      "packageType": "THT",
-      "packageCode": "DIP-16_Opto",
-      "mountingType": "THT",
+      "packageType": "SMD",
+      "packageCode": "SOP-16_Opto",
+      "mountingType": "SMD",
       "placementClass": "ic-dip",
       "pinPitchMm": 2.54,
       "dimensionsMm": {
@@ -31408,28 +31408,28 @@ export const OPTO_SECTION_32_ENTRIES: ComponentTaxonomyEntry[] = [
         "margin": 0.5
       },
       "pads": [
-        {"pinId": "1", "pinNumber": 1, "xMm": -3.81, "yMm": -8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "2", "pinNumber": 2, "xMm": -3.81, "yMm": -6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "3", "pinNumber": 3, "xMm": -3.81, "yMm": -3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "4", "pinNumber": 4, "xMm": -3.81, "yMm": -1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "5", "pinNumber": 5, "xMm": -3.81, "yMm": 1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "6", "pinNumber": 6, "xMm": -3.81, "yMm": 3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "7", "pinNumber": 7, "xMm": -3.81, "yMm": 6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "8", "pinNumber": 8, "xMm": -3.81, "yMm": 8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "9", "pinNumber": 9, "xMm": 3.81, "yMm": 8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "10", "pinNumber": 10, "xMm": 3.81, "yMm": 6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "11", "pinNumber": 11, "xMm": 3.81, "yMm": 3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "12", "pinNumber": 12, "xMm": 3.81, "yMm": 1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "13", "pinNumber": 13, "xMm": 3.81, "yMm": -1.27, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "14", "pinNumber": 14, "xMm": 3.81, "yMm": -3.81, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "15", "pinNumber": 15, "xMm": 3.81, "yMm": -6.35, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "16", "pinNumber": 16, "xMm": 3.81, "yMm": -8.89, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"}
+        {"pinId": "1", "pinNumber": 1, "xMm": -3.81, "yMm": -8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "2", "pinNumber": 2, "xMm": -3.81, "yMm": -6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "3", "pinNumber": 3, "xMm": -3.81, "yMm": -3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "4", "pinNumber": 4, "xMm": -3.81, "yMm": -1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "5", "pinNumber": 5, "xMm": -3.81, "yMm": 1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "6", "pinNumber": 6, "xMm": -3.81, "yMm": 3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "7", "pinNumber": 7, "xMm": -3.81, "yMm": 6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "8", "pinNumber": 8, "xMm": -3.81, "yMm": 8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "9", "pinNumber": 9, "xMm": 3.81, "yMm": 8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "10", "pinNumber": 10, "xMm": 3.81, "yMm": 6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "11", "pinNumber": 11, "xMm": 3.81, "yMm": 3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "12", "pinNumber": 12, "xMm": 3.81, "yMm": 1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "13", "pinNumber": 13, "xMm": 3.81, "yMm": -1.27, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "14", "pinNumber": 14, "xMm": 3.81, "yMm": -3.81, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "15", "pinNumber": 15, "xMm": 3.81, "yMm": -6.35, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "16", "pinNumber": 16, "xMm": 3.81, "yMm": -8.89, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"}
       ]
     },
     "width": 80,
     "height": 60,
     "symbolSvg": "optical_transceiver",
-    "description": "25Gbps Dual-Channel Clock and Data Recovery (CDR) Retimer. Package: DIP-16_Opto."
+    "description": "25Gbps Dual-Channel Clock and Data Recovery (CDR) Retimer. Package: SOP-16_Opto."
   },
   {
     "templateId": "opto_32_tia_optical_front_end_10g",
@@ -31475,14 +31475,14 @@ export const OPTO_SECTION_32_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "SMD"
     },
     "pins": [
-      {"id": "1", "name": "NC", "x": -25, "y": -20, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -25, "y": -7, "pinType": "passive"},
-      {"id": "3", "name": "K", "x": -25, "y": 7, "pinType": "passive"},
-      {"id": "4", "name": "NC", "x": -25, "y": 20, "pinType": "passive"},
-      {"id": "5", "name": "GND", "x": 25, "y": 20, "pinType": "power"},
-      {"id": "6", "name": "VO", "x": 25, "y": 7, "pinType": "output"},
-      {"id": "7", "name": "VE", "x": 25, "y": -7, "pinType": "input"},
-      {"id": "8", "name": "VCC", "x": 25, "y": -20, "pinType": "power"}
+      {"id": "1", "name": "NC", "x": 25, "y": -20, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 25, "y": -7, "pinType": "passive"},
+      {"id": "3", "name": "K", "x": 25, "y": 7, "pinType": "passive"},
+      {"id": "4", "name": "NC", "x": 25, "y": 20, "pinType": "passive"},
+      {"id": "5", "name": "GND", "x": -25, "y": 20, "pinType": "power"},
+      {"id": "6", "name": "VO", "x": -25, "y": 7, "pinType": "output"},
+      {"id": "7", "name": "VE", "x": -25, "y": -7, "pinType": "input"},
+      {"id": "8", "name": "VCC", "x": -25, "y": -20, "pinType": "power"}
     ],
     "physicalSpec": {
       "packageType": "SMD",
@@ -31545,8 +31545,8 @@ export const OPTO_SECTION_33_ENTRIES: ComponentTaxonomyEntry[] = [
     "source": "IPC / Manufacturer Datasheet",
     "simulationModel": "Optoelectronic Behavioral Diode/Display Simulation Model",
     "simulationStatus": "behavioral",
-    "packageType": "THT",
-    "mountingType": "THT",
+    "packageType": "SMD",
+    "mountingType": "SMD",
     "footprint": "SFP_Transceiver",
     "defaultValue": "Single-Mode OS2 Fiber Patch Cable Duplex LC-to-LC 1m",
     "defaultParams": {
@@ -31659,8 +31659,8 @@ export const OPTO_SECTION_33_ENTRIES: ComponentTaxonomyEntry[] = [
     "source": "IPC / Manufacturer Datasheet",
     "simulationModel": "Optoelectronic Behavioral Diode/Display Simulation Model",
     "simulationStatus": "behavioral",
-    "packageType": "THT",
-    "mountingType": "THT",
+    "packageType": "SMD",
+    "mountingType": "SMD",
     "footprint": "SFP_Transceiver",
     "defaultValue": "Multimode OM3 Fiber Patch Cable Duplex SC-to-SC 2m",
     "defaultParams": {
@@ -31773,8 +31773,8 @@ export const OPTO_SECTION_33_ENTRIES: ComponentTaxonomyEntry[] = [
     "source": "IPC / Manufacturer Datasheet",
     "simulationModel": "Optoelectronic Behavioral Diode/Display Simulation Model",
     "simulationStatus": "behavioral",
-    "packageType": "THT",
-    "mountingType": "THT",
+    "packageType": "SMD",
+    "mountingType": "SMD",
     "footprint": "SFP_Transceiver",
     "defaultValue": "MPO-12 to MPO-12 OM4 12-Core Parallel Trunk Fiber Cable 5m",
     "defaultParams": {
@@ -31910,22 +31910,22 @@ export const OPTO_SECTION_33_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A1", "x": -30, "y": -42, "pinType": "passive"},
-      {"id": "2", "name": "K1", "x": -30, "y": -30, "pinType": "passive"},
-      {"id": "3", "name": "A2", "x": -30, "y": -18, "pinType": "passive"},
-      {"id": "4", "name": "K2", "x": -30, "y": -6, "pinType": "passive"},
-      {"id": "5", "name": "A3", "x": -30, "y": 6, "pinType": "passive"},
-      {"id": "6", "name": "K3", "x": -30, "y": 18, "pinType": "passive"},
-      {"id": "7", "name": "A4", "x": -30, "y": 30, "pinType": "passive"},
-      {"id": "8", "name": "K4", "x": -30, "y": 42, "pinType": "passive"},
-      {"id": "9", "name": "E4", "x": 30, "y": 42, "pinType": "passive"},
-      {"id": "10", "name": "C4", "x": 30, "y": 30, "pinType": "passive"},
-      {"id": "11", "name": "E3", "x": 30, "y": 18, "pinType": "passive"},
-      {"id": "12", "name": "C3", "x": 30, "y": 6, "pinType": "passive"},
-      {"id": "13", "name": "E2", "x": 30, "y": -6, "pinType": "passive"},
-      {"id": "14", "name": "C2", "x": 30, "y": -18, "pinType": "passive"},
-      {"id": "15", "name": "E1", "x": 30, "y": -30, "pinType": "passive"},
-      {"id": "16", "name": "C1", "x": 30, "y": -42, "pinType": "passive"}
+      {"id": "1", "name": "A1", "x": 30, "y": -42, "pinType": "passive"},
+      {"id": "2", "name": "K1", "x": 30, "y": -30, "pinType": "passive"},
+      {"id": "3", "name": "A2", "x": 30, "y": -18, "pinType": "passive"},
+      {"id": "4", "name": "K2", "x": 30, "y": -6, "pinType": "passive"},
+      {"id": "5", "name": "A3", "x": 30, "y": 6, "pinType": "passive"},
+      {"id": "6", "name": "K3", "x": 30, "y": 18, "pinType": "passive"},
+      {"id": "7", "name": "A4", "x": 30, "y": 30, "pinType": "passive"},
+      {"id": "8", "name": "K4", "x": 30, "y": 42, "pinType": "passive"},
+      {"id": "9", "name": "E4", "x": -30, "y": 42, "pinType": "passive"},
+      {"id": "10", "name": "C4", "x": -30, "y": 30, "pinType": "passive"},
+      {"id": "11", "name": "E3", "x": -30, "y": 18, "pinType": "passive"},
+      {"id": "12", "name": "C3", "x": -30, "y": 6, "pinType": "passive"},
+      {"id": "13", "name": "E2", "x": -30, "y": -6, "pinType": "passive"},
+      {"id": "14", "name": "C2", "x": -30, "y": -18, "pinType": "passive"},
+      {"id": "15", "name": "E1", "x": -30, "y": -30, "pinType": "passive"},
+      {"id": "16", "name": "C1", "x": -30, "y": -42, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -32016,22 +32016,22 @@ export const OPTO_SECTION_33_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A1", "x": -30, "y": -42, "pinType": "passive"},
-      {"id": "2", "name": "K1", "x": -30, "y": -30, "pinType": "passive"},
-      {"id": "3", "name": "A2", "x": -30, "y": -18, "pinType": "passive"},
-      {"id": "4", "name": "K2", "x": -30, "y": -6, "pinType": "passive"},
-      {"id": "5", "name": "A3", "x": -30, "y": 6, "pinType": "passive"},
-      {"id": "6", "name": "K3", "x": -30, "y": 18, "pinType": "passive"},
-      {"id": "7", "name": "A4", "x": -30, "y": 30, "pinType": "passive"},
-      {"id": "8", "name": "K4", "x": -30, "y": 42, "pinType": "passive"},
-      {"id": "9", "name": "E4", "x": 30, "y": 42, "pinType": "passive"},
-      {"id": "10", "name": "C4", "x": 30, "y": 30, "pinType": "passive"},
-      {"id": "11", "name": "E3", "x": 30, "y": 18, "pinType": "passive"},
-      {"id": "12", "name": "C3", "x": 30, "y": 6, "pinType": "passive"},
-      {"id": "13", "name": "E2", "x": 30, "y": -6, "pinType": "passive"},
-      {"id": "14", "name": "C2", "x": 30, "y": -18, "pinType": "passive"},
-      {"id": "15", "name": "E1", "x": 30, "y": -30, "pinType": "passive"},
-      {"id": "16", "name": "C1", "x": 30, "y": -42, "pinType": "passive"}
+      {"id": "1", "name": "A1", "x": 30, "y": -42, "pinType": "passive"},
+      {"id": "2", "name": "K1", "x": 30, "y": -30, "pinType": "passive"},
+      {"id": "3", "name": "A2", "x": 30, "y": -18, "pinType": "passive"},
+      {"id": "4", "name": "K2", "x": 30, "y": -6, "pinType": "passive"},
+      {"id": "5", "name": "A3", "x": 30, "y": 6, "pinType": "passive"},
+      {"id": "6", "name": "K3", "x": 30, "y": 18, "pinType": "passive"},
+      {"id": "7", "name": "A4", "x": 30, "y": 30, "pinType": "passive"},
+      {"id": "8", "name": "K4", "x": 30, "y": 42, "pinType": "passive"},
+      {"id": "9", "name": "E4", "x": -30, "y": 42, "pinType": "passive"},
+      {"id": "10", "name": "C4", "x": -30, "y": 30, "pinType": "passive"},
+      {"id": "11", "name": "E3", "x": -30, "y": 18, "pinType": "passive"},
+      {"id": "12", "name": "C3", "x": -30, "y": 6, "pinType": "passive"},
+      {"id": "13", "name": "E2", "x": -30, "y": -6, "pinType": "passive"},
+      {"id": "14", "name": "C2", "x": -30, "y": -18, "pinType": "passive"},
+      {"id": "15", "name": "E1", "x": -30, "y": -30, "pinType": "passive"},
+      {"id": "16", "name": "C1", "x": -30, "y": -42, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -32204,22 +32204,22 @@ export const OPTO_SECTION_33_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A1", "x": -30, "y": -42, "pinType": "passive"},
-      {"id": "2", "name": "K1", "x": -30, "y": -30, "pinType": "passive"},
-      {"id": "3", "name": "A2", "x": -30, "y": -18, "pinType": "passive"},
-      {"id": "4", "name": "K2", "x": -30, "y": -6, "pinType": "passive"},
-      {"id": "5", "name": "A3", "x": -30, "y": 6, "pinType": "passive"},
-      {"id": "6", "name": "K3", "x": -30, "y": 18, "pinType": "passive"},
-      {"id": "7", "name": "A4", "x": -30, "y": 30, "pinType": "passive"},
-      {"id": "8", "name": "K4", "x": -30, "y": 42, "pinType": "passive"},
-      {"id": "9", "name": "E4", "x": 30, "y": 42, "pinType": "passive"},
-      {"id": "10", "name": "C4", "x": 30, "y": 30, "pinType": "passive"},
-      {"id": "11", "name": "E3", "x": 30, "y": 18, "pinType": "passive"},
-      {"id": "12", "name": "C3", "x": 30, "y": 6, "pinType": "passive"},
-      {"id": "13", "name": "E2", "x": 30, "y": -6, "pinType": "passive"},
-      {"id": "14", "name": "C2", "x": 30, "y": -18, "pinType": "passive"},
-      {"id": "15", "name": "E1", "x": 30, "y": -30, "pinType": "passive"},
-      {"id": "16", "name": "C1", "x": 30, "y": -42, "pinType": "passive"}
+      {"id": "1", "name": "A1", "x": 30, "y": -42, "pinType": "passive"},
+      {"id": "2", "name": "K1", "x": 30, "y": -30, "pinType": "passive"},
+      {"id": "3", "name": "A2", "x": 30, "y": -18, "pinType": "passive"},
+      {"id": "4", "name": "K2", "x": 30, "y": -6, "pinType": "passive"},
+      {"id": "5", "name": "A3", "x": 30, "y": 6, "pinType": "passive"},
+      {"id": "6", "name": "K3", "x": 30, "y": 18, "pinType": "passive"},
+      {"id": "7", "name": "A4", "x": 30, "y": 30, "pinType": "passive"},
+      {"id": "8", "name": "K4", "x": 30, "y": 42, "pinType": "passive"},
+      {"id": "9", "name": "E4", "x": -30, "y": 42, "pinType": "passive"},
+      {"id": "10", "name": "C4", "x": -30, "y": 30, "pinType": "passive"},
+      {"id": "11", "name": "E3", "x": -30, "y": 18, "pinType": "passive"},
+      {"id": "12", "name": "C3", "x": -30, "y": 6, "pinType": "passive"},
+      {"id": "13", "name": "E2", "x": -30, "y": -6, "pinType": "passive"},
+      {"id": "14", "name": "C2", "x": -30, "y": -18, "pinType": "passive"},
+      {"id": "15", "name": "E1", "x": -30, "y": -30, "pinType": "passive"},
+      {"id": "16", "name": "C1", "x": -30, "y": -42, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -32310,22 +32310,22 @@ export const OPTO_SECTION_33_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A1", "x": -30, "y": -42, "pinType": "passive"},
-      {"id": "2", "name": "K1", "x": -30, "y": -30, "pinType": "passive"},
-      {"id": "3", "name": "A2", "x": -30, "y": -18, "pinType": "passive"},
-      {"id": "4", "name": "K2", "x": -30, "y": -6, "pinType": "passive"},
-      {"id": "5", "name": "A3", "x": -30, "y": 6, "pinType": "passive"},
-      {"id": "6", "name": "K3", "x": -30, "y": 18, "pinType": "passive"},
-      {"id": "7", "name": "A4", "x": -30, "y": 30, "pinType": "passive"},
-      {"id": "8", "name": "K4", "x": -30, "y": 42, "pinType": "passive"},
-      {"id": "9", "name": "E4", "x": 30, "y": 42, "pinType": "passive"},
-      {"id": "10", "name": "C4", "x": 30, "y": 30, "pinType": "passive"},
-      {"id": "11", "name": "E3", "x": 30, "y": 18, "pinType": "passive"},
-      {"id": "12", "name": "C3", "x": 30, "y": 6, "pinType": "passive"},
-      {"id": "13", "name": "E2", "x": 30, "y": -6, "pinType": "passive"},
-      {"id": "14", "name": "C2", "x": 30, "y": -18, "pinType": "passive"},
-      {"id": "15", "name": "E1", "x": 30, "y": -30, "pinType": "passive"},
-      {"id": "16", "name": "C1", "x": 30, "y": -42, "pinType": "passive"}
+      {"id": "1", "name": "A1", "x": 30, "y": -42, "pinType": "passive"},
+      {"id": "2", "name": "K1", "x": 30, "y": -30, "pinType": "passive"},
+      {"id": "3", "name": "A2", "x": 30, "y": -18, "pinType": "passive"},
+      {"id": "4", "name": "K2", "x": 30, "y": -6, "pinType": "passive"},
+      {"id": "5", "name": "A3", "x": 30, "y": 6, "pinType": "passive"},
+      {"id": "6", "name": "K3", "x": 30, "y": 18, "pinType": "passive"},
+      {"id": "7", "name": "A4", "x": 30, "y": 30, "pinType": "passive"},
+      {"id": "8", "name": "K4", "x": 30, "y": 42, "pinType": "passive"},
+      {"id": "9", "name": "E4", "x": -30, "y": 42, "pinType": "passive"},
+      {"id": "10", "name": "C4", "x": -30, "y": 30, "pinType": "passive"},
+      {"id": "11", "name": "E3", "x": -30, "y": 18, "pinType": "passive"},
+      {"id": "12", "name": "C3", "x": -30, "y": 6, "pinType": "passive"},
+      {"id": "13", "name": "E2", "x": -30, "y": -6, "pinType": "passive"},
+      {"id": "14", "name": "C2", "x": -30, "y": -18, "pinType": "passive"},
+      {"id": "15", "name": "E1", "x": -30, "y": -30, "pinType": "passive"},
+      {"id": "16", "name": "C1", "x": -30, "y": -42, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -32580,14 +32580,14 @@ export const OPTO_SECTION_33_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "NC", "x": -25, "y": -20, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -25, "y": -7, "pinType": "passive"},
-      {"id": "3", "name": "K", "x": -25, "y": 7, "pinType": "passive"},
-      {"id": "4", "name": "NC", "x": -25, "y": 20, "pinType": "passive"},
-      {"id": "5", "name": "GND", "x": 25, "y": 20, "pinType": "power"},
-      {"id": "6", "name": "VO", "x": 25, "y": 7, "pinType": "output"},
-      {"id": "7", "name": "VE", "x": 25, "y": -7, "pinType": "input"},
-      {"id": "8", "name": "VCC", "x": 25, "y": -20, "pinType": "power"}
+      {"id": "1", "name": "NC", "x": 25, "y": -20, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 25, "y": -7, "pinType": "passive"},
+      {"id": "3", "name": "K", "x": 25, "y": 7, "pinType": "passive"},
+      {"id": "4", "name": "NC", "x": 25, "y": 20, "pinType": "passive"},
+      {"id": "5", "name": "GND", "x": -25, "y": 20, "pinType": "power"},
+      {"id": "6", "name": "VO", "x": -25, "y": 7, "pinType": "output"},
+      {"id": "7", "name": "VE", "x": -25, "y": -7, "pinType": "input"},
+      {"id": "8", "name": "VCC", "x": -25, "y": -20, "pinType": "power"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -32647,8 +32647,8 @@ export const OPTO_SECTION_33_ENTRIES: ComponentTaxonomyEntry[] = [
     "source": "IPC / Manufacturer Datasheet",
     "simulationModel": "Optoelectronic Behavioral Diode/Display Simulation Model",
     "simulationStatus": "behavioral",
-    "packageType": "THT",
-    "mountingType": "THT",
+    "packageType": "SMD",
+    "mountingType": "SMD",
     "footprint": "SFP_Transceiver",
     "defaultValue": "Fixed Optical Attenuator 5dB LC Male-to-Female Plug Type",
     "defaultParams": {
@@ -32871,16 +32871,16 @@ export const OPTO_SECTION_34_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "E", "x": -25, "y": -24, "pinType": "passive"},
-      {"id": "2", "name": "D", "x": -25, "y": -12, "pinType": "passive"},
-      {"id": "3", "name": "COM", "x": -25, "y": 0, "pinType": "passive"},
-      {"id": "4", "name": "C", "x": -25, "y": 12, "pinType": "passive"},
-      {"id": "5", "name": "DP", "x": -25, "y": 24, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": 25, "y": 24, "pinType": "passive"},
-      {"id": "7", "name": "A", "x": 25, "y": 12, "pinType": "passive"},
-      {"id": "8", "name": "COM", "x": 25, "y": 0, "pinType": "passive"},
-      {"id": "9", "name": "F", "x": 25, "y": -12, "pinType": "passive"},
-      {"id": "10", "name": "G", "x": 25, "y": -24, "pinType": "passive"}
+      {"id": "1", "name": "E", "x": 25, "y": -24, "pinType": "passive"},
+      {"id": "2", "name": "D", "x": 25, "y": -12, "pinType": "passive"},
+      {"id": "3", "name": "COM", "x": 25, "y": 0, "pinType": "passive"},
+      {"id": "4", "name": "C", "x": 25, "y": 12, "pinType": "passive"},
+      {"id": "5", "name": "DP", "x": 25, "y": 24, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": -25, "y": 24, "pinType": "passive"},
+      {"id": "7", "name": "A", "x": -25, "y": 12, "pinType": "passive"},
+      {"id": "8", "name": "COM", "x": -25, "y": 0, "pinType": "passive"},
+      {"id": "9", "name": "F", "x": -25, "y": -12, "pinType": "passive"},
+      {"id": "10", "name": "G", "x": -25, "y": -24, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -32971,16 +32971,16 @@ export const OPTO_SECTION_34_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "E", "x": -25, "y": -24, "pinType": "passive"},
-      {"id": "2", "name": "D", "x": -25, "y": -12, "pinType": "passive"},
-      {"id": "3", "name": "COM", "x": -25, "y": 0, "pinType": "passive"},
-      {"id": "4", "name": "C", "x": -25, "y": 12, "pinType": "passive"},
-      {"id": "5", "name": "DP", "x": -25, "y": 24, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": 25, "y": 24, "pinType": "passive"},
-      {"id": "7", "name": "A", "x": 25, "y": 12, "pinType": "passive"},
-      {"id": "8", "name": "COM", "x": 25, "y": 0, "pinType": "passive"},
-      {"id": "9", "name": "F", "x": 25, "y": -12, "pinType": "passive"},
-      {"id": "10", "name": "G", "x": 25, "y": -24, "pinType": "passive"}
+      {"id": "1", "name": "E", "x": 25, "y": -24, "pinType": "passive"},
+      {"id": "2", "name": "D", "x": 25, "y": -12, "pinType": "passive"},
+      {"id": "3", "name": "COM", "x": 25, "y": 0, "pinType": "passive"},
+      {"id": "4", "name": "C", "x": 25, "y": 12, "pinType": "passive"},
+      {"id": "5", "name": "DP", "x": 25, "y": 24, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": -25, "y": 24, "pinType": "passive"},
+      {"id": "7", "name": "A", "x": -25, "y": 12, "pinType": "passive"},
+      {"id": "8", "name": "COM", "x": -25, "y": 0, "pinType": "passive"},
+      {"id": "9", "name": "F", "x": -25, "y": -12, "pinType": "passive"},
+      {"id": "10", "name": "G", "x": -25, "y": -24, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -33071,16 +33071,16 @@ export const OPTO_SECTION_34_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "E", "x": -25, "y": -24, "pinType": "passive"},
-      {"id": "2", "name": "D", "x": -25, "y": -12, "pinType": "passive"},
-      {"id": "3", "name": "COM", "x": -25, "y": 0, "pinType": "passive"},
-      {"id": "4", "name": "C", "x": -25, "y": 12, "pinType": "passive"},
-      {"id": "5", "name": "DP", "x": -25, "y": 24, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": 25, "y": 24, "pinType": "passive"},
-      {"id": "7", "name": "A", "x": 25, "y": 12, "pinType": "passive"},
-      {"id": "8", "name": "COM", "x": 25, "y": 0, "pinType": "passive"},
-      {"id": "9", "name": "F", "x": 25, "y": -12, "pinType": "passive"},
-      {"id": "10", "name": "G", "x": 25, "y": -24, "pinType": "passive"}
+      {"id": "1", "name": "E", "x": 25, "y": -24, "pinType": "passive"},
+      {"id": "2", "name": "D", "x": 25, "y": -12, "pinType": "passive"},
+      {"id": "3", "name": "COM", "x": 25, "y": 0, "pinType": "passive"},
+      {"id": "4", "name": "C", "x": 25, "y": 12, "pinType": "passive"},
+      {"id": "5", "name": "DP", "x": 25, "y": 24, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": -25, "y": 24, "pinType": "passive"},
+      {"id": "7", "name": "A", "x": -25, "y": 12, "pinType": "passive"},
+      {"id": "8", "name": "COM", "x": -25, "y": 0, "pinType": "passive"},
+      {"id": "9", "name": "F", "x": -25, "y": -12, "pinType": "passive"},
+      {"id": "10", "name": "G", "x": -25, "y": -24, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -33171,16 +33171,16 @@ export const OPTO_SECTION_34_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "E", "x": -25, "y": -24, "pinType": "passive"},
-      {"id": "2", "name": "D", "x": -25, "y": -12, "pinType": "passive"},
-      {"id": "3", "name": "COM", "x": -25, "y": 0, "pinType": "passive"},
-      {"id": "4", "name": "C", "x": -25, "y": 12, "pinType": "passive"},
-      {"id": "5", "name": "DP", "x": -25, "y": 24, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": 25, "y": 24, "pinType": "passive"},
-      {"id": "7", "name": "A", "x": 25, "y": 12, "pinType": "passive"},
-      {"id": "8", "name": "COM", "x": 25, "y": 0, "pinType": "passive"},
-      {"id": "9", "name": "F", "x": 25, "y": -12, "pinType": "passive"},
-      {"id": "10", "name": "G", "x": 25, "y": -24, "pinType": "passive"}
+      {"id": "1", "name": "E", "x": 25, "y": -24, "pinType": "passive"},
+      {"id": "2", "name": "D", "x": 25, "y": -12, "pinType": "passive"},
+      {"id": "3", "name": "COM", "x": 25, "y": 0, "pinType": "passive"},
+      {"id": "4", "name": "C", "x": 25, "y": 12, "pinType": "passive"},
+      {"id": "5", "name": "DP", "x": 25, "y": 24, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": -25, "y": 24, "pinType": "passive"},
+      {"id": "7", "name": "A", "x": -25, "y": 12, "pinType": "passive"},
+      {"id": "8", "name": "COM", "x": -25, "y": 0, "pinType": "passive"},
+      {"id": "9", "name": "F", "x": -25, "y": -12, "pinType": "passive"},
+      {"id": "10", "name": "G", "x": -25, "y": -24, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -33271,16 +33271,16 @@ export const OPTO_SECTION_34_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "E", "x": -25, "y": -24, "pinType": "passive"},
-      {"id": "2", "name": "D", "x": -25, "y": -12, "pinType": "passive"},
-      {"id": "3", "name": "COM", "x": -25, "y": 0, "pinType": "passive"},
-      {"id": "4", "name": "C", "x": -25, "y": 12, "pinType": "passive"},
-      {"id": "5", "name": "DP", "x": -25, "y": 24, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": 25, "y": 24, "pinType": "passive"},
-      {"id": "7", "name": "A", "x": 25, "y": 12, "pinType": "passive"},
-      {"id": "8", "name": "COM", "x": 25, "y": 0, "pinType": "passive"},
-      {"id": "9", "name": "F", "x": 25, "y": -12, "pinType": "passive"},
-      {"id": "10", "name": "G", "x": 25, "y": -24, "pinType": "passive"}
+      {"id": "1", "name": "E", "x": 25, "y": -24, "pinType": "passive"},
+      {"id": "2", "name": "D", "x": 25, "y": -12, "pinType": "passive"},
+      {"id": "3", "name": "COM", "x": 25, "y": 0, "pinType": "passive"},
+      {"id": "4", "name": "C", "x": 25, "y": 12, "pinType": "passive"},
+      {"id": "5", "name": "DP", "x": 25, "y": 24, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": -25, "y": 24, "pinType": "passive"},
+      {"id": "7", "name": "A", "x": -25, "y": 12, "pinType": "passive"},
+      {"id": "8", "name": "COM", "x": -25, "y": 0, "pinType": "passive"},
+      {"id": "9", "name": "F", "x": -25, "y": -12, "pinType": "passive"},
+      {"id": "10", "name": "G", "x": -25, "y": -24, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -33371,18 +33371,18 @@ export const OPTO_SECTION_34_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "D1", "x": -30, "y": -30, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -30, "y": -18, "pinType": "passive"},
-      {"id": "3", "name": "F", "x": -30, "y": -6, "pinType": "passive"},
-      {"id": "4", "name": "D2", "x": -30, "y": 6, "pinType": "passive"},
-      {"id": "5", "name": "D3", "x": -30, "y": 18, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": -30, "y": 30, "pinType": "passive"},
-      {"id": "7", "name": "E", "x": 30, "y": 30, "pinType": "passive"},
-      {"id": "8", "name": "D", "x": 30, "y": 18, "pinType": "passive"},
-      {"id": "9", "name": "DP", "x": 30, "y": 6, "pinType": "passive"},
-      {"id": "10", "name": "C", "x": 30, "y": -6, "pinType": "passive"},
-      {"id": "11", "name": "G", "x": 30, "y": -18, "pinType": "passive"},
-      {"id": "12", "name": "D4", "x": 30, "y": -30, "pinType": "passive"}
+      {"id": "1", "name": "D1", "x": 30, "y": -30, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 30, "y": -18, "pinType": "passive"},
+      {"id": "3", "name": "F", "x": 30, "y": -6, "pinType": "passive"},
+      {"id": "4", "name": "D2", "x": 30, "y": 6, "pinType": "passive"},
+      {"id": "5", "name": "D3", "x": 30, "y": 18, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": 30, "y": 30, "pinType": "passive"},
+      {"id": "7", "name": "E", "x": -30, "y": 30, "pinType": "passive"},
+      {"id": "8", "name": "D", "x": -30, "y": 18, "pinType": "passive"},
+      {"id": "9", "name": "DP", "x": -30, "y": 6, "pinType": "passive"},
+      {"id": "10", "name": "C", "x": -30, "y": -6, "pinType": "passive"},
+      {"id": "11", "name": "G", "x": -30, "y": -18, "pinType": "passive"},
+      {"id": "12", "name": "D4", "x": -30, "y": -30, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -33475,18 +33475,18 @@ export const OPTO_SECTION_34_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "D1", "x": -30, "y": -30, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -30, "y": -18, "pinType": "passive"},
-      {"id": "3", "name": "F", "x": -30, "y": -6, "pinType": "passive"},
-      {"id": "4", "name": "D2", "x": -30, "y": 6, "pinType": "passive"},
-      {"id": "5", "name": "D3", "x": -30, "y": 18, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": -30, "y": 30, "pinType": "passive"},
-      {"id": "7", "name": "E", "x": 30, "y": 30, "pinType": "passive"},
-      {"id": "8", "name": "D", "x": 30, "y": 18, "pinType": "passive"},
-      {"id": "9", "name": "DP", "x": 30, "y": 6, "pinType": "passive"},
-      {"id": "10", "name": "C", "x": 30, "y": -6, "pinType": "passive"},
-      {"id": "11", "name": "G", "x": 30, "y": -18, "pinType": "passive"},
-      {"id": "12", "name": "D4", "x": 30, "y": -30, "pinType": "passive"}
+      {"id": "1", "name": "D1", "x": 30, "y": -30, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 30, "y": -18, "pinType": "passive"},
+      {"id": "3", "name": "F", "x": 30, "y": -6, "pinType": "passive"},
+      {"id": "4", "name": "D2", "x": 30, "y": 6, "pinType": "passive"},
+      {"id": "5", "name": "D3", "x": 30, "y": 18, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": 30, "y": 30, "pinType": "passive"},
+      {"id": "7", "name": "E", "x": -30, "y": 30, "pinType": "passive"},
+      {"id": "8", "name": "D", "x": -30, "y": 18, "pinType": "passive"},
+      {"id": "9", "name": "DP", "x": -30, "y": 6, "pinType": "passive"},
+      {"id": "10", "name": "C", "x": -30, "y": -6, "pinType": "passive"},
+      {"id": "11", "name": "G", "x": -30, "y": -18, "pinType": "passive"},
+      {"id": "12", "name": "D4", "x": -30, "y": -30, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -33579,18 +33579,18 @@ export const OPTO_SECTION_34_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "D1", "x": -30, "y": -30, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -30, "y": -18, "pinType": "passive"},
-      {"id": "3", "name": "F", "x": -30, "y": -6, "pinType": "passive"},
-      {"id": "4", "name": "D2", "x": -30, "y": 6, "pinType": "passive"},
-      {"id": "5", "name": "D3", "x": -30, "y": 18, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": -30, "y": 30, "pinType": "passive"},
-      {"id": "7", "name": "E", "x": 30, "y": 30, "pinType": "passive"},
-      {"id": "8", "name": "D", "x": 30, "y": 18, "pinType": "passive"},
-      {"id": "9", "name": "DP", "x": 30, "y": 6, "pinType": "passive"},
-      {"id": "10", "name": "C", "x": 30, "y": -6, "pinType": "passive"},
-      {"id": "11", "name": "G", "x": 30, "y": -18, "pinType": "passive"},
-      {"id": "12", "name": "D4", "x": 30, "y": -30, "pinType": "passive"}
+      {"id": "1", "name": "D1", "x": 30, "y": -30, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 30, "y": -18, "pinType": "passive"},
+      {"id": "3", "name": "F", "x": 30, "y": -6, "pinType": "passive"},
+      {"id": "4", "name": "D2", "x": 30, "y": 6, "pinType": "passive"},
+      {"id": "5", "name": "D3", "x": 30, "y": 18, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": 30, "y": 30, "pinType": "passive"},
+      {"id": "7", "name": "E", "x": -30, "y": 30, "pinType": "passive"},
+      {"id": "8", "name": "D", "x": -30, "y": 18, "pinType": "passive"},
+      {"id": "9", "name": "DP", "x": -30, "y": 6, "pinType": "passive"},
+      {"id": "10", "name": "C", "x": -30, "y": -6, "pinType": "passive"},
+      {"id": "11", "name": "G", "x": -30, "y": -18, "pinType": "passive"},
+      {"id": "12", "name": "D4", "x": -30, "y": -30, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -33683,18 +33683,18 @@ export const OPTO_SECTION_34_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "D1", "x": -30, "y": -30, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -30, "y": -18, "pinType": "passive"},
-      {"id": "3", "name": "F", "x": -30, "y": -6, "pinType": "passive"},
-      {"id": "4", "name": "D2", "x": -30, "y": 6, "pinType": "passive"},
-      {"id": "5", "name": "D3", "x": -30, "y": 18, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": -30, "y": 30, "pinType": "passive"},
-      {"id": "7", "name": "E", "x": 30, "y": 30, "pinType": "passive"},
-      {"id": "8", "name": "D", "x": 30, "y": 18, "pinType": "passive"},
-      {"id": "9", "name": "DP", "x": 30, "y": 6, "pinType": "passive"},
-      {"id": "10", "name": "C", "x": 30, "y": -6, "pinType": "passive"},
-      {"id": "11", "name": "G", "x": 30, "y": -18, "pinType": "passive"},
-      {"id": "12", "name": "D4", "x": 30, "y": -30, "pinType": "passive"}
+      {"id": "1", "name": "D1", "x": 30, "y": -30, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 30, "y": -18, "pinType": "passive"},
+      {"id": "3", "name": "F", "x": 30, "y": -6, "pinType": "passive"},
+      {"id": "4", "name": "D2", "x": 30, "y": 6, "pinType": "passive"},
+      {"id": "5", "name": "D3", "x": 30, "y": 18, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": 30, "y": 30, "pinType": "passive"},
+      {"id": "7", "name": "E", "x": -30, "y": 30, "pinType": "passive"},
+      {"id": "8", "name": "D", "x": -30, "y": 18, "pinType": "passive"},
+      {"id": "9", "name": "DP", "x": -30, "y": 6, "pinType": "passive"},
+      {"id": "10", "name": "C", "x": -30, "y": -6, "pinType": "passive"},
+      {"id": "11", "name": "G", "x": -30, "y": -18, "pinType": "passive"},
+      {"id": "12", "name": "D4", "x": -30, "y": -30, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -33967,16 +33967,16 @@ export const OPTO_SECTION_34_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "E", "x": -25, "y": -24, "pinType": "passive"},
-      {"id": "2", "name": "D", "x": -25, "y": -12, "pinType": "passive"},
-      {"id": "3", "name": "COM", "x": -25, "y": 0, "pinType": "passive"},
-      {"id": "4", "name": "C", "x": -25, "y": 12, "pinType": "passive"},
-      {"id": "5", "name": "DP", "x": -25, "y": 24, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": 25, "y": 24, "pinType": "passive"},
-      {"id": "7", "name": "A", "x": 25, "y": 12, "pinType": "passive"},
-      {"id": "8", "name": "COM", "x": 25, "y": 0, "pinType": "passive"},
-      {"id": "9", "name": "F", "x": 25, "y": -12, "pinType": "passive"},
-      {"id": "10", "name": "G", "x": 25, "y": -24, "pinType": "passive"}
+      {"id": "1", "name": "E", "x": 25, "y": -24, "pinType": "passive"},
+      {"id": "2", "name": "D", "x": 25, "y": -12, "pinType": "passive"},
+      {"id": "3", "name": "COM", "x": 25, "y": 0, "pinType": "passive"},
+      {"id": "4", "name": "C", "x": 25, "y": 12, "pinType": "passive"},
+      {"id": "5", "name": "DP", "x": 25, "y": 24, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": -25, "y": 24, "pinType": "passive"},
+      {"id": "7", "name": "A", "x": -25, "y": 12, "pinType": "passive"},
+      {"id": "8", "name": "COM", "x": -25, "y": 0, "pinType": "passive"},
+      {"id": "9", "name": "F", "x": -25, "y": -12, "pinType": "passive"},
+      {"id": "10", "name": "G", "x": -25, "y": -24, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -34068,26 +34068,26 @@ export const OPTO_SECTION_35_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A1", "x": -25, "y": -45, "pinType": "passive"},
-      {"id": "2", "name": "A2", "x": -25, "y": -35, "pinType": "passive"},
-      {"id": "3", "name": "A3", "x": -25, "y": -25, "pinType": "passive"},
-      {"id": "4", "name": "A4", "x": -25, "y": -15, "pinType": "passive"},
-      {"id": "5", "name": "A5", "x": -25, "y": -5, "pinType": "passive"},
-      {"id": "6", "name": "A6", "x": -25, "y": 5, "pinType": "passive"},
-      {"id": "7", "name": "A7", "x": -25, "y": 15, "pinType": "passive"},
-      {"id": "8", "name": "A8", "x": -25, "y": 25, "pinType": "passive"},
-      {"id": "9", "name": "A9", "x": -25, "y": 35, "pinType": "passive"},
-      {"id": "10", "name": "A10", "x": -25, "y": 45, "pinType": "passive"},
-      {"id": "11", "name": "K10", "x": 25, "y": 45, "pinType": "passive"},
-      {"id": "12", "name": "K9", "x": 25, "y": 35, "pinType": "passive"},
-      {"id": "13", "name": "K8", "x": 25, "y": 25, "pinType": "passive"},
-      {"id": "14", "name": "K7", "x": 25, "y": 15, "pinType": "passive"},
-      {"id": "15", "name": "K6", "x": 25, "y": 5, "pinType": "passive"},
-      {"id": "16", "name": "K5", "x": 25, "y": -5, "pinType": "passive"},
-      {"id": "17", "name": "K4", "x": 25, "y": -15, "pinType": "passive"},
-      {"id": "18", "name": "K3", "x": 25, "y": -25, "pinType": "passive"},
-      {"id": "19", "name": "K2", "x": 25, "y": -35, "pinType": "passive"},
-      {"id": "20", "name": "K1", "x": 25, "y": -45, "pinType": "passive"}
+      {"id": "1", "name": "A1", "x": 25, "y": -45, "pinType": "passive"},
+      {"id": "2", "name": "A2", "x": 25, "y": -35, "pinType": "passive"},
+      {"id": "3", "name": "A3", "x": 25, "y": -25, "pinType": "passive"},
+      {"id": "4", "name": "A4", "x": 25, "y": -15, "pinType": "passive"},
+      {"id": "5", "name": "A5", "x": 25, "y": -5, "pinType": "passive"},
+      {"id": "6", "name": "A6", "x": 25, "y": 5, "pinType": "passive"},
+      {"id": "7", "name": "A7", "x": 25, "y": 15, "pinType": "passive"},
+      {"id": "8", "name": "A8", "x": 25, "y": 25, "pinType": "passive"},
+      {"id": "9", "name": "A9", "x": 25, "y": 35, "pinType": "passive"},
+      {"id": "10", "name": "A10", "x": 25, "y": 45, "pinType": "passive"},
+      {"id": "11", "name": "K10", "x": -25, "y": 45, "pinType": "passive"},
+      {"id": "12", "name": "K9", "x": -25, "y": 35, "pinType": "passive"},
+      {"id": "13", "name": "K8", "x": -25, "y": 25, "pinType": "passive"},
+      {"id": "14", "name": "K7", "x": -25, "y": 15, "pinType": "passive"},
+      {"id": "15", "name": "K6", "x": -25, "y": 5, "pinType": "passive"},
+      {"id": "16", "name": "K5", "x": -25, "y": -5, "pinType": "passive"},
+      {"id": "17", "name": "K4", "x": -25, "y": -15, "pinType": "passive"},
+      {"id": "18", "name": "K3", "x": -25, "y": -25, "pinType": "passive"},
+      {"id": "19", "name": "K2", "x": -25, "y": -35, "pinType": "passive"},
+      {"id": "20", "name": "K1", "x": -25, "y": -45, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -34186,26 +34186,26 @@ export const OPTO_SECTION_35_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A1", "x": -25, "y": -45, "pinType": "passive"},
-      {"id": "2", "name": "A2", "x": -25, "y": -35, "pinType": "passive"},
-      {"id": "3", "name": "A3", "x": -25, "y": -25, "pinType": "passive"},
-      {"id": "4", "name": "A4", "x": -25, "y": -15, "pinType": "passive"},
-      {"id": "5", "name": "A5", "x": -25, "y": -5, "pinType": "passive"},
-      {"id": "6", "name": "A6", "x": -25, "y": 5, "pinType": "passive"},
-      {"id": "7", "name": "A7", "x": -25, "y": 15, "pinType": "passive"},
-      {"id": "8", "name": "A8", "x": -25, "y": 25, "pinType": "passive"},
-      {"id": "9", "name": "A9", "x": -25, "y": 35, "pinType": "passive"},
-      {"id": "10", "name": "A10", "x": -25, "y": 45, "pinType": "passive"},
-      {"id": "11", "name": "K10", "x": 25, "y": 45, "pinType": "passive"},
-      {"id": "12", "name": "K9", "x": 25, "y": 35, "pinType": "passive"},
-      {"id": "13", "name": "K8", "x": 25, "y": 25, "pinType": "passive"},
-      {"id": "14", "name": "K7", "x": 25, "y": 15, "pinType": "passive"},
-      {"id": "15", "name": "K6", "x": 25, "y": 5, "pinType": "passive"},
-      {"id": "16", "name": "K5", "x": 25, "y": -5, "pinType": "passive"},
-      {"id": "17", "name": "K4", "x": 25, "y": -15, "pinType": "passive"},
-      {"id": "18", "name": "K3", "x": 25, "y": -25, "pinType": "passive"},
-      {"id": "19", "name": "K2", "x": 25, "y": -35, "pinType": "passive"},
-      {"id": "20", "name": "K1", "x": 25, "y": -45, "pinType": "passive"}
+      {"id": "1", "name": "A1", "x": 25, "y": -45, "pinType": "passive"},
+      {"id": "2", "name": "A2", "x": 25, "y": -35, "pinType": "passive"},
+      {"id": "3", "name": "A3", "x": 25, "y": -25, "pinType": "passive"},
+      {"id": "4", "name": "A4", "x": 25, "y": -15, "pinType": "passive"},
+      {"id": "5", "name": "A5", "x": 25, "y": -5, "pinType": "passive"},
+      {"id": "6", "name": "A6", "x": 25, "y": 5, "pinType": "passive"},
+      {"id": "7", "name": "A7", "x": 25, "y": 15, "pinType": "passive"},
+      {"id": "8", "name": "A8", "x": 25, "y": 25, "pinType": "passive"},
+      {"id": "9", "name": "A9", "x": 25, "y": 35, "pinType": "passive"},
+      {"id": "10", "name": "A10", "x": 25, "y": 45, "pinType": "passive"},
+      {"id": "11", "name": "K10", "x": -25, "y": 45, "pinType": "passive"},
+      {"id": "12", "name": "K9", "x": -25, "y": 35, "pinType": "passive"},
+      {"id": "13", "name": "K8", "x": -25, "y": 25, "pinType": "passive"},
+      {"id": "14", "name": "K7", "x": -25, "y": 15, "pinType": "passive"},
+      {"id": "15", "name": "K6", "x": -25, "y": 5, "pinType": "passive"},
+      {"id": "16", "name": "K5", "x": -25, "y": -5, "pinType": "passive"},
+      {"id": "17", "name": "K4", "x": -25, "y": -15, "pinType": "passive"},
+      {"id": "18", "name": "K3", "x": -25, "y": -25, "pinType": "passive"},
+      {"id": "19", "name": "K2", "x": -25, "y": -35, "pinType": "passive"},
+      {"id": "20", "name": "K1", "x": -25, "y": -45, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -34304,26 +34304,26 @@ export const OPTO_SECTION_35_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A1", "x": -25, "y": -45, "pinType": "passive"},
-      {"id": "2", "name": "A2", "x": -25, "y": -35, "pinType": "passive"},
-      {"id": "3", "name": "A3", "x": -25, "y": -25, "pinType": "passive"},
-      {"id": "4", "name": "A4", "x": -25, "y": -15, "pinType": "passive"},
-      {"id": "5", "name": "A5", "x": -25, "y": -5, "pinType": "passive"},
-      {"id": "6", "name": "A6", "x": -25, "y": 5, "pinType": "passive"},
-      {"id": "7", "name": "A7", "x": -25, "y": 15, "pinType": "passive"},
-      {"id": "8", "name": "A8", "x": -25, "y": 25, "pinType": "passive"},
-      {"id": "9", "name": "A9", "x": -25, "y": 35, "pinType": "passive"},
-      {"id": "10", "name": "A10", "x": -25, "y": 45, "pinType": "passive"},
-      {"id": "11", "name": "K10", "x": 25, "y": 45, "pinType": "passive"},
-      {"id": "12", "name": "K9", "x": 25, "y": 35, "pinType": "passive"},
-      {"id": "13", "name": "K8", "x": 25, "y": 25, "pinType": "passive"},
-      {"id": "14", "name": "K7", "x": 25, "y": 15, "pinType": "passive"},
-      {"id": "15", "name": "K6", "x": 25, "y": 5, "pinType": "passive"},
-      {"id": "16", "name": "K5", "x": 25, "y": -5, "pinType": "passive"},
-      {"id": "17", "name": "K4", "x": 25, "y": -15, "pinType": "passive"},
-      {"id": "18", "name": "K3", "x": 25, "y": -25, "pinType": "passive"},
-      {"id": "19", "name": "K2", "x": 25, "y": -35, "pinType": "passive"},
-      {"id": "20", "name": "K1", "x": 25, "y": -45, "pinType": "passive"}
+      {"id": "1", "name": "A1", "x": 25, "y": -45, "pinType": "passive"},
+      {"id": "2", "name": "A2", "x": 25, "y": -35, "pinType": "passive"},
+      {"id": "3", "name": "A3", "x": 25, "y": -25, "pinType": "passive"},
+      {"id": "4", "name": "A4", "x": 25, "y": -15, "pinType": "passive"},
+      {"id": "5", "name": "A5", "x": 25, "y": -5, "pinType": "passive"},
+      {"id": "6", "name": "A6", "x": 25, "y": 5, "pinType": "passive"},
+      {"id": "7", "name": "A7", "x": 25, "y": 15, "pinType": "passive"},
+      {"id": "8", "name": "A8", "x": 25, "y": 25, "pinType": "passive"},
+      {"id": "9", "name": "A9", "x": 25, "y": 35, "pinType": "passive"},
+      {"id": "10", "name": "A10", "x": 25, "y": 45, "pinType": "passive"},
+      {"id": "11", "name": "K10", "x": -25, "y": 45, "pinType": "passive"},
+      {"id": "12", "name": "K9", "x": -25, "y": 35, "pinType": "passive"},
+      {"id": "13", "name": "K8", "x": -25, "y": 25, "pinType": "passive"},
+      {"id": "14", "name": "K7", "x": -25, "y": 15, "pinType": "passive"},
+      {"id": "15", "name": "K6", "x": -25, "y": 5, "pinType": "passive"},
+      {"id": "16", "name": "K5", "x": -25, "y": -5, "pinType": "passive"},
+      {"id": "17", "name": "K4", "x": -25, "y": -15, "pinType": "passive"},
+      {"id": "18", "name": "K3", "x": -25, "y": -25, "pinType": "passive"},
+      {"id": "19", "name": "K2", "x": -25, "y": -35, "pinType": "passive"},
+      {"id": "20", "name": "K1", "x": -25, "y": -45, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -34508,18 +34508,18 @@ export const OPTO_SECTION_35_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "D1", "x": -30, "y": -30, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -30, "y": -18, "pinType": "passive"},
-      {"id": "3", "name": "F", "x": -30, "y": -6, "pinType": "passive"},
-      {"id": "4", "name": "D2", "x": -30, "y": 6, "pinType": "passive"},
-      {"id": "5", "name": "D3", "x": -30, "y": 18, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": -30, "y": 30, "pinType": "passive"},
-      {"id": "7", "name": "E", "x": 30, "y": 30, "pinType": "passive"},
-      {"id": "8", "name": "D", "x": 30, "y": 18, "pinType": "passive"},
-      {"id": "9", "name": "DP", "x": 30, "y": 6, "pinType": "passive"},
-      {"id": "10", "name": "C", "x": 30, "y": -6, "pinType": "passive"},
-      {"id": "11", "name": "G", "x": 30, "y": -18, "pinType": "passive"},
-      {"id": "12", "name": "D4", "x": 30, "y": -30, "pinType": "passive"}
+      {"id": "1", "name": "D1", "x": 30, "y": -30, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 30, "y": -18, "pinType": "passive"},
+      {"id": "3", "name": "F", "x": 30, "y": -6, "pinType": "passive"},
+      {"id": "4", "name": "D2", "x": 30, "y": 6, "pinType": "passive"},
+      {"id": "5", "name": "D3", "x": 30, "y": 18, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": 30, "y": 30, "pinType": "passive"},
+      {"id": "7", "name": "E", "x": -30, "y": 30, "pinType": "passive"},
+      {"id": "8", "name": "D", "x": -30, "y": 18, "pinType": "passive"},
+      {"id": "9", "name": "DP", "x": -30, "y": 6, "pinType": "passive"},
+      {"id": "10", "name": "C", "x": -30, "y": -6, "pinType": "passive"},
+      {"id": "11", "name": "G", "x": -30, "y": -18, "pinType": "passive"},
+      {"id": "12", "name": "D4", "x": -30, "y": -30, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -34613,22 +34613,22 @@ export const OPTO_SECTION_36_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "R1", "x": -30, "y": -42, "pinType": "passive"},
-      {"id": "2", "name": "R2", "x": -30, "y": -30, "pinType": "passive"},
-      {"id": "3", "name": "R3", "x": -30, "y": -18, "pinType": "passive"},
-      {"id": "4", "name": "R4", "x": -30, "y": -6, "pinType": "passive"},
-      {"id": "5", "name": "R5", "x": -30, "y": 6, "pinType": "passive"},
-      {"id": "6", "name": "R6", "x": -30, "y": 18, "pinType": "passive"},
-      {"id": "7", "name": "R7", "x": -30, "y": 30, "pinType": "passive"},
-      {"id": "8", "name": "R8", "x": -30, "y": 42, "pinType": "passive"},
-      {"id": "9", "name": "C8", "x": 30, "y": 42, "pinType": "passive"},
-      {"id": "10", "name": "C7", "x": 30, "y": 30, "pinType": "passive"},
-      {"id": "11", "name": "C6", "x": 30, "y": 18, "pinType": "passive"},
-      {"id": "12", "name": "C5", "x": 30, "y": 6, "pinType": "passive"},
-      {"id": "13", "name": "C4", "x": 30, "y": -6, "pinType": "passive"},
-      {"id": "14", "name": "C3", "x": 30, "y": -18, "pinType": "passive"},
-      {"id": "15", "name": "C2", "x": 30, "y": -30, "pinType": "passive"},
-      {"id": "16", "name": "C1", "x": 30, "y": -42, "pinType": "passive"}
+      {"id": "1", "name": "R1", "x": 30, "y": -42, "pinType": "passive"},
+      {"id": "2", "name": "R2", "x": 30, "y": -30, "pinType": "passive"},
+      {"id": "3", "name": "R3", "x": 30, "y": -18, "pinType": "passive"},
+      {"id": "4", "name": "R4", "x": 30, "y": -6, "pinType": "passive"},
+      {"id": "5", "name": "R5", "x": 30, "y": 6, "pinType": "passive"},
+      {"id": "6", "name": "R6", "x": 30, "y": 18, "pinType": "passive"},
+      {"id": "7", "name": "R7", "x": 30, "y": 30, "pinType": "passive"},
+      {"id": "8", "name": "R8", "x": 30, "y": 42, "pinType": "passive"},
+      {"id": "9", "name": "C8", "x": -30, "y": 42, "pinType": "passive"},
+      {"id": "10", "name": "C7", "x": -30, "y": 30, "pinType": "passive"},
+      {"id": "11", "name": "C6", "x": -30, "y": 18, "pinType": "passive"},
+      {"id": "12", "name": "C5", "x": -30, "y": 6, "pinType": "passive"},
+      {"id": "13", "name": "C4", "x": -30, "y": -6, "pinType": "passive"},
+      {"id": "14", "name": "C3", "x": -30, "y": -18, "pinType": "passive"},
+      {"id": "15", "name": "C2", "x": -30, "y": -30, "pinType": "passive"},
+      {"id": "16", "name": "C1", "x": -30, "y": -42, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -34723,22 +34723,22 @@ export const OPTO_SECTION_36_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "R1", "x": -30, "y": -42, "pinType": "passive"},
-      {"id": "2", "name": "R2", "x": -30, "y": -30, "pinType": "passive"},
-      {"id": "3", "name": "R3", "x": -30, "y": -18, "pinType": "passive"},
-      {"id": "4", "name": "R4", "x": -30, "y": -6, "pinType": "passive"},
-      {"id": "5", "name": "R5", "x": -30, "y": 6, "pinType": "passive"},
-      {"id": "6", "name": "R6", "x": -30, "y": 18, "pinType": "passive"},
-      {"id": "7", "name": "R7", "x": -30, "y": 30, "pinType": "passive"},
-      {"id": "8", "name": "R8", "x": -30, "y": 42, "pinType": "passive"},
-      {"id": "9", "name": "C8", "x": 30, "y": 42, "pinType": "passive"},
-      {"id": "10", "name": "C7", "x": 30, "y": 30, "pinType": "passive"},
-      {"id": "11", "name": "C6", "x": 30, "y": 18, "pinType": "passive"},
-      {"id": "12", "name": "C5", "x": 30, "y": 6, "pinType": "passive"},
-      {"id": "13", "name": "C4", "x": 30, "y": -6, "pinType": "passive"},
-      {"id": "14", "name": "C3", "x": 30, "y": -18, "pinType": "passive"},
-      {"id": "15", "name": "C2", "x": 30, "y": -30, "pinType": "passive"},
-      {"id": "16", "name": "C1", "x": 30, "y": -42, "pinType": "passive"}
+      {"id": "1", "name": "R1", "x": 30, "y": -42, "pinType": "passive"},
+      {"id": "2", "name": "R2", "x": 30, "y": -30, "pinType": "passive"},
+      {"id": "3", "name": "R3", "x": 30, "y": -18, "pinType": "passive"},
+      {"id": "4", "name": "R4", "x": 30, "y": -6, "pinType": "passive"},
+      {"id": "5", "name": "R5", "x": 30, "y": 6, "pinType": "passive"},
+      {"id": "6", "name": "R6", "x": 30, "y": 18, "pinType": "passive"},
+      {"id": "7", "name": "R7", "x": 30, "y": 30, "pinType": "passive"},
+      {"id": "8", "name": "R8", "x": 30, "y": 42, "pinType": "passive"},
+      {"id": "9", "name": "C8", "x": -30, "y": 42, "pinType": "passive"},
+      {"id": "10", "name": "C7", "x": -30, "y": 30, "pinType": "passive"},
+      {"id": "11", "name": "C6", "x": -30, "y": 18, "pinType": "passive"},
+      {"id": "12", "name": "C5", "x": -30, "y": 6, "pinType": "passive"},
+      {"id": "13", "name": "C4", "x": -30, "y": -6, "pinType": "passive"},
+      {"id": "14", "name": "C3", "x": -30, "y": -18, "pinType": "passive"},
+      {"id": "15", "name": "C2", "x": -30, "y": -30, "pinType": "passive"},
+      {"id": "16", "name": "C1", "x": -30, "y": -42, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -34833,22 +34833,22 @@ export const OPTO_SECTION_36_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "R1", "x": -30, "y": -42, "pinType": "passive"},
-      {"id": "2", "name": "R2", "x": -30, "y": -30, "pinType": "passive"},
-      {"id": "3", "name": "R3", "x": -30, "y": -18, "pinType": "passive"},
-      {"id": "4", "name": "R4", "x": -30, "y": -6, "pinType": "passive"},
-      {"id": "5", "name": "R5", "x": -30, "y": 6, "pinType": "passive"},
-      {"id": "6", "name": "R6", "x": -30, "y": 18, "pinType": "passive"},
-      {"id": "7", "name": "R7", "x": -30, "y": 30, "pinType": "passive"},
-      {"id": "8", "name": "R8", "x": -30, "y": 42, "pinType": "passive"},
-      {"id": "9", "name": "C8", "x": 30, "y": 42, "pinType": "passive"},
-      {"id": "10", "name": "C7", "x": 30, "y": 30, "pinType": "passive"},
-      {"id": "11", "name": "C6", "x": 30, "y": 18, "pinType": "passive"},
-      {"id": "12", "name": "C5", "x": 30, "y": 6, "pinType": "passive"},
-      {"id": "13", "name": "C4", "x": 30, "y": -6, "pinType": "passive"},
-      {"id": "14", "name": "C3", "x": 30, "y": -18, "pinType": "passive"},
-      {"id": "15", "name": "C2", "x": 30, "y": -30, "pinType": "passive"},
-      {"id": "16", "name": "C1", "x": 30, "y": -42, "pinType": "passive"}
+      {"id": "1", "name": "R1", "x": 30, "y": -42, "pinType": "passive"},
+      {"id": "2", "name": "R2", "x": 30, "y": -30, "pinType": "passive"},
+      {"id": "3", "name": "R3", "x": 30, "y": -18, "pinType": "passive"},
+      {"id": "4", "name": "R4", "x": 30, "y": -6, "pinType": "passive"},
+      {"id": "5", "name": "R5", "x": 30, "y": 6, "pinType": "passive"},
+      {"id": "6", "name": "R6", "x": 30, "y": 18, "pinType": "passive"},
+      {"id": "7", "name": "R7", "x": 30, "y": 30, "pinType": "passive"},
+      {"id": "8", "name": "R8", "x": 30, "y": 42, "pinType": "passive"},
+      {"id": "9", "name": "C8", "x": -30, "y": 42, "pinType": "passive"},
+      {"id": "10", "name": "C7", "x": -30, "y": 30, "pinType": "passive"},
+      {"id": "11", "name": "C6", "x": -30, "y": 18, "pinType": "passive"},
+      {"id": "12", "name": "C5", "x": -30, "y": 6, "pinType": "passive"},
+      {"id": "13", "name": "C4", "x": -30, "y": -6, "pinType": "passive"},
+      {"id": "14", "name": "C3", "x": -30, "y": -18, "pinType": "passive"},
+      {"id": "15", "name": "C2", "x": -30, "y": -30, "pinType": "passive"},
+      {"id": "16", "name": "C1", "x": -30, "y": -42, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -34943,22 +34943,22 @@ export const OPTO_SECTION_36_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "R1", "x": -30, "y": -42, "pinType": "passive"},
-      {"id": "2", "name": "R2", "x": -30, "y": -30, "pinType": "passive"},
-      {"id": "3", "name": "R3", "x": -30, "y": -18, "pinType": "passive"},
-      {"id": "4", "name": "R4", "x": -30, "y": -6, "pinType": "passive"},
-      {"id": "5", "name": "R5", "x": -30, "y": 6, "pinType": "passive"},
-      {"id": "6", "name": "R6", "x": -30, "y": 18, "pinType": "passive"},
-      {"id": "7", "name": "R7", "x": -30, "y": 30, "pinType": "passive"},
-      {"id": "8", "name": "R8", "x": -30, "y": 42, "pinType": "passive"},
-      {"id": "9", "name": "C8", "x": 30, "y": 42, "pinType": "passive"},
-      {"id": "10", "name": "C7", "x": 30, "y": 30, "pinType": "passive"},
-      {"id": "11", "name": "C6", "x": 30, "y": 18, "pinType": "passive"},
-      {"id": "12", "name": "C5", "x": 30, "y": 6, "pinType": "passive"},
-      {"id": "13", "name": "C4", "x": 30, "y": -6, "pinType": "passive"},
-      {"id": "14", "name": "C3", "x": 30, "y": -18, "pinType": "passive"},
-      {"id": "15", "name": "C2", "x": 30, "y": -30, "pinType": "passive"},
-      {"id": "16", "name": "C1", "x": 30, "y": -42, "pinType": "passive"}
+      {"id": "1", "name": "R1", "x": 30, "y": -42, "pinType": "passive"},
+      {"id": "2", "name": "R2", "x": 30, "y": -30, "pinType": "passive"},
+      {"id": "3", "name": "R3", "x": 30, "y": -18, "pinType": "passive"},
+      {"id": "4", "name": "R4", "x": 30, "y": -6, "pinType": "passive"},
+      {"id": "5", "name": "R5", "x": 30, "y": 6, "pinType": "passive"},
+      {"id": "6", "name": "R6", "x": 30, "y": 18, "pinType": "passive"},
+      {"id": "7", "name": "R7", "x": 30, "y": 30, "pinType": "passive"},
+      {"id": "8", "name": "R8", "x": 30, "y": 42, "pinType": "passive"},
+      {"id": "9", "name": "C8", "x": -30, "y": 42, "pinType": "passive"},
+      {"id": "10", "name": "C7", "x": -30, "y": 30, "pinType": "passive"},
+      {"id": "11", "name": "C6", "x": -30, "y": 18, "pinType": "passive"},
+      {"id": "12", "name": "C5", "x": -30, "y": 6, "pinType": "passive"},
+      {"id": "13", "name": "C4", "x": -30, "y": -6, "pinType": "passive"},
+      {"id": "14", "name": "C3", "x": -30, "y": -18, "pinType": "passive"},
+      {"id": "15", "name": "C2", "x": -30, "y": -30, "pinType": "passive"},
+      {"id": "16", "name": "C1", "x": -30, "y": -42, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -35053,22 +35053,22 @@ export const OPTO_SECTION_36_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "R1", "x": -30, "y": -42, "pinType": "passive"},
-      {"id": "2", "name": "R2", "x": -30, "y": -30, "pinType": "passive"},
-      {"id": "3", "name": "R3", "x": -30, "y": -18, "pinType": "passive"},
-      {"id": "4", "name": "R4", "x": -30, "y": -6, "pinType": "passive"},
-      {"id": "5", "name": "R5", "x": -30, "y": 6, "pinType": "passive"},
-      {"id": "6", "name": "R6", "x": -30, "y": 18, "pinType": "passive"},
-      {"id": "7", "name": "R7", "x": -30, "y": 30, "pinType": "passive"},
-      {"id": "8", "name": "R8", "x": -30, "y": 42, "pinType": "passive"},
-      {"id": "9", "name": "C8", "x": 30, "y": 42, "pinType": "passive"},
-      {"id": "10", "name": "C7", "x": 30, "y": 30, "pinType": "passive"},
-      {"id": "11", "name": "C6", "x": 30, "y": 18, "pinType": "passive"},
-      {"id": "12", "name": "C5", "x": 30, "y": 6, "pinType": "passive"},
-      {"id": "13", "name": "C4", "x": 30, "y": -6, "pinType": "passive"},
-      {"id": "14", "name": "C3", "x": 30, "y": -18, "pinType": "passive"},
-      {"id": "15", "name": "C2", "x": 30, "y": -30, "pinType": "passive"},
-      {"id": "16", "name": "C1", "x": 30, "y": -42, "pinType": "passive"}
+      {"id": "1", "name": "R1", "x": 30, "y": -42, "pinType": "passive"},
+      {"id": "2", "name": "R2", "x": 30, "y": -30, "pinType": "passive"},
+      {"id": "3", "name": "R3", "x": 30, "y": -18, "pinType": "passive"},
+      {"id": "4", "name": "R4", "x": 30, "y": -6, "pinType": "passive"},
+      {"id": "5", "name": "R5", "x": 30, "y": 6, "pinType": "passive"},
+      {"id": "6", "name": "R6", "x": 30, "y": 18, "pinType": "passive"},
+      {"id": "7", "name": "R7", "x": 30, "y": 30, "pinType": "passive"},
+      {"id": "8", "name": "R8", "x": 30, "y": 42, "pinType": "passive"},
+      {"id": "9", "name": "C8", "x": -30, "y": 42, "pinType": "passive"},
+      {"id": "10", "name": "C7", "x": -30, "y": 30, "pinType": "passive"},
+      {"id": "11", "name": "C6", "x": -30, "y": 18, "pinType": "passive"},
+      {"id": "12", "name": "C5", "x": -30, "y": 6, "pinType": "passive"},
+      {"id": "13", "name": "C4", "x": -30, "y": -6, "pinType": "passive"},
+      {"id": "14", "name": "C3", "x": -30, "y": -18, "pinType": "passive"},
+      {"id": "15", "name": "C2", "x": -30, "y": -30, "pinType": "passive"},
+      {"id": "16", "name": "C1", "x": -30, "y": -42, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -35163,22 +35163,22 @@ export const OPTO_SECTION_36_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "R1", "x": -30, "y": -42, "pinType": "passive"},
-      {"id": "2", "name": "R2", "x": -30, "y": -30, "pinType": "passive"},
-      {"id": "3", "name": "R3", "x": -30, "y": -18, "pinType": "passive"},
-      {"id": "4", "name": "R4", "x": -30, "y": -6, "pinType": "passive"},
-      {"id": "5", "name": "R5", "x": -30, "y": 6, "pinType": "passive"},
-      {"id": "6", "name": "R6", "x": -30, "y": 18, "pinType": "passive"},
-      {"id": "7", "name": "R7", "x": -30, "y": 30, "pinType": "passive"},
-      {"id": "8", "name": "R8", "x": -30, "y": 42, "pinType": "passive"},
-      {"id": "9", "name": "C8", "x": 30, "y": 42, "pinType": "passive"},
-      {"id": "10", "name": "C7", "x": 30, "y": 30, "pinType": "passive"},
-      {"id": "11", "name": "C6", "x": 30, "y": 18, "pinType": "passive"},
-      {"id": "12", "name": "C5", "x": 30, "y": 6, "pinType": "passive"},
-      {"id": "13", "name": "C4", "x": 30, "y": -6, "pinType": "passive"},
-      {"id": "14", "name": "C3", "x": 30, "y": -18, "pinType": "passive"},
-      {"id": "15", "name": "C2", "x": 30, "y": -30, "pinType": "passive"},
-      {"id": "16", "name": "C1", "x": 30, "y": -42, "pinType": "passive"}
+      {"id": "1", "name": "R1", "x": 30, "y": -42, "pinType": "passive"},
+      {"id": "2", "name": "R2", "x": 30, "y": -30, "pinType": "passive"},
+      {"id": "3", "name": "R3", "x": 30, "y": -18, "pinType": "passive"},
+      {"id": "4", "name": "R4", "x": 30, "y": -6, "pinType": "passive"},
+      {"id": "5", "name": "R5", "x": 30, "y": 6, "pinType": "passive"},
+      {"id": "6", "name": "R6", "x": 30, "y": 18, "pinType": "passive"},
+      {"id": "7", "name": "R7", "x": 30, "y": 30, "pinType": "passive"},
+      {"id": "8", "name": "R8", "x": 30, "y": 42, "pinType": "passive"},
+      {"id": "9", "name": "C8", "x": -30, "y": 42, "pinType": "passive"},
+      {"id": "10", "name": "C7", "x": -30, "y": 30, "pinType": "passive"},
+      {"id": "11", "name": "C6", "x": -30, "y": 18, "pinType": "passive"},
+      {"id": "12", "name": "C5", "x": -30, "y": 6, "pinType": "passive"},
+      {"id": "13", "name": "C4", "x": -30, "y": -6, "pinType": "passive"},
+      {"id": "14", "name": "C3", "x": -30, "y": -18, "pinType": "passive"},
+      {"id": "15", "name": "C2", "x": -30, "y": -30, "pinType": "passive"},
+      {"id": "16", "name": "C1", "x": -30, "y": -42, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -35465,18 +35465,18 @@ export const OPTO_SECTION_36_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "D1", "x": -30, "y": -30, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -30, "y": -18, "pinType": "passive"},
-      {"id": "3", "name": "F", "x": -30, "y": -6, "pinType": "passive"},
-      {"id": "4", "name": "D2", "x": -30, "y": 6, "pinType": "passive"},
-      {"id": "5", "name": "D3", "x": -30, "y": 18, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": -30, "y": 30, "pinType": "passive"},
-      {"id": "7", "name": "E", "x": 30, "y": 30, "pinType": "passive"},
-      {"id": "8", "name": "D", "x": 30, "y": 18, "pinType": "passive"},
-      {"id": "9", "name": "DP", "x": 30, "y": 6, "pinType": "passive"},
-      {"id": "10", "name": "C", "x": 30, "y": -6, "pinType": "passive"},
-      {"id": "11", "name": "G", "x": 30, "y": -18, "pinType": "passive"},
-      {"id": "12", "name": "D4", "x": 30, "y": -30, "pinType": "passive"}
+      {"id": "1", "name": "D1", "x": 30, "y": -30, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 30, "y": -18, "pinType": "passive"},
+      {"id": "3", "name": "F", "x": 30, "y": -6, "pinType": "passive"},
+      {"id": "4", "name": "D2", "x": 30, "y": 6, "pinType": "passive"},
+      {"id": "5", "name": "D3", "x": 30, "y": 18, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": 30, "y": 30, "pinType": "passive"},
+      {"id": "7", "name": "E", "x": -30, "y": 30, "pinType": "passive"},
+      {"id": "8", "name": "D", "x": -30, "y": 18, "pinType": "passive"},
+      {"id": "9", "name": "DP", "x": -30, "y": 6, "pinType": "passive"},
+      {"id": "10", "name": "C", "x": -30, "y": -6, "pinType": "passive"},
+      {"id": "11", "name": "G", "x": -30, "y": -18, "pinType": "passive"},
+      {"id": "12", "name": "D4", "x": -30, "y": -30, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -35984,26 +35984,26 @@ export const OPTO_SECTION_37_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A1", "x": -25, "y": -45, "pinType": "passive"},
-      {"id": "2", "name": "A2", "x": -25, "y": -35, "pinType": "passive"},
-      {"id": "3", "name": "A3", "x": -25, "y": -25, "pinType": "passive"},
-      {"id": "4", "name": "A4", "x": -25, "y": -15, "pinType": "passive"},
-      {"id": "5", "name": "A5", "x": -25, "y": -5, "pinType": "passive"},
-      {"id": "6", "name": "A6", "x": -25, "y": 5, "pinType": "passive"},
-      {"id": "7", "name": "A7", "x": -25, "y": 15, "pinType": "passive"},
-      {"id": "8", "name": "A8", "x": -25, "y": 25, "pinType": "passive"},
-      {"id": "9", "name": "A9", "x": -25, "y": 35, "pinType": "passive"},
-      {"id": "10", "name": "A10", "x": -25, "y": 45, "pinType": "passive"},
-      {"id": "11", "name": "K10", "x": 25, "y": 45, "pinType": "passive"},
-      {"id": "12", "name": "K9", "x": 25, "y": 35, "pinType": "passive"},
-      {"id": "13", "name": "K8", "x": 25, "y": 25, "pinType": "passive"},
-      {"id": "14", "name": "K7", "x": 25, "y": 15, "pinType": "passive"},
-      {"id": "15", "name": "K6", "x": 25, "y": 5, "pinType": "passive"},
-      {"id": "16", "name": "K5", "x": 25, "y": -5, "pinType": "passive"},
-      {"id": "17", "name": "K4", "x": 25, "y": -15, "pinType": "passive"},
-      {"id": "18", "name": "K3", "x": 25, "y": -25, "pinType": "passive"},
-      {"id": "19", "name": "K2", "x": 25, "y": -35, "pinType": "passive"},
-      {"id": "20", "name": "K1", "x": 25, "y": -45, "pinType": "passive"}
+      {"id": "1", "name": "A1", "x": 25, "y": -45, "pinType": "passive"},
+      {"id": "2", "name": "A2", "x": 25, "y": -35, "pinType": "passive"},
+      {"id": "3", "name": "A3", "x": 25, "y": -25, "pinType": "passive"},
+      {"id": "4", "name": "A4", "x": 25, "y": -15, "pinType": "passive"},
+      {"id": "5", "name": "A5", "x": 25, "y": -5, "pinType": "passive"},
+      {"id": "6", "name": "A6", "x": 25, "y": 5, "pinType": "passive"},
+      {"id": "7", "name": "A7", "x": 25, "y": 15, "pinType": "passive"},
+      {"id": "8", "name": "A8", "x": 25, "y": 25, "pinType": "passive"},
+      {"id": "9", "name": "A9", "x": 25, "y": 35, "pinType": "passive"},
+      {"id": "10", "name": "A10", "x": 25, "y": 45, "pinType": "passive"},
+      {"id": "11", "name": "K10", "x": -25, "y": 45, "pinType": "passive"},
+      {"id": "12", "name": "K9", "x": -25, "y": 35, "pinType": "passive"},
+      {"id": "13", "name": "K8", "x": -25, "y": 25, "pinType": "passive"},
+      {"id": "14", "name": "K7", "x": -25, "y": 15, "pinType": "passive"},
+      {"id": "15", "name": "K6", "x": -25, "y": 5, "pinType": "passive"},
+      {"id": "16", "name": "K5", "x": -25, "y": -5, "pinType": "passive"},
+      {"id": "17", "name": "K4", "x": -25, "y": -15, "pinType": "passive"},
+      {"id": "18", "name": "K3", "x": -25, "y": -25, "pinType": "passive"},
+      {"id": "19", "name": "K2", "x": -25, "y": -35, "pinType": "passive"},
+      {"id": "20", "name": "K1", "x": -25, "y": -45, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -36100,26 +36100,26 @@ export const OPTO_SECTION_37_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A1", "x": -25, "y": -45, "pinType": "passive"},
-      {"id": "2", "name": "A2", "x": -25, "y": -35, "pinType": "passive"},
-      {"id": "3", "name": "A3", "x": -25, "y": -25, "pinType": "passive"},
-      {"id": "4", "name": "A4", "x": -25, "y": -15, "pinType": "passive"},
-      {"id": "5", "name": "A5", "x": -25, "y": -5, "pinType": "passive"},
-      {"id": "6", "name": "A6", "x": -25, "y": 5, "pinType": "passive"},
-      {"id": "7", "name": "A7", "x": -25, "y": 15, "pinType": "passive"},
-      {"id": "8", "name": "A8", "x": -25, "y": 25, "pinType": "passive"},
-      {"id": "9", "name": "A9", "x": -25, "y": 35, "pinType": "passive"},
-      {"id": "10", "name": "A10", "x": -25, "y": 45, "pinType": "passive"},
-      {"id": "11", "name": "K10", "x": 25, "y": 45, "pinType": "passive"},
-      {"id": "12", "name": "K9", "x": 25, "y": 35, "pinType": "passive"},
-      {"id": "13", "name": "K8", "x": 25, "y": 25, "pinType": "passive"},
-      {"id": "14", "name": "K7", "x": 25, "y": 15, "pinType": "passive"},
-      {"id": "15", "name": "K6", "x": 25, "y": 5, "pinType": "passive"},
-      {"id": "16", "name": "K5", "x": 25, "y": -5, "pinType": "passive"},
-      {"id": "17", "name": "K4", "x": 25, "y": -15, "pinType": "passive"},
-      {"id": "18", "name": "K3", "x": 25, "y": -25, "pinType": "passive"},
-      {"id": "19", "name": "K2", "x": 25, "y": -35, "pinType": "passive"},
-      {"id": "20", "name": "K1", "x": 25, "y": -45, "pinType": "passive"}
+      {"id": "1", "name": "A1", "x": 25, "y": -45, "pinType": "passive"},
+      {"id": "2", "name": "A2", "x": 25, "y": -35, "pinType": "passive"},
+      {"id": "3", "name": "A3", "x": 25, "y": -25, "pinType": "passive"},
+      {"id": "4", "name": "A4", "x": 25, "y": -15, "pinType": "passive"},
+      {"id": "5", "name": "A5", "x": 25, "y": -5, "pinType": "passive"},
+      {"id": "6", "name": "A6", "x": 25, "y": 5, "pinType": "passive"},
+      {"id": "7", "name": "A7", "x": 25, "y": 15, "pinType": "passive"},
+      {"id": "8", "name": "A8", "x": 25, "y": 25, "pinType": "passive"},
+      {"id": "9", "name": "A9", "x": 25, "y": 35, "pinType": "passive"},
+      {"id": "10", "name": "A10", "x": 25, "y": 45, "pinType": "passive"},
+      {"id": "11", "name": "K10", "x": -25, "y": 45, "pinType": "passive"},
+      {"id": "12", "name": "K9", "x": -25, "y": 35, "pinType": "passive"},
+      {"id": "13", "name": "K8", "x": -25, "y": 25, "pinType": "passive"},
+      {"id": "14", "name": "K7", "x": -25, "y": 15, "pinType": "passive"},
+      {"id": "15", "name": "K6", "x": -25, "y": 5, "pinType": "passive"},
+      {"id": "16", "name": "K5", "x": -25, "y": -5, "pinType": "passive"},
+      {"id": "17", "name": "K4", "x": -25, "y": -15, "pinType": "passive"},
+      {"id": "18", "name": "K3", "x": -25, "y": -25, "pinType": "passive"},
+      {"id": "19", "name": "K2", "x": -25, "y": -35, "pinType": "passive"},
+      {"id": "20", "name": "K1", "x": -25, "y": -45, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -36216,26 +36216,26 @@ export const OPTO_SECTION_37_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A1", "x": -25, "y": -45, "pinType": "passive"},
-      {"id": "2", "name": "A2", "x": -25, "y": -35, "pinType": "passive"},
-      {"id": "3", "name": "A3", "x": -25, "y": -25, "pinType": "passive"},
-      {"id": "4", "name": "A4", "x": -25, "y": -15, "pinType": "passive"},
-      {"id": "5", "name": "A5", "x": -25, "y": -5, "pinType": "passive"},
-      {"id": "6", "name": "A6", "x": -25, "y": 5, "pinType": "passive"},
-      {"id": "7", "name": "A7", "x": -25, "y": 15, "pinType": "passive"},
-      {"id": "8", "name": "A8", "x": -25, "y": 25, "pinType": "passive"},
-      {"id": "9", "name": "A9", "x": -25, "y": 35, "pinType": "passive"},
-      {"id": "10", "name": "A10", "x": -25, "y": 45, "pinType": "passive"},
-      {"id": "11", "name": "K10", "x": 25, "y": 45, "pinType": "passive"},
-      {"id": "12", "name": "K9", "x": 25, "y": 35, "pinType": "passive"},
-      {"id": "13", "name": "K8", "x": 25, "y": 25, "pinType": "passive"},
-      {"id": "14", "name": "K7", "x": 25, "y": 15, "pinType": "passive"},
-      {"id": "15", "name": "K6", "x": 25, "y": 5, "pinType": "passive"},
-      {"id": "16", "name": "K5", "x": 25, "y": -5, "pinType": "passive"},
-      {"id": "17", "name": "K4", "x": 25, "y": -15, "pinType": "passive"},
-      {"id": "18", "name": "K3", "x": 25, "y": -25, "pinType": "passive"},
-      {"id": "19", "name": "K2", "x": 25, "y": -35, "pinType": "passive"},
-      {"id": "20", "name": "K1", "x": 25, "y": -45, "pinType": "passive"}
+      {"id": "1", "name": "A1", "x": 25, "y": -45, "pinType": "passive"},
+      {"id": "2", "name": "A2", "x": 25, "y": -35, "pinType": "passive"},
+      {"id": "3", "name": "A3", "x": 25, "y": -25, "pinType": "passive"},
+      {"id": "4", "name": "A4", "x": 25, "y": -15, "pinType": "passive"},
+      {"id": "5", "name": "A5", "x": 25, "y": -5, "pinType": "passive"},
+      {"id": "6", "name": "A6", "x": 25, "y": 5, "pinType": "passive"},
+      {"id": "7", "name": "A7", "x": 25, "y": 15, "pinType": "passive"},
+      {"id": "8", "name": "A8", "x": 25, "y": 25, "pinType": "passive"},
+      {"id": "9", "name": "A9", "x": 25, "y": 35, "pinType": "passive"},
+      {"id": "10", "name": "A10", "x": 25, "y": 45, "pinType": "passive"},
+      {"id": "11", "name": "K10", "x": -25, "y": 45, "pinType": "passive"},
+      {"id": "12", "name": "K9", "x": -25, "y": 35, "pinType": "passive"},
+      {"id": "13", "name": "K8", "x": -25, "y": 25, "pinType": "passive"},
+      {"id": "14", "name": "K7", "x": -25, "y": 15, "pinType": "passive"},
+      {"id": "15", "name": "K6", "x": -25, "y": 5, "pinType": "passive"},
+      {"id": "16", "name": "K5", "x": -25, "y": -5, "pinType": "passive"},
+      {"id": "17", "name": "K4", "x": -25, "y": -15, "pinType": "passive"},
+      {"id": "18", "name": "K3", "x": -25, "y": -25, "pinType": "passive"},
+      {"id": "19", "name": "K2", "x": -25, "y": -35, "pinType": "passive"},
+      {"id": "20", "name": "K1", "x": -25, "y": -45, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -36332,26 +36332,26 @@ export const OPTO_SECTION_37_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A1", "x": -25, "y": -45, "pinType": "passive"},
-      {"id": "2", "name": "A2", "x": -25, "y": -35, "pinType": "passive"},
-      {"id": "3", "name": "A3", "x": -25, "y": -25, "pinType": "passive"},
-      {"id": "4", "name": "A4", "x": -25, "y": -15, "pinType": "passive"},
-      {"id": "5", "name": "A5", "x": -25, "y": -5, "pinType": "passive"},
-      {"id": "6", "name": "A6", "x": -25, "y": 5, "pinType": "passive"},
-      {"id": "7", "name": "A7", "x": -25, "y": 15, "pinType": "passive"},
-      {"id": "8", "name": "A8", "x": -25, "y": 25, "pinType": "passive"},
-      {"id": "9", "name": "A9", "x": -25, "y": 35, "pinType": "passive"},
-      {"id": "10", "name": "A10", "x": -25, "y": 45, "pinType": "passive"},
-      {"id": "11", "name": "K10", "x": 25, "y": 45, "pinType": "passive"},
-      {"id": "12", "name": "K9", "x": 25, "y": 35, "pinType": "passive"},
-      {"id": "13", "name": "K8", "x": 25, "y": 25, "pinType": "passive"},
-      {"id": "14", "name": "K7", "x": 25, "y": 15, "pinType": "passive"},
-      {"id": "15", "name": "K6", "x": 25, "y": 5, "pinType": "passive"},
-      {"id": "16", "name": "K5", "x": 25, "y": -5, "pinType": "passive"},
-      {"id": "17", "name": "K4", "x": 25, "y": -15, "pinType": "passive"},
-      {"id": "18", "name": "K3", "x": 25, "y": -25, "pinType": "passive"},
-      {"id": "19", "name": "K2", "x": 25, "y": -35, "pinType": "passive"},
-      {"id": "20", "name": "K1", "x": 25, "y": -45, "pinType": "passive"}
+      {"id": "1", "name": "A1", "x": 25, "y": -45, "pinType": "passive"},
+      {"id": "2", "name": "A2", "x": 25, "y": -35, "pinType": "passive"},
+      {"id": "3", "name": "A3", "x": 25, "y": -25, "pinType": "passive"},
+      {"id": "4", "name": "A4", "x": 25, "y": -15, "pinType": "passive"},
+      {"id": "5", "name": "A5", "x": 25, "y": -5, "pinType": "passive"},
+      {"id": "6", "name": "A6", "x": 25, "y": 5, "pinType": "passive"},
+      {"id": "7", "name": "A7", "x": 25, "y": 15, "pinType": "passive"},
+      {"id": "8", "name": "A8", "x": 25, "y": 25, "pinType": "passive"},
+      {"id": "9", "name": "A9", "x": 25, "y": 35, "pinType": "passive"},
+      {"id": "10", "name": "A10", "x": 25, "y": 45, "pinType": "passive"},
+      {"id": "11", "name": "K10", "x": -25, "y": 45, "pinType": "passive"},
+      {"id": "12", "name": "K9", "x": -25, "y": 35, "pinType": "passive"},
+      {"id": "13", "name": "K8", "x": -25, "y": 25, "pinType": "passive"},
+      {"id": "14", "name": "K7", "x": -25, "y": 15, "pinType": "passive"},
+      {"id": "15", "name": "K6", "x": -25, "y": 5, "pinType": "passive"},
+      {"id": "16", "name": "K5", "x": -25, "y": -5, "pinType": "passive"},
+      {"id": "17", "name": "K4", "x": -25, "y": -15, "pinType": "passive"},
+      {"id": "18", "name": "K3", "x": -25, "y": -25, "pinType": "passive"},
+      {"id": "19", "name": "K2", "x": -25, "y": -35, "pinType": "passive"},
+      {"id": "20", "name": "K1", "x": -25, "y": -45, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -36448,26 +36448,26 @@ export const OPTO_SECTION_37_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A1", "x": -25, "y": -45, "pinType": "passive"},
-      {"id": "2", "name": "A2", "x": -25, "y": -35, "pinType": "passive"},
-      {"id": "3", "name": "A3", "x": -25, "y": -25, "pinType": "passive"},
-      {"id": "4", "name": "A4", "x": -25, "y": -15, "pinType": "passive"},
-      {"id": "5", "name": "A5", "x": -25, "y": -5, "pinType": "passive"},
-      {"id": "6", "name": "A6", "x": -25, "y": 5, "pinType": "passive"},
-      {"id": "7", "name": "A7", "x": -25, "y": 15, "pinType": "passive"},
-      {"id": "8", "name": "A8", "x": -25, "y": 25, "pinType": "passive"},
-      {"id": "9", "name": "A9", "x": -25, "y": 35, "pinType": "passive"},
-      {"id": "10", "name": "A10", "x": -25, "y": 45, "pinType": "passive"},
-      {"id": "11", "name": "K10", "x": 25, "y": 45, "pinType": "passive"},
-      {"id": "12", "name": "K9", "x": 25, "y": 35, "pinType": "passive"},
-      {"id": "13", "name": "K8", "x": 25, "y": 25, "pinType": "passive"},
-      {"id": "14", "name": "K7", "x": 25, "y": 15, "pinType": "passive"},
-      {"id": "15", "name": "K6", "x": 25, "y": 5, "pinType": "passive"},
-      {"id": "16", "name": "K5", "x": 25, "y": -5, "pinType": "passive"},
-      {"id": "17", "name": "K4", "x": 25, "y": -15, "pinType": "passive"},
-      {"id": "18", "name": "K3", "x": 25, "y": -25, "pinType": "passive"},
-      {"id": "19", "name": "K2", "x": 25, "y": -35, "pinType": "passive"},
-      {"id": "20", "name": "K1", "x": 25, "y": -45, "pinType": "passive"}
+      {"id": "1", "name": "A1", "x": 25, "y": -45, "pinType": "passive"},
+      {"id": "2", "name": "A2", "x": 25, "y": -35, "pinType": "passive"},
+      {"id": "3", "name": "A3", "x": 25, "y": -25, "pinType": "passive"},
+      {"id": "4", "name": "A4", "x": 25, "y": -15, "pinType": "passive"},
+      {"id": "5", "name": "A5", "x": 25, "y": -5, "pinType": "passive"},
+      {"id": "6", "name": "A6", "x": 25, "y": 5, "pinType": "passive"},
+      {"id": "7", "name": "A7", "x": 25, "y": 15, "pinType": "passive"},
+      {"id": "8", "name": "A8", "x": 25, "y": 25, "pinType": "passive"},
+      {"id": "9", "name": "A9", "x": 25, "y": 35, "pinType": "passive"},
+      {"id": "10", "name": "A10", "x": 25, "y": 45, "pinType": "passive"},
+      {"id": "11", "name": "K10", "x": -25, "y": 45, "pinType": "passive"},
+      {"id": "12", "name": "K9", "x": -25, "y": 35, "pinType": "passive"},
+      {"id": "13", "name": "K8", "x": -25, "y": 25, "pinType": "passive"},
+      {"id": "14", "name": "K7", "x": -25, "y": 15, "pinType": "passive"},
+      {"id": "15", "name": "K6", "x": -25, "y": 5, "pinType": "passive"},
+      {"id": "16", "name": "K5", "x": -25, "y": -5, "pinType": "passive"},
+      {"id": "17", "name": "K4", "x": -25, "y": -15, "pinType": "passive"},
+      {"id": "18", "name": "K3", "x": -25, "y": -25, "pinType": "passive"},
+      {"id": "19", "name": "K2", "x": -25, "y": -35, "pinType": "passive"},
+      {"id": "20", "name": "K1", "x": -25, "y": -45, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -36650,26 +36650,26 @@ export const OPTO_SECTION_37_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A1", "x": -25, "y": -45, "pinType": "passive"},
-      {"id": "2", "name": "A2", "x": -25, "y": -35, "pinType": "passive"},
-      {"id": "3", "name": "A3", "x": -25, "y": -25, "pinType": "passive"},
-      {"id": "4", "name": "A4", "x": -25, "y": -15, "pinType": "passive"},
-      {"id": "5", "name": "A5", "x": -25, "y": -5, "pinType": "passive"},
-      {"id": "6", "name": "A6", "x": -25, "y": 5, "pinType": "passive"},
-      {"id": "7", "name": "A7", "x": -25, "y": 15, "pinType": "passive"},
-      {"id": "8", "name": "A8", "x": -25, "y": 25, "pinType": "passive"},
-      {"id": "9", "name": "A9", "x": -25, "y": 35, "pinType": "passive"},
-      {"id": "10", "name": "A10", "x": -25, "y": 45, "pinType": "passive"},
-      {"id": "11", "name": "K10", "x": 25, "y": 45, "pinType": "passive"},
-      {"id": "12", "name": "K9", "x": 25, "y": 35, "pinType": "passive"},
-      {"id": "13", "name": "K8", "x": 25, "y": 25, "pinType": "passive"},
-      {"id": "14", "name": "K7", "x": 25, "y": 15, "pinType": "passive"},
-      {"id": "15", "name": "K6", "x": 25, "y": 5, "pinType": "passive"},
-      {"id": "16", "name": "K5", "x": 25, "y": -5, "pinType": "passive"},
-      {"id": "17", "name": "K4", "x": 25, "y": -15, "pinType": "passive"},
-      {"id": "18", "name": "K3", "x": 25, "y": -25, "pinType": "passive"},
-      {"id": "19", "name": "K2", "x": 25, "y": -35, "pinType": "passive"},
-      {"id": "20", "name": "K1", "x": 25, "y": -45, "pinType": "passive"}
+      {"id": "1", "name": "A1", "x": 25, "y": -45, "pinType": "passive"},
+      {"id": "2", "name": "A2", "x": 25, "y": -35, "pinType": "passive"},
+      {"id": "3", "name": "A3", "x": 25, "y": -25, "pinType": "passive"},
+      {"id": "4", "name": "A4", "x": 25, "y": -15, "pinType": "passive"},
+      {"id": "5", "name": "A5", "x": 25, "y": -5, "pinType": "passive"},
+      {"id": "6", "name": "A6", "x": 25, "y": 5, "pinType": "passive"},
+      {"id": "7", "name": "A7", "x": 25, "y": 15, "pinType": "passive"},
+      {"id": "8", "name": "A8", "x": 25, "y": 25, "pinType": "passive"},
+      {"id": "9", "name": "A9", "x": 25, "y": 35, "pinType": "passive"},
+      {"id": "10", "name": "A10", "x": 25, "y": 45, "pinType": "passive"},
+      {"id": "11", "name": "K10", "x": -25, "y": 45, "pinType": "passive"},
+      {"id": "12", "name": "K9", "x": -25, "y": 35, "pinType": "passive"},
+      {"id": "13", "name": "K8", "x": -25, "y": 25, "pinType": "passive"},
+      {"id": "14", "name": "K7", "x": -25, "y": 15, "pinType": "passive"},
+      {"id": "15", "name": "K6", "x": -25, "y": 5, "pinType": "passive"},
+      {"id": "16", "name": "K5", "x": -25, "y": -5, "pinType": "passive"},
+      {"id": "17", "name": "K4", "x": -25, "y": -15, "pinType": "passive"},
+      {"id": "18", "name": "K3", "x": -25, "y": -25, "pinType": "passive"},
+      {"id": "19", "name": "K2", "x": -25, "y": -35, "pinType": "passive"},
+      {"id": "20", "name": "K1", "x": -25, "y": -45, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -36767,14 +36767,14 @@ export const OPTO_SECTION_38_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "NC", "x": -25, "y": -20, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -25, "y": -7, "pinType": "passive"},
-      {"id": "3", "name": "K", "x": -25, "y": 7, "pinType": "passive"},
-      {"id": "4", "name": "NC", "x": -25, "y": 20, "pinType": "passive"},
-      {"id": "5", "name": "GND", "x": 25, "y": 20, "pinType": "power"},
-      {"id": "6", "name": "VO", "x": 25, "y": 7, "pinType": "output"},
-      {"id": "7", "name": "VE", "x": 25, "y": -7, "pinType": "input"},
-      {"id": "8", "name": "VCC", "x": 25, "y": -20, "pinType": "power"}
+      {"id": "1", "name": "NC", "x": 25, "y": -20, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 25, "y": -7, "pinType": "passive"},
+      {"id": "3", "name": "K", "x": 25, "y": 7, "pinType": "passive"},
+      {"id": "4", "name": "NC", "x": 25, "y": 20, "pinType": "passive"},
+      {"id": "5", "name": "GND", "x": -25, "y": 20, "pinType": "power"},
+      {"id": "6", "name": "VO", "x": -25, "y": 7, "pinType": "output"},
+      {"id": "7", "name": "VE", "x": -25, "y": -7, "pinType": "input"},
+      {"id": "8", "name": "VCC", "x": -25, "y": -20, "pinType": "power"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -36857,14 +36857,14 @@ export const OPTO_SECTION_38_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "NC", "x": -25, "y": -20, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -25, "y": -7, "pinType": "passive"},
-      {"id": "3", "name": "K", "x": -25, "y": 7, "pinType": "passive"},
-      {"id": "4", "name": "NC", "x": -25, "y": 20, "pinType": "passive"},
-      {"id": "5", "name": "GND", "x": 25, "y": 20, "pinType": "power"},
-      {"id": "6", "name": "VO", "x": 25, "y": 7, "pinType": "output"},
-      {"id": "7", "name": "VE", "x": 25, "y": -7, "pinType": "input"},
-      {"id": "8", "name": "VCC", "x": 25, "y": -20, "pinType": "power"}
+      {"id": "1", "name": "NC", "x": 25, "y": -20, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 25, "y": -7, "pinType": "passive"},
+      {"id": "3", "name": "K", "x": 25, "y": 7, "pinType": "passive"},
+      {"id": "4", "name": "NC", "x": 25, "y": 20, "pinType": "passive"},
+      {"id": "5", "name": "GND", "x": -25, "y": 20, "pinType": "power"},
+      {"id": "6", "name": "VO", "x": -25, "y": 7, "pinType": "output"},
+      {"id": "7", "name": "VE", "x": -25, "y": -7, "pinType": "input"},
+      {"id": "8", "name": "VCC", "x": -25, "y": -20, "pinType": "power"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -37176,8 +37176,8 @@ export const OPTO_SECTION_38_ENTRIES: ComponentTaxonomyEntry[] = [
     "source": "IPC / Manufacturer Datasheet",
     "simulationModel": "Optoelectronic Behavioral Diode/Display Simulation Model",
     "simulationStatus": "behavioral",
-    "packageType": "THT",
-    "mountingType": "THT",
+    "packageType": "SMD",
+    "mountingType": "SMD",
     "footprint": "LED_0805",
     "defaultValue": "LilyPad Sewable Purple SMD LED Board for Wearable E-Textiles",
     "defaultParams": {
@@ -37361,18 +37361,18 @@ export const OPTO_SECTION_38_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "D1", "x": -30, "y": -30, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -30, "y": -18, "pinType": "passive"},
-      {"id": "3", "name": "F", "x": -30, "y": -6, "pinType": "passive"},
-      {"id": "4", "name": "D2", "x": -30, "y": 6, "pinType": "passive"},
-      {"id": "5", "name": "D3", "x": -30, "y": 18, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": -30, "y": 30, "pinType": "passive"},
-      {"id": "7", "name": "E", "x": 30, "y": 30, "pinType": "passive"},
-      {"id": "8", "name": "D", "x": 30, "y": 18, "pinType": "passive"},
-      {"id": "9", "name": "DP", "x": 30, "y": 6, "pinType": "passive"},
-      {"id": "10", "name": "C", "x": 30, "y": -6, "pinType": "passive"},
-      {"id": "11", "name": "G", "x": 30, "y": -18, "pinType": "passive"},
-      {"id": "12", "name": "D4", "x": 30, "y": -30, "pinType": "passive"}
+      {"id": "1", "name": "D1", "x": 30, "y": -30, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 30, "y": -18, "pinType": "passive"},
+      {"id": "3", "name": "F", "x": 30, "y": -6, "pinType": "passive"},
+      {"id": "4", "name": "D2", "x": 30, "y": 6, "pinType": "passive"},
+      {"id": "5", "name": "D3", "x": 30, "y": 18, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": 30, "y": 30, "pinType": "passive"},
+      {"id": "7", "name": "E", "x": -30, "y": 30, "pinType": "passive"},
+      {"id": "8", "name": "D", "x": -30, "y": 18, "pinType": "passive"},
+      {"id": "9", "name": "DP", "x": -30, "y": 6, "pinType": "passive"},
+      {"id": "10", "name": "C", "x": -30, "y": -6, "pinType": "passive"},
+      {"id": "11", "name": "G", "x": -30, "y": -18, "pinType": "passive"},
+      {"id": "12", "name": "D4", "x": -30, "y": -30, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -37461,18 +37461,18 @@ export const OPTO_SECTION_38_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "D1", "x": -30, "y": -30, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -30, "y": -18, "pinType": "passive"},
-      {"id": "3", "name": "F", "x": -30, "y": -6, "pinType": "passive"},
-      {"id": "4", "name": "D2", "x": -30, "y": 6, "pinType": "passive"},
-      {"id": "5", "name": "D3", "x": -30, "y": 18, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": -30, "y": 30, "pinType": "passive"},
-      {"id": "7", "name": "E", "x": 30, "y": 30, "pinType": "passive"},
-      {"id": "8", "name": "D", "x": 30, "y": 18, "pinType": "passive"},
-      {"id": "9", "name": "DP", "x": 30, "y": 6, "pinType": "passive"},
-      {"id": "10", "name": "C", "x": 30, "y": -6, "pinType": "passive"},
-      {"id": "11", "name": "G", "x": 30, "y": -18, "pinType": "passive"},
-      {"id": "12", "name": "D4", "x": 30, "y": -30, "pinType": "passive"}
+      {"id": "1", "name": "D1", "x": 30, "y": -30, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 30, "y": -18, "pinType": "passive"},
+      {"id": "3", "name": "F", "x": 30, "y": -6, "pinType": "passive"},
+      {"id": "4", "name": "D2", "x": 30, "y": 6, "pinType": "passive"},
+      {"id": "5", "name": "D3", "x": 30, "y": 18, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": 30, "y": 30, "pinType": "passive"},
+      {"id": "7", "name": "E", "x": -30, "y": 30, "pinType": "passive"},
+      {"id": "8", "name": "D", "x": -30, "y": 18, "pinType": "passive"},
+      {"id": "9", "name": "DP", "x": -30, "y": 6, "pinType": "passive"},
+      {"id": "10", "name": "C", "x": -30, "y": -6, "pinType": "passive"},
+      {"id": "11", "name": "G", "x": -30, "y": -18, "pinType": "passive"},
+      {"id": "12", "name": "D4", "x": -30, "y": -30, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -37561,16 +37561,16 @@ export const OPTO_SECTION_38_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "E", "x": -25, "y": -24, "pinType": "passive"},
-      {"id": "2", "name": "D", "x": -25, "y": -12, "pinType": "passive"},
-      {"id": "3", "name": "COM", "x": -25, "y": 0, "pinType": "passive"},
-      {"id": "4", "name": "C", "x": -25, "y": 12, "pinType": "passive"},
-      {"id": "5", "name": "DP", "x": -25, "y": 24, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": 25, "y": 24, "pinType": "passive"},
-      {"id": "7", "name": "A", "x": 25, "y": 12, "pinType": "passive"},
-      {"id": "8", "name": "COM", "x": 25, "y": 0, "pinType": "passive"},
-      {"id": "9", "name": "F", "x": 25, "y": -12, "pinType": "passive"},
-      {"id": "10", "name": "G", "x": 25, "y": -24, "pinType": "passive"}
+      {"id": "1", "name": "E", "x": 25, "y": -24, "pinType": "passive"},
+      {"id": "2", "name": "D", "x": 25, "y": -12, "pinType": "passive"},
+      {"id": "3", "name": "COM", "x": 25, "y": 0, "pinType": "passive"},
+      {"id": "4", "name": "C", "x": 25, "y": 12, "pinType": "passive"},
+      {"id": "5", "name": "DP", "x": 25, "y": 24, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": -25, "y": 24, "pinType": "passive"},
+      {"id": "7", "name": "A", "x": -25, "y": 12, "pinType": "passive"},
+      {"id": "8", "name": "COM", "x": -25, "y": 0, "pinType": "passive"},
+      {"id": "9", "name": "F", "x": -25, "y": -12, "pinType": "passive"},
+      {"id": "10", "name": "G", "x": -25, "y": -24, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -53240,26 +53240,26 @@ export const OPTO_SECTION_57_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A1", "x": -25, "y": -45, "pinType": "passive"},
-      {"id": "2", "name": "A2", "x": -25, "y": -35, "pinType": "passive"},
-      {"id": "3", "name": "A3", "x": -25, "y": -25, "pinType": "passive"},
-      {"id": "4", "name": "A4", "x": -25, "y": -15, "pinType": "passive"},
-      {"id": "5", "name": "A5", "x": -25, "y": -5, "pinType": "passive"},
-      {"id": "6", "name": "A6", "x": -25, "y": 5, "pinType": "passive"},
-      {"id": "7", "name": "A7", "x": -25, "y": 15, "pinType": "passive"},
-      {"id": "8", "name": "A8", "x": -25, "y": 25, "pinType": "passive"},
-      {"id": "9", "name": "A9", "x": -25, "y": 35, "pinType": "passive"},
-      {"id": "10", "name": "A10", "x": -25, "y": 45, "pinType": "passive"},
-      {"id": "11", "name": "K10", "x": 25, "y": 45, "pinType": "passive"},
-      {"id": "12", "name": "K9", "x": 25, "y": 35, "pinType": "passive"},
-      {"id": "13", "name": "K8", "x": 25, "y": 25, "pinType": "passive"},
-      {"id": "14", "name": "K7", "x": 25, "y": 15, "pinType": "passive"},
-      {"id": "15", "name": "K6", "x": 25, "y": 5, "pinType": "passive"},
-      {"id": "16", "name": "K5", "x": 25, "y": -5, "pinType": "passive"},
-      {"id": "17", "name": "K4", "x": 25, "y": -15, "pinType": "passive"},
-      {"id": "18", "name": "K3", "x": 25, "y": -25, "pinType": "passive"},
-      {"id": "19", "name": "K2", "x": 25, "y": -35, "pinType": "passive"},
-      {"id": "20", "name": "K1", "x": 25, "y": -45, "pinType": "passive"}
+      {"id": "1", "name": "A1", "x": 25, "y": -45, "pinType": "passive"},
+      {"id": "2", "name": "A2", "x": 25, "y": -35, "pinType": "passive"},
+      {"id": "3", "name": "A3", "x": 25, "y": -25, "pinType": "passive"},
+      {"id": "4", "name": "A4", "x": 25, "y": -15, "pinType": "passive"},
+      {"id": "5", "name": "A5", "x": 25, "y": -5, "pinType": "passive"},
+      {"id": "6", "name": "A6", "x": 25, "y": 5, "pinType": "passive"},
+      {"id": "7", "name": "A7", "x": 25, "y": 15, "pinType": "passive"},
+      {"id": "8", "name": "A8", "x": 25, "y": 25, "pinType": "passive"},
+      {"id": "9", "name": "A9", "x": 25, "y": 35, "pinType": "passive"},
+      {"id": "10", "name": "A10", "x": 25, "y": 45, "pinType": "passive"},
+      {"id": "11", "name": "K10", "x": -25, "y": 45, "pinType": "passive"},
+      {"id": "12", "name": "K9", "x": -25, "y": 35, "pinType": "passive"},
+      {"id": "13", "name": "K8", "x": -25, "y": 25, "pinType": "passive"},
+      {"id": "14", "name": "K7", "x": -25, "y": 15, "pinType": "passive"},
+      {"id": "15", "name": "K6", "x": -25, "y": 5, "pinType": "passive"},
+      {"id": "16", "name": "K5", "x": -25, "y": -5, "pinType": "passive"},
+      {"id": "17", "name": "K4", "x": -25, "y": -15, "pinType": "passive"},
+      {"id": "18", "name": "K3", "x": -25, "y": -25, "pinType": "passive"},
+      {"id": "19", "name": "K2", "x": -25, "y": -35, "pinType": "passive"},
+      {"id": "20", "name": "K1", "x": -25, "y": -45, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -54009,18 +54009,18 @@ export const OPTO_SECTION_58_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "D1", "x": -30, "y": -30, "pinType": "passive"},
-      {"id": "2", "name": "A", "x": -30, "y": -18, "pinType": "passive"},
-      {"id": "3", "name": "F", "x": -30, "y": -6, "pinType": "passive"},
-      {"id": "4", "name": "D2", "x": -30, "y": 6, "pinType": "passive"},
-      {"id": "5", "name": "D3", "x": -30, "y": 18, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": -30, "y": 30, "pinType": "passive"},
-      {"id": "7", "name": "E", "x": 30, "y": 30, "pinType": "passive"},
-      {"id": "8", "name": "D", "x": 30, "y": 18, "pinType": "passive"},
-      {"id": "9", "name": "DP", "x": 30, "y": 6, "pinType": "passive"},
-      {"id": "10", "name": "C", "x": 30, "y": -6, "pinType": "passive"},
-      {"id": "11", "name": "G", "x": 30, "y": -18, "pinType": "passive"},
-      {"id": "12", "name": "D4", "x": 30, "y": -30, "pinType": "passive"}
+      {"id": "1", "name": "D1", "x": 30, "y": -30, "pinType": "passive"},
+      {"id": "2", "name": "A", "x": 30, "y": -18, "pinType": "passive"},
+      {"id": "3", "name": "F", "x": 30, "y": -6, "pinType": "passive"},
+      {"id": "4", "name": "D2", "x": 30, "y": 6, "pinType": "passive"},
+      {"id": "5", "name": "D3", "x": 30, "y": 18, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": 30, "y": 30, "pinType": "passive"},
+      {"id": "7", "name": "E", "x": -30, "y": 30, "pinType": "passive"},
+      {"id": "8", "name": "D", "x": -30, "y": 18, "pinType": "passive"},
+      {"id": "9", "name": "DP", "x": -30, "y": 6, "pinType": "passive"},
+      {"id": "10", "name": "C", "x": -30, "y": -6, "pinType": "passive"},
+      {"id": "11", "name": "G", "x": -30, "y": -18, "pinType": "passive"},
+      {"id": "12", "name": "D4", "x": -30, "y": -30, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -54213,16 +54213,16 @@ export const OPTO_SECTION_58_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "E", "x": -25, "y": -24, "pinType": "passive"},
-      {"id": "2", "name": "D", "x": -25, "y": -12, "pinType": "passive"},
-      {"id": "3", "name": "COM", "x": -25, "y": 0, "pinType": "passive"},
-      {"id": "4", "name": "C", "x": -25, "y": 12, "pinType": "passive"},
-      {"id": "5", "name": "DP", "x": -25, "y": 24, "pinType": "passive"},
-      {"id": "6", "name": "B", "x": 25, "y": 24, "pinType": "passive"},
-      {"id": "7", "name": "A", "x": 25, "y": 12, "pinType": "passive"},
-      {"id": "8", "name": "COM", "x": 25, "y": 0, "pinType": "passive"},
-      {"id": "9", "name": "F", "x": 25, "y": -12, "pinType": "passive"},
-      {"id": "10", "name": "G", "x": 25, "y": -24, "pinType": "passive"}
+      {"id": "1", "name": "E", "x": 25, "y": -24, "pinType": "passive"},
+      {"id": "2", "name": "D", "x": 25, "y": -12, "pinType": "passive"},
+      {"id": "3", "name": "COM", "x": 25, "y": 0, "pinType": "passive"},
+      {"id": "4", "name": "C", "x": 25, "y": 12, "pinType": "passive"},
+      {"id": "5", "name": "DP", "x": 25, "y": 24, "pinType": "passive"},
+      {"id": "6", "name": "B", "x": -25, "y": 24, "pinType": "passive"},
+      {"id": "7", "name": "A", "x": -25, "y": 12, "pinType": "passive"},
+      {"id": "8", "name": "COM", "x": -25, "y": 0, "pinType": "passive"},
+      {"id": "9", "name": "F", "x": -25, "y": -12, "pinType": "passive"},
+      {"id": "10", "name": "G", "x": -25, "y": -24, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -54424,26 +54424,26 @@ export const OPTO_SECTION_59_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A1", "x": -25, "y": -45, "pinType": "passive"},
-      {"id": "2", "name": "A2", "x": -25, "y": -35, "pinType": "passive"},
-      {"id": "3", "name": "A3", "x": -25, "y": -25, "pinType": "passive"},
-      {"id": "4", "name": "A4", "x": -25, "y": -15, "pinType": "passive"},
-      {"id": "5", "name": "A5", "x": -25, "y": -5, "pinType": "passive"},
-      {"id": "6", "name": "A6", "x": -25, "y": 5, "pinType": "passive"},
-      {"id": "7", "name": "A7", "x": -25, "y": 15, "pinType": "passive"},
-      {"id": "8", "name": "A8", "x": -25, "y": 25, "pinType": "passive"},
-      {"id": "9", "name": "A9", "x": -25, "y": 35, "pinType": "passive"},
-      {"id": "10", "name": "A10", "x": -25, "y": 45, "pinType": "passive"},
-      {"id": "11", "name": "K10", "x": 25, "y": 45, "pinType": "passive"},
-      {"id": "12", "name": "K9", "x": 25, "y": 35, "pinType": "passive"},
-      {"id": "13", "name": "K8", "x": 25, "y": 25, "pinType": "passive"},
-      {"id": "14", "name": "K7", "x": 25, "y": 15, "pinType": "passive"},
-      {"id": "15", "name": "K6", "x": 25, "y": 5, "pinType": "passive"},
-      {"id": "16", "name": "K5", "x": 25, "y": -5, "pinType": "passive"},
-      {"id": "17", "name": "K4", "x": 25, "y": -15, "pinType": "passive"},
-      {"id": "18", "name": "K3", "x": 25, "y": -25, "pinType": "passive"},
-      {"id": "19", "name": "K2", "x": 25, "y": -35, "pinType": "passive"},
-      {"id": "20", "name": "K1", "x": 25, "y": -45, "pinType": "passive"}
+      {"id": "1", "name": "A1", "x": 25, "y": -45, "pinType": "passive"},
+      {"id": "2", "name": "A2", "x": 25, "y": -35, "pinType": "passive"},
+      {"id": "3", "name": "A3", "x": 25, "y": -25, "pinType": "passive"},
+      {"id": "4", "name": "A4", "x": 25, "y": -15, "pinType": "passive"},
+      {"id": "5", "name": "A5", "x": 25, "y": -5, "pinType": "passive"},
+      {"id": "6", "name": "A6", "x": 25, "y": 5, "pinType": "passive"},
+      {"id": "7", "name": "A7", "x": 25, "y": 15, "pinType": "passive"},
+      {"id": "8", "name": "A8", "x": 25, "y": 25, "pinType": "passive"},
+      {"id": "9", "name": "A9", "x": 25, "y": 35, "pinType": "passive"},
+      {"id": "10", "name": "A10", "x": 25, "y": 45, "pinType": "passive"},
+      {"id": "11", "name": "K10", "x": -25, "y": 45, "pinType": "passive"},
+      {"id": "12", "name": "K9", "x": -25, "y": 35, "pinType": "passive"},
+      {"id": "13", "name": "K8", "x": -25, "y": 25, "pinType": "passive"},
+      {"id": "14", "name": "K7", "x": -25, "y": 15, "pinType": "passive"},
+      {"id": "15", "name": "K6", "x": -25, "y": 5, "pinType": "passive"},
+      {"id": "16", "name": "K5", "x": -25, "y": -5, "pinType": "passive"},
+      {"id": "17", "name": "K4", "x": -25, "y": -15, "pinType": "passive"},
+      {"id": "18", "name": "K3", "x": -25, "y": -25, "pinType": "passive"},
+      {"id": "19", "name": "K2", "x": -25, "y": -35, "pinType": "passive"},
+      {"id": "20", "name": "K1", "x": -25, "y": -45, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -54540,26 +54540,26 @@ export const OPTO_SECTION_59_ENTRIES: ComponentTaxonomyEntry[] = [
       "mt": "THT"
     },
     "pins": [
-      {"id": "1", "name": "A1", "x": -25, "y": -45, "pinType": "passive"},
-      {"id": "2", "name": "A2", "x": -25, "y": -35, "pinType": "passive"},
-      {"id": "3", "name": "A3", "x": -25, "y": -25, "pinType": "passive"},
-      {"id": "4", "name": "A4", "x": -25, "y": -15, "pinType": "passive"},
-      {"id": "5", "name": "A5", "x": -25, "y": -5, "pinType": "passive"},
-      {"id": "6", "name": "A6", "x": -25, "y": 5, "pinType": "passive"},
-      {"id": "7", "name": "A7", "x": -25, "y": 15, "pinType": "passive"},
-      {"id": "8", "name": "A8", "x": -25, "y": 25, "pinType": "passive"},
-      {"id": "9", "name": "A9", "x": -25, "y": 35, "pinType": "passive"},
-      {"id": "10", "name": "A10", "x": -25, "y": 45, "pinType": "passive"},
-      {"id": "11", "name": "K10", "x": 25, "y": 45, "pinType": "passive"},
-      {"id": "12", "name": "K9", "x": 25, "y": 35, "pinType": "passive"},
-      {"id": "13", "name": "K8", "x": 25, "y": 25, "pinType": "passive"},
-      {"id": "14", "name": "K7", "x": 25, "y": 15, "pinType": "passive"},
-      {"id": "15", "name": "K6", "x": 25, "y": 5, "pinType": "passive"},
-      {"id": "16", "name": "K5", "x": 25, "y": -5, "pinType": "passive"},
-      {"id": "17", "name": "K4", "x": 25, "y": -15, "pinType": "passive"},
-      {"id": "18", "name": "K3", "x": 25, "y": -25, "pinType": "passive"},
-      {"id": "19", "name": "K2", "x": 25, "y": -35, "pinType": "passive"},
-      {"id": "20", "name": "K1", "x": 25, "y": -45, "pinType": "passive"}
+      {"id": "1", "name": "A1", "x": 25, "y": -45, "pinType": "passive"},
+      {"id": "2", "name": "A2", "x": 25, "y": -35, "pinType": "passive"},
+      {"id": "3", "name": "A3", "x": 25, "y": -25, "pinType": "passive"},
+      {"id": "4", "name": "A4", "x": 25, "y": -15, "pinType": "passive"},
+      {"id": "5", "name": "A5", "x": 25, "y": -5, "pinType": "passive"},
+      {"id": "6", "name": "A6", "x": 25, "y": 5, "pinType": "passive"},
+      {"id": "7", "name": "A7", "x": 25, "y": 15, "pinType": "passive"},
+      {"id": "8", "name": "A8", "x": 25, "y": 25, "pinType": "passive"},
+      {"id": "9", "name": "A9", "x": 25, "y": 35, "pinType": "passive"},
+      {"id": "10", "name": "A10", "x": 25, "y": 45, "pinType": "passive"},
+      {"id": "11", "name": "K10", "x": -25, "y": 45, "pinType": "passive"},
+      {"id": "12", "name": "K9", "x": -25, "y": 35, "pinType": "passive"},
+      {"id": "13", "name": "K8", "x": -25, "y": 25, "pinType": "passive"},
+      {"id": "14", "name": "K7", "x": -25, "y": 15, "pinType": "passive"},
+      {"id": "15", "name": "K6", "x": -25, "y": 5, "pinType": "passive"},
+      {"id": "16", "name": "K5", "x": -25, "y": -5, "pinType": "passive"},
+      {"id": "17", "name": "K4", "x": -25, "y": -15, "pinType": "passive"},
+      {"id": "18", "name": "K3", "x": -25, "y": -25, "pinType": "passive"},
+      {"id": "19", "name": "K2", "x": -25, "y": -35, "pinType": "passive"},
+      {"id": "20", "name": "K1", "x": -25, "y": -45, "pinType": "passive"}
     ],
     "physicalSpec": {
       "packageType": "THT",
@@ -57531,14 +57531,14 @@ export const OPTO_SECTION_63_ENTRIES: ComponentTaxonomyEntry[] = [
     "simulationStatus": "behavioral",
     "packageType": "SMD",
     "mountingType": "SMD",
-    "footprint": "LCD_Header_1x16",
+    "footprint": "FPC_0.5mm_40P_SMD",
     "defaultValue": "40-Pin 0.5mm Bottom-Contact Flip-Lock ZIF FPC Socket Connector",
     "defaultParams": {
       "id": "acc_fpc_connector_0_5mm_40pin",
       "name": "40-Pin 0.5mm Bottom-Contact Flip-Lock ZIF FPC Socket Connector",
       "mfr": "Hirose",
       "pins": 40,
-      "pkg": "LCD_Header_1x16",
+      "pkg": "FPC_0.5mm_40P_SMD",
       "mt": "SMD"
     },
     "datasheetRatings": {
@@ -57546,7 +57546,7 @@ export const OPTO_SECTION_63_ENTRIES: ComponentTaxonomyEntry[] = [
       "name": "40-Pin 0.5mm Bottom-Contact Flip-Lock ZIF FPC Socket Connector",
       "mfr": "Hirose",
       "pins": 40,
-      "pkg": "LCD_Header_1x16",
+      "pkg": "FPC_0.5mm_40P_SMD",
       "mt": "SMD"
     },
     "pins": [
@@ -57568,9 +57568,9 @@ export const OPTO_SECTION_63_ENTRIES: ComponentTaxonomyEntry[] = [
       {"id": "16", "name": "K", "x": 60, "y": 30, "pinType": "power"}
     ],
     "physicalSpec": {
-      "packageType": "THT",
-      "packageCode": "LCD_Header_1x16",
-      "mountingType": "THT",
+      "packageType": "SMD",
+      "packageCode": "FPC_0.5mm_40P_SMD",
+      "mountingType": "SMD",
       "placementClass": "module-breadboard",
       "pinPitchMm": 2.54,
       "dimensionsMm": {
@@ -57589,22 +57589,22 @@ export const OPTO_SECTION_63_ENTRIES: ComponentTaxonomyEntry[] = [
         "margin": 0.5
       },
       "pads": [
-        {"pinId": "1", "pinNumber": 1, "xMm": -19.05, "yMm": 0, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "2", "pinNumber": 2, "xMm": -16.51, "yMm": 0, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "3", "pinNumber": 3, "xMm": -13.97, "yMm": 0, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "4", "pinNumber": 4, "xMm": -11.43, "yMm": 0, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "5", "pinNumber": 5, "xMm": -8.89, "yMm": 0, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "6", "pinNumber": 6, "xMm": -6.35, "yMm": 0, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "7", "pinNumber": 7, "xMm": -3.81, "yMm": 0, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "8", "pinNumber": 8, "xMm": -1.27, "yMm": 0, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "9", "pinNumber": 9, "xMm": 1.27, "yMm": 0, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "10", "pinNumber": 10, "xMm": 3.81, "yMm": 0, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "11", "pinNumber": 11, "xMm": 6.35, "yMm": 0, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "12", "pinNumber": 12, "xMm": 8.89, "yMm": 0, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "13", "pinNumber": 13, "xMm": 11.43, "yMm": 0, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "14", "pinNumber": 14, "xMm": 13.97, "yMm": 0, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "15", "pinNumber": 15, "xMm": 16.51, "yMm": 0, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"},
-        {"pinId": "16", "pinNumber": 16, "xMm": 19.05, "yMm": 0, "drillMm": 0.8, "padDiameterMm": 1.6, "shape": "circle"}
+        {"pinId": "1", "pinNumber": 1, "xMm": -19.05, "yMm": 0, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "2", "pinNumber": 2, "xMm": -16.51, "yMm": 0, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "3", "pinNumber": 3, "xMm": -13.97, "yMm": 0, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "4", "pinNumber": 4, "xMm": -11.43, "yMm": 0, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "5", "pinNumber": 5, "xMm": -8.89, "yMm": 0, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "6", "pinNumber": 6, "xMm": -6.35, "yMm": 0, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "7", "pinNumber": 7, "xMm": -3.81, "yMm": 0, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "8", "pinNumber": 8, "xMm": -1.27, "yMm": 0, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "9", "pinNumber": 9, "xMm": 1.27, "yMm": 0, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "10", "pinNumber": 10, "xMm": 3.81, "yMm": 0, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "11", "pinNumber": 11, "xMm": 6.35, "yMm": 0, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "12", "pinNumber": 12, "xMm": 8.89, "yMm": 0, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "13", "pinNumber": 13, "xMm": 11.43, "yMm": 0, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "14", "pinNumber": 14, "xMm": 13.97, "yMm": 0, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "15", "pinNumber": 15, "xMm": 16.51, "yMm": 0, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"},
+        {"pinId": "16", "pinNumber": 16, "xMm": 19.05, "yMm": 0, "drillMm": 0, "padDiameterMm": 1.6, "shape": "rect"}
       ]
     },
     "width": 80,

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useMemo , useEffect } from 'react';
 import * as THREE from 'three';
 
 export interface TransistorTO92_3DProps {
@@ -47,6 +47,12 @@ export function TransistorTO92_3D({
     };
   }, [isSelected]);
 
+  useEffect(() => {
+    return () => {
+      Object.values(materials).forEach((m) => m.dispose());
+    };
+  }, [materials]);
+
   // Crisp silkscreen on flat front face showing part number and pinout (E B C)
   const silkscreenTexture = useMemo(() => {
     if (typeof document === 'undefined') return null;
@@ -88,6 +94,12 @@ export function TransistorTO92_3D({
     texture.needsUpdate = true;
     return texture;
   }, [partName, isNpn]);
+
+  useEffect(() => {
+    return () => {
+      silkscreenTexture?.dispose();
+    };
+  }, [silkscreenTexture]);
 
   // 3 Pins at standard 2.54mm breadboard pitch: Emitter at -2.54, Base at 0, Collector at +2.54
   // Standard TO-92 package dimensions: 4.8mm wide x 4.8mm high x 3.8mm deep

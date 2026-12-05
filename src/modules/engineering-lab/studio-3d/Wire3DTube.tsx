@@ -14,8 +14,93 @@ export interface Wire3DTubeProps {
   isSimulating?: boolean;
   current?: number;
   obstacleApexY?: number;
+  archLiftMm?: number;
+  lateralOffsetMm?: number;
   onClick?: (id: string) => void;
-  onContextMenu?: (e: THREE.Event, id: string) => void;
+  onContextMenu?: (e: MouseEvent, id: string) => void;
+}
+
+/**
+ * Pure helper shared by Wire3DTube and Studio3DCanvas so 3D collision/crossing
+ * checks test the exact same CatmullRomCurve3 centerline that renders on screen.
+ */
+export function buildWire3DCurve(
+  start: THREE.Vector3,
+  end: THREE.Vector3,
+  obstacleApexY?: number,
+  archLiftMm = 0,
+  lateralOffsetMm = 0
+): THREE.CatmullRomCurve3 {
+  const dist = start.distanceTo(end);
+  const wireStart = start.clone().add(new THREE.Vector3(0, 6.0, 0));
+  const wireEnd = end.clone().add(new THREE.Vector3(0, 6.0, 0));
+
+  // Clean low-profile arch hugging board neatly (only lifts higher when conditional obstacle/crossing clearance is needed)
+  const mid = new THREE.Vector3()
+    .addVectors(wireStart, wireEnd)
+    .multiplyScalar(0.5);
+  const archHeight = Math.max(1.4, Math.min(4.8, dist * 0.06)) + Math.max(0, archLiftMm);
+  mid.y += archHeight;
+
+  // Obstacle avoidance: raise wire apex only if an actual component or crossed upper wire requires higher clearance
+  if (obstacleApexY !== undefined && obstacleApexY > mid.y) {
+    mid.y = obstacleApexY;
+  }
+
+  // Tidy low shoulder exit by default; steeper lift only when clearing component bodies or crossed wire lanes
+  const needsHighClearance = obstacleApexY !== undefined || archLiftMm > 0.5;
+  const startShoulderLift = needsHighClearance
+    ? Math.max(1.6, (mid.y - wireStart.y) * 0.72)
+    : 1.0;
+  const endShoulderLift = needsHighClearance
+    ? Math.max(1.6, (mid.y - wireEnd.y) * 0.72)
+    : 1.0;
+  const shoulderT = needsHighClearance ? 0.1 : 0.07;
+  const pStartLift = wireStart.clone().lerp(wireEnd, shoulderT);
+  pStartLift.y = wireStart.y + startShoulderLift;
+  const pEndLift = wireEnd.clone().lerp(wireStart, shoulderT);
+  pEndLift.y = wireEnd.y + endShoulderLift;
+
+  // Keep clear paths taut and apply lateral separation only when routing around bodies or clinging wires
+  const dir = new THREE.Vector3().subVectors(end, start);
+  dir.y = 0;
+  const len = dir.length();
+  if (len > 5.0) {
+    dir.normalize();
+    const perp = new THREE.Vector3(-dir.z, 0, dir.x);
+    const lateralBow = lateralOffsetMm;
+    if (Math.abs(lateralBow) > 0.05) {
+      mid.addScaledVector(perp, lateralBow);
+      if (Math.abs(lateralBow) > 2.0) {
+        pStartLift.addScaledVector(perp, lateralBow * 0.35);
+        pEndLift.addScaledVector(perp, lateralBow * 0.35);
+      }
+    }
+  }
+
+  return new THREE.CatmullRomCurve3([
+    wireStart,
+    pStartLift,
+    mid,
+    pEndLift,
+    wireEnd,
+  ]);
+}
+
+export function buildWire3DCurvePoints(
+  start: THREE.Vector3,
+  end: THREE.Vector3,
+  obstacleApexY?: number,
+  archLiftMm = 0,
+  lateralOffsetMm = 0,
+  segments = 12
+): THREE.Vector3[] {
+  const curve = buildWire3DCurve(start, end, obstacleApexY, archLiftMm, lateralOffsetMm);
+  const pts: THREE.Vector3[] = [];
+  for (let i = 0; i <= segments; i++) {
+    pts.push(curve.getPoint(i / segments));
+  }
+  return pts;
 }
 
 export function Wire3DTube({
@@ -28,52 +113,21 @@ export function Wire3DTube({
   isSimulating = false,
   current,
   obstacleApexY,
+  archLiftMm = 0,
+  lateralOffsetMm,
   onClick,
+  onContextMenu,
 }: Wire3DTubeProps) {
   // Generate realistic Dupont jumper arched CatmullRomCurve3
   // with straight vertical entry and exit (90 degrees) and low-profile arcs
   const { geometry, haloGeometry, dupontStartPos, dupontEndPos } = useMemo(() => {
-    const dist = start.distanceTo(end);
-
-    // Dupont connector housing height is 6mm
-    // Wire enters top of housing at start.y + 6.0 and end.y + 6.0
-    const wireStart = start.clone().add(new THREE.Vector3(0, 6.0, 0));
-    const wireEnd = end.clone().add(new THREE.Vector3(0, 6.0, 0));
-
-    // Vertical straight exit from Dupont connector (clean low profile)
-    const pStartLift = wireStart.clone().add(new THREE.Vector3(0, 1.8, 0));
-    const pEndLift = wireEnd.clone().add(new THREE.Vector3(0, 1.8, 0));
-
-    // Graceful arch apex hugging board neatly
-    const mid = new THREE.Vector3()
-      .addVectors(wireStart, wireEnd)
-      .multiplyScalar(0.5);
-    const archHeight = Math.max(3.0, Math.min(12.0, dist * 0.18));
-    mid.y += archHeight;
-
-    // Obstacle avoidance: guarantee wire apex clears all component bodies along path
-    if (obstacleApexY !== undefined && obstacleApexY > mid.y) {
-      mid.y = obstacleApexY;
-    }
-
-    // Route around component bounding boxes by adding subtle lateral curvature
-    const dir = new THREE.Vector3().subVectors(end, start);
-    dir.y = 0;
-    const len = dir.length();
-    if (len > 5.0) {
-      dir.normalize();
-      const perp = new THREE.Vector3(-dir.z, 0, dir.x);
-      const lateralBow = Math.min(3.2, dist * 0.05);
-      mid.addScaledVector(perp, lateralBow);
-    }
-
-    const curve = new THREE.CatmullRomCurve3([
-      wireStart,
-      pStartLift,
-      mid,
-      pEndLift,
-      wireEnd,
-    ]);
+    const curve = buildWire3DCurve(
+      start,
+      end,
+      obstacleApexY,
+      archLiftMm,
+      lateralOffsetMm !== undefined ? lateralOffsetMm : 0
+    );
 
     // Realistic slim Dupont wire radius: 0.45mm
     const geom = new THREE.TubeGeometry(curve, 36, 0.45, 8, false);
@@ -85,7 +139,7 @@ export function Wire3DTube({
       dupontStartPos: start.clone().add(new THREE.Vector3(0, 3.0, 0)),
       dupontEndPos: end.clone().add(new THREE.Vector3(0, 3.0, 0)),
     };
-  }, [start, end, obstacleApexY]);
+  }, [start, end, obstacleApexY, archLiftMm, lateralOffsetMm]);
 
   // Clean up geometry on unmount to prevent GPU memory leaks
   useEffect(() => {
@@ -174,7 +228,13 @@ export function Wire3DTube({
   }, [materials]);
 
   return (
-    <group>
+    <group
+      onContextMenu={(e) => {
+        e.stopPropagation();
+        e.nativeEvent.preventDefault();
+        onContextMenu?.(e.nativeEvent, id);
+      }}
+    >
       {/* Selection Glow Halo */}
       {isSelected && (
         <mesh geometry={haloGeometry} material={materials.halo} />
@@ -191,6 +251,9 @@ export function Wire3DTube({
         geometry={geometry}
         material={materials.insulation}
         castShadow
+        onPointerDown={(e) => {
+          e.stopPropagation();
+        }}
         onClick={(e) => {
           e.stopPropagation();
           onClick?.(id);
@@ -199,7 +262,17 @@ export function Wire3DTube({
 
       {/* --- START DUPONT CONNECTOR --- */}
       {/* Black Plastic 2.54mm Dupont Housing */}
-      <mesh position={[dupontStartPos.x, dupontStartPos.y, dupontStartPos.z]} material={materials.dupontHousing}>
+      <mesh
+        position={[dupontStartPos.x, dupontStartPos.y, dupontStartPos.z]}
+        material={materials.dupontHousing}
+        onPointerDown={(e) => {
+          e.stopPropagation();
+        }}
+        onClick={(e) => {
+          e.stopPropagation();
+          onClick?.(id);
+        }}
+      >
         <boxGeometry args={[2.2, 5.8, 2.2]} />
       </mesh>
       {/* Top strain-relief collar */}
@@ -213,7 +286,17 @@ export function Wire3DTube({
 
       {/* --- END DUPONT CONNECTOR --- */}
       {/* Black Plastic 2.54mm Dupont Housing */}
-      <mesh position={[dupontEndPos.x, dupontEndPos.y, dupontEndPos.z]} material={materials.dupontHousing}>
+      <mesh
+        position={[dupontEndPos.x, dupontEndPos.y, dupontEndPos.z]}
+        material={materials.dupontHousing}
+        onPointerDown={(e) => {
+          e.stopPropagation();
+        }}
+        onClick={(e) => {
+          e.stopPropagation();
+          onClick?.(id);
+        }}
+      >
         <boxGeometry args={[2.2, 5.8, 2.2]} />
       </mesh>
       {/* Top strain-relief collar */}

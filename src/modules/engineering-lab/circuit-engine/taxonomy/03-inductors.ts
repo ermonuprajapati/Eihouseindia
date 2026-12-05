@@ -32,8 +32,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "1.0µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "450 mA",
+      "DC Resistance (DCR)": "0.35 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -94,8 +94,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "10µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "370 mA",
+      "DC Resistance (DCR)": "0.65 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -156,8 +156,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "100µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "1.2 A",
+      "DC Resistance (DCR)": "0.22 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -218,8 +218,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "1.0mH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "380 mA",
+      "DC Resistance (DCR)": "1.8 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -280,8 +280,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "10µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "1.44 A",
+      "DC Resistance (DCR)": "0.1 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -342,8 +342,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "22µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "1.23 A",
+      "DC Resistance (DCR)": "0.11 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -404,8 +404,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "4.7µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "1.9 A",
+      "DC Resistance (DCR)": "0.084 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -466,8 +466,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "47nH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "600 mA",
+      "DC Resistance (DCR)": "0.35 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -528,8 +528,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "3.3nH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "350 mA",
+      "DC Resistance (DCR)": "0.25 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -590,8 +590,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "22nH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "300 mA",
+      "DC Resistance (DCR)": "0.55 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -652,8 +652,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "1.0µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "1.2 A",
+      "DC Resistance (DCR)": "0.12 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -714,8 +714,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "1.5nH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "260 mA",
+      "DC Resistance (DCR)": "0.35 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -776,8 +776,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "4x100nH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "300 mA",
+      "DC Resistance (DCR)": "0.4 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -838,8 +838,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "1.0nH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "300 mA",
+      "DC Resistance (DCR)": "0.3 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -900,8 +900,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "5.6nH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "350 mA",
+      "DC Resistance (DCR)": "0.45 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -962,8 +962,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "10nH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "400 mA",
+      "DC Resistance (DCR)": "0.5 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -1024,8 +1024,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "1.0µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "3 A",
+      "DC Resistance (DCR)": "0.05 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -1086,8 +1086,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "50:100Ω",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "200 mA",
+      "DC Resistance (DCR)": "0.6 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -1148,8 +1148,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "0.47µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "10 A",
+      "DC Resistance (DCR)": "0.0073 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -1210,8 +1210,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "1.0µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "11.5 A",
+      "DC Resistance (DCR)": "0.0095 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -1272,8 +1272,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "4.7µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "14 A",
+      "DC Resistance (DCR)": "0.013 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -1334,8 +1334,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "10µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "22 A",
+      "DC Resistance (DCR)": "0.0055 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -1396,8 +1396,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "1.0µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "3.8 A",
+      "DC Resistance (DCR)": "0.045 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -1458,8 +1458,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "0.33µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "15.2 A",
+      "DC Resistance (DCR)": "0.0042 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -1520,8 +1520,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "1.5µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "30 A",
+      "DC Resistance (DCR)": "0.003 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -1582,8 +1582,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "0.22µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "40 A",
+      "DC Resistance (DCR)": "0.0015 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -1644,8 +1644,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "4.7µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "18 A",
+      "DC Resistance (DCR)": "0.008 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -1706,8 +1706,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "1.0mH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "6 A",
+      "DC Resistance (DCR)": "0.28 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -1768,8 +1768,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "10µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "25 A",
+      "DC Resistance (DCR)": "0.006 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -1819,7 +1819,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/ind_fl_al_foil_100u.pdf",
     "simulationStatus": "full_mna",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Inductor_THT:L_Chassis_Mount_D50mm",
     "defaultValue": "100µH",
     "defaultParams": {
@@ -1830,8 +1830,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "100µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "35 A",
+      "DC Resistance (DCR)": "0.015 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -1881,7 +1881,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/ind_fl_encap_foil_50u.pdf",
     "simulationStatus": "full_mna",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Inductor_THT:L_Chassis_Mount_D50mm",
     "defaultValue": "50µH",
     "defaultParams": {
@@ -1892,8 +1892,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "50µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "100 A",
+      "DC Resistance (DCR)": "0.002 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -1954,8 +1954,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "2.2µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "15 A",
+      "DC Resistance (DCR)": "0.0035 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -2016,8 +2016,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "1.0µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "10 A",
+      "DC Resistance (DCR)": "0.006 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -2078,8 +2078,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "4.7µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "8 A",
+      "DC Resistance (DCR)": "0.015 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -2140,8 +2140,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "10nH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "1.5 A",
+      "DC Resistance (DCR)": "0.08 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -2202,8 +2202,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "0.47µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "2 A",
+      "DC Resistance (DCR)": "0.06 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -2264,8 +2264,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "50nH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "3 A",
+      "DC Resistance (DCR)": "0.05 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -2326,8 +2326,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "1.0µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "4 A",
+      "DC Resistance (DCR)": "0.03 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -2388,8 +2388,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "0.22µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "6 A",
+      "DC Resistance (DCR)": "0.015 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -2450,8 +2450,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "100nH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "2 A",
+      "DC Resistance (DCR)": "0.04 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -2512,8 +2512,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "25nH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "1.5 A",
+      "DC Resistance (DCR)": "0.06 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -2574,8 +2574,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "100µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "5 A",
+      "DC Resistance (DCR)": "0.028 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -2636,8 +2636,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "47µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "10 A",
+      "DC Resistance (DCR)": "0.014 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -2698,8 +2698,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "100µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "7 A",
+      "DC Resistance (DCR)": "0.02 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -2760,8 +2760,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "100µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "3.5 A",
+      "DC Resistance (DCR)": "0.032 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -2822,8 +2822,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "1.0mH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "2 A",
+      "DC Resistance (DCR)": "0.12 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -2884,8 +2884,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "6.8µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "100 mA",
+      "DC Resistance (DCR)": "1.2 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -2946,8 +2946,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "75nH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "500 mA",
+      "DC Resistance (DCR)": "0.2 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -2997,7 +2997,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/ind_adj_variometer_rotary_500u.pdf",
     "simulationStatus": "full_mna",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Inductor_THT:L_Variometer_Rotary_Mount",
     "defaultValue": "100–500µH",
     "defaultParams": {
@@ -3008,8 +3008,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "100–500µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "2 A",
+      "DC Resistance (DCR)": "0.8 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -3059,7 +3059,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/ind_adj_sliding_core_linear_1m.pdf",
     "simulationStatus": "full_mna",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Inductor_THT:L_Chassis_Mount_D50mm",
     "defaultValue": "0.5mH",
     "defaultParams": {
@@ -3070,8 +3070,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "0.5mH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "1.5 A",
+      "DC Resistance (DCR)": "1.5 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -3132,8 +3132,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "10µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "200 mA",
+      "DC Resistance (DCR)": "0.5 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -3183,7 +3183,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/ind_adj_motor_roller_inductor_30u.pdf",
     "simulationStatus": "full_mna",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Inductor_THT:L_Chassis_Mount_D50mm",
     "defaultValue": "15µH",
     "defaultParams": {
@@ -3194,8 +3194,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "15µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "15 A",
+      "DC Resistance (DCR)": "0.05 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -3256,8 +3256,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "50µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "3 A",
+      "DC Resistance (DCR)": "0.2 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -3307,7 +3307,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/ind_adj_goniometer_inductive_res.pdf",
     "simulationStatus": "full_mna",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Inductor_THT:L_Chassis_Mount_D50mm",
     "defaultValue": "2.5mH",
     "defaultParams": {
@@ -3318,8 +3318,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "2.5mH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "500 mA",
+      "DC Resistance (DCR)": "4.5 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -3369,7 +3369,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/ind_sp_induction_heat_tank_5u.pdf",
     "simulationStatus": "full_mna",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Inductor_THT:L_Chassis_Mount_D50mm",
     "defaultValue": "5µH",
     "defaultParams": {
@@ -3380,8 +3380,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "5µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "150 A",
+      "DC Resistance (DCR)": "0.001 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -3431,7 +3431,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/ind_sp_pulsed_power_marx_20u.pdf",
     "simulationStatus": "full_mna",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Inductor_THT:L_Chassis_Mount_D50mm",
     "defaultValue": "20µH",
     "defaultParams": {
@@ -3442,8 +3442,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "20µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "1000 A",
+      "DC Resistance (DCR)": "0.002 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -3493,7 +3493,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/ind_sp_superconducting_magnet_1h.pdf",
     "simulationStatus": "full_mna",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Inductor_THT:L_Chassis_Mount_D50mm",
     "defaultValue": "1.0H",
     "defaultParams": {
@@ -3504,8 +3504,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "1.0H",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "200 A",
+      "DC Resistance (DCR)": "0 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -3566,8 +3566,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "2.2mH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "8 A",
+      "DC Resistance (DCR)": "0.35 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -3628,8 +3628,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "1000A AC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "1000 A",
+      "DC Resistance (DCR)": "12 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -3679,7 +3679,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/ind_sp_qi_a11_wpt_tx_6u3.pdf",
     "simulationStatus": "full_mna",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Inductor_THT:Coil_WPT_Qi_A11_D50mm",
     "defaultValue": "6.3µH",
     "defaultParams": {
@@ -3690,8 +3690,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "6.3µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "5 A",
+      "DC Resistance (DCR)": "0.045 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -3741,7 +3741,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/ind_sp_qi_wpt_rx_12u.pdf",
     "simulationStatus": "full_mna",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Inductor_THT:Coil_WPT_Qi_Rx_48x32mm",
     "defaultValue": "12µH",
     "defaultParams": {
@@ -3752,8 +3752,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "12µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "2.5 A",
+      "DC Resistance (DCR)": "0.16 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -3814,8 +3814,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "10µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "25 A",
+      "DC Resistance (DCR)": "0.005 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -3865,7 +3865,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/ind_sp_mil_aero_hermetic_47u.pdf",
     "simulationStatus": "full_mna",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Inductor_THT:L_Chassis_Mount_D50mm",
     "defaultValue": "47µH",
     "defaultParams": {
@@ -3876,8 +3876,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "47µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "10 A",
+      "DC Resistance (DCR)": "0.02 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -3938,8 +3938,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "50mH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "4 A",
+      "DC Resistance (DCR)": "0.8 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -4000,8 +4000,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "22nH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "4.4 A",
+      "DC Resistance (DCR)": "0.008 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -4062,8 +4062,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "47nH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "3.5 A",
+      "DC Resistance (DCR)": "0.015 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -4124,8 +4124,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "100nH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "2.8 A",
+      "DC Resistance (DCR)": "0.024 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -4186,8 +4186,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "0.22µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "500 mA",
+      "DC Resistance (DCR)": "0.4 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -4248,8 +4248,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "15nH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "1 A",
+      "DC Resistance (DCR)": "0.15 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -4310,8 +4310,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "33nH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "1.2 A",
+      "DC Resistance (DCR)": "0.1 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -4372,8 +4372,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "100nH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "500 mA",
+      "DC Resistance (DCR)": "0.58 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -4434,8 +4434,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "5.6nH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "350 mA",
+      "DC Resistance (DCR)": "0.45 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -4496,8 +4496,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "220nH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "800 mA",
+      "DC Resistance (DCR)": "0.3 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -4558,8 +4558,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "470nH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "3 A",
+      "DC Resistance (DCR)": "0.05 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -4620,8 +4620,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "10µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "1.5 A",
+      "DC Resistance (DCR)": "0.15 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -4682,8 +4682,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "5.0nH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "2 A",
+      "DC Resistance (DCR)": "0.02 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -4744,8 +4744,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "680µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "50 mA",
+      "DC Resistance (DCR)": "3.5 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -4806,8 +4806,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "2.4mH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "30 mA",
+      "DC Resistance (DCR)": "45 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -4868,8 +4868,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "1.2µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "500 mA",
+      "DC Resistance (DCR)": "0.8 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -4930,8 +4930,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "10µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "370 mA",
+      "DC Resistance (DCR)": "0.65 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -4992,8 +4992,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "100µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "160 mA",
+      "DC Resistance (DCR)": "3 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -5054,8 +5054,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "1.0mH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "55 mA",
+      "DC Resistance (DCR)": "25 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -5116,8 +5116,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "5.0µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "2.5 A",
+      "DC Resistance (DCR)": "0.05 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -5178,8 +5178,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "47µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "800 mA",
+      "DC Resistance (DCR)": "0.4 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -5240,8 +5240,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "10µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "10 A",
+      "DC Resistance (DCR)": "0.008 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -5302,8 +5302,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "220µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "3 A",
+      "DC Resistance (DCR)": "0.065 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -5364,8 +5364,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "1.0mH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "2 A",
+      "DC Resistance (DCR)": "0.12 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -5415,7 +5415,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/chk_pw_dc_bus_smoothing_50a.pdf",
     "simulationStatus": "full_mna",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Inductor_THT:L_Chassis_Mount_D50mm",
     "defaultValue": "50µH",
     "defaultParams": {
@@ -5426,8 +5426,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "50µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "50 A",
+      "DC Resistance (DCR)": "0.003 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -5488,8 +5488,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "100µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "8 A",
+      "DC Resistance (DCR)": "0.018 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -5550,8 +5550,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "47µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "12 A",
+      "DC Resistance (DCR)": "0.01 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -5612,8 +5612,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "330µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "6 A",
+      "DC Resistance (DCR)": "0.035 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -5663,7 +5663,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/chk_pw_ip67_potted_waterproof_22u.pdf",
     "simulationStatus": "full_mna",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Inductor_THT:L_Chassis_Mount_D50mm",
     "defaultValue": "22µH",
     "defaultParams": {
@@ -5674,8 +5674,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "22µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "20 A",
+      "DC Resistance (DCR)": "0.005 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -5736,8 +5736,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "2x10mH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "1.5 A",
+      "DC Resistance (DCR)": "0.28 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -5812,8 +5812,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "2x27mH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "800 mA",
+      "DC Resistance (DCR)": "0.85 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -5888,8 +5888,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "2x15mH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "2 A",
+      "DC Resistance (DCR)": "0.32 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -5964,8 +5964,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "90Ω",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "370 mA",
+      "DC Resistance (DCR)": "0.45 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -6040,8 +6040,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "51µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "250 mA",
+      "DC Resistance (DCR)": "1 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -6116,8 +6116,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "4-Pair CMC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "350 mA",
+      "DC Resistance (DCR)": "0.6 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -6133,16 +6133,114 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "1",
-        "x": -25,
-        "y": 0,
+        "name": "L_A+",
+        "x": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "2",
-        "x": 25,
-        "y": 0,
+        "name": "L_A-",
+        "x": -30,
+        "y": -13,
+        "pinType": "passive"
+      },
+      {
+        "id": "3",
+        "name": "L_B+",
+        "x": -30,
+        "y": -1,
+        "pinType": "passive"
+      },
+      {
+        "id": "4",
+        "name": "L_B-",
+        "x": -30,
+        "y": 11,
+        "pinType": "passive"
+      },
+      {
+        "id": "5",
+        "name": "L_C+",
+        "x": -30,
+        "y": 23,
+        "pinType": "passive"
+      },
+      {
+        "id": "6",
+        "name": "L_C-",
+        "x": -30,
+        "y": 35,
+        "pinType": "passive"
+      },
+      {
+        "id": "7",
+        "name": "L_D+",
+        "x": -30,
+        "y": 47,
+        "pinType": "passive"
+      },
+      {
+        "id": "8",
+        "name": "L_D-",
+        "x": -30,
+        "y": 59,
+        "pinType": "passive"
+      },
+      {
+        "id": "9",
+        "name": "C_D-",
+        "x": 30,
+        "y": -25,
+        "pinType": "passive"
+      },
+      {
+        "id": "10",
+        "name": "C_D+",
+        "x": 30,
+        "y": -13,
+        "pinType": "passive"
+      },
+      {
+        "id": "11",
+        "name": "C_C-",
+        "x": 30,
+        "y": -1,
+        "pinType": "passive"
+      },
+      {
+        "id": "12",
+        "name": "C_C+",
+        "x": 30,
+        "y": 11,
+        "pinType": "passive"
+      },
+      {
+        "id": "13",
+        "name": "C_B-",
+        "x": 30,
+        "y": 23,
+        "pinType": "passive"
+      },
+      {
+        "id": "14",
+        "name": "C_B+",
+        "x": 30,
+        "y": 35,
+        "pinType": "passive"
+      },
+      {
+        "id": "15",
+        "name": "C_A-",
+        "x": 30,
+        "y": 47,
+        "pinType": "passive"
+      },
+      {
+        "id": "16",
+        "name": "C_A+",
+        "x": 30,
+        "y": 59,
         "pinType": "passive"
       }
     ]
@@ -6178,8 +6276,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "3x5mH 16A",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "16 A",
+      "DC Resistance (DCR)": "0.04 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -6240,8 +6338,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "35Ω",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "200 mA",
+      "DC Resistance (DCR)": "0.8 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -6302,8 +6400,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "150µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "6 A",
+      "DC Resistance (DCR)": "0.025 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -6364,8 +6462,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "68µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "8 A",
+      "DC Resistance (DCR)": "0.015 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -6426,8 +6524,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "220µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "2.5 A",
+      "DC Resistance (DCR)": "0.08 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -6488,8 +6586,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "2x100µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "5 A",
+      "DC Resistance (DCR)": "0.03 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -6550,8 +6648,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "120Ω",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "300 mA",
+      "DC Resistance (DCR)": "0.3 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -6612,8 +6710,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "600Ω",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "500 mA",
+      "DC Resistance (DCR)": "0.38 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -6674,8 +6772,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "1000Ω",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "400 mA",
+      "DC Resistance (DCR)": "0.45 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -6736,8 +6834,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "600Ω 3A",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "3 A",
+      "DC Resistance (DCR)": "0.05 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -6798,8 +6896,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "120Ω 6A",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "6 A",
+      "DC Resistance (DCR)": "0.015 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -6860,8 +6958,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "75Ω",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "3.5 A",
+      "DC Resistance (DCR)": "0.005 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -6922,8 +7020,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "200Ω",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "2 A",
+      "DC Resistance (DCR)": "0.02 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -6984,8 +7082,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "350Ω",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "3 A",
+      "DC Resistance (DCR)": "0.01 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -7035,7 +7133,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/fb_snap_split_core_150r.pdf",
     "simulationStatus": "full_mna",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Inductor_THT:Ferrite_Clamp_Cable_D7mm",
     "defaultValue": "150Ω",
     "defaultParams": {
@@ -7046,8 +7144,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "150Ω",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "10 A",
+      "DC Resistance (DCR)": "0.001 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -7097,7 +7195,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/fb_toroid_ring_sleeve_mains.pdf",
     "simulationStatus": "full_mna",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Inductor_THT:Ferrite_Clamp_Cable_D7mm",
     "defaultValue": "100Ω",
     "defaultParams": {
@@ -7108,8 +7206,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "100Ω",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "15 A",
+      "DC Resistance (DCR)": "0.001 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -7170,8 +7268,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "1:1 10µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "3.2 A",
+      "DC Resistance (DCR)": "0.045 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -7232,8 +7330,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "1:1 22µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "2.4 A",
+      "DC Resistance (DCR)": "0.075 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -7294,8 +7392,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "1:1 47µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "1.8 A",
+      "DC Resistance (DCR)": "0.12 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -7356,8 +7454,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "1:1 15µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "2.8 A",
+      "DC Resistance (DCR)": "0.05 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -7418,8 +7516,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "1:2 10µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "2.5 A",
+      "DC Resistance (DCR)": "0.06 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -7480,8 +7578,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "1:4 4.7µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "3.5 A",
+      "DC Resistance (DCR)": "0.04 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -7542,8 +7640,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "1.0µH:9.0µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "15 A",
+      "DC Resistance (DCR)": "0.005 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -7604,8 +7702,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "50nH/phase",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "45 A",
+      "DC Resistance (DCR)": "0.001 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -7666,8 +7764,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "2.2µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "18 A",
+      "DC Resistance (DCR)": "0.004 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -7728,8 +7826,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "2x50µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "8 A",
+      "DC Resistance (DCR)": "0.015 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -7790,8 +7888,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "1:1 10µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "4 A",
+      "DC Resistance (DCR)": "0.035 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -7852,8 +7950,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "10µH/40µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "4.2 A",
+      "DC Resistance (DCR)": "0.03 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -7914,8 +8012,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "3x15µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "2.5 A",
+      "DC Resistance (DCR)": "0.06 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -7976,8 +8074,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "4x22µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "1.8 A",
+      "DC Resistance (DCR)": "0.09 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -8038,8 +8136,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "6x10µH",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "3 A",
+      "DC Resistance (DCR)": "0.05 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -8100,8 +8198,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "100µH Tapped",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "3.5 A",
+      "DC Resistance (DCR)": "0.08 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -8163,8 +8261,11 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "230V:12V 2.5VA",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Primary / Secondary": "230V : 12V",
+      "Power Rating": "2.5 VA",
+      "Turns Ratio": "19.16:1",
+      "Rated Secondary Current": "208 mA",
+      "Isolation Voltage": "2.5 kVAC",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -8228,7 +8329,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/trans_pwr_ei48_230v_24vct_10va.pdf",
     "simulationStatus": "behavioral",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_EI48_Chassis_Mount",
     "defaultValue": "230V:24VCT 10VA",
     "defaultParams": {
@@ -8240,8 +8341,11 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "230V:24VCT 10VA",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Primary / Secondary": "230V : 24V",
+      "Power Rating": "10 VA",
+      "Turns Ratio": "9.58:1",
+      "Rated Secondary Current": "417 mA",
+      "Isolation Voltage": "2.5 kVAC",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -8305,7 +8409,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/trans_pwr_ei66_230v_dual18v_30va.pdf",
     "simulationStatus": "behavioral",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_EI48_Chassis_Mount",
     "defaultValue": "230V:2x18V 30VA",
     "defaultParams": {
@@ -8317,8 +8421,11 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "230V:2x18V 30VA",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Primary / Secondary": "230V : 36V",
+      "Power Rating": "30 VA",
+      "Turns Ratio": "6.38:1",
+      "Rated Secondary Current": "833 mA",
+      "Isolation Voltage": "2.5 kVAC",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -8382,7 +8489,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/trans_pwr_ei84_400v_24v_100va.pdf",
     "simulationStatus": "behavioral",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_EI48_Chassis_Mount",
     "defaultValue": "400V:24V 100VA",
     "defaultParams": {
@@ -8394,8 +8501,11 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "400V:24V 100VA",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Primary / Secondary": "400V : 24V",
+      "Power Rating": "100 VA",
+      "Turns Ratio": "16.66:1",
+      "Rated Secondary Current": "4.17 A",
+      "Isolation Voltage": "2.5 kVAC",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -8459,7 +8569,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/trans_pwr_toroid_230v_2x15v_50va.pdf",
     "simulationStatus": "behavioral",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_Toroid_D80mm_Chassis",
     "defaultValue": "230V:2x15V 50VA",
     "defaultParams": {
@@ -8471,8 +8581,11 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "230V:2x15V 50VA",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Primary / Secondary": "230V : 30V",
+      "Power Rating": "50 VA",
+      "Turns Ratio": "7.67:1",
+      "Rated Secondary Current": "1.67 A",
+      "Isolation Voltage": "2.5 kVAC",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -8536,7 +8649,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/trans_pwr_toroid_230v_2x24v_160va.pdf",
     "simulationStatus": "behavioral",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_Toroid_D80mm_Chassis",
     "defaultValue": "230V:2x24V 160VA",
     "defaultParams": {
@@ -8548,8 +8661,11 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "230V:2x24V 160VA",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Primary / Secondary": "230V : 48V",
+      "Power Rating": "160 VA",
+      "Turns Ratio": "4.79:1",
+      "Rated Secondary Current": "3.33 A",
+      "Isolation Voltage": "2.5 kVAC",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -8613,7 +8729,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/trans_pwr_toroid_230v_dual35v_300va.pdf",
     "simulationStatus": "behavioral",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_Toroid_D80mm_Chassis",
     "defaultValue": "230V:2x35V 300VA",
     "defaultParams": {
@@ -8625,8 +8741,11 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "230V:2x35V 300VA",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Primary / Secondary": "230V : 70V",
+      "Power Rating": "300 VA",
+      "Turns Ratio": "3.28:1",
+      "Rated Secondary Current": "4.29 A",
+      "Isolation Voltage": "2.5 kVAC",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -8690,7 +8809,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/trans_pwr_toroid_230v_dual45v_500va.pdf",
     "simulationStatus": "behavioral",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_Toroid_D80mm_Chassis",
     "defaultValue": "230V:2x45V 500VA",
     "defaultParams": {
@@ -8702,8 +8821,11 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "230V:2x45V 500VA",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Primary / Secondary": "230V : 90V",
+      "Power Rating": "500 VA",
+      "Turns Ratio": "2.55:1",
+      "Rated Secondary Current": "5.56 A",
+      "Isolation Voltage": "2.5 kVAC",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -8779,8 +8901,11 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "230V:2x9V 5VA",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Primary / Secondary": "230V : 18V",
+      "Power Rating": "5 VA",
+      "Turns Ratio": "12.77:1",
+      "Rated Secondary Current": "278 mA",
+      "Isolation Voltage": "2.5 kVAC",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -8844,7 +8969,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/trans_pwr_three_phase_delta_wye_5kva.pdf",
     "simulationStatus": "behavioral",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_EI48_Chassis_Mount",
     "defaultValue": "415V:208V 5kVA",
     "defaultParams": {
@@ -8856,8 +8981,11 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "415V:208V 5kVA",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Primary / Secondary": "415V : 208V",
+      "Power Rating": "5000 VA",
+      "Turns Ratio": "2:1",
+      "Rated Secondary Current": "24.04 A",
+      "Isolation Voltage": "2.5 kVAC",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -8921,7 +9049,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/trans_pwr_three_phase_iso_10kva.pdf",
     "simulationStatus": "behavioral",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_EI48_Chassis_Mount",
     "defaultValue": "400V:400V 10kVA",
     "defaultParams": {
@@ -8933,8 +9061,11 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "400V:400V 10kVA",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Primary / Secondary": "400V : 400V",
+      "Power Rating": "10000 VA",
+      "Turns Ratio": "1:1",
+      "Rated Secondary Current": "25 A",
+      "Isolation Voltage": "2.5 kVAC",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -8998,7 +9129,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/trans_pwr_variac_variable_auto_5a.pdf",
     "simulationStatus": "behavioral",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_Toroid_D80mm_Chassis",
     "defaultValue": "0-270V 5A",
     "defaultParams": {
@@ -9010,8 +9141,11 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "0-270V 5A",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Primary / Secondary": "230V : 270V",
+      "Power Rating": "1350 VA",
+      "Turns Ratio": "0.85:1",
+      "Rated Secondary Current": "5 A",
+      "Isolation Voltage": "2.5 kVAC",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -9075,7 +9209,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/trans_pwr_motorized_variac_servo_10a.pdf",
     "simulationStatus": "behavioral",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_Toroid_D80mm_Chassis",
     "defaultValue": "0-270V 10A",
     "defaultParams": {
@@ -9087,8 +9221,11 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "0-270V 10A",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Primary / Secondary": "230V : 270V",
+      "Power Rating": "2700 VA",
+      "Turns Ratio": "0.85:1",
+      "Rated Secondary Current": "10 A",
+      "Isolation Voltage": "2.5 kVAC",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -9152,7 +9289,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/trans_pwr_stepup_down_110v_230v_500va.pdf",
     "simulationStatus": "behavioral",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_EI48_Chassis_Mount",
     "defaultValue": "110V:230V 500VA",
     "defaultParams": {
@@ -9164,8 +9301,11 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "110V:230V 500VA",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Primary / Secondary": "110V : 230V",
+      "Power Rating": "500 VA",
+      "Turns Ratio": "0.48:1",
+      "Rated Secondary Current": "2.17 A",
+      "Isolation Voltage": "2.5 kVAC",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -9229,7 +9369,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/trans_pwr_medical_iso_1kva_lowleak.pdf",
     "simulationStatus": "behavioral",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_Toroid_D80mm_Chassis",
     "defaultValue": "230V:230V 1kVA",
     "defaultParams": {
@@ -9241,8 +9381,11 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "230V:230V 1kVA",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Primary / Secondary": "230V : 230V",
+      "Power Rating": "1000 VA",
+      "Turns Ratio": "1:1",
+      "Rated Secondary Current": "4.35 A",
+      "Isolation Voltage": "2.5 kVAC",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -9306,7 +9449,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/trans_pwr_cpt_control_480v_120v_250va.pdf",
     "simulationStatus": "behavioral",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_EI48_Chassis_Mount",
     "defaultValue": "480V:120V 250VA",
     "defaultParams": {
@@ -9318,8 +9461,11 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "480V:120V 250VA",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Primary / Secondary": "480V : 120V",
+      "Power Rating": "250 VA",
+      "Turns Ratio": "4:1",
+      "Rated Secondary Current": "2.08 A",
+      "Isolation Voltage": "2.5 kVAC",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -9395,8 +9541,11 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "230V:12V 15VA",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Primary / Secondary": "230V : 12V",
+      "Power Rating": "15 VA",
+      "Turns Ratio": "19.16:1",
+      "Rated Secondary Current": "1.25 A",
+      "Isolation Voltage": "2.5 kVAC",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -9460,7 +9609,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/trans_pwr_ferroresonant_cvt_500va.pdf",
     "simulationStatus": "behavioral",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_EI48_Chassis_Mount",
     "defaultValue": "230V:230V 500VA",
     "defaultParams": {
@@ -9472,8 +9621,11 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "230V:230V 500VA",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Primary / Secondary": "230V : 230V",
+      "Power Rating": "500 VA",
+      "Turns Ratio": "1:1",
+      "Rated Secondary Current": "2.17 A",
+      "Isolation Voltage": "2.5 kVAC",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -9537,7 +9689,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/trans_pwr_hf_toroid_pwr_100k_1kw.pdf",
     "simulationStatus": "behavioral",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_Toroid_D80mm_Chassis",
     "defaultValue": "300V:60V 1kW",
     "defaultParams": {
@@ -9549,8 +9701,11 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "300V:60V 1kW",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Primary / Secondary": "300V : 60V",
+      "Power Rating": "1000 VA",
+      "Turns Ratio": "5:1",
+      "Rated Secondary Current": "16.67 A",
+      "Isolation Voltage": "2.5 kVAC",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -9626,8 +9781,11 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "400V:48V 1kW",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Primary / Secondary": "400V : 48V",
+      "Power Rating": "1000 VA",
+      "Turns Ratio": "8.33:1",
+      "Rated Secondary Current": "20.83 A",
+      "Isolation Voltage": "2.5 kVAC",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -9701,10 +9859,12 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "turnsRatio": 8.5
     },
     "datasheetRatings": {
-      "Inductance": "85-265V:12V 10W",
+      "Primary / Secondary": "325V : 12V",
+      "Power Rating": "10 VA",
+      "Turns Ratio": "8.5:1",
+      "Rated Secondary Current": "833 mA",
+      "Isolation Voltage": "2.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -9778,10 +9938,12 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "turnsRatio": 5.2
     },
     "datasheetRatings": {
-      "Inductance": "85-265V:24V 45W",
+      "Primary / Secondary": "325V : 24V",
+      "Power Rating": "45 VA",
+      "Turns Ratio": "5.2:1",
+      "Rated Secondary Current": "1.88 A",
+      "Isolation Voltage": "2.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -9855,10 +10017,12 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "turnsRatio": 7.5
     },
     "datasheetRatings": {
-      "Inductance": "400V:19V 65W",
+      "Primary / Secondary": "400V : 19V",
+      "Power Rating": "65 VA",
+      "Turns Ratio": "7.5:1",
+      "Rated Secondary Current": "3.42 A",
+      "Isolation Voltage": "2.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -9932,10 +10096,12 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "turnsRatio": 6.8
     },
     "datasheetRatings": {
-      "Inductance": "380V:28V 200W",
+      "Primary / Secondary": "380V : 28V",
+      "Power Rating": "200 VA",
+      "Turns Ratio": "6.8:1",
+      "Rated Secondary Current": "7.14 A",
+      "Isolation Voltage": "2.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -10009,10 +10175,12 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "turnsRatio": 0.038
     },
     "datasheetRatings": {
-      "Inductance": "12V:310V 500W",
+      "Primary / Secondary": "12V : 310V",
+      "Power Rating": "500 VA",
+      "Turns Ratio": "0.038:1",
+      "Rated Secondary Current": "1.61 A",
+      "Isolation Voltage": "1.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -10086,10 +10254,12 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "turnsRatio": 25
     },
     "datasheetRatings": {
-      "Inductance": "310V:5V 15W",
+      "Primary / Secondary": "310V : 5V",
+      "Power Rating": "15 VA",
+      "Turns Ratio": "25:1",
+      "Rated Secondary Current": "3 A",
+      "Isolation Voltage": "2.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -10163,10 +10333,12 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "turnsRatio": 4
     },
     "datasheetRatings": {
-      "Inductance": "400V:50V 1.5kW",
+      "Primary / Secondary": "400V : 50V",
+      "Power Rating": "1500 VA",
+      "Turns Ratio": "4:1",
+      "Rated Secondary Current": "30 A",
+      "Isolation Voltage": "2.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -10240,10 +10412,12 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "turnsRatio": 16
     },
     "datasheetRatings": {
-      "Inductance": "400V:19V 150W",
+      "Primary / Secondary": "400V : 19V",
+      "Power Rating": "150 VA",
+      "Turns Ratio": "16:1",
+      "Rated Secondary Current": "7.89 A",
+      "Isolation Voltage": "2.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -10317,10 +10491,12 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "turnsRatio": 18
     },
     "datasheetRatings": {
-      "Inductance": "400V:12V 300W",
+      "Primary / Secondary": "400V : 12V",
+      "Power Rating": "300 VA",
+      "Turns Ratio": "18:1",
+      "Rated Secondary Current": "25 A",
+      "Isolation Voltage": "2.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -10394,10 +10570,12 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "turnsRatio": 4
     },
     "datasheetRatings": {
-      "Inductance": "48V:12V 100W",
+      "Primary / Secondary": "48V : 12V",
+      "Power Rating": "100 VA",
+      "Turns Ratio": "4:1",
+      "Rated Secondary Current": "8.33 A",
+      "Isolation Voltage": "1.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -10471,10 +10649,12 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "turnsRatio": 15
     },
     "datasheetRatings": {
-      "Inductance": "230V:5V/±15V",
+      "Primary / Secondary": "325V : 5V",
+      "Power Rating": "25 VA",
+      "Turns Ratio": "15:1",
+      "Rated Secondary Current": "5 A",
+      "Isolation Voltage": "2.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -10548,10 +10728,12 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "turnsRatio": 9.6
     },
     "datasheetRatings": {
-      "Inductance": "48V:5V 40W",
+      "Primary / Secondary": "48V : 5V",
+      "Power Rating": "40 VA",
+      "Turns Ratio": "9.6:1",
+      "Rated Secondary Current": "8 A",
+      "Isolation Voltage": "1.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -10624,10 +10806,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "secondaryV": 15
     },
     "datasheetRatings": {
-      "Inductance": "1:1 2.5kV",
+      "Primary / Secondary": "15V : 15V",
+      "Turns Ratio": "1:1",
+      "Isolation Voltage": "1.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -10700,10 +10882,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "secondaryV": 15
     },
     "datasheetRatings": {
-      "Inductance": "1:1:1 3kV",
+      "Primary / Secondary": "15V : 15V",
+      "Turns Ratio": "1:1",
+      "Isolation Voltage": "1.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -10776,10 +10958,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "secondaryV": 15
     },
     "datasheetRatings": {
-      "Inductance": "1:1 5kV",
+      "Primary / Secondary": "15V : 15V",
+      "Turns Ratio": "1:1",
+      "Isolation Voltage": "1.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -10852,10 +11034,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "secondaryV": 20
     },
     "datasheetRatings": {
-      "Inductance": "1:1 100kV/µs",
+      "Primary / Secondary": "20V : 20V",
+      "Turns Ratio": "1:1",
+      "Isolation Voltage": "1.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -10928,10 +11110,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "secondaryV": 3.3
     },
     "datasheetRatings": {
-      "Inductance": "1:1 1.5kV",
+      "Primary / Secondary": "3.3V : 3.3V",
+      "Turns Ratio": "1:1",
+      "Isolation Voltage": "1.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -10947,30 +11129,114 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "p1",
-        "name": "PRI 1",
-        "x": -35,
-        "y": -15,
+        "name": "TD+ (PRI 1)",
+        "x": -30,
+        "y": -25,
+        "pinType": "passive"
+      },
+      {
+        "id": "3",
+        "name": "TCT1",
+        "x": -30,
+        "y": -13,
         "pinType": "passive"
       },
       {
         "id": "p2",
-        "name": "PRI 2",
-        "x": -35,
-        "y": 15,
+        "name": "TD- (PRI 2)",
+        "x": -30,
+        "y": -1,
         "pinType": "passive"
       },
       {
-        "id": "s1",
-        "name": "SEC 1",
-        "x": 35,
-        "y": -15,
+        "id": "4",
+        "name": "NC1",
+        "x": -30,
+        "y": 11,
+        "pinType": "passive"
+      },
+      {
+        "id": "5",
+        "name": "NC2",
+        "x": -30,
+        "y": 23,
+        "pinType": "passive"
+      },
+      {
+        "id": "6",
+        "name": "RD+ (PRI 3)",
+        "x": -30,
+        "y": 35,
+        "pinType": "passive"
+      },
+      {
+        "id": "7",
+        "name": "RCT1",
+        "x": -30,
+        "y": 47,
+        "pinType": "passive"
+      },
+      {
+        "id": "8",
+        "name": "RD- (PRI 4)",
+        "x": -30,
+        "y": 59,
+        "pinType": "passive"
+      },
+      {
+        "id": "9",
+        "name": "RX- (SEC 4)",
+        "x": 30,
+        "y": -25,
+        "pinType": "passive"
+      },
+      {
+        "id": "10",
+        "name": "CT_RX",
+        "x": 30,
+        "y": -13,
+        "pinType": "passive"
+      },
+      {
+        "id": "11",
+        "name": "RX+ (SEC 3)",
+        "x": 30,
+        "y": -1,
+        "pinType": "passive"
+      },
+      {
+        "id": "12",
+        "name": "NC3",
+        "x": 30,
+        "y": 11,
+        "pinType": "passive"
+      },
+      {
+        "id": "13",
+        "name": "NC4",
+        "x": 30,
+        "y": 23,
         "pinType": "passive"
       },
       {
         "id": "s2",
-        "name": "SEC 2",
-        "x": 35,
-        "y": 15,
+        "name": "TX- (SEC 2)",
+        "x": 30,
+        "y": 35,
+        "pinType": "passive"
+      },
+      {
+        "id": "15",
+        "name": "CT_TX",
+        "x": 30,
+        "y": 47,
+        "pinType": "passive"
+      },
+      {
+        "id": "s1",
+        "name": "TX+ (SEC 1)",
+        "x": 30,
+        "y": 59,
         "pinType": "passive"
       }
     ]
@@ -11004,10 +11270,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "secondaryV": 3.3
     },
     "datasheetRatings": {
-      "Inductance": "Quad 1:1",
+      "Primary / Secondary": "3.3V : 3.3V",
+      "Turns Ratio": "1:1",
+      "Isolation Voltage": "1.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -11023,30 +11289,114 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "p1",
-        "name": "PRI 1",
-        "x": -35,
-        "y": -15,
+        "name": "TD+ (PRI 1)",
+        "x": -30,
+        "y": -25,
+        "pinType": "passive"
+      },
+      {
+        "id": "3",
+        "name": "TCT1",
+        "x": -30,
+        "y": -13,
         "pinType": "passive"
       },
       {
         "id": "p2",
-        "name": "PRI 2",
-        "x": -35,
-        "y": 15,
+        "name": "TD- (PRI 2)",
+        "x": -30,
+        "y": -1,
         "pinType": "passive"
       },
       {
-        "id": "s1",
-        "name": "SEC 1",
-        "x": 35,
-        "y": -15,
+        "id": "4",
+        "name": "NC1",
+        "x": -30,
+        "y": 11,
+        "pinType": "passive"
+      },
+      {
+        "id": "5",
+        "name": "NC2",
+        "x": -30,
+        "y": 23,
+        "pinType": "passive"
+      },
+      {
+        "id": "6",
+        "name": "RD+ (PRI 3)",
+        "x": -30,
+        "y": 35,
+        "pinType": "passive"
+      },
+      {
+        "id": "7",
+        "name": "RCT1",
+        "x": -30,
+        "y": 47,
+        "pinType": "passive"
+      },
+      {
+        "id": "8",
+        "name": "RD- (PRI 4)",
+        "x": -30,
+        "y": 59,
+        "pinType": "passive"
+      },
+      {
+        "id": "9",
+        "name": "RX- (SEC 4)",
+        "x": 30,
+        "y": -25,
+        "pinType": "passive"
+      },
+      {
+        "id": "10",
+        "name": "CT_RX",
+        "x": 30,
+        "y": -13,
+        "pinType": "passive"
+      },
+      {
+        "id": "11",
+        "name": "RX+ (SEC 3)",
+        "x": 30,
+        "y": -1,
+        "pinType": "passive"
+      },
+      {
+        "id": "12",
+        "name": "NC3",
+        "x": 30,
+        "y": 11,
+        "pinType": "passive"
+      },
+      {
+        "id": "13",
+        "name": "NC4",
+        "x": 30,
+        "y": 23,
         "pinType": "passive"
       },
       {
         "id": "s2",
-        "name": "SEC 2",
-        "x": 35,
-        "y": 15,
+        "name": "TX- (SEC 2)",
+        "x": 30,
+        "y": 35,
+        "pinType": "passive"
+      },
+      {
+        "id": "15",
+        "name": "CT_TX",
+        "x": 30,
+        "y": 47,
+        "pinType": "passive"
+      },
+      {
+        "id": "s1",
+        "name": "TX+ (SEC 1)",
+        "x": 30,
+        "y": 59,
         "pinType": "passive"
       }
     ]
@@ -11080,10 +11430,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "secondaryV": 4000
     },
     "datasheetRatings": {
-      "Inductance": "300V:4kV",
+      "Primary / Secondary": "300V : 4000V",
+      "Turns Ratio": "0.075:1",
+      "Isolation Voltage": "2.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -11156,10 +11506,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "secondaryV": 5
     },
     "datasheetRatings": {
-      "Inductance": "1:1 500ps",
+      "Primary / Secondary": "5V : 5V",
+      "Turns Ratio": "1:1",
+      "Isolation Voltage": "1.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -11232,10 +11582,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "secondaryV": 12
     },
     "datasheetRatings": {
-      "Inductance": "1:1:1 2kV",
+      "Primary / Secondary": "12V : 12V",
+      "Turns Ratio": "1:1",
+      "Isolation Voltage": "1.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -11309,10 +11659,11 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "secondaryV": 0.2
     },
     "datasheetRatings": {
-      "Inductance": "1:100 20A",
+      "Primary / Secondary": "1V : 0.2V",
+      "Turns Ratio": "100:1",
+      "Rated Current": "20 A",
+      "Isolation Voltage": "1.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -11386,10 +11737,11 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "secondaryV": 0.05
     },
     "datasheetRatings": {
-      "Inductance": "1:1000 50A",
+      "Primary / Secondary": "1V : 0.05V",
+      "Turns Ratio": "1000:1",
+      "Rated Current": "50 A",
+      "Isolation Voltage": "1.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -11463,10 +11815,11 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "secondaryV": 1
     },
     "datasheetRatings": {
-      "Inductance": "100A:50mA",
+      "Primary / Secondary": "230V : 1V",
+      "Turns Ratio": "2000:1",
+      "Rated Current": "100 A",
+      "Isolation Voltage": "2.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -11530,7 +11883,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/trans_inst_ct_solid_core_100a_5a.pdf",
     "simulationStatus": "behavioral",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_Toroid_D80mm_Chassis",
     "defaultValue": "100A:5A",
     "defaultParams": {
@@ -11540,10 +11893,11 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "secondaryV": 5
     },
     "datasheetRatings": {
-      "Inductance": "100A:5A",
+      "Primary / Secondary": "415V : 5V",
+      "Turns Ratio": "20:1",
+      "Rated Current": "100 A",
+      "Isolation Voltage": "2.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -11607,7 +11961,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/trans_inst_bushing_ct_bct_600a_5a.pdf",
     "simulationStatus": "behavioral",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_Toroid_D80mm_Chassis",
     "defaultValue": "600A:5A 15kV",
     "defaultParams": {
@@ -11617,10 +11971,11 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "secondaryV": 5
     },
     "datasheetRatings": {
-      "Inductance": "600A:5A 15kV",
+      "Primary / Secondary": "15000V : 5V",
+      "Turns Ratio": "120:1",
+      "Rated Current": "600 A",
+      "Isolation Voltage": "2.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -11684,7 +12039,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/trans_inst_pt_voltage_11kv_110v.pdf",
     "simulationStatus": "behavioral",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_EI48_Chassis_Mount",
     "defaultValue": "11kV:110V",
     "defaultParams": {
@@ -11693,10 +12048,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "ratio": 100
     },
     "datasheetRatings": {
-      "Inductance": "11kV:110V",
+      "Primary / Secondary": "11000V : 110V",
+      "Turns Ratio": "100:1",
+      "Isolation Voltage": "2.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -11769,10 +12124,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "ratio": 115
     },
     "datasheetRatings": {
-      "Inductance": "230V:2V",
+      "Primary / Secondary": "230V : 2V",
+      "Turns Ratio": "115:1",
+      "Isolation Voltage": "2.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -11846,10 +12201,11 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "secondaryV": 0.1
     },
     "datasheetRatings": {
-      "Inductance": "ZCT 30mA",
+      "Primary / Secondary": "230V : 0.1V",
+      "Turns Ratio": "1000:1",
+      "Rated Current": "30 A",
+      "Isolation Voltage": "2.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -11923,10 +12279,11 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "secondaryV": 1
     },
     "datasheetRatings": {
-      "Inductance": "1000A / 1V",
+      "Primary / Secondary": "400V : 1V",
+      "Turns Ratio": "1000:1",
+      "Rated Current": "1000 A",
+      "Isolation Voltage": "2.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -11999,10 +12356,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "secondaryV": 5
     },
     "datasheetRatings": {
-      "Inductance": "Optical CT",
+      "Primary / Secondary": "132000V : 5V",
+      "Rated Current": "2000 A",
+      "Isolation Voltage": "2.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -12076,10 +12433,11 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "secondaryV": 2.5
     },
     "datasheetRatings": {
-      "Inductance": "100A AC/DC",
+      "Primary / Secondary": "24V : 2.5V",
+      "Turns Ratio": "1000:1",
+      "Rated Current": "100 A",
+      "Isolation Voltage": "1.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -12153,10 +12511,11 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "secondaryV": 10
     },
     "datasheetRatings": {
-      "Inductance": "200A Fluxgate",
+      "Primary / Secondary": "15V : 10V",
+      "Turns Ratio": "1000:1",
+      "Rated Current": "200 A",
+      "Isolation Voltage": "1.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -12231,10 +12590,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "secondaryV": 1
     },
     "datasheetRatings": {
-      "Inductance": "600Ω:600Ω",
+      "Primary / Secondary": "1V : 1V",
+      "Turns Ratio": "1:1",
+      "Isolation Voltage": "1.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -12309,10 +12668,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "secondaryV": 2
     },
     "datasheetRatings": {
-      "Inductance": "10kΩ:10kΩ",
+      "Primary / Secondary": "2V : 2V",
+      "Turns Ratio": "1:1",
+      "Isolation Voltage": "1.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -12376,7 +12735,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/trans_aud_mic_stepup_1to10_jensen.pdf",
     "simulationStatus": "behavioral",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_Can_MuMetal_D25mm_P5.0mm",
     "defaultValue": "1:10 (150:15k)",
     "defaultParams": {
@@ -12387,10 +12746,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "secondaryV": 0.1
     },
     "datasheetRatings": {
-      "Inductance": "1:10 (150:15k)",
+      "Primary / Secondary": "0.01V : 0.1V",
+      "Turns Ratio": "10:1",
+      "Isolation Voltage": "1.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -12465,10 +12824,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "secondaryV": 0.11
     },
     "datasheetRatings": {
-      "Inductance": "50kΩ:600Ω",
+      "Primary / Secondary": "1V : 0.11V",
+      "Turns Ratio": "9.12:1",
+      "Isolation Voltage": "1.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -12532,7 +12891,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/trans_aud_tube_output_pp_15w_8k.pdf",
     "simulationStatus": "behavioral",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_Tube_Output_Chassis_Mount",
     "defaultValue": "8kΩ:8Ω 15W",
     "defaultParams": {
@@ -12544,10 +12903,12 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "secondaryV": 9.5
     },
     "datasheetRatings": {
-      "Inductance": "8kΩ:8Ω 15W",
+      "Primary / Secondary": "300V : 9.5V",
+      "Power Rating": "15 VA",
+      "Turns Ratio": "31.62:1",
+      "Rated Secondary Current": "1.58 A",
+      "Isolation Voltage": "2.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -12611,7 +12972,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/trans_aud_single_ended_tube_5k_8r.pdf",
     "simulationStatus": "behavioral",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_Tube_Output_Chassis_Mount",
     "defaultValue": "5kΩ:8Ω 10W",
     "defaultParams": {
@@ -12623,10 +12984,12 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "secondaryV": 8
     },
     "datasheetRatings": {
-      "Inductance": "5kΩ:8Ω 10W",
+      "Primary / Secondary": "250V : 8V",
+      "Power Rating": "10 VA",
+      "Turns Ratio": "25:1",
+      "Rated Secondary Current": "1.25 A",
+      "Isolation Voltage": "2.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -12702,8 +13065,11 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "100V:8Ω 20W",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Primary / Secondary": "100V : 12.6V",
+      "Power Rating": "20 VA",
+      "Turns Ratio": "7.9:1",
+      "Rated Secondary Current": "1.59 A",
+      "Isolation Voltage": "2.5 kVAC",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -12776,10 +13142,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "secondaryV": 20
     },
     "datasheetRatings": {
-      "Inductance": "1:2 CT",
+      "Primary / Secondary": "10V : 20V",
+      "Turns Ratio": "2:1",
+      "Isolation Voltage": "1.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -12843,7 +13209,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/trans_aud_ribbon_mic_stepup_1to37.pdf",
     "simulationStatus": "behavioral",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_Can_MuMetal_D25mm_P5.0mm",
     "defaultValue": "1:37 (2.5Ω:3.4k)",
     "defaultParams": {
@@ -12854,10 +13220,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "secondaryV": 0.037
     },
     "datasheetRatings": {
-      "Inductance": "1:37 (2.5Ω:3.4k)",
+      "Primary / Secondary": "0.001V : 0.037V",
+      "Turns Ratio": "37:1",
+      "Isolation Voltage": "1.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -12921,7 +13287,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/trans_aud_mc_phono_cartridge_stepup.pdf",
     "simulationStatus": "behavioral",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_Can_MuMetal_D25mm_P5.0mm",
     "defaultValue": "1:20 (40Ω:47k)",
     "defaultParams": {
@@ -12932,10 +13298,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "secondaryV": 0.01
     },
     "datasheetRatings": {
-      "Inductance": "1:20 (40Ω:47k)",
+      "Primary / Secondary": "0.0005V : 0.01V",
+      "Turns Ratio": "20:1",
+      "Isolation Voltage": "1.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -13008,10 +13374,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "secondaryV": 10
     },
     "datasheetRatings": {
-      "Inductance": "50Ω:50Ω 1:1",
+      "Primary / Secondary": "10V : 10V",
+      "Turns Ratio": "1:1",
+      "Isolation Voltage": "1.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -13084,10 +13450,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "secondaryV": 20
     },
     "datasheetRatings": {
-      "Inductance": "200Ω:50Ω 4:1",
+      "Primary / Secondary": "10V : 20V",
+      "Turns Ratio": "2:1",
+      "Isolation Voltage": "1.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -13160,10 +13526,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "secondaryV": 30
     },
     "datasheetRatings": {
-      "Inductance": "450Ω:50Ω 9:1",
+      "Primary / Secondary": "10V : 30V",
+      "Turns Ratio": "3:1",
+      "Isolation Voltage": "1.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -13236,10 +13602,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "secondaryV": 1
     },
     "datasheetRatings": {
-      "Inductance": "50Ω:50Ω 1:1",
+      "Primary / Secondary": "1V : 1V",
+      "Turns Ratio": "1:1",
+      "Isolation Voltage": "1.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -13312,10 +13678,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "secondaryV": 1.22
     },
     "datasheetRatings": {
-      "Inductance": "50:75Ω 1:1.5",
+      "Primary / Secondary": "1V : 1.22V",
+      "Turns Ratio": "1.22:1",
+      "Isolation Voltage": "1.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -13388,10 +13754,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "secondaryV": 2
     },
     "datasheetRatings": {
-      "Inductance": "50:200Ω CT",
+      "Primary / Secondary": "1V : 2V",
+      "Turns Ratio": "2:1",
+      "Isolation Voltage": "1.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -13464,10 +13830,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "secondaryV": 1
     },
     "datasheetRatings": {
-      "Inductance": "20dB Coupler",
+      "Primary / Secondary": "10V : 1V",
+      "Turns Ratio": "10:1",
+      "Isolation Voltage": "1.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -13530,8 +13896,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "manufacturerPartNumber": "TRANS_RF-108",
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/trans_rf_rj45_lan_magjack_1000m.pdf",
     "simulationStatus": "behavioral",
-    "packageType": "THT",
-    "mountingType": "THT",
+    "packageType": "SMD",
+    "mountingType": "SMD",
     "footprint": "Package_SO:SOIC-16_6.9x10.3mm_P1.27mm",
     "defaultValue": "Gigabit LAN",
     "defaultParams": {
@@ -13540,10 +13906,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "secondaryV": 3.3
     },
     "datasheetRatings": {
-      "Inductance": "Gigabit LAN",
+      "Primary / Secondary": "3.3V : 3.3V",
+      "Turns Ratio": "1:1",
+      "Isolation Voltage": "1.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -13559,30 +13925,114 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "p1",
-        "name": "PRI 1",
-        "x": -35,
-        "y": -15,
+        "name": "TD+ (PRI 1)",
+        "x": -30,
+        "y": -25,
+        "pinType": "passive"
+      },
+      {
+        "id": "3",
+        "name": "TCT1",
+        "x": -30,
+        "y": -13,
         "pinType": "passive"
       },
       {
         "id": "p2",
-        "name": "PRI 2",
-        "x": -35,
-        "y": 15,
+        "name": "TD- (PRI 2)",
+        "x": -30,
+        "y": -1,
         "pinType": "passive"
       },
       {
-        "id": "s1",
-        "name": "SEC 1",
-        "x": 35,
-        "y": -15,
+        "id": "4",
+        "name": "NC1",
+        "x": -30,
+        "y": 11,
+        "pinType": "passive"
+      },
+      {
+        "id": "5",
+        "name": "NC2",
+        "x": -30,
+        "y": 23,
+        "pinType": "passive"
+      },
+      {
+        "id": "6",
+        "name": "RD+ (PRI 3)",
+        "x": -30,
+        "y": 35,
+        "pinType": "passive"
+      },
+      {
+        "id": "7",
+        "name": "RCT1",
+        "x": -30,
+        "y": 47,
+        "pinType": "passive"
+      },
+      {
+        "id": "8",
+        "name": "RD- (PRI 4)",
+        "x": -30,
+        "y": 59,
+        "pinType": "passive"
+      },
+      {
+        "id": "9",
+        "name": "RX- (SEC 4)",
+        "x": 30,
+        "y": -25,
+        "pinType": "passive"
+      },
+      {
+        "id": "10",
+        "name": "CT_RX",
+        "x": 30,
+        "y": -13,
+        "pinType": "passive"
+      },
+      {
+        "id": "11",
+        "name": "RX+ (SEC 3)",
+        "x": 30,
+        "y": -1,
+        "pinType": "passive"
+      },
+      {
+        "id": "12",
+        "name": "NC3",
+        "x": 30,
+        "y": 11,
+        "pinType": "passive"
+      },
+      {
+        "id": "13",
+        "name": "NC4",
+        "x": 30,
+        "y": 23,
         "pinType": "passive"
       },
       {
         "id": "s2",
-        "name": "SEC 2",
-        "x": 35,
-        "y": 15,
+        "name": "TX- (SEC 2)",
+        "x": 30,
+        "y": 35,
+        "pinType": "passive"
+      },
+      {
+        "id": "15",
+        "name": "CT_TX",
+        "x": 30,
+        "y": 47,
+        "pinType": "passive"
+      },
+      {
+        "id": "s1",
+        "name": "TX+ (SEC 1)",
+        "x": 30,
+        "y": 59,
         "pinType": "passive"
       }
     ]
@@ -13619,8 +14069,11 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "48V:5V 30W",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Primary / Secondary": "48V : 5V",
+      "Power Rating": "30 VA",
+      "Turns Ratio": "9.6:1",
+      "Rated Secondary Current": "6 A",
+      "Isolation Voltage": "1.5 kVAC",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -13693,10 +14146,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "secondaryV": 5
     },
     "datasheetRatings": {
-      "Inductance": "600Ω ADSL",
+      "Primary / Secondary": "5V : 5V",
+      "Turns Ratio": "1:1",
+      "Isolation Voltage": "1.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -13769,10 +14222,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "secondaryV": 5
     },
     "datasheetRatings": {
-      "Inductance": "1:1 ISDN",
+      "Primary / Secondary": "5V : 5V",
+      "Turns Ratio": "1:1",
+      "Isolation Voltage": "1.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -13788,30 +14241,114 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "p1",
-        "name": "PRI 1",
-        "x": -35,
-        "y": -15,
+        "name": "TD+ (PRI 1)",
+        "x": -30,
+        "y": -25,
+        "pinType": "passive"
+      },
+      {
+        "id": "3",
+        "name": "TCT1",
+        "x": -30,
+        "y": -13,
         "pinType": "passive"
       },
       {
         "id": "p2",
-        "name": "PRI 2",
-        "x": -35,
-        "y": 15,
+        "name": "TD- (PRI 2)",
+        "x": -30,
+        "y": -1,
         "pinType": "passive"
       },
       {
-        "id": "s1",
-        "name": "SEC 1",
-        "x": 35,
-        "y": -15,
+        "id": "4",
+        "name": "NC1",
+        "x": -30,
+        "y": 11,
+        "pinType": "passive"
+      },
+      {
+        "id": "5",
+        "name": "NC2",
+        "x": -30,
+        "y": 23,
+        "pinType": "passive"
+      },
+      {
+        "id": "6",
+        "name": "RD+ (PRI 3)",
+        "x": -30,
+        "y": 35,
+        "pinType": "passive"
+      },
+      {
+        "id": "7",
+        "name": "RCT1",
+        "x": -30,
+        "y": 47,
+        "pinType": "passive"
+      },
+      {
+        "id": "8",
+        "name": "RD- (PRI 4)",
+        "x": -30,
+        "y": 59,
+        "pinType": "passive"
+      },
+      {
+        "id": "9",
+        "name": "RX- (SEC 4)",
+        "x": 30,
+        "y": -25,
+        "pinType": "passive"
+      },
+      {
+        "id": "10",
+        "name": "CT_RX",
+        "x": 30,
+        "y": -13,
+        "pinType": "passive"
+      },
+      {
+        "id": "11",
+        "name": "RX+ (SEC 3)",
+        "x": 30,
+        "y": -1,
+        "pinType": "passive"
+      },
+      {
+        "id": "12",
+        "name": "NC3",
+        "x": 30,
+        "y": 11,
+        "pinType": "passive"
+      },
+      {
+        "id": "13",
+        "name": "NC4",
+        "x": 30,
+        "y": 23,
         "pinType": "passive"
       },
       {
         "id": "s2",
-        "name": "SEC 2",
-        "x": 35,
-        "y": 15,
+        "name": "TX- (SEC 2)",
+        "x": 30,
+        "y": 35,
+        "pinType": "passive"
+      },
+      {
+        "id": "15",
+        "name": "CT_TX",
+        "x": 30,
+        "y": 47,
+        "pinType": "passive"
+      },
+      {
+        "id": "s1",
+        "name": "TX+ (SEC 1)",
+        "x": 30,
+        "y": 59,
         "pinType": "passive"
       }
     ]
@@ -13845,10 +14382,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "secondaryV": 5
     },
     "datasheetRatings": {
-      "Inductance": "T1/E1 Dual",
+      "Primary / Secondary": "5V : 5V",
+      "Turns Ratio": "1:1",
+      "Isolation Voltage": "1.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -13864,30 +14401,114 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "p1",
-        "name": "PRI 1",
-        "x": -35,
-        "y": -15,
+        "name": "TD+ (PRI 1)",
+        "x": -30,
+        "y": -25,
+        "pinType": "passive"
+      },
+      {
+        "id": "3",
+        "name": "TCT1",
+        "x": -30,
+        "y": -13,
         "pinType": "passive"
       },
       {
         "id": "p2",
-        "name": "PRI 2",
-        "x": -35,
-        "y": 15,
+        "name": "TD- (PRI 2)",
+        "x": -30,
+        "y": -1,
         "pinType": "passive"
       },
       {
-        "id": "s1",
-        "name": "SEC 1",
-        "x": 35,
-        "y": -15,
+        "id": "4",
+        "name": "NC1",
+        "x": -30,
+        "y": 11,
+        "pinType": "passive"
+      },
+      {
+        "id": "5",
+        "name": "NC2",
+        "x": -30,
+        "y": 23,
+        "pinType": "passive"
+      },
+      {
+        "id": "6",
+        "name": "RD+ (PRI 3)",
+        "x": -30,
+        "y": 35,
+        "pinType": "passive"
+      },
+      {
+        "id": "7",
+        "name": "RCT1",
+        "x": -30,
+        "y": 47,
+        "pinType": "passive"
+      },
+      {
+        "id": "8",
+        "name": "RD- (PRI 4)",
+        "x": -30,
+        "y": 59,
+        "pinType": "passive"
+      },
+      {
+        "id": "9",
+        "name": "RX- (SEC 4)",
+        "x": 30,
+        "y": -25,
+        "pinType": "passive"
+      },
+      {
+        "id": "10",
+        "name": "CT_RX",
+        "x": 30,
+        "y": -13,
+        "pinType": "passive"
+      },
+      {
+        "id": "11",
+        "name": "RX+ (SEC 3)",
+        "x": 30,
+        "y": -1,
+        "pinType": "passive"
+      },
+      {
+        "id": "12",
+        "name": "NC3",
+        "x": 30,
+        "y": 11,
+        "pinType": "passive"
+      },
+      {
+        "id": "13",
+        "name": "NC4",
+        "x": 30,
+        "y": 23,
         "pinType": "passive"
       },
       {
         "id": "s2",
-        "name": "SEC 2",
-        "x": 35,
-        "y": 15,
+        "name": "TX- (SEC 2)",
+        "x": 30,
+        "y": 35,
+        "pinType": "passive"
+      },
+      {
+        "id": "15",
+        "name": "CT_TX",
+        "x": 30,
+        "y": 47,
+        "pinType": "passive"
+      },
+      {
+        "id": "s1",
+        "name": "TX+ (SEC 1)",
+        "x": 30,
+        "y": 59,
         "pinType": "passive"
       }
     ]
@@ -13921,10 +14542,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "secondaryV": 5
     },
     "datasheetRatings": {
-      "Inductance": "1:1 2.5kV",
+      "Primary / Secondary": "5V : 5V",
+      "Turns Ratio": "1:1",
+      "Isolation Voltage": "1.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -13988,7 +14609,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/trans_rf_hf_power_match_1k5w.pdf",
     "simulationStatus": "behavioral",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_Toroid_D80mm_Chassis",
     "defaultValue": "12.5:50Ω 1.5kW",
     "defaultParams": {
@@ -13997,10 +14618,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "secondaryV": 200
     },
     "datasheetRatings": {
-      "Inductance": "12.5:50Ω 1.5kW",
+      "Primary / Secondary": "100V : 200V",
+      "Turns Ratio": "2:1",
+      "Isolation Voltage": "2.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -14073,10 +14694,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "secondaryV": 0.5
     },
     "datasheetRatings": {
-      "Inductance": "300Ω:75Ω 4:1",
+      "Primary / Secondary": "1V : 0.5V",
+      "Turns Ratio": "2:1",
+      "Isolation Voltage": "1.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -14149,10 +14770,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "secondaryV": 1.41
     },
     "datasheetRatings": {
-      "Inductance": "50:100Ω CPW",
+      "Primary / Secondary": "1V : 1.41V",
+      "Turns Ratio": "1.41:1",
+      "Isolation Voltage": "1.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -14216,7 +14837,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/trans_sp_crt_flyback_25kv.pdf",
     "simulationStatus": "behavioral",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_EI48_Chassis_Mount",
     "defaultValue": "120V:25kV",
     "defaultParams": {
@@ -14225,10 +14846,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "ratio": 0.0048
     },
     "datasheetRatings": {
-      "Inductance": "120V:25kV",
+      "Primary / Secondary": "120V : 25000V",
+      "Turns Ratio": "0.0048:1",
+      "Isolation Voltage": "2.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -14292,7 +14913,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/trans_sp_auto_ignition_coil_35kv.pdf",
     "simulationStatus": "behavioral",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_Toroid_D80mm_Chassis",
     "defaultValue": "12V:35kV",
     "defaultParams": {
@@ -14301,10 +14922,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "ratio": 0.00034
     },
     "datasheetRatings": {
-      "Inductance": "12V:35kV",
+      "Primary / Secondary": "12V : 35000V",
+      "Turns Ratio": "0.00034:1",
+      "Isolation Voltage": "1.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -14368,7 +14989,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/trans_sp_tesla_coil_resonant_sec.pdf",
     "simulationStatus": "behavioral",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Inductor_THT:L_Chassis_Mount_D50mm",
     "defaultValue": "10kV:200kV",
     "defaultParams": {
@@ -14377,10 +14998,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "ratio": 0.05
     },
     "datasheetRatings": {
-      "Inductance": "10kV:200kV",
+      "Primary / Secondary": "10000V : 200000V",
+      "Turns Ratio": "0.05:1",
+      "Isolation Voltage": "2.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -14444,7 +15065,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/trans_sp_neon_sign_nst_10kv.pdf",
     "simulationStatus": "behavioral",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_EI48_Chassis_Mount",
     "defaultValue": "230V:10kV 30mA",
     "defaultParams": {
@@ -14453,10 +15074,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "ratio": 0.023
     },
     "datasheetRatings": {
-      "Inductance": "230V:10kV 30mA",
+      "Primary / Secondary": "230V : 10000V",
+      "Turns Ratio": "0.023:1",
+      "Isolation Voltage": "2.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -14520,7 +15141,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/trans_sp_mot_microwave_2100v_1kw.pdf",
     "simulationStatus": "behavioral",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_EI48_Chassis_Mount",
     "defaultValue": "230V:2100V 1kW",
     "defaultParams": {
@@ -14529,10 +15150,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "ratio": 0.11
     },
     "datasheetRatings": {
-      "Inductance": "230V:2100V 1kW",
+      "Primary / Secondary": "230V : 2100V",
+      "Turns Ratio": "0.11:1",
+      "Isolation Voltage": "2.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -14605,10 +15226,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "ratio": 0.009
     },
     "datasheetRatings": {
-      "Inductance": "3V:330V",
+      "Primary / Secondary": "3V : 330V",
+      "Turns Ratio": "0.009:1",
+      "Isolation Voltage": "1.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -14681,10 +15302,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "ratio": 0.01
     },
     "datasheetRatings": {
-      "Inductance": "12V:1200V",
+      "Primary / Secondary": "12V : 1200V",
+      "Turns Ratio": "0.01:1",
+      "Isolation Voltage": "1.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -14748,7 +15369,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/trans_sp_rotary_radar_ct_slipring.pdf",
     "simulationStatus": "behavioral",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_Toroid_D80mm_Chassis",
     "defaultValue": "1:1 Rotary",
     "defaultParams": {
@@ -14757,10 +15378,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "secondaryV": 100
     },
     "datasheetRatings": {
-      "Inductance": "1:1 Rotary",
+      "Primary / Secondary": "100V : 100V",
+      "Turns Ratio": "1:1",
+      "Isolation Voltage": "2.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -14824,7 +15445,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/trans_sp_ev_wireless_charger_pad.pdf",
     "simulationStatus": "behavioral",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Inductor_THT:Coil_WPT_Qi_A11_D50mm",
     "defaultValue": "400V:400V 3.3kW",
     "defaultParams": {
@@ -14836,8 +15457,11 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "400V:400V 3.3kW",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Primary / Secondary": "400V : 400V",
+      "Power Rating": "3300 VA",
+      "Turns Ratio": "1:1",
+      "Rated Secondary Current": "8.25 A",
+      "Isolation Voltage": "2.5 kVAC",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -14901,7 +15525,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/trans_sp_submersible_underwater_pwr.pdf",
     "simulationStatus": "behavioral",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_Toroid_D80mm_Chassis",
     "defaultValue": "230V:24V 500VA",
     "defaultParams": {
@@ -14913,8 +15537,11 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "230V:24V 500VA",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Primary / Secondary": "230V : 24V",
+      "Power Rating": "500 VA",
+      "Turns Ratio": "9.58:1",
+      "Rated Secondary Current": "20.83 A",
+      "Isolation Voltage": "2.5 kVAC",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -14978,7 +15605,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/trans_sp_cryogenic_superconducting_trans.pdf",
     "simulationStatus": "behavioral",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_Toroid_D80mm_Chassis",
     "defaultValue": "10kV:400V 1MVA",
     "defaultParams": {
@@ -14990,8 +15617,11 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "10kV:400V 1MVA",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Primary / Secondary": "10000V : 400V",
+      "Power Rating": "1000000 VA",
+      "Turns Ratio": "25:1",
+      "Rated Secondary Current": "2500 A",
+      "Isolation Voltage": "2.5 kVAC",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -15055,7 +15685,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/trans_sp_lvdt_position_transducer.pdf",
     "simulationStatus": "behavioral",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Connector_Wire:TerminalBlock_2P_P5.08mm",
     "defaultValue": "LVDT ±25mm",
     "defaultParams": {
@@ -15064,10 +15694,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "ratio": 1
     },
     "datasheetRatings": {
-      "Inductance": "LVDT ±25mm",
+      "Primary / Secondary": "3V : 3V",
+      "Turns Ratio": "1:1",
+      "Isolation Voltage": "1.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -15131,7 +15761,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/trans_sp_rvdt_angular_transducer.pdf",
     "simulationStatus": "behavioral",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Connector_Wire:TerminalBlock_2P_P5.08mm",
     "defaultValue": "RVDT ±60°",
     "defaultParams": {
@@ -15140,10 +15770,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "ratio": 1
     },
     "datasheetRatings": {
-      "Inductance": "RVDT ±60°",
+      "Primary / Secondary": "3V : 3V",
+      "Turns Ratio": "1:1",
+      "Isolation Voltage": "1.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -15207,7 +15837,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/rct_line_vfd_input_line_3pct_25a.pdf",
     "simulationStatus": "full_mna",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_EI48_Chassis_Mount",
     "defaultValue": "3% 25A 415V",
     "defaultParams": {
@@ -15218,8 +15848,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "3% 25A 415V",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "25 A",
+      "DC Resistance (DCR)": "0.04 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -15269,7 +15899,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/rct_line_vfd_input_line_5pct_50a.pdf",
     "simulationStatus": "full_mna",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_EI48_Chassis_Mount",
     "defaultValue": "5% 50A 415V",
     "defaultParams": {
@@ -15280,8 +15910,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "5% 50A 415V",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "50 A",
+      "DC Resistance (DCR)": "0.02 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -15331,7 +15961,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/rct_line_vfd_output_load_reactor.pdf",
     "simulationStatus": "full_mna",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_EI48_Chassis_Mount",
     "defaultValue": "Output 35A",
     "defaultParams": {
@@ -15342,8 +15972,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "Output 35A",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "35 A",
+      "DC Resistance (DCR)": "0.03 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -15393,7 +16023,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/rct_line_sine_wave_filter_reactor.pdf",
     "simulationStatus": "full_mna",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_EI48_Chassis_Mount",
     "defaultValue": "Sine Filter 40A",
     "defaultParams": {
@@ -15404,8 +16034,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "Sine Filter 40A",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "40 A",
+      "DC Resistance (DCR)": "0.025 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -15455,7 +16085,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/rct_line_dc_link_choke_inverter.pdf",
     "simulationStatus": "full_mna",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_EI48_Chassis_Mount",
     "defaultValue": "1.2mH 60A",
     "defaultParams": {
@@ -15466,8 +16096,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "1.2mH 60A",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "60 A",
+      "DC Resistance (DCR)": "0.015 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -15517,7 +16147,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/rct_line_detuning_reactor_7pct_189hz.pdf",
     "simulationStatus": "full_mna",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_EI48_Chassis_Mount",
     "defaultValue": "7% 50kvar",
     "defaultParams": {
@@ -15528,8 +16158,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "7% 50kvar",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "72 A",
+      "DC Resistance (DCR)": "0.012 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -15579,7 +16209,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/rct_line_detuning_reactor_14pct_134hz.pdf",
     "simulationStatus": "full_mna",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_EI48_Chassis_Mount",
     "defaultValue": "14% 25kvar",
     "defaultParams": {
@@ -15590,8 +16220,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "14% 25kvar",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "36 A",
+      "DC Resistance (DCR)": "0.02 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -15641,7 +16271,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/rct_line_current_limit_bus_reactor.pdf",
     "simulationStatus": "full_mna",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Inductor_THT:L_Chassis_Mount_D50mm",
     "defaultValue": "100µH 500A",
     "defaultParams": {
@@ -15652,8 +16282,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "100µH 500A",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "500 A",
+      "DC Resistance (DCR)": "0.001 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -15703,7 +16333,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/rct_line_shunt_reactor_hv_trans.pdf",
     "simulationStatus": "full_mna",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_EI48_Chassis_Mount",
     "defaultValue": "50MVAR 132kV",
     "defaultParams": {
@@ -15714,8 +16344,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "50MVAR 132kV",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "200 A",
+      "DC Resistance (DCR)": "0.5 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -15765,7 +16395,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/rct_line_petersen_coil_arc_suppress.pdf",
     "simulationStatus": "full_mna",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_EI48_Chassis_Mount",
     "defaultValue": "11kV Tunable",
     "defaultParams": {
@@ -15776,8 +16406,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "11kV Tunable",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "50 A",
+      "DC Resistance (DCR)": "2 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -15827,7 +16457,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/rct_pwr_neutral_grounding_reactor.pdf",
     "simulationStatus": "full_mna",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_EI48_Chassis_Mount",
     "defaultValue": "0.5Ω 1000A",
     "defaultParams": {
@@ -15838,8 +16468,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "0.5Ω 1000A",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "1000 A",
+      "DC Resistance (DCR)": "0.02 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -15889,7 +16519,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/rct_pwr_hvdc_smoothing_reactor.pdf",
     "simulationStatus": "full_mna",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_EI48_Chassis_Mount",
     "defaultValue": "100mH 2kA",
     "defaultParams": {
@@ -15900,8 +16530,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "100mH 2kA",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "2000 A",
+      "DC Resistance (DCR)": "0.05 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -15951,7 +16581,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/rct_pwr_tcr_static_var_compensator.pdf",
     "simulationStatus": "full_mna",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_EI48_Chassis_Mount",
     "defaultValue": "20MVAR TCR",
     "defaultParams": {
@@ -15962,8 +16592,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "20MVAR TCR",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "500 A",
+      "DC Resistance (DCR)": "0.04 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -16013,7 +16643,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/rct_pwr_damping_reactor_cap_inrush.pdf",
     "simulationStatus": "full_mna",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Inductor_THT:L_Chassis_Mount_D50mm",
     "defaultValue": "50µH 300A",
     "defaultParams": {
@@ -16024,8 +16654,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "50µH 300A",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "300 A",
+      "DC Resistance (DCR)": "0.005 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -16075,7 +16705,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/rct_pwr_air_core_water_cooled_1ka.pdf",
     "simulationStatus": "full_mna",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Inductor_THT:L_Chassis_Mount_D50mm",
     "defaultValue": "200µH 1000A",
     "defaultParams": {
@@ -16086,8 +16716,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "200µH 1000A",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "1000 A",
+      "DC Resistance (DCR)": "0.001 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -16137,7 +16767,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/rct_pwr_mcsr_controllable_shunt.pdf",
     "simulationStatus": "full_mna",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_EI48_Chassis_Mount",
     "defaultValue": "25MVAR MCSR",
     "defaultParams": {
@@ -16148,8 +16778,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "25MVAR MCSR",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "300 A",
+      "DC Resistance (DCR)": "0.06 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -16199,7 +16829,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/rct_pwr_saturated_core_fcl_reactor.pdf",
     "simulationStatus": "full_mna",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_EI48_Chassis_Mount",
     "defaultValue": "FCL 11kV 2kA",
     "defaultParams": {
@@ -16210,8 +16840,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "FCL 11kV 2kA",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "2000 A",
+      "DC Resistance (DCR)": "0.01 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -16261,7 +16891,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/rct_pwr_statcom_filter_reactor.pdf",
     "simulationStatus": "full_mna",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_EI48_Chassis_Mount",
     "defaultValue": "5mH 150A",
     "defaultParams": {
@@ -16272,8 +16902,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "5mH 150A",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "150 A",
+      "DC Resistance (DCR)": "0.018 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -16323,7 +16953,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/rct_pwr_smes_cryo_energy_storage.pdf",
     "simulationStatus": "full_mna",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_Toroid_D80mm_Chassis",
     "defaultValue": "10H 5kA SMES",
     "defaultParams": {
@@ -16334,8 +16964,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "10H 5kA SMES",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "5000 A",
+      "DC Resistance (DCR)": "0 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -16385,7 +17015,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/rct_sp_plasma_pinch_tokamak_coil.pdf",
     "simulationStatus": "full_mna",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Inductor_THT:L_Chassis_Mount_D50mm",
     "defaultValue": "50µH 50kA",
     "defaultParams": {
@@ -16396,8 +17026,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "50µH 50kA",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "50000 A",
+      "DC Resistance (DCR)": "0.0001 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -16447,7 +17077,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/rct_sp_induction_melting_furnace.pdf",
     "simulationStatus": "full_mna",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Inductor_THT:L_Chassis_Mount_D50mm",
     "defaultValue": "30µH 2500A",
     "defaultParams": {
@@ -16458,8 +17088,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "30µH 2500A",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "2500 A",
+      "DC Resistance (DCR)": "0.0005 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -16509,7 +17139,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/rct_sp_magnetic_pulse_forming_coil.pdf",
     "simulationStatus": "full_mna",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Inductor_THT:L_Chassis_Mount_D50mm",
     "defaultValue": "5µH 100kA",
     "defaultParams": {
@@ -16520,8 +17150,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "5µH 100kA",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "100000 A",
+      "DC Resistance (DCR)": "0.0001 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -16571,7 +17201,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/rct_sp_hgms_magnetic_separator.pdf",
     "simulationStatus": "full_mna",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_EI48_Chassis_Mount",
     "defaultValue": "15mH 200A",
     "defaultParams": {
@@ -16582,8 +17212,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "15mH 200A",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "200 A",
+      "DC Resistance (DCR)": "0.02 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -16633,7 +17263,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/rct_sp_eddy_current_brake_coil.pdf",
     "simulationStatus": "full_mna",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_EI48_Chassis_Mount",
     "defaultValue": "25mH 120A",
     "defaultParams": {
@@ -16644,8 +17274,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "25mH 120A",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "120 A",
+      "DC Resistance (DCR)": "0.08 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -16695,7 +17325,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/rct_sp_ems_steel_casting_stirrer.pdf",
     "simulationStatus": "full_mna",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Transformer_THT:Transformer_EI48_Chassis_Mount",
     "defaultValue": "80mH 300A",
     "defaultParams": {
@@ -16706,8 +17336,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "80mH 300A",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "300 A",
+      "DC Resistance (DCR)": "0.05 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -16757,7 +17387,7 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/rct_sp_mhd_channel_drive_reactor.pdf",
     "simulationStatus": "full_mna",
     "packageType": "Chassis",
-    "mountingType": "THT",
+    "mountingType": "Chassis",
     "footprint": "Inductor_THT:L_Chassis_Mount_D50mm",
     "defaultValue": "10mH 800A",
     "defaultParams": {
@@ -16768,8 +17398,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetRatings": {
       "Inductance": "10mH 800A",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
+      "Rated Current (Irms)": "800 A",
+      "DC Resistance (DCR)": "0.008 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -16828,10 +17458,11 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "curieTempC": 215
     },
     "datasheetRatings": {
-      "Inductance": "PC40 Core",
+      "Core / Material": "PC40 Core",
+      "Initial Permeability (µi)": "2300",
+      "Saturation Flux (Bsat)": "0.51 T",
+      "Curie Temperature": "215 °C",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -16890,10 +17521,11 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "curieTempC": 130
     },
     "datasheetRatings": {
-      "Inductance": "3E25 Core",
+      "Core / Material": "3E25 Core",
+      "Initial Permeability (µi)": "6000",
+      "Saturation Flux (Bsat)": "0.38 T",
+      "Curie Temperature": "130 °C",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -16952,10 +17584,11 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "curieTempC": 200
     },
     "datasheetRatings": {
-      "Inductance": "3F3 Core",
+      "Core / Material": "3F3 Core",
+      "Initial Permeability (µi)": "2000",
+      "Saturation Flux (Bsat)": "0.44 T",
+      "Curie Temperature": "200 °C",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -17014,10 +17647,11 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "curieTempC": 130
     },
     "datasheetRatings": {
-      "Inductance": "#43 Ferrite",
+      "Core / Material": "#43 Ferrite",
+      "Initial Permeability (µi)": "800",
+      "Saturation Flux (Bsat)": "0.29 T",
+      "Curie Temperature": "130 °C",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -17076,10 +17710,11 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "curieTempC": 300
     },
     "datasheetRatings": {
-      "Inductance": "#61 Ferrite",
+      "Core / Material": "#61 Ferrite",
+      "Initial Permeability (µi)": "125",
+      "Saturation Flux (Bsat)": "0.24 T",
+      "Curie Temperature": "300 °C",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -17138,10 +17773,11 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "curieTempC": 450
     },
     "datasheetRatings": {
-      "Inductance": "#67 Ferrite",
+      "Core / Material": "#67 Ferrite",
+      "Initial Permeability (µi)": "40",
+      "Saturation Flux (Bsat)": "0.3 T",
+      "Curie Temperature": "450 °C",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -17200,10 +17836,11 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "curieTempC": 160
     },
     "datasheetRatings": {
-      "Inductance": "MgZn Core",
+      "Core / Material": "MgZn Core",
+      "Initial Permeability (µi)": "600",
+      "Saturation Flux (Bsat)": "0.35 T",
+      "Curie Temperature": "160 °C",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -17262,10 +17899,11 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "curieTempC": 220
     },
     "datasheetRatings": {
-      "Inductance": "WPT Plate",
+      "Core / Material": "WPT Plate",
+      "Initial Permeability (µi)": "3000",
+      "Saturation Flux (Bsat)": "0.48 T",
+      "Curie Temperature": "220 °C",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -17314,8 +17952,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "manufacturerPartNumber": "CORE_FE-109",
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/core_fe_emi_absorber_sheet_sheet.pdf",
     "simulationStatus": "full_mna",
-    "packageType": "Module",
-    "mountingType": "THT",
+    "packageType": "SMD",
+    "mountingType": "SMD",
     "footprint": "Inductor_SMD:L_10.0x10.0mm_H4.0mm",
     "defaultValue": "EMI Sheet",
     "defaultParams": {
@@ -17324,10 +17962,11 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "curieTempC": 100
     },
     "datasheetRatings": {
-      "Inductance": "EMI Sheet",
+      "Core / Material": "EMI Sheet",
+      "Initial Permeability (µi)": "120",
+      "Saturation Flux (Bsat)": "0.15 T",
+      "Curie Temperature": "100 °C",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -17385,10 +18024,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "bSatTesla": 1.2
     },
     "datasheetRatings": {
-      "Inductance": "#2 Red Core",
+      "Core / Material": "#2 Red Core",
+      "Initial Permeability (µi)": "10",
+      "Saturation Flux (Bsat)": "1.2 T",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -17446,10 +18085,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "bSatTesla": 1.1
     },
     "datasheetRatings": {
-      "Inductance": "#6 Yellow Core",
+      "Core / Material": "#6 Yellow Core",
+      "Initial Permeability (µi)": "8.5",
+      "Saturation Flux (Bsat)": "1.1 T",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -17507,10 +18146,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "bSatTesla": 1
     },
     "datasheetRatings": {
-      "Inductance": "#10 Black Core",
+      "Core / Material": "#10 Black Core",
+      "Initial Permeability (µi)": "6",
+      "Saturation Flux (Bsat)": "1 T",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -17568,10 +18207,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "bSatTesla": 1.4
     },
     "datasheetRatings": {
-      "Inductance": "#26 Yellow/White",
+      "Core / Material": "#26 Yellow/White",
+      "Initial Permeability (µi)": "75",
+      "Saturation Flux (Bsat)": "1.4 T",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -17629,10 +18268,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "bSatTesla": 1.35
     },
     "datasheetRatings": {
-      "Inductance": "#52 Blue/Green",
+      "Core / Material": "#52 Blue/Green",
+      "Initial Permeability (µi)": "75",
+      "Saturation Flux (Bsat)": "1.35 T",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -17690,10 +18329,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "bSatTesla": 1.4
     },
     "datasheetRatings": {
-      "Inductance": "#40 Green/Yellow",
+      "Core / Material": "#40 Green/Yellow",
+      "Initial Permeability (µi)": "60",
+      "Saturation Flux (Bsat)": "1.4 T",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -17751,10 +18390,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "bSatTesla": 1.3
     },
     "datasheetRatings": {
-      "Inductance": "#18 Green/Red",
+      "Core / Material": "#18 Green/Red",
+      "Initial Permeability (µi)": "55",
+      "Saturation Flux (Bsat)": "1.3 T",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -17812,10 +18451,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "bSatTesla": 1.7
     },
     "datasheetRatings": {
-      "Inductance": "Somaloy 700",
+      "Core / Material": "Somaloy 700",
+      "Initial Permeability (µi)": "350",
+      "Saturation Flux (Bsat)": "1.7 T",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -17864,8 +18503,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "manufacturerPartNumber": "CORE_PI-109",
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/core_pi_ultrafine_carbonyl_powder.pdf",
     "simulationStatus": "full_mna",
-    "packageType": "Module",
-    "mountingType": "THT",
+    "packageType": "SMD",
+    "mountingType": "SMD",
     "footprint": "Inductor_SMD:L_10.0x10.0mm_H4.0mm",
     "defaultValue": "Carbonyl Grade E",
     "defaultParams": {
@@ -17873,10 +18512,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "bSatTesla": 1.6
     },
     "datasheetRatings": {
-      "Inductance": "Carbonyl Grade E",
+      "Core / Material": "Carbonyl Grade E",
+      "Initial Permeability (µi)": "45",
+      "Saturation Flux (Bsat)": "1.6 T",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -17925,8 +18564,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "manufacturerPartNumber": "CORE_PI-110",
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/core_pi_composite_iron_resin_matrix.pdf",
     "simulationStatus": "full_mna",
-    "packageType": "Module",
-    "mountingType": "THT",
+    "packageType": "SMD",
+    "mountingType": "SMD",
     "footprint": "Inductor_SMD:L_15.0x15.0mm_H10.0mm",
     "defaultValue": "Composite Matrix",
     "defaultParams": {
@@ -17934,10 +18573,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "bSatTesla": 1.5
     },
     "datasheetRatings": {
-      "Inductance": "Composite Matrix",
+      "Core / Material": "Composite Matrix",
+      "Initial Permeability (µi)": "30",
+      "Saturation Flux (Bsat)": "1.5 T",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -17995,10 +18634,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "bSatTesla": 1.05
     },
     "datasheetRatings": {
-      "Inductance": "Sendust µ=125",
+      "Core / Material": "Sendust µ=125",
+      "Initial Permeability (µi)": "125",
+      "Saturation Flux (Bsat)": "1.05 T",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -18056,10 +18695,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "bSatTesla": 1.5
     },
     "datasheetRatings": {
-      "Inductance": "High Flux µ=160",
+      "Core / Material": "High Flux µ=160",
+      "Initial Permeability (µi)": "160",
+      "Saturation Flux (Bsat)": "1.5 T",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -18117,10 +18756,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "bSatTesla": 0.8
     },
     "datasheetRatings": {
-      "Inductance": "MPP µ=125",
+      "Core / Material": "MPP µ=125",
+      "Initial Permeability (µi)": "125",
+      "Saturation Flux (Bsat)": "0.8 T",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -18178,10 +18817,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "bSatTesla": 1.6
     },
     "datasheetRatings": {
-      "Inductance": "Mega Flux µ=60",
+      "Core / Material": "Mega Flux µ=60",
+      "Initial Permeability (µi)": "60",
+      "Saturation Flux (Bsat)": "1.6 T",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -18239,10 +18878,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "bSatTesla": 2.03
     },
     "datasheetRatings": {
-      "Inductance": "CRGO M6 Steel",
+      "Core / Material": "CRGO M6 Steel",
+      "Initial Permeability (µi)": "15000",
+      "Saturation Flux (Bsat)": "2.03 T",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -18300,10 +18939,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "bSatTesla": 1.75
     },
     "datasheetRatings": {
-      "Inductance": "CRNGO Steel",
+      "Core / Material": "CRNGO Steel",
+      "Initial Permeability (µi)": "8000",
+      "Saturation Flux (Bsat)": "1.75 T",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -18361,10 +19000,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "bSatTesla": 1.56
     },
     "datasheetRatings": {
-      "Inductance": "Metglas 2605",
+      "Core / Material": "Metglas 2605",
+      "Initial Permeability (µi)": "45000",
+      "Saturation Flux (Bsat)": "1.56 T",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -18422,10 +19061,10 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "bSatTesla": 1.25
     },
     "datasheetRatings": {
-      "Inductance": "Nanocrystal µ=100k",
+      "Core / Material": "Nanocrystal µ=100k",
+      "Initial Permeability (µi)": "100000",
+      "Saturation Flux (Bsat)": "1.25 T",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -18484,10 +19123,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "hMm": 7.9
     },
     "datasheetRatings": {
-      "Inductance": "Toroid T94",
+      "Core / Material": "Toroid T94",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -18546,10 +19183,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "depthMm": 8
     },
     "datasheetRatings": {
-      "Inductance": "EE16 Core",
+      "Core / Material": "EE16 Core",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -18608,10 +19243,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "depthMm": 15
     },
     "datasheetRatings": {
-      "Inductance": "EI30 Core",
+      "Core / Material": "EI30 Core",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -18660,8 +19293,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "manufacturerPartNumber": "GEOM-104",
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/geom_efd_core_efd25.pdf",
     "simulationStatus": "full_mna",
-    "packageType": "Module",
-    "mountingType": "THT",
+    "packageType": "SMD",
+    "mountingType": "SMD",
     "footprint": "Transformer_SMD:Transformer_EFD25_SMD_10Pin",
     "defaultValue": "EFD25 Core",
     "defaultParams": {
@@ -18670,10 +19303,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "depthMm": 9.1
     },
     "datasheetRatings": {
-      "Inductance": "EFD25 Core",
+      "Core / Material": "EFD25 Core",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -18732,10 +19363,9 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "depthMm": 21
     },
     "datasheetRatings": {
-      "Inductance": "ETD34 Core",
+      "Specification": "ETD34 Core",
+      "Isolation Voltage": "1.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -18798,8 +19428,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "manufacturerPartNumber": "GEOM-106",
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/geom_epc_core_epc19.pdf",
     "simulationStatus": "full_mna",
-    "packageType": "Module",
-    "mountingType": "THT",
+    "packageType": "SMD",
+    "mountingType": "SMD",
     "footprint": "Transformer_SMD:Transformer_EFD25_SMD_10Pin",
     "defaultValue": "EPC19 Core",
     "defaultParams": {
@@ -18808,10 +19438,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "depthMm": 6
     },
     "datasheetRatings": {
-      "Inductance": "EPC19 Core",
+      "Core / Material": "EPC19 Core",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -18870,10 +19498,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "depthMm": 19
     },
     "datasheetRatings": {
-      "Inductance": "PQ2620 Core",
+      "Core / Material": "PQ2620 Core",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -18932,10 +19558,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "depthMm": 10.8
     },
     "datasheetRatings": {
-      "Inductance": "RM8 Core",
+      "Core / Material": "RM8 Core",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -18993,10 +19617,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "hMm": 16.1
     },
     "datasheetRatings": {
-      "Inductance": "P26/16 Pot",
+      "Core / Material": "P26/16 Pot",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -19045,8 +19667,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "manufacturerPartNumber": "GEOM-110",
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/geom_ep_core_ep13.pdf",
     "simulationStatus": "full_mna",
-    "packageType": "Module",
-    "mountingType": "THT",
+    "packageType": "SMD",
+    "mountingType": "SMD",
     "footprint": "Transformer_SMD:Transformer_GDT_SMD_6Pin_9x8mm",
     "defaultValue": "EP13 Core",
     "defaultParams": {
@@ -19055,10 +19677,9 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "depthMm": 8.8
     },
     "datasheetRatings": {
-      "Inductance": "EP13 Core",
+      "Specification": "EP13 Core",
+      "Isolation Voltage": "1.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -19131,10 +19752,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "depthMm": 11.4
     },
     "datasheetRatings": {
-      "Inductance": "ER28 Core",
+      "Core / Material": "ER28 Core",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -19193,10 +19812,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "depthMm": 30
     },
     "datasheetRatings": {
-      "Inductance": "UU93 Core",
+      "Core / Material": "UU93 Core",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -19255,10 +19872,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "depthMm": 13
     },
     "datasheetRatings": {
-      "Inductance": "UI39 Core",
+      "Core / Material": "UI39 Core",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -19307,8 +19922,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "manufacturerPartNumber": "GEOM-114",
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/geom_planar_ee_pe18.pdf",
     "simulationStatus": "full_mna",
-    "packageType": "Module",
-    "mountingType": "THT",
+    "packageType": "SMD",
+    "mountingType": "SMD",
     "footprint": "Transformer_SMD:Transformer_Planar_EE18_SMD",
     "defaultValue": "PE18 Core",
     "defaultParams": {
@@ -19317,10 +19932,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "depthMm": 4
     },
     "datasheetRatings": {
-      "Inductance": "PE18 Core",
+      "Core / Material": "PE18 Core",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -19369,8 +19982,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "manufacturerPartNumber": "GEOM-115",
     "datasheetUrl": "https://www.eihouseindia.in/datasheets/magnetics/geom_planar_ei_pei22.pdf",
     "simulationStatus": "full_mna",
-    "packageType": "Module",
-    "mountingType": "THT",
+    "packageType": "SMD",
+    "mountingType": "SMD",
     "footprint": "Transformer_SMD:Transformer_Planar_EE18_SMD",
     "defaultValue": "PEI22 Core",
     "defaultParams": {
@@ -19379,10 +19992,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "depthMm": 5
     },
     "datasheetRatings": {
-      "Inductance": "PEI22 Core",
+      "Core / Material": "PEI22 Core",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -19440,10 +20051,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "hMm": 10.5
     },
     "datasheetRatings": {
-      "Inductance": "PK0810 Drum",
+      "Core / Material": "PK0810 Drum",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -19501,10 +20110,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "lMm": 30
     },
     "datasheetRatings": {
-      "Inductance": "Rod D10x30",
+      "Core / Material": "Rod D10x30",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -19563,10 +20170,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "lMm": 6
     },
     "datasheetRatings": {
-      "Inductance": "Tube D3.5x6",
+      "Core / Material": "Tube D3.5x6",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -19625,10 +20230,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "depthMm": 14
     },
     "datasheetRatings": {
-      "Inductance": "Binocular Core",
+      "Core / Material": "Binocular Core",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -19687,10 +20290,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "depthMm": 25
     },
     "datasheetRatings": {
-      "Inductance": "C-Core C25",
+      "Core / Material": "C-Core C25",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -19748,10 +20349,9 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "odMm": 32
     },
     "datasheetRatings": {
-      "Inductance": "Split Clamp",
+      "Specification": "Split Clamp",
+      "Isolation Voltage": "1.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -19824,10 +20424,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "hMm": 1.5
     },
     "datasheetRatings": {
-      "Inductance": "Tile 50x50mm",
+      "Core / Material": "Tile 50x50mm",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -19885,10 +20483,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "pinPitchMm": 3.8
     },
     "datasheetRatings": {
-      "Inductance": "EE16 Bobbin",
+      "Core / Material": "EE16 Bobbin",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -19946,10 +20542,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "pinPitchMm": 5
     },
     "datasheetRatings": {
-      "Inductance": "ETD34 Bobbin",
+      "Core / Material": "ETD34 Bobbin",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -20007,10 +20601,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "pinPitchMm": 2.54
     },
     "datasheetRatings": {
-      "Inductance": "EFD25 SMD Bobbin",
+      "Core / Material": "EFD25 SMD Bobbin",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -20068,10 +20660,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "isolationV": 3000
     },
     "datasheetRatings": {
-      "Inductance": "ET20 Sectional",
+      "Core / Material": "ET20 Sectional",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -20128,10 +20718,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "material": "Stainless Steel"
     },
     "datasheetRatings": {
-      "Inductance": "ETD34 Clip",
+      "Core / Material": "ETD34 Clip",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -20189,10 +20777,9 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "tempMaxC": 180
     },
     "datasheetRatings": {
-      "Inductance": "Kapton 12mm",
+      "Specification": "Kapton 12mm",
+      "Isolation Voltage": "1.5 kVAC",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -20264,10 +20851,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "breakdownV": 4000
     },
     "datasheetRatings": {
-      "Inductance": "Margin Tape 3mm",
+      "Core / Material": "Margin Tape 3mm",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -20325,10 +20910,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "breakdownV": 6000
     },
     "datasheetRatings": {
-      "Inductance": "TIW-B 0.35mm",
+      "Core / Material": "TIW-B 0.35mm",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -20387,10 +20970,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "maxFreqKhz": 500
     },
     "datasheetRatings": {
-      "Inductance": "Litz 100x0.05",
+      "Core / Material": "Litz 100x0.05",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {
@@ -20448,10 +21029,8 @@ export const INDUCTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "dielectricStrengthKvMm": 25
     },
     "datasheetRatings": {
-      "Inductance": "Varnish UL94-V0",
+      "Core / Material": "Varnish UL94-V0",
       "Tolerance": "±10%",
-      "Rated Current (Irms)": "1.0 A",
-      "DC Resistance (DCR)": "0.10 Ω",
       "Operating Temp": "-40°C to +125°C"
     },
     "cad3dDescriptor": {

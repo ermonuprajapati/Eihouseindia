@@ -21,6 +21,7 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.seielect.com/catalog/sei-rc.pdf",
     "simulationStatus": "full_mna",
     "packageType": "THT",
+    "mountingType": "THT",
     "defaultValue": "10kΩ",
     "defaultParams": {
       "resistance": 10000,
@@ -94,6 +95,7 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.seielect.com/catalog/sei-rc.pdf",
     "simulationStatus": "full_mna",
     "packageType": "THT",
+    "mountingType": "THT",
     "defaultValue": "470kΩ",
     "defaultParams": {
       "resistance": 470000,
@@ -165,6 +167,7 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.yageo.com/upload/products/datasheet/r_cfr_1.pdf",
     "simulationStatus": "full_mna",
     "packageType": "THT",
+    "mountingType": "THT",
     "defaultValue": "10kΩ",
     "defaultParams": {
       "resistance": 10000,
@@ -237,6 +240,7 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.yageo.com/upload/products/datasheet/r_cfr_1.pdf",
     "simulationStatus": "full_mna",
     "packageType": "THT",
+    "mountingType": "THT",
     "defaultValue": "1kΩ",
     "defaultParams": {
       "resistance": 1000,
@@ -308,6 +312,7 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.vishay.com/docs/28724/mrs16m25.pdf",
     "simulationStatus": "full_mna",
     "packageType": "THT",
+    "mountingType": "THT",
     "defaultValue": "10kΩ",
     "defaultParams": {
       "resistance": 10000,
@@ -380,6 +385,7 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.vishay.com/docs/31018/cmfind.pdf",
     "simulationStatus": "full_mna",
     "packageType": "THT",
+    "mountingType": "THT",
     "defaultValue": "100kΩ",
     "defaultParams": {
       "resistance": 100000,
@@ -453,6 +459,7 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.vishay.com/docs/28713/melfprof.pdf",
     "simulationStatus": "full_mna",
     "packageType": "SMD",
+    "mountingType": "SMD",
     "defaultValue": "10kΩ",
     "defaultParams": {
       "resistance": 10000,
@@ -519,6 +526,7 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.vishay.com/docs/28730/pr010203.pdf",
     "simulationStatus": "full_mna",
     "packageType": "THT",
+    "mountingType": "THT",
     "defaultValue": "10kΩ",
     "defaultParams": {
       "resistance": 10000,
@@ -591,6 +599,7 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.vishay.com/docs/28730/pr010203.pdf",
     "simulationStatus": "full_mna",
     "packageType": "THT",
+    "mountingType": "THT",
     "defaultValue": "100Ω",
     "defaultParams": {
       "resistance": 100,
@@ -662,6 +671,7 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.vishay.com/docs/28730/pr010203.pdf",
     "simulationStatus": "full_mna",
     "packageType": "THT",
+    "mountingType": "THT",
     "defaultValue": "470Ω",
     "defaultParams": {
       "resistance": 470,
@@ -733,6 +743,7 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.yageo.com/upload/products/datasheet/r_rc0402_7.pdf",
     "simulationStatus": "full_mna",
     "packageType": "SMD",
+    "mountingType": "SMD",
     "defaultValue": "10kΩ",
     "defaultParams": {
       "resistance": 10000,
@@ -800,6 +811,7 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.yageo.com/upload/products/datasheet/r_rc0603_7.pdf",
     "simulationStatus": "full_mna",
     "packageType": "SMD",
+    "mountingType": "SMD",
     "defaultValue": "10kΩ",
     "defaultParams": {
       "resistance": 10000,
@@ -867,6 +879,7 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.yageo.com/upload/products/datasheet/r_rc0805_7.pdf",
     "simulationStatus": "full_mna",
     "packageType": "SMD",
+    "mountingType": "SMD",
     "defaultValue": "10kΩ",
     "defaultParams": {
       "resistance": 10000,
@@ -935,6 +948,7 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.yageo.com/upload/products/datasheet/r_rc0805_7.pdf",
     "simulationStatus": "full_mna",
     "packageType": "SMD",
+    "mountingType": "SMD",
     "defaultValue": "0Ω",
     "defaultParams": {
       "resistance": 0.005,
@@ -1000,6 +1014,7 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.yageo.com/upload/products/datasheet/r_rc1206_7.pdf",
     "simulationStatus": "full_mna",
     "packageType": "SMD",
+    "mountingType": "SMD",
     "defaultValue": "1kΩ",
     "defaultParams": {
       "resistance": 1000,
@@ -1068,6 +1083,7 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.vishay.com/docs/28758/tnpw_e3.pdf",
     "simulationStatus": "full_mna",
     "packageType": "SMD",
+    "mountingType": "SMD",
     "defaultValue": "10kΩ",
     "defaultParams": {
       "resistance": 10000,
@@ -1136,6 +1152,7 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://vpgfoil.com/docs/63060/zseries.pdf",
     "simulationStatus": "full_mna",
     "packageType": "THT",
+    "mountingType": "THT",
     "defaultValue": "10kΩ",
     "defaultParams": {
       "resistance": 10000,
@@ -1204,6 +1221,7 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "http://www.royalohm.com/pdf/cement_wirewound.pdf",
     "simulationStatus": "full_mna",
     "packageType": "THT",
+    "mountingType": "THT",
     "defaultValue": "10Ω",
     "defaultParams": {
       "resistance": 10,
@@ -1271,6 +1289,7 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.arcolresistors.com/wp-content/uploads/2018/10/HS-Datasheet.pdf",
     "simulationStatus": "full_mna",
     "packageType": "Chassis",
+    "mountingType": "Chassis",
     "defaultValue": "8Ω",
     "defaultParams": {
       "resistance": 8,
@@ -1339,6 +1358,7 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.vishay.com/docs/30100/wsl.pdf",
     "simulationStatus": "full_mna",
     "packageType": "SMD",
+    "mountingType": "SMD",
     "defaultValue": "10mΩ",
     "defaultParams": {
       "resistance": 0.01,
@@ -1406,6 +1426,7 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.vishay.com/docs/30166/wsk2512.pdf",
     "simulationStatus": "full_mna",
     "packageType": "SMD",
+    "mountingType": "SMD",
     "defaultValue": "5mΩ",
     "defaultParams": {
       "resistance": 0.005,
@@ -1434,28 +1455,28 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       {
         "id": "1",
         "name": "Force+",
-        "x": -35,
+        "x": 35,
         "y": -10,
         "pinType": "passive"
       },
       {
         "id": "2",
         "name": "Sense+",
-        "x": -15,
+        "x": 15,
         "y": 10,
         "pinType": "passive"
       },
       {
         "id": "3",
         "name": "Sense-",
-        "x": 15,
+        "x": -15,
         "y": 10,
         "pinType": "passive"
       },
       {
         "id": "4",
         "name": "Force-",
-        "x": 35,
+        "x": -35,
         "y": -10,
         "pinType": "passive"
       }
@@ -1487,6 +1508,7 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.ohmite.com/assets/docs/res_ox_oy.pdf",
     "simulationStatus": "full_mna",
     "packageType": "THT",
+    "mountingType": "THT",
     "defaultValue": "47Ω",
     "defaultParams": {
       "resistance": 47,
@@ -1559,6 +1581,7 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.vishay.com/docs/28736/vr25vr37vr68.pdf",
     "simulationStatus": "full_mna",
     "packageType": "THT",
+    "mountingType": "THT",
     "defaultValue": "10MΩ",
     "defaultParams": {
       "resistance": 10000000,
@@ -1630,6 +1653,7 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.vishay.com/docs/28729/nfr25.pdf",
     "simulationStatus": "full_mna",
     "packageType": "THT",
+    "mountingType": "THT",
     "defaultValue": "10Ω",
     "defaultParams": {
       "resistance": 10,
@@ -1700,6 +1724,7 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://tech.alpsalpine.com/e/products/detail/RK09K1130AH1/",
     "simulationStatus": "full_mna",
     "packageType": "THT",
+    "mountingType": "THT",
     "defaultValue": "10kΩ Pot",
     "defaultParams": {
       "resistance": 10000,
@@ -1773,6 +1798,7 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "http://www.taiwanalpha.com/pdf/rv24af.pdf",
     "simulationStatus": "full_mna",
     "packageType": "THT",
+    "mountingType": "THT",
     "defaultValue": "10kΩ Log",
     "defaultParams": {
       "resistance": 10000,
@@ -1844,6 +1870,7 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.bourns.com/docs/Product-Datasheets/pta.pdf",
     "simulationStatus": "full_mna",
     "packageType": "THT",
+    "mountingType": "THT",
     "defaultValue": "10kΩ Slider",
     "defaultParams": {
       "resistance": 10000,
@@ -1915,6 +1942,7 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.bourns.com/docs/Product-Datasheets/3590.pdf",
     "simulationStatus": "full_mna",
     "packageType": "THT",
+    "mountingType": "THT",
     "defaultValue": "10kΩ 10-Turn",
     "defaultParams": {
       "resistance": 10000,
@@ -1988,6 +2016,7 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.bourns.com/docs/Product-Datasheets/3386.pdf",
     "simulationStatus": "full_mna",
     "packageType": "THT",
+    "mountingType": "THT",
     "defaultValue": "10kΩ Trimpot",
     "defaultParams": {
       "resistance": 10000,
@@ -2061,6 +2090,7 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.bourns.com/docs/Product-Datasheets/3362.pdf",
     "simulationStatus": "full_mna",
     "packageType": "THT",
+    "mountingType": "THT",
     "defaultValue": "10kΩ Trimpot",
     "defaultParams": {
       "resistance": 10000,
@@ -2131,6 +2161,7 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.bourns.com/docs/Product-Datasheets/3296.pdf",
     "simulationStatus": "full_mna",
     "packageType": "THT",
+    "mountingType": "THT",
     "defaultValue": "10kΩ 25-Turn",
     "defaultParams": {
       "resistance": 10000,
@@ -2203,6 +2234,7 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.bourns.com/docs/Product-Datasheets/3314.pdf",
     "simulationStatus": "full_mna",
     "packageType": "SMD",
+    "mountingType": "SMD",
     "defaultValue": "10kΩ SMD Trim",
     "defaultParams": {
       "resistance": 10000,
@@ -2273,6 +2305,7 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.vishay.com/docs/51025/rt.pdf",
     "simulationStatus": "full_mna",
     "packageType": "Chassis",
+    "mountingType": "Chassis",
     "defaultValue": "100Ω 25W",
     "defaultParams": {
       "resistance": 100,
@@ -2344,6 +2377,7 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://ww1.microchip.com/downloads/en/DeviceDoc/22096b.pdf",
     "simulationStatus": "full_mna",
     "packageType": "THT",
+    "mountingType": "THT",
     "defaultValue": "10kΩ I2C Digipot",
     "defaultParams": {
       "resistance": 10000,
@@ -2371,56 +2405,56 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       {
         "id": "1",
         "name": "HVC/A0",
-        "x": -40,
+        "x": 40,
         "y": -30,
         "pinType": "input"
       },
       {
         "id": "2",
         "name": "SCL",
-        "x": -40,
+        "x": 40,
         "y": -10,
         "pinType": "input"
       },
       {
         "id": "3",
         "name": "SDA",
-        "x": -40,
+        "x": 40,
         "y": 10,
         "pinType": "bidirectional"
       },
       {
         "id": "4",
         "name": "VSS",
-        "x": -40,
+        "x": 40,
         "y": 30,
         "pinType": "power"
       },
       {
         "id": "5",
         "name": "B",
-        "x": 40,
+        "x": -40,
         "y": 30,
         "pinType": "passive"
       },
       {
         "id": "6",
         "name": "W",
-        "x": 40,
+        "x": -40,
         "y": 10,
         "pinType": "passive"
       },
       {
         "id": "7",
         "name": "A",
-        "x": 40,
+        "x": -40,
         "y": -10,
         "pinType": "passive"
       },
       {
         "id": "8",
         "name": "VDD",
-        "x": 40,
+        "x": -40,
         "y": -30,
         "pinType": "power"
       }
@@ -2452,6 +2486,7 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://ww1.microchip.com/downloads/en/DeviceDoc/11195c.pdf",
     "simulationStatus": "full_mna",
     "packageType": "THT",
+    "mountingType": "THT",
     "defaultValue": "10kΩ SPI Digipot",
     "defaultParams": {
       "resistance": 10000,
@@ -2479,56 +2514,56 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       {
         "id": "1",
         "name": "CS",
-        "x": -40,
+        "x": 40,
         "y": -30,
         "pinType": "input"
       },
       {
         "id": "2",
         "name": "SCK",
-        "x": -40,
+        "x": 40,
         "y": -10,
         "pinType": "input"
       },
       {
         "id": "3",
         "name": "SI",
-        "x": -40,
+        "x": 40,
         "y": 10,
         "pinType": "input"
       },
       {
         "id": "4",
         "name": "VSS",
-        "x": -40,
+        "x": 40,
         "y": 30,
         "pinType": "power"
       },
       {
         "id": "5",
         "name": "PA0",
-        "x": 40,
+        "x": -40,
         "y": 30,
         "pinType": "passive"
       },
       {
         "id": "6",
         "name": "PW0",
-        "x": 40,
+        "x": -40,
         "y": 10,
         "pinType": "passive"
       },
       {
         "id": "7",
         "name": "PB0",
-        "x": 40,
+        "x": -40,
         "y": -10,
         "pinType": "passive"
       },
       {
         "id": "8",
         "name": "VDD",
-        "x": 40,
+        "x": -40,
         "y": -30,
         "pinType": "power"
       }
@@ -2560,6 +2595,7 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.renesas.com/us/en/document/dst/x9c102-x9c103-x9c104-x9c503-datasheet",
     "simulationStatus": "full_mna",
     "packageType": "THT",
+    "mountingType": "THT",
     "defaultValue": "10kΩ EEPROM Digipot",
     "defaultParams": {
       "resistance": 10000,
@@ -2585,56 +2621,56 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       {
         "id": "1",
         "name": "INC",
-        "x": -40,
+        "x": 40,
         "y": -30,
         "pinType": "input"
       },
       {
         "id": "2",
         "name": "U/D",
-        "x": -40,
+        "x": 40,
         "y": -10,
         "pinType": "input"
       },
       {
         "id": "3",
         "name": "VH",
-        "x": -40,
+        "x": 40,
         "y": 10,
         "pinType": "passive"
       },
       {
         "id": "4",
         "name": "VSS",
-        "x": -40,
+        "x": 40,
         "y": 30,
         "pinType": "power"
       },
       {
         "id": "5",
         "name": "VW",
-        "x": 40,
+        "x": -40,
         "y": 30,
         "pinType": "passive"
       },
       {
         "id": "6",
         "name": "VL",
-        "x": 40,
+        "x": -40,
         "y": 10,
         "pinType": "passive"
       },
       {
         "id": "7",
         "name": "CS",
-        "x": 40,
+        "x": -40,
         "y": -10,
         "pinType": "input"
       },
       {
         "id": "8",
         "name": "VCC",
-        "x": 40,
+        "x": -40,
         "y": -30,
         "pinType": "power"
       }
@@ -2666,6 +2702,7 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.bourns.com/docs/Product-Datasheets/4600X.pdf",
     "simulationStatus": "full_mna",
     "packageType": "THT",
+    "mountingType": "THT",
     "defaultValue": "10kΩ x4 Iso",
     "defaultParams": {
       "resistance": 10000,
@@ -2775,6 +2812,7 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.bourns.com/docs/Product-Datasheets/4600X.pdf",
     "simulationStatus": "full_mna",
     "packageType": "THT",
+    "mountingType": "THT",
     "defaultValue": "10kΩ x7 Bus",
     "defaultParams": {
       "resistance": 10000,
@@ -2882,6 +2920,7 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.bourns.com/docs/Product-Datasheets/4600X.pdf",
     "simulationStatus": "full_mna",
     "packageType": "THT",
+    "mountingType": "THT",
     "defaultValue": "10kΩ R-2R DAC",
     "defaultParams": {
       "resistanceR": 10000,
@@ -3001,6 +3040,7 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.yageo.com/upload/products/datasheet/r_yc_tc_1.pdf",
     "simulationStatus": "full_mna",
     "packageType": "SMD",
+    "mountingType": "SMD",
     "defaultValue": "10kΩ x4 SMD",
     "defaultParams": {
       "resistance": 10000,
@@ -3107,6 +3147,7 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.vishay.com/docs/29049/ntcle100.pdf",
     "simulationStatus": "full_mna",
     "packageType": "THT",
+    "mountingType": "THT",
     "defaultValue": "10kΩ NTC",
     "defaultParams": {
       "resistance": 10000,
@@ -3172,6 +3213,7 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.ametherm.com/datasheet/sl155r005.pdf",
     "simulationStatus": "full_mna",
     "packageType": "THT",
+    "mountingType": "THT",
     "defaultValue": "5Ω 5A Inrush",
     "defaultParams": {
       "resistance": 5,
@@ -3237,6 +3279,7 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.nxp.com/docs/en/data-sheet/KTY81_SER.pdf",
     "simulationStatus": "full_mna",
     "packageType": "THT",
+    "mountingType": "THT",
     "defaultValue": "2kΩ PTC",
     "defaultParams": {
       "resistance": 2000,
@@ -3299,6 +3342,7 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.littelfuse.com/~/media/electronics/datasheets/resettable_ptcs/littelfuse_ptc_rxef_datasheet.pdf.pdf",
     "simulationStatus": "full_mna",
     "packageType": "THT",
+    "mountingType": "THT",
     "defaultValue": "0.5A PPTC",
     "defaultParams": {
       "resistance": 0.38,
@@ -3366,6 +3410,7 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://datasheet.lcsc.com/lcsc/1811151441_Shenzhen-Jingpu-Core-Tech-GL5528_C14434.pdf",
     "simulationStatus": "full_mna",
     "packageType": "THT",
+    "mountingType": "THT",
     "defaultValue": "10kΩ @10Lux",
     "defaultParams": {
       "resistance": 10000,
@@ -3433,6 +3478,7 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://product.tdk.com/system/files/dam/doc/product/protection/voltage/lead-varistor/data_sheet/70/db/siov_standar_s14.pdf",
     "simulationStatus": "full_mna",
     "packageType": "THT",
+    "mountingType": "THT",
     "defaultValue": "430V MOV",
     "defaultParams": {
       "resistance": 10000000,
@@ -3502,6 +3548,7 @@ export const RESISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "datasheetUrl": "https://www.littelfuse.com/~/media/electronics/datasheets/varistors/littelfuse_varistor_mla_datasheet.pdf.pdf",
     "simulationStatus": "full_mna",
     "packageType": "SMD",
+    "mountingType": "SMD",
     "defaultValue": "18V MLV",
     "defaultParams": {
       "resistance": 10000000,

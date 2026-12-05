@@ -97,6 +97,12 @@ export function Esp32DevKit3D({
     };
   }, [isSelected, usbHovered]);
 
+  useEffect(() => {
+    return () => {
+      Object.values(materials).forEach((m) => m.dispose());
+    };
+  }, [materials]);
+
   const silkscreenTexture = useMemo(() => {
     if (typeof document === 'undefined') return null;
     const canvas = document.createElement('canvas');

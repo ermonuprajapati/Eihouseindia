@@ -117,7 +117,7 @@ export function buildSoic8Pads(pins: Array<{ id: string }> = []): PadSpec[] {
     padSpecs.push({
       pinId: p,
       pinNumber: i + 1,
-      xMm: Math.round((startX + i * 1.27) * 1000) / 1000,
+      xMm: Math.round((-startX - i * 1.27) * 1000) / 1000,
       yMm: -2.7,
       drillMm: 0,
       padDiameterMm: 0.8,
@@ -125,10 +125,10 @@ export function buildSoic8Pads(pins: Array<{ id: string }> = []): PadSpec[] {
     });
   }
   for (let i = 0; i < 4; i++) {
-    const p = pins[7 - i]?.id || String(8 - i);
+    const p = pins[4 + i]?.id || String(5 + i);
     padSpecs.push({
       pinId: p,
-      pinNumber: 8 - i,
+      pinNumber: 5 + i,
       xMm: Math.round((startX + i * 1.27) * 1000) / 1000,
       yMm: 2.7,
       drillMm: 0,
@@ -147,7 +147,7 @@ export function buildSoic16Pads(pins: Array<{ id: string }> = []): PadSpec[] {
     padSpecs.push({
       pinId: p,
       pinNumber: i + 1,
-      xMm: Math.round((startX + i * 1.27) * 1000) / 1000,
+      xMm: Math.round((-startX - i * 1.27) * 1000) / 1000,
       yMm: -2.7,
       drillMm: 0,
       padDiameterMm: 0.8,
@@ -155,10 +155,10 @@ export function buildSoic16Pads(pins: Array<{ id: string }> = []): PadSpec[] {
     });
   }
   for (let i = 0; i < 8; i++) {
-    const p = pins[15 - i]?.id || String(16 - i);
+    const p = pins[8 + i]?.id || String(9 + i);
     padSpecs.push({
       pinId: p,
-      pinNumber: 16 - i,
+      pinNumber: 9 + i,
       xMm: Math.round((startX + i * 1.27) * 1000) / 1000,
       yMm: 2.7,
       drillMm: 0,
@@ -187,7 +187,7 @@ export function buildGenericSmdDualRowPads(
     padSpecs.push({
       pinId: p,
       pinNumber: i + 1,
-      xMm: Math.round((startX + i * pitchMm) * 1000) / 1000,
+      xMm: Math.round((-startX - i * pitchMm) * 1000) / 1000,
       yMm: -halfSpan,
       drillMm: 0,
       padDiameterMm: padLengthMm,
@@ -195,7 +195,7 @@ export function buildGenericSmdDualRowPads(
     });
   }
   for (let i = 0; i < pinsPerSide; i++) {
-    const pNum = pinCount - i;
+    const pNum = pinsPerSide + 1 + i;
     const p = pins[pNum - 1]?.id || String(pNum);
     padSpecs.push({
       pinId: p,
@@ -223,19 +223,19 @@ export function buildGenericQuadPads(
   let pNum = 1;
   for (let i = 0; i < pinsPerSide; i++) {
     const p = pins[pNum - 1]?.id || String(pNum);
-    padSpecs.push({ pinId: p, pinNumber: pNum++, xMm: -halfSpan, yMm: halfSpan - (i + 1) * step, drillMm: 0, padDiameterMm: 0.8, shape: 'rect' });
+    padSpecs.push({ pinId: p, pinNumber: pNum++, xMm: halfSpan - (i + 1) * step, yMm: -halfSpan, drillMm: 0, padDiameterMm: 0.8, shape: 'rect' });
   }
   for (let i = 0; i < pinsPerSide; i++) {
     const p = pins[pNum - 1]?.id || String(pNum);
-    padSpecs.push({ pinId: p, pinNumber: pNum++, xMm: -halfSpan + (i + 1) * step, yMm: -halfSpan, drillMm: 0, padDiameterMm: 0.8, shape: 'rect' });
+    padSpecs.push({ pinId: p, pinNumber: pNum++, xMm: -halfSpan, yMm: -halfSpan + (i + 1) * step, drillMm: 0, padDiameterMm: 0.8, shape: 'rect' });
   }
   for (let i = 0; i < pinsPerSide; i++) {
     const p = pins[pNum - 1]?.id || String(pNum);
-    padSpecs.push({ pinId: p, pinNumber: pNum++, xMm: halfSpan, yMm: -halfSpan + (i + 1) * step, drillMm: 0, padDiameterMm: 0.8, shape: 'rect' });
+    padSpecs.push({ pinId: p, pinNumber: pNum++, xMm: -halfSpan + (i + 1) * step, yMm: halfSpan, drillMm: 0, padDiameterMm: 0.8, shape: 'rect' });
   }
   for (let i = 0; i < pinsPerSide; i++) {
     const p = pins[pNum - 1]?.id || String(pNum);
-    padSpecs.push({ pinId: p, pinNumber: pNum++, xMm: halfSpan - (i + 1) * step, yMm: halfSpan, drillMm: 0, padDiameterMm: 0.8, shape: 'rect' });
+    padSpecs.push({ pinId: p, pinNumber: pNum++, xMm: halfSpan, yMm: halfSpan - (i + 1) * step, drillMm: 0, padDiameterMm: 0.8, shape: 'rect' });
   }
   return padSpecs;
 }
@@ -532,19 +532,19 @@ export function buildDipPads(
   const halfRow = rowSpacingMm / 2;
   const startX = -((pinsPerSide - 1) * pitchMm) / 2;
 
-  // JEDEC standard CCW counter-clockwise numbering:
-  // Top row (y = -halfRow): pin 1..pinsPerSide (left to right)
-  // Bottom row (y = halfRow): pinCount..pinsPerSide+1 (left to right, so pin pinCount is at left, opposite pin 1)
+  // JEDEC standard CCW numbering starting Top-Right (+X, -halfRow):
+  // Top row (y = -halfRow): pin 1..pinsPerSide (right to left: top-right -> top-left)
+  // Bottom row (y = halfRow): pinsPerSide+1..pinCount (left to right: bottom-left -> bottom-right)
   const pinPosMap: Record<number, { xMm: number; yMm: number }> = {};
   for (let i = 0; i < pinsPerSide; i++) {
     const pinNum = i + 1;
     pinPosMap[pinNum] = {
-      xMm: Math.round((startX + i * pitchMm) * 100) / 100,
+      xMm: Math.round((-startX - i * pitchMm) * 100) / 100,
       yMm: -halfRow,
     };
   }
   for (let i = 0; i < pinsPerSide; i++) {
-    const pinNum = pinCount - i;
+    const pinNum = pinsPerSide + 1 + i;
     pinPosMap[pinNum] = {
       xMm: Math.round((startX + i * pitchMm) * 100) / 100,
       yMm: halfRow,
@@ -555,7 +555,7 @@ export function buildDipPads(
     const parsed = parseInt(String(p.num ?? p.id), 10);
     const pinNum = !isNaN(parsed) && parsed >= 1 && parsed <= pinCount ? parsed : idx + 1;
     const pos = pinPosMap[pinNum] || {
-      xMm: Math.round((startX + (idx % pinsPerSide) * pitchMm) * 100) / 100,
+      xMm: Math.round((idx < pinsPerSide ? -startX - idx * pitchMm : startX + (idx % pinsPerSide) * pitchMm) * 100) / 100,
       yMm: idx < pinsPerSide ? -halfRow : halfRow,
     };
     return {
@@ -919,7 +919,10 @@ function resolvePhysicalSpecRaw(comp: {
   const isCapacitor = upperType.includes('CAPACITOR') || comp.category25Id === 'capacitors' || upperName.includes('CAPACITOR');
   const isInductor = upperType.includes('INDUCTOR') || upperType.includes('CHOKE') || comp.category25Id === 'inductors_transformers' || upperName.includes('INDUCTOR') || upperName.includes('CHOKE') || upperName.includes('BEAD') || upperFp.startsWith('INDUCTOR');
   const isTransformer = upperType.includes('TRANSFORMER') || upperName.includes('TRANSFORMER') || upperFp.startsWith('TRANSFORMER') || upperFp.includes('TRANSFORMER');
-  const isDiode = upperType.includes('DIODE') || upperType.includes('BRIDGE') || comp.category25Id === 'diodes' || upperName.includes('DIODE') || upperName.includes('RECTIFIER');
+  const isDiode =
+    comp.category25Id === 'diodes' ||
+    (comp.category25Id !== 'transistors' &&
+      (upperType.includes('DIODE') || upperType.includes('BRIDGE') || upperName.includes('DIODE') || upperName.includes('RECTIFIER')));
   const isThyristor =
     comp.category25Id === 'thyristors_power_semis' ||
     (!comp.category25Id &&
@@ -1230,7 +1233,12 @@ function resolvePhysicalSpecRaw(comp: {
     };
   }
 
-  if (upperFp.includes('ELEC_SMD') || upperFp.includes('V-CHIP') || (isCapacitor && upperFp.includes('SMD_D'))) {
+  if (
+    upperFp.includes('ELEC_SMD') ||
+    upperFp.includes('V-CHIP') ||
+    (isCapacitor && upperFp.includes('SMD_D')) ||
+    ((comp.packageType === 'SMD' || comp.mountingType === 'SMD') && upperFp.includes('C_ELEC_'))
+  ) {
     const p1 = pins[0]?.id || '1';
     const p2 = pins[1]?.id || '2';
     const dia = upperFp.includes('D10') ? 10.0 : upperFp.includes('D8') ? 8.0 : 6.3;
@@ -1289,7 +1297,7 @@ function resolvePhysicalSpecRaw(comp: {
     };
   }
 
-  if (upperFp.includes('SUPERCAP') || upperName.includes('SUPERCAP') || upperFp.includes('COIN_CELL') || upperFp.includes('COIN_D')) {
+  if (comp.category25Id !== 'batteries_power_sources' && !isBattery && (upperFp.includes('SUPERCAP') || upperName.includes('SUPERCAP') || upperFp.includes('COIN_CELL') || upperFp.includes('COIN_D'))) {
     const isCoin = upperFp.includes('COIN');
     const p1 = pins[0]?.id || '1';
     const p2 = pins[1]?.id || '2';
@@ -1571,14 +1579,14 @@ function resolvePhysicalSpecRaw(comp: {
     };
   }
 
-  // 6. Power & Audio Transformers (EI30, EI48, EE16, EFD25, ETD34, PQ2620, GDT, Audio 600R, CT)
+  // 6. Power & Audio Transformers (EI30, EI48, EE16, EFD25, ETD34, PQ2620, GDT, Audio 600R, Toroid, CT)
   if (isTransformer || upperFp.includes('TRANSFORMER') || ((isInductor || comp.type === 'INDUCTOR') && pins.length >= 4)) {
-    const isSmd = comp.packageType === 'SMD' || upperFp.includes('SMD') || upperFp.includes('EFD25') || upperFp.includes('GDT');
+    const isSmd = comp.packageType === 'SMD' || (comp as { mountingType?: string }).mountingType === 'SMD' || upperFp.includes('SMD') || upperFp.includes('EFD25') || upperFp.includes('GDT');
     if (isSmd) {
-      const span = upperFp.includes('EFD25') ? 25.0 : 9.0;
+      const span = upperFp.includes('EFD25') ? 25.0 : upperFp.includes('SOIC-16') ? 10.3 : 9.0;
       return {
         packageType: 'SMD',
-        packageCode: upperFp.includes('EFD25') ? 'Transformer_EFD25_SMD' : 'Transformer_GDT_SMD',
+        packageCode: upperFp.includes('EFD25') ? 'Transformer_EFD25_SMD' : upperFp.includes('PLANAR') ? 'Transformer_Planar_SMD' : 'Transformer_GDT_SMD',
         mountingType: 'SMD',
         placementClass: 'single-passive',
         pinPitchMm: 2.54,
@@ -1590,19 +1598,22 @@ function resolvePhysicalSpecRaw(comp: {
     }
     const isEI30 = upperFp.includes('EI30');
     const isEI48 = upperFp.includes('EI48');
-    const width = isEI48 ? 48.0 : isEI30 ? 32.5 : 25.0;
-    const depth = isEI48 ? 40.0 : isEI30 ? 27.5 : 22.0;
-    const height = isEI48 ? 42.0 : isEI30 ? 27.0 : 20.0;
+    const isToroid = upperFp.includes('TOROID');
+    const isChassis = comp.packageType === 'Chassis' || (comp as { mountingType?: string }).mountingType === 'Chassis' || isEI48 || upperFp.includes('CHASSIS') || upperFp.includes('TUBE_OUTPUT') || upperFp.includes('MUMETAL') || isToroid;
+    const isModule = comp.packageType === 'Module' || upperFp.includes('CLAMP_CT');
+    const width = isToroid ? 80.0 : isEI48 ? 48.0 : isEI30 ? 32.5 : 25.0;
+    const depth = isToroid ? 80.0 : isEI48 ? 40.0 : isEI30 ? 27.5 : 22.0;
+    const height = isToroid ? 35.0 : isEI48 ? 42.0 : isEI30 ? 27.0 : 20.0;
     return {
-      packageType: 'THT',
-      packageCode: isEI48 ? 'Transformer_EI48' : isEI30 ? 'Transformer_EI30' : 'Transformer_THT',
-      mountingType: isEI48 ? 'Chassis' : 'THT',
+      packageType: isChassis ? 'Chassis' : isModule ? 'Module' : 'THT',
+      packageCode: isToroid ? 'Transformer_Toroid_Chassis' : isEI48 ? 'Transformer_EI48' : isEI30 ? 'Transformer_EI30' : isChassis ? 'Transformer_Chassis' : 'Transformer_THT',
+      mountingType: isChassis ? 'Chassis' : 'THT',
       placementClass: 'single-passive',
-      pinPitchMm: 15.0,
+      pinPitchMm: isChassis ? 20.0 : 15.0,
       dimensionsMm: { width, height, depth },
       bodyDimensionsMm: { width, depth, height },
       courtyardMm: { width: width + 4, depth: depth + 4, margin: 1.0 },
-      pads: build4PinTransformerPads(pins, 20.0, 15.0, 1.0, 2.2),
+      pads: build4PinTransformerPads(pins, isChassis ? 25.4 : 20.0, isChassis ? 15.24 : 15.0, 1.0, 2.2),
     };
   }
 
@@ -1656,7 +1667,7 @@ function resolvePhysicalSpecRaw(comp: {
     };
   }
 
-  if (upperFp.includes('KELVIN') || upperFp.includes('WSK2512') || upperName.includes('KELVIN')) {
+  if (isResistor && !upperFp.includes('TO-247') && (upperFp.includes('KELVIN') || upperFp.includes('WSK2512') || upperName.includes('KELVIN'))) {
     return {
       packageType: 'SMD',
       packageCode: 'Kelvin_2512',
@@ -3196,6 +3207,19 @@ function resolvePhysicalSpecRaw(comp: {
         pads: buildDipPads(pins, 8, 7.62, 2.54, 0.8, 1.6),
       };
     }
+    if (upperFp.includes('SOP-16') || upperFp === 'SOP-16_OPTO') {
+      return {
+        packageType: 'SMD',
+        packageCode: 'SOP-16_Opto',
+        mountingType: 'SMD',
+        placementClass: 'ic-dip',
+        pinPitchMm: 1.27,
+        dimensionsMm: { width: 10.3, height: 2.0, depth: 7.5 },
+        bodyDimensionsMm: { width: 10.3, depth: 4.4, height: 2.0 },
+        courtyardMm: { width: 11.5, depth: 8.5, margin: 0.4 },
+        pads: buildGenericSmdDualRowPads(pins, 16, 1.27, 6.0, 0.6, 1.4),
+      };
+    }
     if (upperFp.includes('DIP-16') || upperFp === 'DIP-16_OPTO') {
       return {
         packageType: 'THT',
@@ -3392,6 +3416,20 @@ function resolvePhysicalSpecRaw(comp: {
         bodyDimensionsMm: { width: 35.0, depth: 58.0, height: 5.0 },
         courtyardMm: { width: 37.0, depth: 60.0, margin: 0.5 },
         pads,
+      };
+    }
+    if (upperFp.includes('FPC_') || comp.packageType === 'SMD' || comp.mountingType === 'SMD') {
+      const pCount = Math.max(2, pins.length);
+      return {
+        packageType: 'SMD',
+        packageCode: upperFp || 'FPC_SMD',
+        mountingType: 'SMD',
+        placementClass: 'single-semiconductor',
+        pinPitchMm: 0.5,
+        dimensionsMm: { width: Math.max(4.0, pCount * 0.5 + 2.0), height: 1.8, depth: 4.5 },
+        bodyDimensionsMm: { width: Math.max(4.0, pCount * 0.5 + 2.0), depth: 3.5, height: 1.8 },
+        courtyardMm: { width: Math.max(5.0, pCount * 0.5 + 3.0), depth: 5.5, margin: 0.3 },
+        pads: buildGenericSmdDualRowPads(pins, pCount, 0.5, 3.6, 0.3, 1.0),
       };
     }
     if (upperFp.includes('LCD_HEADER') || upperFp === 'LCD_HEADER_1X16') {
@@ -4348,8 +4386,37 @@ function resolvePhysicalSpecRaw(comp: {
       };
     }
 
+    // 1E.1b THT Multi-Pin Photodiode / APD DIP Arrays (DIP-18, DIP-36, etc.)
+    if (
+      upperFp.includes('DIP-') ||
+      upperFp.includes('DIP_') ||
+      (comp.mountingType === 'THT' && pins.length > 6 && !upperFp.includes('SOT-') && !upperFp.includes('SC-88'))
+    ) {
+      const pinCount = Math.max(8, pins.length);
+      const rowSpacing = pinCount >= 24 ? 15.24 : 7.62;
+      const bodyLen = Math.max(10.0, Math.ceil(pinCount / 2) * 2.54 + 1.2);
+      const bodyW = rowSpacing - 1.2;
+      return {
+        packageType: 'THT',
+        packageCode: comp.footprint || `DIP-${pinCount}`,
+        mountingType: 'THT',
+        placementClass: 'ic-dip',
+        pinPitchMm: 2.54,
+        dimensionsMm: { width: bodyLen, height: 4.5, depth: bodyW },
+        bodyDimensionsMm: { width: bodyLen, depth: bodyW, height: 4.5 },
+        courtyardMm: { width: bodyLen + 2.0, depth: rowSpacing + 2.4, margin: 0.5 },
+        pads: buildDipPads(pins, pinCount, rowSpacing, 2.54, 0.8, 1.6),
+      };
+    }
+
     // 1E.2 6-Pin Diode / ESD Arrays (SOT-23-6, SOT-363, SC-88, SOT-457)
-    if (pins.length >= 6 || upperFp.includes('SOT-23-6') || upperFp.includes('SOT-363') || upperFp.includes('SC-88') || upperFp.includes('SOT-457')) {
+    if (
+      (pins.length >= 6 && !upperFp.includes('DIP')) ||
+      upperFp.includes('SOT-23-6') ||
+      upperFp.includes('SOT-363') ||
+      upperFp.includes('SC-88') ||
+      upperFp.includes('SOT-457')
+    ) {
       return {
         packageType: 'SMD',
         packageCode: upperFp || 'SOT-23-6',
@@ -4359,7 +4426,9 @@ function resolvePhysicalSpecRaw(comp: {
         dimensionsMm: { width: 2.9, height: 1.1, depth: 2.8 },
         bodyDimensionsMm: { width: 2.9, depth: 1.6, height: 1.1 },
         courtyardMm: { width: 3.5, depth: 3.2, margin: 0.25 },
-        pads: buildSot23_6Pads(pins),
+        pads: pins.length > 6
+          ? buildGenericSmdDualRowPads(pins, pins.length, 1.27, 5.4, 0.6, 1.5)
+          : buildSot23_6Pads(pins),
       };
     }
 
@@ -4541,8 +4610,8 @@ function resolvePhysicalSpecRaw(comp: {
         bodyDimensionsMm: { width: 50.0, depth: 50.0, height: 26.0 },
         courtyardMm: { width: 55.0, depth: 55.0, margin: 2.0 },
         pads: [
-          { pinId: aPin, pinNumber: 1, xMm: 0, yMm: -10.0, drillMm: 0, padDiameterMm: 25.0, shape: 'circle' },
-          { pinId: kPin, pinNumber: 2, xMm: 0, yMm: 10.0, drillMm: 0, padDiameterMm: 25.0, shape: 'circle' },
+          { pinId: aPin, pinNumber: 1, xMm: 0, yMm: -10.0, drillMm: 4.0, padDiameterMm: 25.0, shape: 'circle' },
+          { pinId: kPin, pinNumber: 2, xMm: 0, yMm: 10.0, drillMm: 4.0, padDiameterMm: 25.0, shape: 'circle' },
         ],
       };
     }
@@ -4673,6 +4742,47 @@ function resolvePhysicalSpecRaw(comp: {
       courtyardMm: { width: 7.0, depth: 6.5, margin: 0.5 },
       pads: buildInlinePads(rgbPins, 2.54, 0, 0.85, 1.7),
       padFootprintSvg: comp.physicalSpec?.padFootprintSvg || '<svg viewBox="-10 -5 20 10"><rect x="-7.62" y="-1.5" width="3" height="3" fill="#F59E0B"/><circle cx="-2.54" cy="0" r="1.5" fill="#F59E0B"/><circle cx="2.54" cy="0" r="1.5" fill="#F59E0B"/><circle cx="7.62" cy="0" r="1.5" fill="#F59E0B"/></svg>',
+    };
+  }
+
+  // 1J. Dual-Row LoRa SX1278 / Ra-02 Transceiver Module (2x4 pins at ±6.35mm / 12.70mm spacing matching breadboard D/G rows)
+  if (
+    !upperFp.includes('DIP') &&
+    !upperType.includes('NRF24') &&
+    !upperType.includes('ESP01') &&
+    pins.length === 8 &&
+    (upperType.includes('MODULE_LORA') ||
+      upperType === 'LORA' ||
+      upperFp.includes('LORA') ||
+      upperFp.includes('RA-02') ||
+      upperFp.includes('PINHEADER_2X04'))
+  ) {
+    const half = 4;
+    const startX = -((half - 1) * 2.54) / 2;
+    const loraPads: PadSpec[] = pins.map((pin, idx) => {
+      const isTop = idx < half;
+      const xMm = Math.round((isTop ? -startX - idx * 2.54 : startX + (idx - half) * 2.54) * 100) / 100;
+      const yMm = isTop ? -6.35 : 6.35;
+      return {
+        pinId: pin.id,
+        pinNumber: idx + 1,
+        xMm,
+        yMm,
+        shape: idx === 0 ? 'rect' : 'circle',
+        drillMm: 0.9,
+        padDiameterMm: 1.8,
+      };
+    });
+    return {
+      packageType: 'Module',
+      packageCode: 'MODULE-LORA-2X4',
+      mountingType: 'MODULE_HEADER',
+      placementClass: 'module-breadboard',
+      pinPitchMm: 2.54,
+      dimensionsMm: { width: 18.0, height: 4.5, depth: 16.4 },
+      bodyDimensionsMm: { width: 18.0, depth: 16.4, height: 4.5 },
+      courtyardMm: { width: 20.0, depth: 18.4, margin: 0.8 },
+      pads: loraPads,
     };
   }
 
@@ -4890,6 +5000,21 @@ function resolvePhysicalSpecRaw(comp: {
 
   // 5C. Capacitors
   if (upperType.includes('CAPACITOR')) {
+    if (comp.packageType === 'SMD' || comp.mountingType === 'SMD' || upperFp.includes('SMD')) {
+      const cp1 = pins[0]?.id || '1';
+      const cp2 = pins[1]?.id || '2';
+      return {
+        packageType: 'SMD',
+        packageCode: upperFp || 'C_1111_SMD',
+        mountingType: 'SMD',
+        placementClass: 'single-passive',
+        pinPitchMm: 2.4,
+        dimensionsMm: { width: 2.8, height: 1.6, depth: 2.8 },
+        bodyDimensionsMm: { width: 2.8, depth: 2.8, height: 1.6 },
+        courtyardMm: { width: 3.8, depth: 3.4, margin: 0.25 },
+        pads: buildSmdChipPads(cp1, cp2, 2.4, 1.0, 2.4),
+      };
+    }
     const isElectrolytic = upperType.includes('ELECTROLYTIC') || upperFp.includes('RADIAL') || upperName.includes('ELECTROLYTIC');
     const p1 = pins[0]?.id || '1';
     const p2 = pins[1]?.id || '2';
@@ -5227,7 +5352,7 @@ export function resolveComponentMetadata(comp: {
       libraryTier: 'industrial',
       manufacturer: 'Schneider Electric / Siemens / ABB / Fluke',
       partNumber: comp.type,
-      datasheetUrl: 'https://www.se.com/datasheets',
+      datasheetUrl: `https://www.alldatasheet.com/view.jsp?Searchword=${encodeURIComponent((comp.name || comp.type).replace(/_/g, ' ').trim())}`,
       source: 'IEC 60947 / IEC 61010-1 Instrumentation Library',
       simulationModel: 'Transient Behavioral & Thermal Companion Model',
       placementClass: 'industrial-equipment',
@@ -5275,7 +5400,7 @@ export function resolveComponentMetadata(comp: {
   ) {
     let mfr = 'Texas Instruments / Microchip / STMicroelectronics';
     let partNum = comp.type;
-    let dsUrl = 'https://www.alldatasheet.com';
+    let dsUrl = `https://www.alldatasheet.com/view.jsp?Searchword=${encodeURIComponent((comp.name || comp.type).replace(/_/g, ' ').trim())}`;
 
     if (t.includes('555')) {
       mfr = 'Texas Instruments';
@@ -5356,7 +5481,7 @@ export function resolveComponentMetadata(comp: {
     } else if (t.includes('74HC') || t.startsWith('IC_')) {
       mfr = 'Texas Instruments / Nexperia';
       partNum = comp.type.replace(/^IC_/, '');
-      dsUrl = 'https://www.ti.com';
+      dsUrl = `https://www.alldatasheet.com/view.jsp?Searchword=${encodeURIComponent(partNum.replace(/_/g, ' '))}`;
     } else if (t.includes('SR04')) {
       mfr = 'ElecFreaks / SparkFun';
       partNum = 'HC-SR04';
@@ -5389,7 +5514,7 @@ export function resolveComponentMetadata(comp: {
     libraryTier: 'generic',
     manufacturer: 'Standard EDA / IPC-7351 Generic Passives',
     partNumber: comp.type,
-    datasheetUrl: 'https://en.wikipedia.org/wiki/Passives',
+    datasheetUrl: `https://www.alldatasheet.com/view.jsp?Searchword=${encodeURIComponent((comp.name || comp.type).replace(/_/g, ' ').trim())}`,
     source: 'Generic Circuit Synthesis Standard Library',
     simulationModel: 'Linear MNA Closed-Form Companion Model',
     placementClass: comp.category === 'passive' ? 'single-passive' : 'single-semiconductor',

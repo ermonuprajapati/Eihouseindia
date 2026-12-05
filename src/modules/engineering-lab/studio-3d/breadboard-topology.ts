@@ -12,6 +12,45 @@
  */
 
 import type { Component3D } from '../types';
+import { findCatalogTemplate } from '../circuit-engine/component-catalog';
+import { getTaxonomyEntryById } from '../circuit-engine/taxonomy';
+import {
+  Component3DMeta,
+  getDynamicTaxonomyPins3D,
+  isSmdComponent,
+  resolve3DModelType,
+} from './resolve-3d-model';
+
+export function resolveComp3DMeta(
+  type: string,
+  metaOrComp?: Component3DMeta | Component3D
+): Component3DMeta | undefined {
+  const anyMeta = (metaOrComp || {}) as Component3DMeta & Partial<Component3D>;
+  const tid = anyMeta.templateId;
+  const lookupType = String(anyMeta.parameters?.originalType || type || '').toUpperCase();
+  const tax =
+    (tid ? getTaxonomyEntryById(tid) : undefined) ||
+    findCatalogTemplate(lookupType, tid);
+  if (!metaOrComp && !tax) return undefined;
+  const fp = anyMeta.footprint || tax?.footprint || '';
+  const pins = (anyMeta.pins && anyMeta.pins.length > 0 ? anyMeta.pins : tax?.pins) || undefined;
+  const mt = anyMeta.mountingType || String(anyMeta.parameters?.mountingType || '') || tax?.mountingType;
+  const pt = anyMeta.packageType || String(anyMeta.parameters?.packageType || '') || tax?.packageType;
+  if (!tid && !fp && !pins?.length && !mt && !pt && !anyMeta.parameters) {
+    return undefined;
+  }
+  return {
+    templateId: tid,
+    footprint: fp,
+    mountingType: mt,
+    packageType: pt,
+    pins,
+    parameters: anyMeta.parameters,
+    value: anyMeta.value || tax?.defaultValue,
+    label: anyMeta.label,
+    partNumber: anyMeta.partNumber || tax?.partNumber,
+  };
+}
 
 export interface BreadboardHole3D {
   id: string;
@@ -35,6 +74,7 @@ export const BB830_HEIGHT = 8.5; // mm along Y
 export const WORKBENCH_TOP_Y = 0.0; // Grounded antistatic ESD mat top surface
 export const BREADBOARD_TOP_Y = BB830_HEIGHT; // Top plastic face of 830-point solderless breadboard (8.5mm)
 export const BREADBOARD_INSERTION_DEPTH = 3.6; // Realistic pin insertion into internal spring clips (3.6mm, approx 35-42% of 9-11mm pins)
+export const BREADBOARD_PITCH = 2.54; // Standard 0.1-inch solderless breadboard pitch (mm)
 
 export interface Component3DElevationSpec {
   isThroughHole: boolean;
@@ -74,6 +114,8 @@ export function getComponentFootprint(type: string): { halfW: number; halfD: num
     case 'DISPLAY_LCD1602':
       return { halfW: 40.0, halfD: 18.0 };
     case 'DISPLAY_OLED_SSD1306':
+    case 'DISPLAY_OLED_I2C':
+    case 'DISPLAY_HARDWARE':
     case 'OLED':
       return { halfW: 15.0, halfD: 14.0 };
     case 'MODULE_BLUETOOTH_HC05':
@@ -159,6 +201,29 @@ export function getComponentFootprint(type: string): { halfW: number; halfD: num
     case 'DHT11':
     case 'DHT22':
       return { halfW: 8.0, halfD: 10.0 };
+    case 'TRANSFORMER':
+      return { halfW: 9.0, halfD: 8.0 };
+    case 'PROTECTION_FUSE_BREAKER':
+      return { halfW: 9.0, halfD: 10.0 };
+    case 'SWITCHGEAR_CONTACTOR':
+      return { halfW: 11.0, halfD: 12.0 };
+    case 'ELECTRIC_MOTOR':
+      return { halfW: 11.0, halfD: 8.0 };
+    case 'MEASURING_INSTRUMENT':
+      return { halfW: 10.0, halfD: 6.0 };
+    case 'SOLAR_POWER_SOURCE':
+      return { halfW: 14.0, halfD: 10.0 };
+    case 'SMD_CHIP_IC':
+      return { halfW: 3.5, halfD: 3.5 };
+    case 'TERMINAL_BLOCK':
+      return { halfW: 6.0, halfD: 4.5 };
+    case 'CRYSTAL_RESONATOR':
+      return { halfW: 5.5, halfD: 2.3 };
+    case 'MODULE_LORA_SX1278':
+    case 'LORA':
+      return { halfW: 11.5, halfD: 8.2 };
+    case 'SENSOR_TRANSDUCER':
+      return { halfW: 10.0, halfD: 7.0 };
     default:
       return { halfW: 6.0, halfD: 4.0 };
   }
@@ -190,11 +255,86 @@ export function doesFootprintOverlapBreadboard(
   return false;
 }
 
-export function getComponentElevationSpec(type: string): Component3DElevationSpec {
+export function getComponentElevationSpec(
+  type: string,
+  metaOrComp?: Component3DMeta | Component3D
+): Component3DElevationSpec {
   const t = (type || '').toUpperCase();
+  const meta = resolveComp3DMeta(type, metaOrComp);
 
-  // 1. SMD / Flat Boards / Console-mount parts (No protruding bottom pins)
+  // Taxonomy-aware SMD / Chassis / Panel / Module elevation rules
+  if (meta) {
+    const isSmd = isSmdComponent(type, meta.footprint, {
+      ...(meta.parameters || {}),
+      ...(meta.mountingType ? { mountingType: meta.mountingType } : {}),
+      ...(meta.packageType ? { packageType: meta.packageType } : {}),
+      ...(meta.templateId ? { templateId: meta.templateId } : {}),
+    });
+    if (isSmd) {
+      return {
+        isThroughHole: false,
+        pinLength: 0,
+        localMinY: 0.0,
+        localMinBodyY: 0.0,
+        packageHeight: 2.5,
+      };
+    }
+    const mt = (meta.mountingType || '').toUpperCase();
+    const pt = (meta.packageType || '').toUpperCase();
+    if (mt === 'CHASSIS' || mt === 'PANEL_DIN' || mt === 'BOARD_OFFBOARD' || pt === 'CHASSIS') {
+      return {
+        isThroughHole: false,
+        pinLength: 0,
+        localMinY: 0.0,
+        localMinBodyY: 0.0,
+        packageHeight: 15.0,
+      };
+    }
+  }
+
+  const rawModuleHint = `${t} ${String(meta?.parameters?.originalType || '')} ${meta?.footprint || ''} ${meta?.value || ''} ${meta?.label || ''}`.toUpperCase();
+  const isThtBreadboardModule =
+    (meta?.mountingType || '').toUpperCase() !== 'SMD' &&
+    (meta?.packageType || '').toUpperCase() !== 'SMD' &&
+    (rawModuleHint.includes('MODULE_LORA') ||
+      rawModuleHint.includes('MODULE_NRF24') ||
+      rawModuleHint.includes('MODULE_WIFI') ||
+      rawModuleHint.includes('MODULE_ESP01') ||
+      rawModuleHint.includes('LORA') ||
+      rawModuleHint.includes('SX127') ||
+      rawModuleHint.includes('SR04') ||
+      rawModuleHint.includes('ULTRASONIC') ||
+      rawModuleHint.includes('BLUETOOTH') ||
+      rawModuleHint.includes('HC05') ||
+      rawModuleHint.includes('HC06') ||
+      rawModuleHint.includes('OLED') ||
+      rawModuleHint.includes('DHT') ||
+      rawModuleHint.includes('PIR') ||
+      rawModuleHint.includes('MPU6050') ||
+      rawModuleHint.includes('SENSOR_IR') ||
+      rawModuleHint.includes('PINHEADER_1X'));
+
+  // 1. SMD / Flat Boards / Console-mount parts (No protruding bottom pins; mesh base at y = 0.0)
+  // Note: THT taxonomy entries (mountingType === 'THT') bypass generic offboard suppression below unless explicitly Chassis/Motor/Meter/Breaker.
+  const isExplicitTaxTht =
+    Boolean(meta?.templateId) &&
+    (meta?.mountingType || '').toUpperCase() === 'THT' &&
+    !t.startsWith('MOTOR_') &&
+    !t.startsWith('METER_') &&
+    !t.startsWith('CONTACTOR') &&
+    !t.startsWith('STARTER') &&
+    !t.startsWith('VFD') &&
+    !t.includes('MCB') &&
+    !t.includes('MCCB') &&
+    !t.includes('RCCB') &&
+    !t.includes('BREAKER') &&
+    !t.includes('SOLAR') &&
+    !(meta?.footprint || '').toUpperCase().includes('DIN-MCB');
+
   if (
+    !isExplicitTaxTht &&
+    !isThtBreadboardModule &&
+    (
     (t.includes('MEGA') && !t.includes('ATMEGA')) ||
     t === 'ARDUINO_UNO' ||
     t.includes('BATTERY') ||
@@ -203,7 +343,106 @@ export function getComponentElevationSpec(type: string): Component3DElevationSpe
     t.includes('SERVO') ||
     t.includes('L298N') ||
     t.includes('MOTOR_DRIVER') ||
-    t.includes('RELAY')
+    t.includes('RELAY') ||
+    t.startsWith('ELECTROMAGNET') ||
+    t === 'TRANSFORMER' ||
+    t === 'PROTECTION_FUSE_BREAKER' ||
+    t === 'SWITCHGEAR_CONTACTOR' ||
+    t === 'ELECTRIC_MOTOR' ||
+    t === 'MEASURING_INSTRUMENT' ||
+    t === 'SOLAR_POWER_SOURCE' ||
+    t === 'SMD_CHIP_IC' ||
+    t === 'SENSOR_TRANSDUCER' ||
+    t === 'TERMINAL_BLOCK' ||
+    t === 'BRIDGE_RECTIFIER' ||
+    t.startsWith('MOTOR_') ||
+    t.startsWith('STEPPER_') ||
+    t.startsWith('GEAR_MOTOR') ||
+    t.startsWith('BRAKE_MOTOR') ||
+    t.startsWith('DRIVE_') ||
+    t.startsWith('GENERATOR') ||
+    t.includes('LINEAR_ACTUATOR') ||
+    t.startsWith('METER_') ||
+    t.includes('OSCILLOSCOPE') ||
+    t.includes('SIGNAL_GEN') ||
+    t.startsWith('CONTACTOR') ||
+    t.startsWith('STARTER') ||
+    t.startsWith('SOFTSTARTER') ||
+    t.startsWith('VFD') ||
+    t.startsWith('SWITCHGEAR_') ||
+    t.startsWith('OVERLOAD_') ||
+    t.startsWith('SAFETY_') ||
+    t.startsWith('AUX_') ||
+    t.startsWith('PILOT_') ||
+    t.startsWith('SWITCH_ISOLATOR') ||
+    t.startsWith('SWITCH_CHANGEOVER') ||
+    t.startsWith('ISOLATOR_') ||
+    t.startsWith('CHANGEOVER_') ||
+    t.startsWith('ATS_') ||
+    t.startsWith('STS_') ||
+    t.startsWith('CAM_SWITCH') ||
+    t.startsWith('KEY_SELECTOR') ||
+    t.startsWith('CONTROL_STATION') ||
+    t.startsWith('PENDANT_STATION') ||
+    t.startsWith('ESTOP') ||
+    t.startsWith('EFUSE') ||
+    t.startsWith('PROTECTION_') ||
+    t.includes('HAPTIC') ||
+    t === 'MCU_32BIT' ||
+    t === 'WIRELESS_MCU' ||
+    t === 'DSC' ||
+    t === 'DSP' ||
+    t.startsWith('MPU_') ||
+    t === 'GPU_NPU' ||
+    t === 'CPLD' ||
+    t === 'FPGA' ||
+    t === 'SOC_FPGA' ||
+    t === 'OPTICAL_TRANSCEIVER' ||
+    t.startsWith('FUSE') ||
+    t.startsWith('MCB') ||
+    t.startsWith('MCCB') ||
+    t.startsWith('ACB') ||
+    t.startsWith('MPCB') ||
+    t.startsWith('ECB') ||
+    t.startsWith('CBE') ||
+    t.startsWith('DC_BREAKER') ||
+    t.startsWith('VCB') ||
+    t.startsWith('SF6') ||
+    t.startsWith('GIS') ||
+    t.startsWith('RCCB') ||
+    t.startsWith('RCBO') ||
+    t.startsWith('RCM') ||
+    t.startsWith('AFDD') ||
+    t.startsWith('ARC_') ||
+    t.startsWith('SPD') ||
+    t.startsWith('GDT') ||
+    t.startsWith('MOV') ||
+    t.startsWith('MLV') ||
+    t.startsWith('PPTC') ||
+    t.startsWith('TVS') ||
+    t.startsWith('ESD') ||
+    t.startsWith('HOTSWAP') ||
+    t.startsWith('INRUSH') ||
+    t === 'TCO' ||
+    t.startsWith('THERMAL_') ||
+    t.startsWith('PSU_') ||
+    t.startsWith('DCDC_') ||
+    t.startsWith('POWER_SUPPLY') ||
+    t.startsWith('DC_SUPPLY') ||
+    t.startsWith('AC_MAINS') ||
+    t.startsWith('AC_SOURCE') ||
+    t.startsWith('BENCH_') ||
+    t.includes('SOLAR') ||
+    t.includes('HARVESTER') ||
+    t.includes('FUEL_CELL') ||
+    t.startsWith('POWER_SOURCE') ||
+    t.startsWith('CONN_') ||
+    t.startsWith('HEADER_') ||
+    t.startsWith('TERMINAL_') ||
+    t.includes('POWER_DISTRIBUTION') ||
+    t.startsWith('SUPERCAPACITOR') ||
+    ((t.includes('MOTOR') || t.includes('STEPPER') || t.includes('FAN') || t.includes('VFD') || t.includes('SOFT_STARTER')) && !t.includes('DRIVER'))
+    )
   ) {
     return {
       isThroughHole: false,
@@ -214,10 +453,29 @@ export function getComponentElevationSpec(type: string): Component3DElevationSpe
     };
   }
 
-  // 2. DIP ICs & Real DIP Packages (NE555, LM358, LM741, 74HC, CD40, ULN, L293, LM324, ATmega328P)
+  // 1b. Crystal Resonators (mesh body y=0.5..4.5, pins y=-1.5..+1.5)
+  if (t === 'CRYSTAL_RESONATOR' || t.includes('CRYSTAL')) {
+    return {
+      isThroughHole: true,
+      pinLength: 3.0,
+      localMinY: -1.5,
+      localMinBodyY: 0.5,
+      packageHeight: 4.5,
+    };
+  }
+
+  // 2. DIP ICs & Real DIP Packages (NE555, LM358, LM741, 74HC, CD40, ULN, L293, LM324, ATmega328P, AT89S52)
   if (
     t === 'TIMER_555' ||
     t === 'DIP_IC' ||
+    t === 'DIP_PACKAGE' ||
+    t.endsWith('_IC') ||
+    t === 'MCU_8BIT' ||
+    t === 'MCU_16BIT' ||
+    t === 'MCU_ATMEGA328P' ||
+    t === 'DRIVER_IR2104' ||
+    t.startsWith('LOGIC_') ||
+    t.startsWith('IC_') ||
     t.includes('OPAMP') ||
     t.includes('COMPARATOR') ||
     t.includes('DIP') ||
@@ -248,8 +506,19 @@ export function getComponentElevationSpec(type: string): Component3DElevationSpe
     };
   }
 
-  // 4. Sensor & Wireless Modules (HC-SR04, HC-05, OLED, DHT, PIR, MPU6050)
+  // 4. Sensor, OLED & Wireless Modules (OLED / LoRa / RF / Header modules use flush -5.6mm seating; HC-SR04/Bluetooth/DHT keep legacy 6.0/-5.7 contract)
+  const isFlushHeaderModule =
+    rawModuleHint.includes('OLED') ||
+    rawModuleHint.includes('LORA') ||
+    rawModuleHint.includes('SX127') ||
+    rawModuleHint.includes('MODULE_NRF24') ||
+    rawModuleHint.includes('MODULE_WIFI') ||
+    rawModuleHint.includes('MODULE_ESP01') ||
+    rawModuleHint.includes('SENSOR_IR') ||
+    rawModuleHint.includes('PINHEADER_1X');
+
   if (
+    isThtBreadboardModule ||
     t.includes('SR04') ||
     t.includes('ULTRASONIC') ||
     t.includes('BLUETOOTH') ||
@@ -258,9 +527,19 @@ export function getComponentElevationSpec(type: string): Component3DElevationSpe
     t.includes('OLED') ||
     t.includes('DHT') ||
     t.includes('PIR') ||
-    t.includes('MPU6050')
+    t.includes('MPU6050') ||
+    t.includes('LORA')
   ) {
-    const isHc05 = t.includes('HC05') || t.includes('BLUETOOTH');
+    const isHc05 = t.includes('HC05') || t.includes('BLUETOOTH') || rawModuleHint.includes('HC05') || rawModuleHint.includes('BLUETOOTH');
+    if (isFlushHeaderModule && !isHc05) {
+      return {
+        isThroughHole: true,
+        pinLength: 6.0,
+        localMinY: -5.6,
+        localMinBodyY: 0.4,
+        packageHeight: 20.0,
+      };
+    }
     return {
       isThroughHole: true,
       pinLength: 6.0,
@@ -270,9 +549,51 @@ export function getComponentElevationSpec(type: string): Component3DElevationSpe
     };
   }
 
-  // 5. Through-Hole 3-pin Transistors (TO-92, TO-220, Regulators)
-  if (t.includes('TRANSISTOR') || t.includes('BJT') || t.includes('MOSFET') || t.includes('REGULATOR') || t.includes('7805') || t.includes('LM317')) {
-    const isTo220 = t.includes('REGULATOR') || t.includes('MOSFET') || t.includes('TO220');
+  // 5. Through-Hole 3-pin Transistors & Thyristors (TO-92, TO-220, Regulators, SCR, TRIAC, IGBT)
+  if (
+    t.includes('TRANSISTOR') ||
+    t.includes('BJT') ||
+    t.includes('MOSFET') ||
+    t.includes('JFET') ||
+    t.includes('IGBT') ||
+    t === 'UJT' ||
+    t === 'PUT' ||
+    t === 'PHOTOTRANSISTOR' ||
+    t === 'SCR' ||
+    t === 'QUADRAC' ||
+    t === 'GTO' ||
+    t === 'IGCT' ||
+    t === 'ETO' ||
+    t === 'MCT' ||
+    t === 'SITH' ||
+    t === 'LASCR' ||
+    t === 'SCS' ||
+    t === 'SBS' ||
+    t === 'AC_SWITCH' ||
+    t.includes('TRIAC') ||
+    t.includes('THYRISTOR') ||
+    t.includes('TO92') ||
+    t.includes('TO220') ||
+    t.includes('REGULATOR') ||
+    t.includes('7805') ||
+    t.includes('LM317')
+  ) {
+    const isTo220 =
+      t.includes('REGULATOR') ||
+      t.includes('MOSFET') ||
+      t.includes('IGBT') ||
+      t === 'SCR' ||
+      t === 'QUADRAC' ||
+      t === 'GTO' ||
+      t === 'IGCT' ||
+      t === 'ETO' ||
+      t === 'MCT' ||
+      t === 'SITH' ||
+      t === 'LASCR' ||
+      t === 'AC_SWITCH' ||
+      t.includes('TRIAC') ||
+      t.includes('THYRISTOR') ||
+      t.includes('TO220');
     return {
       isThroughHole: true,
       pinLength: isTo220 ? 9.0 : 8.5,
@@ -316,6 +637,39 @@ export function getComponentElevationSpec(type: string): Component3DElevationSpe
     };
   }
 
+  // 8b. THT Taxonomy Hardware Parts (using HardwarePinPost leadBottomY = -5.6)
+  if (meta?.templateId) {
+    const resolvedModel = resolve3DModelType(type, meta.footprint, {
+      ...(meta.parameters || {}),
+      ...(meta.templateId ? { templateId: meta.templateId } : {}),
+      ...(meta.mountingType ? { mountingType: meta.mountingType } : {}),
+      ...(meta.packageType ? { packageType: meta.packageType } : {}),
+    });
+    if (
+      resolvedModel === 'RESISTOR' ||
+      resolvedModel === 'DIODE' ||
+      resolvedModel === 'CAPACITOR_CERAMIC' ||
+      resolvedModel === 'CAPACITOR_ELECTROLYTIC' ||
+      resolvedModel === 'INDUCTOR' ||
+      resolvedModel === 'LED' ||
+      resolvedModel === 'LED_RGB' ||
+      resolvedModel === 'TRANSISTOR_TO92' ||
+      resolvedModel === 'TRANSISTOR_TO220' ||
+      resolvedModel === 'POTENTIOMETER' ||
+      resolvedModel === 'DIP_PACKAGE'
+    ) {
+      // Uses the dedicated component elevation specs matched below
+    } else {
+      return {
+        isThroughHole: true,
+        pinLength: 5.6,
+        localMinY: -5.6,
+        localMinBodyY: 0.4,
+        packageHeight: 8.0,
+      };
+    }
+  }
+
   // 9. Axial & Radial 2-Pin Passives (Resistor, LED, Capacitor, Diode, Inductor, Buzzer, LDR)
   return {
     isThroughHole: true,
@@ -326,27 +680,121 @@ export function getComponentElevationSpec(type: string): Component3DElevationSpe
   };
 }
 
-export function getComponentPinOffsets(type: string): Array<{ x: number; z: number }> {
+export function getComponentPinOffsets(
+  type: string,
+  metaOrComp?: Component3DMeta | Component3D
+): Array<{ x: number; z: number }> {
   const t = (type || '').toUpperCase();
-  if (t === 'RESISTOR' || t === 'DIODE' || t === 'DIODE_1N4007' || t === 'INDUCTOR') {
+  const meta = resolveComp3DMeta(type, metaOrComp);
+  const effectiveType = String(meta?.parameters?.originalType || type);
+  const metaT = effectiveType.toUpperCase();
+  const isSignatureLegacyBoardOrModule =
+    !meta?.templateId &&
+    (metaT.includes('ARDUINO') ||
+    metaT.includes('ESP32') ||
+    metaT.includes('ESP8266') ||
+    metaT.includes('NODEMCU') ||
+    metaT.includes('STM32') ||
+    metaT.includes('BLUEPILL') ||
+    metaT.includes('PICO') ||
+    metaT.includes('RASPBERRY') ||
+    metaT.includes('OLED') ||
+    metaT.includes('DHT') ||
+    metaT.includes('MPU6050') ||
+    metaT.includes('BLUETOOTH') ||
+    metaT.includes('HC05') ||
+    metaT === 'SERVO_SG90' ||
+    metaT === 'ACTUATOR_SERVO_SG90' ||
+    metaT === 'LCD_1602' ||
+    metaT === 'DISPLAY_LCD1602');
+  if (meta && !isSignatureLegacyBoardOrModule && (meta.templateId || (meta.pins && meta.pins.length > 0))) {
+    const dynPins = getDynamicTaxonomyPins3D(effectiveType, meta);
+    if (dynPins && dynPins.length > 0) {
+      return dynPins.map((p) => ({ x: p.x, z: p.z }));
+    }
+  }
+  if (
+    t === 'RESISTOR' ||
+    t.startsWith('RESISTOR_') ||
+    t === 'FUSIBLE_RESISTOR' ||
+    t === 'DIODE' ||
+    t === 'DIODE_1N4007' ||
+    t.startsWith('DIODE_') ||
+    t === 'DIAC' ||
+    t === 'SIDAC' ||
+    t === 'SHOCKLEY_DIODE' ||
+    t === 'INDUCTOR' ||
+    t.includes('INDUCTOR') ||
+    t.includes('CHOKE') ||
+    t.includes('FERRITE_BEAD')
+  ) {
     return [{ x: -5.08, z: 0 }, { x: 5.08, z: 0 }];
   }
-  if (t === 'LED' || t === 'SENSOR_LDR' || t === 'CAPACITOR' || t === 'CAPACITOR_ELECTROLYTIC') {
+  if (
+    t === 'LED' ||
+    t === 'IR_EMITTER' ||
+    t === 'LASER_DIODE' ||
+    t === 'SENSOR_LDR' ||
+    t === 'CAPACITOR' ||
+    t === 'CAPACITOR_ELECTROLYTIC' ||
+    t === 'CAPACITOR_CERAMIC' ||
+    t.startsWith('CAPACITOR_') ||
+    t === 'CRYSTAL_RESONATOR' ||
+    t.includes('CRYSTAL')
+  ) {
     return [{ x: -2.54, z: 0 }, { x: 2.54, z: 0 }];
   }
-  if (t === 'BUZZER' || t === 'BUZZER_ACTIVE' || t === 'ACTUATOR_BUZZER_ACTIVE') {
+  if (
+    t === 'BUZZER' ||
+    t === 'BUZZER_ACTIVE' ||
+    t === 'ACTUATOR_BUZZER_ACTIVE' ||
+    t.startsWith('BUZZER') ||
+    t.startsWith('SPEAKER')
+  ) {
     return [{ x: -2.54, z: 0 }, { x: 2.54, z: 0 }];
   }
-  if (t === 'SLIDE_SWITCH' || t === 'SWITCH_SLIDE_SPDT') {
+  if (t === 'SLIDE_SWITCH' || t === 'SWITCH_SLIDE_SPDT' || t.startsWith('SWITCH_SLIDE') || t === 'SWITCH_SPDT') {
     return [{ x: -2.54, z: 0 }, { x: 0, z: 0 }, { x: 2.54, z: 0 }];
   }
-  if (t === 'POTENTIOMETER' || t === 'POTENTIOMETER_ROTARY') {
+  if (t === 'POTENTIOMETER' || t === 'POTENTIOMETER_ROTARY' || t.includes('POTENTIOMETER')) {
     return [{ x: -2.54, z: 0 }, { x: 0, z: 2.54 }, { x: 2.54, z: 0 }];
   }
-  if (t.includes('TRANSISTOR') || t.includes('BJT') || t.includes('MOSFET') || t.includes('TO92') || t.includes('TO220') || t.includes('REGULATOR')) {
+  if (
+    t.includes('TRANSISTOR') ||
+    t.includes('BJT') ||
+    t.includes('MOSFET') ||
+    t.includes('JFET') ||
+    t.includes('IGBT') ||
+    t === 'UJT' ||
+    t === 'PUT' ||
+    t === 'PHOTOTRANSISTOR' ||
+    t === 'SCR' ||
+    t === 'QUADRAC' ||
+    t === 'GTO' ||
+    t === 'IGCT' ||
+    t === 'ETO' ||
+    t === 'MCT' ||
+    t === 'SITH' ||
+    t === 'LASCR' ||
+    t === 'SCS' ||
+    t === 'SBS' ||
+    t === 'AC_SWITCH' ||
+    t.includes('TRIAC') ||
+    t.includes('THYRISTOR') ||
+    t.includes('TO92') ||
+    t.includes('TO220') ||
+    t.includes('REGULATOR')
+  ) {
     return [{ x: -2.54, z: 0 }, { x: 0, z: 0 }, { x: 2.54, z: 0 }];
   }
-  if (t === 'PUSHBUTTON' || t === 'PUSHBUTTON_TACTILE') {
+  if (
+    t === 'PUSHBUTTON' ||
+    t === 'PUSHBUTTON_TACTILE' ||
+    t.startsWith('PUSHBUTTON') ||
+    t === 'SWITCH_TACTILE' ||
+    t === 'SWITCH_PUSHBUTTON' ||
+    t === 'SWITCH_SPST'
+  ) {
     return [
       { x: -2.54, z: -2.54 },
       { x: 2.54, z: -2.54 },
@@ -386,7 +834,7 @@ export function getComponentPinOffsets(type: string): Array<{ x: number; z: numb
       { x: 6.35, z: 0 },
     ];
   }
-  if (t.includes('OLED') || t.includes('DHT11') || t.includes('DHT22')) {
+  if (t.includes('OLED') || metaT.includes('OLED') || t.includes('DHT11') || t.includes('DHT22') || metaT.includes('DHT11') || metaT.includes('DHT22')) {
     return [
       { x: -3.81, z: 0 },
       { x: -1.27, z: 0 },
@@ -401,7 +849,27 @@ export function getComponentPinOffsets(type: string): Array<{ x: number; z: numb
       { x: 2.54, z: 0 },
     ];
   }
-  if (t.includes('MPU6050') || t.includes('GY521')) {
+  if (
+    t.includes('LORA') ||
+    metaT.includes('LORA') ||
+    t.includes('MODULE_LORA') ||
+    (t === 'SENSOR_TRANSDUCER' &&
+      (metaT.includes('SX127') ||
+        String(metaOrComp?.value || '').toUpperCase().includes('LORA') ||
+        String(metaOrComp?.label || '').toUpperCase().includes('LORA')))
+  ) {
+    return [
+      { x: 3.81, z: -6.35 },
+      { x: 1.27, z: -6.35 },
+      { x: -1.27, z: -6.35 },
+      { x: -3.81, z: -6.35 },
+      { x: -3.81, z: 6.35 },
+      { x: -1.27, z: 6.35 },
+      { x: 1.27, z: 6.35 },
+      { x: 3.81, z: 6.35 },
+    ];
+  }
+  if (t.includes('MPU6050') || t.includes('GY521') || metaT.includes('MPU6050') || metaT.includes('GY521')) {
     return [
       { x: -8.89, z: 0 },
       { x: -6.35, z: 0 },
@@ -413,64 +881,108 @@ export function getComponentPinOffsets(type: string): Array<{ x: number; z: numb
       { x: 8.89, z: 0 },
     ];
   }
-  if (t === 'TIMER_555' || t === 'DIP_IC' || t.includes('OPAMP') || t.includes('COMPARATOR')) {
+  if (
+    t === 'TIMER_555' ||
+    t === 'DIP_IC' ||
+    t === 'DIP_PACKAGE' ||
+    t === 'ANALOG_SWITCH_IC' ||
+    t === 'VOLTAGE_REF_IC' ||
+    t === 'TIMER_IC' ||
+    t === 'CLOCK_IC' ||
+    t === 'SUPERVISOR_IC' ||
+    t === 'ADC_IC' ||
+    t === 'DAC_IC' ||
+    t === 'CODEC_IC' ||
+    t === 'DC_DC_IC' ||
+    t === 'PMIC_IC' ||
+    t === 'DRIVER_IC' ||
+    t === 'DISPLAY_DRIVER_IC' ||
+    t === 'INTERFACE_IC' ||
+    t === 'ISOLATOR_IC' ||
+    t === 'RF_IC' ||
+    t === 'AUDIO_IC' ||
+    t === 'VIDEO_IC' ||
+    t === 'SENSOR_IC' ||
+    t === 'AUTOMATION_IC' ||
+    t === 'SECURITY_IC' ||
+    t.includes('OPAMP') ||
+    t.includes('COMPARATOR')
+  ) {
     return [
-      { x: -3.81, z: -3.81 },
-      { x: -1.27, z: -3.81 },
-      { x: 1.27, z: -3.81 },
       { x: 3.81, z: -3.81 },
-      { x: 3.81, z: 3.81 },
-      { x: 1.27, z: 3.81 },
-      { x: -1.27, z: 3.81 },
+      { x: 1.27, z: -3.81 },
+      { x: -1.27, z: -3.81 },
+      { x: -3.81, z: -3.81 },
       { x: -3.81, z: 3.81 },
+      { x: -1.27, z: 3.81 },
+      { x: 1.27, z: 3.81 },
+      { x: 3.81, z: 3.81 },
     ];
   }
   if (t.includes('595') || t.includes('4017') || t.includes('2003') || t.includes('293') || t.includes('DIP_16') || t.includes('DIP16')) {
     return [
-      { x: -8.89, z: -3.81 },
-      { x: -6.35, z: -3.81 },
-      { x: -3.81, z: -3.81 },
-      { x: -1.27, z: -3.81 },
-      { x: 1.27, z: -3.81 },
-      { x: 3.81, z: -3.81 },
-      { x: 6.35, z: -3.81 },
       { x: 8.89, z: -3.81 },
-      { x: 8.89, z: 3.81 },
-      { x: 6.35, z: 3.81 },
-      { x: 3.81, z: 3.81 },
-      { x: 1.27, z: 3.81 },
-      { x: -1.27, z: 3.81 },
-      { x: -3.81, z: 3.81 },
-      { x: -6.35, z: 3.81 },
+      { x: 6.35, z: -3.81 },
+      { x: 3.81, z: -3.81 },
+      { x: 1.27, z: -3.81 },
+      { x: -1.27, z: -3.81 },
+      { x: -3.81, z: -3.81 },
+      { x: -6.35, z: -3.81 },
+      { x: -8.89, z: -3.81 },
       { x: -8.89, z: 3.81 },
+      { x: -6.35, z: 3.81 },
+      { x: -3.81, z: 3.81 },
+      { x: -1.27, z: 3.81 },
+      { x: 1.27, z: 3.81 },
+      { x: 3.81, z: 3.81 },
+      { x: 6.35, z: 3.81 },
+      { x: 8.89, z: 3.81 },
     ];
   }
-  if (t === 'IC_74HC14' || t.includes('74HC') || t.includes('DIP_14') || t.includes('DIP14') || t.includes('LM324')) {
+  if (t === 'IC_74HC14' || t === 'LOGIC_IC' || t.includes('74HC') || t.includes('DIP_14') || t.includes('DIP14') || t.includes('LM324')) {
     return [
-      { x: -7.62, z: -3.81 },
-      { x: -5.08, z: -3.81 },
-      { x: -2.54, z: -3.81 },
-      { x: 0, z: -3.81 },
-      { x: 2.54, z: -3.81 },
-      { x: 5.08, z: -3.81 },
       { x: 7.62, z: -3.81 },
-      { x: 7.62, z: 3.81 },
-      { x: 5.08, z: 3.81 },
-      { x: 2.54, z: 3.81 },
-      { x: 0, z: 3.81 },
-      { x: -2.54, z: 3.81 },
-      { x: -5.08, z: 3.81 },
+      { x: 5.08, z: -3.81 },
+      { x: 2.54, z: -3.81 },
+      { x: 0, z: -3.81 },
+      { x: -2.54, z: -3.81 },
+      { x: -5.08, z: -3.81 },
+      { x: -7.62, z: -3.81 },
       { x: -7.62, z: 3.81 },
+      { x: -5.08, z: 3.81 },
+      { x: -2.54, z: 3.81 },
+      { x: 0, z: 3.81 },
+      { x: 2.54, z: 3.81 },
+      { x: 5.08, z: 3.81 },
+      { x: 7.62, z: 3.81 },
     ];
   }
-  if (t.includes('ATMEGA328P') || t.includes('DIP_28') || t.includes('DIP28')) {
+  if (t.includes('ATMEGA328P') || t.includes('DIP_28') || t.includes('DIP28') || t === 'MEMORY_IC' || t === 'ASIC_IC' || t === 'MCU_8BIT' || t === 'MCU_16BIT') {
+    const metaHint = `${t} ${(metaOrComp as { footprint?: string } | undefined)?.footprint || ''} ${(metaOrComp as { templateId?: string } | undefined)?.templateId || ''} ${(metaOrComp as { value?: string; defaultValue?: string } | undefined)?.value || ''} ${(metaOrComp as { label?: string } | undefined)?.label || ''}`.toUpperCase();
+    const metaPins = (metaOrComp as { pins?: unknown[] } | undefined)?.pins;
+    const dipMatch = metaHint.match(/DIP[-_]?(\d+)/);
+    const isDip40 =
+      metaHint.includes('DIP_40') ||
+      metaHint.includes('DIP-40') ||
+      metaHint.includes('DIP40') ||
+      metaHint.includes('AT89S52') ||
+      metaHint.includes('89S52') ||
+      metaHint.includes('AT89C51') ||
+      metaHint.includes('8051') ||
+      metaPins?.length === 40 ||
+      dipMatch?.[1] === '40';
+    const isDip20 = metaPins?.length === 20 || dipMatch?.[1] === '20';
+    const isDip24 = metaPins?.length === 24 || dipMatch?.[1] === '24';
+    const pinTotal = isDip40 ? 40 : isDip24 ? 24 : isDip20 ? 20 : metaPins?.length && metaPins.length >= 4 && metaPins.length % 2 === 0 ? metaPins.length : 28;
+    const half = Math.floor(pinTotal / 2);
+    const rz = isDip40 || metaHint.includes('15.24') || metaHint.includes('600') ? 7.62 : 3.81;
     const pins: Array<{ x: number; z: number }> = [];
-    const startX = -((14 - 1) * 2.54) / 2;
-    for (let i = 0; i < 14; i++) {
-      pins.push({ x: startX + i * 2.54, z: -3.81 });
+    const startX = -((half - 1) * 2.54) / 2;
+    for (let i = 0; i < half; i++) {
+      pins.push({ x: -startX - i * 2.54, z: -rz });
     }
-    for (let i = 0; i < 14; i++) {
-      pins.push({ x: startX + (13 - i) * 2.54, z: 3.81 });
+    for (let i = 0; i < half; i++) {
+      pins.push({ x: startX + i * 2.54, z: rz });
     }
     return pins;
   }
@@ -482,7 +994,7 @@ export function getComponentPinOffsets(type: string): Array<{ x: number; z: numb
     }
     return pins;
   }
-  if (t === 'ESP32_DEVKIT' || t === 'ESP8266_NODEMCU' || t.includes('NODEMCU')) {
+  if (t === 'ESP32_DEVKIT' || t === 'ESP32_S3' || t === 'ESP32_C3' || t === 'ESP8266_NODEMCU' || t.includes('NODEMCU')) {
     const pins: Array<{ x: number; z: number }> = [];
     for (let i = 0; i < 15; i++) {
       pins.push({ x: -17.78 + i * 2.54, z: -11.43 });
@@ -498,7 +1010,7 @@ export function getComponentPinOffsets(type: string): Array<{ x: number; z: numb
     }
     return pins;
   }
-  if (t === 'RASPBERRY_PI_PICO') {
+  if (t === 'RASPBERRY_PI_PICO' || t === 'RASPBERRY_PI_PICO2') {
     const pins: Array<{ x: number; z: number }> = [];
     for (let i = 0; i < 20; i++) {
       pins.push({ x: -8.89, z: -24.13 + i * 2.54 });
@@ -516,17 +1028,18 @@ export function areAllPinsInBreadboardHoles(
   targetX: number,
   targetZ: number,
   rotationYRad: number = 0,
-  breadboardCount: number = 1
+  breadboardCount: number = 1,
+  metaOrComp?: Component3DMeta | Component3D
 ): boolean {
-  const pinOffsets = getComponentPinOffsets(type);
+  const pinOffsets = getComponentPinOffsets(type, metaOrComp);
   if (!pinOffsets || pinOffsets.length === 0) return false;
 
   const cos = Math.cos(rotationYRad);
   const sin = Math.sin(rotationYRad);
 
   for (const p of pinOffsets) {
-    const rx = p.x * cos - p.z * sin;
-    const rz = p.x * sin + p.z * cos;
+    const rx = p.x * cos + p.z * sin;
+    const rz = -p.x * sin + p.z * cos;
     const wx = targetX + rx;
     const wz = targetZ + rz;
 
@@ -551,9 +1064,10 @@ export function computeComponentGroundElevation(
   targetZ: number,
   hasBreadboard: boolean,
   rotationYRad: number = 0,
-  breadboardCount: number = 1
+  breadboardCount: number = 1,
+  metaOrComp?: Component3DMeta | Component3D
 ): number {
-  const spec = getComponentElevationSpec(type);
+  const spec = getComponentElevationSpec(type, metaOrComp);
   const lowestLocalY = Math.min(spec.localMinY, spec.localMinBodyY);
 
   const isOverBoard = hasBreadboard && (
@@ -574,10 +1088,17 @@ export function computeComponentGroundElevation(
     return Math.round(benchY * 100) / 100;
   }
 
-  const allPinsInHoles = areAllPinsInBreadboardHoles(type, targetX, targetZ, rotationYRad, breadboardCount);
+  const allPinsInHoles = areAllPinsInBreadboardHoles(type, targetX, targetZ, rotationYRad, breadboardCount, metaOrComp);
 
   if (allPinsInHoles) {
-    const insertionDepth = Math.min(BREADBOARD_INSERTION_DEPTH, spec.pinLength * 0.42);
+    // DIP ICs & 2.54mm flush header modules sit on lead shoulders (~0.35mm above breadboard top) with >=3.6mm pin insertion.
+    const isStandardPinSeat =
+      (spec.pinLength === 5.6 || (spec.pinLength === 6.0 && spec.localMinBodyY > 0 && spec.localMinBodyY <= 0.5)) &&
+      spec.localMinY === -5.6 &&
+      spec.localMinBodyY <= 0.5;
+    const insertionDepth = isStandardPinSeat
+      ? Math.max(BREADBOARD_INSERTION_DEPTH, Math.abs(spec.localMinY) - 0.35)
+      : Math.min(BREADBOARD_INSERTION_DEPTH, spec.pinLength * 0.42);
     // Strict Anti-Sink Rule: component PCB/housing bottom (elevatedY + spec.localMinBodyY) must NEVER sink below BREADBOARD_TOP_Y + 0.35mm
     const minBodyAllowedElevatedY = BREADBOARD_TOP_Y + 0.35 - spec.localMinBodyY;
     const standardElevatedY = BREADBOARD_TOP_Y - insertionDepth - spec.localMinY;
@@ -591,7 +1112,6 @@ export function computeComponentGroundElevation(
   return Math.round(clampedY * 100) / 100;
 }
 
-export const BREADBOARD_PITCH = 2.54;
 export const PITCH_X = 2.54;
 export const PITCH_Z = 2.54;
 
@@ -755,13 +1275,17 @@ export function findNearestUnoccupiedHole(
   holeId: string,
   occupiedHoleIds: Set<string>
 ): string {
-  const targetHole = HOLE_BY_ID.get(holeId);
+  const idPrefix = holeId.startsWith('bb3_') ? 'bb3_' : holeId.startsWith('bb2_') ? 'bb2_' : '';
+  const baseHoleId = idPrefix ? 'bb_' + holeId.slice(4) : holeId;
+  const toPrefixedId = (id: string) => (idPrefix ? idPrefix + id.slice(3) : id);
+
+  const targetHole = HOLE_BY_ID.get(baseHoleId);
   if (!targetHole) return holeId;
   if (!occupiedHoleIds.has(holeId)) return holeId;
 
   // 1. Try other holes in the exact same tieGroup (e.g. adjacent holes in same column or tie segment)
   const tieGroupHoles = HOLES_BY_TIE_GROUP.get(targetHole.tieGroup) || [];
-  const freeInTieGroup = tieGroupHoles.filter((h) => !occupiedHoleIds.has(h.id));
+  const freeInTieGroup = tieGroupHoles.filter((h) => !occupiedHoleIds.has(toPrefixedId(h.id)));
   if (freeInTieGroup.length > 0) {
     let best = freeInTieGroup[0];
     let minD = Math.hypot(best.x - targetHole.x, best.z - targetHole.z);
@@ -772,13 +1296,13 @@ export function findNearestUnoccupiedHole(
         best = h;
       }
     }
-    return best.id;
+    return toPrefixedId(best.id);
   }
 
   // 2. If it's a rail and tieGroup is full, check the entire rail section
   if (targetHole.section.startsWith('rail_')) {
     const railHoles = ALL_830_HOLES.filter(
-      (h) => h.section === targetHole.section && !occupiedHoleIds.has(h.id)
+      (h) => h.section === targetHole.section && !occupiedHoleIds.has(toPrefixedId(h.id))
     );
     if (railHoles.length > 0) {
       let best = railHoles[0];
@@ -790,7 +1314,7 @@ export function findNearestUnoccupiedHole(
           best = h;
         }
       }
-      return best.id;
+      return toPrefixedId(best.id);
     }
   }
 
@@ -1003,7 +1527,9 @@ export class BreadboardOccupancyMap {
 
     const holes = HOLES_BY_TIE_GROUP.get(baseGroup);
     if (!holes || holes.length === 0) return null;
-    for (const h of holes) {
+    // Prefer outermost rail-edge holes first (Row A on top, Row J on bottom) so jumper wires plug cleanly OUTSIDE wide DIP/LoRa bodies
+    const orderedHoles = baseGroup.endsWith('_bottom') ? [...holes].reverse() : holes;
+    for (const h of orderedHoles) {
       const fullId = (isBoard2 || isBoard3) ? idPrefix + h.id.slice(3) : h.id;
       if (!this.occupancy.has(fullId)) {
         return (isBoard2 || isBoard3)
@@ -1159,7 +1685,7 @@ export function snapComponentToSurface(
     const snappedX = Math.round(comp.x3d / PITCH_X) * PITCH_X;
     const snappedZ = Math.round(comp.z3d / PITCH_Z) * PITCH_Z;
     const rotYRad = ((comp.rotY || 0) * Math.PI) / 180;
-    const groundY = computeComponentGroundElevation(comp.type, snappedX, snappedZ, false, rotYRad, 1);
+    const groundY = computeComponentGroundElevation(comp.type, snappedX, snappedZ, false, rotYRad, 1, comp);
     return {
       ...comp,
       x3d: Math.round(snappedX * 100) / 100,
@@ -1185,27 +1711,76 @@ export function snapComponentToSurface(
     Math.abs(comp.x3d) <= (BB830_WIDTH / 2) &&
     minBoardDist <= (BB830_DEPTH / 2);
 
-  const isEvenPinPart = [
-    'LED_RGB',
-    'ACTUATOR_RGB_LED',
-    'HC_SR04',
-    'SENSOR_ULTRASONIC',
-    'TIMER_555',
-    'DIP_IC',
-    'OPAMP_LM358',
-    'MODULE_BLUETOOTH_HC05',
-    'BLUETOOTH',
-    'HC05',
-    'DHT11',
-    'DHT22',
-    'OLED',
-  ].some((k) => comp.type.toUpperCase().includes(k)) || (comp.type.includes('DIP') && !comp.type.includes('14') && !comp.type.includes('74HC'));
+  const compMeta = resolveComp3DMeta(comp.type, comp);
+  const compOffsets = getComponentPinOffsets(comp.type, compMeta);
+  const elevSpec = getComponentElevationSpec(comp.type, compMeta);
+  const upper = comp.type.toUpperCase();
+
+  let effectiveRotY = comp.rotY || 0;
+  // Pico's 2x20 header runs 48.26mm along local Z, so auto-orient 90° when placed onto a breadboard
+  if (
+    isOverBoard &&
+    (upper.includes('PICO') || upper.includes('RASPBERRY_PI_PICO')) &&
+    Math.abs(Math.sin((effectiveRotY * Math.PI) / 180)) < 0.5
+  ) {
+    effectiveRotY = 90;
+  }
+
+  const rotYRad = (effectiveRotY * Math.PI) / 180;
+  const cosY = Math.cos(rotYRad);
+  const sinY = Math.sin(rotYRad);
+  const rotOffsets = compOffsets.map((p) => ({
+    x: p.x * cosY + p.z * sinY,
+    z: -p.x * sinY + p.z * cosY,
+  }));
+
+  const isHalfPitchRotated =
+    rotOffsets.length >= 2 &&
+    rotOffsets.some((o) => Math.abs((Math.abs(o.x) % PITCH_X) - PITCH_X / 2) < 0.25);
+
+  const isEvenPinPart =
+    rotOffsets.length >= 2
+      ? isHalfPitchRotated
+      : [
+          'LED_RGB',
+          'ACTUATOR_RGB_LED',
+          'HC_SR04',
+          'SENSOR_ULTRASONIC',
+          'TIMER_555',
+          'DIP_IC',
+          'OPAMP_LM358',
+          'MODULE_BLUETOOTH_HC05',
+          'BLUETOOTH',
+          'HC05',
+          'DHT11',
+          'DHT22',
+          'OLED',
+          'LORA',
+          'MODULE_LORA',
+          'SX127',
+        ].some((k) => upper.includes(k));
 
   let snappedX: number;
   let snappedZ: number;
 
   if (isOverBoard) {
-    if (isEvenPinPart) {
+    if (rotOffsets.length > 0 && elevSpec.isThroughHole) {
+      const minRelX = Math.min(...rotOffsets.map((o) => o.x));
+      const maxRelX = Math.max(...rotOffsets.map((o) => o.x));
+      if (isEvenPinPart) {
+        const minK = Math.max(1, Math.ceil(0.5 - (minRelX + 0.05) / PITCH_X));
+        const maxK = Math.min(63, Math.floor(62.5 - (maxRelX - 0.05) / PITCH_X));
+        const rawCol = Math.round((comp.x3d - START_X) / PITCH_X - 0.5) + 1;
+        const nearestCol = Math.max(minK, Math.min(maxK, rawCol));
+        snappedX = START_X + (nearestCol - 0.5) * PITCH_X;
+      } else {
+        const minK = Math.max(1, Math.ceil(1 - (minRelX + 0.05) / PITCH_X));
+        const maxK = Math.min(63, Math.floor(63 - (maxRelX - 0.05) / PITCH_X));
+        const rawCol = Math.round((comp.x3d - START_X) / PITCH_X) + 1;
+        const nearestCol = Math.max(minK, Math.min(maxK, rawCol));
+        snappedX = START_X + (nearestCol - 1) * PITCH_X;
+      }
+    } else if (isEvenPinPart) {
       const nearestCol = Math.max(2, Math.min(61, Math.round((comp.x3d - START_X) / PITCH_X - 0.5) + 1));
       snappedX = START_X + (nearestCol - 0.5) * PITCH_X;
     } else {
@@ -1213,53 +1788,66 @@ export function snapComponentToSurface(
       snappedX = START_X + (nearestCol - 1) * PITCH_X;
     }
 
-    const upper = comp.type.toUpperCase();
-    const isDip = upper.includes('DIP') || upper === 'TIMER_555' || upper.includes('OPAMP') || upper.includes('74HC') || upper.includes('ESP32') || upper.includes('PICO');
-    const isNano = upper.includes('NANO');
-    const isSingleRowModule = [
-      'HC_SR04',
-      'SENSOR_ULTRASONIC',
-      'BLUETOOTH',
-      'HC05',
-      'HC06',
-      'OLED',
-      'DHT11',
-      'DHT22',
-      'PIR',
-      'MPU6050',
-      'GY521',
-    ].some((k) => upper.includes(k));
-
     const relZ = comp.z3d - boardCenterZ;
-    if (isDip && Math.abs(relZ) <= 5.0) {
-      snappedZ = boardCenterZ; // Straddle center DIP ravine
-    } else if (isNano && Math.abs(relZ) <= 5.0) {
-      snappedZ = boardCenterZ + 1.27; // Spans Row D (-6.35) and Row H (+8.89) at exact 15.24mm pitch
-    } else if (isSingleRowModule) {
-      // Snap directly to nearest valid breadboard row Z
+    const validRowZs = Object.values(ROW_Z_MAP);
+    const uniquePinZs = Array.from(new Set(rotOffsets.map((o) => Math.round(o.z * 100) / 100)));
+    const validCandRelZs: number[] = [];
+
+    if (elevSpec.isThroughHole && uniquePinZs.length > 0) {
+      const baseZ = uniquePinZs[0];
+      for (const rz of validRowZs) {
+        const cand = Math.round((rz - baseZ) * 100) / 100;
+        if (uniquePinZs.every((uz) => validRowZs.some((targetRz) => Math.abs(cand + uz - targetRz) < 0.25))) {
+          if (!validCandRelZs.some((existing) => Math.abs(existing - cand) < 0.05)) {
+            validCandRelZs.push(cand);
+          }
+        }
+      }
+    }
+
+    if (validCandRelZs.length > 0) {
+      const isSymRavineStraddler =
+        uniquePinZs.length === 2 &&
+        Math.abs(uniquePinZs[0] + uniquePinZs[1]) < 0.1 &&
+        Math.min(...uniquePinZs) < -3.0 &&
+        Math.max(...uniquePinZs) > 3.0;
+      const zeroCand = validCandRelZs.find((cand) => Math.abs(cand) < 0.05);
+      if (isSymRavineStraddler && zeroCand !== undefined && Math.abs(relZ) > 3.0) {
+        snappedZ = boardCenterZ + zeroCand;
+      } else {
+        let bestRelZ = validCandRelZs[0];
+        let minScore = Infinity;
+        for (const cand of validCandRelZs) {
+          const diff = Math.abs(cand - relZ);
+          if (diff < minScore - 0.01 || (Math.abs(diff - minScore) <= 0.01 && Math.abs(cand) < Math.abs(bestRelZ))) {
+            minScore = diff;
+            bestRelZ = cand;
+          }
+        }
+        snappedZ = boardCenterZ + bestRelZ;
+      }
+    } else {
       let bestRowZ = ROW_Z_MAP.C;
       let minRowDiff = Infinity;
-      for (const r of ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J']) {
-        const diff = Math.abs(relZ - ROW_Z_MAP[r]);
+      for (const rz of validRowZs) {
+        const diff = Math.abs(relZ - rz);
         if (diff < minRowDiff) {
           minRowDiff = diff;
-          bestRowZ = ROW_Z_MAP[r];
+          bestRowZ = rz;
         }
       }
       snappedZ = boardCenterZ + bestRowZ;
-    } else {
-      snappedZ = boardCenterZ + Math.round(relZ / PITCH_Z) * PITCH_Z;
     }
   } else {
     snappedX = Math.round(comp.x3d / PITCH_X) * PITCH_X;
     snappedZ = Math.round(comp.z3d / PITCH_Z) * PITCH_Z;
   }
 
-  const rotYRad = ((comp.rotY || 0) * Math.PI) / 180;
-  const groundY = computeComponentGroundElevation(comp.type, snappedX, snappedZ, hasBreadboard, rotYRad, breadboardCount);
+  const groundY = computeComponentGroundElevation(comp.type, snappedX, snappedZ, hasBreadboard, rotYRad, breadboardCount, compMeta);
 
   return {
     ...comp,
+    rotY: effectiveRotY,
     x3d: (Math.round(snappedX * 100) / 100) || 0,
     y3d: (Math.round(groundY * 100) / 100) || 0,
     z3d: (Math.round(snappedZ * 100) / 100) || 0,

@@ -161,6 +161,8 @@ export function ComponentBrowser({
   const [selectedGroup, setSelectedGroup] = useState<string>('all');
   const [selectedFamilyType, setSelectedFamilyType] = useState<string>('all');
   const [selectedSubCategory, setSelectedSubCategory] = useState<string>('all');
+  const [selectedSubSubType, setSelectedSubSubType] = useState<string>('all');
+  const [displayLimit, setDisplayLimit] = useState<number>(120);
   const [customCatalog, setCustomCatalog] = useState<ComponentTemplate[]>([]);
   const isResizingRef = useRef(false);
 
@@ -274,12 +276,27 @@ export function ComponentBrowser({
     return Array.from(subs).sort();
   }, [familyFilteredTemplates]);
 
+  // Templates filtered by Level 3 Subtype
+  const subFilteredTemplates = useMemo(() => {
+    if (selectedSubCategory === 'all') return familyFilteredTemplates;
+    return familyFilteredTemplates.filter((item) => (item.subType || item.subCategory) === selectedSubCategory);
+  }, [familyFilteredTemplates, selectedSubCategory]);
+
+  // Derived available Level 4 Sub-Subtypes dynamically from active subtype
+  const availableSubSubTypes = useMemo(() => {
+    const subSubs = new Set<string>();
+    subFilteredTemplates.forEach((item) => {
+      if (item.subSubType) subSubs.add(item.subSubType);
+    });
+    return Array.from(subSubs).sort();
+  }, [subFilteredTemplates]);
+
   // Clean deduped electrical types for the component browser
   const displayTemplates = useMemo(() => {
-    let list = familyFilteredTemplates;
+    let list = subFilteredTemplates;
 
-    if (selectedSubCategory !== 'all') {
-      list = list.filter((item) => (item.subType || item.subCategory) === selectedSubCategory);
+    if (selectedSubSubType !== 'all') {
+      list = list.filter((item) => item.subSubType === selectedSubSubType);
     }
 
     const q = search.toLowerCase().trim();
@@ -308,7 +325,16 @@ export function ComponentBrowser({
     });
 
     return deduped;
-  }, [familyFilteredTemplates, selectedSubCategory, search, selectedTier]);
+  }, [subFilteredTemplates, selectedSubSubType, search, selectedTier]);
+
+  useEffect(() => {
+    setDisplayLimit(120);
+  }, [search, selectedTier, selectedGroup, selectedFamilyType, selectedSubCategory, selectedSubSubType]);
+
+  const visibleTemplates = useMemo(
+    () => displayTemplates.slice(0, displayLimit),
+    [displayTemplates, displayLimit]
+  );
 
   const handleAdd = (template: ComponentTemplate) => {
     const randomOffset = () => Math.floor(Math.random() * 60) - 30;
@@ -384,6 +410,7 @@ export function ComponentBrowser({
                 onClick={() => {
                   setSelectedTier(tier.id);
                   setSelectedSubCategory('all');
+                  setSelectedSubSubType('all');
                 }}
                 className={`py-0.5 px-1 rounded text-[10px] font-mono font-medium transition-all text-center truncate ${
                   active
@@ -407,6 +434,7 @@ export function ComponentBrowser({
                 setSelectedGroup(e.target.value);
                 setSelectedFamilyType('all');
                 setSelectedSubCategory('all');
+                setSelectedSubSubType('all');
               }}
               className="w-full appearance-none bg-slate-950 border border-slate-800 hover:border-slate-700 rounded-md px-2 py-1 text-[11px] font-mono text-slate-200 focus:outline-none focus:border-emerald-500 cursor-pointer pr-5 truncate"
               title="Filter by 25 Master Engineering Categories (Level 1)"
@@ -427,6 +455,7 @@ export function ComponentBrowser({
               onChange={(e) => {
                 setSelectedFamilyType(e.target.value);
                 setSelectedSubCategory('all');
+                setSelectedSubSubType('all');
               }}
               disabled={availableFamilyTypes.length === 0}
               className="w-full appearance-none bg-slate-950 border border-slate-800 hover:border-slate-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-md px-2 py-1 text-[11px] font-mono text-slate-200 focus:outline-none focus:border-emerald-500 cursor-pointer pr-5 truncate"
@@ -443,28 +472,54 @@ export function ComponentBrowser({
           </div>
         </div>
 
-        {/* Level 3 Subtype Row (when subtypes exist) */}
-        {availableSubCategories.length > 0 && (
-          <div className="relative">
-            <select
-              value={selectedSubCategory}
-              onChange={(e) => setSelectedSubCategory(e.target.value)}
-              className="w-full appearance-none bg-slate-950 border border-slate-800 hover:border-slate-700 rounded-md px-2 py-1 text-[11px] font-mono text-slate-200 focus:outline-none focus:border-emerald-500 cursor-pointer pr-5 truncate"
-              title="Filter by Subtype (Level 3)"
-            >
-              <option value="all">🏷️ All Subtypes</option>
-              {availableSubCategories.map((sub) => {
-                const label = sub
-                  .replace(/_/g, ' ')
-                  .replace(/\b\w/g, (c) => c.toUpperCase());
-                return (
-                  <option key={sub} value={sub}>
-                    {label}
-                  </option>
-                );
-              })}
-            </select>
-            <ChevronDown className="w-3 h-3 absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+        {/* Level 3 Subtype & Level 4 Sub-Subtype Row */}
+        {(availableSubCategories.length > 0 || availableSubSubTypes.length > 0) && (
+          <div className="grid grid-cols-1 gap-1.5">
+            {availableSubCategories.length > 0 && (
+              <div className="relative">
+                <select
+                  value={selectedSubCategory}
+                  onChange={(e) => {
+                    setSelectedSubCategory(e.target.value);
+                    setSelectedSubSubType('all');
+                  }}
+                  className="w-full appearance-none bg-slate-950 border border-slate-800 hover:border-slate-700 rounded-md px-2 py-1 text-[11px] font-mono text-slate-200 focus:outline-none focus:border-emerald-500 cursor-pointer pr-5 truncate"
+                  title="Filter by Subtype (Level 3)"
+                >
+                  <option value="all">🏷️ All Subtypes</option>
+                  {availableSubCategories.map((sub) => {
+                    const label = sub
+                      .replace(/_/g, ' ')
+                      .replace(/\b\w/g, (c) => c.toUpperCase());
+                    return (
+                      <option key={sub} value={sub}>
+                        {label}
+                      </option>
+                    );
+                  })}
+                </select>
+                <ChevronDown className="w-3 h-3 absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+              </div>
+            )}
+
+            {availableSubSubTypes.length > 0 && (
+              <div className="relative">
+                <select
+                  value={selectedSubSubType}
+                  onChange={(e) => setSelectedSubSubType(e.target.value)}
+                  className="w-full appearance-none bg-slate-950 border border-slate-800 hover:border-slate-700 rounded-md px-2 py-1 text-[11px] font-mono text-slate-200 focus:outline-none focus:border-emerald-500 cursor-pointer pr-5 truncate"
+                  title="Filter by Sub-Subtype / Variant (Level 4)"
+                >
+                  <option value="all">🔬 All Sub-Subtypes ({availableSubSubTypes.length})</option>
+                  {availableSubSubTypes.map((subSub) => (
+                    <option key={subSub} value={subSub}>
+                      {subSub}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="w-3 h-3 absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -481,6 +536,7 @@ export function ComponentBrowser({
                 setSelectedGroup('all');
                 setSelectedFamilyType('all');
                 setSelectedSubCategory('all');
+                setSelectedSubSubType('all');
               }}
               className="text-emerald-400 hover:underline text-[11px]"
             >
@@ -488,8 +544,9 @@ export function ComponentBrowser({
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-1.5">
-            {displayTemplates.map((item) => {
+          <>
+            <div className="grid grid-cols-2 gap-1.5">
+              {visibleTemplates.map((item) => {
               const displayName = item.subSubType || item.name;
               const shortName = displayName
                 .replace(/\(ATmega2560\)/gi, '')
@@ -500,13 +557,23 @@ export function ComponentBrowser({
 
               const simInfo = getSimulationBadgeInfo(item.simulationStatus);
               const pkgCode = item.physicalSpec?.packageCode || item.packageType || 'THT';
+              const rawMount = (item.mountingType || item.physicalSpec?.mountingType || item.packageType || 'THT').toUpperCase();
+              const isSmdBadge = rawMount === 'SMD' || item.packageType === 'SMD';
+              const mountLabel = isSmdBadge ? 'SMD' : rawMount.includes('DIN') || rawMount === 'CHASSIS' ? 'CHASSIS' : item.packageType === 'Module' ? 'MOD' : 'THT';
+              const mountBadgeCls = isSmdBadge
+                ? 'bg-amber-950/90 text-amber-300 border border-amber-700/60'
+                : mountLabel === 'CHASSIS'
+                ? 'bg-purple-950/90 text-purple-300 border border-purple-700/60'
+                : mountLabel === 'MOD'
+                ? 'bg-indigo-950/90 text-indigo-300 border border-indigo-700/60'
+                : 'bg-cyan-950/80 text-cyan-300 border border-cyan-800/60';
 
               return (
                 <div
                   key={item.templateId || (item.type + item.name)}
                   onClick={() => handleAdd(item)}
                   className="group bg-slate-900/70 hover:bg-slate-800/90 border border-slate-800/80 hover:border-emerald-500/70 rounded-lg p-2 transition-all flex flex-col justify-between gap-1 shadow-sm cursor-pointer select-none relative"
-                  title={`${item.subSubType || item.name} (${item.defaultValue}) [${pkgCode}] — Click to place`}
+                  title={`${item.familyType || ''} → ${item.subType || item.subCategory || ''} → ${item.subSubType || item.name} (${item.defaultValue}) [${mountLabel} · ${pkgCode} · ${item.pins.length}P] — Click to place`}
                 >
                   {/* Top: IEEE Vector Symbol Glyph */}
                   <div className="h-7 w-full flex items-center justify-center bg-slate-950/60 rounded border border-slate-800/60 group-hover:border-emerald-500/40 transition-colors">
@@ -519,10 +586,17 @@ export function ComponentBrowser({
                       {shortName}
                     </h4>
                     <div className="flex items-center justify-between text-[9px] font-mono text-slate-400 mt-0.5">
-                      <span className="text-emerald-400 font-semibold truncate max-w-[55px]" title={item.defaultValue}>
+                      <span className="text-emerald-400 font-semibold truncate max-w-[52px]" title={item.defaultValue}>
                         {item.defaultValue}
                       </span>
                       <div className="flex items-center gap-1 shrink-0">
+                        {/* SMD vs THT Badge */}
+                        <span
+                          className={`text-[7.5px] font-mono px-1 py-0 rounded font-bold uppercase ${mountBadgeCls}`}
+                          title={`Mounting: ${mountLabel} · Footprint: ${item.footprint || pkgCode}`}
+                        >
+                          {mountLabel}
+                        </span>
                         {/* Simulation Status Badge */}
                         <span
                           className={`text-[8px] font-mono px-1 py-0 rounded font-semibold uppercase ${simInfo.badgeClass}`}
@@ -530,12 +604,15 @@ export function ComponentBrowser({
                         >
                           {simInfo.label}
                         </span>
-                        {/* Package / Mounting Code */}
+                        {/* Package Code & Pin Count */}
                         <span
-                          className="text-slate-500 uppercase text-[8px] max-w-[42px] truncate"
+                          className="text-slate-400 uppercase text-[8px] max-w-[38px] truncate"
                           title={pkgCode}
                         >
                           {pkgCode}
+                        </span>
+                        <span className="text-[7.5px] font-mono px-1 py-0 rounded bg-slate-950 text-emerald-400 border border-slate-800">
+                          {item.pins.length}P
                         </span>
                       </div>
                     </div>
@@ -547,8 +624,18 @@ export function ComponentBrowser({
                   </div>
                 </div>
               );
-            })}
-          </div>
+              })}
+            </div>
+            {displayTemplates.length > visibleTemplates.length && (
+              <button
+                type="button"
+                onClick={() => setDisplayLimit((prev) => prev + 120)}
+                className="w-full mt-2 py-1.5 rounded-md border border-slate-700 bg-slate-900 hover:bg-slate-800 text-[11px] font-mono text-emerald-400 transition-colors"
+              >
+                Load More ({visibleTemplates.length} / {displayTemplates.length})
+              </button>
+            )}
+          </>
         )}
       </div>
 

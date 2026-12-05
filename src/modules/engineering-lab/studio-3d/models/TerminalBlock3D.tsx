@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useMemo , useEffect } from 'react';
 import * as THREE from 'three';
 
 export interface TerminalBlock3DProps {
@@ -52,6 +52,12 @@ export function TerminalBlock3D({
       }),
     };
   }, [isSelected]);
+
+  useEffect(() => {
+    return () => {
+      Object.values(materials).forEach((m) => m.dispose());
+    };
+  }, [materials]);
 
   const count = Math.max(2, pinsCount);
   const totalW = count * 5.08;

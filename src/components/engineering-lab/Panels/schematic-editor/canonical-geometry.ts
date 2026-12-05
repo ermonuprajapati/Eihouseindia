@@ -926,7 +926,235 @@ export function computeCanonicalSchematicGeometry(
     dotMap.set(key, { x: Math.round(mj.x), y: Math.round(mj.y) });
   });
 
-  // 4. Different-Net Crossings -> Crisp Upward Semicircular Wire-Jump Bridge Arcs (svgPath)
+  // 4b. Different-Net Collinear Segment Separation (prevents distinct schematic wires from overlapping identically)
+  const segOverlapsDifferentNet = (
+    pts: { x: number; y: number }[],
+    netId: string,
+    ignoreWireId: string
+  ): boolean => {
+    for (let s = 0; s < pts.length - 1; s++) {
+      const a1 = pts[s];
+      const a2 = pts[s + 1];
+      const isAH = Math.abs(a1.y - a2.y) < 1.5;
+      const isAV = Math.abs(a1.x - a2.x) < 1.5;
+      if (!isAH && !isAV) continue;
+      for (const other of routedWireEntries) {
+        if (other.wireId === ignoreWireId || other.netId === netId || other.points.length < 2) continue;
+        for (let b = 0; b < other.points.length - 1; b++) {
+          const b1 = other.points[b];
+          const b2 = other.points[b + 1];
+          if (isAH && Math.abs(b1.y - b2.y) < 1.5 && Math.abs(a1.y - b1.y) < 1.5) {
+            const ov = Math.min(Math.max(a1.x, a2.x), Math.max(b1.x, b2.x)) - Math.max(Math.min(a1.x, a2.x), Math.min(b1.x, b2.x));
+            if (ov > 4) return true;
+          } else if (isAV && Math.abs(b1.x - b2.x) < 1.5 && Math.abs(a1.x - b1.x) < 1.5) {
+            const ov = Math.min(Math.max(a1.y, a2.y), Math.max(b1.y, b2.y)) - Math.max(Math.min(a1.y, a2.y), Math.min(b1.y, b2.y));
+            if (ov > 4) return true;
+          }
+        }
+      }
+    }
+    return false;
+  };
+
+  const compObstacles = components
+    .filter((c) => {
+      const t = (c.type || '').toUpperCase();
+      return t !== 'GROUND' && t !== 'VCC' && t !== 'EARTH_PE' && !t.includes('GND_PORT') && !t.includes('PWR_PORT');
+    })
+    .map((c) => {
+      const t = (c.type || '').toUpperCase();
+      const pinCount = c.pins?.length || 2;
+      const isLarge = t.startsWith('MCU_') || t.includes('ARDUINO') || t.includes('ESP32') || t.includes('PICO') || t.includes('LORA') || t.includes('DISPLAY');
+      let minPinX = Infinity;
+      let maxPinX = -Infinity;
+      let minPinY = Infinity;
+      let maxPinY = -Infinity;
+      if (c.pins && c.pins.length > 0) {
+        const rad = ((c.rotation || 0) * Math.PI) / 180;
+        const cos = Math.cos(rad);
+        const sin = Math.sin(rad);
+        for (const p of c.pins) {
+          const px = c.mirrored ? -p.x : p.x;
+          const py = p.y;
+          const rx = px * cos - py * sin;
+          const ry = px * sin + py * cos;
+          if (rx < minPinX) minPinX = rx;
+          if (rx > maxPinX) maxPinX = rx;
+          if (ry < minPinY) minPinY = ry;
+          if (ry > maxPinY) maxPinY = ry;
+        }
+      }
+      const spanHalfW = isFinite(maxPinX) ? Math.max(Math.abs(minPinX), Math.abs(maxPinX)) : 0;
+      const spanHalfH = isFinite(maxPinY) ? Math.max(Math.abs(minPinY), Math.abs(maxPinY)) : 0;
+      if (!isLarge && pinCount < 6 && spanHalfW < 15 && spanHalfH < 15) {
+        return null;
+      }
+      const halfW = isLarge
+        ? Math.max(32, spanHalfW - 6)
+        : pinCount >= 6
+        ? Math.max(24, spanHalfW - 6)
+        : Math.max(8, spanHalfW >= 15 ? Math.min(22, spanHalfW - 8) : 6);
+      const halfH = isLarge
+        ? Math.max(28, spanHalfH - 4)
+        : pinCount >= 6
+        ? Math.max(20, Math.ceil(pinCount / 2) * 7, spanHalfH - 4)
+        : Math.max(8, spanHalfH >= 15 ? Math.min(18, spanHalfH - 8) : 10);
+      return {
+        id: c.id,
+        minX: c.x - halfW,
+        maxX: c.x + halfW,
+        minY: c.y - halfH,
+        maxY: c.y + halfH,
+      };
+    })
+    .filter((b): b is { id: string; minX: number; maxX: number; minY: number; maxY: number } => b !== null);
+
+  const segIntersectsComponentBody = (
+    pts: { x: number; y: number }[],
+    fromCompId: string,
+    toCompId: string
+  ): boolean => {
+    for (let s = 0; s < pts.length - 1; s++) {
+      const a1 = pts[s];
+      const a2 = pts[s + 1];
+      const minSx = Math.min(a1.x, a2.x);
+      const maxSx = Math.max(a1.x, a2.x);
+      const minSy = Math.min(a1.y, a2.y);
+      const maxSy = Math.max(a1.y, a2.y);
+      for (const box of compObstacles) {
+        const isEndpoint = box.id === fromCompId || box.id === toCompId;
+        // For endpoint components, allow stub entry on outer edge while blocking wires cutting across interior symbol body
+        const margin = isEndpoint ? Math.min(10, Math.max(4, Math.min(box.maxX - box.minX, box.maxY - box.minY) * 0.25)) : 0;
+        const bMinX = box.minX + margin;
+        const bMaxX = box.maxX - margin;
+        const bMinY = box.minY + margin;
+        const bMaxY = box.maxY - margin;
+        if (bMinX >= bMaxX || bMinY >= bMaxY) continue;
+        if (maxSx > bMinX && minSx < bMaxX && maxSy > bMinY && minSy < bMaxY) {
+          return true;
+        }
+      }
+    }
+    return false;
+  };
+
+  const laneStep = Math.max(10, gridStep);
+  const laneOffsets: number[] = [];
+  for (let mult = 1; mult <= 12; mult++) {
+    laneOffsets.push(laneStep * mult, -laneStep * mult);
+  }
+
+  const trunkIdsWithChildren = new Set<string>();
+  for (const rwChild of routedWireEntries) {
+    if (rwChild.autoTappedWireId) trunkIdsWithChildren.add(rwChild.autoTappedWireId);
+  }
+  for (const wOrig of wires) {
+    if (wOrig.tappedWireId) trunkIdsWithChildren.add(wOrig.tappedWireId);
+  }
+  const hasInteriorJunctionDot = (pts: { x: number; y: number }[]): boolean => {
+    for (let s = 0; s < pts.length - 1; s++) {
+      const a = pts[s];
+      const b = pts[s + 1];
+      const isH = Math.abs(a.y - b.y) < 1.5;
+      const isV = Math.abs(a.x - b.x) < 1.5;
+      for (const dot of dotMap.values()) {
+        if (isH && Math.abs(dot.y - a.y) < 1.5 && dot.x >= Math.min(a.x, b.x) - 1.5 && dot.x <= Math.max(a.x, b.x) + 1.5) {
+          return true;
+        }
+        if (isV && Math.abs(dot.x - a.x) < 1.5 && dot.y >= Math.min(a.y, b.y) - 1.5 && dot.y <= Math.max(a.y, b.y) + 1.5) {
+          return true;
+        }
+      }
+    }
+    return false;
+  };
+
+  for (const rw of routedWireEntries) {
+    const orig = wires.find((w) => w.id === rw.wireId);
+    if (
+      !orig ||
+      (orig.points && orig.points.length > 0) ||
+      orig.tappedWireId ||
+      rw.autoTappedWireId ||
+      trunkIdsWithChildren.has(rw.wireId) ||
+      hasInteriorJunctionDot(rw.points)
+    ) {
+      continue;
+    }
+    if (rw.points.length >= 2) {
+      const hasOverlap = segOverlapsDifferentNet(rw.points, rw.netId, rw.wireId);
+      const hasBodyCut = segIntersectsComponentBody(rw.points, orig.fromCompId, orig.toCompId);
+      if (!hasOverlap && !hasBodyCut) continue;
+
+      const pStart = rw.points[0];
+      const pEnd = rw.points[rw.points.length - 1];
+      // Try opposite orthogonal elbow first if it's a 3-point L-bend
+      if (rw.points.length === 3) {
+        const curCorner = rw.points[1];
+        const flippedCorner =
+          Math.abs(curCorner.x - pEnd.x) < 1 && Math.abs(curCorner.y - pStart.y) < 1
+            ? { x: pStart.x, y: pEnd.y }
+            : { x: pEnd.x, y: pStart.y };
+        const flippedPts = [pStart, flippedCorner, pEnd];
+        if (
+          !segOverlapsDifferentNet(flippedPts, rw.netId, rw.wireId) &&
+          !segIntersectsComponentBody(flippedPts, orig.fromCompId, orig.toCompId)
+        ) {
+          rw.points = flippedPts;
+          continue;
+        }
+      }
+      // Otherwise apply a clean grid-step bus channel jog (supports 2-, 3-, and 4+-vertex routes)
+      const isMainHoriz = Math.abs(pStart.y - pEnd.y) <= Math.abs(pStart.x - pEnd.x);
+      let foundClean = false;
+      for (const offset of laneOffsets) {
+        const candPts = isMainHoriz
+          ? deduplicatePoints([
+              pStart,
+              { x: pStart.x, y: pStart.y + offset },
+              { x: pEnd.x, y: pStart.y + offset },
+              pEnd,
+            ])
+          : deduplicatePoints([
+              pStart,
+              { x: pStart.x + offset, y: pStart.y },
+              { x: pStart.x + offset, y: pEnd.y },
+              pEnd,
+            ]);
+        if (
+          !segOverlapsDifferentNet(candPts, rw.netId, rw.wireId) &&
+          !segIntersectsComponentBody(candPts, orig.fromCompId, orig.toCompId)
+        ) {
+          rw.points = candPts;
+          foundClean = true;
+          break;
+        }
+      }
+      if (!foundClean) {
+        for (const offset of laneOffsets) {
+          const candPts = isMainHoriz
+            ? deduplicatePoints([
+                pStart,
+                { x: pStart.x, y: pStart.y + offset },
+                { x: pEnd.x, y: pStart.y + offset },
+                pEnd,
+              ])
+            : deduplicatePoints([
+                pStart,
+                { x: pStart.x + offset, y: pStart.y },
+                { x: pStart.x + offset, y: pEnd.y },
+                pEnd,
+              ]);
+          if (!segOverlapsDifferentNet(candPts, rw.netId, rw.wireId)) {
+            rw.points = candPts;
+            break;
+          }
+        }
+      }
+    }
+  }
+
+  // 5. Different-Net Crossings -> Crisp Upward Semicircular Wire-Jump Bridge Arcs (svgPath)
   for (const rwA of routedWireEntries) {
     if (rwA.points.length < 2) {
       rwA.svgPath = '';
@@ -968,8 +1196,8 @@ export function computeCanonicalSchematicGeometry(
           const minY = Math.min(bp1.y, bp2.y);
           const maxY = Math.max(bp1.y, bp2.y);
 
-          // Strictly cross: minX + 6 < vx < maxX - 6 AND minY + 6 < hy < maxY - 6
-          if (vx > minX + 6 && vx < maxX - 6 && hy > minY + 6 && hy < maxY - 6) {
+          // Strictly cross: minX + 4 < vx < maxX - 4 AND minY + 4 < hy < maxY - 4
+          if (vx > minX + 4 && vx < maxX - 4 && hy > minY + 4 && hy < maxY - 4) {
             hopsOnSeg.push(vx);
           }
         }

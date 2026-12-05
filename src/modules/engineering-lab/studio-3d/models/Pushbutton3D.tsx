@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useMemo , useEffect } from 'react';
 import * as THREE from 'three';
 
 export interface Pushbutton3DProps {
@@ -51,6 +51,12 @@ export function Pushbutton3D({
       }),
     };
   }, []);
+
+  useEffect(() => {
+    return () => {
+      Object.values(materials).forEach((m) => m.dispose());
+    };
+  }, [materials]);
 
   // 4 Pins: 6mm x 6mm button with breadboard pin span (terminals at surface level y = 0)
   const P_1A: [number, number, number] = [-2.54, 0, -2.54];

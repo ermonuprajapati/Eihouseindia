@@ -3434,7 +3434,7 @@ export const DIODE_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "simulationStatus": "full_mna",
     "packageType": "SMD",
     "mountingType": "SMD",
-    "footprint": "TSSOP-8",
+    "footprint": "SOD-123",
     "defaultValue": "SBR05U20TPS",
     "defaultParams": {
       "forwardVoltage": 0.35,
@@ -3462,7 +3462,8 @@ export const DIODE_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "operatingTempMaxC": 150,
       "manufacturer": "Diodes Incorporated",
       "partNumber": "SBR05U20TPS",
-      "series": "Standard"
+      "series": "Standard",
+      "package": "SOD-123"
     },
     "cad3dDescriptor": {
       "bodyShape": "smd_chip",
@@ -11816,16 +11817,128 @@ export const DIODE_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "A",
-        "x": 0,
-        "y": 15,
-        "pinType": "passive"
+        "name": "CH1",
+        "x": -30,
+        "y": -25,
+        "pinType": "input"
       },
       {
         "id": "2",
-        "name": "K",
-        "x": 60,
-        "y": 15,
+        "name": "CH2",
+        "x": -30,
+        "y": -13,
+        "pinType": "input"
+      },
+      {
+        "id": "3",
+        "name": "CH3",
+        "x": -30,
+        "y": -1,
+        "pinType": "input"
+      },
+      {
+        "id": "4",
+        "name": "CH4",
+        "x": -30,
+        "y": 11,
+        "pinType": "input"
+      },
+      {
+        "id": "5",
+        "name": "CH5",
+        "x": -30,
+        "y": 23,
+        "pinType": "input"
+      },
+      {
+        "id": "6",
+        "name": "CH6",
+        "x": -30,
+        "y": 35,
+        "pinType": "input"
+      },
+      {
+        "id": "7",
+        "name": "CH7",
+        "x": -30,
+        "y": 47,
+        "pinType": "input"
+      },
+      {
+        "id": "8",
+        "name": "CH8",
+        "x": -30,
+        "y": 59,
+        "pinType": "input"
+      },
+      {
+        "id": "9",
+        "name": "CH9",
+        "x": -30,
+        "y": 71,
+        "pinType": "input"
+      },
+      {
+        "id": "10",
+        "name": "CH10",
+        "x": 30,
+        "y": -25,
+        "pinType": "input"
+      },
+      {
+        "id": "11",
+        "name": "CH11",
+        "x": 30,
+        "y": -13,
+        "pinType": "input"
+      },
+      {
+        "id": "12",
+        "name": "CH12",
+        "x": 30,
+        "y": -1,
+        "pinType": "input"
+      },
+      {
+        "id": "13",
+        "name": "CH13",
+        "x": 30,
+        "y": 11,
+        "pinType": "input"
+      },
+      {
+        "id": "14",
+        "name": "CH14",
+        "x": 30,
+        "y": 23,
+        "pinType": "input"
+      },
+      {
+        "id": "15",
+        "name": "CH15",
+        "x": 30,
+        "y": 35,
+        "pinType": "input"
+      },
+      {
+        "id": "16",
+        "name": "CH16",
+        "x": 30,
+        "y": 47,
+        "pinType": "input"
+      },
+      {
+        "id": "17",
+        "name": "COM (Cathode)",
+        "x": 30,
+        "y": 59,
+        "pinType": "passive"
+      },
+      {
+        "id": "18",
+        "name": "NC",
+        "x": 30,
+        "y": 71,
         "pinType": "passive"
       }
     ],
@@ -12472,16 +12585,254 @@ export const DIODE_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "A",
-        "x": 0,
-        "y": 15,
-        "pinType": "passive"
+        "name": "CH1",
+        "x": -30,
+        "y": -25,
+        "pinType": "input"
       },
       {
         "id": "2",
-        "name": "K",
-        "x": 60,
-        "y": 15,
+        "name": "CH2",
+        "x": -30,
+        "y": -13,
+        "pinType": "input"
+      },
+      {
+        "id": "3",
+        "name": "CH3",
+        "x": -30,
+        "y": -1,
+        "pinType": "input"
+      },
+      {
+        "id": "4",
+        "name": "CH4",
+        "x": -30,
+        "y": 11,
+        "pinType": "input"
+      },
+      {
+        "id": "5",
+        "name": "CH5",
+        "x": -30,
+        "y": 23,
+        "pinType": "input"
+      },
+      {
+        "id": "6",
+        "name": "CH6",
+        "x": -30,
+        "y": 35,
+        "pinType": "input"
+      },
+      {
+        "id": "7",
+        "name": "CH7",
+        "x": -30,
+        "y": 47,
+        "pinType": "input"
+      },
+      {
+        "id": "8",
+        "name": "CH8",
+        "x": -30,
+        "y": 59,
+        "pinType": "input"
+      },
+      {
+        "id": "9",
+        "name": "CH9",
+        "x": -30,
+        "y": 71,
+        "pinType": "input"
+      },
+      {
+        "id": "10",
+        "name": "CH10",
+        "x": -30,
+        "y": 83,
+        "pinType": "input"
+      },
+      {
+        "id": "11",
+        "name": "CH11",
+        "x": -30,
+        "y": 95,
+        "pinType": "input"
+      },
+      {
+        "id": "12",
+        "name": "CH12",
+        "x": -30,
+        "y": 107,
+        "pinType": "input"
+      },
+      {
+        "id": "13",
+        "name": "CH13",
+        "x": -30,
+        "y": 119,
+        "pinType": "input"
+      },
+      {
+        "id": "14",
+        "name": "CH14",
+        "x": -30,
+        "y": 131,
+        "pinType": "input"
+      },
+      {
+        "id": "15",
+        "name": "CH15",
+        "x": -30,
+        "y": 143,
+        "pinType": "input"
+      },
+      {
+        "id": "16",
+        "name": "CH16",
+        "x": -30,
+        "y": 155,
+        "pinType": "input"
+      },
+      {
+        "id": "17",
+        "name": "COM1 (HV Cathode)",
+        "x": -30,
+        "y": 167,
+        "pinType": "power"
+      },
+      {
+        "id": "18",
+        "name": "NC1",
+        "x": -30,
+        "y": 179,
+        "pinType": "passive"
+      },
+      {
+        "id": "19",
+        "name": "CH17",
+        "x": 30,
+        "y": -25,
+        "pinType": "input"
+      },
+      {
+        "id": "20",
+        "name": "CH18",
+        "x": 30,
+        "y": -13,
+        "pinType": "input"
+      },
+      {
+        "id": "21",
+        "name": "CH19",
+        "x": 30,
+        "y": -1,
+        "pinType": "input"
+      },
+      {
+        "id": "22",
+        "name": "CH20",
+        "x": 30,
+        "y": 11,
+        "pinType": "input"
+      },
+      {
+        "id": "23",
+        "name": "CH21",
+        "x": 30,
+        "y": 23,
+        "pinType": "input"
+      },
+      {
+        "id": "24",
+        "name": "CH22",
+        "x": 30,
+        "y": 35,
+        "pinType": "input"
+      },
+      {
+        "id": "25",
+        "name": "CH23",
+        "x": 30,
+        "y": 47,
+        "pinType": "input"
+      },
+      {
+        "id": "26",
+        "name": "CH24",
+        "x": 30,
+        "y": 59,
+        "pinType": "input"
+      },
+      {
+        "id": "27",
+        "name": "CH25",
+        "x": 30,
+        "y": 71,
+        "pinType": "input"
+      },
+      {
+        "id": "28",
+        "name": "CH26",
+        "x": 30,
+        "y": 83,
+        "pinType": "input"
+      },
+      {
+        "id": "29",
+        "name": "CH27",
+        "x": 30,
+        "y": 95,
+        "pinType": "input"
+      },
+      {
+        "id": "30",
+        "name": "CH28",
+        "x": 30,
+        "y": 107,
+        "pinType": "input"
+      },
+      {
+        "id": "31",
+        "name": "CH29",
+        "x": 30,
+        "y": 119,
+        "pinType": "input"
+      },
+      {
+        "id": "32",
+        "name": "CH30",
+        "x": 30,
+        "y": 131,
+        "pinType": "input"
+      },
+      {
+        "id": "33",
+        "name": "CH31",
+        "x": 30,
+        "y": 143,
+        "pinType": "input"
+      },
+      {
+        "id": "34",
+        "name": "CH32",
+        "x": 30,
+        "y": 155,
+        "pinType": "input"
+      },
+      {
+        "id": "35",
+        "name": "COM2 (HV Cathode)",
+        "x": 30,
+        "y": 167,
+        "pinType": "power"
+      },
+      {
+        "id": "36",
+        "name": "NC2",
+        "x": 30,
+        "y": 179,
         "pinType": "passive"
       }
     ],

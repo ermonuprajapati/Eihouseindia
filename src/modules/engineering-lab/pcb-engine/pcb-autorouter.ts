@@ -176,6 +176,167 @@ export function compute45RoutePoints(
 /**
  * Deterministic 2-Layer Grid A* PCB Autorouter with Fast Typed-Array Multi-Source Search & Rip-Up
  */
+export interface CircuitNetResolution {
+  padByPinKey: Map<string, PcbPad>;
+  parent: Map<string, string>;
+  findSet: (x: string) => string;
+  unionSet: (x: string, y: string) => void;
+}
+
+/**
+ * Normalizes pin ID aliases (+/p/pos/1/anode/a, -/n/neg/2/cathode/k) and builds a unified
+ * Disjoint Set Union (DSU) over PCB pads honoring direct wires, breadboard tie-groups,
+ * schematic T-junctions (tappedWireId), and shared net labels (wire.netName).
+ */
+export function buildUnifiedPcbNetDsu(
+  pads: PcbPad[],
+  wires: CircuitWire[],
+  components?: CircuitComponent[]
+): CircuitNetResolution {
+  const padByPinKey = new Map<string, PcbPad>();
+  const padLookup = new Map<string, string>();
+  const compPinNameMap = new Map<string, string>();
+
+  components?.forEach((c) => {
+    c.pins?.forEach((p) => {
+      if (p.name) {
+        compPinNameMap.set(`${c.id}:${p.name.trim().toLowerCase()}`, `${c.id}:${p.id}`);
+      }
+    });
+  });
+
+  pads.forEach((p) => {
+    if (p.componentId && p.pinId) {
+      const exactKey = `${p.componentId}:${p.pinId}`;
+      padByPinKey.set(exactKey, p);
+      padLookup.set(`${p.componentId}:${p.pinId.toLowerCase()}`, exactKey);
+    }
+  });
+
+  const resolvePadKey = (compId: string, pinId: string): string => {
+    const rawKey = `${compId}:${pinId}`;
+    if (padByPinKey.has(rawKey)) return rawKey;
+    const lowerKey = `${compId}:${(pinId || '').toLowerCase()}`;
+    const byLower = padLookup.get(lowerKey);
+    if (byLower) return byLower;
+    const byCompPinName = compPinNameMap.get(lowerKey);
+    if (byCompPinName && padByPinKey.has(byCompPinName)) return byCompPinName;
+
+    const pL = (pinId || '').toLowerCase();
+    const aliasList: string[] = [];
+    if (pL === 'anode' || pL === 'a' || pL === '+' || pL === 'p' || pL === 'pos' || pL === '1' || pL === 'v_pos') {
+      aliasList.push('a', 'anode', '+', 'p', 'pos', '1', 'v_pos');
+    } else if (pL === 'cathode' || pL === 'k' || pL === '-' || pL === 'n' || pL === 'neg' || pL === '2' || pL === 'v_neg') {
+      aliasList.push('k', 'cathode', '-', 'n', 'neg', '2', 'v_neg');
+    }
+    for (const a of aliasList) {
+      const hit = padLookup.get(`${compId}:${a}`);
+      if (hit) return hit;
+    }
+    return rawKey;
+  };
+
+  const getBreadboardTieKey = (compId: string, pinId: string): string | null => {
+    const cL = (compId || '').toLowerCase();
+    if (cL !== 'breadboard' && cL !== 'bb' && !cL.includes('breadboard')) return null;
+    const prefix = cL.startsWith('bb2') ? 'bb2_' : cL.startsWith('bb3') ? 'bb3_' : 'bb_';
+    if (pinId.startsWith('bb_col_') || pinId.startsWith('bb2_col_') || pinId.startsWith('bb3_col_')) {
+      const parts = pinId.split('_');
+      const col = parts[2];
+      const row = parts[3];
+      const isTop = ['A', 'B', 'C', 'D', 'E'].includes(row);
+      return `tie:${prefix}col_${col}_${isTop ? 'top' : 'bottom'}`;
+    }
+    if (pinId.startsWith('bb_rail_') || pinId.startsWith('bb2_rail_') || pinId.startsWith('bb3_rail_')) {
+      const parts = pinId.split('_');
+      return `tie:${prefix}rail_${parts[2]}_${parts[3]}`;
+    }
+    if (pinId.startsWith('bb_row_')) {
+      const parts = pinId.split('_');
+      const isTop = ['A', 'B', 'C', 'D', 'E'].includes(parts[3]);
+      return `tie:bb_row_${parts[2]}_${isTop ? 'top' : 'bot'}`;
+    }
+    return `tie:${compId}:${pinId}`;
+  };
+
+  const parent = new Map<string, string>();
+  const ensureNode = (x: string) => {
+    if (!parent.has(x)) parent.set(x, x);
+  };
+  const findSet = (x: string): string => {
+    ensureNode(x);
+    let r = x;
+    while (parent.get(r) && parent.get(r) !== r) {
+      r = parent.get(r)!;
+    }
+    let curr = x;
+    while (parent.get(curr) && parent.get(curr) !== r) {
+      const next = parent.get(curr)!;
+      parent.set(curr, r);
+      curr = next;
+    }
+    return r;
+  };
+  const unionSet = (x: string, y: string) => {
+    const rx = findSet(x);
+    const ry = findSet(y);
+    if (rx !== ry) parent.set(rx, ry);
+  };
+
+  padByPinKey.forEach((_, key) => ensureNode(key));
+
+  const wireById = new Map<string, CircuitWire>();
+  wires.forEach((w) => wireById.set(w.id, w));
+  const netLabelAnchor = new Map<string, string>();
+
+  const toGraphNodeKey = (compId: string, pinId: string): string => {
+    const tie = getBreadboardTieKey(compId, pinId);
+    if (tie) return tie;
+    const comp = components?.find((c) => c.id === compId);
+    if (comp) {
+      const ct = (comp.type || '').toUpperCase();
+      if (ct === 'GND' || ct === 'GROUND' || ct === 'EARTH_PE') return 'sym:GND';
+      if (ct === 'VCC' || ct === 'VDD' || ct.startsWith('VCC_') || ct === 'POWER_PORT') {
+        const railName = (comp.value || comp.label || 'VCC').trim().toUpperCase();
+        return `sym:${railName || 'VCC'}`;
+      }
+    }
+    return resolvePadKey(compId, pinId);
+  };
+
+  wires.forEach((w) => {
+    const k1 = w.fromCompId ? toGraphNodeKey(w.fromCompId, w.fromPinId) : `wire:${w.id}:a`;
+    const k2 = w.toCompId ? toGraphNodeKey(w.toCompId, w.toPinId) : `wire:${w.id}:b`;
+    unionSet(k1, k2);
+
+    if (w.tappedWireId) {
+      const tw = wireById.get(w.tappedWireId);
+      if (tw && tw.fromCompId) {
+        unionSet(k1, toGraphNodeKey(tw.fromCompId, tw.fromPinId));
+      }
+    }
+
+    const rawLabel = (w.netName || '').trim().toUpperCase();
+    const normLabel =
+      rawLabel === 'GND' || rawLabel === 'VSS' || rawLabel === '0V' || rawLabel === 'AGND' || rawLabel === 'DGND'
+        ? 'GND'
+        : rawLabel;
+    if (normLabel) {
+      const existingAnchor = netLabelAnchor.get(normLabel);
+      if (existingAnchor) {
+        unionSet(k1, existingAnchor);
+      } else {
+        netLabelAnchor.set(normLabel, k1);
+      }
+      if (normLabel === 'GND') {
+        unionSet(k1, 'sym:GND');
+      }
+    }
+  });
+
+  return { padByPinKey, parent, findSet, unionSet };
+}
+
 export class PcbGridAutorouter {
   public static route(
     pads: PcbPad[],
@@ -246,43 +407,8 @@ export class PcbGridAutorouter {
       }
     });
 
-    // 3. Net Clustering via Disjoint Set Union (DSU)
-    const padByPinKey = new Map<string, PcbPad>();
-    pads.forEach((p) => {
-      if (p.componentId && p.pinId) {
-        padByPinKey.set(`${p.componentId}:${p.pinId}`, p);
-      }
-    });
-
-    const parent = new Map<string, string>();
-    const findSet = (x: string): string => {
-      let r = x;
-      while (parent.get(r) && parent.get(r) !== r) {
-        r = parent.get(r)!;
-      }
-      let curr = x;
-      while (parent.get(curr) && parent.get(curr) !== r) {
-        const next = parent.get(curr)!;
-        parent.set(curr, r);
-        curr = next;
-      }
-      return r;
-    };
-    const unionSet = (x: string, y: string) => {
-      const rx = findSet(x);
-      const ry = findSet(y);
-      if (rx !== ry) parent.set(rx, ry);
-    };
-
-    padByPinKey.forEach((_, key) => parent.set(key, key));
-
-    wires.forEach((w) => {
-      const k1 = `${w.fromCompId}:${w.fromPinId}`;
-      const k2 = `${w.toCompId}:${w.toPinId}`;
-      if (padByPinKey.has(k1) && padByPinKey.has(k2)) {
-        unionSet(k1, k2);
-      }
-    });
+    // 3. Unified Net Clustering via Disjoint Set Union (DSU) (includes Breadboard Ties, Net Labels, T-Junctions, Pin Aliases)
+    const { padByPinKey, findSet, unionSet } = buildUnifiedPcbNetDsu(pads, wires, _components);
 
     // Union explicit netId pads (e.g. GND, VCC)
     const padsByExplicitNet = new Map<string, PcbPad[]>();

@@ -1,4 +1,4 @@
-import type { ComponentTemplate } from './component-catalog';
+import type { ComponentTemplate } from './taxonomy/types';
 
 export interface MasterCategory25 {
   id: string;
@@ -46,12 +46,18 @@ export function getCategory25ForComponent(comp: {
   name?: string;
   category?: string;
   subCategory?: string;
+  category25Id?: string;
 }): MasterCategory25 {
   if (comp && typeof comp === 'object') {
+    if (comp.category25Id) {
+      const normalizedId = comp.category25Id === 'circuit_protection' ? 'protection_devices' : comp.category25Id;
+      const explicit = MASTER_25_CATEGORIES.find((c) => c.id === normalizedId);
+      if (explicit) return explicit;
+    }
     const cached = categoryObjectCache.get(comp);
     if (cached) return cached;
   }
-  const key = `${comp.type}|${comp.name || ''}|${comp.category || ''}|${comp.subCategory || ''}`;
+  const key = `${comp.type}|${comp.name || ''}|${comp.category || ''}|${comp.subCategory || ''}|${comp.category25Id || ''}`;
   const strCached = categoryStringCache.get(key);
   if (strCached) {
     if (comp && typeof comp === 'object') categoryObjectCache.set(comp, strCached);
@@ -69,7 +75,13 @@ function computeCategory25Raw(comp: {
   name?: string;
   category?: string;
   subCategory?: string;
+  category25Id?: string;
 }): MasterCategory25 {
+  if (comp.category25Id) {
+    const normalizedId = comp.category25Id === 'circuit_protection' ? 'protection_devices' : comp.category25Id;
+    const explicit = MASTER_25_CATEGORIES.find((c) => c.id === normalizedId);
+    if (explicit) return explicit;
+  }
   const t = (comp.type || '').toUpperCase();
   const cat = (comp.category || '').toLowerCase();
   const sub = (comp.subCategory || '').toLowerCase();

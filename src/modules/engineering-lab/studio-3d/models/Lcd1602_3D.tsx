@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useMemo , useEffect } from 'react';
 import * as THREE from 'three';
 
 export interface Lcd1602_3DProps {
@@ -90,6 +90,12 @@ export function Lcd1602_3D({
     };
   }, [isSelected]);
 
+  useEffect(() => {
+    return () => {
+      Object.values(materials).forEach((m) => m.dispose());
+    };
+  }, [materials]);
+
   // Silkscreen strip showing "1 VSS VDD V0 RS RW E D0 D1 D2 D3 D4 D5 D6 D7 A K 16"
   const silkscreenTexture = useMemo(() => {
     if (typeof document === 'undefined') return null;
@@ -121,6 +127,12 @@ export function Lcd1602_3D({
     texture.needsUpdate = true;
     return texture;
   }, []);
+
+  useEffect(() => {
+    return () => {
+      silkscreenTexture?.dispose();
+    };
+  }, [silkscreenTexture]);
 
   // 16x2 Backlit LCD Glass with 5x7 Dot-Matrix characters
   const lcdTextTexture = useMemo(() => {
@@ -172,6 +184,12 @@ export function Lcd1602_3D({
     texture.needsUpdate = true;
     return texture;
   }, [displayText, isPowered]);
+
+  useEffect(() => {
+    return () => {
+      lcdTextTexture?.dispose();
+    };
+  }, [lcdTextTexture]);
 
   // Corner mounting holes at 4 corners of PCB in XZ plane (80 x 36 mm)
   const mountingHoles = useMemo(() => [

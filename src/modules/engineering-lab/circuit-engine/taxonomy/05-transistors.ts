@@ -3588,115 +3588,115 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
+        "name": "I1",
         "x": -30,
-        "y": -35,
-        "pinType": "passive"
+        "y": -25,
+        "pinType": "input"
       },
       {
         "id": "2",
-        "name": "Pin 2",
+        "name": "I2",
         "x": -30,
-        "y": -25,
-        "pinType": "passive"
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "3",
-        "name": "Pin 3",
+        "name": "I3",
         "x": -30,
-        "y": -15,
-        "pinType": "passive"
+        "y": -1,
+        "pinType": "input"
       },
       {
         "id": "4",
-        "name": "Pin 4",
+        "name": "I4",
         "x": -30,
-        "y": -5,
-        "pinType": "passive"
+        "y": 11,
+        "pinType": "input"
       },
       {
         "id": "5",
-        "name": "Pin 5",
+        "name": "I5",
         "x": -30,
-        "y": 5,
-        "pinType": "passive"
+        "y": 23,
+        "pinType": "input"
       },
       {
         "id": "6",
-        "name": "Pin 6",
+        "name": "I6",
         "x": -30,
-        "y": 15,
-        "pinType": "passive"
+        "y": 35,
+        "pinType": "input"
       },
       {
         "id": "7",
-        "name": "Pin 7",
+        "name": "I7",
         "x": -30,
-        "y": 25,
-        "pinType": "passive"
+        "y": 47,
+        "pinType": "input"
       },
       {
         "id": "8",
-        "name": "Pin 8",
+        "name": "GND",
         "x": -30,
-        "y": 35,
-        "pinType": "passive"
+        "y": 59,
+        "pinType": "power"
       },
       {
         "id": "9",
-        "name": "Pin 9",
+        "name": "COM",
         "x": 30,
-        "y": -35,
-        "pinType": "passive"
+        "y": -25,
+        "pinType": "power"
       },
       {
         "id": "10",
-        "name": "Pin 10",
+        "name": "O7",
         "x": 30,
-        "y": -25,
-        "pinType": "passive"
+        "y": -13,
+        "pinType": "output"
       },
       {
         "id": "11",
-        "name": "Pin 11",
+        "name": "O6",
         "x": 30,
-        "y": -15,
-        "pinType": "passive"
+        "y": -1,
+        "pinType": "output"
       },
       {
         "id": "12",
-        "name": "Pin 12",
+        "name": "O5",
         "x": 30,
-        "y": -5,
-        "pinType": "passive"
+        "y": 11,
+        "pinType": "output"
       },
       {
         "id": "13",
-        "name": "Pin 13",
+        "name": "O4",
         "x": 30,
-        "y": 5,
-        "pinType": "passive"
+        "y": 23,
+        "pinType": "output"
       },
       {
         "id": "14",
-        "name": "Pin 14",
+        "name": "O3",
         "x": 30,
-        "y": 15,
-        "pinType": "passive"
+        "y": 35,
+        "pinType": "output"
       },
       {
         "id": "15",
-        "name": "Pin 15",
+        "name": "O2",
         "x": 30,
-        "y": 25,
-        "pinType": "passive"
+        "y": 47,
+        "pinType": "output"
       },
       {
         "id": "16",
-        "name": "Pin 16",
+        "name": "O1",
         "x": 30,
-        "y": 35,
-        "pinType": "passive"
+        "y": 59,
+        "pinType": "output"
       }
     ],
     "width": 50,
@@ -3763,44 +3763,44 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -20,
-        "y": -10,
+        "name": "C1",
+        "x": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -20,
-        "y": 0,
-        "pinType": "passive"
+        "name": "B1",
+        "x": -30,
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": -20,
-        "y": 10,
+        "name": "E1",
+        "x": -30,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": 20,
-        "y": -10,
+        "name": "E2",
+        "x": 30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "5",
-        "name": "Pin 5",
-        "x": 20,
-        "y": 0,
-        "pinType": "passive"
+        "name": "B2",
+        "x": 30,
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "6",
-        "name": "Pin 6",
-        "x": 20,
-        "y": 10,
+        "name": "C2",
+        "x": 30,
+        "y": -1,
         "pinType": "passive"
       }
     ],
@@ -3868,44 +3868,44 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -20,
-        "y": -10,
+        "name": "C1",
+        "x": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -20,
-        "y": 0,
-        "pinType": "passive"
+        "name": "B1",
+        "x": -30,
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": -20,
-        "y": 10,
+        "name": "E1",
+        "x": -30,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": 20,
-        "y": -10,
+        "name": "E2",
+        "x": 30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "5",
-        "name": "Pin 5",
-        "x": 20,
-        "y": 0,
-        "pinType": "passive"
+        "name": "B2",
+        "x": 30,
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "6",
-        "name": "Pin 6",
-        "x": 20,
-        "y": 10,
+        "name": "C2",
+        "x": 30,
+        "y": -1,
         "pinType": "passive"
       }
     ],
@@ -3973,44 +3973,44 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -20,
-        "y": -10,
+        "name": "C1",
+        "x": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -20,
-        "y": 0,
-        "pinType": "passive"
+        "name": "B1",
+        "x": -30,
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": -20,
-        "y": 10,
+        "name": "E1",
+        "x": -30,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": 20,
-        "y": -10,
+        "name": "E2",
+        "x": 30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "5",
-        "name": "Pin 5",
-        "x": 20,
-        "y": 0,
-        "pinType": "passive"
+        "name": "B2",
+        "x": 30,
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "6",
-        "name": "Pin 6",
-        "x": 20,
-        "y": 10,
+        "name": "C2",
+        "x": 30,
+        "y": -1,
         "pinType": "passive"
       }
     ],
@@ -4078,100 +4078,100 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
+        "name": "C1",
         "x": -30,
-        "y": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
+        "name": "B1",
         "x": -30,
-        "y": -20,
-        "pinType": "passive"
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "3",
-        "name": "Pin 3",
+        "name": "E1",
         "x": -30,
-        "y": -10,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "4",
-        "name": "Pin 4",
+        "name": "NC",
         "x": -30,
-        "y": 0,
+        "y": 11,
         "pinType": "passive"
       },
       {
         "id": "5",
-        "name": "Pin 5",
+        "name": "E2",
         "x": -30,
-        "y": 10,
+        "y": 23,
         "pinType": "passive"
       },
       {
         "id": "6",
-        "name": "Pin 6",
+        "name": "B2",
         "x": -30,
-        "y": 20,
-        "pinType": "passive"
+        "y": 35,
+        "pinType": "input"
       },
       {
         "id": "7",
-        "name": "Pin 7",
+        "name": "C2",
         "x": -30,
-        "y": 30,
+        "y": 47,
         "pinType": "passive"
       },
       {
         "id": "8",
-        "name": "Pin 8",
+        "name": "C3",
         "x": 30,
-        "y": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "9",
-        "name": "Pin 9",
+        "name": "B3",
         "x": 30,
-        "y": -20,
-        "pinType": "passive"
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "10",
-        "name": "Pin 10",
+        "name": "E3",
         "x": 30,
-        "y": -10,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "11",
-        "name": "Pin 11",
+        "name": "NC2",
         "x": 30,
-        "y": 0,
+        "y": 11,
         "pinType": "passive"
       },
       {
         "id": "12",
-        "name": "Pin 12",
+        "name": "E4",
         "x": 30,
-        "y": 10,
+        "y": 23,
         "pinType": "passive"
       },
       {
         "id": "13",
-        "name": "Pin 13",
+        "name": "B4",
         "x": 30,
-        "y": 20,
-        "pinType": "passive"
+        "y": 35,
+        "pinType": "input"
       },
       {
         "id": "14",
-        "name": "Pin 14",
+        "name": "C4",
         "x": 30,
-        "y": 30,
+        "y": 47,
         "pinType": "passive"
       }
     ],
@@ -4239,44 +4239,44 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -20,
-        "y": -10,
+        "name": "E1",
+        "x": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -20,
-        "y": 0,
-        "pinType": "passive"
+        "name": "B1",
+        "x": -30,
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": -20,
-        "y": 10,
+        "name": "C2",
+        "x": -30,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": 20,
-        "y": -10,
+        "name": "E2",
+        "x": 30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "5",
-        "name": "Pin 5",
-        "x": 20,
-        "y": 0,
-        "pinType": "passive"
+        "name": "B2",
+        "x": 30,
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "6",
-        "name": "Pin 6",
-        "x": 20,
-        "y": 10,
+        "name": "C1",
+        "x": 30,
+        "y": -1,
         "pinType": "passive"
       }
     ],
@@ -4344,44 +4344,44 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -20,
-        "y": -10,
+        "name": "E1",
+        "x": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -20,
-        "y": 0,
-        "pinType": "passive"
+        "name": "B1",
+        "x": -30,
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": -20,
-        "y": 10,
+        "name": "C2",
+        "x": -30,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": 20,
-        "y": -10,
+        "name": "E2",
+        "x": 30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "5",
-        "name": "Pin 5",
-        "x": 20,
-        "y": 0,
-        "pinType": "passive"
+        "name": "B2",
+        "x": 30,
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "6",
-        "name": "Pin 6",
-        "x": 20,
-        "y": 10,
+        "name": "C1",
+        "x": 30,
+        "y": -1,
         "pinType": "passive"
       }
     ],
@@ -4449,44 +4449,44 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -20,
-        "y": -10,
+        "name": "E1",
+        "x": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -20,
-        "y": 0,
-        "pinType": "passive"
+        "name": "B1",
+        "x": -30,
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": -20,
-        "y": 10,
+        "name": "C2",
+        "x": -30,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": 20,
-        "y": -10,
+        "name": "E2",
+        "x": 30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "5",
-        "name": "Pin 5",
-        "x": 20,
-        "y": 0,
-        "pinType": "passive"
+        "name": "B2",
+        "x": 30,
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "6",
-        "name": "Pin 6",
-        "x": 20,
-        "y": 10,
+        "name": "C1",
+        "x": 30,
+        "y": -1,
         "pinType": "passive"
       }
     ],
@@ -4554,100 +4554,100 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
+        "name": "C1",
         "x": -30,
-        "y": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
+        "name": "B1",
         "x": -30,
-        "y": -20,
-        "pinType": "passive"
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "3",
-        "name": "Pin 3",
+        "name": "E1",
         "x": -30,
-        "y": -10,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "4",
-        "name": "Pin 4",
+        "name": "NC",
         "x": -30,
-        "y": 0,
+        "y": 11,
         "pinType": "passive"
       },
       {
         "id": "5",
-        "name": "Pin 5",
+        "name": "E2",
         "x": -30,
-        "y": 10,
+        "y": 23,
         "pinType": "passive"
       },
       {
         "id": "6",
-        "name": "Pin 6",
+        "name": "B2",
         "x": -30,
-        "y": 20,
-        "pinType": "passive"
+        "y": 35,
+        "pinType": "input"
       },
       {
         "id": "7",
-        "name": "Pin 7",
+        "name": "C2",
         "x": -30,
-        "y": 30,
+        "y": 47,
         "pinType": "passive"
       },
       {
         "id": "8",
-        "name": "Pin 8",
+        "name": "C3",
         "x": 30,
-        "y": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "9",
-        "name": "Pin 9",
+        "name": "B3",
         "x": 30,
-        "y": -20,
-        "pinType": "passive"
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "10",
-        "name": "Pin 10",
+        "name": "E3",
         "x": 30,
-        "y": -10,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "11",
-        "name": "Pin 11",
+        "name": "NC2",
         "x": 30,
-        "y": 0,
+        "y": 11,
         "pinType": "passive"
       },
       {
         "id": "12",
-        "name": "Pin 12",
+        "name": "E4",
         "x": 30,
-        "y": 10,
+        "y": 23,
         "pinType": "passive"
       },
       {
         "id": "13",
-        "name": "Pin 13",
+        "name": "B4",
         "x": 30,
-        "y": 20,
-        "pinType": "passive"
+        "y": 35,
+        "pinType": "input"
       },
       {
         "id": "14",
-        "name": "Pin 14",
+        "name": "C4",
         "x": 30,
-        "y": 30,
+        "y": 47,
         "pinType": "passive"
       }
     ],
@@ -5471,59 +5471,59 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -25,
-        "y": -15,
+        "name": "D1",
+        "x": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -25,
-        "y": -5,
-        "pinType": "passive"
+        "name": "G1",
+        "x": -30,
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": -25,
-        "y": 5,
+        "name": "S1",
+        "x": -30,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": -25,
-        "y": 15,
-        "pinType": "passive"
+        "name": "V-",
+        "x": -30,
+        "y": 11,
+        "pinType": "power"
       },
       {
         "id": "5",
-        "name": "Pin 5",
-        "x": 25,
-        "y": -15,
+        "name": "S2",
+        "x": 30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "6",
-        "name": "Pin 6",
-        "x": 25,
-        "y": -5,
-        "pinType": "passive"
+        "name": "G2",
+        "x": 30,
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "7",
-        "name": "Pin 7",
-        "x": 25,
-        "y": 5,
+        "name": "D2",
+        "x": 30,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "8",
-        "name": "Pin 8",
-        "x": 25,
-        "y": 15,
-        "pinType": "passive"
+        "name": "V+",
+        "x": 30,
+        "y": 11,
+        "pinType": "power"
       }
     ],
     "width": 50,
@@ -6502,44 +6502,44 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -20,
-        "y": -10,
+        "name": "D1",
+        "x": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -20,
-        "y": 0,
+        "name": "S1",
+        "x": -30,
+        "y": -13,
         "pinType": "passive"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": -20,
-        "y": 10,
-        "pinType": "passive"
+        "name": "G1",
+        "x": -30,
+        "y": -1,
+        "pinType": "input"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": 20,
-        "y": -10,
-        "pinType": "passive"
+        "name": "G2",
+        "x": 30,
+        "y": -25,
+        "pinType": "input"
       },
       {
         "id": "5",
-        "name": "Pin 5",
-        "x": 20,
-        "y": 0,
+        "name": "S2",
+        "x": 30,
+        "y": -13,
         "pinType": "passive"
       },
       {
         "id": "6",
-        "name": "Pin 6",
-        "x": 20,
-        "y": 10,
+        "name": "D2",
+        "x": 30,
+        "y": -1,
         "pinType": "passive"
       }
     ],
@@ -8348,24 +8348,59 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     },
     "pins": [
       {
-        "id": "g",
-        "name": "G (Gate)",
-        "x": -25,
-        "y": 0,
-        "pinType": "input"
-      },
-      {
-        "id": "d",
-        "name": "D (Drain)",
-        "x": 15,
+        "id": "s",
+        "name": "S1",
+        "x": -30,
         "y": -25,
         "pinType": "passive"
       },
       {
-        "id": "s",
-        "name": "S (Source)",
-        "x": 15,
-        "y": 25,
+        "id": "s2",
+        "name": "S2",
+        "x": -30,
+        "y": -13,
+        "pinType": "passive"
+      },
+      {
+        "id": "s3",
+        "name": "S3",
+        "x": -30,
+        "y": -1,
+        "pinType": "passive"
+      },
+      {
+        "id": "g",
+        "name": "G (Gate)",
+        "x": -30,
+        "y": 11,
+        "pinType": "input"
+      },
+      {
+        "id": "d",
+        "name": "D1",
+        "x": 30,
+        "y": -25,
+        "pinType": "passive"
+      },
+      {
+        "id": "d2",
+        "name": "D2",
+        "x": 30,
+        "y": -13,
+        "pinType": "passive"
+      },
+      {
+        "id": "d3",
+        "name": "D3",
+        "x": 30,
+        "y": -1,
+        "pinType": "passive"
+      },
+      {
+        "id": "d4",
+        "name": "D4",
+        "x": 30,
+        "y": 11,
         "pinType": "passive"
       }
     ],
@@ -8597,24 +8632,59 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     },
     "pins": [
       {
-        "id": "g",
-        "name": "G (Gate)",
-        "x": -25,
-        "y": 0,
-        "pinType": "input"
-      },
-      {
-        "id": "d",
-        "name": "D (Drain)",
-        "x": 15,
+        "id": "s",
+        "name": "S1",
+        "x": -30,
         "y": -25,
         "pinType": "passive"
       },
       {
-        "id": "s",
-        "name": "S (Source)",
-        "x": 15,
-        "y": 25,
+        "id": "s2",
+        "name": "S2",
+        "x": -30,
+        "y": -13,
+        "pinType": "passive"
+      },
+      {
+        "id": "s3",
+        "name": "S3",
+        "x": -30,
+        "y": -1,
+        "pinType": "passive"
+      },
+      {
+        "id": "g",
+        "name": "G (Gate)",
+        "x": -30,
+        "y": 11,
+        "pinType": "input"
+      },
+      {
+        "id": "d",
+        "name": "D1",
+        "x": 30,
+        "y": -25,
+        "pinType": "passive"
+      },
+      {
+        "id": "d2",
+        "name": "D2",
+        "x": 30,
+        "y": -13,
+        "pinType": "passive"
+      },
+      {
+        "id": "d3",
+        "name": "D3",
+        "x": 30,
+        "y": -1,
+        "pinType": "passive"
+      },
+      {
+        "id": "d4",
+        "name": "D4",
+        "x": 30,
+        "y": 11,
         "pinType": "passive"
       }
     ],
@@ -8763,24 +8833,59 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     },
     "pins": [
       {
-        "id": "g",
-        "name": "G (Gate)",
-        "x": -25,
-        "y": 0,
-        "pinType": "input"
-      },
-      {
-        "id": "d",
-        "name": "D (Drain)",
-        "x": 15,
+        "id": "s",
+        "name": "S1",
+        "x": -30,
         "y": -25,
         "pinType": "passive"
       },
       {
-        "id": "s",
-        "name": "S (Source)",
-        "x": 15,
-        "y": 25,
+        "id": "s2",
+        "name": "S2",
+        "x": -30,
+        "y": -13,
+        "pinType": "passive"
+      },
+      {
+        "id": "s3",
+        "name": "S3",
+        "x": -30,
+        "y": -1,
+        "pinType": "passive"
+      },
+      {
+        "id": "g",
+        "name": "G (Gate)",
+        "x": -30,
+        "y": 11,
+        "pinType": "input"
+      },
+      {
+        "id": "d",
+        "name": "D1",
+        "x": 30,
+        "y": -25,
+        "pinType": "passive"
+      },
+      {
+        "id": "d2",
+        "name": "D2",
+        "x": 30,
+        "y": -13,
+        "pinType": "passive"
+      },
+      {
+        "id": "d3",
+        "name": "D3",
+        "x": 30,
+        "y": -1,
+        "pinType": "passive"
+      },
+      {
+        "id": "d4",
+        "name": "D4",
+        "x": 30,
+        "y": 11,
         "pinType": "passive"
       }
     ],
@@ -8846,24 +8951,59 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     },
     "pins": [
       {
-        "id": "g",
-        "name": "G (Gate)",
-        "x": -25,
-        "y": 0,
-        "pinType": "input"
-      },
-      {
-        "id": "d",
-        "name": "D (Drain)",
-        "x": 15,
+        "id": "s",
+        "name": "S1",
+        "x": -30,
         "y": -25,
         "pinType": "passive"
       },
       {
-        "id": "s",
-        "name": "S (Source)",
-        "x": 15,
-        "y": 25,
+        "id": "s2",
+        "name": "S2",
+        "x": -30,
+        "y": -13,
+        "pinType": "passive"
+      },
+      {
+        "id": "s3",
+        "name": "S3",
+        "x": -30,
+        "y": -1,
+        "pinType": "passive"
+      },
+      {
+        "id": "g",
+        "name": "G (Gate)",
+        "x": -30,
+        "y": 11,
+        "pinType": "input"
+      },
+      {
+        "id": "d",
+        "name": "D1",
+        "x": 30,
+        "y": -25,
+        "pinType": "passive"
+      },
+      {
+        "id": "d2",
+        "name": "D2",
+        "x": 30,
+        "y": -13,
+        "pinType": "passive"
+      },
+      {
+        "id": "d3",
+        "name": "D3",
+        "x": 30,
+        "y": -1,
+        "pinType": "passive"
+      },
+      {
+        "id": "d4",
+        "name": "D4",
+        "x": 30,
+        "y": 11,
         "pinType": "passive"
       }
     ],
@@ -8929,24 +9069,59 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     },
     "pins": [
       {
-        "id": "g",
-        "name": "G (Gate)",
-        "x": -25,
-        "y": 0,
-        "pinType": "input"
-      },
-      {
-        "id": "d",
-        "name": "D (Drain)",
-        "x": 15,
+        "id": "s",
+        "name": "S1",
+        "x": -30,
         "y": -25,
         "pinType": "passive"
       },
       {
-        "id": "s",
-        "name": "S (Source)",
-        "x": 15,
-        "y": 25,
+        "id": "s2",
+        "name": "S2",
+        "x": -30,
+        "y": -13,
+        "pinType": "passive"
+      },
+      {
+        "id": "s3",
+        "name": "S3",
+        "x": -30,
+        "y": -1,
+        "pinType": "passive"
+      },
+      {
+        "id": "g",
+        "name": "G (Gate)",
+        "x": -30,
+        "y": 11,
+        "pinType": "input"
+      },
+      {
+        "id": "d",
+        "name": "D1",
+        "x": 30,
+        "y": -25,
+        "pinType": "passive"
+      },
+      {
+        "id": "d2",
+        "name": "D2",
+        "x": 30,
+        "y": -13,
+        "pinType": "passive"
+      },
+      {
+        "id": "d3",
+        "name": "D3",
+        "x": 30,
+        "y": -1,
+        "pinType": "passive"
+      },
+      {
+        "id": "d4",
+        "name": "D4",
+        "x": 30,
+        "y": 11,
         "pinType": "passive"
       }
     ],
@@ -9012,24 +9187,59 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     },
     "pins": [
       {
-        "id": "g",
-        "name": "G (Gate)",
-        "x": -25,
-        "y": 0,
-        "pinType": "input"
-      },
-      {
-        "id": "d",
-        "name": "D (Drain)",
-        "x": 15,
+        "id": "s",
+        "name": "S1",
+        "x": -30,
         "y": -25,
         "pinType": "passive"
       },
       {
-        "id": "s",
-        "name": "S (Source)",
-        "x": 15,
-        "y": 25,
+        "id": "s2",
+        "name": "S2",
+        "x": -30,
+        "y": -13,
+        "pinType": "passive"
+      },
+      {
+        "id": "s3",
+        "name": "S3",
+        "x": -30,
+        "y": -1,
+        "pinType": "passive"
+      },
+      {
+        "id": "g",
+        "name": "G (Gate)",
+        "x": -30,
+        "y": 11,
+        "pinType": "input"
+      },
+      {
+        "id": "d",
+        "name": "D1",
+        "x": 30,
+        "y": -25,
+        "pinType": "passive"
+      },
+      {
+        "id": "d2",
+        "name": "D2",
+        "x": 30,
+        "y": -13,
+        "pinType": "passive"
+      },
+      {
+        "id": "d3",
+        "name": "D3",
+        "x": 30,
+        "y": -1,
+        "pinType": "passive"
+      },
+      {
+        "id": "d4",
+        "name": "D4",
+        "x": 30,
+        "y": 11,
         "pinType": "passive"
       }
     ],
@@ -9179,31 +9389,31 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -20,
-        "y": -10,
+        "name": "S (Source)",
+        "x": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -20,
-        "y": 10,
+        "name": "D (Drain)",
+        "x": -30,
+        "y": -13,
         "pinType": "passive"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": 20,
-        "y": -10,
-        "pinType": "passive"
+        "name": "G2",
+        "x": 30,
+        "y": -25,
+        "pinType": "input"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": 20,
-        "y": 10,
-        "pinType": "passive"
+        "name": "G1",
+        "x": 30,
+        "y": -13,
+        "pinType": "input"
       }
     ],
     "width": 50,
@@ -10421,12 +10631,19 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
         "x": 15,
         "y": 25,
         "pinType": "passive"
+      },
+      {
+        "id": "ke",
+        "name": "KE (Kelvin Emitter)",
+        "x": -25,
+        "y": 15,
+        "pinType": "passive"
       }
     ],
     "width": 50,
     "height": 50,
     "symbolSvg": "igbt",
-    "description": "APT40GF120J: 1200V 70A Isolated ISOTOP High-Power IGBT. Manufacturer: Microchip."
+    "description": "APT40GF120J: 1200V 70A Isolated ISOTOP SOT-227 4-Terminal High-Power IGBT. Manufacturer: Microchip."
   },
   {
     "templateId": "trans_08_rjh60f7dpq",
@@ -11786,31 +12003,31 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -20,
-        "y": -10,
+        "name": "D (Drain)",
+        "x": 15,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -20,
-        "y": 10,
+        "name": "S (Source)",
+        "x": 15,
+        "y": 25,
         "pinType": "passive"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": 20,
-        "y": -10,
+        "name": "KS (Kelvin Source)",
+        "x": -25,
+        "y": 15,
         "pinType": "passive"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": 20,
-        "y": 10,
-        "pinType": "passive"
+        "name": "G (Gate)",
+        "x": -25,
+        "y": 0,
+        "pinType": "input"
       }
     ],
     "width": 50,
@@ -12125,31 +12342,31 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -20,
-        "y": -10,
+        "name": "D (Drain)",
+        "x": 15,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -20,
-        "y": 10,
+        "name": "S (Source)",
+        "x": 15,
+        "y": 25,
         "pinType": "passive"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": 20,
-        "y": -10,
+        "name": "KS (Kelvin Source)",
+        "x": -25,
+        "y": 15,
         "pinType": "passive"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": 20,
-        "y": 10,
-        "pinType": "passive"
+        "name": "G (Gate)",
+        "x": -25,
+        "y": 0,
+        "pinType": "input"
       }
     ],
     "width": 50,
@@ -13044,24 +13261,59 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     },
     "pins": [
       {
-        "id": "g",
-        "name": "G (Gate)",
-        "x": -25,
-        "y": 0,
-        "pinType": "input"
-      },
-      {
-        "id": "d",
-        "name": "D (Drain)",
-        "x": 15,
+        "id": "s",
+        "name": "S1",
+        "x": -30,
         "y": -25,
         "pinType": "passive"
       },
       {
-        "id": "s",
-        "name": "S (Source)",
-        "x": 15,
-        "y": 25,
+        "id": "s2",
+        "name": "S2",
+        "x": -30,
+        "y": -13,
+        "pinType": "passive"
+      },
+      {
+        "id": "s3",
+        "name": "S3",
+        "x": -30,
+        "y": -1,
+        "pinType": "passive"
+      },
+      {
+        "id": "g",
+        "name": "G (Gate)",
+        "x": -30,
+        "y": 11,
+        "pinType": "input"
+      },
+      {
+        "id": "d",
+        "name": "D1",
+        "x": 30,
+        "y": -25,
+        "pinType": "passive"
+      },
+      {
+        "id": "d2",
+        "name": "D2",
+        "x": 30,
+        "y": -13,
+        "pinType": "passive"
+      },
+      {
+        "id": "d3",
+        "name": "D3",
+        "x": 30,
+        "y": -1,
+        "pinType": "passive"
+      },
+      {
+        "id": "d4",
+        "name": "D4",
+        "x": 30,
+        "y": 11,
         "pinType": "passive"
       }
     ],
@@ -13128,100 +13380,100 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
+        "name": "S1",
         "x": -30,
-        "y": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
+        "name": "S2",
         "x": -30,
-        "y": -20,
+        "y": -13,
         "pinType": "passive"
       },
       {
         "id": "3",
-        "name": "Pin 3",
+        "name": "S3",
         "x": -30,
-        "y": -10,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "4",
-        "name": "Pin 4",
+        "name": "S_K",
         "x": -30,
-        "y": 0,
+        "y": 11,
         "pinType": "passive"
       },
       {
         "id": "5",
-        "name": "Pin 5",
+        "name": "G (Gate)",
         "x": -30,
-        "y": 10,
-        "pinType": "passive"
+        "y": 23,
+        "pinType": "input"
       },
       {
         "id": "6",
-        "name": "Pin 6",
+        "name": "NC1",
         "x": -30,
-        "y": 20,
+        "y": 35,
         "pinType": "passive"
       },
       {
         "id": "7",
-        "name": "Pin 7",
+        "name": "NC2",
         "x": -30,
-        "y": 30,
+        "y": 47,
         "pinType": "passive"
       },
       {
         "id": "8",
-        "name": "Pin 8",
+        "name": "D1",
         "x": 30,
-        "y": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "9",
-        "name": "Pin 9",
+        "name": "D2",
         "x": 30,
-        "y": -20,
+        "y": -13,
         "pinType": "passive"
       },
       {
         "id": "10",
-        "name": "Pin 10",
+        "name": "D3",
         "x": 30,
-        "y": -10,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "11",
-        "name": "Pin 11",
+        "name": "D4",
         "x": 30,
-        "y": 0,
+        "y": 11,
         "pinType": "passive"
       },
       {
         "id": "12",
-        "name": "Pin 12",
+        "name": "D5",
         "x": 30,
-        "y": 10,
+        "y": 23,
         "pinType": "passive"
       },
       {
         "id": "13",
-        "name": "Pin 13",
+        "name": "D6",
         "x": 30,
-        "y": 20,
+        "y": 35,
         "pinType": "passive"
       },
       {
         "id": "14",
-        "name": "Pin 14",
+        "name": "D7",
         "x": 30,
-        "y": 30,
+        "y": 47,
         "pinType": "passive"
       }
     ],
@@ -13288,59 +13540,59 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -25,
-        "y": -15,
-        "pinType": "passive"
+        "name": "VIN",
+        "x": -30,
+        "y": -25,
+        "pinType": "power"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -25,
-        "y": -5,
-        "pinType": "passive"
+        "name": "GND",
+        "x": -30,
+        "y": -13,
+        "pinType": "power"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": -25,
-        "y": 5,
-        "pinType": "passive"
+        "name": "SW",
+        "x": -30,
+        "y": -1,
+        "pinType": "output"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": -25,
-        "y": 15,
+        "name": "HB",
+        "x": -30,
+        "y": 11,
         "pinType": "passive"
       },
       {
         "id": "5",
-        "name": "Pin 5",
-        "x": 25,
-        "y": -15,
+        "name": "HS",
+        "x": 30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "6",
-        "name": "Pin 6",
-        "x": 25,
-        "y": -5,
-        "pinType": "passive"
+        "name": "LI",
+        "x": 30,
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "7",
-        "name": "Pin 7",
-        "x": 25,
-        "y": 5,
-        "pinType": "passive"
+        "name": "HI",
+        "x": 30,
+        "y": -1,
+        "pinType": "input"
       },
       {
         "id": "8",
-        "name": "Pin 8",
-        "x": 25,
-        "y": 15,
-        "pinType": "passive"
+        "name": "VCC",
+        "x": 30,
+        "y": 11,
+        "pinType": "power"
       }
     ],
     "width": 50,
@@ -13738,31 +13990,31 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -20,
-        "y": -10,
-        "pinType": "passive"
+        "name": "B/IN",
+        "x": -30,
+        "y": -25,
+        "pinType": "input"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -20,
-        "y": 10,
-        "pinType": "passive"
+        "name": "E/GND1",
+        "x": -30,
+        "y": -13,
+        "pinType": "power"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": 20,
-        "y": -10,
-        "pinType": "passive"
+        "name": "C/OUT",
+        "x": 30,
+        "y": -25,
+        "pinType": "output"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": 20,
-        "y": 10,
-        "pinType": "passive"
+        "name": "E/GND2",
+        "x": 30,
+        "y": -13,
+        "pinType": "power"
       }
     ],
     "width": 50,
@@ -13828,31 +14080,31 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -20,
-        "y": -10,
-        "pinType": "passive"
+        "name": "B/IN",
+        "x": -30,
+        "y": -25,
+        "pinType": "input"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -20,
-        "y": 10,
-        "pinType": "passive"
+        "name": "E/GND1",
+        "x": -30,
+        "y": -13,
+        "pinType": "power"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": 20,
-        "y": -10,
-        "pinType": "passive"
+        "name": "C/OUT",
+        "x": 30,
+        "y": -25,
+        "pinType": "output"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": 20,
-        "y": 10,
-        "pinType": "passive"
+        "name": "E/GND2",
+        "x": 30,
+        "y": -13,
+        "pinType": "power"
       }
     ],
     "width": 50,
@@ -13918,31 +14170,31 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -20,
-        "y": -10,
-        "pinType": "passive"
+        "name": "B/IN",
+        "x": -30,
+        "y": -25,
+        "pinType": "input"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -20,
-        "y": 10,
-        "pinType": "passive"
+        "name": "E/GND1",
+        "x": -30,
+        "y": -13,
+        "pinType": "power"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": 20,
-        "y": -10,
-        "pinType": "passive"
+        "name": "C/OUT",
+        "x": 30,
+        "y": -25,
+        "pinType": "output"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": 20,
-        "y": 10,
-        "pinType": "passive"
+        "name": "E/GND2",
+        "x": 30,
+        "y": -13,
+        "pinType": "power"
       }
     ],
     "width": 50,
@@ -14091,31 +14343,31 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -20,
-        "y": -10,
-        "pinType": "passive"
+        "name": "B/IN",
+        "x": -30,
+        "y": -25,
+        "pinType": "input"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -20,
-        "y": 10,
-        "pinType": "passive"
+        "name": "E/GND1",
+        "x": -30,
+        "y": -13,
+        "pinType": "power"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": 20,
-        "y": -10,
-        "pinType": "passive"
+        "name": "C/OUT",
+        "x": 30,
+        "y": -25,
+        "pinType": "output"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": 20,
-        "y": 10,
-        "pinType": "passive"
+        "name": "E/GND2",
+        "x": 30,
+        "y": -13,
+        "pinType": "power"
       }
     ],
     "width": 50,
@@ -14181,31 +14433,31 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -20,
-        "y": -10,
-        "pinType": "passive"
+        "name": "B/IN",
+        "x": -30,
+        "y": -25,
+        "pinType": "input"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -20,
-        "y": 10,
-        "pinType": "passive"
+        "name": "E/GND1",
+        "x": -30,
+        "y": -13,
+        "pinType": "power"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": 20,
-        "y": -10,
-        "pinType": "passive"
+        "name": "C/OUT",
+        "x": 30,
+        "y": -25,
+        "pinType": "output"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": 20,
-        "y": 10,
-        "pinType": "passive"
+        "name": "E/GND2",
+        "x": 30,
+        "y": -13,
+        "pinType": "power"
       }
     ],
     "width": 50,
@@ -14354,31 +14606,31 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -20,
-        "y": -10,
-        "pinType": "passive"
+        "name": "B/IN",
+        "x": -30,
+        "y": -25,
+        "pinType": "input"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -20,
-        "y": 10,
-        "pinType": "passive"
+        "name": "E/GND1",
+        "x": -30,
+        "y": -13,
+        "pinType": "power"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": 20,
-        "y": -10,
-        "pinType": "passive"
+        "name": "C/OUT",
+        "x": 30,
+        "y": -25,
+        "pinType": "output"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": 20,
-        "y": 10,
-        "pinType": "passive"
+        "name": "E/GND2",
+        "x": 30,
+        "y": -13,
+        "pinType": "power"
       }
     ],
     "width": 50,
@@ -14444,31 +14696,31 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -20,
-        "y": -10,
-        "pinType": "passive"
+        "name": "B/IN",
+        "x": -30,
+        "y": -25,
+        "pinType": "input"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -20,
-        "y": 10,
-        "pinType": "passive"
+        "name": "E/GND1",
+        "x": -30,
+        "y": -13,
+        "pinType": "power"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": 20,
-        "y": -10,
-        "pinType": "passive"
+        "name": "C/OUT",
+        "x": 30,
+        "y": -25,
+        "pinType": "output"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": 20,
-        "y": 10,
-        "pinType": "passive"
+        "name": "E/GND2",
+        "x": 30,
+        "y": -13,
+        "pinType": "power"
       }
     ],
     "width": 50,
@@ -15039,31 +15291,31 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -20,
-        "y": -10,
-        "pinType": "passive"
+        "name": "B/IN",
+        "x": -30,
+        "y": -25,
+        "pinType": "input"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -20,
-        "y": 10,
-        "pinType": "passive"
+        "name": "E/GND1",
+        "x": -30,
+        "y": -13,
+        "pinType": "power"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": 20,
-        "y": -10,
-        "pinType": "passive"
+        "name": "C/OUT",
+        "x": 30,
+        "y": -25,
+        "pinType": "output"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": 20,
-        "y": 10,
-        "pinType": "passive"
+        "name": "E/GND2",
+        "x": 30,
+        "y": -13,
+        "pinType": "power"
       }
     ],
     "width": 50,
@@ -15298,31 +15550,31 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -20,
-        "y": -10,
-        "pinType": "passive"
+        "name": "B/IN",
+        "x": -30,
+        "y": -25,
+        "pinType": "input"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -20,
-        "y": 10,
-        "pinType": "passive"
+        "name": "E/GND1",
+        "x": -30,
+        "y": -13,
+        "pinType": "power"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": 20,
-        "y": -10,
-        "pinType": "passive"
+        "name": "C/OUT",
+        "x": 30,
+        "y": -25,
+        "pinType": "output"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": 20,
-        "y": 10,
-        "pinType": "passive"
+        "name": "E/GND2",
+        "x": 30,
+        "y": -13,
+        "pinType": "power"
       }
     ],
     "width": 50,
@@ -15389,31 +15641,31 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -20,
-        "y": -10,
-        "pinType": "passive"
+        "name": "B/IN",
+        "x": -30,
+        "y": -25,
+        "pinType": "input"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -20,
-        "y": 10,
-        "pinType": "passive"
+        "name": "E/GND1",
+        "x": -30,
+        "y": -13,
+        "pinType": "power"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": 20,
-        "y": -10,
-        "pinType": "passive"
+        "name": "C/OUT",
+        "x": 30,
+        "y": -25,
+        "pinType": "output"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": 20,
-        "y": 10,
-        "pinType": "passive"
+        "name": "E/GND2",
+        "x": 30,
+        "y": -13,
+        "pinType": "power"
       }
     ],
     "width": 50,
@@ -15480,31 +15732,31 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -20,
-        "y": -10,
-        "pinType": "passive"
+        "name": "B/IN",
+        "x": -30,
+        "y": -25,
+        "pinType": "input"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -20,
-        "y": 10,
-        "pinType": "passive"
+        "name": "E/GND1",
+        "x": -30,
+        "y": -13,
+        "pinType": "power"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": 20,
-        "y": -10,
-        "pinType": "passive"
+        "name": "C/OUT",
+        "x": 30,
+        "y": -25,
+        "pinType": "output"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": 20,
-        "y": 10,
-        "pinType": "passive"
+        "name": "E/GND2",
+        "x": 30,
+        "y": -13,
+        "pinType": "power"
       }
     ],
     "width": 50,
@@ -15571,31 +15823,31 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -20,
-        "y": -10,
-        "pinType": "passive"
+        "name": "B/IN",
+        "x": -30,
+        "y": -25,
+        "pinType": "input"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -20,
-        "y": 10,
-        "pinType": "passive"
+        "name": "E/GND1",
+        "x": -30,
+        "y": -13,
+        "pinType": "power"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": 20,
-        "y": -10,
-        "pinType": "passive"
+        "name": "C/OUT",
+        "x": 30,
+        "y": -25,
+        "pinType": "output"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": 20,
-        "y": 10,
-        "pinType": "passive"
+        "name": "E/GND2",
+        "x": 30,
+        "y": -13,
+        "pinType": "power"
       }
     ],
     "width": 50,
@@ -15662,31 +15914,31 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -20,
-        "y": -10,
-        "pinType": "passive"
+        "name": "B/IN",
+        "x": -30,
+        "y": -25,
+        "pinType": "input"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -20,
-        "y": 10,
-        "pinType": "passive"
+        "name": "E/GND1",
+        "x": -30,
+        "y": -13,
+        "pinType": "power"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": 20,
-        "y": -10,
-        "pinType": "passive"
+        "name": "C/OUT",
+        "x": 30,
+        "y": -25,
+        "pinType": "output"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": 20,
-        "y": 10,
-        "pinType": "passive"
+        "name": "E/GND2",
+        "x": 30,
+        "y": -13,
+        "pinType": "power"
       }
     ],
     "width": 50,
@@ -16005,31 +16257,31 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -20,
-        "y": -10,
-        "pinType": "passive"
+        "name": "B/IN",
+        "x": -30,
+        "y": -25,
+        "pinType": "input"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -20,
-        "y": 10,
-        "pinType": "passive"
+        "name": "E/GND1",
+        "x": -30,
+        "y": -13,
+        "pinType": "power"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": 20,
-        "y": -10,
-        "pinType": "passive"
+        "name": "C/OUT",
+        "x": 30,
+        "y": -25,
+        "pinType": "output"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": 20,
-        "y": 10,
-        "pinType": "passive"
+        "name": "E/GND2",
+        "x": 30,
+        "y": -13,
+        "pinType": "power"
       }
     ],
     "width": 50,
@@ -18497,7 +18749,7 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "simulationStatus": "full_mna",
     "packageType": "THT",
     "mountingType": "THT",
-    "footprint": "DIP-14",
+    "footprint": "DIP-4",
     "defaultValue": "PC817",
     "defaultParams": {
       "vMax": 35,
@@ -18517,7 +18769,7 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "partNumber": "PC817XNNSZ0F",
       "manufacturer": "Sharp",
       "series": "PC81",
-      "package": "DIP-14",
+      "package": "DIP-4",
       "semiconductorMaterial": "Silicon (Si)",
       "maxVoltageV": 35,
       "maxCurrentA": 0.05,
@@ -18533,31 +18785,31 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -20,
-        "y": -10,
-        "pinType": "passive"
+        "name": "A (Anode)",
+        "x": -30,
+        "y": -25,
+        "pinType": "input"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -20,
-        "y": 10,
+        "name": "K (Cathode)",
+        "x": -30,
+        "y": -13,
         "pinType": "passive"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": 20,
-        "y": -10,
+        "name": "E (Emitter)",
+        "x": 30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": 20,
-        "y": 10,
-        "pinType": "passive"
+        "name": "C (Collector)",
+        "x": 30,
+        "y": -13,
+        "pinType": "output"
       }
     ],
     "width": 50,
@@ -18588,7 +18840,7 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "simulationStatus": "full_mna",
     "packageType": "THT",
     "mountingType": "THT",
-    "footprint": "DIP-14",
+    "footprint": "DIP-6",
     "defaultValue": "4N35",
     "defaultParams": {
       "vMax": 30,
@@ -18608,7 +18860,7 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "partNumber": "4N35",
       "manufacturer": "Vishay",
       "series": "4N35",
-      "package": "DIP-14",
+      "package": "DIP-6",
       "semiconductorMaterial": "Silicon (Si)",
       "maxVoltageV": 30,
       "maxCurrentA": 0.05,
@@ -18624,44 +18876,44 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -20,
-        "y": -10,
-        "pinType": "passive"
+        "name": "A (Anode)",
+        "x": -30,
+        "y": -25,
+        "pinType": "input"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -20,
-        "y": 0,
+        "name": "K (Cathode)",
+        "x": -30,
+        "y": -13,
         "pinType": "passive"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": -20,
-        "y": 10,
+        "name": "NC",
+        "x": -30,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": 20,
-        "y": -10,
+        "name": "E (Emitter)",
+        "x": 30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "5",
-        "name": "Pin 5",
-        "x": 20,
-        "y": 0,
-        "pinType": "passive"
+        "name": "C (Collector)",
+        "x": 30,
+        "y": -13,
+        "pinType": "output"
       },
       {
         "id": "6",
-        "name": "Pin 6",
-        "x": 20,
-        "y": 10,
+        "name": "B (Base)",
+        "x": 30,
+        "y": -1,
         "pinType": "passive"
       }
     ],
@@ -18693,7 +18945,7 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "simulationStatus": "full_mna",
     "packageType": "THT",
     "mountingType": "THT",
-    "footprint": "DIP-14",
+    "footprint": "DIP-6",
     "defaultValue": "4N25",
     "defaultParams": {
       "vMax": 30,
@@ -18713,7 +18965,7 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "partNumber": "4N25",
       "manufacturer": "Vishay",
       "series": "4N25",
-      "package": "DIP-14",
+      "package": "DIP-6",
       "semiconductorMaterial": "Silicon (Si)",
       "maxVoltageV": 30,
       "maxCurrentA": 0.05,
@@ -18729,44 +18981,44 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -20,
-        "y": -10,
-        "pinType": "passive"
+        "name": "A (Anode)",
+        "x": -30,
+        "y": -25,
+        "pinType": "input"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -20,
-        "y": 0,
+        "name": "K (Cathode)",
+        "x": -30,
+        "y": -13,
         "pinType": "passive"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": -20,
-        "y": 10,
+        "name": "NC",
+        "x": -30,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": 20,
-        "y": -10,
+        "name": "E (Emitter)",
+        "x": 30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "5",
-        "name": "Pin 5",
-        "x": 20,
-        "y": 0,
-        "pinType": "passive"
+        "name": "C (Collector)",
+        "x": 30,
+        "y": -13,
+        "pinType": "output"
       },
       {
         "id": "6",
-        "name": "Pin 6",
-        "x": 20,
-        "y": 10,
+        "name": "B (Base)",
+        "x": 30,
+        "y": -1,
         "pinType": "passive"
       }
     ],
@@ -18834,59 +19086,59 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -25,
-        "y": -15,
-        "pinType": "passive"
+        "name": "A1",
+        "x": -30,
+        "y": -25,
+        "pinType": "input"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -25,
-        "y": -5,
+        "name": "K1",
+        "x": -30,
+        "y": -13,
         "pinType": "passive"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": -25,
-        "y": 5,
-        "pinType": "passive"
+        "name": "A2",
+        "x": -30,
+        "y": -1,
+        "pinType": "input"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": -25,
-        "y": 15,
+        "name": "K2",
+        "x": -30,
+        "y": 11,
         "pinType": "passive"
       },
       {
         "id": "5",
-        "name": "Pin 5",
-        "x": 25,
-        "y": -15,
+        "name": "E2",
+        "x": 30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "6",
-        "name": "Pin 6",
-        "x": 25,
-        "y": -5,
-        "pinType": "passive"
+        "name": "C2",
+        "x": 30,
+        "y": -13,
+        "pinType": "output"
       },
       {
         "id": "7",
-        "name": "Pin 7",
-        "x": 25,
-        "y": 5,
+        "name": "E1",
+        "x": 30,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "8",
-        "name": "Pin 8",
-        "x": 25,
-        "y": 15,
-        "pinType": "passive"
+        "name": "C1",
+        "x": 30,
+        "y": 11,
+        "pinType": "output"
       }
     ],
     "width": 50,
@@ -18953,115 +19205,115 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
+        "name": "A1",
         "x": -30,
-        "y": -35,
-        "pinType": "passive"
+        "y": -25,
+        "pinType": "input"
       },
       {
         "id": "2",
-        "name": "Pin 2",
+        "name": "K1",
         "x": -30,
-        "y": -25,
+        "y": -13,
         "pinType": "passive"
       },
       {
         "id": "3",
-        "name": "Pin 3",
+        "name": "A2",
         "x": -30,
-        "y": -15,
-        "pinType": "passive"
+        "y": -1,
+        "pinType": "input"
       },
       {
         "id": "4",
-        "name": "Pin 4",
+        "name": "K2",
         "x": -30,
-        "y": -5,
+        "y": 11,
         "pinType": "passive"
       },
       {
         "id": "5",
-        "name": "Pin 5",
+        "name": "A3",
         "x": -30,
-        "y": 5,
-        "pinType": "passive"
+        "y": 23,
+        "pinType": "input"
       },
       {
         "id": "6",
-        "name": "Pin 6",
-        "x": -30,
-        "y": 15,
-        "pinType": "passive"
-      },
-      {
-        "id": "7",
-        "name": "Pin 7",
-        "x": -30,
-        "y": 25,
-        "pinType": "passive"
-      },
-      {
-        "id": "8",
-        "name": "Pin 8",
+        "name": "K3",
         "x": -30,
         "y": 35,
         "pinType": "passive"
       },
       {
-        "id": "9",
-        "name": "Pin 9",
-        "x": 30,
-        "y": -35,
+        "id": "7",
+        "name": "A4",
+        "x": -30,
+        "y": 47,
+        "pinType": "input"
+      },
+      {
+        "id": "8",
+        "name": "K4",
+        "x": -30,
+        "y": 59,
         "pinType": "passive"
       },
       {
-        "id": "10",
-        "name": "Pin 10",
+        "id": "9",
+        "name": "E4",
         "x": 30,
         "y": -25,
         "pinType": "passive"
       },
       {
-        "id": "11",
-        "name": "Pin 11",
+        "id": "10",
+        "name": "C4",
         "x": 30,
-        "y": -15,
+        "y": -13,
+        "pinType": "output"
+      },
+      {
+        "id": "11",
+        "name": "E3",
+        "x": 30,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "12",
-        "name": "Pin 12",
+        "name": "C3",
         "x": 30,
-        "y": -5,
-        "pinType": "passive"
+        "y": 11,
+        "pinType": "output"
       },
       {
         "id": "13",
-        "name": "Pin 13",
+        "name": "E2",
         "x": 30,
-        "y": 5,
+        "y": 23,
         "pinType": "passive"
       },
       {
         "id": "14",
-        "name": "Pin 14",
+        "name": "C2",
         "x": 30,
-        "y": 15,
-        "pinType": "passive"
+        "y": 35,
+        "pinType": "output"
       },
       {
         "id": "15",
-        "name": "Pin 15",
+        "name": "E1",
         "x": 30,
-        "y": 25,
+        "y": 47,
         "pinType": "passive"
       },
       {
         "id": "16",
-        "name": "Pin 16",
+        "name": "C1",
         "x": 30,
-        "y": 35,
-        "pinType": "passive"
+        "y": 59,
+        "pinType": "output"
       }
     ],
     "width": 50,
@@ -19128,59 +19380,59 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -25,
-        "y": -15,
+        "name": "NC",
+        "x": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -25,
-        "y": -5,
-        "pinType": "passive"
+        "name": "A",
+        "x": -30,
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": -25,
-        "y": 5,
+        "name": "K",
+        "x": -30,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": -25,
-        "y": 15,
+        "name": "NC2",
+        "x": -30,
+        "y": 11,
         "pinType": "passive"
       },
       {
         "id": "5",
-        "name": "Pin 5",
-        "x": 25,
-        "y": -15,
-        "pinType": "passive"
+        "name": "GND",
+        "x": 30,
+        "y": -25,
+        "pinType": "power"
       },
       {
         "id": "6",
-        "name": "Pin 6",
-        "x": 25,
-        "y": -5,
-        "pinType": "passive"
+        "name": "VO",
+        "x": 30,
+        "y": -13,
+        "pinType": "output"
       },
       {
         "id": "7",
-        "name": "Pin 7",
-        "x": 25,
-        "y": 5,
-        "pinType": "passive"
+        "name": "VE",
+        "x": 30,
+        "y": -1,
+        "pinType": "input"
       },
       {
         "id": "8",
-        "name": "Pin 8",
-        "x": 25,
-        "y": 15,
-        "pinType": "passive"
+        "name": "VCC",
+        "x": 30,
+        "y": 11,
+        "pinType": "power"
       }
     ],
     "width": 50,
@@ -19211,7 +19463,7 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "simulationStatus": "full_mna",
     "packageType": "THT",
     "mountingType": "THT",
-    "footprint": "DIP-14",
+    "footprint": "DIP-6",
     "defaultValue": "4N33",
     "defaultParams": {
       "vMax": 30,
@@ -19231,7 +19483,7 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "partNumber": "4N33",
       "manufacturer": "Vishay",
       "series": "4N33",
-      "package": "DIP-14",
+      "package": "DIP-6",
       "semiconductorMaterial": "Silicon (Si)",
       "maxVoltageV": 30,
       "maxCurrentA": 0.15,
@@ -19247,44 +19499,44 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -20,
-        "y": -10,
-        "pinType": "passive"
+        "name": "A (Anode)",
+        "x": -30,
+        "y": -25,
+        "pinType": "input"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -20,
-        "y": 0,
+        "name": "K (Cathode)",
+        "x": -30,
+        "y": -13,
         "pinType": "passive"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": -20,
-        "y": 10,
+        "name": "NC",
+        "x": -30,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": 20,
-        "y": -10,
+        "name": "E (Emitter)",
+        "x": 30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "5",
-        "name": "Pin 5",
-        "x": 20,
-        "y": 0,
-        "pinType": "passive"
+        "name": "C (Collector)",
+        "x": 30,
+        "y": -13,
+        "pinType": "output"
       },
       {
         "id": "6",
-        "name": "Pin 6",
-        "x": 20,
-        "y": 10,
+        "name": "B (Base)",
+        "x": 30,
+        "y": -1,
         "pinType": "passive"
       }
     ],
@@ -19352,100 +19604,100 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
+        "name": "C1",
         "x": -30,
-        "y": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
+        "name": "B1",
         "x": -30,
-        "y": -20,
-        "pinType": "passive"
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "3",
-        "name": "Pin 3",
+        "name": "E1",
         "x": -30,
-        "y": -10,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "4",
-        "name": "Pin 4",
+        "name": "E2",
         "x": -30,
-        "y": 0,
+        "y": 11,
         "pinType": "passive"
       },
       {
         "id": "5",
-        "name": "Pin 5",
+        "name": "B2",
         "x": -30,
-        "y": 10,
-        "pinType": "passive"
+        "y": 23,
+        "pinType": "input"
       },
       {
         "id": "6",
-        "name": "Pin 6",
+        "name": "C3",
         "x": -30,
-        "y": 20,
+        "y": 35,
         "pinType": "passive"
       },
       {
         "id": "7",
-        "name": "Pin 7",
+        "name": "B3",
         "x": -30,
-        "y": 30,
-        "pinType": "passive"
+        "y": 47,
+        "pinType": "input"
       },
       {
         "id": "8",
-        "name": "Pin 8",
+        "name": "E3",
         "x": 30,
-        "y": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "9",
-        "name": "Pin 9",
+        "name": "B4",
         "x": 30,
-        "y": -20,
-        "pinType": "passive"
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "10",
-        "name": "Pin 10",
+        "name": "C4",
         "x": 30,
-        "y": -10,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "11",
-        "name": "Pin 11",
+        "name": "E4",
         "x": 30,
-        "y": 0,
+        "y": 11,
         "pinType": "passive"
       },
       {
         "id": "12",
-        "name": "Pin 12",
+        "name": "B5",
         "x": 30,
-        "y": 10,
-        "pinType": "passive"
+        "y": 23,
+        "pinType": "input"
       },
       {
         "id": "13",
-        "name": "Pin 13",
+        "name": "E5/SUB",
         "x": 30,
-        "y": 20,
+        "y": 35,
         "pinType": "passive"
       },
       {
         "id": "14",
-        "name": "Pin 14",
+        "name": "C5",
         "x": 30,
-        "y": 30,
+        "y": 47,
         "pinType": "passive"
       }
     ],
@@ -19513,100 +19765,100 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
+        "name": "C1",
         "x": -30,
-        "y": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
+        "name": "B1",
         "x": -30,
-        "y": -20,
-        "pinType": "passive"
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "3",
-        "name": "Pin 3",
+        "name": "E1",
         "x": -30,
-        "y": -10,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "4",
-        "name": "Pin 4",
+        "name": "E2",
         "x": -30,
-        "y": 0,
+        "y": 11,
         "pinType": "passive"
       },
       {
         "id": "5",
-        "name": "Pin 5",
+        "name": "B2",
         "x": -30,
-        "y": 10,
-        "pinType": "passive"
+        "y": 23,
+        "pinType": "input"
       },
       {
         "id": "6",
-        "name": "Pin 6",
+        "name": "C3",
         "x": -30,
-        "y": 20,
+        "y": 35,
         "pinType": "passive"
       },
       {
         "id": "7",
-        "name": "Pin 7",
+        "name": "B3",
         "x": -30,
-        "y": 30,
-        "pinType": "passive"
+        "y": 47,
+        "pinType": "input"
       },
       {
         "id": "8",
-        "name": "Pin 8",
+        "name": "E3",
         "x": 30,
-        "y": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "9",
-        "name": "Pin 9",
+        "name": "B4",
         "x": 30,
-        "y": -20,
-        "pinType": "passive"
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "10",
-        "name": "Pin 10",
+        "name": "C4",
         "x": 30,
-        "y": -10,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "11",
-        "name": "Pin 11",
+        "name": "E4",
         "x": 30,
-        "y": 0,
+        "y": 11,
         "pinType": "passive"
       },
       {
         "id": "12",
-        "name": "Pin 12",
+        "name": "B5",
         "x": 30,
-        "y": 10,
-        "pinType": "passive"
+        "y": 23,
+        "pinType": "input"
       },
       {
         "id": "13",
-        "name": "Pin 13",
+        "name": "E5/SUB",
         "x": 30,
-        "y": 20,
+        "y": 35,
         "pinType": "passive"
       },
       {
         "id": "14",
-        "name": "Pin 14",
+        "name": "C5",
         "x": 30,
-        "y": 30,
+        "y": 47,
         "pinType": "passive"
       }
     ],
@@ -19674,115 +19926,115 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
+        "name": "C1",
         "x": -30,
-        "y": -35,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
+        "name": "B1",
         "x": -30,
-        "y": -25,
-        "pinType": "passive"
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "3",
-        "name": "Pin 3",
+        "name": "E1",
         "x": -30,
-        "y": -15,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "4",
-        "name": "Pin 4",
+        "name": "C2",
         "x": -30,
-        "y": -5,
+        "y": 11,
         "pinType": "passive"
       },
       {
         "id": "5",
-        "name": "Pin 5",
+        "name": "B2",
         "x": -30,
-        "y": 5,
-        "pinType": "passive"
+        "y": 23,
+        "pinType": "input"
       },
       {
         "id": "6",
-        "name": "Pin 6",
-        "x": -30,
-        "y": 15,
-        "pinType": "passive"
-      },
-      {
-        "id": "7",
-        "name": "Pin 7",
-        "x": -30,
-        "y": 25,
-        "pinType": "passive"
-      },
-      {
-        "id": "8",
-        "name": "Pin 8",
+        "name": "E2",
         "x": -30,
         "y": 35,
         "pinType": "passive"
       },
       {
-        "id": "9",
-        "name": "Pin 9",
-        "x": 30,
-        "y": -35,
+        "id": "7",
+        "name": "C3",
+        "x": -30,
+        "y": 47,
         "pinType": "passive"
       },
       {
-        "id": "10",
-        "name": "Pin 10",
+        "id": "8",
+        "name": "B3",
+        "x": -30,
+        "y": 59,
+        "pinType": "input"
+      },
+      {
+        "id": "9",
+        "name": "E3",
         "x": 30,
         "y": -25,
         "pinType": "passive"
       },
       {
-        "id": "11",
-        "name": "Pin 11",
+        "id": "10",
+        "name": "E4",
         "x": 30,
-        "y": -15,
+        "y": -13,
         "pinType": "passive"
       },
       {
-        "id": "12",
-        "name": "Pin 12",
+        "id": "11",
+        "name": "B4",
         "x": 30,
-        "y": -5,
+        "y": -1,
+        "pinType": "input"
+      },
+      {
+        "id": "12",
+        "name": "C4",
+        "x": 30,
+        "y": 11,
         "pinType": "passive"
       },
       {
         "id": "13",
-        "name": "Pin 13",
+        "name": "E5",
         "x": 30,
-        "y": 5,
+        "y": 23,
         "pinType": "passive"
       },
       {
         "id": "14",
-        "name": "Pin 14",
+        "name": "B5",
         "x": 30,
-        "y": 15,
-        "pinType": "passive"
+        "y": 35,
+        "pinType": "input"
       },
       {
         "id": "15",
-        "name": "Pin 15",
+        "name": "C5",
         "x": 30,
-        "y": 25,
+        "y": 47,
         "pinType": "passive"
       },
       {
         "id": "16",
-        "name": "Pin 16",
+        "name": "SUB",
         "x": 30,
-        "y": 35,
-        "pinType": "passive"
+        "y": 59,
+        "pinType": "power"
       }
     ],
     "width": 50,
@@ -19849,100 +20101,100 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
+        "name": "C1",
         "x": -30,
-        "y": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
+        "name": "B1",
         "x": -30,
-        "y": -20,
-        "pinType": "passive"
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "3",
-        "name": "Pin 3",
+        "name": "E1",
         "x": -30,
-        "y": -10,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "4",
-        "name": "Pin 4",
+        "name": "NC",
         "x": -30,
-        "y": 0,
+        "y": 11,
         "pinType": "passive"
       },
       {
         "id": "5",
-        "name": "Pin 5",
+        "name": "E2",
         "x": -30,
-        "y": 10,
+        "y": 23,
         "pinType": "passive"
       },
       {
         "id": "6",
-        "name": "Pin 6",
+        "name": "B2",
         "x": -30,
-        "y": 20,
-        "pinType": "passive"
+        "y": 35,
+        "pinType": "input"
       },
       {
         "id": "7",
-        "name": "Pin 7",
+        "name": "C2",
         "x": -30,
-        "y": 30,
+        "y": 47,
         "pinType": "passive"
       },
       {
         "id": "8",
-        "name": "Pin 8",
+        "name": "C3",
         "x": 30,
-        "y": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "9",
-        "name": "Pin 9",
+        "name": "B3",
         "x": 30,
-        "y": -20,
-        "pinType": "passive"
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "10",
-        "name": "Pin 10",
+        "name": "E3",
         "x": 30,
-        "y": -10,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "11",
-        "name": "Pin 11",
+        "name": "NC2",
         "x": 30,
-        "y": 0,
+        "y": 11,
         "pinType": "passive"
       },
       {
         "id": "12",
-        "name": "Pin 12",
+        "name": "E4",
         "x": 30,
-        "y": 10,
+        "y": 23,
         "pinType": "passive"
       },
       {
         "id": "13",
-        "name": "Pin 13",
+        "name": "B4",
         "x": 30,
-        "y": 20,
-        "pinType": "passive"
+        "y": 35,
+        "pinType": "input"
       },
       {
         "id": "14",
-        "name": "Pin 14",
+        "name": "C4",
         "x": 30,
-        "y": 30,
+        "y": 47,
         "pinType": "passive"
       }
     ],
@@ -20010,115 +20262,115 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
+        "name": "I1",
         "x": -30,
-        "y": -35,
-        "pinType": "passive"
+        "y": -25,
+        "pinType": "input"
       },
       {
         "id": "2",
-        "name": "Pin 2",
+        "name": "I2",
         "x": -30,
-        "y": -25,
-        "pinType": "passive"
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "3",
-        "name": "Pin 3",
+        "name": "I3",
         "x": -30,
-        "y": -15,
-        "pinType": "passive"
+        "y": -1,
+        "pinType": "input"
       },
       {
         "id": "4",
-        "name": "Pin 4",
+        "name": "I4",
         "x": -30,
-        "y": -5,
-        "pinType": "passive"
+        "y": 11,
+        "pinType": "input"
       },
       {
         "id": "5",
-        "name": "Pin 5",
+        "name": "I5",
         "x": -30,
-        "y": 5,
-        "pinType": "passive"
+        "y": 23,
+        "pinType": "input"
       },
       {
         "id": "6",
-        "name": "Pin 6",
+        "name": "I6",
         "x": -30,
-        "y": 15,
-        "pinType": "passive"
+        "y": 35,
+        "pinType": "input"
       },
       {
         "id": "7",
-        "name": "Pin 7",
+        "name": "I7",
         "x": -30,
-        "y": 25,
-        "pinType": "passive"
+        "y": 47,
+        "pinType": "input"
       },
       {
         "id": "8",
-        "name": "Pin 8",
+        "name": "GND",
         "x": -30,
-        "y": 35,
-        "pinType": "passive"
+        "y": 59,
+        "pinType": "power"
       },
       {
         "id": "9",
-        "name": "Pin 9",
+        "name": "COM",
         "x": 30,
-        "y": -35,
-        "pinType": "passive"
+        "y": -25,
+        "pinType": "power"
       },
       {
         "id": "10",
-        "name": "Pin 10",
+        "name": "O7",
         "x": 30,
-        "y": -25,
-        "pinType": "passive"
+        "y": -13,
+        "pinType": "output"
       },
       {
         "id": "11",
-        "name": "Pin 11",
+        "name": "O6",
         "x": 30,
-        "y": -15,
-        "pinType": "passive"
+        "y": -1,
+        "pinType": "output"
       },
       {
         "id": "12",
-        "name": "Pin 12",
+        "name": "O5",
         "x": 30,
-        "y": -5,
-        "pinType": "passive"
+        "y": 11,
+        "pinType": "output"
       },
       {
         "id": "13",
-        "name": "Pin 13",
+        "name": "O4",
         "x": 30,
-        "y": 5,
-        "pinType": "passive"
+        "y": 23,
+        "pinType": "output"
       },
       {
         "id": "14",
-        "name": "Pin 14",
+        "name": "O3",
         "x": 30,
-        "y": 15,
-        "pinType": "passive"
+        "y": 35,
+        "pinType": "output"
       },
       {
         "id": "15",
-        "name": "Pin 15",
+        "name": "O2",
         "x": 30,
-        "y": 25,
-        "pinType": "passive"
+        "y": 47,
+        "pinType": "output"
       },
       {
         "id": "16",
-        "name": "Pin 16",
+        "name": "O1",
         "x": 30,
-        "y": 35,
-        "pinType": "passive"
+        "y": 59,
+        "pinType": "output"
       }
     ],
     "width": 50,
@@ -20185,129 +20437,129 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
+        "name": "IN1",
         "x": -30,
-        "y": -40,
-        "pinType": "passive"
+        "y": -25,
+        "pinType": "input"
       },
       {
         "id": "2",
-        "name": "Pin 2",
+        "name": "IN2",
         "x": -30,
-        "y": -30,
-        "pinType": "passive"
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "3",
-        "name": "Pin 3",
+        "name": "IN3",
         "x": -30,
-        "y": -20,
-        "pinType": "passive"
+        "y": -1,
+        "pinType": "input"
       },
       {
         "id": "4",
-        "name": "Pin 4",
+        "name": "IN4",
         "x": -30,
-        "y": -10,
-        "pinType": "passive"
+        "y": 11,
+        "pinType": "input"
       },
       {
         "id": "5",
-        "name": "Pin 5",
+        "name": "IN5",
         "x": -30,
-        "y": 0,
-        "pinType": "passive"
+        "y": 23,
+        "pinType": "input"
       },
       {
         "id": "6",
-        "name": "Pin 6",
+        "name": "IN6",
         "x": -30,
-        "y": 10,
-        "pinType": "passive"
+        "y": 35,
+        "pinType": "input"
       },
       {
         "id": "7",
-        "name": "Pin 7",
+        "name": "IN7",
         "x": -30,
-        "y": 20,
-        "pinType": "passive"
+        "y": 47,
+        "pinType": "input"
       },
       {
         "id": "8",
-        "name": "Pin 8",
+        "name": "IN8",
         "x": -30,
-        "y": 30,
-        "pinType": "passive"
+        "y": 59,
+        "pinType": "input"
       },
       {
         "id": "9",
-        "name": "Pin 9",
+        "name": "GND",
         "x": -30,
-        "y": 40,
-        "pinType": "passive"
+        "y": 71,
+        "pinType": "power"
       },
       {
         "id": "10",
-        "name": "Pin 10",
+        "name": "COM",
         "x": 30,
-        "y": -40,
-        "pinType": "passive"
+        "y": -25,
+        "pinType": "power"
       },
       {
         "id": "11",
-        "name": "Pin 11",
+        "name": "OUT8",
         "x": 30,
-        "y": -30,
-        "pinType": "passive"
+        "y": -13,
+        "pinType": "output"
       },
       {
         "id": "12",
-        "name": "Pin 12",
+        "name": "OUT7",
         "x": 30,
-        "y": -20,
-        "pinType": "passive"
+        "y": -1,
+        "pinType": "output"
       },
       {
         "id": "13",
-        "name": "Pin 13",
+        "name": "OUT6",
         "x": 30,
-        "y": -10,
-        "pinType": "passive"
+        "y": 11,
+        "pinType": "output"
       },
       {
         "id": "14",
-        "name": "Pin 14",
+        "name": "OUT5",
         "x": 30,
-        "y": 0,
-        "pinType": "passive"
+        "y": 23,
+        "pinType": "output"
       },
       {
         "id": "15",
-        "name": "Pin 15",
+        "name": "OUT4",
         "x": 30,
-        "y": 10,
-        "pinType": "passive"
+        "y": 35,
+        "pinType": "output"
       },
       {
         "id": "16",
-        "name": "Pin 16",
+        "name": "OUT3",
         "x": 30,
-        "y": 20,
-        "pinType": "passive"
+        "y": 47,
+        "pinType": "output"
       },
       {
         "id": "17",
-        "name": "Pin 17",
+        "name": "OUT2",
         "x": 30,
-        "y": 30,
-        "pinType": "passive"
+        "y": 59,
+        "pinType": "output"
       },
       {
         "id": "18",
-        "name": "Pin 18",
+        "name": "OUT1",
         "x": 30,
-        "y": 40,
-        "pinType": "passive"
+        "y": 71,
+        "pinType": "output"
       }
     ],
     "width": 50,
@@ -20374,129 +20626,129 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
+        "name": "IN1",
         "x": -30,
-        "y": -40,
-        "pinType": "passive"
+        "y": -25,
+        "pinType": "input"
       },
       {
         "id": "2",
-        "name": "Pin 2",
+        "name": "IN2",
         "x": -30,
-        "y": -30,
-        "pinType": "passive"
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "3",
-        "name": "Pin 3",
+        "name": "IN3",
         "x": -30,
-        "y": -20,
-        "pinType": "passive"
+        "y": -1,
+        "pinType": "input"
       },
       {
         "id": "4",
-        "name": "Pin 4",
+        "name": "IN4",
         "x": -30,
-        "y": -10,
-        "pinType": "passive"
+        "y": 11,
+        "pinType": "input"
       },
       {
         "id": "5",
-        "name": "Pin 5",
+        "name": "IN5",
         "x": -30,
-        "y": 0,
-        "pinType": "passive"
+        "y": 23,
+        "pinType": "input"
       },
       {
         "id": "6",
-        "name": "Pin 6",
+        "name": "IN6",
         "x": -30,
-        "y": 10,
-        "pinType": "passive"
+        "y": 35,
+        "pinType": "input"
       },
       {
         "id": "7",
-        "name": "Pin 7",
+        "name": "IN7",
         "x": -30,
-        "y": 20,
-        "pinType": "passive"
+        "y": 47,
+        "pinType": "input"
       },
       {
         "id": "8",
-        "name": "Pin 8",
+        "name": "IN8",
         "x": -30,
-        "y": 30,
-        "pinType": "passive"
+        "y": 59,
+        "pinType": "input"
       },
       {
         "id": "9",
-        "name": "Pin 9",
+        "name": "VS",
         "x": -30,
-        "y": 40,
-        "pinType": "passive"
+        "y": 71,
+        "pinType": "power"
       },
       {
         "id": "10",
-        "name": "Pin 10",
+        "name": "GND",
         "x": 30,
-        "y": -40,
-        "pinType": "passive"
+        "y": -25,
+        "pinType": "power"
       },
       {
         "id": "11",
-        "name": "Pin 11",
+        "name": "OUT8",
         "x": 30,
-        "y": -30,
-        "pinType": "passive"
+        "y": -13,
+        "pinType": "output"
       },
       {
         "id": "12",
-        "name": "Pin 12",
+        "name": "OUT7",
         "x": 30,
-        "y": -20,
-        "pinType": "passive"
+        "y": -1,
+        "pinType": "output"
       },
       {
         "id": "13",
-        "name": "Pin 13",
+        "name": "OUT6",
         "x": 30,
-        "y": -10,
-        "pinType": "passive"
+        "y": 11,
+        "pinType": "output"
       },
       {
         "id": "14",
-        "name": "Pin 14",
+        "name": "OUT5",
         "x": 30,
-        "y": 0,
-        "pinType": "passive"
+        "y": 23,
+        "pinType": "output"
       },
       {
         "id": "15",
-        "name": "Pin 15",
+        "name": "OUT4",
         "x": 30,
-        "y": 10,
-        "pinType": "passive"
+        "y": 35,
+        "pinType": "output"
       },
       {
         "id": "16",
-        "name": "Pin 16",
+        "name": "OUT3",
         "x": 30,
-        "y": 20,
-        "pinType": "passive"
+        "y": 47,
+        "pinType": "output"
       },
       {
         "id": "17",
-        "name": "Pin 17",
+        "name": "OUT2",
         "x": 30,
-        "y": 30,
-        "pinType": "passive"
+        "y": 59,
+        "pinType": "output"
       },
       {
         "id": "18",
-        "name": "Pin 18",
+        "name": "OUT1",
         "x": 30,
-        "y": 40,
-        "pinType": "passive"
+        "y": 71,
+        "pinType": "output"
       }
     ],
     "width": 50,
@@ -20563,100 +20815,100 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
+        "name": "C1",
         "x": -30,
-        "y": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
+        "name": "B1",
         "x": -30,
-        "y": -20,
-        "pinType": "passive"
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "3",
-        "name": "Pin 3",
+        "name": "E1",
         "x": -30,
-        "y": -10,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "4",
-        "name": "Pin 4",
+        "name": "NC",
         "x": -30,
-        "y": 0,
+        "y": 11,
         "pinType": "passive"
       },
       {
         "id": "5",
-        "name": "Pin 5",
+        "name": "E2",
         "x": -30,
-        "y": 10,
+        "y": 23,
         "pinType": "passive"
       },
       {
         "id": "6",
-        "name": "Pin 6",
+        "name": "B2",
         "x": -30,
-        "y": 20,
-        "pinType": "passive"
+        "y": 35,
+        "pinType": "input"
       },
       {
         "id": "7",
-        "name": "Pin 7",
+        "name": "C2",
         "x": -30,
-        "y": 30,
+        "y": 47,
         "pinType": "passive"
       },
       {
         "id": "8",
-        "name": "Pin 8",
+        "name": "C3",
         "x": 30,
-        "y": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "9",
-        "name": "Pin 9",
+        "name": "B3",
         "x": 30,
-        "y": -20,
-        "pinType": "passive"
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "10",
-        "name": "Pin 10",
+        "name": "E3",
         "x": 30,
-        "y": -10,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "11",
-        "name": "Pin 11",
+        "name": "NC2",
         "x": 30,
-        "y": 0,
+        "y": 11,
         "pinType": "passive"
       },
       {
         "id": "12",
-        "name": "Pin 12",
+        "name": "E4",
         "x": 30,
-        "y": 10,
+        "y": 23,
         "pinType": "passive"
       },
       {
         "id": "13",
-        "name": "Pin 13",
+        "name": "B4",
         "x": 30,
-        "y": 20,
-        "pinType": "passive"
+        "y": 35,
+        "pinType": "input"
       },
       {
         "id": "14",
-        "name": "Pin 14",
+        "name": "C4",
         "x": 30,
-        "y": 30,
+        "y": 47,
         "pinType": "passive"
       }
     ],
@@ -20723,100 +20975,100 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
+        "name": "C1",
         "x": -30,
-        "y": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
+        "name": "B1",
         "x": -30,
-        "y": -20,
-        "pinType": "passive"
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "3",
-        "name": "Pin 3",
+        "name": "E1",
         "x": -30,
-        "y": -10,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "4",
-        "name": "Pin 4",
+        "name": "NC",
         "x": -30,
-        "y": 0,
+        "y": 11,
         "pinType": "passive"
       },
       {
         "id": "5",
-        "name": "Pin 5",
+        "name": "E2",
         "x": -30,
-        "y": 10,
+        "y": 23,
         "pinType": "passive"
       },
       {
         "id": "6",
-        "name": "Pin 6",
+        "name": "B2",
         "x": -30,
-        "y": 20,
-        "pinType": "passive"
+        "y": 35,
+        "pinType": "input"
       },
       {
         "id": "7",
-        "name": "Pin 7",
+        "name": "C2",
         "x": -30,
-        "y": 30,
+        "y": 47,
         "pinType": "passive"
       },
       {
         "id": "8",
-        "name": "Pin 8",
+        "name": "C3",
         "x": 30,
-        "y": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "9",
-        "name": "Pin 9",
+        "name": "B3",
         "x": 30,
-        "y": -20,
-        "pinType": "passive"
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "10",
-        "name": "Pin 10",
+        "name": "E3",
         "x": 30,
-        "y": -10,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "11",
-        "name": "Pin 11",
+        "name": "NC2",
         "x": 30,
-        "y": 0,
+        "y": 11,
         "pinType": "passive"
       },
       {
         "id": "12",
-        "name": "Pin 12",
+        "name": "E4",
         "x": 30,
-        "y": 10,
+        "y": 23,
         "pinType": "passive"
       },
       {
         "id": "13",
-        "name": "Pin 13",
+        "name": "B4",
         "x": 30,
-        "y": 20,
-        "pinType": "passive"
+        "y": 35,
+        "pinType": "input"
       },
       {
         "id": "14",
-        "name": "Pin 14",
+        "name": "C4",
         "x": 30,
-        "y": 30,
+        "y": 47,
         "pinType": "passive"
       }
     ],
@@ -20883,58 +21135,58 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -25,
-        "y": -15,
+        "name": "S1",
+        "x": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -25,
-        "y": -5,
-        "pinType": "passive"
+        "name": "G1",
+        "x": -30,
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": -25,
-        "y": 5,
+        "name": "S2",
+        "x": -30,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": -25,
-        "y": 15,
-        "pinType": "passive"
+        "name": "G2",
+        "x": -30,
+        "y": 11,
+        "pinType": "input"
       },
       {
         "id": "5",
-        "name": "Pin 5",
-        "x": 25,
-        "y": -15,
+        "name": "D2_A",
+        "x": 30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "6",
-        "name": "Pin 6",
-        "x": 25,
-        "y": -5,
+        "name": "D2_B",
+        "x": 30,
+        "y": -13,
         "pinType": "passive"
       },
       {
         "id": "7",
-        "name": "Pin 7",
-        "x": 25,
-        "y": 5,
+        "name": "D1_A",
+        "x": 30,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "8",
-        "name": "Pin 8",
-        "x": 25,
-        "y": 15,
+        "name": "D1_B",
+        "x": 30,
+        "y": 11,
         "pinType": "passive"
       }
     ],
@@ -21001,58 +21253,58 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -25,
-        "y": -15,
+        "name": "S1",
+        "x": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -25,
-        "y": -5,
-        "pinType": "passive"
+        "name": "G1",
+        "x": -30,
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": -25,
-        "y": 5,
+        "name": "S2",
+        "x": -30,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": -25,
-        "y": 15,
-        "pinType": "passive"
+        "name": "G2",
+        "x": -30,
+        "y": 11,
+        "pinType": "input"
       },
       {
         "id": "5",
-        "name": "Pin 5",
-        "x": 25,
-        "y": -15,
+        "name": "D2_A",
+        "x": 30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "6",
-        "name": "Pin 6",
-        "x": 25,
-        "y": -5,
+        "name": "D2_B",
+        "x": 30,
+        "y": -13,
         "pinType": "passive"
       },
       {
         "id": "7",
-        "name": "Pin 7",
-        "x": 25,
-        "y": 5,
+        "name": "D1_A",
+        "x": 30,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "8",
-        "name": "Pin 8",
-        "x": 25,
-        "y": 15,
+        "name": "D1_B",
+        "x": 30,
+        "y": 11,
         "pinType": "passive"
       }
     ],
@@ -21119,58 +21371,58 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -25,
-        "y": -15,
+        "name": "S1",
+        "x": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -25,
-        "y": -5,
-        "pinType": "passive"
+        "name": "G1",
+        "x": -30,
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": -25,
-        "y": 5,
+        "name": "S2",
+        "x": -30,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": -25,
-        "y": 15,
-        "pinType": "passive"
+        "name": "G2",
+        "x": -30,
+        "y": 11,
+        "pinType": "input"
       },
       {
         "id": "5",
-        "name": "Pin 5",
-        "x": 25,
-        "y": -15,
+        "name": "D2_A",
+        "x": 30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "6",
-        "name": "Pin 6",
-        "x": 25,
-        "y": -5,
+        "name": "D2_B",
+        "x": 30,
+        "y": -13,
         "pinType": "passive"
       },
       {
         "id": "7",
-        "name": "Pin 7",
-        "x": 25,
-        "y": 5,
+        "name": "D1_A",
+        "x": 30,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "8",
-        "name": "Pin 8",
-        "x": 25,
-        "y": 15,
+        "name": "D1_B",
+        "x": 30,
+        "y": 11,
         "pinType": "passive"
       }
     ],
@@ -21237,44 +21489,44 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -20,
-        "y": -10,
-        "pinType": "passive"
+        "name": "G1",
+        "x": -30,
+        "y": -25,
+        "pinType": "input"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -20,
-        "y": 0,
+        "name": "S2",
+        "x": -30,
+        "y": -13,
         "pinType": "passive"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": -20,
-        "y": 10,
-        "pinType": "passive"
+        "name": "G2",
+        "x": -30,
+        "y": -1,
+        "pinType": "input"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": 20,
-        "y": -10,
+        "name": "D2",
+        "x": 30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "5",
-        "name": "Pin 5",
-        "x": 20,
-        "y": 0,
+        "name": "S1",
+        "x": 30,
+        "y": -13,
         "pinType": "passive"
       },
       {
         "id": "6",
-        "name": "Pin 6",
-        "x": 20,
-        "y": 10,
+        "name": "D1",
+        "x": 30,
+        "y": -1,
         "pinType": "passive"
       }
     ],
@@ -21341,58 +21593,58 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -25,
-        "y": -15,
+        "name": "S1",
+        "x": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -25,
-        "y": -5,
-        "pinType": "passive"
+        "name": "G1",
+        "x": -30,
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": -25,
-        "y": 5,
+        "name": "S2",
+        "x": -30,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": -25,
-        "y": 15,
-        "pinType": "passive"
+        "name": "G2",
+        "x": -30,
+        "y": 11,
+        "pinType": "input"
       },
       {
         "id": "5",
-        "name": "Pin 5",
-        "x": 25,
-        "y": -15,
+        "name": "D2_A",
+        "x": 30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "6",
-        "name": "Pin 6",
-        "x": 25,
-        "y": -5,
+        "name": "D2_B",
+        "x": 30,
+        "y": -13,
         "pinType": "passive"
       },
       {
         "id": "7",
-        "name": "Pin 7",
-        "x": 25,
-        "y": 5,
+        "name": "D1_A",
+        "x": 30,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "8",
-        "name": "Pin 8",
-        "x": 25,
-        "y": 15,
+        "name": "D1_B",
+        "x": 30,
+        "y": 11,
         "pinType": "passive"
       }
     ],
@@ -21460,115 +21712,115 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
+        "name": "I1",
         "x": -30,
-        "y": -35,
-        "pinType": "passive"
+        "y": -25,
+        "pinType": "input"
       },
       {
         "id": "2",
-        "name": "Pin 2",
+        "name": "I2",
         "x": -30,
-        "y": -25,
-        "pinType": "passive"
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "3",
-        "name": "Pin 3",
+        "name": "I3",
         "x": -30,
-        "y": -15,
-        "pinType": "passive"
+        "y": -1,
+        "pinType": "input"
       },
       {
         "id": "4",
-        "name": "Pin 4",
+        "name": "I4",
         "x": -30,
-        "y": -5,
-        "pinType": "passive"
+        "y": 11,
+        "pinType": "input"
       },
       {
         "id": "5",
-        "name": "Pin 5",
+        "name": "I5",
         "x": -30,
-        "y": 5,
-        "pinType": "passive"
+        "y": 23,
+        "pinType": "input"
       },
       {
         "id": "6",
-        "name": "Pin 6",
+        "name": "I6",
         "x": -30,
-        "y": 15,
-        "pinType": "passive"
+        "y": 35,
+        "pinType": "input"
       },
       {
         "id": "7",
-        "name": "Pin 7",
+        "name": "I7",
         "x": -30,
-        "y": 25,
-        "pinType": "passive"
+        "y": 47,
+        "pinType": "input"
       },
       {
         "id": "8",
-        "name": "Pin 8",
+        "name": "GND",
         "x": -30,
-        "y": 35,
-        "pinType": "passive"
+        "y": 59,
+        "pinType": "power"
       },
       {
         "id": "9",
-        "name": "Pin 9",
+        "name": "COM",
         "x": 30,
-        "y": -35,
-        "pinType": "passive"
+        "y": -25,
+        "pinType": "power"
       },
       {
         "id": "10",
-        "name": "Pin 10",
+        "name": "O7",
         "x": 30,
-        "y": -25,
-        "pinType": "passive"
+        "y": -13,
+        "pinType": "output"
       },
       {
         "id": "11",
-        "name": "Pin 11",
+        "name": "O6",
         "x": 30,
-        "y": -15,
-        "pinType": "passive"
+        "y": -1,
+        "pinType": "output"
       },
       {
         "id": "12",
-        "name": "Pin 12",
+        "name": "O5",
         "x": 30,
-        "y": -5,
-        "pinType": "passive"
+        "y": 11,
+        "pinType": "output"
       },
       {
         "id": "13",
-        "name": "Pin 13",
+        "name": "O4",
         "x": 30,
-        "y": 5,
-        "pinType": "passive"
+        "y": 23,
+        "pinType": "output"
       },
       {
         "id": "14",
-        "name": "Pin 14",
+        "name": "O3",
         "x": 30,
-        "y": 15,
-        "pinType": "passive"
+        "y": 35,
+        "pinType": "output"
       },
       {
         "id": "15",
-        "name": "Pin 15",
+        "name": "O2",
         "x": 30,
-        "y": 25,
-        "pinType": "passive"
+        "y": 47,
+        "pinType": "output"
       },
       {
         "id": "16",
-        "name": "Pin 16",
+        "name": "O1",
         "x": 30,
-        "y": 35,
-        "pinType": "passive"
+        "y": 59,
+        "pinType": "output"
       }
     ],
     "width": 50,
@@ -21635,115 +21887,115 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
+        "name": "I1",
         "x": -30,
-        "y": -35,
-        "pinType": "passive"
+        "y": -25,
+        "pinType": "input"
       },
       {
         "id": "2",
-        "name": "Pin 2",
+        "name": "I2",
         "x": -30,
-        "y": -25,
-        "pinType": "passive"
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "3",
-        "name": "Pin 3",
+        "name": "I3",
         "x": -30,
-        "y": -15,
-        "pinType": "passive"
+        "y": -1,
+        "pinType": "input"
       },
       {
         "id": "4",
-        "name": "Pin 4",
+        "name": "I4",
         "x": -30,
-        "y": -5,
-        "pinType": "passive"
+        "y": 11,
+        "pinType": "input"
       },
       {
         "id": "5",
-        "name": "Pin 5",
+        "name": "I5",
         "x": -30,
-        "y": 5,
-        "pinType": "passive"
+        "y": 23,
+        "pinType": "input"
       },
       {
         "id": "6",
-        "name": "Pin 6",
+        "name": "I6",
         "x": -30,
-        "y": 15,
-        "pinType": "passive"
+        "y": 35,
+        "pinType": "input"
       },
       {
         "id": "7",
-        "name": "Pin 7",
+        "name": "I7",
         "x": -30,
-        "y": 25,
-        "pinType": "passive"
+        "y": 47,
+        "pinType": "input"
       },
       {
         "id": "8",
-        "name": "Pin 8",
+        "name": "GND",
         "x": -30,
-        "y": 35,
-        "pinType": "passive"
+        "y": 59,
+        "pinType": "power"
       },
       {
         "id": "9",
-        "name": "Pin 9",
+        "name": "COM",
         "x": 30,
-        "y": -35,
-        "pinType": "passive"
+        "y": -25,
+        "pinType": "power"
       },
       {
         "id": "10",
-        "name": "Pin 10",
+        "name": "O7",
         "x": 30,
-        "y": -25,
-        "pinType": "passive"
+        "y": -13,
+        "pinType": "output"
       },
       {
         "id": "11",
-        "name": "Pin 11",
+        "name": "O6",
         "x": 30,
-        "y": -15,
-        "pinType": "passive"
+        "y": -1,
+        "pinType": "output"
       },
       {
         "id": "12",
-        "name": "Pin 12",
+        "name": "O5",
         "x": 30,
-        "y": -5,
-        "pinType": "passive"
+        "y": 11,
+        "pinType": "output"
       },
       {
         "id": "13",
-        "name": "Pin 13",
+        "name": "O4",
         "x": 30,
-        "y": 5,
-        "pinType": "passive"
+        "y": 23,
+        "pinType": "output"
       },
       {
         "id": "14",
-        "name": "Pin 14",
+        "name": "O3",
         "x": 30,
-        "y": 15,
-        "pinType": "passive"
+        "y": 35,
+        "pinType": "output"
       },
       {
         "id": "15",
-        "name": "Pin 15",
+        "name": "O2",
         "x": 30,
-        "y": 25,
-        "pinType": "passive"
+        "y": 47,
+        "pinType": "output"
       },
       {
         "id": "16",
-        "name": "Pin 16",
+        "name": "O1",
         "x": 30,
-        "y": 35,
-        "pinType": "passive"
+        "y": 59,
+        "pinType": "output"
       }
     ],
     "width": 50,
@@ -21774,7 +22026,7 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "simulationStatus": "full_mna",
     "packageType": "SMD",
     "mountingType": "SMD",
-    "footprint": "SOIC-14",
+    "footprint": "SOIC-18",
     "defaultValue": "TD62083AFG",
     "defaultParams": {
       "vMax": 50,
@@ -21794,7 +22046,7 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "partNumber": "TD62083AFG",
       "manufacturer": "Toshiba",
       "series": "TD62",
-      "package": "SOIC-14",
+      "package": "SOIC-18",
       "semiconductorMaterial": "Silicon (Si)",
       "maxVoltageV": 50,
       "maxCurrentA": 0.5,
@@ -21810,129 +22062,129 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
+        "name": "IN1",
         "x": -30,
-        "y": -40,
-        "pinType": "passive"
+        "y": -25,
+        "pinType": "input"
       },
       {
         "id": "2",
-        "name": "Pin 2",
+        "name": "IN2",
         "x": -30,
-        "y": -30,
-        "pinType": "passive"
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "3",
-        "name": "Pin 3",
+        "name": "IN3",
         "x": -30,
-        "y": -20,
-        "pinType": "passive"
+        "y": -1,
+        "pinType": "input"
       },
       {
         "id": "4",
-        "name": "Pin 4",
+        "name": "IN4",
         "x": -30,
-        "y": -10,
-        "pinType": "passive"
+        "y": 11,
+        "pinType": "input"
       },
       {
         "id": "5",
-        "name": "Pin 5",
+        "name": "IN5",
         "x": -30,
-        "y": 0,
-        "pinType": "passive"
+        "y": 23,
+        "pinType": "input"
       },
       {
         "id": "6",
-        "name": "Pin 6",
+        "name": "IN6",
         "x": -30,
-        "y": 10,
-        "pinType": "passive"
+        "y": 35,
+        "pinType": "input"
       },
       {
         "id": "7",
-        "name": "Pin 7",
+        "name": "IN7",
         "x": -30,
-        "y": 20,
-        "pinType": "passive"
+        "y": 47,
+        "pinType": "input"
       },
       {
         "id": "8",
-        "name": "Pin 8",
+        "name": "IN8",
         "x": -30,
-        "y": 30,
-        "pinType": "passive"
+        "y": 59,
+        "pinType": "input"
       },
       {
         "id": "9",
-        "name": "Pin 9",
+        "name": "GND",
         "x": -30,
-        "y": 40,
-        "pinType": "passive"
+        "y": 71,
+        "pinType": "power"
       },
       {
         "id": "10",
-        "name": "Pin 10",
+        "name": "COM",
         "x": 30,
-        "y": -40,
-        "pinType": "passive"
+        "y": -25,
+        "pinType": "power"
       },
       {
         "id": "11",
-        "name": "Pin 11",
+        "name": "OUT8",
         "x": 30,
-        "y": -30,
-        "pinType": "passive"
+        "y": -13,
+        "pinType": "output"
       },
       {
         "id": "12",
-        "name": "Pin 12",
+        "name": "OUT7",
         "x": 30,
-        "y": -20,
-        "pinType": "passive"
+        "y": -1,
+        "pinType": "output"
       },
       {
         "id": "13",
-        "name": "Pin 13",
+        "name": "OUT6",
         "x": 30,
-        "y": -10,
-        "pinType": "passive"
+        "y": 11,
+        "pinType": "output"
       },
       {
         "id": "14",
-        "name": "Pin 14",
+        "name": "OUT5",
         "x": 30,
-        "y": 0,
-        "pinType": "passive"
+        "y": 23,
+        "pinType": "output"
       },
       {
         "id": "15",
-        "name": "Pin 15",
+        "name": "OUT4",
         "x": 30,
-        "y": 10,
-        "pinType": "passive"
+        "y": 35,
+        "pinType": "output"
       },
       {
         "id": "16",
-        "name": "Pin 16",
+        "name": "OUT3",
         "x": 30,
-        "y": 20,
-        "pinType": "passive"
+        "y": 47,
+        "pinType": "output"
       },
       {
         "id": "17",
-        "name": "Pin 17",
+        "name": "OUT2",
         "x": 30,
-        "y": 30,
-        "pinType": "passive"
+        "y": 59,
+        "pinType": "output"
       },
       {
         "id": "18",
-        "name": "Pin 18",
+        "name": "OUT1",
         "x": 30,
-        "y": 40,
-        "pinType": "passive"
+        "y": 71,
+        "pinType": "output"
       }
     ],
     "width": 50,
@@ -21963,7 +22215,7 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "simulationStatus": "full_mna",
     "packageType": "SMD",
     "mountingType": "SMD",
-    "footprint": "SOIC-14",
+    "footprint": "SOIC-18",
     "defaultValue": "TD62783AFG",
     "defaultParams": {
       "vMax": 50,
@@ -21983,7 +22235,7 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
       "partNumber": "TD62783AFG",
       "manufacturer": "Toshiba",
       "series": "TD62",
-      "package": "SOIC-14",
+      "package": "SOIC-18",
       "semiconductorMaterial": "Silicon (Si)",
       "maxVoltageV": 50,
       "maxCurrentA": 0.5,
@@ -21999,129 +22251,129 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
+        "name": "IN1",
         "x": -30,
-        "y": -40,
-        "pinType": "passive"
+        "y": -25,
+        "pinType": "input"
       },
       {
         "id": "2",
-        "name": "Pin 2",
+        "name": "IN2",
         "x": -30,
-        "y": -30,
-        "pinType": "passive"
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "3",
-        "name": "Pin 3",
+        "name": "IN3",
         "x": -30,
-        "y": -20,
-        "pinType": "passive"
+        "y": -1,
+        "pinType": "input"
       },
       {
         "id": "4",
-        "name": "Pin 4",
+        "name": "IN4",
         "x": -30,
-        "y": -10,
-        "pinType": "passive"
+        "y": 11,
+        "pinType": "input"
       },
       {
         "id": "5",
-        "name": "Pin 5",
+        "name": "IN5",
         "x": -30,
-        "y": 0,
-        "pinType": "passive"
+        "y": 23,
+        "pinType": "input"
       },
       {
         "id": "6",
-        "name": "Pin 6",
+        "name": "IN6",
         "x": -30,
-        "y": 10,
-        "pinType": "passive"
+        "y": 35,
+        "pinType": "input"
       },
       {
         "id": "7",
-        "name": "Pin 7",
+        "name": "IN7",
         "x": -30,
-        "y": 20,
-        "pinType": "passive"
+        "y": 47,
+        "pinType": "input"
       },
       {
         "id": "8",
-        "name": "Pin 8",
+        "name": "IN8",
         "x": -30,
-        "y": 30,
-        "pinType": "passive"
+        "y": 59,
+        "pinType": "input"
       },
       {
         "id": "9",
-        "name": "Pin 9",
+        "name": "VCC",
         "x": -30,
-        "y": 40,
-        "pinType": "passive"
+        "y": 71,
+        "pinType": "power"
       },
       {
         "id": "10",
-        "name": "Pin 10",
+        "name": "GND",
         "x": 30,
-        "y": -40,
-        "pinType": "passive"
+        "y": -25,
+        "pinType": "power"
       },
       {
         "id": "11",
-        "name": "Pin 11",
+        "name": "OUT8",
         "x": 30,
-        "y": -30,
-        "pinType": "passive"
+        "y": -13,
+        "pinType": "output"
       },
       {
         "id": "12",
-        "name": "Pin 12",
+        "name": "OUT7",
         "x": 30,
-        "y": -20,
-        "pinType": "passive"
+        "y": -1,
+        "pinType": "output"
       },
       {
         "id": "13",
-        "name": "Pin 13",
+        "name": "OUT6",
         "x": 30,
-        "y": -10,
-        "pinType": "passive"
+        "y": 11,
+        "pinType": "output"
       },
       {
         "id": "14",
-        "name": "Pin 14",
+        "name": "OUT5",
         "x": 30,
-        "y": 0,
-        "pinType": "passive"
+        "y": 23,
+        "pinType": "output"
       },
       {
         "id": "15",
-        "name": "Pin 15",
+        "name": "OUT4",
         "x": 30,
-        "y": 10,
-        "pinType": "passive"
+        "y": 35,
+        "pinType": "output"
       },
       {
         "id": "16",
-        "name": "Pin 16",
+        "name": "OUT3",
         "x": 30,
-        "y": 20,
-        "pinType": "passive"
+        "y": 47,
+        "pinType": "output"
       },
       {
         "id": "17",
-        "name": "Pin 17",
+        "name": "OUT2",
         "x": 30,
-        "y": 30,
-        "pinType": "passive"
+        "y": 59,
+        "pinType": "output"
       },
       {
         "id": "18",
-        "name": "Pin 18",
+        "name": "OUT1",
         "x": 30,
-        "y": 40,
-        "pinType": "passive"
+        "y": 71,
+        "pinType": "output"
       }
     ],
     "width": 50,
@@ -22188,100 +22440,100 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
+        "name": "C1",
         "x": -30,
-        "y": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
+        "name": "B1",
         "x": -30,
-        "y": -20,
-        "pinType": "passive"
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "3",
-        "name": "Pin 3",
+        "name": "E1",
         "x": -30,
-        "y": -10,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "4",
-        "name": "Pin 4",
+        "name": "NC",
         "x": -30,
-        "y": 0,
+        "y": 11,
         "pinType": "passive"
       },
       {
         "id": "5",
-        "name": "Pin 5",
+        "name": "E2",
         "x": -30,
-        "y": 10,
+        "y": 23,
         "pinType": "passive"
       },
       {
         "id": "6",
-        "name": "Pin 6",
+        "name": "B2",
         "x": -30,
-        "y": 20,
-        "pinType": "passive"
+        "y": 35,
+        "pinType": "input"
       },
       {
         "id": "7",
-        "name": "Pin 7",
+        "name": "C2",
         "x": -30,
-        "y": 30,
+        "y": 47,
         "pinType": "passive"
       },
       {
         "id": "8",
-        "name": "Pin 8",
+        "name": "C3",
         "x": 30,
-        "y": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "9",
-        "name": "Pin 9",
+        "name": "B3",
         "x": 30,
-        "y": -20,
-        "pinType": "passive"
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "10",
-        "name": "Pin 10",
+        "name": "E3",
         "x": 30,
-        "y": -10,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "11",
-        "name": "Pin 11",
+        "name": "NC2",
         "x": 30,
-        "y": 0,
+        "y": 11,
         "pinType": "passive"
       },
       {
         "id": "12",
-        "name": "Pin 12",
+        "name": "E4",
         "x": 30,
-        "y": 10,
+        "y": 23,
         "pinType": "passive"
       },
       {
         "id": "13",
-        "name": "Pin 13",
+        "name": "B4",
         "x": 30,
-        "y": 20,
-        "pinType": "passive"
+        "y": 35,
+        "pinType": "input"
       },
       {
         "id": "14",
-        "name": "Pin 14",
+        "name": "C4",
         "x": 30,
-        "y": 30,
+        "y": 47,
         "pinType": "passive"
       }
     ],
@@ -22349,100 +22601,100 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
+        "name": "C1",
         "x": -30,
-        "y": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
+        "name": "B1",
         "x": -30,
-        "y": -20,
-        "pinType": "passive"
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "3",
-        "name": "Pin 3",
+        "name": "E1",
         "x": -30,
-        "y": -10,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "4",
-        "name": "Pin 4",
+        "name": "NC",
         "x": -30,
-        "y": 0,
+        "y": 11,
         "pinType": "passive"
       },
       {
         "id": "5",
-        "name": "Pin 5",
+        "name": "E2",
         "x": -30,
-        "y": 10,
+        "y": 23,
         "pinType": "passive"
       },
       {
         "id": "6",
-        "name": "Pin 6",
+        "name": "B2",
         "x": -30,
-        "y": 20,
-        "pinType": "passive"
+        "y": 35,
+        "pinType": "input"
       },
       {
         "id": "7",
-        "name": "Pin 7",
+        "name": "C2",
         "x": -30,
-        "y": 30,
+        "y": 47,
         "pinType": "passive"
       },
       {
         "id": "8",
-        "name": "Pin 8",
+        "name": "C3",
         "x": 30,
-        "y": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "9",
-        "name": "Pin 9",
+        "name": "B3",
         "x": 30,
-        "y": -20,
-        "pinType": "passive"
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "10",
-        "name": "Pin 10",
+        "name": "E3",
         "x": 30,
-        "y": -10,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "11",
-        "name": "Pin 11",
+        "name": "NC2",
         "x": 30,
-        "y": 0,
+        "y": 11,
         "pinType": "passive"
       },
       {
         "id": "12",
-        "name": "Pin 12",
+        "name": "E4",
         "x": 30,
-        "y": 10,
+        "y": 23,
         "pinType": "passive"
       },
       {
         "id": "13",
-        "name": "Pin 13",
+        "name": "B4",
         "x": 30,
-        "y": 20,
-        "pinType": "passive"
+        "y": 35,
+        "pinType": "input"
       },
       {
         "id": "14",
-        "name": "Pin 14",
+        "name": "C4",
         "x": 30,
-        "y": 30,
+        "y": 47,
         "pinType": "passive"
       }
     ],
@@ -22510,115 +22762,115 @@ export const TRANSISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
+        "name": "C1",
         "x": -30,
-        "y": -35,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
+        "name": "B1",
         "x": -30,
-        "y": -25,
-        "pinType": "passive"
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "3",
-        "name": "Pin 3",
+        "name": "E1",
         "x": -30,
-        "y": -15,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "4",
-        "name": "Pin 4",
+        "name": "C2",
         "x": -30,
-        "y": -5,
+        "y": 11,
         "pinType": "passive"
       },
       {
         "id": "5",
-        "name": "Pin 5",
+        "name": "B2",
         "x": -30,
-        "y": 5,
-        "pinType": "passive"
+        "y": 23,
+        "pinType": "input"
       },
       {
         "id": "6",
-        "name": "Pin 6",
-        "x": -30,
-        "y": 15,
-        "pinType": "passive"
-      },
-      {
-        "id": "7",
-        "name": "Pin 7",
-        "x": -30,
-        "y": 25,
-        "pinType": "passive"
-      },
-      {
-        "id": "8",
-        "name": "Pin 8",
+        "name": "E2",
         "x": -30,
         "y": 35,
         "pinType": "passive"
       },
       {
-        "id": "9",
-        "name": "Pin 9",
-        "x": 30,
-        "y": -35,
+        "id": "7",
+        "name": "C3",
+        "x": -30,
+        "y": 47,
         "pinType": "passive"
       },
       {
-        "id": "10",
-        "name": "Pin 10",
+        "id": "8",
+        "name": "B3",
+        "x": -30,
+        "y": 59,
+        "pinType": "input"
+      },
+      {
+        "id": "9",
+        "name": "E3",
         "x": 30,
         "y": -25,
         "pinType": "passive"
       },
       {
-        "id": "11",
-        "name": "Pin 11",
+        "id": "10",
+        "name": "E4",
         "x": 30,
-        "y": -15,
+        "y": -13,
         "pinType": "passive"
       },
       {
-        "id": "12",
-        "name": "Pin 12",
+        "id": "11",
+        "name": "B4",
         "x": 30,
-        "y": -5,
+        "y": -1,
+        "pinType": "input"
+      },
+      {
+        "id": "12",
+        "name": "C4",
+        "x": 30,
+        "y": 11,
         "pinType": "passive"
       },
       {
         "id": "13",
-        "name": "Pin 13",
+        "name": "E5",
         "x": 30,
-        "y": 5,
+        "y": 23,
         "pinType": "passive"
       },
       {
         "id": "14",
-        "name": "Pin 14",
+        "name": "B5",
         "x": 30,
-        "y": 15,
-        "pinType": "passive"
+        "y": 35,
+        "pinType": "input"
       },
       {
         "id": "15",
-        "name": "Pin 15",
+        "name": "C5",
         "x": 30,
-        "y": 25,
+        "y": 47,
         "pinType": "passive"
       },
       {
         "id": "16",
-        "name": "Pin 16",
+        "name": "SUB",
         "x": 30,
-        "y": 35,
-        "pinType": "passive"
+        "y": 59,
+        "pinType": "power"
       }
     ],
     "width": 50,

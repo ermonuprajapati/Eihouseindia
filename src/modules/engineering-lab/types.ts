@@ -195,6 +195,10 @@ export interface CircuitWire {
   isManualEditorRoute?: boolean;
   tappedWireId?: string;
   junctionPoint?: { x: number; y: number };
+  /** Exact 3D breadboard/component hole anchors preserved across view switches */
+  fromHole3d?: string;
+  toHole3d?: string;
+  wire3dId?: string;
 }
 
 export interface ComponentSimTelemetry {
@@ -453,6 +457,7 @@ export interface Component3D {
   type: string;
   label: string;
   value?: string;
+  pins?: ComponentPin[];
   parameters: Record<string, number | string | boolean>;
   x3d: number;
   y3d: number;

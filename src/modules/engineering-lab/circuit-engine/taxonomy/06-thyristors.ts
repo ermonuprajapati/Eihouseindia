@@ -5076,16 +5076,16 @@ export const THYRISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -25,
-        "y": 0,
+        "name": "MT1 (A1)",
+        "x": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": 25,
-        "y": 0,
+        "name": "MT2 (A2)",
+        "x": 30,
+        "y": -25,
         "pinType": "passive"
       }
     ],
@@ -5171,16 +5171,16 @@ export const THYRISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -25,
-        "y": 0,
+        "name": "MT1 (A1)",
+        "x": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": 25,
-        "y": 0,
+        "name": "MT2 (A2)",
+        "x": 30,
+        "y": -25,
         "pinType": "passive"
       }
     ],
@@ -5266,16 +5266,16 @@ export const THYRISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -25,
-        "y": 0,
+        "name": "MT1 (A1)",
+        "x": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": 25,
-        "y": 0,
+        "name": "MT2 (A2)",
+        "x": 30,
+        "y": -25,
         "pinType": "passive"
       }
     ],
@@ -5361,16 +5361,16 @@ export const THYRISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -25,
-        "y": 0,
+        "name": "MT1 (A1)",
+        "x": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": 25,
-        "y": 0,
+        "name": "MT2 (A2)",
+        "x": 30,
+        "y": -25,
         "pinType": "passive"
       }
     ],
@@ -5456,16 +5456,16 @@ export const THYRISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -25,
-        "y": 0,
+        "name": "MT1 (A1)",
+        "x": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": 25,
-        "y": 0,
+        "name": "MT2 (A2)",
+        "x": 30,
+        "y": -25,
         "pinType": "passive"
       }
     ],
@@ -5551,16 +5551,16 @@ export const THYRISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -25,
-        "y": 0,
+        "name": "MT1 (A1)",
+        "x": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": 25,
-        "y": 0,
+        "name": "MT2 (A2)",
+        "x": 30,
+        "y": -25,
         "pinType": "passive"
       }
     ],
@@ -5646,16 +5646,16 @@ export const THYRISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -25,
-        "y": 0,
+        "name": "MT1 (A1)",
+        "x": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": 25,
-        "y": 0,
+        "name": "MT2 (A2)",
+        "x": 30,
+        "y": -25,
         "pinType": "passive"
       }
     ],
@@ -5741,16 +5741,16 @@ export const THYRISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -25,
-        "y": 0,
+        "name": "MT1 (A1)",
+        "x": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": 25,
-        "y": 0,
+        "name": "MT2 (A2)",
+        "x": 30,
+        "y": -25,
         "pinType": "passive"
       }
     ],
@@ -5836,16 +5836,16 @@ export const THYRISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -25,
-        "y": 0,
+        "name": "MT1 (A1)",
+        "x": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": 25,
-        "y": 0,
+        "name": "MT2 (A2)",
+        "x": 30,
+        "y": -25,
         "pinType": "passive"
       }
     ],
@@ -5931,16 +5931,16 @@ export const THYRISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -25,
-        "y": 0,
+        "name": "MT1 (A1)",
+        "x": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": 25,
-        "y": 0,
+        "name": "MT2 (A2)",
+        "x": 30,
+        "y": -25,
         "pinType": "passive"
       }
     ],
@@ -6026,16 +6026,16 @@ export const THYRISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -25,
-        "y": 0,
+        "name": "MT1 (A1)",
+        "x": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": 25,
-        "y": 0,
+        "name": "MT2 (A2)",
+        "x": 30,
+        "y": -25,
         "pinType": "passive"
       }
     ],
@@ -6121,16 +6121,16 @@ export const THYRISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -25,
-        "y": 0,
+        "name": "MT1 (A1)",
+        "x": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": 25,
-        "y": 0,
+        "name": "MT2 (A2)",
+        "x": 30,
+        "y": -25,
         "pinType": "passive"
       }
     ],
@@ -6216,16 +6216,16 @@ export const THYRISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -25,
-        "y": 0,
+        "name": "MT1 (A1)",
+        "x": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": 25,
-        "y": 0,
+        "name": "MT2 (A2)",
+        "x": 30,
+        "y": -25,
         "pinType": "passive"
       }
     ],
@@ -6311,16 +6311,16 @@ export const THYRISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -25,
-        "y": 0,
+        "name": "MT1 (A1)",
+        "x": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": 25,
-        "y": 0,
+        "name": "MT2 (A2)",
+        "x": 30,
+        "y": -25,
         "pinType": "passive"
       }
     ],
@@ -6406,16 +6406,16 @@ export const THYRISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -25,
-        "y": 0,
+        "name": "MT1 (A1)",
+        "x": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": 25,
-        "y": 0,
+        "name": "MT2 (A2)",
+        "x": 30,
+        "y": -25,
         "pinType": "passive"
       }
     ],
@@ -10799,45 +10799,45 @@ export const THYRISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -25,
-        "y": -15,
-        "pinType": "passive"
+        "name": "A (LED+)",
+        "x": -30,
+        "y": -25,
+        "pinType": "input"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -25,
-        "y": 0,
+        "name": "K (LED-)",
+        "x": -30,
+        "y": -13,
         "pinType": "passive"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": -25,
-        "y": 15,
+        "name": "NC",
+        "x": -30,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": 25,
-        "y": -15,
+        "name": "K_SCR",
+        "x": 30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "5",
-        "name": "Pin 5",
-        "x": 25,
-        "y": 0,
+        "name": "A_SCR",
+        "x": 30,
+        "y": -13,
         "pinType": "passive"
       },
       {
         "id": "6",
-        "name": "Pin 6",
-        "x": 25,
-        "y": 15,
-        "pinType": "passive"
+        "name": "G_SCR",
+        "x": 30,
+        "y": -1,
+        "pinType": "input"
       }
     ],
     "width": 50,
@@ -13180,58 +13180,58 @@ export const THYRISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -25,
-        "y": -15,
+        "name": "COM",
+        "x": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -25,
-        "y": 0,
-        "pinType": "passive"
+        "name": "G (Gate)",
+        "x": -30,
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": -25,
-        "y": 15,
+        "name": "OUT1",
+        "x": -30,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": -25,
-        "y": 30,
+        "name": "NC1",
+        "x": -30,
+        "y": 11,
         "pinType": "passive"
       },
       {
         "id": "5",
-        "name": "Pin 5",
-        "x": 25,
-        "y": -15,
+        "name": "COM2",
+        "x": 30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "6",
-        "name": "Pin 6",
-        "x": 25,
-        "y": 0,
+        "name": "NC2",
+        "x": 30,
+        "y": -13,
         "pinType": "passive"
       },
       {
         "id": "7",
-        "name": "Pin 7",
-        "x": 25,
-        "y": 15,
+        "name": "OUT2",
+        "x": 30,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "8",
-        "name": "Pin 8",
-        "x": 25,
-        "y": 30,
+        "name": "OUT3",
+        "x": 30,
+        "y": 11,
         "pinType": "passive"
       }
     ],
@@ -13623,37 +13623,37 @@ export const THYRISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -25,
-        "y": -15,
+        "name": "A1/K2 (~)",
+        "x": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -25,
-        "y": 0,
+        "name": "K2 (+)",
+        "x": -30,
+        "y": -13,
         "pinType": "passive"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": -25,
-        "y": 15,
+        "name": "A1 (-)",
+        "x": -30,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": 25,
-        "y": -15,
-        "pinType": "passive"
+        "name": "G1 (Gate)",
+        "x": 30,
+        "y": -25,
+        "pinType": "input"
       },
       {
         "id": "5",
-        "name": "Pin 5",
-        "x": 25,
-        "y": 0,
+        "name": "K1_AUX",
+        "x": 30,
+        "y": -13,
         "pinType": "passive"
       }
     ],
@@ -13739,37 +13739,37 @@ export const THYRISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -25,
-        "y": -15,
+        "name": "A1/K2 (~)",
+        "x": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -25,
-        "y": 0,
+        "name": "K2 (+)",
+        "x": -30,
+        "y": -13,
         "pinType": "passive"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": -25,
-        "y": 15,
+        "name": "A1 (-)",
+        "x": -30,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": 25,
-        "y": -15,
-        "pinType": "passive"
+        "name": "G1 (Gate)",
+        "x": 30,
+        "y": -25,
+        "pinType": "input"
       },
       {
         "id": "5",
-        "name": "Pin 5",
-        "x": 25,
-        "y": 0,
+        "name": "K1_AUX",
+        "x": 30,
+        "y": -13,
         "pinType": "passive"
       }
     ],
@@ -13855,37 +13855,37 @@ export const THYRISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -25,
-        "y": -15,
+        "name": "A1/K2 (~)",
+        "x": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -25,
-        "y": 0,
+        "name": "K2 (+)",
+        "x": -30,
+        "y": -13,
         "pinType": "passive"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": -25,
-        "y": 15,
+        "name": "A1 (-)",
+        "x": -30,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": 25,
-        "y": -15,
-        "pinType": "passive"
+        "name": "G1 (Gate)",
+        "x": 30,
+        "y": -25,
+        "pinType": "input"
       },
       {
         "id": "5",
-        "name": "Pin 5",
-        "x": 25,
-        "y": 0,
+        "name": "K1_AUX",
+        "x": 30,
+        "y": -13,
         "pinType": "passive"
       }
     ],
@@ -13971,37 +13971,37 @@ export const THYRISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -25,
-        "y": -15,
+        "name": "A1/K2 (~)",
+        "x": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -25,
-        "y": 0,
+        "name": "K2 (+)",
+        "x": -30,
+        "y": -13,
         "pinType": "passive"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": -25,
-        "y": 15,
+        "name": "A1 (-)",
+        "x": -30,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": 25,
-        "y": -15,
-        "pinType": "passive"
+        "name": "G1 (Gate)",
+        "x": 30,
+        "y": -25,
+        "pinType": "input"
       },
       {
         "id": "5",
-        "name": "Pin 5",
-        "x": 25,
-        "y": 0,
+        "name": "K1_AUX",
+        "x": 30,
+        "y": -13,
         "pinType": "passive"
       }
     ],
@@ -14087,37 +14087,37 @@ export const THYRISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -25,
-        "y": -15,
+        "name": "A1/K2 (~)",
+        "x": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -25,
-        "y": 0,
+        "name": "K2 (+)",
+        "x": -30,
+        "y": -13,
         "pinType": "passive"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": -25,
-        "y": 15,
+        "name": "A1 (-)",
+        "x": -30,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": 25,
-        "y": -15,
-        "pinType": "passive"
+        "name": "G1 (Gate)",
+        "x": 30,
+        "y": -25,
+        "pinType": "input"
       },
       {
         "id": "5",
-        "name": "Pin 5",
-        "x": 25,
-        "y": 0,
+        "name": "K1_AUX",
+        "x": 30,
+        "y": -13,
         "pinType": "passive"
       }
     ],
@@ -14203,51 +14203,51 @@ export const THYRISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -25,
-        "y": -15,
+        "name": "A1/K2 (~)",
+        "x": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -25,
-        "y": 0,
+        "name": "K2 (+)",
+        "x": -30,
+        "y": -13,
         "pinType": "passive"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": -25,
-        "y": 15,
+        "name": "A1 (-)",
+        "x": -30,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": -25,
-        "y": 30,
-        "pinType": "passive"
+        "name": "G1 (Gate 1)",
+        "x": -30,
+        "y": 11,
+        "pinType": "input"
       },
       {
         "id": "5",
-        "name": "Pin 5",
-        "x": 25,
-        "y": -15,
+        "name": "K1_AUX",
+        "x": 30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "6",
-        "name": "Pin 6",
-        "x": 25,
-        "y": 0,
-        "pinType": "passive"
+        "name": "G2 (Gate 2)",
+        "x": 30,
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "7",
-        "name": "Pin 7",
-        "x": 25,
-        "y": 15,
+        "name": "K2_AUX",
+        "x": 30,
+        "y": -1,
         "pinType": "passive"
       }
     ],
@@ -14333,51 +14333,51 @@ export const THYRISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -25,
-        "y": -15,
+        "name": "A1/K2 (~)",
+        "x": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -25,
-        "y": 0,
+        "name": "K2 (+)",
+        "x": -30,
+        "y": -13,
         "pinType": "passive"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": -25,
-        "y": 15,
+        "name": "A1 (-)",
+        "x": -30,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": -25,
-        "y": 30,
-        "pinType": "passive"
+        "name": "G1 (Gate 1)",
+        "x": -30,
+        "y": 11,
+        "pinType": "input"
       },
       {
         "id": "5",
-        "name": "Pin 5",
-        "x": 25,
-        "y": -15,
+        "name": "K1_AUX",
+        "x": 30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "6",
-        "name": "Pin 6",
-        "x": 25,
-        "y": 0,
-        "pinType": "passive"
+        "name": "G2 (Gate 2)",
+        "x": 30,
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "7",
-        "name": "Pin 7",
-        "x": 25,
-        "y": 15,
+        "name": "K2_AUX",
+        "x": 30,
+        "y": -1,
         "pinType": "passive"
       }
     ],
@@ -14463,51 +14463,51 @@ export const THYRISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -25,
-        "y": -15,
+        "name": "A1/K2 (~)",
+        "x": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -25,
-        "y": 0,
+        "name": "K2 (+)",
+        "x": -30,
+        "y": -13,
         "pinType": "passive"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": -25,
-        "y": 15,
+        "name": "A1 (-)",
+        "x": -30,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": -25,
-        "y": 30,
-        "pinType": "passive"
+        "name": "G1 (Gate 1)",
+        "x": -30,
+        "y": 11,
+        "pinType": "input"
       },
       {
         "id": "5",
-        "name": "Pin 5",
-        "x": 25,
-        "y": -15,
+        "name": "K1_AUX",
+        "x": 30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "6",
-        "name": "Pin 6",
-        "x": 25,
-        "y": 0,
-        "pinType": "passive"
+        "name": "G2 (Gate 2)",
+        "x": 30,
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "7",
-        "name": "Pin 7",
-        "x": 25,
-        "y": 15,
+        "name": "K2_AUX",
+        "x": 30,
+        "y": -1,
         "pinType": "passive"
       }
     ],
@@ -14593,51 +14593,51 @@ export const THYRISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -25,
-        "y": -15,
+        "name": "A1/K2 (~)",
+        "x": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -25,
-        "y": 0,
+        "name": "K2 (+)",
+        "x": -30,
+        "y": -13,
         "pinType": "passive"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": -25,
-        "y": 15,
+        "name": "A1 (-)",
+        "x": -30,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": -25,
-        "y": 30,
-        "pinType": "passive"
+        "name": "G1 (Gate 1)",
+        "x": -30,
+        "y": 11,
+        "pinType": "input"
       },
       {
         "id": "5",
-        "name": "Pin 5",
-        "x": 25,
-        "y": -15,
+        "name": "K1_AUX",
+        "x": 30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "6",
-        "name": "Pin 6",
-        "x": 25,
-        "y": 0,
-        "pinType": "passive"
+        "name": "G2 (Gate 2)",
+        "x": 30,
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "7",
-        "name": "Pin 7",
-        "x": 25,
-        "y": 15,
+        "name": "K2_AUX",
+        "x": 30,
+        "y": -1,
         "pinType": "passive"
       }
     ],
@@ -14723,51 +14723,51 @@ export const THYRISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -25,
-        "y": -15,
+        "name": "A1/K2 (~)",
+        "x": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -25,
-        "y": 0,
+        "name": "K2 (+)",
+        "x": -30,
+        "y": -13,
         "pinType": "passive"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": -25,
-        "y": 15,
+        "name": "A1 (-)",
+        "x": -30,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": -25,
-        "y": 30,
-        "pinType": "passive"
+        "name": "G1 (Gate 1)",
+        "x": -30,
+        "y": 11,
+        "pinType": "input"
       },
       {
         "id": "5",
-        "name": "Pin 5",
-        "x": 25,
-        "y": -15,
+        "name": "K1_AUX",
+        "x": 30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "6",
-        "name": "Pin 6",
-        "x": 25,
-        "y": 0,
-        "pinType": "passive"
+        "name": "G2 (Gate 2)",
+        "x": 30,
+        "y": -13,
+        "pinType": "input"
       },
       {
         "id": "7",
-        "name": "Pin 7",
-        "x": 25,
-        "y": 15,
+        "name": "K2_AUX",
+        "x": 30,
+        "y": -1,
         "pinType": "passive"
       }
     ],
@@ -14853,37 +14853,37 @@ export const THYRISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -25,
-        "y": -15,
+        "name": "A1/K2 (~)",
+        "x": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -25,
-        "y": 0,
+        "name": "K2 (+)",
+        "x": -30,
+        "y": -13,
         "pinType": "passive"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": -25,
-        "y": 15,
+        "name": "A1 (-)",
+        "x": -30,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": 25,
-        "y": -15,
-        "pinType": "passive"
+        "name": "G1 (Gate)",
+        "x": 30,
+        "y": -25,
+        "pinType": "input"
       },
       {
         "id": "5",
-        "name": "Pin 5",
-        "x": 25,
-        "y": 0,
+        "name": "K1_AUX",
+        "x": 30,
+        "y": -13,
         "pinType": "passive"
       }
     ],
@@ -14969,37 +14969,37 @@ export const THYRISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -25,
-        "y": -15,
+        "name": "A1/K2 (~)",
+        "x": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -25,
-        "y": 0,
+        "name": "K2 (+)",
+        "x": -30,
+        "y": -13,
         "pinType": "passive"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": -25,
-        "y": 15,
+        "name": "A1 (-)",
+        "x": -30,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": 25,
-        "y": -15,
-        "pinType": "passive"
+        "name": "G1 (Gate)",
+        "x": 30,
+        "y": -25,
+        "pinType": "input"
       },
       {
         "id": "5",
-        "name": "Pin 5",
-        "x": 25,
-        "y": 0,
+        "name": "K1_AUX",
+        "x": 30,
+        "y": -13,
         "pinType": "passive"
       }
     ],
@@ -15085,37 +15085,37 @@ export const THYRISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -25,
-        "y": -15,
+        "name": "A1/K2 (~)",
+        "x": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -25,
-        "y": 0,
+        "name": "K2 (+)",
+        "x": -30,
+        "y": -13,
         "pinType": "passive"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": -25,
-        "y": 15,
+        "name": "A1 (-)",
+        "x": -30,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": 25,
-        "y": -15,
-        "pinType": "passive"
+        "name": "G1 (Gate)",
+        "x": 30,
+        "y": -25,
+        "pinType": "input"
       },
       {
         "id": "5",
-        "name": "Pin 5",
-        "x": 25,
-        "y": 0,
+        "name": "K1_AUX",
+        "x": 30,
+        "y": -13,
         "pinType": "passive"
       }
     ],
@@ -15201,37 +15201,37 @@ export const THYRISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -25,
-        "y": -15,
+        "name": "A1/K2 (~)",
+        "x": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -25,
-        "y": 0,
+        "name": "K2 (+)",
+        "x": -30,
+        "y": -13,
         "pinType": "passive"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": -25,
-        "y": 15,
+        "name": "A1 (-)",
+        "x": -30,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": 25,
-        "y": -15,
-        "pinType": "passive"
+        "name": "G1 (Gate)",
+        "x": 30,
+        "y": -25,
+        "pinType": "input"
       },
       {
         "id": "5",
-        "name": "Pin 5",
-        "x": 25,
-        "y": 0,
+        "name": "K1_AUX",
+        "x": 30,
+        "y": -13,
         "pinType": "passive"
       }
     ],
@@ -15317,37 +15317,37 @@ export const THYRISTOR_TAXONOMY_ENTRIES: ComponentTaxonomyEntry[] = [
     "pins": [
       {
         "id": "1",
-        "name": "Pin 1",
-        "x": -25,
-        "y": -15,
+        "name": "A1/K2 (~)",
+        "x": -30,
+        "y": -25,
         "pinType": "passive"
       },
       {
         "id": "2",
-        "name": "Pin 2",
-        "x": -25,
-        "y": 0,
+        "name": "K2 (+)",
+        "x": -30,
+        "y": -13,
         "pinType": "passive"
       },
       {
         "id": "3",
-        "name": "Pin 3",
-        "x": -25,
-        "y": 15,
+        "name": "A1 (-)",
+        "x": -30,
+        "y": -1,
         "pinType": "passive"
       },
       {
         "id": "4",
-        "name": "Pin 4",
-        "x": 25,
-        "y": -15,
-        "pinType": "passive"
+        "name": "G1 (Gate)",
+        "x": 30,
+        "y": -25,
+        "pinType": "input"
       },
       {
         "id": "5",
-        "name": "Pin 5",
-        "x": 25,
-        "y": 0,
+        "name": "K1_AUX",
+        "x": 30,
+        "y": -13,
         "pinType": "passive"
       }
     ],

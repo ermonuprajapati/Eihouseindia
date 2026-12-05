@@ -13,6 +13,10 @@ import {
   BookOpen,
   Edit3,
   Plus,
+  Layers,
+  ChevronLeft,
+  ChevronRight,
+  Loader2,
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -43,10 +47,49 @@ const POPULAR_SEARCH_CHIPS = [
   'MAX485',
 ];
 
+interface CatalogDatasheetSummary {
+  id: string;
+  templateId: string | null;
+  type: string;
+  name: string;
+  partNumber: string;
+  manufacturer: string;
+  series: string;
+  category25Id: string;
+  categoryNumber: string;
+  categoryName: string;
+  familyType: string;
+  subType: string;
+  subSubType: string;
+  defaultValue: string;
+  description: string;
+  footprint: string;
+  packageType: string;
+  mountingType: string;
+  simulationStatus?: string;
+  pinCount: number;
+  operatingTempMinC?: number;
+  operatingTempMaxC?: number;
+  datasheetRatings: Record<string, string | number | boolean>;
+  localDatasheetUrl: string;
+  datasheetUrl: string;
+  verifiedManufacturerUrl: string | null;
+  allDataSheetUrl: string;
+}
+
+interface CatalogCategorySummary {
+  id: string;
+  number: string;
+  name: string;
+  label: string;
+  count: number;
+}
+
 export function DatasheetsPortalClient() {
   const auth = useOptionalAuth();
   const isEditor = Boolean(auth?.isEditor);
 
+  const [portalMode, setPortalMode] = useState<'catalog' | 'curated'>('catalog');
   const [datasheets, setDatasheets] = useState<ComponentDatasheet[]>(DEFAULT_DATASHEETS);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All Categories');
@@ -55,6 +98,64 @@ export function DatasheetsPortalClient() {
     item: Partial<ComponentDatasheet> | null;
     isNew: boolean;
   }>({ open: false, item: null, isNew: false });
+
+  // Full 8,880 Engineering Catalog Explorer State
+  const [catalogCat25, setCatalogCat25] = useState<string>('all');
+  const [catalogFamily, setCatalogFamily] = useState<string>('all');
+  const [catalogSubType, setCatalogSubType] = useState<string>('all');
+  const [catalogSubSubType, setCatalogSubSubType] = useState<string>('all');
+  const [catalogPage, setCatalogPage] = useState<number>(1);
+  const [catalogLoading, setCatalogLoading] = useState<boolean>(false);
+  const [catalogData, setCatalogData] = useState<{
+    total: number;
+    filteredTotal: number;
+    page: number;
+    totalPages: number;
+    categories: CatalogCategorySummary[];
+    familyTypes: string[];
+    subTypes: string[];
+    subSubTypes: string[];
+    items: CatalogDatasheetSummary[];
+  }>({
+    total: 8880,
+    filteredTotal: 0,
+    page: 1,
+    totalPages: 1,
+    categories: [],
+    familyTypes: [],
+    subTypes: [],
+    subSubTypes: [],
+    items: [],
+  });
+
+  useEffect(() => {
+    if (portalMode !== 'catalog') return;
+    let cancelled = false;
+    setCatalogLoading(true);
+    const params = new URLSearchParams({
+      q: searchQuery.trim(),
+      cat25: catalogCat25,
+      family: catalogFamily,
+      subType: catalogSubType,
+      subSubType: catalogSubSubType,
+      page: String(catalogPage),
+      limit: '24',
+    });
+    fetch(`/api/datasheets/catalog?${params.toString()}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && data && Array.isArray(data.items)) {
+          setCatalogData(data);
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setCatalogLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [portalMode, searchQuery, catalogCat25, catalogFamily, catalogSubType, catalogSubSubType, catalogPage]);
 
   const reloadDatasheets = () => {
     fetchDatasheets().then((data) => {
@@ -190,7 +291,10 @@ export function DatasheetsPortalClient() {
                   type="text"
                   placeholder="Enter part number or manufacturer (e.g. LM358, ESP32, NE555, IRFZ44N)..."
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setCatalogPage(1);
+                  }}
                   className="h-11 sm:h-12 pl-10 pr-9 text-sm font-medium border-slate-200 focus-visible:ring-[#172D4D]"
                   aria-label="Component Part Number Search"
                 />
@@ -223,7 +327,10 @@ export function DatasheetsPortalClient() {
                 <button
                   key={chip}
                   type="button"
-                  onClick={() => setSearchQuery(chip)}
+                  onClick={() => {
+                    setSearchQuery(chip);
+                    setCatalogPage(1);
+                  }}
                   className={`rounded-md px-2 py-0.5 text-xs font-mono font-medium transition cursor-pointer ${
                     searchQuery.trim().toUpperCase() === chip.toUpperCase()
                       ? 'bg-[#172D4D] text-white shadow-2xs'
@@ -240,6 +347,275 @@ export function DatasheetsPortalClient() {
 
       {/* Main Content Area */}
       <main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
+        {/* Mode Switcher: 8,880-Component Engineering Catalog vs Curated Admin PDFs */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+          <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-2xs">
+            <button
+              type="button"
+              onClick={() => setPortalMode('catalog')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                portalMode === 'catalog'
+                  ? 'bg-[#172D4D] text-white shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <Layers className="h-3.5 w-3.5" />
+              <span>Full Engineering Catalog ({catalogData.total.toLocaleString()} Entries)</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setPortalMode('curated')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                portalMode === 'curated'
+                  ? 'bg-[#172D4D] text-white shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <ShieldCheck className="h-3.5 w-3.5" />
+              <span>Curated Reference PDFs ({datasheets.length})</span>
+            </button>
+          </div>
+          {portalMode === 'catalog' && (
+            <span className="text-xs font-mono text-slate-600">
+              Showing {catalogData.filteredTotal.toLocaleString()} matching components · Page {catalogData.page} of {catalogData.totalPages}
+            </span>
+          )}
+        </div>
+
+        {portalMode === 'catalog' ? (
+          <div className="space-y-6">
+            {/* 4-Level Taxonomy Filter Bar (Category -> Family Type -> Subtype -> Sub-Subtype) */}
+            <div className="rounded-2xl border border-slate-200 bg-white p-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 shadow-2xs">
+              <div>
+                <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                  1. Category (17+ Master Categories)
+                </label>
+                <select
+                  value={catalogCat25}
+                  onChange={(e) => {
+                    setCatalogCat25(e.target.value);
+                    setCatalogFamily('all');
+                    setCatalogSubType('all');
+                    setCatalogSubSubType('all');
+                    setCatalogPage(1);
+                  }}
+                  className="w-full h-9 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-medium text-slate-800"
+                >
+                  <option value="all">All Categories ({catalogData.total.toLocaleString()})</option>
+                  {catalogData.categories.map((cat) => (
+                    <option key={cat.id} value={cat.id}>
+                      {cat.label} ({cat.count})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                  2. Family Type
+                </label>
+                <select
+                  value={catalogFamily}
+                  onChange={(e) => {
+                    setCatalogFamily(e.target.value);
+                    setCatalogSubType('all');
+                    setCatalogSubSubType('all');
+                    setCatalogPage(1);
+                  }}
+                  className="w-full h-9 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-medium text-slate-800"
+                >
+                  <option value="all">All Family Types ({catalogData.familyTypes.length})</option>
+                  {catalogData.familyTypes.map((fam) => (
+                    <option key={fam} value={fam}>
+                      {fam}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                  3. Subtype
+                </label>
+                <select
+                  value={catalogSubType}
+                  onChange={(e) => {
+                    setCatalogSubType(e.target.value);
+                    setCatalogSubSubType('all');
+                    setCatalogPage(1);
+                  }}
+                  className="w-full h-9 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-medium text-slate-800"
+                >
+                  <option value="all">All Subtypes ({catalogData.subTypes.length})</option>
+                  {catalogData.subTypes.map((sub) => (
+                    <option key={sub} value={sub}>
+                      {sub}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                  4. Sub-Subtype / Variant
+                </label>
+                <select
+                  value={catalogSubSubType}
+                  onChange={(e) => {
+                    setCatalogSubSubType(e.target.value);
+                    setCatalogPage(1);
+                  }}
+                  className="w-full h-9 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-medium text-slate-800"
+                >
+                  <option value="all">All Sub-Subtypes ({catalogData.subSubTypes.length})</option>
+                  {catalogData.subSubTypes.map((subSub) => (
+                    <option key={subSub} value={subSub}>
+                      {subSub}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {catalogLoading ? (
+              <div className="flex items-center justify-center py-16 text-slate-500 gap-2 text-sm">
+                <Loader2 className="h-5 w-5 animate-spin text-[#172D4D]" />
+                <span>Loading catalog datasheets...</span>
+              </div>
+            ) : catalogData.items.length > 0 ? (
+              <>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                  {catalogData.items.map((item) => {
+                    const tempStr =
+                      item.operatingTempMinC !== undefined && item.operatingTempMaxC !== undefined
+                        ? `${item.operatingTempMinC}°C to ${item.operatingTempMaxC >= 0 ? `+${item.operatingTempMaxC}` : item.operatingTempMaxC}°C`
+                        : null;
+                    const ratingPreview = Object.entries(item.datasheetRatings || {})
+                      .filter(([k]) => k !== 'id' && k !== 'name' && k !== 'datasheet_url' && k !== 'simulation_model_available')
+                      .slice(0, 3);
+
+                    return (
+                      <div
+                        key={item.id}
+                        className="rounded-2xl border border-slate-200/90 bg-white p-5 flex flex-col justify-between space-y-4 shadow-2xs hover:shadow-md hover:border-[#172D4D]/30 transition-all"
+                      >
+                        <div className="space-y-2.5">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <Link
+                                href={item.localDatasheetUrl}
+                                className="font-mono text-base font-extrabold text-[#0B1528] hover:text-blue-700 hover:underline block truncate"
+                                title={item.partNumber}
+                              >
+                                {item.partNumber}
+                              </Link>
+                              <p className="text-xs font-semibold text-[#0090FF] truncate">{item.manufacturer}</p>
+                            </div>
+                            <span className="text-[10px] font-medium text-slate-700 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-full shrink-0">
+                              {item.categoryNumber}. {item.categoryName}
+                            </span>
+                          </div>
+
+                          <div className="text-[10px] font-mono text-slate-500 truncate" title={`${item.familyType} → ${item.subType} → ${item.subSubType}`}>
+                            {item.familyType} → {item.subType} → {item.subSubType}
+                          </div>
+
+                          <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                            {item.description}
+                          </p>
+
+                          <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-2.5 space-y-1 text-[10px]">
+                            <div className="flex items-center justify-between text-slate-600 font-mono">
+                              <span>{item.mountingType} · {item.packageType} · {item.pinCount}P</span>
+                              {tempStr && <span className="text-amber-700 font-semibold">{tempStr}</span>}
+                            </div>
+                            {ratingPreview.map(([rk, rv]) => (
+                              <div key={rk} className="flex items-center justify-between gap-2">
+                                <span className="text-slate-500 truncate">{rk}:</span>
+                                <span className="font-mono font-semibold text-slate-900 truncate max-w-[160px]">{String(rv)}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="pt-2 border-t border-slate-100 grid grid-cols-2 gap-2">
+                          <Button asChild size="sm" className="bg-[#172D4D] hover:bg-[#0B1528] text-white text-xs font-semibold h-8.5 gap-1.5">
+                            <Link href={item.localDatasheetUrl}>
+                              <FileText className="h-3.5 w-3.5" />
+                              <span>Open Datasheet</span>
+                            </Link>
+                          </Button>
+                          <Button asChild size="sm" variant="outline" className="border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-semibold h-8.5 gap-1">
+                            <a
+                              href={item.verifiedManufacturerUrl || item.allDataSheetUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              <span>{item.verifiedManufacturerUrl ? 'Mfr PDF' : 'AllDataSheet'}</span>
+                              <ExternalLink className="h-3 w-3 text-slate-400" />
+                            </a>
+                          </Button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Pagination */}
+                {catalogData.totalPages > 1 && (
+                  <div className="flex items-center justify-center gap-3 pt-2">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={catalogData.page <= 1}
+                      onClick={() => setCatalogPage((p) => Math.max(1, p - 1))}
+                      className="gap-1 text-xs"
+                    >
+                      <ChevronLeft className="h-3.5 w-3.5" />
+                      <span>Previous</span>
+                    </Button>
+                    <span className="text-xs font-mono text-slate-600">
+                      Page {catalogData.page} / {catalogData.totalPages}
+                    </span>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={catalogData.page >= catalogData.totalPages}
+                      onClick={() => setCatalogPage((p) => Math.min(catalogData.totalPages, p + 1))}
+                      className="gap-1 text-xs"
+                    >
+                      <span>Next</span>
+                      <ChevronRight className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
+                )}
+              </>
+            ) : (
+              <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center space-y-3">
+                <p className="text-sm font-semibold text-slate-700">
+                  No catalog entries matched &quot;{searchQuery}&quot; under active filters.
+                </p>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    setSearchQuery('');
+                    setCatalogCat25('all');
+                    setCatalogFamily('all');
+                    setCatalogSubType('all');
+                    setCatalogPage(1);
+                  }}
+                >
+                  Reset Catalog Filters
+                </Button>
+              </div>
+            )}
+          </div>
+        ) : (
+        <>
         {/* Category Filter Carousel / Pills */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
@@ -528,6 +904,8 @@ export function DatasheetsPortalClient() {
         )}
 
         {/* Informative Educational Engineering Reference Section */}
+        </>
+        )}
         <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 space-y-4">
           <div className="flex items-center gap-2">
             <BookOpen className="h-5 w-5 text-[#172D4D]" />
