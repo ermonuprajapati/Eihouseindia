@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useMemo , useEffect } from 'react';
 import * as THREE from 'three';
 
 export interface Potentiometer3DProps {
@@ -58,6 +58,12 @@ export function Potentiometer3D({
       }),
     };
   }, [isSelected]);
+
+  useEffect(() => {
+    return () => {
+      Object.values(materials).forEach((m) => m.dispose());
+    };
+  }, [materials]);
 
   const pins = [
     { id: '1', x: -2.54, z: 0 },

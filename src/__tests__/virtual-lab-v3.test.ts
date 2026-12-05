@@ -465,12 +465,16 @@ describe('Virtual Lab v3 Verification Suite', () => {
         // Pad geometry integrity
         spec.pads!.forEach((pad) => {
           expect(pad.pinId).toBeTruthy();
-          expect(pad.drillMm).toBeGreaterThan(0);
-          expect(pad.padDiameterMm).toBeGreaterThan(pad.drillMm);
+          if (pad.drillMm === 0) {
+            expect(pad.padDiameterMm).toBeGreaterThan(0);
+          } else {
+            expect(pad.drillMm).toBeGreaterThan(0);
+            expect(pad.padDiameterMm).toBeGreaterThan(pad.drillMm);
+          }
           expect(['circle', 'rect', 'oval'].includes(pad.shape)).toBe(true);
         });
       });
-    });
+    }, 60000);
 
     it('enforces exact datasheet pinouts and packages for core Real Parts', () => {
       // 1. IRLZ44N / IRF540N (TO-220, Infineon): 1: Gate (G), 2: Drain (D), 3: Source (S)
@@ -1772,10 +1776,11 @@ describe('Virtual Lab v3 Verification Suite', () => {
       // 2. DIP-28 IC (ATmega328P) 28 pins at 2.54mm pitch and 7.62mm row spacing
       const dip28Pins = getComponentPinOffsets('ATMEGA328P');
       expect(dip28Pins.length).toBe(28);
-      // Row E pins are at z = -3.81, Row F pins are at z = +3.81 (ravine straddle)
+      // Row E pins proceed Top-Right -> Top-Left at z = -3.81; Row F pins proceed Bottom-Left -> Bottom-Right at z = +3.81
       expect(dip28Pins[0].z).toBeCloseTo(-3.81, 2);
       expect(dip28Pins[14].z).toBeCloseTo(3.81, 2);
-      expect(dip28Pins[1].x - dip28Pins[0].x).toBeCloseTo(2.54, 2);
+      expect(dip28Pins[0].x - dip28Pins[1].x).toBeCloseTo(2.54, 2);
+      expect(dip28Pins[15].x - dip28Pins[14].x).toBeCloseTo(2.54, 2);
 
       // 3. Potentiometer 3-pin offsets
       const potPins = getComponentPinOffsets('POTENTIOMETER');

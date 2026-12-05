@@ -4143,9 +4143,9 @@ describe('Engineering Lab - Full Acceptance Test Suite', () => {
       const droppedOnBb = snapComponentToSurface(compOnBb, true);
       // Resistor ground elevation on breadboard = 8.5 - 3.6 - (-8.0) = 12.9
       expect(droppedOnBb.y3d).toBe(12.9);
-      // X and Z snap to nearest 2.54mm grid: 1.2 -> 0, 5.5 -> 5.08
+      // X snaps to col (0) and Z snaps to nearest real breadboard row hole G (6.35mm), not solid plastic (5.08mm)
       expect(droppedOnBb.x3d).toBe(0);
-      expect(droppedOnBb.z3d).toBe(5.08);
+      expect(droppedOnBb.z3d).toBe(6.35);
 
       // Over workbench: outside breadboard footprint
       const compOnWb: Component3D = {
@@ -5425,6 +5425,16 @@ describe('Engineering Lab - Full Acceptance Test Suite', () => {
         'LCD_1602',
         'BLUETOOTH_HC05',
         'TERMINAL_BLOCK',
+        'TRANSFORMER',
+        'RELAY_MODULE',
+        'CRYSTAL_RESONATOR',
+        'PROTECTION_FUSE_BREAKER',
+        'SWITCHGEAR_CONTACTOR',
+        'SENSOR_TRANSDUCER',
+        'SOLAR_POWER_SOURCE',
+        'SMD_CHIP_IC',
+        'ELECTRIC_MOTOR',
+        'MEASURING_INSTRUMENT',
       ];
 
       for (const item of COMPONENT_CATALOG) {
@@ -5451,12 +5461,11 @@ describe('Engineering Lab - Full Acceptance Test Suite', () => {
     // TEST AS - 2D/3D PCB DRILL HOLE, JEDEC CCW PINOUT, STACKUP & GROUND POUR
     // --------------------------------------------------------------------------
     it('TEST AS - 2D/3D PCB Drill Hole & JEDEC CCW Pin Numbering: verifies dead-center pin seating and CCW IC numbering', () => {
-      // 1. DIP-8 IC JEDEC Counter-Clockwise (CCW) Pinout:
-      // Notch on left (-X):
-      // Pin 1 at top-left (-3.81, -3.81) with rectangular pad
-      // Pin 4 at top-right (3.81, -3.81)
-      // Pin 5 at bottom-right (3.81, 3.81) directly across from Pin 4
-      // Pin 8 at bottom-left (-3.81, 3.81) directly across from Pin 1
+      // 1. DIP-8 IC JEDEC Counter-Clockwise (CCW) Pinout (Notch Right +X, Top-Right Pin 1 -> Top-Left Pin 4 -> Bottom-Left Pin 5 -> Bottom-Right Pin 8):
+      // Pin 1 at top-right (3.81, -3.81) with rectangular pad
+      // Pin 4 at top-left (-3.81, -3.81)
+      // Pin 5 at bottom-left (-3.81, 3.81) directly across from Pin 4
+      // Pin 8 at bottom-right (3.81, 3.81) directly across from Pin 1
       const dip8Comp: CircuitComponent = {
         id: 'u1_555',
         type: 'TIMER_555',
@@ -5488,20 +5497,20 @@ describe('Engineering Lab - Full Acceptance Test Suite', () => {
       const p5 = dip8Pads.find((p) => p.pinId === '5')!;
       const p8 = dip8Pads.find((p) => p.pinId === '8')!;
 
-      // Pin 1 is Top-Left (x = 50 - 3.81 = 46.19, y = 50 - 3.81 = 46.19) with rectangular pad shape
-      expect(p1.x).toBeCloseTo(46.19, 2);
+      // Pin 1 is Top-Right (x = 50 + 3.81 = 53.81, y = 50 - 3.81 = 46.19) with rectangular pad shape
+      expect(p1.x).toBeCloseTo(53.81, 2);
       expect(p1.y).toBeCloseTo(46.19, 2);
       expect(p1.shape).toBe('rect');
 
-      // Pin 4 is Top-Right (x = 50 + 3.81 = 53.81, y = 50 - 3.81 = 46.19)
-      expect(p4.x).toBeCloseTo(53.81, 2);
+      // Pin 4 is Top-Left (x = 50 - 3.81 = 46.19, y = 50 - 3.81 = 46.19)
+      expect(p4.x).toBeCloseTo(46.19, 2);
       expect(p4.y).toBeCloseTo(46.19, 2);
 
-      // Pin 5 is Bottom-Right (x = 50 + 3.81 = 53.81, y = 50 + 3.81 = 53.81) directly across from Pin 4
+      // Pin 5 is Bottom-Left (x = 50 - 3.81 = 46.19, y = 50 + 3.81 = 53.81) directly across from Pin 4
       expect(p5.x).toBeCloseTo(p4.x, 2);
       expect(p5.y).toBeCloseTo(53.81, 2);
 
-      // Pin 8 is Bottom-Left (x = 50 - 3.81 = 46.19, y = 50 + 3.81 = 53.81) directly across from Pin 1
+      // Pin 8 is Bottom-Right (x = 50 + 3.81 = 53.81, y = 50 + 3.81 = 53.81) directly across from Pin 1
       expect(p8.x).toBeCloseTo(p1.x, 2);
       expect(p8.y).toBeCloseTo(53.81, 2);
 

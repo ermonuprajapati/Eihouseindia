@@ -106,6 +106,7 @@ export interface SchematicCanvasProps {
   projectTitle?: string;
   onAddComponent?: (comp: CircuitComponent) => void;
   onBatchUpdatePositions?: (updates: { id: string; x: number; y: number }[]) => void;
+  onBeforeDragMove?: () => void;
   onBatchDelete?: (compIds: string[], wireIds: string[]) => void;
   onAutoAnnotate?: () => void;
   activeToolMode?: WireInteractionMode;
@@ -224,6 +225,7 @@ export function SchematicCanvas({
   wireCurrents,
   projectTitle = 'EI House India Schematic',
   onBatchUpdatePositions,
+  onBeforeDragMove,
   onBatchDelete,
   onAutoAnnotate,
   activeToolMode,
@@ -308,6 +310,7 @@ export function SchematicCanvas({
   const [draggingCompId, setDraggingCompId] = useState<string | null>(null);
   const [dragInitialPositions, setDragInitialPositions] = useState<Map<string, { x: number; y: number }>>(new Map());
   const [dragStartPoint, setDragStartPoint] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const dragHistoryCapturedRef = useRef(false);
 
   // Wiring in progress with intermediate waypoints (STRICT WIRE MODE ONLY)
   const [activeWireStart, setActiveWireStart] = useState<{
@@ -358,6 +361,42 @@ export function SchematicCanvas({
     canvasX: number;
     canvasY: number;
   } | null>(null);
+  const [compContextMenu, setCompContextMenu] = useState<{
+    x: number;
+    y: number;
+    compId: string;
+  } | null>(null);
+  const [canvasContextMenu, setCanvasContextMenu] = useState<{
+    x: number;
+    y: number;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!wireContextMenu && !compContextMenu && !canvasContextMenu) return;
+    const handleOutside = (e: Event) => {
+      const targetEl = e.target as HTMLElement | null;
+      if (targetEl?.closest('[data-testid="sch-sim-context-menu"]')) return;
+      setWireContextMenu(null);
+      setCompContextMenu(null);
+      setCanvasContextMenu(null);
+    };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setWireContextMenu(null);
+        setCompContextMenu(null);
+        setCanvasContextMenu(null);
+      }
+    };
+    window.addEventListener('pointerdown', handleOutside);
+    window.addEventListener('mousedown', handleOutside);
+    window.addEventListener('keydown', handleEsc);
+    return () => {
+      window.removeEventListener('pointerdown', handleOutside);
+      window.removeEventListener('mousedown', handleOutside);
+      window.removeEventListener('keydown', handleEsc);
+    };
+  }, [wireContextMenu, compContextMenu, canvasContextMenu]);
+  const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Net Highlight state
   const [highlightedNetId, setHighlightedNetId] = useState<string | null>(null);
@@ -476,8 +515,10 @@ export function SchematicCanvas({
     }));
 
     if (onBatchUpdatePositions) {
+      onBeforeDragMove?.();
       onBatchUpdatePositions(updates);
     } else {
+      onBeforeDragMove?.();
       updates.forEach((u) => onUpdateComponentPosition(u.id, u.x, u.y));
     }
 
@@ -526,12 +567,14 @@ export function SchematicCanvas({
           setWireSelected(null);
           onSelectComponent(null);
           setWireContextMenu(null);
+        setCompContextMenu(null);
         }
       } else if (e.key === 'Escape') {
         setWireSelected(null);
         setActiveWireStart(null);
         setActiveWaypoints([]);
         setWireContextMenu(null);
+        setCompContextMenu(null);
         setHighlightedNetId(null);
         setEditingNetLabelWireId(null);
         setIsMarqueeSelecting(false);
@@ -581,7 +624,8 @@ export function SchematicCanvas({
     if (!isSimulating) return;
     let animId: number;
     const animate = () => {
-      setAnimOffset((prev) => (prev + 1.2) % 30);
+      // Period matches strokeDasharray="4, 16" (4 + 16 = 20) for seamless zero-jitter current flow
+      setAnimOffset((prev) => (prev + 1.2) % 20);
       animId = requestAnimationFrame(animate);
     };
     animId = requestAnimationFrame(animate);
@@ -601,6 +645,8 @@ export function SchematicCanvas({
     }
 
     if (wireContextMenu) setWireContextMenu(null);
+    if (compContextMenu) setCompContextMenu(null);
+    if (canvasContextMenu) setCanvasContextMenu(null);
 
     const rect = containerRef.current?.getBoundingClientRect();
     if (!rect) return;
@@ -843,7 +889,13 @@ export function SchematicCanvas({
       const deltaY = Math.round((curCanvasY - dragStartPoint.y) / gridSnapSize) * gridSnapSize;
 
       dragInitialPositions.forEach((initPos, id) => {
-        onUpdateComponentPosition(id, initPos.x + deltaX, initPos.y + deltaY);
+        const nextX = initPos.x + deltaX;
+        const nextY = initPos.y + deltaY;
+        if (!dragHistoryCapturedRef.current && (deltaX !== 0 || deltaY !== 0)) {
+          dragHistoryCapturedRef.current = true;
+          onBeforeDragMove?.();
+        }
+        onUpdateComponentPosition(id, nextX, nextY);
       });
     }
   };
@@ -926,24 +978,43 @@ export function SchematicCanvas({
       return;
     }
 
-    if (e.touches.length === 1 && touchStartRef.current && touchPanStartRef.current) {
+    if (e.touches.length === 1) {
       const t = e.touches[0];
-      const moveDist = Math.hypot(t.clientX - touchStartRef.current.x, t.clientY - touchStartRef.current.y);
-      if (moveDist > 5) {
-        isTouchPanningRef.current = true;
+      if (draggingCompId && dragInitialPositions.size > 0 && containerRef.current) {
+        if (touchStartRef.current && Math.hypot(t.clientX - touchStartRef.current.x, t.clientY - touchStartRef.current.y) > 5) {
+          if (longPressTimerRef.current) {
+            clearTimeout(longPressTimerRef.current);
+            longPressTimerRef.current = null;
+          }
+          isTouchPanningRef.current = true;
+        }
+        const rect = containerRef.current.getBoundingClientRect();
+        const curCanvasX = (t.clientX - rect.left - pan.x) / zoom;
+        const curCanvasY = (t.clientY - rect.top - pan.y) / zoom;
+        const deltaX = Math.round((curCanvasX - dragStartPoint.x) / gridSnapSize) * gridSnapSize;
+        const deltaY = Math.round((curCanvasY - dragStartPoint.y) / gridSnapSize) * gridSnapSize;
+        dragInitialPositions.forEach((initPos, id) => {
+          const nextX = initPos.x + deltaX;
+          const nextY = initPos.y + deltaY;
+          if (!dragHistoryCapturedRef.current && (deltaX !== 0 || deltaY !== 0)) {
+            dragHistoryCapturedRef.current = true;
+            onBeforeDragMove?.();
+          }
+          onUpdateComponentPosition(id, nextX, nextY);
+        });
+        return;
       }
+      if (touchStartRef.current && touchPanStartRef.current) {
+        const moveDist = Math.hypot(t.clientX - touchStartRef.current.x, t.clientY - touchStartRef.current.y);
+        if (moveDist > 5) {
+          if (longPressTimerRef.current) {
+            clearTimeout(longPressTimerRef.current);
+            longPressTimerRef.current = null;
+          }
+          isTouchPanningRef.current = true;
+        }
 
-      if (isTouchPanningRef.current) {
-        if (draggingCompId && dragInitialPositions.size > 0 && containerRef.current) {
-          const rect = containerRef.current.getBoundingClientRect();
-          const curCanvasX = (t.clientX - rect.left - pan.x) / zoom;
-          const curCanvasY = (t.clientY - rect.top - pan.y) / zoom;
-          const deltaX = Math.round((curCanvasX - dragStartPoint.x) / gridSnapSize) * gridSnapSize;
-          const deltaY = Math.round((curCanvasY - dragStartPoint.y) / gridSnapSize) * gridSnapSize;
-          dragInitialPositions.forEach((initPos, id) => {
-            onUpdateComponentPosition(id, initPos.x + deltaX, initPos.y + deltaY);
-          });
-        } else {
+        if (isTouchPanningRef.current) {
           setPan({
             x: t.clientX - touchPanStartRef.current.x,
             y: t.clientY - touchPanStartRef.current.y,
@@ -954,6 +1025,10 @@ export function SchematicCanvas({
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
+    if (longPressTimerRef.current) {
+      clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
     if (e.touches.length < 2) {
       pinchStartDistRef.current = null;
     }
@@ -1087,12 +1162,16 @@ export function SchematicCanvas({
       onTouchEnd={handleTouchEnd}
       onTouchCancel={handleTouchEnd}
       onContextMenu={(e) => {
-        // STEP 2: Strict Block Browser Right-Click Menu
+        // Block browser context menu & open compact Schematic Simulation context menu
         e.preventDefault();
         if (activeWireStart) {
           setActiveWireStart(null);
           setActiveWaypoints([]);
+          return;
         }
+        setWireContextMenu(null);
+        setCompContextMenu(null);
+        setCanvasContextMenu({ x: e.clientX, y: e.clientY });
       }}
       className={`relative w-full h-full bg-[#070D18] overflow-hidden select-none touch-none ${
         toolMode === 'pan' ? 'cursor-grab active:cursor-grabbing' : toolMode === 'wire' ? 'cursor-crosshair' : 'cursor-default'
@@ -1670,6 +1749,7 @@ export function SchematicCanvas({
                         strokeDashoffset={isReverse ? animOffset : -animOffset}
                         strokeLinecap="round"
                         opacity={0.9}
+                        pointerEvents="none"
                       />
                     );
                   })()
@@ -1838,6 +1918,15 @@ export function SchematicCanvas({
             <div
               key={comp.id}
               data-testid={`canvas-comp-${comp.id}`}
+              onContextMenu={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setWireContextMenu(null);
+                setCanvasContextMenu(null);
+                setSelectedCompIds(new Set([comp.id]));
+                onSelectComponent(comp.id);
+                setCompContextMenu({ x: e.clientX, y: e.clientY, compId: comp.id });
+              }}
               onClick={(e) => {
                 e.stopPropagation();
                 // Prevent component-body hijack while routing a wire
@@ -1872,6 +1961,7 @@ export function SchematicCanvas({
                     onSelectComponent(comp.id);
                   }
 
+                  dragHistoryCapturedRef.current = false;
                   setDraggingCompId(comp.id);
                   const rect = containerRef.current?.getBoundingClientRect();
                   if (rect) {
@@ -1894,6 +1984,16 @@ export function SchematicCanvas({
                 if (e.touches.length === 1) {
                   e.stopPropagation();
                   const t = e.touches[0];
+                  setCompContextMenu(null);
+                  setWireContextMenu(null);
+                  touchStartRef.current = { x: t.clientX, y: t.clientY };
+                  if (longPressTimerRef.current) clearTimeout(longPressTimerRef.current);
+                  const clientX = t.clientX;
+                  const clientY = t.clientY;
+                  longPressTimerRef.current = setTimeout(() => {
+                    setDraggingCompId(null);
+                    setCompContextMenu({ x: clientX, y: clientY, compId: comp.id });
+                  }, 480);
                   let currentSelection = selectedCompIds;
                   if (!selectedCompIds.has(comp.id)) {
                     currentSelection = new Set([comp.id]);
@@ -1901,6 +2001,7 @@ export function SchematicCanvas({
                     onSelectComponent(comp.id);
                   }
 
+                  dragHistoryCapturedRef.current = false;
                   setDraggingCompId(comp.id);
                   const rect = containerRef.current?.getBoundingClientRect();
                   if (rect) {
@@ -1960,6 +2061,13 @@ export function SchematicCanvas({
                     onTouchStart={(e) => {
                       if (toolMode === 'wire') {
                         e.stopPropagation();
+                      }
+                    }}
+                    onTouchEnd={(e) => {
+                      if (toolMode === 'wire' && e.changedTouches.length === 1) {
+                        e.stopPropagation();
+                        e.preventDefault();
+                        handlePinClick(e as unknown as React.MouseEvent, comp.id, pin.id, world.x, world.y);
                       }
                     }}
                     onClick={(e) => handlePinClick(e, comp.id, pin.id, world.x, world.y)}
@@ -2148,6 +2256,7 @@ export function SchematicCanvas({
         const targetWire = wires.find((w) => w.id === wireContextMenu.wireId);
         return (
           <div
+            data-testid="sch-sim-context-menu"
             className="fixed bg-[#0B1528] border border-slate-700 rounded-lg shadow-2xl p-1.5 z-50 font-mono text-xs text-slate-200 space-y-1 w-48 backdrop-blur-md"
             style={{ left: `${wireContextMenu.x}px`, top: `${wireContextMenu.y}px` }}
             onMouseDown={(e) => e.stopPropagation()}
@@ -2166,6 +2275,7 @@ export function SchematicCanvas({
                 setEditingNetLabelWireId(wireContextMenu.wireId);
                 setTempNetLabel(targetWire?.netName || '');
                 setWireContextMenu(null);
+        setCompContextMenu(null);
               }}
               className="w-full text-left px-2 py-1.5 hover:bg-slate-800 text-emerald-400 hover:text-emerald-300 rounded flex items-center gap-2 cursor-pointer"
             >
@@ -2182,6 +2292,7 @@ export function SchematicCanvas({
                   else onDeleteWire(targetWire.id);
                 }
                 setWireContextMenu(null);
+        setCompContextMenu(null);
                 setWireSelected(null);
               }}
               className="w-full text-left px-2 py-1.5 hover:bg-amber-950 text-amber-400 hover:text-amber-300 rounded flex items-center gap-2 border-t border-slate-800 cursor-pointer"
@@ -2197,6 +2308,7 @@ export function SchematicCanvas({
                 if (onDisconnectWire) onDisconnectWire(wireContextMenu.wireId);
                 else onDeleteWire(wireContextMenu.wireId);
                 setWireContextMenu(null);
+        setCompContextMenu(null);
                 setWireSelected(null);
               }}
               className="w-full text-left px-2 py-1.5 hover:bg-rose-950 text-rose-400 hover:text-rose-300 rounded flex items-center gap-2 border-t border-slate-800 cursor-pointer"
@@ -2204,6 +2316,164 @@ export function SchematicCanvas({
               <Trash2 className="w-3.5 h-3.5" />
               <span>Delete Wire</span>
             </button>
+          </div>
+        );
+      })()}
+
+      {/* Component Right-Click / Long-Press Compact Context Menu (Schematic Simulation actions only) */}
+      {compContextMenu && (() => {
+        const targetComp = components.find((c) => c.id === compContextMenu.compId);
+        if (!targetComp) return null;
+        const left = typeof window !== 'undefined' ? Math.min(window.innerWidth - 185, compContextMenu.x) : compContextMenu.x;
+        const top = typeof window !== 'undefined' ? Math.min(window.innerHeight - 175, compContextMenu.y) : compContextMenu.y;
+        return (
+          <div
+            data-testid="sch-sim-context-menu"
+            className="fixed bg-[#0B1528] border border-cyan-500/60 rounded-lg shadow-2xl p-1 z-50 font-mono text-[11px] text-slate-200 space-y-0.5 w-44 backdrop-blur-md"
+            style={{ left: `${Math.max(8, left)}px`, top: `${Math.max(8, top)}px` }}
+            onMouseDown={(e) => e.stopPropagation()}
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-2 py-0.5 text-[10px] text-cyan-300 uppercase border-b border-slate-800 font-bold truncate">
+              {targetComp.label || targetComp.type}
+            </div>
+            <button
+              onClick={() => {
+                onRotateComponent(targetComp.id);
+                setCompContextMenu(null);
+              }}
+              className="w-full text-left px-2 py-1 hover:bg-slate-800 rounded flex items-center gap-1.5 cursor-pointer"
+            >
+              <RotateCw className="w-3 h-3 text-cyan-400" />
+              <span>Rotate 90° (R)</span>
+            </button>
+            {onMirrorComponent && (
+              <button
+                onClick={() => {
+                  onMirrorComponent(targetComp.id);
+                  setCompContextMenu(null);
+                }}
+                className="w-full text-left px-2 py-1 hover:bg-slate-800 rounded flex items-center gap-1.5 cursor-pointer"
+              >
+                <FlipHorizontal className="w-3 h-3 text-amber-400" />
+                <span>Mirror H</span>
+              </button>
+            )}
+            {onDuplicateComponent && (
+              <button
+                onClick={() => {
+                  onDuplicateComponent(targetComp.id);
+                  setCompContextMenu(null);
+                }}
+                className="w-full text-left px-2 py-1 hover:bg-slate-800 rounded flex items-center gap-1.5 cursor-pointer"
+              >
+                <Copy className="w-3 h-3 text-emerald-400" />
+                <span>Duplicate</span>
+              </button>
+            )}
+            <button
+              onClick={() => {
+                onDeleteComponent(targetComp.id);
+                setCompContextMenu(null);
+              }}
+              className="w-full text-left px-2 py-1 hover:bg-rose-950 text-rose-400 hover:text-rose-300 rounded flex items-center gap-1.5 border-t border-slate-800 cursor-pointer"
+            >
+              <Trash2 className="w-3 h-3" />
+              <span>Delete [Del]</span>
+            </button>
+          </div>
+        );
+      })()}
+
+      {/* Schematic Simulation Canvas Compact Context Menu (Current Page Buttons Only) */}
+      {canvasContextMenu && (() => {
+        const left = typeof window !== 'undefined' ? Math.min(window.innerWidth - 185, canvasContextMenu.x) : canvasContextMenu.x;
+        const top = typeof window !== 'undefined' ? Math.min(window.innerHeight - 210, canvasContextMenu.y) : canvasContextMenu.y;
+        return (
+          <div
+            data-testid="sch-sim-context-menu"
+            className="fixed bg-[#0B1528] border border-slate-700 rounded-lg shadow-2xl p-1 z-50 font-mono text-[11px] text-slate-200 space-y-0.5 w-44 backdrop-blur-md"
+            style={{ left: `${Math.max(8, left)}px`, top: `${Math.max(8, top)}px` }}
+            onMouseDown={(e) => e.stopPropagation()}
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-2 py-0.5 text-[10px] text-slate-400 uppercase border-b border-slate-800 font-bold">
+              Schematic Tools
+            </div>
+            <button
+              onClick={() => {
+                setToolMode('select');
+                setCanvasContextMenu(null);
+              }}
+              className="w-full text-left px-2 py-1 hover:bg-slate-800 rounded flex items-center gap-1.5 cursor-pointer"
+            >
+              <MousePointer className="w-3 h-3 text-emerald-400" />
+              <span>Select (V)</span>
+            </button>
+            <button
+              onClick={() => {
+                setToolMode('wire');
+                setCanvasContextMenu(null);
+              }}
+              className="w-full text-left px-2 py-1 hover:bg-slate-800 rounded flex items-center gap-1.5 cursor-pointer"
+            >
+              <Spline className="w-3 h-3 text-amber-400" />
+              <span>Wire (W)</span>
+            </button>
+            <button
+              onClick={() => {
+                setToolMode('net_highlight');
+                setCanvasContextMenu(null);
+              }}
+              className="w-full text-left px-2 py-1 hover:bg-slate-800 rounded flex items-center gap-1.5 cursor-pointer"
+            >
+              <Sparkles className="w-3 h-3 text-purple-400" />
+              <span>Net (N)</span>
+            </button>
+            <button
+              onClick={() => {
+                setToolMode('pan');
+                setCanvasContextMenu(null);
+              }}
+              className="w-full text-left px-2 py-1 hover:bg-slate-800 rounded flex items-center gap-1.5 cursor-pointer"
+            >
+              <Hand className="w-3 h-3 text-blue-400" />
+              <span>Pan (H)</span>
+            </button>
+            <button
+              onClick={() => {
+                setToolMode('delete');
+                setCanvasContextMenu(null);
+              }}
+              className="w-full text-left px-2 py-1 hover:bg-slate-800 text-rose-400 rounded flex items-center gap-1.5 cursor-pointer"
+            >
+              <Trash2 className="w-3 h-3" />
+              <span>Delete (D)</span>
+            </button>
+            <button
+              onClick={() => {
+                setIsErcModalOpen(true);
+                setCanvasContextMenu(null);
+              }}
+              className="w-full text-left px-2 py-1 hover:bg-slate-800 text-emerald-300 rounded flex items-center gap-1.5 border-t border-slate-800 cursor-pointer"
+            >
+              <FileCheck2 className="w-3 h-3" />
+              <span>ERC</span>
+            </button>
+            {onClearSheet && (
+              <button
+                onClick={() => {
+                  setShowClearConfirm(true);
+                  setCanvasContextMenu(null);
+                }}
+                className="w-full text-left px-2 py-1 hover:bg-rose-950 text-rose-400 rounded flex items-center gap-1.5 cursor-pointer"
+              >
+                <AlertOctagon className="w-3 h-3" />
+                <span>Clear Sheet</span>
+              </button>
+            )}
           </div>
         );
       })()}

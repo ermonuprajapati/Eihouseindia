@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useMemo , useEffect } from 'react';
 import * as THREE from 'three';
 
 export interface Ldr3DProps {
@@ -45,6 +45,12 @@ export function Ldr3D({
       }),
     };
   }, [isSelected]);
+
+  useEffect(() => {
+    return () => {
+      Object.values(materials).forEach((m) => m.dispose());
+    };
+  }, [materials]);
 
   const pins = [
     { name: '1', x: -2.54 },

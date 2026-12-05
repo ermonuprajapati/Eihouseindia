@@ -8,6 +8,7 @@ import { RgbLed3D } from './models/RgbLed3D';
 import { HcSr04_3D } from './models/HcSr04_3D';
 import { Diode3D } from './models/Diode3D';
 import { Inductor3D } from './models/Inductor3D';
+import { Transformer3D } from './models/Transformer3D';
 import { Ldr3D } from './models/Ldr3D';
 import { Buzzer3D } from './models/Buzzer3D';
 import { TransistorTO92_3D } from './models/TransistorTO92_3D';
@@ -23,248 +24,30 @@ import { ArduinoMega3D } from './models/ArduinoMega3D';
 import { ArduinoNano3D } from './models/ArduinoNano3D';
 import { Esp32DevKit3D } from './models/Esp32DevKit3D';
 import { NodeMcuEsp8266_3D } from './models/NodeMcuEsp8266_3D';
-import { RaspberryPiPico3D } from './models/RaspberryPiPico3D';
 import { Stm32BluePill_3D } from './models/Stm32BluePill_3D';
 import { RaspberryPi4_3D } from './models/RaspberryPi4_3D';
+import { RaspberryPiPico3D } from './models/RaspberryPiPico3D';
 import { CapacitorElectrolytic3D } from './models/CapacitorElectrolytic3D';
 import { CapacitorCeramic3D } from './models/CapacitorCeramic3D';
 import { Potentiometer3D } from './models/Potentiometer3D';
 import { BluetoothHC05_3D } from './models/BluetoothHC05_3D';
 import { TerminalBlock3D } from './models/TerminalBlock3D';
-import { COMPONENT_CATALOG } from '../circuit-engine/component-catalog';
+import { SmdDiscrete3D } from './models/SmdDiscrete3D';
+import { SmdIc3D } from './models/SmdIc3D';
+import { ConnectorHardware3D } from './models/ConnectorHardware3D';
+import { DisplayOpto3D, SwitchRelayHardware3D } from './models/DisplayAndSwitch3D';
+import { SensorAndPower3D } from './models/SensorAndPower3D';
+import { IndustrialHardware3D } from './models/IndustrialHardware3D';
+import { findCatalogTemplate } from '../circuit-engine/component-catalog';
+import {
+  Canonical3DModelType,
+  resolve3DModelType,
+  isSmdComponent,
+  isGenuine9VBatteryModel,
+} from './resolve-3d-model';
 
-export type Canonical3DModelType =
-  | 'RESISTOR'
-  | 'LED'
-  | 'LED_RGB'
-  | 'HC_SR04'
-  | 'DIODE'
-  | 'INDUCTOR'
-  | 'SENSOR_LDR'
-  | 'BUZZER_ACTIVE'
-  | 'TRANSISTOR_TO92'
-  | 'TRANSISTOR_TO220'
-  | 'CAPACITOR_ELECTROLYTIC'
-  | 'CAPACITOR_CERAMIC'
-  | 'PUSHBUTTON'
-  | 'SLIDE_SWITCH'
-  | 'POTENTIOMETER'
-  | 'BATTERY_9V'
-  | 'DIP_PACKAGE'
-  | 'ARDUINO_UNO'
-  | 'ARDUINO_MEGA'
-  | 'ARDUINO_NANO'
-  | 'ESP32_DEVKIT'
-  | 'ESP8266_NODEMCU'
-  | 'RASPBERRY_PI_PICO'
-  | 'STM32_BLUEPILL'
-  | 'RASPBERRY_PI_4'
-  | 'SERVO_SG90'
-  | 'LCD_1602'
-  | 'BLUETOOTH_HC05'
-  | 'TERMINAL_BLOCK';
-
-/**
- * High-precision canonical 3D model resolver.
- * Ensures EVERY component registered in the library or PCB layout maps to its authentic
- * dedicated high-detail 3D CAD model, with strict zero generic IC or 2-pin LED fallbacks.
- */
-export function resolve3DModelType(
-  rawType: string = '',
-  rawFootprint: string = '',
-  rawParameters?: Record<string, unknown>
-): Canonical3DModelType {
-  const type = (rawType || '').toUpperCase().trim();
-  const fp = (rawFootprint || '').toUpperCase().trim();
-  const model3d = String(rawParameters?.model3d || '').toLowerCase().trim();
-
-  // 1. RGB LED (Strict Priority before single-color LED — NEVER fallback to 2-pin LED)
-  if (
-    type.includes('RGB') ||
-    type === 'ACTUATOR_RGB_LED' ||
-    type === 'LED_RGB' ||
-    fp.includes('THT-5MM-4PIN') ||
-    fp.includes('LED_D5.0MM-4') ||
-    model3d === 'led_rgb_5mm' ||
-    model3d.includes('rgb')
-  ) {
-    return 'LED_RGB';
-  }
-
-  // 2. HC-SR04 Ultrasonic Sonar Module (Strict Priority before IC/DIP — NEVER fallback to generic IC box)
-  if (
-    type.includes('SR04') ||
-    type.includes('ULTRASONIC') ||
-    type === 'HC_SR04' ||
-    type === 'SENSOR_ULTRASONIC' ||
-    fp.includes('HCSR04') ||
-    fp.includes('MODULE-HCSR04') ||
-    model3d === 'hcsr04_ultrasonic' ||
-    model3d === 'sensor_ultrasonic_hc_sr04' ||
-    model3d.includes('sr04')
-  ) {
-    return 'HC_SR04';
-  }
-
-  // 3. Microcontroller Dev Boards & Single Board Computers (Strict Priority before IC/DIP)
-  if (type.includes('MEGA') || fp.includes('MEGA') || model3d.includes('mega')) {
-    return 'ARDUINO_MEGA';
-  }
-  if (type.includes('NANO') || fp.includes('NANO') || model3d.includes('nano')) {
-    return 'ARDUINO_NANO';
-  }
-  if (type.includes('ARDUINO') || type === 'MCU_ARDUINO_UNO' || fp.includes('ARDUINO') || model3d.includes('uno')) {
-    return 'ARDUINO_UNO';
-  }
-  if (type.includes('NODEMCU') || (type.includes('ESP8266') && !type.includes('ESP-01')) || model3d.includes('nodemcu')) {
-    return 'ESP8266_NODEMCU';
-  }
-  if (type.includes('ESP32') || type.includes('ESP8266') || fp.includes('ESP32') || model3d.includes('esp32')) {
-    return 'ESP32_DEVKIT';
-  }
-  if (type.includes('STM32') || type.includes('BLUEPILL') || type.includes('BLUE_PILL') || model3d.includes('stm32') || model3d.includes('bluepill')) {
-    return 'STM32_BLUEPILL';
-  }
-  if (type.includes('RPI4') || type.includes('RASPBERRY_PI_4') || type.includes('PI_4') || model3d.includes('rpi4') || model3d.includes('pi4')) {
-    return 'RASPBERRY_PI_4';
-  }
-  if (type.includes('PICO') || type.includes('RP2040') || fp.includes('PICO') || model3d.includes('pico')) {
-    return 'RASPBERRY_PI_PICO';
-  }
-
-  // 4. Bluetooth Breakout
-  if (
-    type.includes('BLUETOOTH') ||
-    type.includes('HC05') ||
-    type.includes('HC06') ||
-    model3d.includes('bluetooth') ||
-    model3d.includes('hc05')
-  ) {
-    return 'BLUETOOTH_HC05';
-  }
-
-  // 5. Servo SG90
-  if (type.includes('SERVO') || fp.includes('SERVO') || model3d.includes('servo')) {
-    return 'SERVO_SG90';
-  }
-
-  // 6. LCD 1602 Display
-  if (type.includes('LCD') || type.includes('1602') || fp.includes('LCD') || model3d.includes('lcd')) {
-    return 'LCD_1602';
-  }
-
-  // 7. Buzzer / Sounder
-  if (type.includes('BUZZER') || type.includes('PIEZO') || type.includes('SPEAKER') || fp.includes('BUZZER') || model3d.includes('buzzer')) {
-    return 'BUZZER_ACTIVE';
-  }
-
-  // 8. LDR / Photoresistor
-  if (type.includes('LDR') || type.includes('PHOTORESISTOR') || fp.includes('LDR') || model3d.includes('ldr')) {
-    return 'SENSOR_LDR';
-  }
-
-  // 9. Standard LED (Single-color 5mm dome)
-  if (type.includes('LED') || fp.includes('LED') || model3d.includes('led')) {
-    return 'LED';
-  }
-
-  // 10. Resistor (Axial through-hole ceramic body with color bands)
-  if (type.includes('RESISTOR') || fp.includes('AXIAL') || fp.includes('RES') || model3d.includes('resistor')) {
-    return 'RESISTOR';
-  }
-
-  // 11. Potentiometer / Trimmer
-  if (type.includes('POTENTIOMETER') || type.includes('POT') || type.includes('TRIMMER') || fp.includes('POT')) {
-    return 'POTENTIOMETER';
-  }
-
-  // 12. Diode / Rectifier
-  if (type.includes('DIODE') || type.includes('RECTIFIER') || fp.includes('DO-41') || fp.includes('DIODE') || model3d.includes('diode')) {
-    return 'DIODE';
-  }
-
-  // 13. Inductor
-  if (type.includes('INDUCTOR') || type.includes('CHOKE') || type.includes('COIL') || fp.includes('INDUCTOR') || model3d.includes('inductor')) {
-    return 'INDUCTOR';
-  }
-
-  // 14. TO-220 Package (MOSFETs, Regulators with Metal Tab)
-  if (
-    type.includes('MOSFET') ||
-    type.includes('REGULATOR') ||
-    type.includes('LM78') ||
-    type.includes('LM317') ||
-    type.includes('IRF') ||
-    fp.includes('TO-220') ||
-    model3d.includes('to220')
-  ) {
-    return 'TRANSISTOR_TO220';
-  }
-
-  // 15. TO-92 Package (BJT Transistors)
-  if (
-    type.includes('BJT') ||
-    type.includes('TRANSISTOR') ||
-    type.includes('2N2222') ||
-    type.includes('2N3904') ||
-    type.includes('BC547') ||
-    fp.includes('TO-92') ||
-    model3d.includes('to92')
-  ) {
-    return 'TRANSISTOR_TO92';
-  }
-
-  // 16. Capacitors (Radial Electrolytic Can vs Ceramic Disc)
-  if (
-    type.includes('ELECTROLYTIC') ||
-    fp.includes('RADIAL') ||
-    fp.includes('CP_') ||
-    Boolean(rawParameters?.polarized) ||
-    model3d.includes('electrolytic') ||
-    model3d.includes('radial')
-  ) {
-    return 'CAPACITOR_ELECTROLYTIC';
-  }
-  if (type.includes('CAPACITOR') || fp.includes('CAP') || model3d.includes('ceramic') || model3d.includes('cap')) {
-    return 'CAPACITOR_CERAMIC';
-  }
-
-  // 17. Buttons & Switches
-  if (type.includes('SLIDE') || (type.includes('SWITCH') && !type.includes('PUSH'))) {
-    return 'SLIDE_SWITCH';
-  }
-  if (type.includes('BUTTON') || type.includes('PUSH') || fp.includes('SW_PUSH') || fp.includes('BUTTON')) {
-    return 'PUSHBUTTON';
-  }
-
-  // 18. Power Supply / Battery
-  if (type.includes('BATTERY') || type.includes('VOLTAGE') || type.includes('SUPPLY') || type.includes('DC_SOURCE')) {
-    return 'BATTERY_9V';
-  }
-
-  // 19. Terminal Block / Connector
-  if (type.includes('TERMINAL') || type.includes('BLOCK') || fp.includes('TERMINAL') || fp.includes('BLOCK')) {
-    return 'TERMINAL_BLOCK';
-  }
-
-  // 20. Integrated Circuit / DIP Package
-  if (
-    type.includes('IC') ||
-    type.includes('TIMER') ||
-    type.includes('555') ||
-    type.includes('OPAMP') ||
-    type.includes('COMPARATOR') ||
-    type.includes('LOGIC') ||
-    type.includes('GATE') ||
-    type.includes('DRIVER') ||
-    fp.includes('DIP') ||
-    fp.includes('SOIC')
-  ) {
-    return 'DIP_PACKAGE';
-  }
-
-  return 'DIP_PACKAGE';
-}
+export type { Canonical3DModelType };
+export { resolve3DModelType, isSmdComponent, isGenuine9VBatteryModel };
 
 export interface SharedComponent3DProps {
   componentId: string;
@@ -282,6 +65,8 @@ export interface SharedComponent3DProps {
     voltage?: number;
     current?: number;
     on?: boolean;
+    rpm?: number;
+    phase?: number;
     brightness?: number;
     status?: 'NORMAL' | 'WARNING' | 'BURNED';
     burned?: boolean;
@@ -305,10 +90,11 @@ export interface SharedComponent3DProps {
 
 /**
  * Universal SharedComponent3D Component
- * Used in both 3D View and 3D Studio to guarantee 100% visual and geometric parity.
+ * Used in both 3D View and 3D Studio to guarantee 100% visual and geometric parity
+ * across all 174 reference components and all 8,706 Categories 01-17 taxonomy parts.
  */
 export function SharedComponent3D({
-  type,
+  type: rawType,
   footprint = '',
   position = [0, 0, 0],
   rotation = [0, 0, 0],
@@ -326,21 +112,60 @@ export function SharedComponent3D({
   isPcbAssemblyMode = false,
   usbConnected,
 }: SharedComponent3DProps) {
+  const type = String((parameters.originalType as string) || rawType || '');
   const isPcbMode = isPcbAssemblyMode || renderContext === '3d-view';
   const suppressCables = hideExternalCables || isPcbMode || usbConnected === false;
 
+  const tId = String((parameters.templateId as string) || '').toLowerCase();
+  const catalogItem = useMemo(
+    () => findCatalogTemplate(type, parameters.templateId ? String(parameters.templateId) : undefined),
+    [type, parameters.templateId]
+  );
+
+  const effectiveFootprint = footprint || catalogItem?.footprint || '';
+  const effectiveMount = String(parameters.mountingType || catalogItem?.mountingType || '');
+  const effectivePkg = String(parameters.packageType || catalogItem?.packageType || '');
+  const enrichedParams = useMemo(
+    () => ({
+      ...parameters,
+      ...(effectiveMount ? { mountingType: effectiveMount } : {}),
+      ...(effectivePkg ? { packageType: effectivePkg } : {}),
+    }),
+    [parameters, effectiveMount, effectivePkg]
+  );
+
+  const isSmd = useMemo(
+    () => isSmdComponent(type, effectiveFootprint, enrichedParams),
+    [type, effectiveFootprint, enrichedParams]
+  );
+
   const modelType = useMemo(
-    () => resolve3DModelType(type, footprint, parameters),
-    [type, footprint, parameters]
+    () => resolve3DModelType(type, effectiveFootprint, enrichedParams),
+    [type, effectiveFootprint, enrichedParams]
   );
 
   const isBurned = Boolean(simState?.status === 'BURNED' || simState?.burned);
+  const catalogPins = catalogItem?.pins;
+  const upperType = (type || '').toUpperCase();
+  const fpUpper = effectiveFootprint.toUpperCase();
+  const isTaxonomyItem = Boolean(tId);
 
   switch (modelType) {
     case 'LED_RGB': {
-      let rLevel = (parameters.rLevel as number) ?? (parameters.r as number);
-      let gLevel = (parameters.gLevel as number) ?? (parameters.g as number);
-      let bLevel = (parameters.bLevel as number) ?? (parameters.b as number);
+      const hasSolverChannels =
+        isSimulating &&
+        Boolean(
+          simState &&
+            (typeof simState.redBrightness === 'number' ||
+              typeof simState.greenBrightness === 'number' ||
+              typeof simState.blueBrightness === 'number' ||
+              typeof simState.rLevel === 'number' ||
+              typeof simState.gLevel === 'number' ||
+              typeof simState.bLevel === 'number')
+        );
+      let rLevel = hasSolverChannels ? 0 : ((parameters.rLevel as number) ?? (parameters.r as number));
+      let gLevel = hasSolverChannels ? 0 : ((parameters.gLevel as number) ?? (parameters.g as number));
+      let bLevel = hasSolverChannels ? 0 : ((parameters.bLevel as number) ?? (parameters.b as number));
 
       if (simState) {
         if (simState.onRed) rLevel = Math.max(rLevel ?? 0, simState.redBrightness ?? 1.0);
@@ -351,9 +176,30 @@ export function SharedComponent3D({
         if (typeof simState.bLevel === 'number') bLevel = Math.max(bLevel ?? 0, simState.bLevel);
       }
 
-      const isPowered = !isPcbMode && (isSimulating
-        ? Boolean(simState?.on || (rLevel && rLevel > 0) || (gLevel && gLevel > 0) || (bLevel && bLevel > 0))
-        : true);
+      const isPowered =
+        !isPcbMode &&
+        (isSimulating
+          ? Boolean(simState?.on || (rLevel && rLevel > 0) || (gLevel && gLevel > 0) || (bLevel && bLevel > 0))
+          : false);
+
+      if (isSmd) {
+        return (
+          <SmdDiscrete3D
+            position={position}
+            rotation={rotation}
+            type={type}
+            footprint={effectiveFootprint}
+            value={value}
+            label={label}
+            parameters={enrichedParams}
+            pins={catalogPins}
+            isSelected={isSelected}
+            hoveredPin={hoveredPin}
+            onHoverPin={onHoverPin}
+            onPinClick={onPinClick}
+          />
+        );
+      }
 
       return (
         <RgbLed3D
@@ -373,7 +219,7 @@ export function SharedComponent3D({
       );
     }
 
-    case 'HC_SR04': {
+    case 'HC_SR04':
       return (
         <HcSr04_3D
           position={position}
@@ -385,9 +231,8 @@ export function SharedComponent3D({
           onPinClick={onPinClick}
         />
       );
-    }
 
-    case 'ARDUINO_UNO': {
+    case 'ARDUINO_UNO':
       return (
         <ArduinoUno3D
           position={position}
@@ -404,9 +249,8 @@ export function SharedComponent3D({
           onPinClick={onPinClick}
         />
       );
-    }
 
-    case 'ARDUINO_MEGA': {
+    case 'ARDUINO_MEGA':
       return (
         <ArduinoMega3D
           position={position}
@@ -423,9 +267,8 @@ export function SharedComponent3D({
           onPinClick={onPinClick}
         />
       );
-    }
 
-    case 'ARDUINO_NANO': {
+    case 'ARDUINO_NANO':
       return (
         <ArduinoNano3D
           position={position}
@@ -441,9 +284,8 @@ export function SharedComponent3D({
           onPinClick={onPinClick}
         />
       );
-    }
 
-    case 'ESP32_DEVKIT': {
+    case 'ESP32_DEVKIT':
       return (
         <Esp32DevKit3D
           position={position}
@@ -459,9 +301,8 @@ export function SharedComponent3D({
           onPinClick={onPinClick}
         />
       );
-    }
 
-    case 'ESP8266_NODEMCU': {
+    case 'ESP8266_NODEMCU':
       return (
         <NodeMcuEsp8266_3D
           position={position}
@@ -477,9 +318,8 @@ export function SharedComponent3D({
           onPinClick={onPinClick}
         />
       );
-    }
 
-    case 'STM32_BLUEPILL': {
+    case 'STM32_BLUEPILL':
       return (
         <Stm32BluePill_3D
           position={position}
@@ -495,9 +335,8 @@ export function SharedComponent3D({
           onPinClick={onPinClick}
         />
       );
-    }
 
-    case 'RASPBERRY_PI_4': {
+    case 'RASPBERRY_PI_4':
       return (
         <RaspberryPi4_3D
           position={position}
@@ -513,9 +352,8 @@ export function SharedComponent3D({
           onPinClick={onPinClick}
         />
       );
-    }
 
-    case 'RASPBERRY_PI_PICO': {
+    case 'RASPBERRY_PI_PICO':
       return (
         <RaspberryPiPico3D
           position={position}
@@ -531,9 +369,113 @@ export function SharedComponent3D({
           onPinClick={onPinClick}
         />
       );
-    }
 
     case 'RESISTOR': {
+      const bodyShape =
+        (parameters.cad3dDescriptor as { bodyShape?: string } | undefined)?.bodyShape ||
+        (parameters.bodyShape as string) ||
+        (catalogItem as { cad3dDescriptor?: { bodyShape?: string } } | undefined)?.cad3dDescriptor?.bodyShape;
+
+      if (isSmd) {
+        return (
+          <SmdDiscrete3D
+            position={position}
+            rotation={rotation}
+            type={type}
+            footprint={effectiveFootprint}
+            value={value}
+            label={label}
+            parameters={enrichedParams}
+            pins={catalogPins}
+            isSelected={isSelected}
+            hoveredPin={hoveredPin}
+            onHoverPin={onHoverPin}
+            onPinClick={onPinClick}
+          />
+        );
+      }
+
+      if (
+        bodyShape === 'cement_block' ||
+        bodyShape === 'chassis_finned' ||
+        upperType.includes('CEMENT') ||
+        fpUpper.includes('HS10') ||
+        fpUpper.includes('HS25')
+      ) {
+        return (
+          <IndustrialHardware3D
+            position={position}
+            rotation={rotation}
+            domain="power_resistor"
+            type={type}
+            footprint={effectiveFootprint}
+            value={value || label}
+            label={label}
+            parameters={enrichedParams}
+            pins={catalogPins}
+            isSelected={isSelected}
+            hoveredPin={hoveredPin}
+            onHoverPin={onHoverPin}
+            onPinClick={onPinClick}
+          />
+        );
+      }
+
+      if (fpUpper.includes('DISC') || fpUpper.includes('RV_')) {
+        return (
+          <IndustrialHardware3D
+            position={position}
+            rotation={rotation}
+            domain="protection"
+            type={type}
+            footprint={effectiveFootprint}
+            value={value || label}
+            label={label}
+            parameters={enrichedParams}
+            pins={catalogPins}
+            isSelected={isSelected}
+            hoveredPin={hoveredPin}
+            onHoverPin={onHoverPin}
+            onPinClick={onPinClick}
+          />
+        );
+      }
+
+      if (isTaxonomyItem && catalogPins && catalogPins.length >= 4) {
+        if (fpUpper.includes('SIP')) {
+          return (
+            <ConnectorHardware3D
+              position={position}
+              rotation={rotation}
+              type={type}
+              footprint={effectiveFootprint}
+              value={value || label}
+              label={label}
+              parameters={enrichedParams}
+              pins={catalogPins}
+              isSelected={isSelected}
+              hoveredPin={hoveredPin}
+              onHoverPin={onHoverPin}
+              onPinClick={onPinClick}
+            />
+          );
+        }
+        return (
+          <DipPackage3D
+            position={position}
+            rotation={rotation}
+            pinCount={catalogPins.length}
+            partName={String(catalogItem?.partNumber || value || 'RES-NET')}
+            isBurned={isBurned}
+            isSelected={isSelected}
+            renderContext={renderContext}
+            hoveredPin={hoveredPin}
+            onHoverPin={onHoverPin}
+            onPinClick={onPinClick}
+          />
+        );
+      }
+
       return (
         <Resistor3D
           position={position}
@@ -550,6 +492,24 @@ export function SharedComponent3D({
     }
 
     case 'LED': {
+      if (isSmd) {
+        return (
+          <SmdDiscrete3D
+            position={position}
+            rotation={rotation}
+            type={type}
+            footprint={effectiveFootprint}
+            value={value}
+            label={label}
+            parameters={enrichedParams}
+            pins={catalogPins}
+            isSelected={isSelected}
+            hoveredPin={hoveredPin}
+            onHoverPin={onHoverPin}
+            onPinClick={onPinClick}
+          />
+        );
+      }
       const isPowered = Boolean(
         !isPcbMode && isSimulating && (simState?.on || (simState?.current && Math.abs(simState.current) > 0.001))
       );
@@ -574,10 +534,46 @@ export function SharedComponent3D({
     }
 
     case 'DIODE': {
+      if (isSmd) {
+        return (
+          <SmdDiscrete3D
+            position={position}
+            rotation={rotation}
+            type={type}
+            footprint={effectiveFootprint}
+            value={value}
+            label={label}
+            parameters={enrichedParams}
+            pins={catalogPins}
+            isSelected={isSelected}
+            hoveredPin={hoveredPin}
+            onHoverPin={onHoverPin}
+            onPinClick={onPinClick}
+          />
+        );
+      }
+      if (upperType === 'BRIDGE_RECTIFIER' && catalogPins && catalogPins.length >= 4) {
+        return (
+          <DipPackage3D
+            position={position}
+            rotation={rotation}
+            pinCount={4}
+            partName={String(catalogItem?.partNumber || value || 'DB107')}
+            pinNames={{ 1: '~AC1', 2: '~AC2', 3: '-NEG', 4: '+POS' }}
+            isSelected={isSelected}
+            renderContext={renderContext}
+            hoveredPin={hoveredPin}
+            onHoverPin={onHoverPin}
+            onPinClick={onPinClick}
+          />
+        );
+      }
       return (
         <Diode3D
           position={position}
           rotation={rotation}
+          partName={String(catalogItem?.partNumber || value || '1N4007')}
+          footprint={effectiveFootprint}
           isSelected={isSelected}
           hoveredPin={hoveredPin}
           onHoverPin={onHoverPin}
@@ -586,21 +582,27 @@ export function SharedComponent3D({
       );
     }
 
-    case 'INDUCTOR': {
+    case 'INDUCTOR':
       return (
         <Inductor3D
           position={position}
           rotation={rotation}
           value={value || '10mH'}
+          label={label}
+          type={type}
+          footprint={effectiveFootprint}
+          templateId={tId}
+          pins={catalogPins}
+          parameters={enrichedParams}
           isSelected={isSelected}
+          renderContext={renderContext}
           hoveredPin={hoveredPin}
           onHoverPin={onHoverPin}
           onPinClick={onPinClick}
         />
       );
-    }
 
-    case 'SENSOR_LDR': {
+    case 'SENSOR_LDR':
       return (
         <Ldr3D
           position={position}
@@ -611,7 +613,6 @@ export function SharedComponent3D({
           onPinClick={onPinClick}
         />
       );
-    }
 
     case 'BUZZER_ACTIVE': {
       const isSounding =
@@ -638,8 +639,43 @@ export function SharedComponent3D({
     }
 
     case 'TRANSISTOR_TO92': {
+      if (isSmd) {
+        return (
+          <SmdIc3D
+            position={position}
+            rotation={rotation}
+            type={type}
+            footprint={effectiveFootprint || 'SOT-23'}
+            value={value}
+            label={label}
+            parameters={enrichedParams}
+            pins={catalogPins}
+            isSelected={isSelected}
+            hoveredPin={hoveredPin}
+            onHoverPin={onHoverPin}
+            onPinClick={onPinClick}
+          />
+        );
+      }
+      if (catalogPins && catalogPins.length >= 6 && (fpUpper.includes('DIP') || upperType.includes('ARRAY'))) {
+        const isWideArray = fpUpper.includes('15.24') || fpUpper.includes('600') || fpUpper.includes('DIP-40') || catalogPins.length >= 40;
+        return (
+          <DipPackage3D
+            position={position}
+            rotation={rotation}
+            pinCount={catalogPins.length}
+            rowPitchMm={isWideArray ? 7.62 : 3.81}
+            partName={String(catalogItem?.partNumber || value || 'ARRAY')}
+            isSelected={isSelected}
+            renderContext={renderContext}
+            hoveredPin={hoveredPin}
+            onHoverPin={onHoverPin}
+            onPinClick={onPinClick}
+          />
+        );
+      }
       const isNpn = !type.includes('PNP');
-      const part = String(parameters.transistor || value || (isNpn ? '2N2222A' : '2N2907A'));
+      const part = String(parameters.transistor || catalogItem?.partNumber || value || (isNpn ? '2N2222A' : '2N2907A'));
 
       return (
         <TransistorTO92_3D
@@ -656,16 +692,74 @@ export function SharedComponent3D({
     }
 
     case 'TRANSISTOR_TO220': {
-      const isRegulator = type.includes('REGULATOR') || type.includes('LM78') || type.includes('LM317');
-      const pinLabels: [string, string, string] = isRegulator ? ['IN', 'GND', 'OUT'] : ['G', 'D', 'S'];
-      const part = String(parameters.part || value || (isRegulator ? 'LM7805' : type.includes('P') ? 'IRF9540N' : 'IRF540N'));
+      if (isSmd) {
+        return (
+          <SmdIc3D
+            position={position}
+            rotation={rotation}
+            type={type}
+            footprint={effectiveFootprint || 'DPAK'}
+            value={value}
+            label={label}
+            parameters={enrichedParams}
+            pins={catalogPins}
+            isSelected={isSelected}
+            hoveredPin={hoveredPin}
+            onHoverPin={onHoverPin}
+            onPinClick={onPinClick}
+          />
+        );
+      }
+      const isRegulator = type.includes('REGULATOR') || type.includes('LM78') || type.includes('LM79') || type.includes('LM317') || type.includes('DC_DC');
+      const isIgbt = upperType.includes('IGBT');
+      const isBjt = !isIgbt && (upperType.includes('BJT') || upperType === 'TRANSISTOR' || upperType.includes('NPN') || upperType.includes('PNP'));
+      const isThyristor = ['SCR', 'TRIAC', 'QUADRAC', 'GTO', 'IGCT', 'MCT', 'SITH', 'LASCR', 'ETO'].includes(upperType) || upperType.includes('THYRISTOR');
+      const isPowerDiode = upperType.includes('DIODE') || upperType.includes('RECTIFIER');
+      const normalizePinBadge = (p: { id: string; name?: string }) => {
+        const raw = (p.name || p.id || '').trim();
+        const paren = raw.match(/^([A-Za-z0-9_+.-]{1,5})\s*\(/);
+        if (paren) return paren[1].toUpperCase();
+        const up = raw.toUpperCase();
+        if (up === 'GATE') return 'G';
+        if (up === 'COLLECTOR') return 'C';
+        if (up === 'EMITTER') return 'E';
+        if (up.includes('KELVIN') && up.includes('EMITTER')) return 'KE';
+        if (up.includes('KELVIN') && up.includes('SOURCE')) return 'KS';
+        if (up === 'DRAIN') return 'D';
+        if (up === 'SOURCE') return 'S';
+        if (up === 'BASE') return 'B';
+        return raw.split(/\s+/)[0].slice(0, 4).toUpperCase();
+      };
+      const dynamicPinLabels =
+        catalogPins && catalogPins.length >= 2 && catalogPins.length <= 5
+          ? catalogPins.map(normalizePinBadge)
+          : isRegulator
+          ? ['IN', 'GND', 'OUT']
+          : isIgbt
+          ? ['G', 'C', 'E']
+          : isBjt
+          ? ['B', 'C', 'E']
+          : isThyristor
+          ? ['A1', 'A2', 'G']
+          : isPowerDiode
+          ? ['A', 'K', 'A2']
+          : ['G', 'D', 'S'];
+      const part = String(
+        parameters.part ||
+          catalogItem?.partNumber ||
+          value ||
+          (isRegulator ? 'LM7805' : isIgbt ? 'FGA25N120ANTD' : type.includes('P') ? 'IRF9540N' : 'IRF540N')
+      );
+      const devCategory: 'igbt' | 'mosfet' | 'bjt' | 'thyristor' | 'regulator' | 'diode' =
+        isPowerDiode ? 'diode' : isRegulator ? 'regulator' : isIgbt ? 'igbt' : isBjt ? 'bjt' : isThyristor ? 'thyristor' : 'mosfet';
 
       return (
         <TransistorTO220_3D
           position={position}
           rotation={rotation}
           partName={part}
-          pinLabels={pinLabels}
+          pinLabels={dynamicPinLabels}
+          deviceCategory={devCategory}
           isSelected={isSelected}
           hoveredPin={hoveredPin}
           onHoverPin={onHoverPin}
@@ -674,7 +768,25 @@ export function SharedComponent3D({
       );
     }
 
-    case 'CAPACITOR_ELECTROLYTIC': {
+    case 'CAPACITOR_ELECTROLYTIC':
+      if (isSmd) {
+        return (
+          <SmdDiscrete3D
+            position={position}
+            rotation={rotation}
+            type={type}
+            footprint={effectiveFootprint}
+            value={value}
+            label={label}
+            parameters={{ ...enrichedParams, polarized: true }}
+            pins={catalogPins}
+            isSelected={isSelected}
+            hoveredPin={hoveredPin}
+            onHoverPin={onHoverPin}
+            onPinClick={onPinClick}
+          />
+        );
+      }
       return (
         <CapacitorElectrolytic3D
           position={position}
@@ -688,14 +800,32 @@ export function SharedComponent3D({
           onPinClick={onPinClick}
         />
       );
-    }
 
-    case 'CAPACITOR_CERAMIC': {
+    case 'CAPACITOR_CERAMIC':
+      if (isSmd) {
+        return (
+          <SmdDiscrete3D
+            position={position}
+            rotation={rotation}
+            type={type}
+            footprint={effectiveFootprint}
+            value={value}
+            label={label}
+            parameters={enrichedParams}
+            pins={catalogPins}
+            isSelected={isSelected}
+            hoveredPin={hoveredPin}
+            onHoverPin={onHoverPin}
+            onPinClick={onPinClick}
+          />
+        );
+      }
       return (
         <CapacitorCeramic3D
           position={position}
           rotation={rotation}
           value={value || '100nF'}
+          footprint={effectiveFootprint}
           isBurned={isBurned}
           isSelected={isSelected}
           renderContext={renderContext}
@@ -704,9 +834,46 @@ export function SharedComponent3D({
           onPinClick={onPinClick}
         />
       );
-    }
 
-    case 'PUSHBUTTON': {
+    case 'PUSHBUTTON':
+      if (isSmd) {
+        return (
+          <SmdDiscrete3D
+            position={position}
+            rotation={rotation}
+            type={type}
+            footprint={effectiveFootprint}
+            value={value}
+            label={label}
+            parameters={enrichedParams}
+            pins={catalogPins}
+            isSelected={isSelected}
+            hoveredPin={hoveredPin}
+            onHoverPin={onHoverPin}
+            onPinClick={onPinClick}
+          />
+        );
+      }
+      if (upperType.includes('VANDAL') || upperType.includes('ESTOP') || (catalogPins && catalogPins.length !== 4)) {
+        return (
+          <SwitchRelayHardware3D
+            position={position}
+            rotation={rotation}
+            mode="switch"
+            type={type}
+            footprint={effectiveFootprint}
+            value={value}
+            label={label}
+            parameters={enrichedParams}
+            pins={catalogPins}
+            isSelected={isSelected}
+            isActive={Boolean(parameters.pressed)}
+            hoveredPin={hoveredPin}
+            onHoverPin={onHoverPin}
+            onPinClick={onPinClick}
+          />
+        );
+      }
       return (
         <Pushbutton3D
           position={position}
@@ -718,9 +885,49 @@ export function SharedComponent3D({
           onPinClick={onPinClick}
         />
       );
-    }
 
-    case 'SLIDE_SWITCH': {
+    case 'SLIDE_SWITCH':
+      if (isSmd) {
+        return (
+          <SmdDiscrete3D
+            position={position}
+            rotation={rotation}
+            type={type}
+            footprint={effectiveFootprint}
+            value={value}
+            label={label}
+            parameters={enrichedParams}
+            pins={catalogPins}
+            isSelected={isSelected}
+            hoveredPin={hoveredPin}
+            onHoverPin={onHoverPin}
+            onPinClick={onPinClick}
+          />
+        );
+      }
+      if (
+        (isTaxonomyItem && upperType !== 'SLIDE_SWITCH' && upperType !== 'SWITCH_SLIDE_SPDT' && upperType !== 'SWITCH_SLIDE') ||
+        (upperType !== 'SLIDE_SWITCH' && upperType !== 'SWITCH_SLIDE_SPDT' && upperType !== 'SWITCH_SLIDE' && (upperType.startsWith('SWITCH_') || (catalogPins && catalogPins.length !== 3)))
+      ) {
+        return (
+          <SwitchRelayHardware3D
+            position={position}
+            rotation={rotation}
+            mode="switch"
+            type={type}
+            footprint={effectiveFootprint}
+            value={value}
+            label={label}
+            parameters={enrichedParams}
+            pins={catalogPins}
+            isSelected={isSelected}
+            isActive={parameters.closed === true}
+            hoveredPin={hoveredPin}
+            onHoverPin={onHoverPin}
+            onPinClick={onPinClick}
+          />
+        );
+      }
       return (
         <SlideSwitch3D
           position={position}
@@ -732,9 +939,8 @@ export function SharedComponent3D({
           onPinClick={onPinClick}
         />
       );
-    }
 
-    case 'POTENTIOMETER': {
+    case 'POTENTIOMETER':
       return (
         <Potentiometer3D
           position={position}
@@ -747,9 +953,55 @@ export function SharedComponent3D({
           onPinClick={onPinClick}
         />
       );
-    }
 
-    case 'BATTERY_9V': {
+    case 'BATTERY_9V':
+      if (isSmd) {
+        return (
+          <SmdDiscrete3D
+            position={position}
+            rotation={rotation}
+            type={type}
+            footprint={effectiveFootprint}
+            value={value}
+            label={label}
+            parameters={enrichedParams}
+            pins={catalogPins}
+            isSelected={isSelected}
+            hoveredPin={hoveredPin}
+            onHoverPin={onHoverPin}
+            onPinClick={onPinClick}
+          />
+        );
+      }
+      const upperT = type.toUpperCase();
+      const valU = (value || '').toUpperCase();
+      const lblU = (label || '').toUpperCase();
+      const isGenuine9VBattery = isGenuine9VBatteryModel({
+        type: upperT,
+        templateId: tId,
+        value: valU,
+        label: lblU,
+        model3d: parameters?.model3d,
+      });
+      if (!isGenuine9VBattery) {
+        return (
+          <SensorAndPower3D
+            position={position}
+            rotation={rotation}
+            mode="battery"
+            type={type}
+            footprint={effectiveFootprint}
+            value={value}
+            label={label}
+            parameters={enrichedParams}
+            pins={catalogPins}
+            isSelected={isSelected}
+            hoveredPin={hoveredPin}
+            onHoverPin={onHoverPin}
+            onPinClick={onPinClick}
+          />
+        );
+      }
       return (
         <Battery9V3D
           position={position}
@@ -760,15 +1012,19 @@ export function SharedComponent3D({
           onPinClick={onPinClick}
         />
       );
-    }
 
     case 'BLUETOOTH_HC05': {
+      const btPowered = Boolean(
+        isSimulating &&
+          !isBurned &&
+          (simState?.on || (simState?.voltage !== undefined && Math.abs(simState.voltage) > 2.0) || (simState?.current !== undefined && Math.abs(simState.current) > 0.0005))
+      );
       return (
         <BluetoothHC05_3D
           position={position}
           rotation={rotation}
           isSelected={isSelected}
-          isPowered={isSimulating}
+          isPowered={btPowered}
           renderContext={renderContext}
           hoveredPin={hoveredPin}
           onHoverPin={onHoverPin}
@@ -777,7 +1033,7 @@ export function SharedComponent3D({
       );
     }
 
-    case 'SERVO_SG90': {
+    case 'SERVO_SG90':
       return (
         <ServoSG903D
           position={position}
@@ -789,15 +1045,53 @@ export function SharedComponent3D({
           onPinClick={onPinClick}
         />
       );
-    }
 
     case 'LCD_1602': {
+      const displayPowered = Boolean(
+        isSimulating &&
+          !isBurned &&
+          (simState?.on || (simState?.voltage !== undefined && Math.abs(simState.voltage) > 2.0) || (simState?.current !== undefined && Math.abs(simState.current) > 0.0005))
+      );
+      if (
+        upperType.includes('LED_DISPLAY') ||
+        upperType.includes('OLED') ||
+        upperType.includes('TFT') ||
+        upperType.includes('EPAPER') ||
+        upperType.includes('MICROLED') ||
+        upperType.includes('TOUCH_PANEL') ||
+        upperType.includes('SPECIALTY_DISPLAY') ||
+        upperType.includes('7SEG') ||
+        upperType.includes('SEVEN_SEG') ||
+        fpUpper.includes('7SEG') ||
+        fpUpper.includes('DOTMATRIX') ||
+        fpUpper.includes('BARGRAPH') ||
+        fpUpper.includes('OLED') ||
+        fpUpper.includes('TFT')
+      ) {
+        return (
+          <DisplayOpto3D
+            position={position}
+            rotation={rotation}
+            type={type}
+            footprint={effectiveFootprint}
+            value={value}
+            label={label}
+            parameters={enrichedParams}
+            pins={catalogPins}
+            isSelected={isSelected}
+            isSimulating={displayPowered}
+            hoveredPin={hoveredPin}
+            onHoverPin={onHoverPin}
+            onPinClick={onPinClick}
+          />
+        );
+      }
       return (
         <Lcd1602_3D
           position={position}
           rotation={rotation}
           isSelected={isSelected}
-          isPowered={isSimulating}
+          isPowered={displayPowered}
           displayText={String(parameters.text || 'EI HOUSE LAB 16x2\nSYSTEM READY OK')}
           hoveredPin={hoveredPin}
           onHoverPin={onHoverPin}
@@ -806,44 +1100,403 @@ export function SharedComponent3D({
       );
     }
 
-    case 'TERMINAL_BLOCK': {
-      const pinsCount = Number(parameters.pinsCount || 2);
+    case 'TERMINAL_BLOCK':
+      if (isTaxonomyItem) {
+        return (
+          <ConnectorHardware3D
+            position={position}
+            rotation={rotation}
+            type={type}
+            footprint={effectiveFootprint}
+            value={value}
+            label={label}
+            parameters={enrichedParams}
+            pins={catalogPins}
+            isSelected={isSelected}
+            hoveredPin={hoveredPin}
+            onHoverPin={onHoverPin}
+            onPinClick={onPinClick}
+          />
+        );
+      }
       return (
         <TerminalBlock3D
           position={position}
           rotation={rotation}
-          pinsCount={pinsCount}
+          pinsCount={Number(parameters.pinsCount || 2)}
           isSelected={isSelected}
           renderContext={renderContext}
         />
       );
-    }
+
+    case 'TRANSFORMER':
+      return (
+        <Transformer3D
+          position={position}
+          rotation={rotation}
+          value={value || '230V:12V'}
+          label={label}
+          type={type}
+          footprint={effectiveFootprint}
+          templateId={tId}
+          pins={catalogPins}
+          parameters={enrichedParams}
+          isSelected={isSelected}
+          renderContext={renderContext}
+          hoveredPin={hoveredPin}
+          onHoverPin={onHoverPin}
+          onPinClick={onPinClick}
+        />
+      );
+
+    case 'RELAY_MODULE':
+      return (
+        <SwitchRelayHardware3D
+          position={position}
+          rotation={rotation}
+          mode="relay"
+          type={type}
+          footprint={effectiveFootprint}
+          value={value}
+          label={label}
+          parameters={enrichedParams}
+          pins={catalogPins}
+          isSelected={isSelected}
+          isActive={isSimulating && Boolean(simState?.on)}
+          hoveredPin={hoveredPin}
+          onHoverPin={onHoverPin}
+          onPinClick={onPinClick}
+        />
+      );
+
+    case 'CRYSTAL_RESONATOR':
+      if (isSmd) {
+        return (
+          <SmdDiscrete3D
+            position={position}
+            rotation={rotation}
+            type={type}
+            footprint={effectiveFootprint}
+            value={value}
+            label={label}
+            parameters={enrichedParams}
+            pins={catalogPins}
+            isSelected={isSelected}
+            hoveredPin={hoveredPin}
+            onHoverPin={onHoverPin}
+            onPinClick={onPinClick}
+          />
+        );
+      }
+      return (
+        <IndustrialHardware3D
+          position={position}
+          rotation={rotation}
+          domain="crystal"
+          type={type}
+          footprint={effectiveFootprint}
+          value={value}
+          label={label}
+          parameters={enrichedParams}
+          pins={catalogPins}
+          isSelected={isSelected}
+          hoveredPin={hoveredPin}
+          onHoverPin={onHoverPin}
+          onPinClick={onPinClick}
+        />
+      );
+
+    case 'PROTECTION_FUSE_BREAKER':
+      if (isSmd && !upperType.includes('BREAKER')) {
+        return (
+          <SmdDiscrete3D
+            position={position}
+            rotation={rotation}
+            type={type}
+            footprint={effectiveFootprint}
+            value={value}
+            label={label}
+            parameters={enrichedParams}
+            pins={catalogPins}
+            isSelected={isSelected}
+            hoveredPin={hoveredPin}
+            onHoverPin={onHoverPin}
+            onPinClick={onPinClick}
+          />
+        );
+      }
+      return (
+        <IndustrialHardware3D
+          position={position}
+          rotation={rotation}
+          domain="protection"
+          type={type}
+          footprint={effectiveFootprint}
+          value={value}
+          label={label}
+          parameters={enrichedParams}
+          pins={catalogPins}
+          isSelected={isSelected}
+          hoveredPin={hoveredPin}
+          onHoverPin={onHoverPin}
+          onPinClick={onPinClick}
+        />
+      );
+
+    case 'SWITCHGEAR_CONTACTOR':
+      return (
+        <IndustrialHardware3D
+          position={position}
+          rotation={rotation}
+          domain="switchgear"
+          type={type}
+          footprint={effectiveFootprint}
+          value={value}
+          label={label}
+          parameters={enrichedParams}
+          pins={catalogPins}
+          isSelected={isSelected}
+          hoveredPin={hoveredPin}
+          onHoverPin={onHoverPin}
+          onPinClick={onPinClick}
+        />
+      );
+
+    case 'SENSOR_TRANSDUCER':
+      if (isSmd && !fpUpper.includes('MODULE') && !fpUpper.includes('I2C')) {
+        if ((catalogPins?.length || 0) <= 2) {
+          return (
+            <SmdDiscrete3D
+              position={position}
+              rotation={rotation}
+              type={type}
+              footprint={effectiveFootprint || '1206'}
+              value={value}
+              label={label}
+              parameters={enrichedParams}
+              pins={catalogPins}
+              isSelected={isSelected}
+              hoveredPin={hoveredPin}
+              onHoverPin={onHoverPin}
+              onPinClick={onPinClick}
+            />
+          );
+        }
+        return (
+          <SmdIc3D
+            position={position}
+            rotation={rotation}
+            type={type}
+            footprint={effectiveFootprint || 'SOT-23'}
+            value={value}
+            label={label}
+            parameters={enrichedParams}
+            pins={catalogPins}
+            isSelected={isSelected}
+            hoveredPin={hoveredPin}
+            onHoverPin={onHoverPin}
+            onPinClick={onPinClick}
+          />
+        );
+      }
+      if (fpUpper.includes('DIP') && (catalogPins?.length || 0) >= 4) {
+        const isWideOpto = fpUpper.includes('15.24') || fpUpper.includes('600') || fpUpper.includes('DIP-40') || (catalogPins?.length || 0) >= 40;
+        return (
+          <DipPackage3D
+            position={position}
+            rotation={rotation}
+            pinCount={catalogPins!.length}
+            rowPitchMm={isWideOpto ? 7.62 : 3.81}
+            partName={String(catalogItem?.partNumber || value || 'OPTO-IC')}
+            pinNames={Object.fromEntries(catalogPins!.map((p, idx) => [Number(p.id) || idx + 1, p.name || p.id]))}
+            isSelected={isSelected}
+            renderContext={renderContext}
+            hoveredPin={hoveredPin}
+            onHoverPin={onHoverPin}
+            onPinClick={onPinClick}
+          />
+        );
+      }
+      return (
+        <SensorAndPower3D
+          position={position}
+          rotation={rotation}
+          mode="sensor"
+          type={type}
+          footprint={effectiveFootprint}
+          value={value}
+          label={label}
+          parameters={enrichedParams}
+          pins={catalogPins}
+          isSelected={isSelected}
+          hoveredPin={hoveredPin}
+          onHoverPin={onHoverPin}
+          onPinClick={onPinClick}
+        />
+      );
+
+    case 'SOLAR_POWER_SOURCE':
+      return (
+        <SensorAndPower3D
+          position={position}
+          rotation={rotation}
+          mode="solar"
+          type={type}
+          footprint={effectiveFootprint}
+          value={value}
+          label={label}
+          parameters={enrichedParams}
+          pins={catalogPins}
+          isSelected={isSelected}
+          hoveredPin={hoveredPin}
+          onHoverPin={onHoverPin}
+          onPinClick={onPinClick}
+        />
+      );
+
+    case 'SMD_CHIP_IC':
+      return (
+        <SmdIc3D
+          position={position}
+          rotation={rotation}
+          type={type}
+          footprint={effectiveFootprint}
+          value={value}
+          label={label}
+          parameters={enrichedParams}
+          pins={catalogPins}
+          isSelected={isSelected}
+          hoveredPin={hoveredPin}
+          onHoverPin={onHoverPin}
+          onPinClick={onPinClick}
+        />
+      );
+
+    case 'ELECTRIC_MOTOR':
+      return (
+        <IndustrialHardware3D
+          position={position}
+          rotation={rotation}
+          domain="motor"
+          type={type}
+          footprint={effectiveFootprint}
+          value={value}
+          label={label}
+          parameters={enrichedParams}
+          pins={catalogPins}
+          isSelected={isSelected}
+          isSimulating={isSimulating}
+          simState={simState}
+          hoveredPin={hoveredPin}
+          onHoverPin={onHoverPin}
+          onPinClick={onPinClick}
+        />
+      );
+
+    case 'MEASURING_INSTRUMENT':
+      return (
+        <IndustrialHardware3D
+          position={position}
+          rotation={rotation}
+          domain="meter"
+          type={type}
+          footprint={effectiveFootprint}
+          value={value}
+          label={label}
+          parameters={enrichedParams}
+          pins={catalogPins}
+          isSelected={isSelected}
+          hoveredPin={hoveredPin}
+          onHoverPin={onHoverPin}
+          onPinClick={onPinClick}
+        />
+      );
 
     case 'DIP_PACKAGE':
     default: {
-      const catalogItem = COMPONENT_CATALOG.find((c) => c.type === type);
-      const is14or16 = footprint.includes('DIP-14') || footprint.includes('DIP-16');
-      const pinCount = catalogItem?.pins?.length || (is14or16 ? (footprint.includes('DIP-14') ? 14 : 16) : 8);
+      const dipMatch = fpUpper.match(/DIP[-_]?(\d+)/);
+      const is14 = fpUpper.includes('DIP-14') || /74HC(00|02|04|08|10|14|20|32|86)|LM324/i.test(`${upperType} ${tId} ${value}`);
+      const is16 = fpUpper.includes('DIP-16') || /74HC595|CD4017|ULN2003|L293D/i.test(`${upperType} ${tId} ${value}`);
+      const pinCount = catalogPins?.length || (dipMatch ? Number(dipMatch[1]) : is16 ? 16 : is14 ? 14 : 8);
 
+      const icHint = `${upperType} ${tId} ${value} ${label} ${(catalogItem as { partNumber?: string } | undefined)?.partNumber || ''}`.toUpperCase();
       const partName = String(
         parameters.ic ||
+          parameters.partNumber ||
+          (catalogItem as { partNumber?: string } | undefined)?.partNumber ||
           value ||
-          label ||
-          (type.includes('555') ? 'NE555P' : type.includes('358') ? 'LM358' : type.includes('741') ? 'LM741' : 'DIP-IC')
+          (icHint.includes('74HC32')
+            ? '74HC32'
+            : icHint.includes('74HC00')
+            ? '74HC00'
+            : icHint.includes('74HC02')
+            ? '74HC02'
+            : icHint.includes('74HC04')
+            ? '74HC04'
+            : icHint.includes('74HC08')
+            ? '74HC08'
+            : icHint.includes('74HC14')
+            ? '74HC14'
+            : icHint.includes('74HC86')
+            ? '74HC86'
+            : icHint.includes('74HC595')
+            ? '74HC595'
+            : icHint.includes('CD4017')
+            ? 'CD4017'
+            : icHint.includes('ULN2003')
+            ? 'ULN2003A'
+            : icHint.includes('L293')
+            ? 'L293D'
+            : icHint.includes('LM324')
+            ? 'LM324'
+            : type.includes('555')
+            ? 'NE555P'
+            : type.includes('358')
+            ? 'LM358'
+            : type.includes('741')
+            ? 'LM741'
+            : label || 'DIP-IC')
       );
 
-      const opampPins: Record<number, string> | undefined =
-        type.includes('LM358')
+      let opampPins: Record<number, string> | undefined =
+        icHint.includes('LM358')
           ? { 1: 'OUT1', 2: 'IN1-', 3: 'IN1+', 4: 'GND', 5: 'IN2+', 6: 'IN2-', 7: 'OUT2', 8: 'VCC' }
-          : type.includes('LM741')
+          : icHint.includes('LM741')
           ? { 1: 'OFST1', 2: 'IN-', 3: 'IN+', 4: 'V-', 5: 'OFST2', 6: 'OUT', 7: 'V+', 8: 'NC' }
+          : icHint.includes('74HC00') || icHint.includes('74HC08') || icHint.includes('74HC32') || icHint.includes('74HC86')
+          ? { 1: '1A', 2: '1B', 3: '1Y', 4: '2A', 5: '2B', 6: '2Y', 7: 'GND', 8: '3Y', 9: '3A', 10: '3B', 11: '4Y', 12: '4A', 13: '4B', 14: 'VCC' }
+          : icHint.includes('74HC02')
+          ? { 1: '1Y', 2: '1A', 3: '1B', 4: '2Y', 5: '2A', 6: '2B', 7: 'GND', 8: '3A', 9: '3B', 10: '3Y', 11: '4A', 12: '4B', 13: '4Y', 14: 'VCC' }
+          : icHint.includes('74HC04') || icHint.includes('74HC14')
+          ? { 1: '1A', 2: '1Y', 3: '2A', 4: '2Y', 5: '3A', 6: '3Y', 7: 'GND', 8: '4Y', 9: '4A', 10: '5Y', 11: '5A', 12: '6Y', 13: '6A', 14: 'VCC' }
+          : icHint.includes('LM324')
+          ? { 1: '1OUT', 2: '1IN-', 3: '1IN+', 4: 'VCC', 5: '2IN+', 6: '2IN-', 7: '2OUT', 8: '3OUT', 9: '3IN-', 10: '3IN+', 11: 'GND', 12: '4IN+', 13: '4IN-', 14: '4OUT' }
+          : icHint.includes('595')
+          ? { 1: 'QB', 2: 'QC', 3: 'QD', 4: 'QE', 5: 'QF', 6: 'QG', 7: 'QH', 8: 'GND', 9: "QH'", 10: '~SRCLR', 11: 'SRCLK', 12: 'RCLK', 13: '~OE', 14: 'SER', 15: 'QA', 16: 'VCC' }
+          : icHint.includes('4017')
+          ? { 1: 'Q5', 2: 'Q1', 3: 'Q0', 4: 'Q2', 5: 'Q6', 6: 'Q7', 7: 'Q3', 8: 'GND', 9: 'Q8', 10: 'Q4', 11: 'Q9', 12: 'CO', 13: '~EN', 14: 'CLK', 15: 'RST', 16: 'VDD' }
+          : icHint.includes('2003')
+          ? { 1: '1B', 2: '2B', 3: '3B', 4: '4B', 5: '5B', 6: '6B', 7: '7B', 8: 'COM_E', 9: 'COM_K', 10: '7C', 11: '6C', 12: '5C', 13: '4C', 14: '3C', 15: '2C', 16: '1C' }
+          : icHint.includes('293')
+          ? { 1: '1,2EN', 2: '1A', 3: '1Y', 4: 'GND', 5: 'GND', 6: '2Y', 7: '2A', 8: 'VCC2', 9: '3,4EN', 10: '3A', 11: '3Y', 12: 'GND', 13: 'GND', 14: '4Y', 15: '4A', 16: 'VCC1' }
           : undefined;
+      if (!opampPins && catalogPins?.length) {
+        opampPins = Object.fromEntries(catalogPins.map((p, idx) => [Number(p.id) || idx + 1, p.name || p.id]));
+      }
+
+      const isWideDip =
+        fpUpper.includes('15.24') ||
+        fpUpper.includes('600') ||
+        fpUpper.includes('DIP-40') ||
+        pinCount >= 40 ||
+        (fpUpper.includes('DIP-28') && !fpUpper.includes('7.62') && upperType.includes('MCU'));
 
       return (
         <DipPackage3D
           position={position}
           rotation={rotation}
           pinCount={pinCount}
+          rowPitchMm={isWideDip ? 7.62 : 3.81}
           partName={partName}
           pinNames={opampPins}
           isBurned={isBurned}

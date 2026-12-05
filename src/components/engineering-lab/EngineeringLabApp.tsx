@@ -234,7 +234,12 @@ export function EngineeringLabApp() {
           schematicRealCompIds.size === pcbCompIds.size &&
           [...schematicRealCompIds].every((id) => pcbCompIds.has(id));
 
-        if (!idsMatch) {
+        const hasMissingTracks =
+          prev.wires.length > 0 &&
+          prev.components.filter((c) => !c.type?.toUpperCase().includes('GND') && !c.type?.toUpperCase().includes('VCC')).length >= 2 &&
+          (!prev.pcb.tracks || prev.pcb.tracks.length === 0);
+
+        if (!idsMatch || hasMissingTracks) {
           const updatedPcb = PcbGenerator.generatePcbFromSchematic(
             prev.components,
             prev.wires,
@@ -258,9 +263,11 @@ export function EngineeringLabApp() {
     }
   }, []);
 
-  // Undo / Redo Stacks (Capped at 50 steps)
+  // Undo / Redo Stacks (Capped at 50 steps) with StrictMode-safe refs
   const [undoStack, setUndoStack] = useState<EngineeringProject[]>([]);
   const [redoStack, setRedoStack] = useState<EngineeringProject[]>([]);
+  const undoStackRef = useRef<EngineeringProject[]>([]);
+  const redoStackRef = useRef<EngineeringProject[]>([]);
 
   // Selection
   const [selectedCompId, setSelectedCompId] = useState<string | null>(null);
@@ -408,6 +415,7 @@ export function EngineeringLabApp() {
   const [wireCurrents, setWireCurrents] = useState<Record<string, number>>({});
   const [waveformData, setWaveformData] = useState<Record<string, SimulationWaveformPoint[]>>({});
   const [activeFaults, setActiveFaults] = useState<SolverStepResult['faults']>([]);
+  const [isFaultLocked, setIsFaultLocked] = useState(false);
 
   // Schematic Editor Interactive Placement Ghost State
   const [editorPlacingComponent, setEditorPlacingComponent] = useState<CircuitComponent | null>(null);
@@ -420,22 +428,33 @@ export function EngineeringLabApp() {
   const mcuRef = useRef<VirtualMcuRuntime>(new VirtualMcuRuntime());
   const firmwareRef = useRef(project.firmware);
   const notifiedFaultsRef = useRef<Set<string>>(new Set());
+  const isFaultLockedRef = useRef(false);
 
   useEffect(() => {
     firmwareRef.current = project.firmware;
   }, [project.firmware]);
 
-  // Reset all component electrical faults, burned states, and thermal stress
-  const handleResetFaults = useCallback(() => {
-    solverRef.current.resetBurntComponents();
+  const clearStaleFaultLock = useCallback((stripComponentFaults: boolean = false) => {
+    isFaultLockedRef.current = false;
+    setIsFaultLocked(false);
+    solverRef.current.reset();
+    mcuRef.current.resume();
     notifiedFaultsRef.current.clear();
     setActiveFaults([]);
+    setWireCurrents({});
     setSimStates((prevStates) => {
       const resetStates = { ...prevStates };
       Object.keys(resetStates).forEach((k) => {
         if (resetStates[k]) {
           resetStates[k] = {
             ...resetStates[k],
+            voltage: 0,
+            current: 0,
+            on: false,
+            brightness: 0,
+            onRed: false,
+            onGreen: false,
+            onBlue: false,
             status: 'NORMAL',
             faultState: 'NORMAL',
             burned: false,
@@ -447,35 +466,53 @@ export function EngineeringLabApp() {
       });
       return resetStates;
     });
-    setProject((prev) => ({
-      ...prev,
-      components: prev.components.map((c) => {
-        if (!c.state) return c;
-        return {
-          ...c,
-          state: {
-            ...c.state,
-            faultState: 'NORMAL',
-            status: 'NORMAL',
-            burned: false,
-            isBurnedOut: false,
-            thermalStress: 0,
-            fault: undefined,
-          },
-        };
-      }),
-    }));
-    toast.success('Faults cleared & circuit components restored to normal');
+    if (stripComponentFaults) {
+      setProject((prev) => ({
+        ...prev,
+        components: prev.components.map((c) => {
+          if (!c.state) return c;
+          return {
+            ...c,
+            state: {
+              ...c.state,
+              faultState: 'NORMAL',
+              status: 'NORMAL',
+              burned: false,
+              isBurnedOut: false,
+              thermalStress: 0,
+              fault: undefined,
+            },
+          };
+        }),
+      }));
+    }
   }, []);
 
-  // Toggle simulation with automatic fault reset on simulation start/restart
+  // Reset all component electrical faults, burned states, and unlock MCU/simulation
+  const handleResetFaults = useCallback(() => {
+    clearStaleFaultLock(true);
+    setIsSimulating(true);
+    toast.success('Faults cleared & circuit components restored to normal');
+  }, [clearStaleFaultLock]);
+
+  // Toggle simulation with fault-latch protection (must Reset & fix circuit before re-running after burnout/overload)
   const handleToggleSimulation = useCallback(() => {
+    if (!isSimulating && isFaultLockedRef.current) {
+      toast.error('Fault latched! Fix the circuit overload/error and click "Reset & Unlock" before restarting.', {
+        action: { label: 'Reset & Unlock', onClick: handleResetFaults },
+      });
+      return;
+    }
     setIsSimulating((prev) => {
       const next = !prev;
       if (next) {
-        // Automatically reset faultState, isBurnedOut, and thermalStress for ALL components on simulation restart
+        // Automatically reset faultState, isBurnedOut, thermalStress & unlock MCU on simulation restart
+        isFaultLockedRef.current = false;
+        setIsFaultLocked(false);
         solverRef.current.resetBurntComponents();
+        mcuRef.current.resume();
         notifiedFaultsRef.current.clear();
+        setActiveFaults([]);
         setSimStates((prevStates) => {
           const resetStates = { ...prevStates };
           Object.keys(resetStates).forEach((k) => {
@@ -531,46 +568,90 @@ export function EngineeringLabApp() {
       }
       return next;
     });
-  }, []);
+  }, [isSimulating, handleResetFaults]);
 
   // Save current project state to Undo stack before changes (capped at 50 steps)
   const recordHistory = useCallback(() => {
-    setUndoStack((prev) => [...prev.slice(-49), JSON.parse(JSON.stringify(projectRef.current))]);
+    const snapshot = JSON.parse(JSON.stringify(projectRef.current)) as EngineeringProject;
+    const nextUndo = [...undoStackRef.current.slice(-49), snapshot];
+    undoStackRef.current = nextUndo;
+    redoStackRef.current = [];
+    setUndoStack(nextUndo);
     setRedoStack([]);
     setHasUnsavedChanges(true);
   }, []);
 
-  // Reliable Undo action
+  // Reliable Undo action (StrictMode-pure, auto-recovers fault/burn latch when reverting faulty circuit edits)
   const handleUndo = useCallback(() => {
-    setUndoStack((prevUndo) => {
-      if (prevUndo.length === 0) return prevUndo;
-      const previous = prevUndo[prevUndo.length - 1];
-      const newUndo = prevUndo.slice(0, prevUndo.length - 1);
-      setRedoStack((prevRedo) => [...prevRedo.slice(-49), JSON.parse(JSON.stringify(projectRef.current))]);
-      setProject(previous);
-      setHasUnsavedChanges(true);
-      setSelectedCompId(null);
-      setSelectedWireId(null);
-      toast.info('Reverted previous change (Undo)');
-      return newUndo;
-    });
-  }, []);
+    const prevUndo = undoStackRef.current;
+    if (prevUndo.length === 0) return;
+    const previous = prevUndo[prevUndo.length - 1];
+    const newUndo = prevUndo.slice(0, prevUndo.length - 1);
+    const currentClone = JSON.parse(JSON.stringify(projectRef.current)) as EngineeringProject;
+    const newRedo = [...redoStackRef.current.slice(-49), currentClone];
 
-  // Reliable Redo action
+    undoStackRef.current = newUndo;
+    redoStackRef.current = newRedo;
+    setUndoStack(newUndo);
+    setRedoStack(newRedo);
+
+    const sanitizedPrev: EngineeringProject = {
+      ...previous,
+      components: previous.components.map((c) =>
+        c.state
+          ? {
+              ...c,
+              state: {
+                ...c.state,
+                faultState: 'NORMAL',
+                status: 'NORMAL',
+                burned: false,
+                isBurnedOut: false,
+                thermalStress: 0,
+                fault: undefined,
+              },
+            }
+          : c
+      ),
+    };
+    projectRef.current = sanitizedPrev;
+    setProject(sanitizedPrev);
+    solverRef.current.resetBurntComponents();
+    if (isFaultLockedRef.current || notifiedFaultsRef.current.size > 0) {
+      clearStaleFaultLock(false);
+      setIsSimulating(true);
+    }
+    setHasUnsavedChanges(true);
+    setSelectedCompId(null);
+    setSelectedWireId(null);
+    toast.info('Reverted previous change (Undo)');
+  }, [clearStaleFaultLock]);
+
+  // Reliable Redo action (StrictMode-pure, syncs fault recovery state cleanly)
   const handleRedo = useCallback(() => {
-    setRedoStack((prevRedo) => {
-      if (prevRedo.length === 0) return prevRedo;
-      const next = prevRedo[prevRedo.length - 1];
-      const newRedo = prevRedo.slice(0, prevRedo.length - 1);
-      setUndoStack((prevUndo) => [...prevUndo.slice(-49), JSON.parse(JSON.stringify(projectRef.current))]);
-      setProject(next);
-      setHasUnsavedChanges(true);
-      setSelectedCompId(null);
-      setSelectedWireId(null);
-      toast.info('Re-applied change (Redo)');
-      return newRedo;
-    });
-  }, []);
+    const prevRedo = redoStackRef.current;
+    if (prevRedo.length === 0) return;
+    const next = prevRedo[prevRedo.length - 1];
+    const newRedo = prevRedo.slice(0, prevRedo.length - 1);
+    const currentClone = JSON.parse(JSON.stringify(projectRef.current)) as EngineeringProject;
+    const newUndo = [...undoStackRef.current.slice(-49), currentClone];
+
+    redoStackRef.current = newRedo;
+    undoStackRef.current = newUndo;
+    setRedoStack(newRedo);
+    setUndoStack(newUndo);
+
+    projectRef.current = next;
+    setProject(next);
+    solverRef.current.resetBurntComponents();
+    if (isFaultLockedRef.current || notifiedFaultsRef.current.size > 0) {
+      clearStaleFaultLock(false);
+    }
+    setHasUnsavedChanges(true);
+    setSelectedCompId(null);
+    setSelectedWireId(null);
+    toast.info('Re-applied change (Redo)');
+  }, [clearStaleFaultLock]);
 
   // Reset to Blank Project
   const handleNewBlankProject = useCallback(() => {
@@ -605,6 +686,7 @@ export function EngineeringLabApp() {
     solverRef.current.reset();
     mcuRef.current.resetGpio();
     clearUserExplicitProject(currentUserId);
+    try { localStorage.removeItem('ei_house_virtual3d_project'); } catch {}
     setHasUnsavedChanges(false);
     toast.success('Started fresh with a new blank project');
   }, [recordHistory, currentUserId]);
@@ -617,6 +699,7 @@ export function EngineeringLabApp() {
     setSelectedWireId(null);
     solverRef.current.reset();
     mcuRef.current.resetGpio();
+    try { localStorage.removeItem('ei_house_virtual3d_project'); } catch {}
     setHasUnsavedChanges(true);
     toast.success('Loaded NE555 Astable Demo Template');
   }, [recordHistory]);
@@ -625,6 +708,14 @@ export function EngineeringLabApp() {
   // SECTION 12: 1:1 REAL-TIME SIMULATION TIMESTEP ACCUMULATOR
   // ----------------------------------------------------------------
   useEffect(() => {
+    if (!isSimulating) {
+      if (!isFaultLockedRef.current) {
+        setSimStates({});
+        setWireCurrents({});
+      }
+      return;
+    }
+
     let animId: number;
     let lastUiUpdate = performance.now();
     let lastSerialFlush = performance.now();
@@ -633,12 +724,29 @@ export function EngineeringLabApp() {
     let lastNodeVoltages: Record<string, number> = {};
     const pendingSerialLines: string[] = [];
 
+    // Synchronous zero-delay initial re-solve so wire disconnects/rewires cut open-circuit power in 0ms
+    if (!isFaultLockedRef.current) {
+      const immRes = solverRef.current.step(
+        project.components,
+        project.wires,
+        0.0001,
+        1.0,
+        project.instruments,
+        mcuRef.current.getGpioState()
+      );
+      lastNodeVoltages = immRes.nodeVoltages || {};
+      setSimStates(immRes.componentStates);
+      setWireCurrents(immRes.wireCurrents || {});
+      setWaveformData(immRes.waveformData);
+      setSimTime(solverRef.current.getCurrentTime());
+    }
+
     const loop = () => {
       const now = performance.now();
       const realDt = Math.min((now - lastFrameTime) / 1000, 0.05); // Cap at 50ms to prevent spiral of death
       lastFrameTime = now;
 
-      if (isSimulating && typeof document !== 'undefined' && document.visibilityState !== 'hidden') {
+      if (isSimulating && !isFaultLockedRef.current && typeof document !== 'undefined' && document.visibilityState !== 'hidden') {
         const curFirmware = firmwareRef.current;
         let currentGpioStates: Record<string | number, GpioState> | undefined = undefined;
 
@@ -677,6 +785,7 @@ export function EngineeringLabApp() {
             humidityPercent: Number(dhtComp?.parameters?.humidityPercent ?? 45.0),
             lightLux: Number(ldrComp?.parameters?.lightLux ?? 350.0),
             isPowered: Boolean(mcuComp?.parameters?.usbPlugged !== false || mcuComp?.parameters?.dcJackPlugged === true),
+            isFaultLocked: isFaultLockedRef.current,
             pinVoltages,
           });
 
@@ -684,6 +793,18 @@ export function EngineeringLabApp() {
 
           if (mcuRes.serialLines.length > 0) {
             pendingSerialLines.push(...mcuRes.serialLines);
+          }
+
+          if (mcuRes.executionError) {
+            isFaultLockedRef.current = true;
+            setIsFaultLocked(true);
+            mcuRef.current.pause();
+            setIsSimulating(false);
+            toast.error(`MCU Fault: ${mcuRes.executionError}`, {
+              id: 'mcu-exec-fault',
+              duration: 7000,
+              action: { label: 'Reset & Unlock', onClick: handleResetFaults },
+            });
           }
         }
 
@@ -720,18 +841,41 @@ export function EngineeringLabApp() {
           stepCount++;
         }
 
-        // Fire toast alerts for new component electrical burnout / damage faults
+        // HALT & latch fault lock on overload / component burnout until explicit Reset & fix
+        let hasLatchedFault = false;
         if (result && result.faults && result.faults.length > 0) {
+          hasLatchedFault = true;
+          isFaultLockedRef.current = true;
+          setIsFaultLocked(true);
+          mcuRef.current.pause();
+          setIsSimulating(false);
           setActiveFaults(result.faults);
+          setWireCurrents({});
+          // Shut off all active load glow/drive on fault halt while preserving BURNED fault status
+          Object.keys(result.componentStates).forEach((k) => {
+            const st = result.componentStates[k];
+            if (st) {
+              result.componentStates[k] = {
+                ...st,
+                voltage: 0,
+                current: 0,
+                on: false,
+                brightness: 0,
+                onRed: false,
+                onGreen: false,
+                onBlue: false,
+              };
+            }
+          });
           result.faults.forEach((fault) => {
             const faultKey = `${fault.compId}:${fault.type}`;
             if (!notifiedFaultsRef.current.has(faultKey)) {
               notifiedFaultsRef.current.add(faultKey);
               toast.error(fault.message, {
                 id: 'fault-' + fault.compId,
-                duration: 6000,
+                duration: 7000,
                 action: {
-                  label: 'Reset Faults',
+                  label: 'Reset & Unlock',
                   onClick: handleResetFaults,
                 },
               });
@@ -739,27 +883,33 @@ export function EngineeringLabApp() {
           });
         }
 
-        // Throttle UI commits to ~30 FPS to prevent memory churn and high CPU usage
-        if (result && now - lastUiUpdate >= 33) {
+        // Throttle UI commits to ~30 FPS to prevent memory churn and high CPU usage (always flush immediately on fault latch)
+        if (result && (hasLatchedFault || now - lastUiUpdate >= 33)) {
           lastUiUpdate = now;
           setSimStates(result.componentStates);
-          setWireCurrents(result.wireCurrents || {});
+          if (!hasLatchedFault) {
+            setWireCurrents(result.wireCurrents || {});
+          }
           setWaveformData(result.waveformData);
           setSimTime(solver.getCurrentTime());
         }
 
-        // Throttle serial log update to every 150ms to keep 60 FPS buttery smooth
-        if (pendingSerialLines.length > 0 && now - lastSerialFlush >= 150) {
+        // Throttle serial & GPIO snapshot updates to every 150ms to keep 60 FPS buttery smooth
+        if ((pendingSerialLines.length > 0 || curFirmware.isRunning) && now - lastSerialFlush >= 150) {
           lastSerialFlush = now;
           const linesToCommit = pendingSerialLines.splice(0, pendingSerialLines.length);
-          setProject((prev) => ({
-            ...prev,
-            firmware: {
-              ...prev.firmware,
-              serialLog: [...prev.firmware.serialLog, ...linesToCommit].slice(-100),
-              gpioStates: currentGpioStates || mcuRef.current.getGpioState(),
-            },
-          }));
+          const nextGpio = currentGpioStates || mcuRef.current.getGpioState();
+          const gpioChanged = JSON.stringify(nextGpio) !== JSON.stringify(curFirmware.gpioStates || {});
+          if (linesToCommit.length > 0 || gpioChanged) {
+            setProject((prev) => ({
+              ...prev,
+              firmware: {
+                ...prev.firmware,
+                serialLog: linesToCommit.length > 0 ? [...prev.firmware.serialLog, ...linesToCommit].slice(-100) : prev.firmware.serialLog,
+                gpioStates: nextGpio,
+              },
+            }));
+          }
         }
       }
 
@@ -773,17 +923,28 @@ export function EngineeringLabApp() {
   // Schematic topology signature to only trigger PCB re-sync when schematic netlist truly changes
   const lastSchematicSigRef = useRef<string>('');
   const currentSchematicSig = useMemo(() => {
-    const cSig = project.components.map((c) => `${c.id}:${c.type}:${c.x}:${c.y}`).join(';');
-    const wSig = project.wires.map((w) => `${w.id}:${w.fromCompId}:${w.fromPinId}-${w.toCompId}:${w.toPinId}`).join(';');
+    const cSig = project.components
+      .map((c) => `${c.id}:${c.type}:${c.designator || ''}:${c.x}:${c.y}:${c.rotation ?? 0}:${Boolean(c.mirrored)}:${c.label || ''}:${c.value || ''}:${c.footprint || ''}:${String(c.parameters?.packageType || '')}:${String(c.parameters?.mountingType || '')}:${String(c.parameters?.commonType || '')}:${c.pins?.length ?? 0}`)
+      .join(';');
+    const wSig = project.wires
+      .map((w) => `${w.id}:${w.fromCompId}:${w.fromPinId}-${w.toCompId}:${w.toPinId}:${w.netName || ''}:${w.tappedWireId || ''}`)
+      .join(';');
     return `${cSig}#${wSig}`;
   }, [project.components, project.wires]);
 
   useEffect(() => {
     if (lastSchematicSigRef.current === '') {
       lastSchematicSigRef.current = currentSchematicSig;
-      return;
-    }
-    if (lastSchematicSigRef.current === currentSchematicSig) {
+      const hasPhysicalComps = project.components.some(
+        (c) => c.type !== 'GROUND' && c.type !== 'VCC' && c.type !== 'EARTH_PE' && !c.id.toLowerCase().startsWith('gnd')
+      );
+      const pcbNeedsSync =
+        hasPhysicalComps &&
+        ((project.pcb?.pads?.length || 0) === 0 || (project.wires.length > 0 && (project.pcb?.tracks?.length || 0) === 0));
+      if (!pcbNeedsSync) {
+        return;
+      }
+    } else if (lastSchematicSigRef.current === currentSchematicSig) {
       return;
     }
     lastSchematicSigRef.current = currentSchematicSig;
@@ -810,11 +971,17 @@ export function EngineeringLabApp() {
       components: [...prev.components, newComp],
     }));
     setSelectedCompId(newComp.id);
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      setIsBrowserOpen(false);
+    }
     toast.success(`Added ${newComp.label}`);
   };
 
   const handleUpdateComponent = (updated: CircuitComponent) => {
     recordHistory();
+    if (isFaultLockedRef.current || (activeFaults?.length ?? 0) > 0) {
+      clearStaleFaultLock(false);
+    }
     setProject((prev) => ({
       ...prev,
       components: prev.components.map((c) => (c.id === updated.id ? updated : c)),
@@ -860,6 +1027,9 @@ export function EngineeringLabApp() {
 
   const handleDeleteComponent = useCallback((id: string) => {
     recordHistory();
+    if (isFaultLockedRef.current || notifiedFaultsRef.current.size > 0) {
+      clearStaleFaultLock(false);
+    }
     setProject((prev) => ({
       ...prev,
       components: prev.components.filter((c) => c.id !== id),
@@ -867,7 +1037,7 @@ export function EngineeringLabApp() {
     }));
     setSelectedCompId((prev) => (prev === id ? null : prev));
     toast.info('Component deleted');
-  }, [recordHistory]);
+  }, [recordHistory, clearStaleFaultLock]);
 
   // Component Clipboard state for Copy/Paste & Duplicate
   const [componentClipboard, setComponentClipboard] = useState<CircuitComponent | null>(null);
@@ -940,6 +1110,9 @@ export function EngineeringLabApp() {
 
   const handleBatchDelete = (compIds: string[], wireIds: string[]) => {
     recordHistory();
+    if (isFaultLockedRef.current || (activeFaults?.length ?? 0) > 0) {
+      clearStaleFaultLock(false);
+    }
     const compIdSet = new Set(compIds);
     const wireIdSet = new Set(wireIds);
     setProject((prev) => ({
@@ -968,6 +1141,9 @@ export function EngineeringLabApp() {
   // ----------------------------------------------------------------
   const handleAddWire = (wire: Omit<CircuitWire, 'id'> & { id?: string }) => {
     recordHistory();
+    if (isFaultLockedRef.current || (activeFaults?.length ?? 0) > 0) {
+      clearStaleFaultLock(false);
+    }
     const newWire: CircuitWire = {
       ...wire,
       id: wire.id || `w_${Math.random().toString(36).substring(2, 9)}`,
@@ -980,6 +1156,9 @@ export function EngineeringLabApp() {
 
   const handleDeleteWire = (wireId: string) => {
     recordHistory();
+    if (isFaultLockedRef.current || (activeFaults?.length ?? 0) > 0) {
+      clearStaleFaultLock(false);
+    }
     setProject((prev) => ({
       ...prev,
       wires: prev.wires
@@ -994,6 +1173,9 @@ export function EngineeringLabApp() {
 
   const handleDisconnectWire = (wireId: string) => {
     recordHistory();
+    if (isFaultLockedRef.current || (activeFaults?.length ?? 0) > 0) {
+      clearStaleFaultLock(false);
+    }
     setProject((prev) => ({
       ...prev,
       wires: prev.wires
@@ -1008,6 +1190,9 @@ export function EngineeringLabApp() {
 
   const handleDisconnectWireEndpoint = (wireId: string, endpoint: 'start' | 'end') => {
     recordHistory();
+    if (isFaultLockedRef.current || (activeFaults?.length ?? 0) > 0) {
+      clearStaleFaultLock(false);
+    }
     setProject((prev) => ({
       ...prev,
       wires: prev.wires.filter((w) => w.id !== wireId),
@@ -1052,6 +1237,7 @@ export function EngineeringLabApp() {
           setSelectedWireId(null);
           solverRef.current.reset();
           mcuRef.current.resetGpio();
+          try { localStorage.removeItem('ei_house_virtual3d_project'); } catch {}
           setHasUnsavedChanges(false);
           saveUserExplicitProject(currentUserId, loaded);
           toast.success(`Imported project "${loaded.title || file.name}"`);
@@ -1082,6 +1268,7 @@ export function EngineeringLabApp() {
     setSelectedCompId(null);
     solverRef.current.reset();
     mcuRef.current.resetGpio();
+    try { localStorage.removeItem('ei_house_virtual3d_project'); } catch {}
     toast.success(`Loaded Experiment: "${exp.title}"`);
   };
 
@@ -1189,6 +1376,7 @@ export function EngineeringLabApp() {
         isSimulating={isSimulating}
         onToggleSimulation={handleToggleSimulation}
         onResetSimulation={() => {
+          solverRef.current.reset();
           handleResetFaults();
           mcuRef.current.resetGpio();
           setSimTime(0);
@@ -1245,11 +1433,11 @@ export function EngineeringLabApp() {
 
             <main className="flex-1 min-h-0 min-w-0 h-full relative overflow-hidden">
               {/* Circuit Overload / Component Burnout Alert Banner (Positioned Below Floating Toolbar) */}
-              {Object.values(simStates).some((s) => s.status === 'BURNED' || s.burned || s.isBurnedOut) && (
+              {(isFaultLocked || Object.values(simStates).some((s) => s.status === 'BURNED' || s.burned || s.isBurnedOut)) && (
                 <div className="absolute top-[72px] left-1/2 -translate-x-1/2 z-40 bg-rose-950/95 border border-rose-500 text-rose-200 px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-3 font-mono text-xs backdrop-blur animate-in fade-in slide-in-from-top-2 duration-200 max-w-2xl w-[calc(100%-1.5rem)]">
                   <span className="font-bold text-rose-400 flex items-center gap-1.5 shrink-0">
                     <span>💥</span>
-                    <span>CIRCUIT FAULT:</span>
+                    <span>{isFaultLocked ? 'MCU/SIM LOCKED · FAULT:' : 'CIRCUIT FAULT:'}</span>
                   </span>
                   <span
                     className="text-rose-100 flex-1 truncate"
@@ -1264,7 +1452,7 @@ export function EngineeringLabApp() {
                     className="px-3 py-1 bg-rose-800 hover:bg-rose-700 text-white font-bold rounded-lg cursor-pointer transition-colors shrink-0 shadow flex items-center gap-1.5"
                   >
                     <span>↺</span>
-                    <span>Reset Faults</span>
+                    <span>{isFaultLocked ? 'Reset & Unlock' : 'Reset Faults'}</span>
                   </button>
                 </div>
               )}
@@ -1305,6 +1493,7 @@ export function EngineeringLabApp() {
                   }));
                   setSelectedCompId(null);
                   setSelectedWireId(null);
+                  try { localStorage.removeItem('ei_house_virtual3d_project'); } catch {}
                   toast.success('Schematic sheet cleared (Undo with Ctrl+Z)');
                 }}
                 isSimulating={isSimulating}
@@ -1315,6 +1504,7 @@ export function EngineeringLabApp() {
                 onPasteComponent={handlePasteComponent}
                 projectTitle={project.title}
                 onAddComponent={handleAddComponent}
+                onBeforeDragMove={recordHistory}
                 onBatchUpdatePositions={handleBatchUpdatePositions}
                 onBatchDelete={handleBatchDelete}
                 onAutoAnnotate={handleAutoAnnotate}
@@ -1415,11 +1605,11 @@ export function EngineeringLabApp() {
 
             <div className="flex-1 h-full w-full relative overflow-hidden min-w-0">
               {/* Circuit Overload / Electrical Fault Alert Banner (3D Studio) */}
-              {(Object.values(simStates).some((s) => s.status === 'BURNED' || s.burned || s.isBurnedOut) || (activeFaults && activeFaults.length > 0)) && (
+              {(isFaultLocked || Object.values(simStates).some((s) => s.status === 'BURNED' || s.burned || s.isBurnedOut) || (activeFaults && activeFaults.length > 0)) && (
                 <div className="absolute top-[72px] left-1/2 -translate-x-1/2 z-40 bg-rose-950/95 border border-rose-500 text-rose-200 px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-3 font-mono text-xs backdrop-blur animate-in fade-in slide-in-from-top-2 duration-200 max-w-2xl w-[calc(100%-1.5rem)]">
                   <span className="font-bold text-rose-400 flex items-center gap-1.5 shrink-0">
                     <span>💥</span>
-                    <span>CIRCUIT FAULT:</span>
+                    <span>{isFaultLocked ? 'MCU/SIM LOCKED · FAULT:' : 'CIRCUIT FAULT:'}</span>
                   </span>
                   <span
                     className="text-rose-100 flex-1 truncate"
@@ -1437,7 +1627,7 @@ export function EngineeringLabApp() {
                     className="px-3 py-1 bg-rose-800 hover:bg-rose-700 text-white font-bold rounded-lg cursor-pointer transition-colors shrink-0 shadow flex items-center gap-1.5"
                   >
                     <span>↺</span>
-                    <span>Reset Faults</span>
+                    <span>{isFaultLocked ? 'Reset & Unlock' : 'Reset Faults'}</span>
                   </button>
                 </div>
               )}
@@ -1466,6 +1656,22 @@ export function EngineeringLabApp() {
                 onAddWire={handleAddWire}
                 onDeleteWire={handleDeleteWire}
                 onDisconnectWire={handleDisconnectWire}
+                onRecordHistory={recordHistory}
+                onSyncProjectSnapshot={(nextComps, nextWires, skipHistory = false) => {
+                  if (!skipHistory) {
+                    recordHistory();
+                  } else {
+                    setHasUnsavedChanges(true);
+                  }
+                  if (isFaultLockedRef.current || (activeFaults?.length ?? 0) > 0 || notifiedFaultsRef.current.size > 0) {
+                    clearStaleFaultLock(false);
+                  }
+                  setProject((prev) => ({
+                    ...prev,
+                    components: nextComps,
+                    wires: nextWires,
+                  }));
+                }}
                 isSimulating={isSimulating}
                 simulationStates={simStates}
                 wireCurrents={wireCurrents}
@@ -1527,6 +1733,9 @@ export function EngineeringLabApp() {
             <ComponentBrowser
               onAddComponent={(comp) => {
                 setEditorPlacingComponent(comp);
+                if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+                  setIsBrowserOpen(false);
+                }
               }}
               existingComponents={project.components}
               isOpen={isBrowserOpen}
@@ -1562,16 +1771,17 @@ export function EngineeringLabApp() {
                 onDeleteComponent={handleDeleteComponent}
                 onAddWire={handleAddWire}
                 onDeleteWire={handleDeleteWire}
-                onUpdateComponents={(comps) => {
-                  recordHistory();
+                onUpdateComponents={(comps, skipHistory = false) => {
+                  if (!skipHistory) recordHistory();
+                  else setHasUnsavedChanges(true);
                   setProject((prev) => ({ ...prev, components: comps }));
-                  setHasUnsavedChanges(true);
                 }}
-                onUpdateWires={(wires) => {
-                  recordHistory();
+                onUpdateWires={(wires, skipHistory = false) => {
+                  if (!skipHistory) recordHistory();
+                  else setHasUnsavedChanges(true);
                   setProject((prev) => ({ ...prev, wires }));
-                  setHasUnsavedChanges(true);
                 }}
+                onBeforeDragMove={recordHistory}
                 onUndo={handleUndo}
                 onRedo={handleRedo}
                 canUndo={undoStack.length > 0}
@@ -1579,6 +1789,8 @@ export function EngineeringLabApp() {
                 onExportProject={handleExportProject}
                 onTriggerImport={triggerProjectImport}
                 onSaveProject={handleSaveProject}
+                isSimulating={isSimulating}
+                simulationStates={simStates}
               />
             </main>
 

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useMemo , useEffect } from 'react';
 import * as THREE from 'three';
 
 export interface HcSr04_3DProps {
@@ -74,6 +74,12 @@ export function HcSr04_3D({
     };
   }, [isSelected]);
 
+  useEffect(() => {
+    return () => {
+      Object.values(materials).forEach((m) => m.dispose());
+    };
+  }, [materials]);
+
   // Silkscreen texture with "HC-SR04" and pin labels "VCC TRIG ECHO GND"
   const silkscreenTexture = useMemo(() => {
     if (typeof document === 'undefined') return null;
@@ -109,6 +115,12 @@ export function HcSr04_3D({
     texture.needsUpdate = true;
     return texture;
   }, []);
+
+  useEffect(() => {
+    return () => {
+      silkscreenTexture?.dispose();
+    };
+  }, [silkscreenTexture]);
 
   const pins = [
     { name: 'VCC', aliases: ['vcc', '1', '5v', 'power'], x: -3.81, label: 'VCC (+5V Power Supply)' },
@@ -213,9 +225,9 @@ export function HcSr04_3D({
             (hoveredPin && (hoveredPin.toUpperCase() === p.name || p.aliases.includes(hoveredPin.toLowerCase())));
           return (
             <group key={p.name} position={[p.x, 0, 0]}>
-              {/* Square metallic pin extending through insulator into breadboard to y = -5.5 */}
+              <mesh position={[0, 0.85, -0.35]} material={materials.pinSilver}><boxGeometry args={[0.64, 0.64, 1.35]} /></mesh>{/* L-shaped solid metallic pin */}
               <mesh position={[0, -3.2, 0]} material={materials.pinSilver}>
-                <boxGeometry args={[0.64, 7.5, 0.64]} />
+                <boxGeometry args={[0.64, 8.1, 0.64]} />
               </mesh>
 
               {/* Solder Fillet cone on PCB pad (3D View mode) */}

@@ -112,6 +112,11 @@ export function Led3D({
         cathodeHover: new THREE.MeshBasicMaterial({
           color: '#38BDF8',
         }),
+        cathodeFlat: new THREE.MeshStandardMaterial({
+          color: '#0F172A',
+          roughness: 0.45,
+          metalness: 0.15,
+        }),
       };
     }
 
@@ -151,8 +156,19 @@ export function Led3D({
       cathodeHover: new THREE.MeshBasicMaterial({
         color: '#38BDF8',
       }),
+      cathodeFlat: new THREE.MeshStandardMaterial({
+        color: '#0F172A',
+        roughness: 0.45,
+        metalness: 0.15,
+      }),
     };
   }, [isIlluminated, onColor, offColor, onEmissive, effectiveBrightness, isBurned]);
+
+  useEffect(() => {
+    return () => {
+      Object.values(materials).forEach((m) => m.dispose());
+    };
+  }, [materials]);
 
   const lensMeshRef = useRef<THREE.Mesh>(null);
   const lightRef = useRef<THREE.PointLight>(null);
@@ -236,9 +252,9 @@ export function Led3D({
         <cylinderGeometry args={[2.8, 2.8, 0.8, 24]} />
       </mesh>
 
-      {/* Authentic Physical Cathode Flat Notch on Collar (+X rim) */}
-      <mesh position={[2.7, 2.2, 0]} material={materials.lens}>
-        <boxGeometry args={[0.3, 0.82, 2.2]} />
+      {/* Authentic Physical Cathode Flat Notch on Collar (+X rim matching shorter Cathode lead) */}
+      <mesh position={[2.68, 2.2, 0]} material={materials.cathodeFlat}>
+        <boxGeometry args={[0.38, 0.84, 2.4]} />
       </mesh>
 
       {/* Visible Polarity Embossed Badges on Collar */}

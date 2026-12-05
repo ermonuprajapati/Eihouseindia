@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useEffect } from 'react';
 import * as THREE from 'three';
 import { BurnSmokeFX } from './BurnSmokeFX';
 
@@ -18,12 +18,13 @@ export interface CapacitorElectrolytic3DProps {
 
 /**
  * Hardware-grade Radial Electrolytic Aluminum Can Capacitor 3D Model
- * Cylindrical blue PVC jacket, safety relief vent score, negative stripe indicator,
- * and solid tinned copper leads with solder fillets.
+ * Cylindrical blue PVC jacket, safety relief vent score, printed capacitance/voltage sleeve,
+ * negative stripe indicator, and solid tinned copper leads with solder fillets.
  */
 export function CapacitorElectrolytic3D({
   position = [0, 0, 0],
   rotation = [0, 0, 0],
+  value = '10µF',
   isBurned = false,
   isSelected = false,
   renderContext = 'studio',
@@ -31,6 +32,29 @@ export function CapacitorElectrolytic3D({
   hoveredPin,
   onHoverPin,
 }: CapacitorElectrolytic3DProps) {
+  const sleeveLabel = useMemo(() => {
+    const clean = (value || '10µF').replace(/\(.*?\)/g, '').trim();
+    return clean.length > 14 ? clean.slice(0, 14) : clean;
+  }, [value]);
+
+  const sleeveTexture = useMemo(() => {
+    if (typeof document === 'undefined') return null;
+    const canvas = document.createElement('canvas');
+    canvas.width = 256;
+    canvas.height = 128;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    ctx.clearRect(0, 0, 256, 128);
+    ctx.fillStyle = isBurned ? '#52525B' : '#E2E8F0';
+    ctx.font = 'bold 34px monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(sleeveLabel, 128, 64, 236);
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.needsUpdate = true;
+    return tex;
+  }, [sleeveLabel, isBurned]);
+
   const materials = useMemo(() => {
     return {
       canBody: new THREE.MeshStandardMaterial({
@@ -69,6 +93,13 @@ export function CapacitorElectrolytic3D({
     };
   }, [isBurned, isSelected]);
 
+  useEffect(() => {
+    return () => {
+      sleeveTexture?.dispose();
+      Object.values(materials).forEach((m) => m.dispose());
+    };
+  }, [sleeveTexture, materials]);
+
   return (
     <group position={position} rotation={rotation}>
       {/* 3D Burnout Overheat FX & Smoke Particles */}
@@ -78,6 +109,14 @@ export function CapacitorElectrolytic3D({
       <mesh position={[0, 5.0, 0]} material={materials.canBody} castShadow>
         <cylinderGeometry args={[3.2, 3.2, 8.5, 24]} />
       </mesh>
+
+      {/* Printed Capacitance & Voltage Sleeve Decal */}
+      {sleeveTexture && (
+        <mesh position={[0, 5.2, 3.22]}>
+          <planeGeometry args={[4.4, 2.2]} />
+          <meshBasicMaterial map={sleeveTexture} transparent depthWrite={false} />
+        </mesh>
+      )}
 
       {/* Silver Metal Safety Vent Top with cross relief score */}
       <mesh position={[0, 9.3, 0]} material={materials.ventTop}>
@@ -107,7 +146,6 @@ export function CapacitorElectrolytic3D({
       </group>
 
       {/* Solid Radial Metallic Leads (radius 0.38mm) */}
-      {/* 1. Positive Anode Lead (+) at x = -2.54 */}
       <mesh position={[-1.77, 1.0, 0]} rotation={[0, 0, Math.PI / 2]} material={materials.leadMetal}>
         <cylinderGeometry args={[0.38, 0.38, 1.54, 12]} />
       </mesh>
@@ -118,7 +156,6 @@ export function CapacitorElectrolytic3D({
         <cylinderGeometry args={[0.38, 0.38, 9.4, 12]} />
       </mesh>
 
-      {/* 2. Negative Cathode Lead (-) at x = 2.54 */}
       <mesh position={[1.77, 1.0, 0]} rotation={[0, 0, Math.PI / 2]} material={materials.leadMetal}>
         <cylinderGeometry args={[0.38, 0.38, 1.54, 12]} />
       </mesh>

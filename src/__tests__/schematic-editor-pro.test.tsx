@@ -4872,5 +4872,498 @@ describe('GATE 2 & GATE 3: Professional EDA Schematic Capture & Vector Rendering
     // Assert rubberband wire is GONE after commit
     expect(container.querySelector('[data-testid="sch-rubberband-wire"]')).toBeNull();
   });
+
+  it('MOBILE TOUCH & PAGE-SCOPED RIGHT-CLICK: SchematicCanvas drag, wire tap, and Simulation-only context menu', () => {
+    const onPosMock = vi.fn();
+    const onAddWireMock = vi.fn();
+    const c1 = TEMPLATE_555_ASTABLE.components[0];
+    const c2 = TEMPLATE_555_ASTABLE.components[1];
+
+    const { container } = render(
+      <SchematicCanvas
+        components={[c1, c2]}
+        wires={[]}
+        selectedCompId={null}
+        selectedWireId={null}
+        onSelectComponent={vi.fn()}
+        onSelectWire={vi.fn()}
+        onUpdateComponentPosition={onPosMock}
+        onRotateComponent={vi.fn()}
+        onDeleteComponent={vi.fn()}
+        onAddWire={onAddWireMock}
+        onDeleteWire={vi.fn()}
+        isSimulating={false}
+        simulationStates={{}}
+        wireCurrents={{}}
+      />
+    );
+
+    const compEl = container.querySelector(`[data-testid="canvas-comp-${c1.id}"]`)!;
+    expect(compEl).toBeInTheDocument();
+
+    // 1. Mobile touch drag moves component freely without sticking
+    fireEvent.touchStart(compEl, { touches: [{ clientX: 100, clientY: 100 }] });
+    fireEvent.touchMove(compEl, { touches: [{ clientX: 160, clientY: 140 }] });
+    fireEvent.touchEnd(compEl, { touches: [], changedTouches: [{ clientX: 160, clientY: 140 }] });
+    expect(onPosMock).toHaveBeenCalled();
+
+    // 2. Tap Wire (W) button and connect two pins via mobile touch
+    fireEvent.click(screen.getByText('Wire (W)'));
+    const p1 = container.querySelector(`[data-testid="canvas-pin-${c1.id}-${c1.pins[0].id}"]`)!;
+    const p2 = container.querySelector(`[data-testid="canvas-pin-${c2.id}-${c2.pins[0].id}"]`)!;
+    fireEvent.touchStart(p1, { touches: [{ clientX: 120, clientY: 120 }] });
+    fireEvent.touchEnd(p1, { touches: [], changedTouches: [{ clientX: 120, clientY: 120 }] });
+    fireEvent.touchStart(p2, { touches: [{ clientX: 220, clientY: 120 }] });
+    fireEvent.touchEnd(p2, { touches: [], changedTouches: [{ clientX: 220, clientY: 120 }] });
+    expect(onAddWireMock).toHaveBeenCalledTimes(1);
+
+    // 3. Empty-canvas right-click opens compact Schematic Simulation menu with ONLY current page actions
+    const rootDiv = compEl.closest('.bg-\\[\\#070D18\\]')!;
+    fireEvent.contextMenu(rootDiv, { clientX: 200, clientY: 200 });
+    expect(screen.getByText('Schematic Tools')).toBeInTheDocument();
+    expect(screen.queryByText('Add Junction Dot')).toBeNull();
+    expect(screen.queryByText('3D Studio Tools')).toBeNull();
+  });
+
+  it('MOBILE TOUCH SCHEMATIC EDITOR: Touch places picked library component and connects pins in Wire mode', () => {
+    const r1: CircuitComponent = {
+      id: 'touch_r1',
+      type: 'RESISTOR',
+      category: 'passive',
+      footprint: 'Resistor_THT:R_Axial_DIN0207_P7.62mm_Horizontal',
+      label: 'R1',
+      designator: 'R1',
+      value: '10k',
+      x: 200,
+      y: 200,
+      rotation: 0,
+      mirrored: false,
+      x3d: 0,
+      y3d: 0,
+      z3d: 0,
+      pins: [
+        { id: '1', name: '1', x: -30, y: 0, pinType: 'passive' },
+        { id: '2', name: '2', x: 30, y: 0, pinType: 'passive' },
+      ],
+      parameters: { resistance: 10000 },
+    };
+    const r2: CircuitComponent = { ...r1, id: 'touch_r2', label: 'R2', designator: 'R2', x: 360, y: 200 };
+    const onFinishPlacingMock = vi.fn();
+    const onAddWireMock = vi.fn();
+
+    const { container, rerender } = render(
+      <SchematicEditorPanel
+        project={{ ...TEMPLATE_555_ASTABLE, components: [r1, r2], wires: [] }}
+        components={[r1, r2]}
+        wires={[]}
+        selectedCompId={null}
+        selectedWireId={null}
+        placingComponent={{ ...r1, id: 'place_r3', designator: 'R3', label: 'R3' }}
+        onFinishPlacing={onFinishPlacingMock}
+        onCancelPlacing={vi.fn()}
+        onSelectComponent={vi.fn()}
+        onSelectWire={vi.fn()}
+        onUpdateComponentPosition={vi.fn()}
+        onRotateComponent={vi.fn()}
+        onDeleteComponent={vi.fn()}
+        onAddWire={onAddWireMock}
+        onDeleteWire={vi.fn()}
+        onUpdateComponents={vi.fn()}
+        onUpdateWires={vi.fn()}
+      />
+    );
+
+    const viewport = container.querySelector('[data-testid="sch-canvas-viewport"]')!;
+    fireEvent.touchStart(viewport, { touches: [{ clientX: 250, clientY: 250 }] });
+    fireEvent.touchEnd(viewport, { touches: [], changedTouches: [{ clientX: 250, clientY: 250 }] });
+    expect(onFinishPlacingMock).toHaveBeenCalledTimes(1);
+
+    // Rerender without placingComponent and connect r1 pin 1 -> r2 pin 1 via touch in Wire mode
+    rerender(
+      <SchematicEditorPanel
+        project={{ ...TEMPLATE_555_ASTABLE, components: [r1, r2], wires: [] }}
+        components={[r1, r2]}
+        wires={[]}
+        selectedCompId={null}
+        selectedWireId={null}
+        placingComponent={null}
+        onFinishPlacing={onFinishPlacingMock}
+        onCancelPlacing={vi.fn()}
+        onSelectComponent={vi.fn()}
+        onSelectWire={vi.fn()}
+        onUpdateComponentPosition={vi.fn()}
+        onRotateComponent={vi.fn()}
+        onDeleteComponent={vi.fn()}
+        onAddWire={onAddWireMock}
+        onDeleteWire={vi.fn()}
+        onUpdateComponents={vi.fn()}
+        onUpdateWires={vi.fn()}
+      />
+    );
+    fireEvent.click(screen.getByTestId('tool-wire'));
+    const pinA = container.querySelector('[data-testid="sch-pin-touch_r1-1"]')!;
+    const pinB = container.querySelector('[data-testid="sch-pin-touch_r2-1"]')!;
+    fireEvent.touchStart(pinA, { touches: [{ clientX: 170, clientY: 200 }] });
+    fireEvent.touchEnd(pinA, { touches: [], changedTouches: [{ clientX: 170, clientY: 200 }] });
+    fireEvent.touchStart(pinB, { touches: [{ clientX: 330, clientY: 200 }] });
+    fireEvent.touchEnd(pinB, { touches: [], changedTouches: [{ clientX: 330, clientY: 200 }] });
+    expect(onAddWireMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('prevents schematic wire-body overlap on LoRa rails and enforces strictly page-scoped right-click menus on Schematic Editor & PCB 2D', async () => {
+    const loraComp: CircuitComponent = {
+      id: 'lora_ov_1',
+      type: 'MODULE_LORA_SX1278',
+      category: 'sensors',
+      label: 'SX1278',
+      designator: 'LORA1',
+      value: '433MHz LoRa',
+      footprint: 'Connector_PinHeader_2.54mm:PinHeader_2x04_P2.54mm_Vertical',
+      parameters: {},
+      x: 300,
+      y: 220,
+      rotation: 0,
+      pins: [
+        { id: 'gnd', name: 'GND', x: -30, y: -20, pinType: 'power' },
+        { id: 'vcc', name: '3.3V', x: -30, y: -7, pinType: 'power' },
+        { id: 'miso', name: 'MISO', x: -30, y: 7, pinType: 'output' },
+        { id: 'mosi', name: 'MOSI', x: -30, y: 20, pinType: 'input' },
+        { id: 'sck', name: 'SCK', x: 30, y: -20, pinType: 'input' },
+        { id: 'nss', name: 'NSS', x: 30, y: -7, pinType: 'input' },
+        { id: 'reset', name: 'RESET', x: 30, y: 7, pinType: 'input' },
+        { id: 'dio0', name: 'DIO0', x: 30, y: 20, pinType: 'bidirectional' },
+      ],
+    };
+    const batComp: CircuitComponent = {
+      id: 'bat_ov_1',
+      type: 'BATTERY',
+      category: 'power',
+      label: '3.3V',
+      designator: 'BT1',
+      value: '3.3V',
+      footprint: 'Power:Battery_2Pin',
+      parameters: { voltage: 3.3 },
+      x: 160,
+      y: 200,
+      rotation: 0,
+      pins: [
+        { id: 'p', name: '+', x: 0, y: -25, pinType: 'power' },
+        { id: 'n', name: '-', x: 0, y: 25, pinType: 'power' },
+      ],
+    };
+    const wGnd: CircuitWire = { id: 'wgnd', fromCompId: loraComp.id, fromPinId: 'gnd', toCompId: batComp.id, toPinId: 'n', points: [] };
+    const wVcc: CircuitWire = { id: 'wvcc', fromCompId: loraComp.id, fromPinId: 'vcc', toCompId: batComp.id, toPinId: 'p', points: [] };
+
+    const geom = computeCanonicalSchematicGeometry([wGnd, wVcc], [loraComp, batComp], [], 10);
+    const rw1 = geom.wireMap.get('wgnd')!;
+    const rw2 = geom.wireMap.get('wvcc')!;
+    expect(rw1.points.length).toBeGreaterThanOrEqual(2);
+    expect(rw2.points.length).toBeGreaterThanOrEqual(2);
+
+    // Ensure no collinear overlap exists between distinct nets GND and 3.3V
+    let overlapPx = 0;
+    for (let i = 0; i < rw1.points.length - 1; i++) {
+      const a1 = rw1.points[i];
+      const a2 = rw1.points[i + 1];
+      for (let j = 0; j < rw2.points.length - 1; j++) {
+        const b1 = rw2.points[j];
+        const b2 = rw2.points[j + 1];
+        if (Math.abs(a1.y - a2.y) < 1 && Math.abs(b1.y - b2.y) < 1 && Math.abs(a1.y - b1.y) < 1) {
+          overlapPx = Math.max(overlapPx, Math.min(Math.max(a1.x, a2.x), Math.max(b1.x, b2.x)) - Math.max(Math.min(a1.x, a2.x), Math.min(b1.x, b2.x)));
+        }
+        if (Math.abs(a1.x - a2.x) < 1 && Math.abs(b1.x - b2.x) < 1 && Math.abs(a1.x - b1.x) < 1) {
+          overlapPx = Math.max(overlapPx, Math.min(Math.max(a1.y, a2.y), Math.max(b1.y, b2.y)) - Math.max(Math.min(a1.y, a2.y), Math.min(b1.y, b2.y)));
+        }
+      }
+    }
+    expect(overlapPx).toBeLessThanOrEqual(4);
+
+    // Schematic Editor right-click shows Schematic Sheet tools (NO PCB options)
+    const { container, unmount } = render(
+      <SchematicEditorPanel
+        project={{ ...TEMPLATE_555_ASTABLE, components: [loraComp, batComp], wires: [wGnd, wVcc] }}
+        components={[loraComp, batComp]}
+        wires={[wGnd, wVcc]}
+        selectedCompId={null}
+        selectedWireId={null}
+        onSelectComponent={vi.fn()}
+        onSelectWire={vi.fn()}
+        onUpdateComponentPosition={vi.fn()}
+        onRotateComponent={vi.fn()}
+        onDeleteComponent={vi.fn()}
+        onAddWire={vi.fn()}
+        onDeleteWire={vi.fn()}
+        onUpdateComponents={vi.fn()}
+        onUpdateWires={vi.fn()}
+      />
+    );
+    const viewport = container.querySelector('[data-testid="sch-canvas-viewport"]')!;
+    fireEvent.contextMenu(viewport, { clientX: 200, clientY: 200 });
+    expect(screen.getByText('Schematic Sheet')).toBeInTheDocument();
+    expect(screen.queryByTestId('pcb-context-menu')).not.toBeInTheDocument();
+    expect(screen.queryByText('PCB Layout Tools')).not.toBeInTheDocument();
+    // Clicking elsewhere on console/document dismisses menu cleanly
+    fireEvent.pointerDown(document.body);
+    expect(screen.queryByTestId('sch-context-menu')).not.toBeInTheDocument();
+    unmount();
+
+    // PCB 2D Layout right-click shows PCB Layout Tools (NO Schematic options)
+    const { Pcb2dEditor } = await import('../components/engineering-lab/Panels/Pcb2dEditor');
+    const pcbRender = render(
+      <Pcb2dEditor
+        pcb={{
+          widthMm: 80,
+          heightMm: 60,
+          boardThicknessMm: 1.6,
+          copperLayers: 2,
+          units: 'mm',
+          components: [],
+          pads: [],
+          tracks: [],
+          drcErrors: [],
+        }}
+        components={[loraComp]}
+        wires={[wGnd]}
+        onUpdatePcb={vi.fn()}
+      />
+    );
+    const pcbCanvas = pcbRender.container.querySelector('canvas')!;
+    fireEvent.contextMenu(pcbCanvas, { clientX: 240, clientY: 240 });
+    expect(pcbRender.getByTestId('pcb-context-menu')).toBeInTheDocument();
+    expect(pcbRender.getByText('PCB Layout Tools')).toBeInTheDocument();
+    expect(pcbRender.queryByText('Schematic Sheet')).not.toBeInTheDocument();
+    expect(pcbRender.queryByText('Add Junction Dot')).not.toBeInTheDocument();
+    // Clicking elsewhere on console/document dismisses PCB menu cleanly
+    fireEvent.pointerDown(document.body);
+    expect(pcbRender.queryByTestId('pcb-context-menu')).not.toBeInTheDocument();
+    pcbRender.unmount();
+  });
+
+  it('resolves all 8 LoRa dual-row breadboard pins including bridged columns and prunes 0-component orphan jumpers', () => {
+    clearUncommittedWires3dCache();
+    const loraSch: CircuitComponent = {
+      id: 'lora_sync_1',
+      type: 'MODULE_LORA_SX1278',
+      label: 'U_LORA',
+      designator: 'U1',
+      value: '433MHz LoRa',
+      category: 'sensors',
+      x: 400,
+      y: 240,
+      rotation: 0,
+      footprint: 'Connector_PinHeader_2.54mm:PinHeader_2x04_P2.54mm_Vertical',
+      pins: [
+        { id: 'gnd', name: 'GND', x: -30, y: -20, pinType: 'power' },
+        { id: 'vcc', name: '3.3V', x: -30, y: -7, pinType: 'power' },
+        { id: 'miso', name: 'MISO', x: -30, y: 7, pinType: 'output' },
+        { id: 'mosi', name: 'MOSI', x: -30, y: 20, pinType: 'input' },
+        { id: 'sck', name: 'SCK', x: 30, y: -20, pinType: 'input' },
+        { id: 'nss', name: 'NSS', x: 30, y: -7, pinType: 'input' },
+        { id: 'reset', name: 'RESET', x: 30, y: 7, pinType: 'input' },
+        { id: 'dio0', name: 'DIO0', x: 30, y: 20, pinType: 'bidirectional' },
+      ],
+      parameters: {},
+    };
+    const unoSch: CircuitComponent = {
+      id: 'uno_sync_1',
+      type: 'ARDUINO_UNO',
+      label: 'UNO1',
+      designator: 'A1',
+      value: 'Arduino Uno',
+      category: 'microcontrollers',
+      x: 160,
+      y: 240,
+      rotation: 0,
+      footprint: 'Module:Arduino_UNO_R3',
+      pins: [
+        { id: 'GND', name: 'GND', x: -50, y: -60, pinType: 'power' },
+        { id: '3V3', name: '3.3V', x: -50, y: -40, pinType: 'power' },
+        { id: '13', name: 'D13', x: 50, y: -40, pinType: 'bidirectional' },
+        { id: '12', name: 'D12', x: 50, y: -20, pinType: 'bidirectional' },
+        { id: '11', name: 'D11', x: 50, y: 0, pinType: 'bidirectional' },
+        { id: '10', name: 'D10', x: 50, y: 20, pinType: 'bidirectional' },
+        { id: '9', name: 'D9', x: 50, y: 40, pinType: 'bidirectional' },
+        { id: '2', name: 'D2', x: 50, y: 60, pinType: 'bidirectional' },
+      ],
+      parameters: {},
+    };
+    const lora3d: Component3D = {
+      id: 'lora_sync_1',
+      type: 'SENSOR_TRANSDUCER',
+      label: 'My Radio',
+      value: '433MHz LoRa',
+      footprint: 'Connector_PinHeader_2.54mm:PinHeader_2x04_P2.54mm_Vertical',
+      pins: loraSch.pins,
+      parameters: {},
+      x3d: -1.27,
+      y3d: 8.5,
+      z3d: 0,
+      rotY: 0,
+    };
+    const uno3d: Component3D = {
+      id: 'uno_sync_1',
+      type: 'ARDUINO_UNO',
+      label: 'UNO1',
+      parameters: {},
+      x3d: 0,
+      y3d: 0,
+      z3d: 65,
+      rotY: 0,
+    };
+
+    const pinHoles = loraSch.pins.map((p) => ({
+      pin: p.id,
+      hole: getComponentPinHole(lora3d, p.id),
+    }));
+    expect(pinHoles.every((h) => Boolean(h.hole))).toBe(true);
+    const uniqueHoles = new Set(pinHoles.map((h) => h.hole));
+    expect(uniqueHoles.size).toBe(8);
+    expect(pinHoles.slice(0, 4).every((h) => h.hole!.endsWith('_D'))).toBe(true);
+    expect(pinHoles.slice(4, 8).every((h) => h.hole!.endsWith('_G'))).toBe(true);
+
+    // Every single one of the 8 LoRa breadboard pin tie-groups resolves cleanly to Arduino Uno
+    const unoTargets = ['GND', '3V3', '12', '11', '13', '10', '9', '2'];
+    const resolvedAll = pinHoles.map((ph, idx) =>
+      resolve3DWireToSchematicConnections(
+        {
+          id: `wire3d_lora_${idx}`,
+          fromPin: { compId: 'breadboard', pinId: ph.hole!.replace('_D', '_A').replace('_G', '_J') },
+          toPin: { compId: 'uno_sync_1', pinId: unoTargets[idx] },
+          color: '#22C55E',
+        },
+        [],
+        [lora3d, uno3d],
+        [loraSch, unoSch],
+        []
+      )
+    );
+    resolvedAll.forEach((res, idx) => {
+      expect(res.length).toBe(1);
+      expect(res[0].fromCompId === 'lora_sync_1' || res[0].toCompId === 'lora_sync_1').toBe(true);
+      const loraSidePin = res[0].fromCompId === 'lora_sync_1' ? res[0].fromPinId : res[0].toPinId;
+      expect(loraSidePin).toBe(loraSch.pins[idx].id);
+    });
+
+    // Orphan 0-component & 1-end-empty breadboard jumpers in uncommittedWires3dCache are pruned cleanly
+    uncommittedWires3dCache.set('wire3d_orphan_bb_1', {
+      id: 'wire3d_orphan_bb_1',
+      fromPin: { compId: 'breadboard', pinId: 'bb_col_55_A' },
+      toPin: { compId: 'breadboard', pinId: 'bb_col_60_A' },
+      color: '#3B82F6',
+    });
+    uncommittedWires3dCache.set('wire3d_half_orphan_bb_1', {
+      id: 'wire3d_half_orphan_bb_1',
+      fromPin: { compId: 'breadboard', pinId: 'bb_col_8_A' },
+      toPin: { compId: 'breadboard', pinId: 'bb_col_58_A' },
+      color: '#10B981',
+    });
+    const { container, unmount } = render(
+      <Virtual3dStudio
+        components={[loraSch, unoSch]}
+        wires={[]}
+        selectedCompId={null}
+        onAddComponent={vi.fn()}
+        onAddWire={vi.fn()}
+        isSimulating={false}
+        simulationStates={{}}
+      />
+    );
+    const canvasEl = container.querySelector('[data-testid="mock-3d-canvas"]');
+    const renderedWires: Wire3D[] = JSON.parse(canvasEl?.getAttribute('data-wires') || '[]');
+    expect(renderedWires.some((w) => w.id === 'wire3d_orphan_bb_1')).toBe(false);
+    expect(renderedWires.some((w) => w.id === 'wire3d_half_orphan_bb_1')).toBe(false);
+    unmount();
+    clearUncommittedWires3dCache();
+  });
+
+  it('routes schematic wires around 2-pin component bodies and places newly synced large components without overlap', () => {
+    const rLeft: CircuitComponent = {
+      id: 'rL',
+      type: 'RESISTOR',
+      label: 'R1',
+      value: '1k',
+      category: 'passive',
+      x: 100,
+      y: 200,
+      rotation: 0,
+      footprint: 'R',
+      pins: [
+        { id: '1', name: '1', x: -30, y: 0, pinType: 'passive' },
+        { id: '2', name: '2', x: 30, y: 0, pinType: 'passive' },
+      ],
+      parameters: {},
+    };
+    const rMidObstacle: CircuitComponent = {
+      id: 'rMid',
+      type: 'RESISTOR',
+      label: 'R2',
+      value: '10k',
+      category: 'passive',
+      x: 240,
+      y: 200,
+      rotation: 0,
+      footprint: 'R',
+      pins: [
+        { id: '1', name: '1', x: -30, y: 0, pinType: 'passive' },
+        { id: '2', name: '2', x: 30, y: 0, pinType: 'passive' },
+      ],
+      parameters: {},
+    };
+    const rRight: CircuitComponent = {
+      id: 'rR',
+      type: 'RESISTOR',
+      label: 'R3',
+      value: '1k',
+      category: 'passive',
+      x: 380,
+      y: 200,
+      rotation: 0,
+      footprint: 'R',
+      pins: [
+        { id: '1', name: '1', x: -30, y: 0, pinType: 'passive' },
+        { id: '2', name: '2', x: 30, y: 0, pinType: 'passive' },
+      ],
+      parameters: {},
+    };
+    const bypassWire: CircuitWire = {
+      id: 'w_bypass',
+      fromCompId: 'rL',
+      fromPinId: '2',
+      toCompId: 'rR',
+      toPinId: '1',
+    };
+    const geom = computeCanonicalSchematicGeometry([bypassWire], [rLeft, rMidObstacle, rRight], [], 10);
+    const rw = geom.routedWires[0];
+    expect(rw.points.length).toBeGreaterThanOrEqual(4);
+    // Horizontal span crossing x = 240 must jog outside the resistor body (y !== 200)
+    const crossingHorizontal = rw.points.slice(0, -1).some((p, i) => {
+      const q = rw.points[i + 1];
+      return Math.min(p.x, q.x) < 240 && Math.max(p.x, q.x) > 240 && Math.abs(p.y - 200) >= 10;
+    });
+    expect(crossingHorizontal).toBe(true);
+
+    // Non-overlapping schematic slot placement for large 8-pin LoRa next to Uno
+    const bigUno: CircuitComponent = {
+      id: 'uno_slot',
+      type: 'ARDUINO_UNO',
+      label: 'A1',
+      value: 'UNO',
+      category: 'microcontrollers',
+      x: 260,
+      y: 240,
+      rotation: 0,
+      footprint: 'UNO',
+      pins: [{ id: 'GND', name: 'GND', x: -65, y: -70, pinType: 'power' }],
+      parameters: {},
+    };
+    const nextSlot = findFreeSchematicSlot([bigUno], {
+      pins: [
+        { x: -30, y: -20 },
+        { x: 30, y: 20 },
+      ],
+    });
+    expect(Math.hypot(nextSlot.x - bigUno.x, nextSlot.y - bigUno.y)).toBeGreaterThanOrEqual(150);
+  });
 });
+
 

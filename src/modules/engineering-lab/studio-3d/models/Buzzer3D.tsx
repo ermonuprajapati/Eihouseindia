@@ -53,6 +53,12 @@ export function Buzzer3D({
     };
   }, [isSelected]);
 
+  useEffect(() => {
+    return () => {
+      Object.values(materials).forEach((m) => m.dispose());
+    };
+  }, [materials]);
+
   // Real Web Audio API Synthesizer for Piezo Buzzer Acoustic Output
   useEffect(() => {
     if (!isSounding || typeof window === 'undefined') return;

@@ -113,7 +113,17 @@ export interface CircuitComponent {
   label: string;
   designator?: string;
   category: ComponentCategory;
+  category25Id?: string;
+  familyType?: string;
   subCategory?: string;
+  subType?: string;
+  subSubType?: string;
+  series?: string;
+  templateId?: string;
+  operatingTempMinC?: number;
+  operatingTempMaxC?: number;
+  lockedDatasheetRatings?: boolean;
+  datasheetRatings?: Record<string, string | number | boolean>;
   componentName?: string;
   libraryTier?: LibraryTier;
   manufacturer?: string;
@@ -185,6 +195,10 @@ export interface CircuitWire {
   isManualEditorRoute?: boolean;
   tappedWireId?: string;
   junctionPoint?: { x: number; y: number };
+  /** Exact 3D breadboard/component hole anchors preserved across view switches */
+  fromHole3d?: string;
+  toHole3d?: string;
+  wire3dId?: string;
 }
 
 export interface ComponentSimTelemetry {
@@ -443,12 +457,15 @@ export interface Component3D {
   type: string;
   label: string;
   value?: string;
+  pins?: ComponentPin[];
   parameters: Record<string, number | string | boolean>;
   x3d: number;
   y3d: number;
   z3d: number;
   rotY: number;
   mountedOnHoleId?: string;
+  templateId?: string;
+  footprint?: string;
 }
 
 export interface Wire3D {

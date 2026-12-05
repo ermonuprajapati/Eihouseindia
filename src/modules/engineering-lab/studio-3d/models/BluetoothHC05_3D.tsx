@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useMemo , useEffect } from 'react';
 import * as THREE from 'three';
 
 export interface BluetoothHC05_3DProps {
@@ -73,6 +73,12 @@ export function BluetoothHC05_3D({
     };
   }, [isSelected, isPowered]);
 
+  useEffect(() => {
+    return () => {
+      Object.values(materials).forEach((m) => m.dispose());
+    };
+  }, [materials]);
+
   // 6 Header pins at 2.54mm pitch along bottom edge
   const pins = [
     { name: 'STATE', x: -6.35 },
@@ -112,6 +118,12 @@ export function BluetoothHC05_3D({
     texture.needsUpdate = true;
     return texture;
   }, []);
+
+  useEffect(() => {
+    return () => {
+      silkscreenTexture?.dispose();
+    };
+  }, [silkscreenTexture]);
 
   return (
     <group position={position} rotation={rotation}>
@@ -167,8 +179,8 @@ export function BluetoothHC05_3D({
       {pins.map((p) => (
         <group key={p.name}>
           {/* Square metallic pin extending through insulator into PCB pads */}
-          <mesh position={[p.x, -1.5, 0.0]} material={materials.pinSilver}>
-            <boxGeometry args={[0.64, 6.0, 0.64]} />
+          <mesh position={[p.x, 5.8, -0.8]} material={materials.pinSilver}><boxGeometry args={[0.64, 0.64, 2.2]} /></mesh><mesh position={[p.x, 0.65, 0.0]} material={materials.pinSilver}>
+            <boxGeometry args={[0.64, 10.6, 0.64]} />
           </mesh>
 
           {/* Solder Fillet on PCB pad */}

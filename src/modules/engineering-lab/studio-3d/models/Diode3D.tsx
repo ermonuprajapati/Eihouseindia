@@ -1,11 +1,13 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useEffect } from 'react';
 import * as THREE from 'three';
 
 export interface Diode3DProps {
   position?: [number, number, number];
   rotation?: [number, number, number];
+  partName?: string;
+  footprint?: string;
   isSelected?: boolean;
   onPinClick?: (pinName: string, worldPos: THREE.Vector3) => void;
   hoveredPin?: string | null;
@@ -15,24 +17,32 @@ export interface Diode3DProps {
 export function Diode3D({
   position = [0, 0, 0],
   rotation = [0, 0, 0],
+  partName = '1N4007',
+  footprint = '',
   isSelected = false,
   onPinClick,
   hoveredPin,
   onHoverPin,
 }: Diode3DProps) {
+  const fpU = (footprint || '').toUpperCase();
+  const pU = (partName || '1N4007').toUpperCase();
+  const isGlassDo35 = fpU.includes('DO-35') || pU.includes('1N4148') || pU.includes('ZENER') || pU.includes('BZX') || pU.includes('1N47');
+  const isLargeDo201 = fpU.includes('DO-201') || fpU.includes('R-6') || pU.includes('1N540');
+  const displayPart = pU.replace(/\(.*?\)/g, '').split(/\s+/)[0].slice(0, 10) || '1N4007';
+
   const materials = useMemo(() => {
     return {
       body: new THREE.MeshStandardMaterial({
-        color: isSelected ? '#38BDF8' : '#18181B', // Black molded DO-41 body
-        roughness: 0.4,
-        transparent: false,
-        opacity: 1,
+        color: isSelected ? '#38BDF8' : isGlassDo35 ? '#EA580C' : '#18181B',
+        roughness: isGlassDo35 ? 0.2 : 0.4,
+        transparent: isGlassDo35,
+        opacity: isGlassDo35 ? 0.88 : 1,
         depthWrite: true,
       }),
       cathodeBand: new THREE.MeshStandardMaterial({
-        color: '#E2E8F0', // Silver cathode band
+        color: isGlassDo35 ? '#0F172A' : '#E2E8F0',
         roughness: 0.3,
-        metalness: 0.8,
+        metalness: isGlassDo35 ? 0.1 : 0.8,
         transparent: false,
         opacity: 1,
         depthWrite: true,
@@ -48,9 +58,8 @@ export function Diode3D({
         color: '#38BDF8',
       }),
     };
-  }, [isSelected]);
+  }, [isSelected, isGlassDo35]);
 
-  // Silkscreen "1N4007" part marking on DO-41 body
   const silkscreenTexture = useMemo(() => {
     if (typeof document === 'undefined') return null;
     const canvas = document.createElement('canvas');
@@ -59,37 +68,46 @@ export function Diode3D({
     const ctx = canvas.getContext('2d');
     if (!ctx) return null;
     ctx.clearRect(0, 0, 256, 128);
-    ctx.fillStyle = '#CBD5E1';
+    ctx.fillStyle = isGlassDo35 ? '#0F172A' : '#CBD5E1';
     ctx.font = 'bold 36px monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('1N4007', 128, 64);
+    ctx.fillText(displayPart, 128, 64, 236);
     const texture = new THREE.CanvasTexture(canvas);
     texture.needsUpdate = true;
     return texture;
-  }, []);
+  }, [displayPart, isGlassDo35]);
+
+  useEffect(() => {
+    return () => {
+      silkscreenTexture?.dispose();
+      Object.values(materials).forEach((m) => m.dispose());
+    };
+  }, [silkscreenTexture, materials]);
 
   // Anode at -5.08, Cathode at 5.08
   const pins = [
     { name: '1', label: 'Anode (+)', x: -5.08 },
     { name: '2', label: 'Cathode (-)', x: 5.08 },
   ];
+  const rBody = isLargeDo201 ? 1.85 : isGlassDo35 ? 1.0 : 1.3;
+  const lenBody = isLargeDo201 ? 6.2 : isGlassDo35 ? 4.2 : 5.0;
 
   return (
     <group position={position} rotation={rotation}>
-      {/* Cylindrical DO-41 Body (approx 4.5mm length x 2.6mm dia) */}
+      {/* Cylindrical Diode Body */}
       <mesh position={[0, 4.0, 0]} rotation={[0, 0, Math.PI / 2]} material={materials.body}>
-        <cylinderGeometry args={[1.3, 1.3, 5.0, 24]} />
+        <cylinderGeometry args={[rBody, rBody, lenBody, 24]} />
       </mesh>
 
       {/* Cathode Polarity Stripe on the positive X side */}
-      <mesh position={[1.6, 4.0, 0]} rotation={[0, 0, Math.PI / 2]} material={materials.cathodeBand}>
-        <cylinderGeometry args={[1.32, 1.32, 1.0, 24]} />
+      <mesh position={[lenBody * 0.32, 4.0, 0]} rotation={[0, 0, Math.PI / 2]} material={materials.cathodeBand}>
+        <cylinderGeometry args={[rBody + 0.02, rBody + 0.02, 0.95, 24]} />
       </mesh>
 
-      {/* Laser-etched Part Marking "1N4007" */}
+      {/* Laser-etched Part Marking */}
       {silkscreenTexture && (
-        <mesh position={[-0.4, 4.0, 1.32]}>
+        <mesh position={[-0.4, 4.0, rBody + 0.02]}>
           <planeGeometry args={[2.8, 1.4]} />
           <meshBasicMaterial map={silkscreenTexture} transparent />
         </mesh>
@@ -100,19 +118,15 @@ export function Diode3D({
         const isHovered = hoveredPin === p.name;
         return (
           <group key={p.name}>
-            {/* Horizontal lead segment */}
             <mesh position={[p.x / 2, 4.0, 0]} rotation={[0, 0, Math.PI / 2]} material={materials.lead}>
               <cylinderGeometry args={[0.3, 0.3, Math.abs(p.x), 8]} />
             </mesh>
-            {/* Seamless elbow sphere */}
             <mesh position={[p.x, 4.0, 0]} material={materials.lead}>
               <sphereGeometry args={[0.3, 10, 10]} />
             </mesh>
-            {/* Vertical lead leg extending down through breadboard hole to y = -8.0 */}
             <mesh position={[p.x, -2.0, 0]} material={materials.lead}>
               <cylinderGeometry args={[0.3, 0.3, 12.0, 8]} />
             </mesh>
-            {/* Click target with Generous Hit-Sphere & Hover Ring */}
             <group position={[p.x, 0, 0]}>
               <mesh material={isHovered ? materials.pinHover : materials.lead}>
                 <sphereGeometry args={[isHovered ? 0.9 : 0.6, 12, 12]} />
@@ -123,7 +137,6 @@ export function Diode3D({
                   <meshBasicMaterial color="#38BDF8" side={THREE.DoubleSide} />
                 </mesh>
               )}
-              {/* Generous Raycast Hit-Sphere */}
               <mesh
                 renderOrder={100}
                 onPointerDown={(e) => {

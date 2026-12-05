@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useMemo , useEffect } from 'react';
 import * as THREE from 'three';
 
 export interface SlideSwitch3DProps {
@@ -54,6 +54,12 @@ export function SlideSwitch3D({
       }),
     };
   }, [isSelected]);
+
+  useEffect(() => {
+    return () => {
+      Object.values(materials).forEach((m) => m.dispose());
+    };
+  }, [materials]);
 
   // 3 Pins: Pin 1 (at -2.54), Common Pin 2 (at 0), Pin 3 (at 2.54)
   const pins = [

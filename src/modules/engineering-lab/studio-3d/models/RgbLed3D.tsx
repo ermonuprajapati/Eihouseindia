@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useMemo , useEffect } from 'react';
 import * as THREE from 'three';
 import { Html } from '@react-three/drei';
 
@@ -34,7 +34,7 @@ export function RgbLed3D({
   onHoverPin,
 }: RgbLed3DProps) {
   // 1. Independent 3-Channel Color Mixing (rLevel, gLevel, bLevel in 0..1)
-  const { effectiveColor, hasEmission, intensity } = useMemo(() => {
+  const { effectiveColor, hasEmission, intensity, rActive, gActive, bActive } = useMemo(() => {
     let r = 0;
     let g = 0;
     let b = 0;
@@ -52,34 +52,34 @@ export function RgbLed3D({
     }
 
     const maxChan = Math.max(r, g, b);
-    const emitting = isPowered && maxChan > 0.01;
+    const emitting = isPowered && maxChan > 0.004;
     const finalColor = new THREE.Color(r, g, b);
 
     return {
       effectiveColor: finalColor,
       hasEmission: emitting,
-      intensity: maxChan,
+      intensity: maxChan, rActive: isPowered && r > 0.004 ? r : 0, gActive: isPowered && g > 0.004 ? g : 0, bActive: isPowered && b > 0.004 ? b : 0,
     };
   }, [rLevel, gLevel, bLevel, color, isPowered]);
 
   const materials = useMemo(() => {
     return {
       lensActive: new THREE.MeshStandardMaterial({
-        color: effectiveColor,
-        emissive: effectiveColor,
-        emissiveIntensity: Math.max(0.65, intensity * 1.3),
+        color: '#FFFFFF',
+        emissive: '#FFFFFF',
+        emissiveIntensity: 0,
         transparent: true,
-        opacity: 0.90,
+        opacity: 0.9,
         roughness: 0.15,
       }),
       lensOff: new THREE.MeshStandardMaterial({
-        color: isSelected ? '#BAE6FD' : '#E2E8F0',
+        color: '#E2E8F0',
         transparent: false,
         opacity: 0.92,
         depthWrite: true,
         roughness: 0.25,
       }),
-      pinSilver: new THREE.MeshStandardMaterial({
+      dieR: new THREE.MeshStandardMaterial({ color: '#450A0A', emissive: '#EF4444', emissiveIntensity: 0 }), dieG: new THREE.MeshStandardMaterial({ color: '#064E3B', emissive: '#10B981', emissiveIntensity: 0 }), dieB: new THREE.MeshStandardMaterial({ color: '#1E3A8A', emissive: '#3B82F6', emissiveIntensity: 0 }), pinSilver: new THREE.MeshStandardMaterial({
         color: '#CBD5E1',
         metalness: 0.9,
         roughness: 0.2,
@@ -97,7 +97,33 @@ export function RgbLed3D({
         roughness: 0.6,
       }),
     };
-  }, [effectiveColor, intensity, isSelected]);
+  }, []);
+
+  // Update RGB LED lens & die emissive uniforms smoothly without rebuilding shaders
+  useEffect(() => {
+    const smoothGlow = intensity > 0 ? Math.pow(intensity, 0.85) : 0;
+    materials.lensActive.color.copy(effectiveColor);
+    materials.lensActive.emissive.copy(effectiveColor);
+    materials.lensActive.emissiveIntensity = hasEmission ? smoothGlow * 1.45 : 0;
+    materials.lensActive.opacity = 0.72 + smoothGlow * 0.22;
+
+    materials.lensOff.color.set(isSelected ? '#BAE6FD' : '#E2E8F0');
+
+    materials.dieR.color.set(rActive > 0 ? '#EF4444' : '#450A0A');
+    materials.dieR.emissiveIntensity = rActive > 0 ? Math.pow(rActive, 0.85) * 1.8 : 0;
+
+    materials.dieG.color.set(gActive > 0 ? '#10B981' : '#064E3B');
+    materials.dieG.emissiveIntensity = gActive > 0 ? Math.pow(gActive, 0.85) * 1.8 : 0;
+
+    materials.dieB.color.set(bActive > 0 ? '#3B82F6' : '#1E3A8A');
+    materials.dieB.emissiveIntensity = bActive > 0 ? Math.pow(bActive, 0.85) * 1.8 : 0;
+  }, [materials, effectiveColor, hasEmission, intensity, isSelected, rActive, gActive, bActive]);
+
+  useEffect(() => {
+    return () => {
+      Object.values(materials).forEach((m) => m.dispose());
+    };
+  }, [materials]);
 
   // Crisp silkscreen texture showing R - G B aligned with the 4 pins
   const silkscreenTexture = useMemo(() => {
@@ -137,6 +163,12 @@ export function RgbLed3D({
     return texture;
   }, []);
 
+  useEffect(() => {
+    return () => {
+      silkscreenTexture?.dispose();
+    };
+  }, [silkscreenTexture]);
+
   // 4 Pins: R (Anode 1), C (Common Cathode / GND), G (Anode 2), B (Anode 3)
   // Inner stems emerge inside base (y = 2.0) at innerX and angle down to p.x at y = 0.6
   const pins = [
@@ -169,9 +201,9 @@ export function RgbLed3D({
         </mesh>
       )}
 
-      {/* Emissive Point Light casting the mixed color into the scene */}
+      <mesh position={[-0.75, 4.0, 0]} material={materials.dieR}><boxGeometry args={[0.45, 0.55, 0.45]} /></mesh><mesh position={[0, 4.15, 0]} material={materials.dieG}><boxGeometry args={[0.45, 0.55, 0.45]} /></mesh><mesh position={[0.75, 4.0, 0]} material={materials.dieB}><boxGeometry args={[0.45, 0.55, 0.45]} /></mesh>{/* Emissive Point Light casting the mixed color into the scene */}
       {hasEmission && (
-        <pointLight position={[0, 6.0, 0]} color={effectiveColor} intensity={Math.max(0.8, intensity * 1.8)} distance={28} />
+        <pointLight position={[0, 6.0, 0]} color={effectiveColor} intensity={Math.max(0.05, Math.pow(intensity, 0.85) * 1.8)} distance={28} />
       )}
 
       {/* 4 Connected Lead Wires with Zero Air Gap into LED Base */}

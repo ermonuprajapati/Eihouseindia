@@ -10,6 +10,7 @@
  */
 
 import { PcbPad, PcbTrack, CircuitWire, CircuitComponent } from '../types';
+import { buildUnifiedPcbNetDsu } from './pcb-autorouter';
 
 export interface AutoRouteOptions {
   gridResolutionMm?: number;
@@ -176,39 +177,8 @@ export class PcbAutoRouter {
       }
     }
 
-    // 2. Map Component Pins to Pads
-    const padByPinKey = new Map<string, PcbPad>();
-    pads.forEach((pad) => {
-      padByPinKey.set(`${pad.componentId}:${pad.pinId}`, pad);
-    });
-
-    // 3. Build Electrical Nets using Union-Find (DSU)
-    const parent = new Map<string, string>();
-    const findSet = (key: string): string => {
-      let p = parent.get(key) || key;
-      if (p !== key) {
-        p = findSet(p);
-        parent.set(key, p);
-      }
-      return p;
-    };
-    const unionSet = (k1: string, k2: string) => {
-      const r1 = findSet(k1);
-      const r2 = findSet(k2);
-      if (r1 !== r2) parent.set(r1, r2);
-    };
-
-    // Initialize all pins
-    padByPinKey.forEach((_, key) => parent.set(key, key));
-
-    // Union pins connected by wires
-    wires.forEach((w) => {
-      const k1 = `${w.fromCompId}:${w.fromPinId}`;
-      const k2 = `${w.toCompId}:${w.toPinId}`;
-      if (padByPinKey.has(k1) && padByPinKey.has(k2)) {
-        unionSet(k1, k2);
-      }
-    });
+    // 2. Map Component Pins to Pads + 3. Build Unified Electrical Nets (including Breadboard Ties, Net Labels, T-Junctions, Pin Aliases)
+    const { padByPinKey, findSet } = buildUnifiedPcbNetDsu(pads, wires, components);
 
     // Assign integer net IDs (1, 2, 3...)
     const rootToNetId = new Map<string, number>();
@@ -298,21 +268,39 @@ export class PcbAutoRouter {
 
     const connections: ConnectionTarget[] = [];
 
-    // For each wire, if it exists, ensure connection is made
-    wires.forEach((wire) => {
-      const p1 = padByPinKey.get(`${wire.fromCompId}:${wire.fromPinId}`);
-      const p2 = padByPinKey.get(`${wire.toCompId}:${wire.toPinId}`);
-      if (!p1 || !p2 || p1 === p2) return;
-      const nId = padNetMap.get(p1) || 0;
+    // Build Minimum Spanning Tree (Prim's MST) per unified net across all pads (supports direct, breadboard, net labels, T-junctions & pin aliases)
+    netPadsMap.forEach((nPads, nId) => {
+      if (nId === 0 || nPads.length < 2) return;
       const isPower = powerNetIds.has(nId);
-      connections.push({
-        netId: nId,
-        netName: `NET_${nId}`,
-        isPower,
-        startPad: p1,
-        endPad: p2,
-        widthMm: isPower ? powerTrackWidth : defaultSignalWidth,
-      });
+      const widthMm = isPower ? powerTrackWidth : defaultSignalWidth;
+      const connected: PcbPad[] = [nPads[0]];
+      const remaining = new Set<PcbPad>(nPads.slice(1));
+      while (remaining.size > 0) {
+        let bestFrom = connected[0];
+        let bestTo: PcbPad | null = null;
+        let bestDist = Infinity;
+        for (const cPad of connected) {
+          for (const rPad of remaining) {
+            const d = Math.hypot(cPad.x - rPad.x, cPad.y - rPad.y);
+            if (d < bestDist) {
+              bestDist = d;
+              bestFrom = cPad;
+              bestTo = rPad;
+            }
+          }
+        }
+        if (!bestTo) break;
+        remaining.delete(bestTo);
+        connected.push(bestTo);
+        connections.push({
+          netId: nId,
+          netName: bestFrom.netId || `NET_${nId}`,
+          isPower,
+          startPad: bestFrom,
+          endPad: bestTo,
+          widthMm,
+        });
+      }
     });
 
     // Sort connections: Power nets first (wide highway traces), then shortest signals

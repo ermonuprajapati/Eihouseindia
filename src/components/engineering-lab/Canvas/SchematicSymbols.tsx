@@ -49,6 +49,65 @@ interface SchematicSymbolProps {
   };
 }
 
+export function resolveCanonicalSchematicType(rawType: string, rawSvg?: string): string {
+  const t = (rawType || '').toUpperCase().trim();
+  const s = (rawSvg || '').toLowerCase().trim();
+  if (s === 'zener' || t.includes('ZENER')) return 'ZENER_DIODE';
+  if (s === 'schottky' || t.includes('SCHOTTKY')) return 'SCHOTTKY_DIODE';
+  if (s === 'bridge_rectifier' || t.includes('BRIDGE_RECT')) return 'BRIDGE_RECTIFIER';
+  if (s === 'scr' || s === 'gto' || s === 'igct' || s === 'lascr' || s === 'scs' || s === 'eto' || s === 'sith' || t === 'SCR' || t === 'GTO' || t === 'IGCT' || t === 'LASCR' || t === 'SCS' || t === 'MCT' || t === 'ETO' || t === 'SITH') return 'SCR';
+  if (s === 'triac' || s === 'quadrac' || s === 'ac_switch' || s === 'thyristor_module' || t === 'TRIAC' || t === 'QUADRAC' || t === 'AC_SWITCH' || t === 'THYRISTOR_MODULE') return 'TRIAC';
+  if (s === 'diac' || s === 'sidac' || s === 'shockley_diode' || s === 'sbs' || t === 'DIAC' || t === 'SIDAC' || t === 'SHOCKLEY_DIODE' || t === 'SBS') return 'DIAC';
+  if (s === 'igbt' || t === 'IGBT') return 'IGBT';
+  if (s === 'jfet_n' || t === 'JFET_N') return 'JFET_N';
+  if (s === 'jfet_p' || t === 'JFET_P') return 'JFET_P';
+  if (s === 'ujt' || s === 'put' || t === 'UJT' || t === 'PUT') return 'UJT';
+  if (s === 'transistor_array' || s === 'phototransistor' || t === 'PHOTOTRANSISTOR' || t === 'TRANSISTOR') return 'BJT_NPN';
+  if (s === 'diode_standard' || t.startsWith('DIODE_')) return 'DIODE';
+  if (s === 'inductor' || t.includes('INDUCTOR') || t.includes('CHOKE') || t.includes('FERRITE_BEAD')) return 'INDUCTOR';
+  if (s === 'transformer' || (t.includes('TRANSFORMER') && !t.includes('RELAY_DIFF'))) return 'TRANSFORMER';
+  if (s === 'capacitor' || t.startsWith('CAPACITOR_') || t.startsWith('SUPERCAPACITOR_')) return t.includes('ELECTROLYTIC') || t.includes('TANTALUM') || t.includes('SUPERCAP') ? 'CAPACITOR_ELECTROLYTIC' : 'CAPACITOR';
+  if (s === 'resistor' || t.startsWith('RESISTOR') || t === 'FUSIBLE_RESISTOR') return 'RESISTOR';
+  if (s === 'potentiometer' || t.includes('POTENTIOMETER')) return 'POTENTIOMETER';
+  if (s === 'ldr' || t.includes('LDR')) return 'SENSOR_LDR';
+  if (s === 'ir_emitter' || s === 'laser_diode' || t === 'IR_EMITTER' || t === 'LASER_DIODE') return 'LED';
+  if (s === 'solid_state_relay' || t.startsWith('SSR_') || t === 'SOLID_STATE_RELAY' || t === 'OPTOCOUPLER' || s === 'optocoupler') return 'RELAY_SSR';
+  if (t.startsWith('RELAY_')) return 'RELAY_ELECTROMECHANICAL';
+  if (t.startsWith('SOLENOID') || t.startsWith('ELECTROMAGNET')) return 'INDUCTOR';
+  if (s === 'led_display' || t === 'LED_DISPLAY') return 'DISPLAY_7SEG';
+  if (s === 'oled_display' || t === 'OLED_DISPLAY') return 'DISPLAY_OLED_SSD1306';
+  if (s === 'lcd_display' || s === 'tft_display' || s === 'epaper_display' || s === 'microled_display' || s === 'specialty_display' || s === 'touch_panel' || s === 'display_accessory' || t.endsWith('_DISPLAY') || t === 'TOUCH_PANEL' || t === 'DISPLAY_ACCESSORY') return 'LCD_1602';
+  if (s === 'optical_transceiver' || t === 'OPTICAL_TRANSCEIVER') return 'SENSOR_GENERIC';
+  if (s === 'fuse' || t.startsWith('FUSE') || t.startsWith('PPTC') || t.startsWith('MOV') || t.startsWith('MLV') || t.startsWith('GDT') || t.startsWith('ESD') || t.startsWith('TVS') || t.startsWith('INRUSH') || t === 'TCO' || t.startsWith('THERMAL_')) return 'FUSE';
+  if (t.startsWith('MCB') || t.startsWith('MCCB') || t.startsWith('ACB') || t.startsWith('MPCB') || t.startsWith('ECB') || t.startsWith('CBE') || t.startsWith('DC_BREAKER') || t.startsWith('VCB') || t.startsWith('SF6') || t.startsWith('GIS')) return 'PROTECTION_MCB_1P';
+  if (t.startsWith('RCCB') || t.startsWith('RCBO') || t.startsWith('RCM') || t.startsWith('AFDD') || t.startsWith('ARC_')) return 'PROTECTION_RCCB';
+  if (t.startsWith('SPD')) return 'PROTECTION_SPD';
+  if (t.startsWith('ESTOP') || t.includes('EMERGENCY_STOP')) return 'EMERGENCY_STOP';
+  if (t.startsWith('PUSHBUTTON') || t === 'SWITCH_TACTILE' || t === 'SWITCH_PUSHBUTTON') return 'PUSHBUTTON';
+  if (t.startsWith('SWITCH_LIMIT')) return 'SWITCH_LIMIT';
+  if (t.startsWith('SWITCH_ISOLATOR') || t.startsWith('ISOLATOR')) return 'SWITCH_ISOLATOR';
+  if (t.startsWith('SWITCH_CHANGEOVER') || t.startsWith('CHANGEOVER') || t.startsWith('ATS') || t.startsWith('STS')) return 'SWITCH_CHANGEOVER';
+  if (t.startsWith('SWITCH_') || t.startsWith('CAM_SWITCH') || t.startsWith('KEY_SELECTOR')) return 'SWITCH_SPST';
+  if (s === 'contactor' || t.startsWith('CONTACTOR') || t.startsWith('STARTER')) return 'CONTACTOR_MAIN';
+  if (t.startsWith('VFD')) return 'VFD_DRIVE';
+  if (t.startsWith('SOFTSTARTER') || t.startsWith('SOFT_STARTER')) return 'SOFT_STARTER';
+  if (t.startsWith('OVERLOAD_')) return 'RELAY_THERMAL_OVERLOAD';
+  if (t.startsWith('AUX_TIMER')) return 'RELAY_TIMER';
+  if (t.startsWith('AUX_CONTACT')) return 'AUXILIARY_CONTACT_BLOCK';
+  if (t.startsWith('SAFETY_RELAY') || t.startsWith('SAFETY_')) return 'SAFETY_RELAY';
+  if (t.startsWith('PILOT_')) return 'INDUSTRIAL_PILOT_LAMP';
+  if (t.startsWith('PSU_') || t.startsWith('DCDC_') || t.startsWith('POWER_SUPPLY') || t.startsWith('BENCH_SUPPLY')) return 'POWER_SUPPLY_24V';
+  if (t.includes('SOLAR') || t.includes('FUEL_CELL') || t.includes('HARVESTER')) return 'SOLAR_PANEL';
+  if (s === 'battery' || t.startsWith('BATTERY_') || t.startsWith('POWER_SOURCE')) return 'BATTERY';
+  if (t.includes('CRYSTAL')) return 'CRYSTAL';
+  if (s === 'motor' || t.startsWith('MOTOR_') || t.startsWith('STEPPER_') || t.startsWith('GEAR_MOTOR') || t.startsWith('BRAKE_MOTOR') || t.startsWith('DRIVE_')) return t.includes('THREE_PHASE') || t.includes('3PHASE') ? 'MOTOR_3PHASE' : 'ACTUATOR_DC_MOTOR';
+  if (s === 'meter' || t.startsWith('METER_')) return t.includes('AMMETER') ? 'METER_AMMETER' : t.includes('VOLTMETER') ? 'METER_VOLTMETER' : 'METER_MULTIMETER';
+  if (t.startsWith('BUZZER') || t.startsWith('SPEAKER') || t.includes('HAPTIC')) return 'BUZZER_ACTIVE';
+  if (t.startsWith('CONN_') || t.startsWith('HEADER_') || t.startsWith('TERMINAL_') || t.includes('POWER_DISTRIBUTION')) return 'CONNECTOR';
+  if (s === 'sensor' || t.startsWith('SENSOR_') || t === 'OPTICAL_SENSOR') return 'SENSOR_GENERIC';
+  return t;
+}
+
 /**
  * Standard IEEE / IEC Electrical Schematic Symbols
  * Renders professional vector schematic symbols with proper pins, reference designators, and values.
@@ -70,7 +129,7 @@ export function SchematicSymbol({
 
   // Render symbol-specific vector graphics
   const renderSymbolGraphic = () => {
-    switch (type) {
+    switch (resolveCanonicalSchematicType(type, (component as { symbolSvg?: string }).symbolSvg || (component.parameters?.symbolSvg as string | undefined))) {
       case 'RESISTOR': {
         const isBurned = simState?.status === 'BURNED' || Boolean(simState?.burned);
         return (
@@ -249,10 +308,130 @@ export function SchematicSymbol({
           </g>
         );
 
+      case 'ZENER_DIODE':
+        return (
+          <g>
+            <line x1="-25" y1="0" x2="-10" y2="0" stroke={strokeColor} strokeWidth="2" strokeLinecap="round" />
+            <polygon points="-10,-10 10,0 -10,10" fill={fillColor} stroke={strokeColor} strokeWidth="2" strokeLinejoin="round" />
+            <path d="M 5,-11 L 10,-10 L 10,10 L 15,11" fill="none" stroke={strokeColor} strokeWidth="2.4" strokeLinecap="round" />
+            <line x1="10" y1="0" x2="25" y2="0" stroke={strokeColor} strokeWidth="2" strokeLinecap="round" />
+            <text x="-20" y="-4" fill="#94A3B8" fontSize="6.5" fontWeight="bold">A</text>
+            <text x="16" y="-4" fill="#94A3B8" fontSize="6.5" fontWeight="bold">K</text>
+          </g>
+        );
+
+      case 'SCHOTTKY_DIODE':
+        return (
+          <g>
+            <line x1="-25" y1="0" x2="-10" y2="0" stroke={strokeColor} strokeWidth="2" strokeLinecap="round" />
+            <polygon points="-10,-10 10,0 -10,10" fill={fillColor} stroke={strokeColor} strokeWidth="2" strokeLinejoin="round" />
+            <path d="M 6,-7 L 6,-11 L 10,-11 L 10,11 L 14,11 L 14,7" fill="none" stroke={strokeColor} strokeWidth="2.2" strokeLinecap="round" />
+            <line x1="10" y1="0" x2="25" y2="0" stroke={strokeColor} strokeWidth="2" strokeLinecap="round" />
+          </g>
+        );
+
+      case 'BRIDGE_RECTIFIER':
+        return (
+          <g>
+            <polygon points="0,-24 24,0 0,24 -24,0" fill={fillColor} stroke={strokeColor} strokeWidth="2" />
+            <polygon points="-8,-4 0,-8 -4,0" fill="#10B981" />
+            <polygon points="4,-8 10,-2 2,2" fill="#10B981" />
+            <text x="0" y="3" fill="#E2E8F0" fontSize="7" fontFamily="monospace" fontWeight="bold" textAnchor="middle">~ + -</text>
+          </g>
+        );
+
+      case 'SCR':
+        return (
+          <g>
+            <line x1="-25" y1="0" x2="-10" y2="0" stroke={strokeColor} strokeWidth="2" />
+            <polygon points="-10,-10 10,0 -10,10" fill={fillColor} stroke={strokeColor} strokeWidth="2" />
+            <line x1="10" y1="-10" x2="10" y2="10" stroke={strokeColor} strokeWidth="2.5" />
+            <line x1="10" y1="0" x2="25" y2="0" stroke={strokeColor} strokeWidth="2" />
+            <path d="M 10,-6 L 18,-15 L 25,-15" fill="none" stroke="#F59E0B" strokeWidth="2" />
+            <text x="18" y="-18" fill="#F59E0B" fontSize="6.5" fontWeight="bold">G</text>
+          </g>
+        );
+
+      case 'TRIAC':
+        return (
+          <g>
+            <line x1="-25" y1="0" x2="-10" y2="0" stroke={strokeColor} strokeWidth="2" />
+            <polygon points="-10,-10 8,-2 -10,6" fill={fillColor} stroke={strokeColor} strokeWidth="1.8" />
+            <polygon points="10,-6 -8,2 10,10" fill={fillColor} stroke={strokeColor} strokeWidth="1.8" />
+            <line x1="-10" y1="-10" x2="-10" y2="10" stroke={strokeColor} strokeWidth="2" />
+            <line x1="10" y1="-10" x2="10" y2="10" stroke={strokeColor} strokeWidth="2" />
+            <line x1="10" y1="0" x2="25" y2="0" stroke={strokeColor} strokeWidth="2" />
+            <path d="M 10,6 L 18,15 L 25,15" fill="none" stroke="#F59E0B" strokeWidth="2" />
+          </g>
+        );
+
+      case 'DIAC':
+        return (
+          <g>
+            <line x1="-25" y1="0" x2="-10" y2="0" stroke={strokeColor} strokeWidth="2" />
+            <polygon points="-10,-10 8,-2 -10,6" fill={fillColor} stroke={strokeColor} strokeWidth="1.8" />
+            <polygon points="10,-6 -8,2 10,10" fill={fillColor} stroke={strokeColor} strokeWidth="1.8" />
+            <line x1="-10" y1="-10" x2="-10" y2="10" stroke={strokeColor} strokeWidth="2" />
+            <line x1="10" y1="-10" x2="10" y2="10" stroke={strokeColor} strokeWidth="2" />
+            <line x1="10" y1="0" x2="25" y2="0" stroke={strokeColor} strokeWidth="2" />
+          </g>
+        );
+
+      case 'IGBT':
+      case 'JFET_N':
+      case 'JFET_P':
+      case 'UJT':
+        return (
+          <g>
+            <circle cx="0" cy="0" r="19" stroke={strokeColor} strokeWidth="1.5" fill={fillColor} />
+            <line x1="-25" y1="0" x2="-8" y2="0" stroke={strokeColor} strokeWidth="2" />
+            <line x1="-8" y1="-12" x2="-8" y2="12" stroke={strokeColor} strokeWidth="2.5" />
+            <line x1="-3" y1="-12" x2="-3" y2="12" stroke={strokeColor} strokeWidth="2" />
+            <path d="M -3,-6 L 12,-15 L 12,-25 M -3,6 L 12,15 L 12,25" fill="none" stroke={strokeColor} strokeWidth="2" />
+            <text x="-20" y="-4" fill="#94A3B8" fontSize="6" fontWeight="bold">G</text>
+          </g>
+        );
+
+      case 'SOLAR_PANEL':
+        return (
+          <g>
+            <rect x="-26" y="-18" width="52" height="36" rx="2" fill="#1E3A8A" stroke={strokeColor} strokeWidth="2" />
+            <line x1="-26" y1="0" x2="26" y2="0" stroke="#93C5FD" strokeWidth="1" />
+            <line x1="-9" y1="-18" x2="-9" y2="18" stroke="#93C5FD" strokeWidth="1" />
+            <line x1="9" y1="-18" x2="9" y2="18" stroke="#93C5FD" strokeWidth="1" />
+            <text x="0" y="14" fill="#FDE047" fontSize="6.5" fontFamily="monospace" fontWeight="bold" textAnchor="middle">PV SOLAR</text>
+          </g>
+        );
+
+      case 'CONNECTOR': {
+        const pinCount = Math.max(2, component.pins?.length || 4);
+        const h = Math.max(24, Math.min(90, pinCount * 8));
+        return (
+          <g>
+            <rect x="-20" y={-h / 2} width="40" height={h} rx="2" fill={fillColor} stroke={strokeColor} strokeWidth="2" />
+            <text x="0" y="3" fill="#38BDF8" fontSize="7.5" fontFamily="monospace" fontWeight="bold" textAnchor="middle">
+              {pinCount}P CONN
+            </text>
+          </g>
+        );
+      }
+
+      case 'SENSOR_GENERIC':
+        return (
+          <g>
+            <rect x="-26" y="-20" width="52" height="40" rx="4" fill={fillColor} stroke="#A855F7" strokeWidth="2" />
+            <circle cx="0" cy="-3" r="6" fill="none" stroke="#38BDF8" strokeWidth="1.5" />
+            <text x="0" y="13" fill="#E9D5FF" fontSize="7" fontFamily="monospace" fontWeight="bold" textAnchor="middle">
+              SENSOR
+            </text>
+          </g>
+        );
+
       case 'LED': {
         const isBurned = simState?.status === 'BURNED' || Boolean(simState?.burned);
-        const brightness = simState?.brightness !== undefined ? simState.brightness : (simState?.on ? 1.0 : 0);
-        const isConducting = !isBurned && brightness > 0;
+        const rawBrightness = simState?.brightness !== undefined ? simState.brightness : (simState?.on ? 1.0 : 0);
+        const brightness = isSimulating && !isBurned ? rawBrightness : 0;
+        const isConducting = isSimulating && !isBurned && brightness > 0;
         const ledParamColor = String(component.parameters?.color || 'Red');
         const colorLower = ledParamColor.toLowerCase();
         let ledHex = '#EF4444'; // Red default
@@ -487,8 +666,8 @@ export function SchematicSymbol({
               strokeWidth="1.5"
               fill="none"
             />
-            {/* Pin 1 White Index Indicator Dot */}
-            <circle cx="-24" cy={dotY} r="2.2" fill="#F8FAFC" />
+            {/* Pin 1 White Index Indicator Dot (tracks Pin 1 corner: Top-Right when pin 1 is right, else Top-Left) */}
+            <circle cx={component.pins[0]?.x > 0 ? 24 : -24} cy={component.pins[0]?.y ?? dotY} r="2.2" fill="#F8FAFC" />
 
             {/* IC Center Identifier Label */}
             <text
@@ -928,11 +1107,69 @@ export function SchematicSymbol({
       case 'ACTUATOR_DC_MOTOR':
         return (
           <g>
-            <circle cx="0" cy="0" r="22" stroke={strokeColor} strokeWidth="2" fill={fillColor} />
-            <text x="0" y="5" fill="#38BDF8" fontSize="12" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
+            <circle cx="0" cy="0" r="19" stroke={isSimulating && simState?.on ? '#10B981' : strokeColor} strokeWidth="2" fill={fillColor} />
+            <line x1="-25" y1="0" x2="-19" y2="0" stroke={strokeColor} strokeWidth="2" />
+            <line x1="19" y1="0" x2="25" y2="0" stroke={strokeColor} strokeWidth="2" />
+            <text x="0" y="3" fill={isSimulating && simState?.on ? '#10B981' : '#38BDF8'} fontSize="13" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
               M
             </text>
-            <path d="M 0,-26 L 0,-22 M 0,22 L 0,26" stroke={strokeColor} strokeWidth="2" />
+            <text x="0" y="13" fill="#94A3B8" fontSize="6" fontFamily="monospace" textAnchor="middle">
+              {isSimulating && simState?.on ? 'RUN' : 'DC'}
+            </text>
+          </g>
+        );
+
+      case 'ACTUATOR_DC_FAN':
+        return (
+          <g>
+            <rect x="-20" y="-20" width="40" height="40" rx="4" stroke={strokeColor} strokeWidth="2" fill={fillColor} />
+            <circle cx="0" cy="0" r="14" stroke="#38BDF8" strokeWidth="1.5" fill="none" />
+            <path d="M 0,-11 Q 6,-4 0,0 Q -6,4 0,11 M -11,0 Q -4,-6 0,0 Q 4,6 11,0" stroke={isSimulating && simState?.on ? '#10B981' : '#38BDF8'} strokeWidth="2" fill="none" />
+            <line x1="-25" y1="0" x2="-20" y2="0" stroke={strokeColor} strokeWidth="2" />
+            <line x1="20" y1="0" x2="25" y2="0" stroke={strokeColor} strokeWidth="2" />
+          </g>
+        );
+
+      case 'ACTUATOR_STEPPER_NEMA17':
+        return (
+          <g>
+            <circle cx="0" cy="0" r="22" stroke={strokeColor} strokeWidth="2" fill={fillColor} />
+            <text x="0" y="-2" fill="#38BDF8" fontSize="10" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
+              M
+            </text>
+            <text x="0" y="9" fill="#F59E0B" fontSize="6.5" fontFamily="monospace" textAnchor="middle">
+              STEP
+            </text>
+            <line x1="-30" y1="-15" x2="-20" y2="-10" stroke={strokeColor} strokeWidth="1.8" />
+            <line x1="-30" y1="15" x2="-20" y2="10" stroke={strokeColor} strokeWidth="1.8" />
+            <line x1="20" y1="-10" x2="30" y2="-15" stroke={strokeColor} strokeWidth="1.8" />
+            <line x1="20" y1="10" x2="30" y2="15" stroke={strokeColor} strokeWidth="1.8" />
+          </g>
+        );
+
+      case 'DC_SUPPLY_12V':
+        return (
+          <g>
+            <rect x="-24" y="-18" width="48" height="36" rx="4" stroke="#10B981" strokeWidth="2" fill="#0F172A" />
+            <text x="0" y="-2" fill="#10B981" fontSize="10" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
+              +12V
+            </text>
+            <text x="0" y="10" fill="#94A3B8" fontSize="6.5" fontFamily="monospace" textAnchor="middle">
+              DC RAIL
+            </text>
+            <line x1="0" y1="-25" x2="0" y2="-18" stroke="#EF4444" strokeWidth="2" />
+            <line x1="0" y1="18" x2="0" y2="25" stroke="#64748B" strokeWidth="2" />
+          </g>
+        );
+
+      case 'AC_MAINS_230V':
+        return (
+          <g>
+            <circle cx="0" cy="0" r="21" stroke="#F59E0B" strokeWidth="2" fill="#0F172A" />
+            <path d="M -10,0 Q -5,-10 0,0 T 10,0" stroke="#F59E0B" strokeWidth="2" fill="none" />
+            <text x="0" y="13" fill="#F8FAFC" fontSize="6" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
+              {component.parameters?.phaseMode === '3-phase' ? '400V 3~' : '230V ~'}
+            </text>
           </g>
         );
 
@@ -1036,7 +1273,7 @@ export function SchematicSymbol({
             const hasConductingCurrent = Math.abs(currentA) >= 0.0005;
             if (!hasConductingCurrent) return;
 
-            const channelLevel = Math.min(1.0, Math.max(0.7, Math.abs(currentA) / 0.02));
+            const channelLevel = Math.min(1.0, Math.max(0, (Math.abs(currentA) - 0.0005) / 0.0145));
 
             if (pLower === 'r' || pLower === '1' || pLower === 'red') {
               rLevel = Math.max(rLevel, channelLevel);
@@ -1048,8 +1285,17 @@ export function SchematicSymbol({
           });
         }
 
-        // 3. Explicit component parameter overrides from Inspector (applied when simulating/conducting)
-        if (isSimulating && (hasComWire || (simState && (simState.on || ((simState as Record<string, unknown>).current as number) > 0.0005)))) {
+        // 3. Explicit component parameter overrides from Inspector (applied only when live solver channel telemetry is not present)
+        const hasLiveSolverChannels = Boolean(
+          simState &&
+            (typeof (simState as Record<string, unknown>).redBrightness === 'number' ||
+              typeof (simState as Record<string, unknown>).greenBrightness === 'number' ||
+              typeof (simState as Record<string, unknown>).blueBrightness === 'number' ||
+              typeof (simState as Record<string, unknown>).rLevel === 'number' ||
+              typeof (simState as Record<string, unknown>).gLevel === 'number' ||
+              typeof (simState as Record<string, unknown>).bLevel === 'number')
+        );
+        if (isSimulating && !hasLiveSolverChannels && (hasComWire || (simState && (simState.on || ((simState as Record<string, unknown>).current as number) > 0.0005)))) {
           if (component.parameters?.r !== undefined) rLevel = Math.max(rLevel, Number(component.parameters.r));
           if (component.parameters?.g !== undefined) gLevel = Math.max(gLevel, Number(component.parameters.g));
           if (component.parameters?.b !== undefined) bLevel = Math.max(bLevel, Number(component.parameters.b));
@@ -1066,9 +1312,9 @@ export function SchematicSymbol({
         const gBright = isBurned || !isSimulating ? 0 : Math.max(0, Math.min(1, gLevel));
         const bBright = isBurned || !isSimulating ? 0 : Math.max(0, Math.min(1, bLevel));
 
-        const onR = rBright > 0.02;
-        const onG = gBright > 0.02;
-        const onB = bBright > 0.02;
+        const onR = rBright > 0.005;
+        const onG = gBright > 0.005;
+        const onB = bBright > 0.005;
         const anyOn = onR || onG || onB;
 
         // Continuous additive optical color synthesis rgb(r, g, b)
@@ -1093,7 +1339,7 @@ export function SchematicSymbol({
                 cy="-2"
                 r="30"
                 fill={glowColor}
-                opacity={Math.max(0.4, maxBright * 0.85)}
+                opacity={Math.min(0.85, Math.max(0.08, maxBright * 0.85))}
                 filter="blur(6px)"
               />
             )}

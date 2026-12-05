@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useMemo , useEffect } from 'react';
 import * as THREE from 'three';
 import { getResistorColorBands } from '@/modules/engineering-lab/virtual3d-engine/breadboard-model';
 import { BurnSmokeFX } from './BurnSmokeFX';
@@ -58,6 +58,12 @@ export function Resistor3D({
       }),
     };
   }, [isBurned]);
+
+  useEffect(() => {
+    return () => {
+      Object.values(materials).forEach((m) => m.dispose());
+    };
+  }, [materials]);
 
   const P_PIN1: [number, number, number] = [-5.08, 0, 0];
   const P_PIN2: [number, number, number] = [5.08, 0, 0];

@@ -392,6 +392,8 @@ export function Pcb3dViewer({
   // Populated vs Bare PCB State
   const [showComponents, setShowComponents] = useState<boolean>(show3dComponents);
   const [isPanMode, setIsPanMode] = useState<boolean>(false);
+  const [pcb3dMenu, setPcb3dMenu] = useState<{ x: number; y: number } | null>(null);
+  const rightDownPosRef = useRef<{ x: number; y: number } | null>(null);
   const [hoveredItem, setHoveredItem] = useState<{
     designator: string;
     pin: string;
@@ -421,11 +423,33 @@ export function Pcb3dViewer({
         setIsPanMode((prev) => !prev);
       } else if (e.key === 'Escape') {
         setIsPanMode(false);
+        setPcb3dMenu(null);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
+
+  // Dismiss PCB 3D context menu cleanly when clicking anywhere else on console/viewport
+  useEffect(() => {
+    if (!pcb3dMenu) return;
+    const handleOutside = (e: Event) => {
+      const targetEl = e.target as HTMLElement | null;
+      if (targetEl?.closest('[data-testid="pcb3d-context-menu"]')) return;
+      setPcb3dMenu(null);
+    };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPcb3dMenu(null);
+    };
+    window.addEventListener('pointerdown', handleOutside);
+    window.addEventListener('mousedown', handleOutside);
+    window.addEventListener('keydown', handleEsc);
+    return () => {
+      window.removeEventListener('pointerdown', handleOutside);
+      window.removeEventListener('mousedown', handleOutside);
+      window.removeEventListener('keydown', handleEsc);
+    };
+  }, [pcb3dMenu]);
 
   // Camera preset handler triggered from toolbar
   useEffect(() => {
@@ -924,8 +948,54 @@ export function Pcb3dViewer({
 
 
 
+  const applyPcb3dCameraPreset = (preset: 'iso' | 'top' | 'bot' | 'front' | 'reset') => {
+    if (!controlsRef.current) return;
+    const ctrl = controlsRef.current;
+    const maxDim = Math.max(pcb.widthMm, pcb.heightMm);
+    const topDist = Math.max(130, maxDim * 1.55);
+    const isoDist = Math.max(100, maxDim * 1.35);
+    if (preset === 'iso' || preset === 'reset') {
+      ctrl.object.position.set(0, isoDist * 0.8, isoDist);
+      ctrl.target.set(0, 0, 0);
+    } else if (preset === 'top') {
+      ctrl.object.position.set(0, topDist, 0.1);
+      ctrl.target.set(0, 0, 0);
+    } else if (preset === 'bot') {
+      ctrl.object.position.set(0, -topDist, 0.1);
+      ctrl.target.set(0, 0, 0);
+    } else if (preset === 'front') {
+      ctrl.object.position.set(0, 35, isoDist * 1.15);
+      ctrl.target.set(0, 0, 0);
+    }
+    ctrl.update();
+  };
+
   return (
-    <div className={`relative w-full h-full bg-[#070D18] select-none overflow-hidden touch-none ${isPanMode ? 'cursor-grab active:cursor-grabbing' : 'cursor-default'}`}>
+    <div
+      className={`relative w-full h-full bg-[#070D18] select-none overflow-hidden touch-none ${isPanMode ? 'cursor-grab active:cursor-grabbing' : 'cursor-default'}`}
+      onPointerDown={(e) => {
+        if (e.button === 2) {
+          rightDownPosRef.current = { x: e.clientX, y: e.clientY };
+        } else {
+          rightDownPosRef.current = null;
+          if (pcb3dMenu) setPcb3dMenu(null);
+        }
+      }}
+      onContextMenu={(e) => {
+        const targetEl = e.target as HTMLElement | null;
+        if (targetEl?.closest('button, input, textarea, select, [data-testid="pcb3d-context-menu"]')) {
+          return;
+        }
+        e.preventDefault();
+        e.stopPropagation();
+        const start = rightDownPosRef.current;
+        rightDownPosRef.current = null;
+        if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 6) {
+          return;
+        }
+        setPcb3dMenu({ x: e.clientX, y: e.clientY });
+      }}
+    >
       {/* Three.js Canvas */}
       <Canvas
         id="pcb-3d-webgl-canvas"
@@ -1223,13 +1293,14 @@ export function Pcb3dViewer({
 
           // Lookup matching circuit component for telemetry and values if available
           const circuitComp = components?.find((c) => c.id === pComp.componentId);
+          const liveSim = _isSimulating ? _simulationStates?.[pComp.componentId] : undefined;
 
           return (
             <SharedComponent3D
               key={pComp.componentId}
               componentId={pComp.componentId}
               type={circuitComp?.type || pComp.type}
-              footprint={pComp.footprint}
+              footprint={pComp.footprint || circuitComp?.footprint || ''}
               position={[cx, compY, cz]}
               rotation={compRot}
               value={circuitComp?.value || pComp.value}
@@ -1237,35 +1308,31 @@ export function Pcb3dViewer({
               parameters={{
                 ...circuitComp?.parameters,
                 ...pComp.parameters,
+                ...(circuitComp?.templateId ? { templateId: circuitComp.templateId } : {}),
                 usbPlugged: false,
                 isUsbPlugged: false,
-                rLevel: 0,
-                gLevel: 0,
-                bLevel: 0,
-                r: 0,
-                g: 0,
-                b: 0,
+                ...(liveSim ? {} : { rLevel: 0, gLevel: 0, bLevel: 0, r: 0, g: 0, b: 0 }),
               }}
               renderContext="3d-view"
               isPcbAssemblyMode={true}
               hideExternalCables={true}
               usbConnected={false}
               isSelected={false}
-              isSimulating={false}
+              isSimulating={Boolean(_isSimulating)}
               simState={{
-                on: false,
-                brightness: 0,
-                current: 0,
-                voltage: 0,
-                onRed: false,
-                onGreen: false,
-                onBlue: false,
-                redBrightness: 0,
-                greenBrightness: 0,
-                blueBrightness: 0,
-                rLevel: 0,
-                gLevel: 0,
-                bLevel: 0,
+                on: Boolean(liveSim?.on),
+                brightness: liveSim?.brightness ?? 0,
+                current: liveSim?.current ?? 0,
+                voltage: liveSim?.voltage ?? 0,
+                onRed: Boolean(liveSim?.onRed),
+                onGreen: Boolean(liveSim?.onGreen),
+                onBlue: Boolean(liveSim?.onBlue),
+                redBrightness: liveSim?.redBrightness ?? 0,
+                greenBrightness: liveSim?.greenBrightness ?? 0,
+                blueBrightness: liveSim?.blueBrightness ?? 0,
+                rLevel: liveSim?.rLevel ?? 0,
+                gLevel: liveSim?.gLevel ?? 0,
+                bLevel: liveSim?.bLevel ?? 0,
                 status: 'NORMAL',
                 burned: false,
               }}
@@ -1351,6 +1418,87 @@ export function Pcb3dViewer({
           <Hand className="w-3.5 h-3.5" />
         </button>
       </div>
+
+      {/* Page-Scoped PCB 3D View Right-Click Menu */}
+      {pcb3dMenu && (() => {
+        const left = typeof window !== 'undefined' ? Math.max(8, Math.min(window.innerWidth - 195, pcb3dMenu.x)) : pcb3dMenu.x;
+        const top = typeof window !== 'undefined' ? Math.max(8, Math.min(window.innerHeight - 210, pcb3dMenu.y)) : pcb3dMenu.y;
+        return (
+          <div
+            data-testid="pcb3d-context-menu"
+            className="fixed z-50 w-44 bg-[#0B1528] border border-slate-700 rounded-lg shadow-2xl p-1.5 font-mono text-xs text-slate-200 flex flex-col gap-0.5"
+            style={{ left: `${left}px`, top: `${top}px` }}
+            onMouseDown={(e) => e.stopPropagation()}
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => e.stopPropagation()}
+            onContextMenu={(e) => e.preventDefault()}
+          >
+            <div className="px-2 py-1 text-[10px] text-cyan-400 font-bold uppercase tracking-wider border-b border-slate-800">
+              PCB 3D View
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                applyPcb3dCameraPreset('top');
+                setPcb3dMenu(null);
+              }}
+              className="w-full text-left px-2 py-1 rounded hover:bg-slate-800 cursor-pointer"
+            >
+              Top View (F.Cu)
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                applyPcb3dCameraPreset('iso');
+                setPcb3dMenu(null);
+              }}
+              className="w-full text-left px-2 py-1 rounded hover:bg-slate-800 cursor-pointer"
+            >
+              Isometric 3D View
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                applyPcb3dCameraPreset('bot');
+                setPcb3dMenu(null);
+              }}
+              className="w-full text-left px-2 py-1 rounded hover:bg-slate-800 cursor-pointer"
+            >
+              Bottom View (B.Cu)
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                applyPcb3dCameraPreset('front');
+                setPcb3dMenu(null);
+              }}
+              className="w-full text-left px-2 py-1 rounded hover:bg-slate-800 cursor-pointer"
+            >
+              Front Edge View
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setShowComponents((prev) => !prev);
+                setPcb3dMenu(null);
+              }}
+              className="w-full text-left px-2 py-1 rounded hover:bg-slate-800 text-emerald-400 border-t border-slate-800 mt-0.5 cursor-pointer"
+            >
+              {showComponents ? 'Show Bare PCB' : 'Show Populated 3D'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setIsPanMode((prev) => !prev);
+                setPcb3dMenu(null);
+              }}
+              className="w-full text-left px-2 py-1 rounded hover:bg-slate-800 text-amber-300 cursor-pointer"
+            >
+              {isPanMode ? 'Orbit Mode (H)' : 'Pan Tool (H)'}
+            </button>
+          </div>
+        );
+      })()}
     </div>
   );
 }

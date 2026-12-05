@@ -426,6 +426,34 @@ export class FootprintRenderer {
       };
     }
 
+    // 9.2 Dual-Row LoRa SX1278 / Ra-02 Transceiver Module (18.0 x 16.4mm body covering ±6.35mm dual rows)
+    if (
+      !rawFp.includes('DIP') &&
+      !rawType.includes('NRF24') &&
+      (rawType.includes('MODULE_LORA') || rawType.includes('LORA') || rawFp.includes('LORA') || rawFp.includes('RA-02') || rawFp.includes('PINHEADER_2X04'))
+    ) {
+      return {
+        family: 'module',
+        outlineType: 'lora',
+        hasPolarity: true,
+        hasPlusMark: false,
+        hasMinusMark: false,
+        hasCathodeBand: false,
+        hasCathodeFlatEdge: false,
+        hasSquarePad1: true,
+        hasNotch: false,
+        hasPin1Dot: true,
+        hasHeatsinkTab: false,
+        hasDiodeSymbol: false,
+        pinLabels: [],
+        headerPinLabels: ['GND', '3V3', 'MISO', 'MOSI', 'SCK', 'NSS', 'RST', 'DIO0'],
+        courtyardWidthMm: 20.0,
+        courtyardDepthMm: 18.4,
+        bodyWidthMm: 18.0,
+        bodyDepthMm: 16.4,
+      };
+    }
+
     // 10. Dev Boards (Arduino Uno, Nano, Mega, ESP32, Pico)
     const isDevBoard =
       rawType.includes('ARDUINO') ||
@@ -907,16 +935,16 @@ export class FootprintRenderer {
       }
 
       case 'dip_ic': {
-        // DIP IC rectangular outline with authentic semi-circular Pin 1 orientation U-notch
+        // DIP IC rectangular outline with authentic semi-circular Pin 1 orientation U-notch on Right (+X)
         ctx.strokeRect(-bw / 2, -bd / 2, bw, bd);
-        // Orientation U-notch on left (-X) edge
+        // Orientation U-notch on right (+X) edge
         const notchR = Math.min(1.8 * scale, bd / 3);
         ctx.beginPath();
-        ctx.arc(-bw / 2, 0, notchR, -Math.PI / 2, Math.PI / 2);
+        ctx.arc(bw / 2, 0, notchR, Math.PI / 2, (3 * Math.PI) / 2);
         ctx.stroke();
 
-        // Single clean filled circular Pin-1 dot placed clearly OUTSIDE the body right next to Pin 1
-        const dotX = -bw / 2 - 1.4 * scale;
+        // Single clean filled circular Pin-1 dot placed clearly OUTSIDE the body right next to Top-Right Pin 1
+        const dotX = bw / 2 + 1.4 * scale;
         const dotY = -bd / 2 + 1.2 * scale;
         ctx.beginPath();
         ctx.arc(dotX, dotY, 0.55 * scale, 0, Math.PI * 2);
@@ -973,6 +1001,15 @@ export class FootprintRenderer {
           const subFont = Math.max(7, Math.round(1.2 * scale));
           ctx.font = `bold ${subFont}px monospace`;
           ctx.fillText('HC-05 BT', 0, -bd / 2 + 2.5 * scale);
+        } else if (desc.outlineType === 'lora') {
+          // Shielded RF can + dual-row 2x4 header silkscreen bands matching ±6.35mm pads
+          ctx.strokeRect(-5.0 * scale, -3.8 * scale, 9.2 * scale, 7.6 * scale);
+          ctx.strokeRect(-5.1 * scale, -7.6 * scale, 10.2 * scale, 2.54 * scale);
+          ctx.strokeRect(-5.1 * scale, 5.06 * scale, 10.2 * scale, 2.54 * scale);
+          // Pin 1 marker dot outside top-right (+3.81, -6.35)
+          ctx.beginPath();
+          ctx.arc(5.4 * scale, -6.35 * scale, 0.55 * scale, 0, Math.PI * 2);
+          ctx.fill();
         }
         break;
       }

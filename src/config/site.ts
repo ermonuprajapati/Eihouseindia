@@ -175,4 +175,46 @@ export const FUTURE_COMPONENT_CATEGORIES: ComponentCategorySpec[] = [
     summary: 'Evaluation kits, FPGA carrier boards, embedded Linux SBCs, and reference designs.',
     plannedFields: ['Target Silicon', 'Interfaces', 'Power Input', 'Debug Probe', 'Form Factor'],
   },
+  {
+    slug: 'inductors-transformers',
+    name: 'Inductors & Transformers',
+    summary: 'Power chokes, SMD ferrite beads, coupled coils, EI laminated, toroidal, and SMPS transformers.',
+    plannedFields: ['Inductance / Ratio', 'Rated Current', 'DCR / Power VA', 'Core / Winding', 'Package'],
+  },
+  {
+    slug: 'thyristors-power-semis',
+    name: 'Thyristors & Power Semiconductors',
+    summary: 'SCRs, TRIACs, DIACs, GTOs, IGCTs, and high-power press-pack phase-control modules.',
+    plannedFields: ['Vdrm / Vrrm', 'It(RMS)', 'Gate Trigger Igt', 'dv/dt', 'Package'],
+  },
+  {
+    slug: 'optoelectronics-displays',
+    name: 'Optoelectronics & Displays',
+    summary: 'Indicator LEDs, laser diodes, optocouplers, SSRs, LCD/OLED/TFT displays, and fiber optics.',
+    plannedFields: ['Vf / Wavelength', 'CTR / Isolation', 'Resolution / Interface', 'Luminous Intensity', 'Package'],
+  },
+  {
+    slug: 'switches-relays-electromechanical',
+    name: 'Switches, Relays & Electromechanical',
+    summary: 'Tactile, toggle, rotary, DIP, limit switches, EMR/SSR relays, solenoids, and acoustic actuators.',
+    plannedFields: ['Contact Form', 'Contact Rating', 'Coil / Actuation', 'Dielectric', 'Mounting'],
+  },
+  {
+    slug: 'batteries-power-sources',
+    name: 'Batteries & Power Sources',
+    summary: 'Primary/Li-ion cells, supercapacitors, solar PV panels, DC-DC modules, and bench supplies.',
+    plannedFields: ['Nominal Voltage', 'Capacity / Power', 'Max Discharge', 'Chemistry / Topology', 'Form Factor'],
+  },
+  {
+    slug: 'protection-switchgear',
+    name: 'Protection Devices & Switchgear',
+    summary: 'Fuses, PPTCs, TVS/MOVs, MCB/MCCB/RCCB breakers, contactors, VFDs, and safety relays.',
+    plannedFields: ['Trip / Clamping Rating', 'Interrupt Capacity', 'Poles / Coil V', 'Standard', 'Mounting'],
+  },
+  {
+    slug: 'instruments-electric-motors',
+    name: 'Measuring Instruments & Electric Motors',
+    summary: 'DMMs, oscilloscopes, power analyzers, BLDC, stepper, servo, and 3-phase industrial AC motors.',
+    plannedFields: ['Range / Torque', 'Accuracy / RPM', 'Voltage / Phase', 'Interface / Feedback', 'Frame'],
+  },
 ];

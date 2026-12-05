@@ -9,10 +9,64 @@ interface SchematicVectorSymbolProps {
   theme?: 'dark' | 'light';
   isGhost?: boolean;
   isWiringMode?: boolean;
+  isSimulating?: boolean;
+  simState?: {
+    on?: boolean;
+    onRed?: boolean;
+    onGreen?: boolean;
+    onBlue?: boolean;
+    redBrightness?: number;
+    greenBrightness?: number;
+    blueBrightness?: number;
+    rLevel?: number;
+    gLevel?: number;
+    bLevel?: number;
+    status?: string;
+    burned?: boolean;
+  };
   onPinClick?: (e: React.MouseEvent, compId: string, pinId: string, worldX: number, worldY: number) => void;
   onPinHover?: (pinId: string | null) => void;
   hoveredPinId?: string | null;
   onDoubleClick?: (e: React.MouseEvent, comp: CircuitComponent) => void;
+}
+
+export function resolveVectorSymbolType(rawType: string, rawSvg?: string): string {
+  const t = (rawType || '').toUpperCase().trim();
+  const s = (rawSvg || '').toLowerCase().trim();
+  if (t === 'ACTUATOR_RGB_LED' || t === 'LED_RGB' || t === 'RGB_LED') return 'LED_RGB';
+  if (t === 'LED' || s === 'led') return 'LED';
+  if (s === 'resistor' || t.startsWith('RESISTOR') || t === 'FUSIBLE_RESISTOR') return 'RESISTOR';
+  if (s === 'potentiometer' || t.includes('POTENTIOMETER')) return 'POTENTIOMETER';
+  if (s === 'capacitor' || t.startsWith('CAPACITOR_') || t.startsWith('SUPERCAPACITOR_')) {
+    return t.includes('ELECTROLYTIC') || t.includes('TANTALUM') || t.includes('SUPERCAP') ? 'CAPACITOR_ELECTROLYTIC' : 'CAPACITOR';
+  }
+  if (s === 'inductor' || t.includes('INDUCTOR') || t.includes('CHOKE') || t.includes('FERRITE_BEAD') || t.startsWith('SOLENOID') || t.startsWith('ELECTROMAGNET')) return 'INDUCTOR';
+  if (s === 'transformer' || (t.includes('TRANSFORMER') && !t.includes('RELAY_DIFF'))) return 'TRANSFORMER';
+  if (s === 'zener' || t.includes('ZENER')) return 'ZENER_DIODE';
+  if (s === 'schottky' || t.includes('SCHOTTKY')) return 'SCHOTTKY_DIODE';
+  if (s === 'bridge_rectifier' || t.includes('BRIDGE_RECT')) return 'BRIDGE_RECTIFIER';
+  if (s === 'scr' || s === 'gto' || s === 'igct' || s === 'lascr' || s === 'scs' || s === 'eto' || s === 'sith' || t === 'SCR' || t === 'GTO' || t === 'IGCT' || t === 'LASCR' || t === 'SCS' || t === 'MCT' || t === 'ETO' || t === 'SITH') return 'SCR';
+  if (s === 'triac' || s === 'diac' || s === 'sidac' || s === 'quadrac' || s === 'shockley_diode' || s === 'sbs' || s === 'ac_switch' || s === 'thyristor_module' || t === 'TRIAC' || t === 'DIAC' || t === 'SIDAC' || t === 'QUADRAC' || t === 'SHOCKLEY_DIODE' || t === 'SBS' || t === 'AC_SWITCH' || t === 'THYRISTOR_MODULE') return 'TRIAC';
+  if (s === 'igbt' || s === 'jfet_n' || s === 'ujt' || s === 'put' || t === 'IGBT' || t === 'JFET_N' || t === 'UJT' || t === 'PUT') return 'MOSFET_N';
+  if (s === 'jfet_p' || t === 'JFET_P') return 'MOSFET_P';
+  if (s === 'transistor_array' || s === 'phototransistor' || t === 'PHOTOTRANSISTOR' || t === 'TRANSISTOR') return 'BJT_NPN';
+  if (s === 'diode_standard' || t.startsWith('DIODE_')) return 'DIODE';
+  if (s === 'ir_emitter' || s === 'laser_diode' || t === 'IR_EMITTER' || t === 'LASER_DIODE') return 'LED';
+  if (s === 'fuse' || t.startsWith('FUSE') || t.startsWith('PPTC') || t.startsWith('MOV') || t.startsWith('MLV') || t.startsWith('TVS') || t.startsWith('GDT') || t.startsWith('ESD') || t.startsWith('MCB') || t.startsWith('MCCB') || t.startsWith('RCCB') || t.startsWith('RCBO') || t.startsWith('ACB') || t.startsWith('MPCB') || t.startsWith('SPD') || t.startsWith('INRUSH') || t === 'TCO' || t.startsWith('THERMAL_') || t.startsWith('EFUSE') || t.startsWith('PROTECTION_')) return 'FUSE';
+  if (s === 'motor' || t.startsWith('MOTOR_') || t.startsWith('STEPPER_') || t.startsWith('GEAR_MOTOR') || t.startsWith('BRAKE_MOTOR') || t.startsWith('DRIVE_') || t.startsWith('GENERATOR') || t.includes('LINEAR_ACTUATOR') || t.includes('HAPTIC')) return 'MOTOR';
+  if (s === 'meter' || t.startsWith('METER_') || t.includes('OSCILLOSCOPE') || t.includes('SIGNAL_GEN')) return 'METER';
+  if (s === 'solid_state_relay' || t.startsWith('SSR_') || t === 'SOLID_STATE_RELAY' || t.startsWith('RELAY_') || s === 'contactor' || t.startsWith('CONTACTOR') || t.startsWith('STARTER') || t.startsWith('OVERLOAD_') || t.startsWith('SAFETY_')) return 'RELAY';
+  if (s === 'optocoupler' || t === 'OPTOCOUPLER' || s === 'optical_transceiver' || t === 'OPTICAL_TRANSCEIVER') return 'RELAY';
+  if (t.endsWith('_DISPLAY') || t === 'TOUCH_PANEL' || t === 'DISPLAY_ACCESSORY' || s.includes('display') || s === 'touch_panel') return 'POWER_UNIT';
+  if (t.startsWith('VFD') || t.startsWith('SOFTSTARTER') || t.startsWith('PSU_') || t.startsWith('DCDC_') || t.startsWith('POWER_SUPPLY')) return 'POWER_UNIT';
+  if (t.startsWith('BUZZER') || t.startsWith('SPEAKER')) return 'BUZZER';
+  if (t.includes('CRYSTAL')) return 'CRYSTAL';
+  if (t.includes('SOLAR') || t.includes('FUEL_CELL') || t.includes('HARVESTER')) return 'SOLAR_PANEL';
+  if (t.startsWith('CONN_') || t.startsWith('HEADER_') || t.startsWith('TERMINAL_') || t.includes('POWER_DISTRIBUTION')) return 'CONNECTOR';
+  if (s === 'sensor' || t.startsWith('SENSOR_') || t === 'OPTICAL_SENSOR' || t === 'LDR') return 'SENSOR';
+  if (t.startsWith('SWITCH_') || t.startsWith('PUSHBUTTON') || t.startsWith('ESTOP') || t.includes('EMERGENCY_STOP') || t.startsWith('ISOLATOR') || t.startsWith('CHANGEOVER') || t.startsWith('ATS_') || t.startsWith('STS_') || t.startsWith('CAM_SWITCH') || t.startsWith('KEY_SELECTOR') || t.startsWith('CONTROL_STATION') || t.startsWith('PENDANT_STATION')) return 'SWITCH_SPST';
+  if (s === 'battery' || t.startsWith('BATTERY_') || t.startsWith('POWER_SOURCE')) return 'BATTERY';
+  return t;
 }
 
 /**
@@ -26,6 +80,8 @@ export function SchematicVectorSymbol({
   theme = 'dark',
   isGhost = false,
   isWiringMode = true,
+  isSimulating = false,
+  simState,
   onPinClick,
   onPinHover,
   hoveredPinId,
@@ -71,6 +127,16 @@ export function SchematicVectorSymbol({
       type.includes('OPAMP') ||
       type.includes('COMPARATOR') ||
       type.includes('LOGIC') ||
+      type.startsWith('MCU_') ||
+      type.startsWith('MPU_') ||
+      type === 'WIRELESS_MCU' ||
+      type === 'DSC' ||
+      type === 'DSP' ||
+      type === 'GPU_NPU' ||
+      type === 'CPLD' ||
+      type === 'FPGA' ||
+      type === 'SOC_FPGA' ||
+      type.startsWith('DRIVER_') ||
       (component.pins && component.pins.length >= 4));
 
   // Derive pin boundary coordinates to prevent IC boxes burying pins & ensure 0.0px lead-to-pin stubs
@@ -110,7 +176,9 @@ export function SchematicVectorSymbol({
       );
     }
 
-    switch (type) {
+    // Symbol-specific vector graphics use module-level resolveVectorSymbolType
+
+    switch (resolveVectorSymbolType(type, (component as { symbolSvg?: string }).symbolSvg || (component.parameters?.symbolSvg as string | undefined))) {
       case 'RESISTOR': {
         const p1 = component.pins?.[0] || { x: -30, y: 0 };
         const p2 = component.pins?.[1] || { x: 30, y: 0 };
@@ -289,6 +357,37 @@ export function SchematicVectorSymbol({
         );
       }
 
+      case 'LED_RGB':
+      case 'ACTUATOR_RGB_LED': {
+        const pins = component.pins || [];
+        const rLevel = isSimulating ? Math.max(0, Math.min(1, simState?.redBrightness ?? simState?.rLevel ?? (simState?.onRed ? 1 : 0))) : 0;
+        const gLevel = isSimulating ? Math.max(0, Math.min(1, simState?.greenBrightness ?? simState?.gLevel ?? (simState?.onGreen ? 1 : 0))) : 0;
+        const bLevel = isSimulating ? Math.max(0, Math.min(1, simState?.blueBrightness ?? simState?.bLevel ?? (simState?.onBlue ? 1 : 0))) : 0;
+        const maxLvl = Math.max(rLevel, gLevel, bLevel);
+        const isLit = !simState?.burned && maxLvl > 0.02;
+        const mixColor = isLit
+          ? `rgb(${Math.round(rLevel * 255)}, ${Math.round(gLevel * 255)}, ${Math.round(bLevel * 255)})`
+          : fillColor;
+        const isCA = component.parameters?.commonType === 'anode';
+        return (
+          <g className="sch-symbol-rgb-led">
+            <rect x="-18" y="-22" width="36" height="44" rx="4" fill={fillColor} stroke={isLit ? mixColor : strokeColor} strokeWidth={strokeWidth} />
+            <circle cx="0" cy="-2" r="10" fill={mixColor} fillOpacity={isLit ? 0.85 : 0.25} stroke={isLit ? mixColor : '#94A3B8'} strokeWidth="1.6" />
+            <text x="0" y="16" textAnchor="middle" fill={theme === 'dark' ? '#CBD5E1' : '#334155'} fontSize="7" fontFamily="monospace" fontWeight="bold">
+              {isCA ? 'RGB-CA' : 'RGB-CC'}
+            </text>
+            {pins.map((p) => (
+              <g key={`rgb_pin_${p.id}`}>
+                <line x1={p.x < 0 ? -18 : p.x > 0 ? 18 : 0} y1={p.y} x2={p.x} y2={p.y} stroke={strokeColor} strokeWidth="1.5" />
+                <text x={p.x < 0 ? -14 : p.x > 0 ? 14 : 0} y={p.y + 3} textAnchor={p.x < 0 ? 'start' : p.x > 0 ? 'end' : 'middle'} fill={theme === 'dark' ? '#94A3B8' : '#475569'} fontSize="7.5" fontFamily="monospace">
+                  {p.name}
+                </text>
+              </g>
+            ))}
+          </g>
+        );
+      }
+
       case 'BJT_NPN':
       case 'TRANSISTOR_NPN': {
         const basePin = component.pins?.find((p) => p.id === 'B' || p.x < 0) || { x: -25, y: 0 };
@@ -330,6 +429,140 @@ export function SchematicVectorSymbol({
           </g>
         );
       }
+
+      case 'TRANSFORMER':
+        return (
+          <g className="sch-symbol-transformer">
+            <path d="M -25,-15 L -10,-15 C -6,-15 -6,-5 -10,-5 C -6,-5 -6,5 -10,5 C -6,5 -6,15 -10,15 L -25,15" fill="none" stroke={strokeColor} strokeWidth={strokeWidth} />
+            <line x1="-2" y1="-18" x2="-2" y2="18" stroke={strokeColor} strokeWidth="1.6" />
+            <line x1="2" y1="-18" x2="2" y2="18" stroke={strokeColor} strokeWidth="1.6" />
+            <path d="M 25,-15 L 10,-15 C 6,-15 6,-5 10,-5 C 6,-5 6,5 10,5 C 6,5 6,15 10,15 L 25,15" fill="none" stroke={strokeColor} strokeWidth={strokeWidth} />
+          </g>
+        );
+
+      case 'FUSE':
+        return (
+          <g className="sch-symbol-fuse">
+            <line x1="-25" y1="0" x2="25" y2="0" stroke={strokeColor} strokeWidth={strokeWidth} />
+            <rect x="-14" y="-6" width="28" height="12" rx="2" fill={fillColor} stroke={strokeColor} strokeWidth={strokeWidth} />
+          </g>
+        );
+
+      case 'SWITCH_SPST':
+        return (
+          <g className="sch-symbol-switch">
+            <line x1="-25" y1="0" x2="-10" y2="0" stroke={strokeColor} strokeWidth={strokeWidth} />
+            <circle cx="-10" cy="0" r="2.5" fill={fillColor} stroke={strokeColor} strokeWidth="1.5" />
+            <line x1="-8" y1="-2" x2="10" y2="-10" stroke={strokeColor} strokeWidth={strokeWidth} />
+            <circle cx="10" cy="0" r="2.5" fill={fillColor} stroke={strokeColor} strokeWidth="1.5" />
+            <line x1="10" y1="0" x2="25" y2="0" stroke={strokeColor} strokeWidth={strokeWidth} />
+          </g>
+        );
+
+      case 'SCR':
+      case 'TRIAC':
+        return (
+          <g className="sch-symbol-thyristor">
+            <line x1="-25" y1="0" x2="-8" y2="0" stroke={strokeColor} strokeWidth={strokeWidth} />
+            <polygon points="-8,-8 8,0 -8,8" fill={fillColor} stroke={strokeColor} strokeWidth={strokeWidth} />
+            <line x1="8" y1="-8" x2="8" y2="8" stroke={strokeColor} strokeWidth="2.2" />
+            <line x1="8" y1="0" x2="25" y2="0" stroke={strokeColor} strokeWidth={strokeWidth} />
+            <path d="M 8,-5 L 16,-14 L 22,-14" fill="none" stroke="#F59E0B" strokeWidth="1.6" />
+          </g>
+        );
+
+      case 'BRIDGE_RECTIFIER':
+        return (
+          <g className="sch-symbol-bridge">
+            <polygon points="0,-20 20,0 0,20 -20,0" fill={fillColor} stroke={strokeColor} strokeWidth={strokeWidth} />
+          </g>
+        );
+
+      case 'MOTOR':
+      case 'METER':
+        return (
+          <g className="sch-symbol-circle-unit">
+            <circle cx="0" cy="0" r="18" fill={fillColor} stroke={strokeColor} strokeWidth={strokeWidth} />
+            <text x="0" y="4" textAnchor="middle" fill={strokeColor} fontSize="11" fontWeight="bold" fontFamily="monospace">
+              {type.includes('METER') ? 'MTR' : 'M'}
+            </text>
+          </g>
+        );
+
+      case 'MOSFET_N':
+      case 'MOSFET_P':
+        return (
+          <g className="sch-symbol-mosfet">
+            <circle cx="0" cy="0" r="18" fill={fillColor} stroke={strokeColor} strokeWidth="1.4" />
+            <line x1="-25" y1="0" x2="-8" y2="0" stroke={strokeColor} strokeWidth={strokeWidth} />
+            <line x1="-8" y1="-10" x2="-8" y2="10" stroke={strokeColor} strokeWidth="2.2" />
+            <line x1="-3" y1="-10" x2="-3" y2="10" stroke={strokeColor} strokeWidth="2" />
+            <path d="M -3,-7 L 10,-7 L 10,-25 M -3,7 L 10,7 L 10,25" fill="none" stroke={strokeColor} strokeWidth={strokeWidth} />
+          </g>
+        );
+
+      case 'CRYSTAL':
+        return (
+          <g className="sch-symbol-crystal">
+            <line x1="-25" y1="0" x2="-8" y2="0" stroke={strokeColor} strokeWidth={strokeWidth} />
+            <line x1="-8" y1="-10" x2="-8" y2="10" stroke={strokeColor} strokeWidth="2.2" />
+            <rect x="-4" y="-12" width="8" height="24" fill={fillColor} stroke={strokeColor} strokeWidth={strokeWidth} />
+            <line x1="8" y1="-10" x2="8" y2="10" stroke={strokeColor} strokeWidth="2.2" />
+            <line x1="8" y1="0" x2="25" y2="0" stroke={strokeColor} strokeWidth={strokeWidth} />
+          </g>
+        );
+
+      case 'BUZZER':
+        return (
+          <g className="sch-symbol-buzzer">
+            <path d="M -22,-8 L -8,-8 L 6,-16 L 6,16 L -8,8 L -22,8 Z" fill={fillColor} stroke={strokeColor} strokeWidth={strokeWidth} />
+            <path d="M 11,-7 A 10,10 0 0,1 11,7 M 16,-11 A 15,15 0 0,1 16,11" fill="none" stroke="#F59E0B" strokeWidth="1.6" strokeLinecap="round" />
+          </g>
+        );
+
+      case 'RELAY':
+        return (
+          <g className="sch-symbol-relay">
+            <rect x="-24" y="-18" width="48" height="36" rx="3" fill={fillColor} stroke={strokeColor} strokeWidth={strokeWidth} strokeDasharray="3 2" />
+            <path d="M -18,-6 C -15,-12 -11,-12 -8,-6 C -5,-12 -1,-12 2,-6" fill="none" stroke="#F59E0B" strokeWidth="1.8" />
+            <line x1="-18" y1="8" x2="-2" y2="8" stroke={strokeColor} strokeWidth={strokeWidth} />
+            <line x1="-2" y1="8" x2="12" y2="2" stroke="#10B981" strokeWidth="2" />
+            <line x1="12" y1="8" x2="18" y2="8" stroke={strokeColor} strokeWidth={strokeWidth} />
+          </g>
+        );
+
+      case 'SOLAR_PANEL':
+        return (
+          <g className="sch-symbol-solar">
+            <rect x="-22" y="-14" width="44" height="28" rx="2" fill={fillColor} stroke={strokeColor} strokeWidth={strokeWidth} />
+            <line x1="-22" y1="0" x2="22" y2="0" stroke={strokeColor} strokeWidth="1.2" />
+            <line x1="-7" y1="-14" x2="-7" y2="14" stroke={strokeColor} strokeWidth="1.2" />
+            <line x1="7" y1="-14" x2="7" y2="14" stroke={strokeColor} strokeWidth="1.2" />
+          </g>
+        );
+
+      case 'CONNECTOR':
+        return (
+          <g className="sch-symbol-connector">
+            <rect x="-18" y="-18" width="36" height="36" rx="3" fill={fillColor} stroke={strokeColor} strokeWidth={strokeWidth} />
+            <circle cx="-6" cy="-7" r="2.5" fill={pinColor} />
+            <circle cx="6" cy="-7" r="2.5" fill={pinColor} />
+            <circle cx="-6" cy="7" r="2.5" fill={pinColor} />
+            <circle cx="6" cy="7" r="2.5" fill={pinColor} />
+          </g>
+        );
+
+      case 'SENSOR':
+      case 'POWER_UNIT':
+        return (
+          <g className="sch-symbol-module">
+            <rect x="-24" y="-16" width="48" height="32" rx="4" fill={fillColor} stroke={strokeColor} strokeWidth={strokeWidth} />
+            <circle cx="0" cy="-2" r="6" fill="none" stroke={pinColor} strokeWidth="1.6" />
+            <text x="0" y="12" textAnchor="middle" fill={strokeColor} fontSize="7.5" fontFamily="monospace" fontWeight="bold">
+              {type.includes('POWER') || type.includes('PSU') || type.includes('VFD') ? 'PWR' : 'SNS'}
+            </text>
+          </g>
+        );
 
       case 'TIMER_555':
       case 'OPAMP_LM358':

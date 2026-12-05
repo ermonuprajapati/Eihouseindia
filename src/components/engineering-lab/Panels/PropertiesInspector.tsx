@@ -1,14 +1,18 @@
 'use client';
 
 import React, { useRef, useEffect, useState } from 'react';
-import { CircuitComponent, CircuitWire, WireRoutingStyle } from '@/modules/engineering-lab/types';
-import { COMPONENT_CATALOG } from '@/modules/engineering-lab/circuit-engine/component-catalog';
+import { CircuitComponent, CircuitWire, WireRoutingStyle, PadSpec } from '@/modules/engineering-lab/types';
+import { COMPONENT_CATALOG, findCatalogTemplate } from '@/modules/engineering-lab/circuit-engine/component-catalog';
 import {
   resolvePhysicalSpec,
   resolveComponentMetadata,
 } from '@/modules/engineering-lab/circuit-engine/component-physical-registry';
 import { getSimulationBadgeInfo } from '@/modules/engineering-lab/circuit-engine/component-categories-25';
-import { Sliders, RotateCw, Trash2, Zap, X, FlipHorizontal, ChevronLeft, ChevronRight, Copy, Cable, Check, Unplug, Cpu } from 'lucide-react';
+import { getTaxonomyEntryById } from '@/modules/engineering-lab/circuit-engine/taxonomy';
+import { resolveCatalogDatasheetLinks } from '@/modules/datasheets/catalog-datasheet-resolver';
+import { CatalogDatasheetView } from '@/components/datasheets/CatalogDatasheetView';
+import type { ComponentTemplate } from '@/modules/engineering-lab/circuit-engine/taxonomy/types';
+import { Sliders, RotateCw, Trash2, Zap, X, FlipHorizontal, ChevronLeft, ChevronRight, Copy, Cable, Check, Unplug, Cpu, FileText, ExternalLink } from 'lucide-react';
 
 interface PropertiesInspectorProps {
   component: CircuitComponent | null;
@@ -96,8 +100,18 @@ export const FOOTPRINT_OPTIONS: FootprintOption[] = [
 
   // Transistors
   { value: 'Package_TO_SOT_THT:TO-92_Inline', label: 'TO-92 Transistor Package (BJT/Small Signal)', categories: ['transistor'] },
+  { value: 'Package_TO_SOT_THT:TO-126-3_Vertical', label: 'TO-126 Power Transistor (Medium Power)', categories: ['transistor'] },
   { value: 'Package_TO_SOT_THT:TO-220-3_Vertical', label: 'TO-220 Power Package (MOSFET/7805)', categories: ['transistor'] },
+  { value: 'Package_TO_SOT_THT:TO-247-3_Vertical', label: 'TO-247 High Power Transistor/MOSFET/IGBT', categories: ['transistor'] },
+  { value: 'Package_TO_SOT_THT:TO-3', label: 'TO-3 Metal Diamond Package (High Power)', categories: ['transistor'] },
+  { value: 'Package_TO_SOT_THT:TO-18-3', label: 'TO-18 Metal Can Package (Small Signal/RF)', categories: ['transistor'] },
+  { value: 'Package_TO_SOT_THT:TO-39-3', label: 'TO-39 Metal Can Package (Medium Power)', categories: ['transistor'] },
   { value: 'Package_TO_SOT_SMD:SOT-23', label: 'SOT-23 Surface Mount Transistor', categories: ['transistor'] },
+  { value: 'Package_TO_SOT_SMD:SOT-223-3_TabPin2', label: 'SOT-223 Surface Mount Transistor', categories: ['transistor'] },
+  { value: 'Package_TO_SOT_SMD:SOT-89-3', label: 'SOT-89 Surface Mount Power Transistor', categories: ['transistor'] },
+  { value: 'Package_TO_SOT_SMD:TO-252-2', label: 'TO-252 DPAK Surface Mount Transistor', categories: ['transistor'] },
+  { value: 'Package_TO_SOT_SMD:TO-263-3', label: 'TO-263 D2PAK Surface Mount Power Transistor', categories: ['transistor'] },
+  { value: 'Module:IGBT_Module_6Pack', label: 'Industrial 6-Pack IGBT Power Module', categories: ['transistor'] },
 
   // ICs / Logic / DIP
   { value: 'Package_DIP:DIP-8_W7.62mm', label: 'DIP-8 (Through-Hole, 7.62mm pitch)', categories: ['ic'] },
@@ -161,7 +175,15 @@ const MODEL_3D_OPTIONS: Model3DOption[] = [
 
   // Transistors
   { value: 'to92_transistor', label: 'TO-92 Small Signal Transistor', categories: ['transistor'] },
+  { value: 'to126_transistor', label: 'TO-126 Power Transistor', categories: ['transistor'] },
   { value: 'to220_mosfet', label: 'TO-220 Power Package (Metal Tab)', categories: ['transistor'] },
+  { value: 'to247_transistor', label: 'TO-247 High Power Package', categories: ['transistor'] },
+  { value: 'to3_metal_can', label: 'TO-3 Metal Diamond Package', categories: ['transistor'] },
+  { value: 'to18_metal_can', label: 'TO-18 Metal Can Transistor', categories: ['transistor'] },
+  { value: 'sot23_transistor', label: 'SOT-23 SMD Transistor', categories: ['transistor'] },
+  { value: 'sot223_transistor', label: 'SOT-223 SMD Power Transistor', categories: ['transistor'] },
+  { value: 'dpak_transistor', label: 'TO-252 DPAK SMD Transistor', categories: ['transistor'] },
+  { value: 'igbt_module', label: 'Industrial IGBT Power Module', categories: ['transistor'] },
 
   // ICs
   { value: 'dip8_integrated_circuit', label: 'DIP-8 Integrated Circuit (NE555/Op-Amp)', categories: ['ic'] },
@@ -234,6 +256,12 @@ const PHYSICAL_PACKAGES: PhysicalPackagePreset[] = [
   { id: 'cap_tht_radial', label: 'Through-Hole Radial Can (Electrolytic)', category: 'capacitor', packageType: 'THT', footprint: 'Capacitor_THT:CP_Radial_D6.3mm_P2.50mm', model3d: 'capacitor_radial_can' },
   { id: 'cap_smd_0805', label: 'Surface Mount SMD 0805 Capacitor', category: 'capacitor', packageType: 'SMD', footprint: 'Capacitor_SMD:C_0805_2012Metric', model3d: 'capacitor_disc_ceramic' },
 
+  // Inductors & Transformers
+  { id: 'ind_tht_toroid', label: 'Through-Hole Toroidal Inductor (T25)', category: 'inductor', packageType: 'THT', footprint: 'Inductor_THT:L_Toroid_Vertical_D25.0mm_P10.00mm', model3d: 'inductor_toroid' },
+  { id: 'ind_tht_radial', label: 'Through-Hole Radial Drum Inductor (D8mm)', category: 'inductor', packageType: 'THT', footprint: 'Inductor_THT:L_Radial_D8.0mm_P5.00mm', model3d: 'inductor_drum' },
+  { id: 'ind_smd_0805', label: 'Surface Mount SMD 0805 Chip Inductor', category: 'inductor', packageType: 'SMD', footprint: 'Inductor_SMD:L_0805_2012Metric', model3d: 'inductor_smd_0805' },
+  { id: 'xfmr_tht_ei', label: 'Through-Hole Power Transformer EI-28', category: 'inductor', packageType: 'THT', footprint: 'Transformer_THT:Transformer_EI28_Vertical_P10.00mm', model3d: 'transformer_ei' },
+
   // Diodes
   { id: 'diode_do41', label: 'DO-41 Through-Hole Axial (1N4007)', category: 'diode', packageType: 'THT', footprint: 'Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal', model3d: 'diode_axial_do41' },
   { id: 'diode_do35', label: 'DO-35 Glass Axial (1N4148)', category: 'diode', packageType: 'THT', footprint: 'Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal', model3d: 'diode_axial_do41' },
@@ -246,7 +274,15 @@ const PHYSICAL_PACKAGES: PhysicalPackagePreset[] = [
 
   // Transistors
   { id: 'to92_inline', label: 'Through-Hole TO-92 Transistor Inline', category: 'transistor', packageType: 'THT', footprint: 'Package_TO_SOT_THT:TO-92_Inline', model3d: 'to92_transistor' },
+  { id: 'to126_power', label: 'Through-Hole TO-126 Medium Power', category: 'transistor', packageType: 'THT', footprint: 'Package_TO_SOT_THT:TO-126-3_Vertical', model3d: 'to126_transistor' },
   { id: 'to220_power', label: 'Through-Hole TO-220 Power Package', category: 'transistor', packageType: 'THT', footprint: 'Package_TO_SOT_THT:TO-220-3_Vertical', model3d: 'to220_mosfet' },
+  { id: 'to247_power', label: 'Through-Hole TO-247 High Power', category: 'transistor', packageType: 'THT', footprint: 'Package_TO_SOT_THT:TO-247-3_Vertical', model3d: 'to247_transistor' },
+  { id: 'to3_diamond', label: 'Through-Hole TO-3 Metal Diamond', category: 'transistor', packageType: 'THT', footprint: 'Package_TO_SOT_THT:TO-3', model3d: 'to3_metal_can' },
+  { id: 'to18_can', label: 'Through-Hole TO-18 Metal Can', category: 'transistor', packageType: 'THT', footprint: 'Package_TO_SOT_THT:TO-18-3', model3d: 'to18_metal_can' },
+  { id: 'sot23_smd', label: 'Surface Mount SOT-23 Transistor', category: 'transistor', packageType: 'SMD', footprint: 'Package_TO_SOT_SMD:SOT-23', model3d: 'sot23_transistor' },
+  { id: 'sot223_smd', label: 'Surface Mount SOT-223 Power Transistor', category: 'transistor', packageType: 'SMD', footprint: 'Package_TO_SOT_SMD:SOT-223-3_TabPin2', model3d: 'sot223_transistor' },
+  { id: 'dpak_smd', label: 'Surface Mount TO-252 DPAK Transistor', category: 'transistor', packageType: 'SMD', footprint: 'Package_TO_SOT_SMD:TO-252-2', model3d: 'dpak_transistor' },
+  { id: 'igbt_mod_6pack', label: 'Industrial 6-Pack IGBT Power Module', category: 'transistor', packageType: 'Module', footprint: 'Module:IGBT_Module_6Pack', model3d: 'igbt_module' },
 
   // Switches
   { id: 'sw_push_6mm', label: 'Tactile Pushbutton 6mm', category: 'switch', packageType: 'THT', footprint: 'Button_Switch_THT:SW_PUSH_6mm_H5mm', model3d: 'pushbutton_tactile_6mm' },
@@ -275,7 +311,9 @@ function getCategoryForComponent(type: string, category?: string, subCategory?: 
   if (t.includes('LED') || sub.includes('led')) return 'led';
   if (t.includes('RESISTOR') || t.includes('POTENTIOMETER') || sub.includes('resistor')) return 'resistor';
   if (t.includes('CAPACITOR') || sub.includes('capacitor')) return 'capacitor';
+  if (t.includes('INDUCTOR') || t.includes('TRANSFORMER') || t.includes('CHOKE') || sub.includes('inductor') || sub.includes('magnetic')) return 'inductor';
   if (t.includes('DIODE') || sub.includes('diode')) return 'diode';
+  if (t.includes('THYRISTOR') || t.includes('SCR') || t.includes('TRIAC') || t.includes('DIAC') || t.includes('SIDAC') || sub.includes('thyristor')) return 'thyristor';
   if (t.includes('TRANSISTOR') || t.includes('BJT') || t.includes('MOSFET') || t.includes('TO92') || t.includes('TO220') || sub.includes('transistor')) return 'transistor';
   if (t.includes('RELAY') || sub.includes('relay')) return 'relay';
   if (t.includes('CONNECTOR') || t.includes('TERMINAL') || t.includes('HEADER') || cat.includes('connector')) return 'connector';
@@ -348,6 +386,7 @@ export function PropertiesInspector({
 }: PropertiesInspectorProps) {
   const isResizingRef = useRef(false);
   const [pinFilterMode, setPinFilterMode] = useState<'all' | 'connected'>('all');
+  const [datasheetModalOpen, setDatasheetModalOpen] = useState(false);
 
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
@@ -624,6 +663,13 @@ export function PropertiesInspector({
 
   const { type, designator, parameters } = component;
   const currentDesignator = designator || component.label.split(' ')[0] || type.slice(0, 3);
+  const isTaxTransistorId = Boolean(component.templateId && /^trans_\d{2}_/.test(component.templateId));
+  const isTransformerComp =
+    type === 'TRANSFORMER' ||
+    (type.includes('TRANSFORMER') && !type.includes('RELAY_DIFF')) ||
+    Boolean(component.templateId?.startsWith('trans_') && !isTaxTransistorId) ||
+    Boolean(component.footprint && component.footprint.toLowerCase().includes('transformer')) ||
+    Boolean(component.subCategory && component.subCategory.toLowerCase().includes('transformer') && !component.templateId?.startsWith('prot_'));
 
   // Helper to update specific parameter and value
   const updateParameter = (key: string, val: number | string | boolean, formattedValue?: string) => {
@@ -682,7 +728,7 @@ export function PropertiesInspector({
       <div className="flex-1 overflow-y-auto p-3.5 space-y-4 text-xs scrollbar-thin scrollbar-thumb-slate-800">
         {/* COMPONENT IDENTITY & PHYSICAL CLASSIFICATION CARD */}
         {(() => {
-          const catComp = COMPONENT_CATALOG.find((c) => c.type === component.type);
+          const catComp = findCatalogTemplate(component.type, component.templateId);
           const meta = resolveComponentMetadata(component);
           const compName = catComp?.name || component.label || component.type.replace(/_/g, ' ');
           const partNum = meta.partNumber || catComp?.partNumber || component.parameters?.partNumber || component.value || '-';
@@ -769,9 +815,33 @@ export function PropertiesInspector({
             <span className="text-slate-500 font-normal">MNA Solver</span>
           </div>
 
-          {/* VOLTAGE SOURCES / BATTERY */}
-          {(type === 'DC_VOLTAGE' || type === 'BATTERY') && (
+          {/* VOLTAGE SOURCES / BATTERY / AC MAINS */}
+          {(type === 'DC_VOLTAGE' ||
+            type === 'BATTERY' ||
+            type === 'DC_SUPPLY_12V' ||
+            type === 'POWER_SUPPLY_24V' ||
+            type.startsWith('AC_MAINS') ||
+            type.startsWith('SIM_VOLTAGE') ||
+            type.startsWith('TEST_EQUIP')) && (
             <div className="space-y-3">
+              {type.startsWith('AC_MAINS') && (
+                <div className="space-y-1">
+                  <label className="text-[10px] uppercase font-mono text-amber-400 font-semibold block">
+                    AC Supply Phase Mode
+                  </label>
+                  <select
+                    value={String(parameters.phaseMode || '1-phase')}
+                    onChange={(e) => {
+                      const mode = e.target.value;
+                      updateParameter('phaseMode', mode, mode === '3-phase' ? '400V 3~ 50Hz' : '230V 50Hz');
+                    }}
+                    className="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 text-slate-100 font-mono text-xs"
+                  >
+                    <option value="1-phase">1-Phase Mains (230V~ 50Hz L-N-PE)</option>
+                    <option value="3-phase">3-Phase Industrial (400V 3~ 50Hz L1-L2-L3)</option>
+                  </select>
+                </div>
+              )}
               <div className="space-y-1">
                 <div className="flex items-center justify-between text-[10px] text-slate-400">
                   <span className="font-semibold uppercase font-mono">Nominal Source Voltage</span>
@@ -834,67 +904,66 @@ export function PropertiesInspector({
                   <span className="font-mono text-cyan-400 font-bold">{component.value}</span>
                 </div>
                 <div className="grid grid-cols-3 gap-2">
-                  <input
-                    type="number"
-                    step="any"
-                    min="0.01"
-                    value={
-                      Number(parameters.resistance ?? 1000) >= 1000000
-                        ? Number(parameters.resistance ?? 1000) / 1000000
-                        : Number(parameters.resistance ?? 1000) >= 1000
-                        ? Number(parameters.resistance ?? 1000) / 1000
-                        : Number(parameters.resistance ?? 1000)
-                    }
-                    onChange={(e) => {
-                      const raw = parseFloat(e.target.value);
-                      if (isNaN(raw) || raw <= 0) return;
-                      const unitMult = component.value.includes('M')
-                        ? 1000000
-                        : component.value.includes('k') || component.value.includes('K')
-                        ? 1000
-                        : 1;
-                      const finalOhms = raw * unitMult;
-                      const fmt =
-                        unitMult === 1000000
-                          ? `${raw}MΩ`
-                          : unitMult === 1000
-                          ? `${raw}kΩ`
-                          : `${raw}Ω`;
-                      updateParameter('resistance', finalOhms, fmt);
-                    }}
-                    className="col-span-2 bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 text-slate-100 font-mono font-bold focus:outline-none focus:border-cyan-500"
-                  />
-                  <select
-                    value={
-                      component.value.includes('M')
+                  {(() => {
+                    const currentOhms = Number(parameters.resistance ?? 1000);
+                    const activeUnit =
+                      currentOhms >= 1000000
                         ? 'M'
-                        : component.value.includes('k') || component.value.includes('K')
+                        : currentOhms >= 1000
                         ? 'k'
-                        : 'ohm'
-                    }
-                    onChange={(e) => {
-                      const currentOhms = Number(parameters.resistance ?? 1000);
-                      let baseVal = currentOhms;
-                      if (component.value.includes('M')) baseVal = currentOhms / 1000000;
-                      else if (component.value.includes('k') || component.value.includes('K')) baseVal = currentOhms / 1000;
-
-                      let newOhms = baseVal;
-                      let unitStr = 'Ω';
-                      if (e.target.value === 'k') {
-                        newOhms = baseVal * 1000;
-                        unitStr = 'kΩ';
-                      } else if (e.target.value === 'M') {
-                        newOhms = baseVal * 1000000;
-                        unitStr = 'MΩ';
-                      }
-                      updateParameter('resistance', newOhms, `${baseVal}${unitStr}`);
-                    }}
-                    className="col-span-1 bg-slate-950 border border-slate-800 rounded px-2 py-1.5 text-slate-300 font-mono text-xs focus:outline-none focus:border-cyan-500"
-                  >
-                    <option value="ohm">Ω</option>
-                    <option value="k">kΩ</option>
-                    <option value="M">MΩ</option>
-                  </select>
+                        : 'ohm';
+                    const displayNum =
+                      activeUnit === 'M'
+                        ? currentOhms / 1000000
+                        : activeUnit === 'k'
+                        ? currentOhms / 1000
+                        : currentOhms;
+                    return (
+                      <>
+                        <input
+                          type="number"
+                          step="any"
+                          min="0.01"
+                          value={displayNum}
+                          onChange={(e) => {
+                            const raw = parseFloat(e.target.value);
+                            if (isNaN(raw) || raw <= 0) return;
+                            const unitMult = activeUnit === 'M' ? 1000000 : activeUnit === 'k' ? 1000 : 1;
+                            const finalOhms = raw * unitMult;
+                            const fmt =
+                              unitMult === 1000000
+                                ? `${raw}MΩ`
+                                : unitMult === 1000
+                                ? `${raw}kΩ`
+                                : `${raw}Ω`;
+                            updateParameter('resistance', finalOhms, fmt);
+                          }}
+                          className="col-span-2 bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 text-slate-100 font-mono font-bold focus:outline-none focus:border-cyan-500"
+                        />
+                        <select
+                          value={activeUnit}
+                          onChange={(e) => {
+                            const baseVal = displayNum;
+                            let newOhms = baseVal;
+                            let unitStr = 'Ω';
+                            if (e.target.value === 'k') {
+                              newOhms = baseVal * 1000;
+                              unitStr = 'kΩ';
+                            } else if (e.target.value === 'M') {
+                              newOhms = baseVal * 1000000;
+                              unitStr = 'MΩ';
+                            }
+                            updateParameter('resistance', newOhms, `${baseVal}${unitStr}`);
+                          }}
+                          className="col-span-1 bg-slate-950 border border-slate-800 rounded px-2 py-1.5 text-slate-300 font-mono text-xs focus:outline-none focus:border-cyan-500"
+                        >
+                          <option value="ohm">Ω</option>
+                          <option value="k">kΩ</option>
+                          <option value="M">MΩ</option>
+                        </select>
+                      </>
+                    );
+                  })()}
                 </div>
               </div>
 
@@ -1045,8 +1114,135 @@ export function PropertiesInspector({
             </div>
           )}
 
-          {/* LED / DIODE */}
-          {(type === 'LED' || type === 'DIODE') && (
+          {/* INDUCTOR */}
+          {type === 'INDUCTOR' && !isTransformerComp && (
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Inductance</span>
+                  <span className="font-mono text-cyan-400 font-bold">{component.value}</span>
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  <input
+                    type="number"
+                    step="any"
+                    value={
+                      Number(parameters.inductance ?? 0.001) >= 1
+                        ? Number(parameters.inductance ?? 0.001)
+                        : Number(parameters.inductance ?? 0.001) >= 0.001
+                        ? Number(parameters.inductance ?? 0.001) * 1000
+                        : Number(parameters.inductance ?? 0.001) * 1000000
+                    }
+                    onChange={(e) => {
+                      const raw = parseFloat(e.target.value) || 0;
+                      const cur = Number(parameters.inductance ?? 0.001);
+                      let mult = 1e-3;
+                      if (cur >= 1) mult = 1;
+                      else if (cur < 1e-3) mult = 1e-6;
+                      const finalH = raw * mult;
+                      let unitStr = 'mH';
+                      if (mult === 1) unitStr = 'H';
+                      if (mult === 1e-6) unitStr = 'µH';
+                      updateParameter('inductance', finalH, `${raw}${unitStr}`);
+                    }}
+                    className="col-span-2 bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 text-slate-100 font-mono font-bold focus:outline-none focus:border-cyan-500"
+                  />
+                  <select
+                    value={
+                      Number(parameters.inductance ?? 0.001) >= 1
+                        ? 'H'
+                        : Number(parameters.inductance ?? 0.001) >= 0.001
+                        ? 'mH'
+                        : 'uH'
+                    }
+                    onChange={(e) => {
+                      const cur = Number(parameters.inductance ?? 0.001);
+                      let base = cur * 1e3;
+                      if (e.target.value === 'H') base = cur;
+                      if (e.target.value === 'uH') base = cur * 1e6;
+                      let mult = 1e-3;
+                      if (e.target.value === 'H') mult = 1;
+                      if (e.target.value === 'uH') mult = 1e-6;
+                      const raw = parseFloat(base.toFixed(3));
+                      updateParameter('inductance', raw * mult, `${raw}${e.target.value.replace('u', 'µ')}`);
+                    }}
+                    className="col-span-1 bg-slate-950 border border-slate-800 rounded px-2 py-1.5 text-slate-300 font-mono text-xs focus:outline-none focus:border-cyan-500"
+                  >
+                    <option value="uH">µH</option>
+                    <option value="mH">mH</option>
+                    <option value="H">H</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <div className="space-y-1">
+                  <label className="text-[10px] uppercase font-mono text-slate-400 font-semibold">DC Resistance (DCR Ω)</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0.001"
+                    value={Number(parameters.dcrOhm ?? 0.1)}
+                    onChange={(e) => updateParameter('dcrOhm', parseFloat(e.target.value) || 0.1)}
+                    className="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1.5 text-slate-300 font-mono text-xs"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[10px] uppercase font-mono text-slate-400 font-semibold">Max Current (Isat A)</label>
+                  <input
+                    type="number"
+                    step="0.1"
+                    min="0.01"
+                    value={Number(parameters.maxCurrentA ?? 1.0)}
+                    onChange={(e) => updateParameter('maxCurrentA', parseFloat(e.target.value) || 1.0)}
+                    className="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1.5 text-slate-300 font-mono text-xs"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TRANSFORMER */}
+          {(type === 'TRANSFORMER' || isTransformerComp) && (
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-2">
+                <div className="space-y-1">
+                  <label className="text-[10px] uppercase font-mono text-slate-400 font-semibold">Primary Voltage</label>
+                  <input
+                    type="number"
+                    step="1"
+                    value={Number(parameters.primaryV ?? 230)}
+                    onChange={(e) => updateParameter('primaryV', parseFloat(e.target.value) || 230)}
+                    className="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1.5 text-slate-300 font-mono text-xs"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[10px] uppercase font-mono text-slate-400 font-semibold">Secondary Voltage</label>
+                  <input
+                    type="number"
+                    step="0.5"
+                    value={Number(parameters.secondaryV ?? 12)}
+                    onChange={(e) => updateParameter('secondaryV', parseFloat(e.target.value) || 12)}
+                    className="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1.5 text-slate-300 font-mono text-xs"
+                  />
+                </div>
+              </div>
+              <div className="space-y-1">
+                <label className="text-[10px] uppercase font-mono text-slate-400 font-semibold">Turns Ratio (Np:Ns)</label>
+                <input
+                  type="number"
+                  step="0.1"
+                  min="0.01"
+                  value={Number(parameters.turnsRatio ?? (Number(parameters.primaryV ?? 230) / Math.max(0.1, Number(parameters.secondaryV ?? 12))))}
+                  onChange={(e) => updateParameter('turnsRatio', parseFloat(e.target.value) || 1)}
+                  className="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1.5 text-slate-300 font-mono text-xs"
+                />
+              </div>
+            </div>
+          )}
+
+          {/* LED / DIODE / BRIDGE_RECTIFIER */}
+          {(type === 'LED' || type === 'DIODE' || type === 'BRIDGE_RECTIFIER') && (
             <div className="space-y-3">
               <div className="grid grid-cols-2 gap-2">
                 <div className="space-y-1">
@@ -1055,11 +1251,15 @@ export function PropertiesInspector({
                   </label>
                   <input
                     type="number"
-                    step="0.1"
-                    min="0.2"
+                    step="0.05"
+                    min="0.1"
                     max="5.0"
-                    value={Number(parameters.forwardVoltageV ?? (type === 'LED' ? 2.0 : 0.7))}
-                    onChange={(e) => updateParameter('forwardVoltageV', parseFloat(e.target.value) || 2.0)}
+                    value={Number(parameters.forwardVoltageV ?? parameters.forwardVoltage ?? (type === 'LED' ? 2.0 : 0.7))}
+                    onChange={(e) => {
+                      const val = parseFloat(e.target.value) || 0.7;
+                      updateParameter('forwardVoltageV', val);
+                      updateParameter('forwardVoltage', val);
+                    }}
                     className="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 text-slate-100 font-mono text-xs"
                   />
                 </div>
@@ -1086,7 +1286,99 @@ export function PropertiesInspector({
                     </select>
                   </div>
                 )}
+
+                {(type === 'DIODE' || type === 'BRIDGE_RECTIFIER') && (
+                  <div className="space-y-1">
+                    <label className="text-[10px] uppercase font-mono text-slate-400 font-semibold">
+                      Max Current (If)
+                    </label>
+                    <input
+                      type="number"
+                      step="0.1"
+                      min="0.01"
+                      max="500"
+                      value={Number(parameters.maxCurrent ?? 1.0)}
+                      onChange={(e) => updateParameter('maxCurrent', parseFloat(e.target.value) || 1.0)}
+                      className="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 text-slate-100 font-mono text-xs"
+                    />
+                  </div>
+                )}
               </div>
+
+              {(type === 'DIODE' || type === 'BRIDGE_RECTIFIER') && (
+                <div className="space-y-2 pt-2 border-t border-slate-800">
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="space-y-1">
+                      <label className="text-[9px] uppercase font-mono text-slate-400 font-semibold">Peak Inverse (Vrrm)</label>
+                      <input
+                        type="number"
+                        step="10"
+                        min="5"
+                        max="35000"
+                        value={Number(parameters.maxReverseVoltage ?? parameters.vrrm ?? 100)}
+                        onChange={(e) => {
+                          const val = parseFloat(e.target.value) || 100;
+                          updateParameter('maxReverseVoltage', val);
+                          updateParameter('vrrm', val);
+                        }}
+                        className="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1 text-slate-100 font-mono text-xs"
+                      />
+                    </div>
+                    {/* Zener or TVS Voltage if configured */}
+                    {(parameters.zenerVoltage || parameters.vz) ? (
+                      <div className="space-y-1">
+                        <label className="text-[9px] uppercase font-mono text-amber-400 font-bold">Zener Vz (V)</label>
+                        <input
+                          type="number"
+                          step="0.1"
+                          value={Number(parameters.zenerVoltage ?? parameters.vz ?? 5.1)}
+                          onChange={(e) => {
+                            const val = parseFloat(e.target.value) || 5.1;
+                            updateParameter('zenerVoltage', val);
+                            updateParameter('zenerVoltageV', val);
+                            updateParameter('vz', val);
+                          }}
+                          className="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1 text-amber-300 font-mono text-xs"
+                        />
+                      </div>
+                    ) : (parameters.clampingVoltage || parameters.vbr) ? (
+                      <div className="space-y-1">
+                        <label className="text-[9px] uppercase font-mono text-cyan-400 font-bold">TVS Vbr (V)</label>
+                        <input
+                          type="number"
+                          step="0.5"
+                          value={Number(parameters.clampingVoltage ?? parameters.vbr ?? 6.8)}
+                          onChange={(e) => {
+                            const val = parseFloat(e.target.value) || 6.8;
+                            updateParameter('clampingVoltage', val);
+                            updateParameter('vbr', val);
+                          }}
+                          className="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1 text-cyan-300 font-mono text-xs"
+                        />
+                      </div>
+                    ) : (
+                      <div className="space-y-1">
+                        <label className="text-[9px] uppercase font-mono text-slate-400 font-semibold">Package Preset</label>
+                        <select
+                          value={String(parameters.footprint || 'DO-41')}
+                          onChange={(e) => {
+                            updateParameter('footprint', e.target.value);
+                            updateParameter('packageCode', e.target.value);
+                          }}
+                          className="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1 text-slate-300 font-mono text-xs"
+                        >
+                          <option value="DO-41">DO-41 (1N4007 THT)</option>
+                          <option value="DO-35">DO-35 (1N4148 / Zener)</option>
+                          <option value="DO-201AD">DO-201AD (1N5408 3A)</option>
+                          <option value="SMA_DO-214AC">SMA (DO-214AC SMD)</option>
+                          <option value="SOT-23">SOT-23 (BAT54 / BAV99)</option>
+                          <option value="DIP-4">DIP-4 (Bridge Rectifier)</option>
+                        </select>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
 
               {type === 'LED' && (() => {
                 const currentLed = resolveLedColor(parameters.color);
@@ -1229,66 +1521,6 @@ export function PropertiesInspector({
             </div>
           )}
 
-          {/* INDUCTOR */}
-          {type === 'INDUCTOR' && (
-            <div className="space-y-3">
-              <div className="space-y-1">
-                <div className="flex items-center justify-between text-[10px] text-slate-400">
-                  <span className="font-semibold uppercase font-mono">Inductance</span>
-                  <span className="font-mono text-cyan-400 font-bold">{component.value}</span>
-                </div>
-                <div className="grid grid-cols-3 gap-2">
-                  <input
-                    type="number"
-                    step="any"
-                    min="0.001"
-                    value={
-                      Number(parameters.inductance ?? 0.01) >= 1
-                        ? Number(parameters.inductance ?? 0.01)
-                        : Number(parameters.inductance ?? 0.01) >= 0.001
-                        ? Number(parameters.inductance ?? 0.01) * 1000
-                        : Number(parameters.inductance ?? 0.01) * 1000000
-                    }
-                    onChange={(e) => {
-                      const raw = parseFloat(e.target.value);
-                      if (isNaN(raw) || raw <= 0) return;
-                      const isUh = component.value.includes('µ') || component.value.includes('u');
-                      const isMh = component.value.includes('m') || (!component.value.includes('µ') && !component.value.includes('H'));
-                      const mult = isUh ? 1e-6 : isMh ? 1e-3 : 1;
-                      const unitStr = isUh ? 'µH' : isMh ? 'mH' : 'H';
-                      updateParameter('inductance', raw * mult, `${raw}${unitStr}`);
-                    }}
-                    className="col-span-2 bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 text-slate-100 font-mono font-bold focus:outline-none focus:border-cyan-500"
-                  />
-                  <select
-                    value={
-                      component.value.includes('µ') || component.value.includes('u')
-                        ? 'uH'
-                        : component.value.endsWith('H') && !component.value.includes('m')
-                        ? 'H'
-                        : 'mH'
-                    }
-                    onChange={(e) => {
-                      const cur = Number(parameters.inductance ?? 0.01);
-                      let base = cur * 1000;
-                      if (e.target.value === 'uH') base = cur * 1e6;
-                      else if (e.target.value === 'H') base = cur;
-                      const mult = e.target.value === 'uH' ? 1e-6 : e.target.value === 'H' ? 1 : 1e-3;
-                      const raw = parseFloat(base.toFixed(1));
-                      const unitStr = e.target.value === 'uH' ? 'µH' : e.target.value;
-                      updateParameter('inductance', raw * mult, `${raw}${unitStr}`);
-                    }}
-                    className="col-span-1 bg-slate-950 border border-slate-800 rounded px-2 py-1.5 text-slate-300 font-mono text-xs focus:outline-none focus:border-cyan-500"
-                  >
-                    <option value="uH">µH</option>
-                    <option value="mH">mH</option>
-                    <option value="H">H</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-          )}
-
           {/* SWITCHES & BUTTONS */}
           {(type.startsWith('SWITCH_') || type.startsWith('PUSHBUTTON_') || type === 'EMERGENCY_STOP') && (
             <div className="space-y-3">
@@ -1398,8 +1630,8 @@ export function PropertiesInspector({
             </div>
           )}
 
-          {/* BJT TRANSISTOR */}
-          {(type === 'BJT_NPN' || type === 'TRANSISTOR_BJT_NPN') && (
+          {/* BJT TRANSISTOR (NPN / PNP) */}
+          {(type === 'BJT_NPN' || type === 'BJT_PNP' || type === 'TRANSISTOR_BJT_NPN' || type === 'TRANSISTOR_BJT_PNP' || type === 'TRANSISTOR_NPN' || type === 'TRANSISTOR_PNP') && (
             <div className="space-y-3">
               <div className="space-y-1">
                 <div className="flex items-center justify-between text-[10px] text-slate-400">
@@ -1414,6 +1646,925 @@ export function PropertiesInspector({
                   onChange={(e) => updateParameter('beta', Math.max(10, parseInt(e.target.value) || 100))}
                   className="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 text-slate-100 font-mono font-bold focus:outline-none focus:border-cyan-500"
                 />
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Max Collector Current (Ic)</span>
+                  <span className="font-mono text-amber-400 font-bold">{Number(parameters.maxIc ?? 0.8)} A</span>
+                </div>
+                <input
+                  type="number"
+                  step="0.05"
+                  min="0.01"
+                  value={Number(parameters.maxIc ?? 0.8)}
+                  onChange={(e) => updateParameter('maxIc', Math.max(0.01, parseFloat(e.target.value) || 0.8))}
+                  className="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 text-slate-100 font-mono font-bold focus:outline-none focus:border-cyan-500"
+                />
+              </div>
+            </div>
+          )}
+
+          {/* MOSFET (N-CHANNEL / P-CHANNEL) */}
+          {(type === 'MOSFET_N' || type === 'MOSFET_P' || type.includes('MOSFET')) && (
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Gate Threshold (VgsTh)</span>
+                  <span className="font-mono text-cyan-400 font-bold">{Number(parameters.vgsTh ?? 3.0).toFixed(1)} V</span>
+                </div>
+                <input
+                  type="number"
+                  step="0.1"
+                  value={Number(parameters.vgsTh ?? 3.0)}
+                  onChange={(e) => updateParameter('vgsTh', parseFloat(e.target.value) || 3.0)}
+                  className="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 text-slate-100 font-mono font-bold focus:outline-none focus:border-cyan-500"
+                />
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Drain-Source On-Resistance (RdsOn)</span>
+                  <span className="font-mono text-emerald-400 font-bold">{Number(parameters.rdsOn ?? 0.044)} Ω</span>
+                </div>
+                <input
+                  type="number"
+                  step="0.005"
+                  min="0.001"
+                  value={Number(parameters.rdsOn ?? 0.044)}
+                  onChange={(e) => updateParameter('rdsOn', Math.max(0.001, parseFloat(e.target.value) || 0.044))}
+                  className="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 text-slate-100 font-mono font-bold focus:outline-none focus:border-cyan-500"
+                />
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Max Drain Current (Id)</span>
+                  <span className="font-mono text-amber-400 font-bold">{Number(parameters.maxId ?? 10.0)} A</span>
+                </div>
+                <input
+                  type="number"
+                  step="0.5"
+                  min="0.1"
+                  value={Number(parameters.maxId ?? 10.0)}
+                  onChange={(e) => updateParameter('maxId', Math.max(0.1, parseFloat(e.target.value) || 10.0))}
+                  className="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 text-slate-100 font-mono font-bold focus:outline-none focus:border-cyan-500"
+                />
+              </div>
+            </div>
+          )}
+
+          {/* JFET (N-CHANNEL / P-CHANNEL) */}
+          {(type === 'JFET_N' || type === 'JFET_P') && (
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Pinch-off Voltage (VgsOff)</span>
+                  <span className="font-mono text-cyan-400 font-bold">{Number(parameters.vgsOff ?? -4.0).toFixed(1)} V</span>
+                </div>
+                <input
+                  type="number"
+                  step="0.1"
+                  value={Number(parameters.vgsOff ?? -4.0)}
+                  onChange={(e) => updateParameter('vgsOff', parseFloat(e.target.value) || -4.0)}
+                  className="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 text-slate-100 font-mono font-bold focus:outline-none focus:border-cyan-500"
+                />
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Saturation Drain Current (Idss)</span>
+                  <span className="font-mono text-emerald-400 font-bold">{(Number(parameters.idss ?? 0.01) * 1000).toFixed(1)} mA</span>
+                </div>
+                <input
+                  type="number"
+                  step="0.001"
+                  min="0.0001"
+                  value={Number(parameters.idss ?? 0.01)}
+                  onChange={(e) => updateParameter('idss', Math.max(0.0001, parseFloat(e.target.value) || 0.01))}
+                  className="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 text-slate-100 font-mono font-bold focus:outline-none focus:border-cyan-500"
+                />
+              </div>
+            </div>
+          )}
+
+          {/* IGBT */}
+          {type === 'IGBT' && (
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Gate Threshold (VgeTh)</span>
+                  <span className="font-mono text-cyan-400 font-bold">{Number(parameters.vgeTh ?? 4.5).toFixed(1)} V</span>
+                </div>
+                <input
+                  type="number"
+                  step="0.1"
+                  value={Number(parameters.vgeTh ?? 4.5)}
+                  onChange={(e) => updateParameter('vgeTh', parseFloat(e.target.value) || 4.5)}
+                  className="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 text-slate-100 font-mono font-bold focus:outline-none focus:border-cyan-500"
+                />
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Vce Saturation (VceSat)</span>
+                  <span className="font-mono text-emerald-400 font-bold">{Number(parameters.vceSat ?? 1.7).toFixed(2)} V</span>
+                </div>
+                <input
+                  type="number"
+                  step="0.05"
+                  value={Number(parameters.vceSat ?? 1.7)}
+                  onChange={(e) => updateParameter('vceSat', parseFloat(e.target.value) || 1.7)}
+                  className="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 text-slate-100 font-mono font-bold focus:outline-none focus:border-cyan-500"
+                />
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Max Collector Current (Ic)</span>
+                  <span className="font-mono text-amber-400 font-bold">{Number(parameters.maxIc ?? 40.0)} A</span>
+                </div>
+                <input
+                  type="number"
+                  step="1"
+                  min="1"
+                  value={Number(parameters.maxIc ?? 40.0)}
+                  onChange={(e) => updateParameter('maxIc', Math.max(1, parseFloat(e.target.value) || 40.0))}
+                  className="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 text-slate-100 font-mono font-bold focus:outline-none focus:border-cyan-500"
+                />
+              </div>
+            </div>
+          )}
+
+          {/* THYRISTOR & POWER SWITCHING (SCR / TRIAC / DIAC / SIDAC / GTO / IGCT / MCT / ACS / MODULES) */}
+          {(type === 'SCR' || type === 'TRIAC' || type === 'DIAC' || type === 'SIDAC' || type === 'QUADRAC' || type === 'GTO' || type === 'IGCT' || type === 'ETO' || type === 'MCT' || type === 'SITH' || type === 'LASCR' || type === 'SCS' || type === 'SHOCKLEY_DIODE' || type === 'SBS' || type === 'AC_SWITCH' || type === 'THYRISTOR_MODULE' || component.category25Id === 'thyristors_power_semis') && (
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Repetitive Peak Off-State Voltage (VDRM / VRRM)</span>
+                  <span className="font-mono text-cyan-400 font-bold">{Number(parameters.vDrm ?? 600)} V</span>
+                </div>
+                <input
+                  type="number"
+                  step="50"
+                  value={Number(parameters.vDrm ?? 600)}
+                  onChange={(e) => updateParameter('vDrm', parseFloat(e.target.value) || 600)}
+                  className="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 text-slate-100 font-mono font-bold focus:outline-none focus:border-cyan-500"
+                />
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">RMS On-State Current (IT(RMS))</span>
+                  <span className="font-mono text-emerald-400 font-bold">{Number(parameters.iRms ?? 12.0)} A</span>
+                </div>
+                <input
+                  type="number"
+                  step="0.5"
+                  value={Number(parameters.iRms ?? 12.0)}
+                  onChange={(e) => updateParameter('iRms', parseFloat(e.target.value) || 12.0)}
+                  className="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 text-slate-100 font-mono font-bold focus:outline-none focus:border-cyan-500"
+                />
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Gate Trigger Voltage / Current (VGT / IGT)</span>
+                  <span className="font-mono text-amber-400 font-bold">{Number(parameters.vGt ?? 1.3)}V / {(Number(parameters.iGt ?? 0.015) * 1000).toFixed(1)}mA</span>
+                </div>
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Holding / Latching Current (IH / IL)</span>
+                  <span className="font-mono text-purple-400 font-bold">{(Number(parameters.iH ?? 0.02) * 1000).toFixed(1)}mA / {(Number(parameters.iL ?? 0.04) * 1000).toFixed(1)}mA</span>
+                </div>
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Critical Rate of Rise (dv/dt)</span>
+                  <span className="font-mono text-sky-400 font-bold">{Number(parameters.dvDt ?? 100)} V/µs</span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* INTEGRATED CIRCUITS (ICs) (OP-AMP, COMPARATOR, LOGIC, TIMER, ADC/DAC, PMIC, DRIVERS, MEMORY) */}
+          {(type.includes('_IC') || component.category25Id === 'integrated_circuits') && (
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Supply Voltage Range (VCC)</span>
+                  <span className="font-mono text-cyan-400 font-bold">
+                    {Number(parameters.supplyVoltageMinV ?? 3.0)}V – {Number(parameters.supplyVoltageMaxV ?? 18.0)}V
+                  </span>
+                </div>
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Quiescent Current (IQ)</span>
+                  <span className="font-mono text-emerald-400 font-bold">
+                    {Number(parameters.quiescentCurrentMa ?? 2.5).toFixed(2)} mA
+                  </span>
+                </div>
+                <input
+                  type="number"
+                  step="0.1"
+                  value={Number(parameters.quiescentCurrentMa ?? 2.5)}
+                  onChange={(e) => updateParameter('quiescentCurrentMa', parseFloat(e.target.value) || 2.5)}
+                  className="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 text-slate-100 font-mono font-bold focus:outline-none focus:border-cyan-500"
+                />
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Operating Temperature</span>
+                  <span className="font-mono text-amber-400 font-bold">
+                    {Number(parameters.operatingTempMinC ?? -40)}°C to {Number(parameters.operatingTempMaxC ?? 85)}°C
+                  </span>
+                </div>
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Package Footprint / Pins</span>
+                  <span className="font-mono text-purple-400 font-bold">{component.footprint || 'DIP-8'} ({component.pins?.length || 8}-pin)</span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* MICROCONTROLLERS & PROCESSORS (MCU, MPU, DSP, DSC, GPU/NPU, FPGA, CPLD) */}
+          {(component.category25Id === 'microcontrollers_processors' || type.startsWith('MCU_') || type.startsWith('MPU_') || type === 'WIRELESS_MCU' || type === 'DSC' || type === 'DSP' || type === 'GPU_NPU' || type === 'CPLD' || type === 'FPGA' || type === 'SOC_FPGA') && (
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Architecture & Core</span>
+                  <span className="font-mono text-cyan-400 font-bold">
+                    {String(parameters.cpuArchitecture || '32-Bit RISC')} ({String(parameters.dataWidthBits ?? 32)}-bit, {Number(parameters.coreCount ?? 1)} core)
+                  </span>
+                </div>
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Clock Frequency</span>
+                  <span className="font-mono text-emerald-400 font-bold">
+                    {Number(parameters.clockMhz ?? 16)} MHz
+                  </span>
+                </div>
+                <input
+                  type="number"
+                  step="1"
+                  value={Number(parameters.clockMhz ?? 16)}
+                  onChange={(e) => updateParameter('clockMhz', parseFloat(e.target.value) || 16)}
+                  className="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 text-slate-100 font-mono font-bold focus:outline-none focus:border-cyan-500"
+                />
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Memory (Flash / SRAM)</span>
+                  <span className="font-mono text-amber-400 font-bold">
+                    {Number(parameters.flashKb ?? 32)} KB Flash / {Number(parameters.sramKb ?? 2)} KB SRAM
+                  </span>
+                </div>
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">GPIO & Peripherals</span>
+                  <span className="font-mono text-purple-400 font-bold">
+                    {Number(parameters.gpioCount ?? 20)} GPIOs | ADC: {Number(parameters.adcChannels ?? 8)}ch | PWM: {Number(parameters.pwmChannels ?? 6)}ch
+                  </span>
+                </div>
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Operating Voltage / I/O</span>
+                  <span className="font-mono text-sky-400 font-bold">
+                    {Number(parameters.operatingVoltageV ?? 3.3)}V ({String(parameters.debugInterface || 'SWD/JTAG')})
+                  </span>
+                </div>
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Package & Emulation</span>
+                  <span className="font-mono text-slate-300 font-bold text-[9px]">
+                    {String(parameters.package || component.footprint || 'QFN')} | {String(parameters.emulationStatus || 'Active Logic State')}
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* OPTOELECTRONICS & DISPLAYS */}
+          {(component.category25Id === 'optoelectronics_displays' ||
+            type === 'LED' ||
+            type === 'IR_EMITTER' ||
+            type === 'LASER_DIODE' ||
+            type === 'OPTOCOUPLER' ||
+            type === 'SOLID_STATE_RELAY' ||
+            type === 'OPTICAL_SENSOR' ||
+            type === 'OPTICAL_TRANSCEIVER' ||
+            type === 'LED_DISPLAY' ||
+            type === 'LCD_DISPLAY' ||
+            type === 'TFT_DISPLAY' ||
+            type === 'OLED_DISPLAY' ||
+            type === 'MICROLED_DISPLAY' ||
+            type === 'EPAPER_DISPLAY' ||
+            type === 'SPECIALTY_DISPLAY' ||
+            type === 'TOUCH_PANEL' ||
+            type === 'DISPLAY_ACCESSORY') && (
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Opto / Display Spec</span>
+                  <span className="font-mono text-cyan-400 font-bold">
+                    {String(parameters.color || parameters.displayType || type)}
+                  </span>
+                </div>
+              </div>
+              {Boolean(parameters.wl) && (
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between text-[10px] text-slate-400">
+                    <span className="font-semibold uppercase font-mono">Wavelength</span>
+                    <span className="font-mono text-emerald-400 font-bold">
+                      {Number(parameters.wl)} nm
+                    </span>
+                  </div>
+                </div>
+              )}
+              {Boolean(parameters.vf) && (
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between text-[10px] text-slate-400">
+                    <span className="font-semibold uppercase font-mono">Forward Voltage (Vf)</span>
+                    <span className="font-mono text-amber-400 font-bold">
+                      {Number(parameters.vf).toFixed(2)} V
+                    </span>
+                  </div>
+                </div>
+              )}
+              {Boolean(parameters.if) && (
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between text-[10px] text-slate-400">
+                    <span className="font-semibold uppercase font-mono">Forward Current (If)</span>
+                    <span className="font-mono text-purple-400 font-bold">
+                      {Number(parameters.if)} mA
+                    </span>
+                  </div>
+                </div>
+              )}
+              {Boolean(parameters.mcd) && (
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between text-[10px] text-slate-400">
+                    <span className="font-semibold uppercase font-mono">Luminous Intensity</span>
+                    <span className="font-mono text-yellow-400 font-bold">
+                      {Number(parameters.mcd)} mcd
+                    </span>
+                  </div>
+                </div>
+              )}
+              {Boolean(parameters.visolVrms) && (
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between text-[10px] text-slate-400">
+                    <span className="font-semibold uppercase font-mono">Isolation Voltage</span>
+                    <span className="font-mono text-rose-400 font-bold">
+                      {Number(parameters.visolVrms)} Vrms
+                    </span>
+                  </div>
+                </div>
+              )}
+              {Boolean(parameters.ctrPercent) && (
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between text-[10px] text-slate-400">
+                    <span className="font-semibold uppercase font-mono">CTR (Current Transfer Ratio)</span>
+                    <span className="font-mono text-sky-400 font-bold">
+                      {Number(parameters.ctrPercent)} %
+                    </span>
+                  </div>
+                </div>
+              )}
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Package & Footprint</span>
+                  <span className="font-mono text-slate-300 font-bold text-[9px]">
+                    {String(component.footprint || parameters.package || 'Opto')}
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* SENSORS & TRANSDUCERS */}
+          {(component.category25Id === 'sensors_transducers' ||
+            type.startsWith('SENSOR_') ||
+            type === 'SENSOR') && (
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Sensing Principle</span>
+                  <span className="font-mono text-cyan-400 font-bold">
+                    {String(component.datasheetRatings?.sensingPrinciple || parameters.sensingPrinciple || 'Transducer')}
+                  </span>
+                </div>
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Measurement Parameter</span>
+                  <span className="font-mono text-emerald-400 font-bold">
+                    {String(component.datasheetRatings?.measurementParameter || parameters.measurementParameter || 'Physical Stimulus')}
+                  </span>
+                </div>
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Measurement Range</span>
+                  <span className="font-mono text-amber-400 font-bold">
+                    {String(component.datasheetRatings?.measurementRange || parameters.measurementRange || 'Nominal Range')}
+                  </span>
+                </div>
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Accuracy & Resolution</span>
+                  <span className="font-mono text-purple-400 font-bold">
+                    {String(component.datasheetRatings?.accuracy || '±0.5% FS')} / {String(component.datasheetRatings?.resolution || '16-bit')}
+                  </span>
+                </div>
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Sensitivity & Response</span>
+                  <span className="font-mono text-sky-400 font-bold">
+                    {String(component.datasheetRatings?.sensitivity || 'Standard')} ({String(component.datasheetRatings?.responseTime || '10ms')})
+                  </span>
+                </div>
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Supply & Output</span>
+                  <span className="font-mono text-rose-400 font-bold">
+                    {String(component.datasheetRatings?.supplyVoltageV || 3.3)}V ({String(component.datasheetRatings?.outputType || 'Analog / Digital')})
+                  </span>
+                </div>
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Operating Temp</span>
+                  <span className="font-mono text-indigo-400 font-bold">
+                    {String(component.datasheetRatings?.operatingTempMinC || -40)}°C to {String(component.datasheetRatings?.operatingTempMaxC || 125)}°C
+                  </span>
+                </div>
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Package & Footprint</span>
+                  <span className="font-mono text-slate-300 font-bold text-[9px]">
+                    {String(component.footprint || component.physicalSpec?.packageCode || 'Sensor')}
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* SWITCHES, RELAYS & ELECTROMECHANICAL */}
+          {(component.category25Id === 'switches_relays_electromechanical' ||
+            type.startsWith('SWITCH_') ||
+            type.startsWith('RELAY_') ||
+            type.startsWith('SSR_') ||
+            type.startsWith('SOLENOID_') ||
+            type.startsWith('ELECTROMAGNET_') ||
+            type.startsWith('BUZZER_') ||
+            type.startsWith('SPEAKER_') ||
+            type.includes('HAPTIC') ||
+            (component.templateId && component.templateId.startsWith('switch_'))) && (
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Contact Form / Type</span>
+                  <span className="font-mono text-cyan-400 font-bold">
+                    {String(component.datasheetRatings?.contactForm || parameters.contactForm || 'Standard')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Contact / Load Rating</span>
+                  <span className="font-mono text-amber-400 font-bold">
+                    {String(component.datasheetRatings?.contactRating || parameters.contactRating || '10A 250VAC')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Coil / Control Voltage</span>
+                  <span className="font-mono text-purple-400 font-bold">
+                    {String(component.datasheetRatings?.coilVoltageV ? component.datasheetRatings.coilVoltageV + ' VDC' : parameters.coilVoltageV ? parameters.coilVoltageV + ' VDC' : '5 VDC')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Coil Resistance</span>
+                  <span className="font-mono text-emerald-400 font-bold">
+                    {String(component.datasheetRatings?.coilResistanceOhm ? component.datasheetRatings.coilResistanceOhm + ' Ω' : '70 Ω')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Dielectric Isolation</span>
+                  <span className="font-mono text-slate-300 font-bold text-[9px]">
+                    {String(component.datasheetRatings?.dielectricStrengthVac ? component.datasheetRatings.dielectricStrengthVac + ' VAC' : '1500 VAC')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Mechanical / Electrical Life</span>
+                  <span className="font-mono text-slate-300 font-bold text-[9px]">
+                    {String(component.datasheetRatings?.lifeCycles ? component.datasheetRatings.lifeCycles + ' ops' : '100,000 ops')}
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* CONNECTORS & INTERCONNECTION */}
+          {(component.category25Id === 'connectors_wiring' ||
+            type.startsWith('CONN_') ||
+            type.startsWith('HEADER_') ||
+            type.startsWith('TERMINAL_') ||
+            type.includes('CONNECTOR') ||
+            type.includes('SOCKET') ||
+            (component.templateId && component.templateId.startsWith('conn_'))) && (
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Positions / Pins</span>
+                  <span className="font-mono text-cyan-400 font-bold">
+                    {String(component.datasheetRatings?.pinCount || parameters.pinCount || component.pins.length || 4)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Pin Pitch</span>
+                  <span className="font-mono text-amber-400 font-bold">
+                    {String(component.datasheetRatings?.pitchMm ? component.datasheetRatings.pitchMm + ' mm' : parameters.pitchMm ? parameters.pitchMm + ' mm' : '2.54 mm')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Rated Current</span>
+                  <span className="font-mono text-purple-400 font-bold">
+                    {String(component.datasheetRatings?.currentRatingA ? component.datasheetRatings.currentRatingA + ' A' : parameters.currentRatingA ? parameters.currentRatingA + ' A' : '3 A')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Rated Voltage</span>
+                  <span className="font-mono text-emerald-400 font-bold">
+                    {String(component.datasheetRatings?.voltageRatingV ? component.datasheetRatings.voltageRatingV + ' V' : parameters.voltageRatingV ? parameters.voltageRatingV + ' V' : '250 V')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Contact Resistance</span>
+                  <span className="font-mono text-slate-300 font-bold text-[9px]">
+                    {String(component.datasheetRatings?.contactResistanceMOhm ? component.datasheetRatings.contactResistanceMOhm + ' mΩ' : '15 mΩ')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Mating Durability</span>
+                  <span className="font-mono text-slate-300 font-bold text-[9px]">
+                    {String(component.datasheetRatings?.matingCycles ? component.datasheetRatings.matingCycles + ' cycles' : '500 cycles')}
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* BATTERIES & POWER SOURCES */}
+          {(component.category25Id === 'batteries_power_sources' ||
+            type.startsWith('BATTERY') ||
+            type.startsWith('POWER_SOURCE') ||
+            type.startsWith('POWER_SUPPLY') ||
+            type.startsWith('DCDC_') ||
+            type.startsWith('BENCH_SUPPLY') ||
+            type.startsWith('SUPERCAPACITOR_') ||
+            type.startsWith('SUPERCAP_') ||
+            type.startsWith('SOLAR_') ||
+            type.startsWith('FUEL_CELL_') ||
+            type.startsWith('HARVESTER_') ||
+            type.startsWith('SIM_') ||
+            type.startsWith('TEST_EQUIP_') ||
+            (component.templateId && component.templateId.startsWith('batt_'))) && (
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Chemistry / Tech</span>
+                  <span className="font-mono text-cyan-400 font-bold truncate max-w-[120px]">
+                    {String(component.datasheetRatings?.chemistry || parameters.chemistry || 'Electrochemical Cell')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Cell Format / Pack</span>
+                  <span className="font-mono text-slate-300 font-bold">
+                    {String(component.datasheetRatings?.cellFormat || parameters.cellFormat || 'Standard Cell')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Nominal Voltage</span>
+                  <span className="font-mono text-amber-400 font-bold">
+                    {String(component.datasheetRatings?.nominalVoltageV ? component.datasheetRatings.nominalVoltageV + ' V' : parameters.voltage ? parameters.voltage + ' V' : component.value || '3.7 V')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Rated Capacity</span>
+                  <span className="font-mono text-emerald-400 font-bold">
+                    {String(component.datasheetRatings?.capacityMah ? component.datasheetRatings.capacityMah + ' mAh' : parameters.capacityMah ? parameters.capacityMah + ' mAh' : '2600 mAh')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Internal ESR</span>
+                  <span className="font-mono text-purple-400 font-bold">
+                    {String(component.datasheetRatings?.internalResistanceMOhm ? component.datasheetRatings.internalResistanceMOhm + ' mΩ' : parameters.esrMilliOhm ? parameters.esrMilliOhm + ' mΩ' : '35 mΩ')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Max Discharge</span>
+                  <span className="font-mono text-slate-300 font-bold text-[9px]">
+                    {String(component.datasheetRatings?.maxDischargeCurrentMa ? component.datasheetRatings.maxDischargeCurrentMa + ' mA' : parameters.maxDischargeCurrentMa ? parameters.maxDischargeCurrentMa + ' mA' : '5000 mA')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Cycle Life</span>
+                  <span className="font-mono text-slate-300 font-bold text-[9px]">
+                    {String(component.datasheetRatings?.cycleLife ? component.datasheetRatings.cycleLife + ' cycles' : '500 cycles')}
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ELECTRICAL PROTECTION DEVICES */}
+          {(component.category25Id === 'circuit_protection' ||
+            type.startsWith('FUSE') ||
+            type.startsWith('PPTC') ||
+            type.startsWith('TVS') ||
+            type.startsWith('MOV') ||
+            type.startsWith('GDT') ||
+            type.startsWith('ESD') ||
+            type.startsWith('TCO') ||
+            type.startsWith('INRUSH') ||
+            type.startsWith('EFUSE') ||
+            type.startsWith('CROWBAR') ||
+            type.startsWith('SPD') ||
+            (component.templateId && component.templateId.startsWith('prot_'))) && (
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Protection Class</span>
+                  <span className="font-mono text-cyan-400 font-bold truncate max-w-[120px]">
+                    {String(component.datasheetRatings?.protectionCategory || parameters.protectionCategory || 'Circuit Protection')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Rated Voltage</span>
+                  <span className="font-mono text-amber-400 font-bold">
+                    {String(component.datasheetRatings?.voltageMaxV ? component.datasheetRatings.voltageMaxV + ' V' : parameters.voltageMaxV ? parameters.voltageMaxV + ' V' : '250 V')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Rated / Trip Current</span>
+                  <span className="font-mono text-emerald-400 font-bold">
+                    {String(component.datasheetRatings?.currentMaxA ? component.datasheetRatings.currentMaxA + ' A' : parameters.currentRatingA ? parameters.currentRatingA + ' A' : component.value || '1 A')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Clamping / Sparkover</span>
+                  <span className="font-mono text-purple-400 font-bold">
+                    {String(component.datasheetRatings?.clampingVoltageV ? component.datasheetRatings.clampingVoltageV + ' V' : parameters.clampingVoltageV ? parameters.clampingVoltageV + ' V' : 'N/A')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Surge / Energy Rating</span>
+                  <span className="font-mono text-slate-300 font-bold text-[9px]">
+                    {String(component.datasheetRatings?.surgeCurrentA ? component.datasheetRatings.surgeCurrentA + ' A' : parameters.energyJoule ? parameters.energyJoule + ' J' : 'Standard')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Response Speed</span>
+                  <span className="font-mono text-slate-300 font-bold text-[9px]">
+                    {String(component.datasheetRatings?.responseSpeed || parameters.responseSpeed || '< 1 ns')}
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* SWITCHGEAR & CONTROLGEAR */}
+          {(component.category25Id === 'switchgear_controlgear' ||
+            type.startsWith('CONTACTOR') ||
+            type.startsWith('STARTER') ||
+            type.startsWith('SOFTSTARTER') ||
+            type.startsWith('VFD') ||
+            type.startsWith('ISOLATOR') ||
+            type.startsWith('CHANGEOVER') ||
+            type.startsWith('ATS') ||
+            type.startsWith('STS') ||
+            type.startsWith('CAM_SWITCH') ||
+            type.startsWith('SAFETY_') ||
+            type.startsWith('SWITCHGEAR_') ||
+            (component.templateId && component.templateId.startsWith('swg_'))) && (
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Control Category</span>
+                  <span className="font-mono text-cyan-400 font-bold truncate max-w-[120px]">
+                    {String(component.datasheetRatings?.controlCategory || parameters.controlCategory || 'Industrial Switchgear')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Rated Operational Voltage</span>
+                  <span className="font-mono text-amber-400 font-bold">
+                    {String(component.datasheetRatings?.voltageMaxV ? component.datasheetRatings.voltageMaxV + ' V' : parameters.voltageRating ? parameters.voltageRating + ' V' : '400 V')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Thermal Current (Ith / AC-3)</span>
+                  <span className="font-mono text-emerald-400 font-bold">
+                    {String(component.datasheetRatings?.currentMaxA ? component.datasheetRatings.currentMaxA + ' A' : parameters.currentRating ? parameters.currentRating + ' A' : component.value || '9 A')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Motor Power Rating</span>
+                  <span className="font-mono text-purple-400 font-bold">
+                    {String(component.datasheetRatings?.powerRatingKw ? component.datasheetRatings.powerRatingKw + ' kW' : parameters.powerKw ? parameters.powerKw + ' kW' : '4.0 kW')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Control Coil Voltage</span>
+                  <span className="font-mono text-slate-300 font-bold text-[9px]">
+                    {String(component.datasheetRatings?.coilVoltageV ? component.datasheetRatings.coilVoltageV + ' V' : parameters.coilVoltageV ? parameters.coilVoltageV + ' V' : '24 VDC / 230 VAC')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Standard / Utilization</span>
+                  <span className="font-mono text-slate-300 font-bold text-[9px]">
+                    {String(component.datasheetRatings?.standard || parameters.standard || 'IEC/EN 60947-4-1 (AC-3)')}
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ELECTRICAL MEASURING INSTRUMENTS */}
+          {(component.category25Id === 'measuring_instruments' ||
+            component.category === 'instruments' ||
+            type.startsWith('METER_') ||
+            (component.templateId && component.templateId.startsWith('meas_'))) && (
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Instrument Type</span>
+                  <span className="font-mono text-cyan-400 font-bold truncate max-w-[140px]">
+                    {String(component.datasheetRatings?.instrument_type || parameters.instrument_type || component.type)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Function</span>
+                  <span className="font-mono text-cyan-300 font-bold truncate max-w-[140px]">
+                    {String(component.datasheetRatings?.measurement_function || parameters.measurement_function || component.subCategory || 'Electrical Measuring Instrument')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Range</span>
+                  <span className="font-mono text-amber-400 font-bold truncate max-w-[140px]">
+                    {String(component.datasheetRatings?.measurement_range || parameters.measurement_range || component.value || '600V / 10A')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Accuracy</span>
+                  <span className="font-mono text-purple-400 font-bold">
+                    {String(component.datasheetRatings?.accuracy || parameters.accuracy || (component.datasheetRatings?.accuracyClass ? 'Class ' + component.datasheetRatings.accuracyClass : 'Class 0.5'))}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Resolution</span>
+                  <span className="font-mono text-emerald-400 font-bold">
+                    {String(component.datasheetRatings?.resolution || parameters.resolution || '1 mV / 1 mA')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Category Rating</span>
+                  <span className="font-mono text-rose-400 font-bold">
+                    {String(component.datasheetRatings?.measurement_category || parameters.measurement_category || 'CAT III 600V / CAT IV 300V')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Input Impedance</span>
+                  <span className="font-mono text-blue-400 font-bold">
+                    {String(component.datasheetRatings?.input_impedance || parameters.input_impedance || '10 MΩ')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Display Type</span>
+                  <span className="font-mono text-slate-300 font-bold text-[9px] truncate max-w-[140px]">
+                    {String(component.datasheetRatings?.display_type || parameters.display_type || 'Digital LCD')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Interface</span>
+                  <span className="font-mono text-slate-300 font-bold text-[9px] truncate max-w-[140px]">
+                    {String(component.datasheetRatings?.communication_interface || parameters.communication_interface || 'USB / RS485')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Calibration</span>
+                  <span className="font-mono text-emerald-300 font-bold text-[9px]">
+                    {String(component.datasheetRatings?.calibration_status || parameters.calibration_status || 'Factory Calibrated (NIST Traceable)')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Simulation Model</span>
+                  <span className="font-mono text-teal-300 font-bold text-[9px]">
+                    {Boolean(component.datasheetRatings?.simulation_model_available ?? true) ? 'Available (Behavioral MNA)' : 'None'}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Datasheet</span>
+                  <span className="font-mono text-indigo-400 font-bold text-[9px] truncate max-w-[140px]">
+                    {String(component.datasheetRatings?.datasheet_url || parameters.datasheet_url || 'Available online')}
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ELECTRIC MOTORS & DRIVES */}
+          {(component.category25Id === 'motors_drives' ||
+            component.category === 'motor_control' ||
+            type.startsWith('MOTOR_') ||
+            type.startsWith('STEPPER_') ||
+            type.startsWith('SERVO_') ||
+            type.startsWith('GEAR_MOTOR') ||
+            type.startsWith('BRAKE_MOTOR') ||
+            type.startsWith('DRIVE_') ||
+            (component.templateId && component.templateId.startsWith('mot_'))) && (
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Motor Type</span>
+                  <span className="font-mono text-cyan-400 font-bold truncate max-w-[140px]">
+                    {String(component.datasheetRatings?.motor_type || parameters.motor_type || component.subCategory || component.type)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Phase / System</span>
+                  <span className="font-mono text-cyan-300 font-bold truncate max-w-[140px]">
+                    {String(component.datasheetRatings?.phase || parameters.phase || 'Three-phase (3~)')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Rated Power</span>
+                  <span className="font-mono text-emerald-400 font-bold truncate max-w-[140px]">
+                    {String(component.datasheetRatings?.rated_power || parameters.rated_power || (parameters.powerKw ? parameters.powerKw + ' kW' : '0.75 kW (1.0 HP)'))}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Rated Voltage</span>
+                  <span className="font-mono text-amber-400 font-bold truncate max-w-[140px]">
+                    {String(component.datasheetRatings?.rated_voltage || parameters.rated_voltage || (parameters.voltageV ? parameters.voltageV + ' V' : '400 V'))}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Rated Current</span>
+                  <span className="font-mono text-blue-400 font-bold">
+                    {String(component.datasheetRatings?.rated_current || parameters.rated_current || '1.8 A')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Rated Speed</span>
+                  <span className="font-mono text-purple-400 font-bold">
+                    {String(component.datasheetRatings?.rated_speed || parameters.rated_speed || (parameters.speedRpm ? parameters.speedRpm + ' RPM' : '1500 RPM'))}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Rated Torque</span>
+                  <span className="font-mono text-rose-400 font-bold">
+                    {String(component.datasheetRatings?.rated_torque || parameters.rated_torque || (parameters.torqueNm ? parameters.torqueNm + ' Nm' : '4.8 Nm'))}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Efficiency Class</span>
+                  <span className="font-mono text-teal-400 font-bold">
+                    {String(component.datasheetRatings?.efficiency || parameters.efficiency || 'IE3 Premium (87.5%)')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Mounting (IM Code)</span>
+                  <span className="font-mono text-slate-300 font-bold">
+                    {String(component.datasheetRatings?.mounting || parameters.mounting || 'IM B3 (Foot)')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Cooling (IC Code)</span>
+                  <span className="font-mono text-slate-300 font-bold">
+                    {String(component.datasheetRatings?.cooling || parameters.cooling || 'IC411 (TEFC)')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">IP Rating / Enclosure</span>
+                  <span className="font-mono text-amber-300 font-bold">
+                    {String(component.datasheetRatings?.IP_rating || parameters.IP_rating || 'IP55')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Duty Cycle</span>
+                  <span className="font-mono text-emerald-300 font-bold">
+                    {String(component.datasheetRatings?.duty_type || parameters.duty_type || 'S1 (Continuous)')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="font-semibold uppercase font-mono">Datasheet</span>
+                  <span className="font-mono text-indigo-400 font-bold text-[9px] truncate max-w-[140px]">
+                    {String(component.datasheetRatings?.datasheet_url || parameters.datasheet_url || 'https://eihouse.in/datasheets/motors')}
+                  </span>
+                </div>
               </div>
             </div>
           )}
@@ -2080,7 +3231,7 @@ export function PropertiesInspector({
 
                 {/* 5. Physical Metadata & Accurate Footprint Preview */}
                 {(() => {
-                  const catComp = COMPONENT_CATALOG.find((c) => c.type === component.type);
+                  const catComp = findCatalogTemplate(component.type, component.templateId);
                   const spec = component.physicalSpec || catComp?.physicalSpec || resolvePhysicalSpec(component);
                   const isMcu =
                     component.type.startsWith('ARDUINO_') ||
@@ -2106,7 +3257,7 @@ export function PropertiesInspector({
                   let minY = -cdMm / 2;
                   let maxY = cdMm / 2;
 
-                  pads.forEach((p) => {
+                  pads.forEach((p: PadSpec) => {
                     const r = (p.padDiameterMm || 1.8) / 2;
                     if (p.xMm - r < minX) minX = p.xMm - r;
                     if (p.xMm + r > maxX) maxX = p.xMm + r;
@@ -2233,9 +3384,9 @@ export function PropertiesInspector({
                             </text>
 
                             {/* Real Plated Pads with Gold Copper Plating, Drills & Pin Numbers */}
-                            {pads.map((pad, idx) => {
+                            {pads.map((pad: PadSpec, idx: number) => {
                               const dia = pad.padDiameterMm || 1.8;
-                              const hole = pad.drillMm || 0.9;
+                              const hole = pad.drillMm ?? (pad.shape === 'rect' ? 0 : 0.9);
                               const isSquare = pad.shape === 'rect' || idx === 0 || pad.pinNumber === 1 || pad.pinNumber === '1';
 
                               return (
@@ -2260,7 +3411,7 @@ export function PropertiesInspector({
                                       strokeWidth={dia * 0.08}
                                     />
                                   )}
-                                  <circle cx={pad.xMm} cy={pad.yMm} r={hole / 2} fill="#031E2A" />
+                                  {hole > 0 && <circle cx={pad.xMm} cy={pad.yMm} r={hole / 2} fill="#031E2A" />}
                                   <text
                                     x={pad.xMm}
                                     y={pad.yMm + dia * 0.18}
@@ -2278,6 +3429,205 @@ export function PropertiesInspector({
                           </svg>
                         </div>
                       </div>
+                    </div>
+                  );
+                })()}
+
+                {/* 6. Datasheet & Package Specifications */}
+                {(() => {
+                  const tax = component.templateId ? getTaxonomyEntryById(component.templateId) : undefined;
+                  const catComp = findCatalogTemplate(component.type, component.templateId);
+                  const family = component.familyType || tax?.familyType || catComp?.familyType;
+                  const subType = component.subType || tax?.subType || catComp?.subType;
+                  const subSubType = component.subSubType || tax?.subSubType || catComp?.subSubType;
+                  const series = component.series || tax?.series || catComp?.series;
+                  const mfr = component.manufacturer || tax?.manufacturer || catComp?.manufacturer;
+                  const mpn =
+                    component.partNumber ||
+                    component.manufacturerPartNumber ||
+                    tax?.partNumber ||
+                    tax?.manufacturerPartNumber ||
+                    catComp?.partNumber ||
+                    catComp?.manufacturerPartNumber;
+                  const tempMin = component.operatingTempMinC ?? tax?.operatingTempMinC ?? catComp?.operatingTempMinC;
+                  const tempMax = component.operatingTempMaxC ?? tax?.operatingTempMaxC ?? catComp?.operatingTempMaxC;
+                  const ratings = component.datasheetRatings || tax?.datasheetRatings || catComp?.datasheetRatings || {};
+                  const ratingEntries = Object.entries(ratings).filter(
+                    ([k]) => k !== 'id' && k !== 'name' && k !== 'datasheet_url' && k !== 'simulation_model_available'
+                  );
+
+                  const resolvedTemplate: ComponentTemplate = {
+                    ...(catComp || {}),
+                    ...(tax || {}),
+                    templateId: component.templateId || catComp?.templateId,
+                    type: component.type,
+                    name: component.componentName || catComp?.name || component.label || component.type,
+                    designatorPrefix: catComp?.designatorPrefix || (component.designator || 'U').replace(/\d+$/, '') || 'U',
+                    category: component.category,
+                    familyType: family,
+                    subType,
+                    subSubType,
+                    series,
+                    manufacturer: mfr,
+                    partNumber: mpn,
+                    manufacturerPartNumber: component.manufacturerPartNumber || mpn,
+                    datasheetUrl: component.datasheetUrl || tax?.datasheetUrl || catComp?.datasheetUrl,
+                    operatingTempMinC: tempMin,
+                    operatingTempMaxC: tempMax,
+                    datasheetRatings: ratings,
+                    electricalParameters: component.parameters || catComp?.electricalParameters,
+                    defaultValue: component.value || catComp?.defaultValue || '',
+                    defaultParams: component.parameters || catComp?.defaultParams || {},
+                    pins: component.pins,
+                    footprint: component.footprint || catComp?.footprint || 'Standard',
+                    packageType: component.packageType || catComp?.packageType,
+                    mountingType: component.physicalSpec?.mountingType || catComp?.mountingType,
+                    physicalSpec: component.physicalSpec || catComp?.physicalSpec,
+                    width: component.width || catComp?.width || 60,
+                    height: component.height || catComp?.height || 40,
+                    symbolSvg: catComp?.symbolSvg || 'ic',
+                    description: catComp?.description || `${component.label || component.type} (${mpn || component.value})`,
+                    simulationModel: component.simulationModel || catComp?.simulationModel,
+                    libraryTier: component.libraryTier || catComp?.libraryTier,
+                  };
+                  const dsLinks = resolveCatalogDatasheetLinks(resolvedTemplate);
+
+                  return (
+                    <div className="space-y-2 pt-2 border-t border-slate-800/80">
+                      <div className="flex items-center justify-between">
+                        <label className="text-[10px] uppercase font-mono text-cyan-400 font-semibold flex items-center gap-1">
+                          <span>📋 Datasheet &amp; Package Specifications</span>
+                        </label>
+                        {component.lockedDatasheetRatings && (
+                          <span className="text-[9px] font-mono text-amber-400 bg-amber-950/60 px-1.5 py-0.2 rounded border border-amber-800/40">
+                            Locked Ratings
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="bg-slate-950 border border-slate-800 rounded p-2 text-[10px] font-mono space-y-1.5">
+                        {family && (
+                          <div className="flex justify-between items-center text-slate-300">
+                            <span className="text-slate-500">Family Type:</span>
+                            <span className="font-semibold text-cyan-300 text-right max-w-[180px] truncate" title={family}>{family}</span>
+                          </div>
+                        )}
+                        {subType && (
+                          <div className="flex justify-between items-center text-slate-300">
+                            <span className="text-slate-500">Subtype:</span>
+                            <span className="font-semibold text-slate-200 text-right max-w-[180px] truncate" title={subType}>{subType}</span>
+                          </div>
+                        )}
+                        {subSubType && (
+                          <div className="flex justify-between items-center text-slate-300">
+                            <span className="text-slate-500">Preset / Variant:</span>
+                            <span className="font-semibold text-emerald-400 text-right max-w-[180px] truncate" title={subSubType}>{subSubType}</span>
+                          </div>
+                        )}
+                        {series && (
+                          <div className="flex justify-between items-center text-slate-300">
+                            <span className="text-slate-500">Series:</span>
+                            <span className="font-semibold text-purple-300 text-right max-w-[180px] truncate" title={series}>{series}</span>
+                          </div>
+                        )}
+                        {(mfr || mpn) && (
+                          <div className="flex justify-between items-center text-slate-300">
+                            <span className="text-slate-500">Part / MPN:</span>
+                            <span className="font-semibold text-slate-300 truncate max-w-[180px]" title={`${mfr || ''} ${mpn || ''}`}>
+                              {mfr ? `${mfr} ` : ''}{mpn || ''}
+                            </span>
+                          </div>
+                        )}
+                        {(tempMin !== undefined || tempMax !== undefined) && (
+                          <div className="flex justify-between items-center text-slate-300">
+                            <span className="text-slate-500">Operating Temp:</span>
+                            <span className="font-semibold text-amber-300">
+                              {tempMin !== undefined ? `${tempMin}°C` : '-55°C'} to {tempMax !== undefined ? `+${tempMax}°C` : '+125°C'}
+                            </span>
+                          </div>
+                        )}
+
+                        {ratingEntries.length > 0 && (
+                          <div className="pt-1.5 mt-1 border-t border-slate-800/80 space-y-1">
+                            <span className="text-slate-400 font-bold block text-[9px] uppercase tracking-wider">
+                              Electrical Ratings:
+                            </span>
+                            <div className="grid grid-cols-2 gap-1 text-[9px]">
+                              {ratingEntries.map(([k, v]) => (
+                                <div key={k} className="bg-slate-900/80 px-1.5 py-0.5 rounded border border-slate-800/60 flex justify-between gap-1">
+                                  <span className="text-slate-500 capitalize truncate" title={k}>
+                                    {k.replace(/([A-Z])/g, ' $1').toLowerCase()}:
+                                  </span>
+                                  <span className="text-slate-300 font-semibold shrink-0 max-w-[90px] truncate" title={String(v)}>
+                                    {String(v)}
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Working Datasheet Actions */}
+                        <div className="pt-2 mt-1.5 border-t border-slate-800/80 grid grid-cols-2 gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setDatasheetModalOpen(true)}
+                            className="py-1.5 px-2 rounded bg-cyan-600/20 hover:bg-cyan-600/35 border border-cyan-500/50 text-cyan-300 font-semibold text-[10px] flex items-center justify-center gap-1 transition-colors cursor-pointer"
+                            title="Open Full Interactive Engineering Datasheet & Pinout"
+                          >
+                            <FileText className="w-3 h-3" />
+                            <span>View Datasheet</span>
+                          </button>
+                          <a
+                            href={dsLinks.verifiedManufacturerUrl || dsLinks.allDataSheetUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="py-1.5 px-2 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold text-[10px] flex items-center justify-center gap-1 transition-colors"
+                            title={dsLinks.verifiedManufacturerUrl ? 'Open Official Manufacturer Datasheet' : `Search ${dsLinks.cleanSearchTerm} on AllDataSheet`}
+                          >
+                            <span>{dsLinks.verifiedManufacturerUrl ? 'Mfr PDF' : 'AllDataSheet'}</span>
+                            <ExternalLink className="w-3 h-3 text-slate-400" />
+                          </a>
+                        </div>
+                      </div>
+
+                      {datasheetModalOpen && (
+                        <div
+                          className="fixed inset-0 z-[100] bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4"
+                          onClick={() => setDatasheetModalOpen(false)}
+                        >
+                          <div
+                            className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl border border-slate-200"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <div className="flex items-center justify-between pb-3 mb-4 border-b border-slate-200">
+                              <span className="font-mono text-xs font-bold text-slate-600 uppercase">
+                                Interactive Engineering Datasheet · {dsLinks.partNumber}
+                              </span>
+                              <div className="flex items-center gap-2">
+                                <a
+                                  href={dsLinks.localDatasheetUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700"
+                                >
+                                  <span>Open Full Page</span>
+                                  <ExternalLink className="w-3 h-3" />
+                                </a>
+                                <button
+                                  type="button"
+                                  onClick={() => setDatasheetModalOpen(false)}
+                                  className="rounded-md p-1 text-slate-500 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"
+                                  aria-label="Close datasheet modal"
+                                >
+                                  <X className="w-4 h-4" />
+                                </button>
+                              </div>
+                            </div>
+                            <CatalogDatasheetView entry={resolvedTemplate} isModal />
+                          </div>
+                        </div>
+                      )}
                     </div>
                   );
                 })()}

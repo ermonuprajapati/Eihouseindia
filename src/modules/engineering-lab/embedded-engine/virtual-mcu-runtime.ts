@@ -19,6 +19,7 @@ export interface SensorContext {
   humidityPercent?: number;
   lightLux?: number;
   isPowered?: boolean;
+  isFaultLocked?: boolean;
   pinVoltages?: Record<string, number>;
 }
 
@@ -71,6 +72,8 @@ export class VirtualMcuRuntime {
     this.activeLoopGen = null;
     this.cachedCode = '';
     this.compiledProgram = null;
+    this.isPaused = false;
+    this.lastTickMs = Date.now();
   }
 
   public stop() {
@@ -78,6 +81,7 @@ export class VirtualMcuRuntime {
     this.isPaused = false;
     this.activeLoopGen = null;
     this.delayUntilMs = 0;
+    this.lastTickMs = Date.now();
   }
 
   public pause() {
@@ -86,6 +90,7 @@ export class VirtualMcuRuntime {
 
   public resume() {
     this.isPaused = false;
+    this.lastTickMs = Date.now();
   }
 
   public getGpioState(): Record<string | number, GpioState> {
@@ -210,7 +215,44 @@ export class VirtualMcuRuntime {
   }
 
   private createSandboxDelegates() {
+    const port8051Consts: Record<string, string> = {};
+    for (let port = 0; port <= 3; port++) {
+      for (let bit = 0; bit <= 7; bit++) {
+        port8051Consts[`P${port}_${bit}`] = `P${port}.${bit}`;
+      }
+    }
+    const digitalPinConsts: Record<string, string> = {};
+    for (let d = 0; d <= 21; d++) digitalPinConsts[`D${d}`] = String(d);
+    for (let gp = 0; gp <= 28; gp++) digitalPinConsts[`GP${gp}`] = `GP${gp}`;
+    for (let g = 0; g <= 39; g++) digitalPinConsts[`GPIO${g}`] = String(g);
+    const ledcChannelPinMap = new Map<number, string>();
+    const ledcChannelMaxDutyMap = new Map<number, number>();
+    const normalizePinKey = (pin: number | string) => {
+      const s = String(pin).trim();
+      const m = s.match(/^P([0-3])[_.](\d)$/i);
+      if (m) return `P${m[1]}.${m[2]}`;
+      const dMatch = s.match(/^D(\d+)$/i);
+      if (dMatch) return dMatch[1];
+      const gpioMatch = s.match(/^GPIO(\d+)$/i);
+      if (gpioMatch) return gpioMatch[1];
+      return s;
+    };
+    const setPinAnalog = (pin: number | string, val: number, maxDuty: number = 255) => {
+      const key = normalizePinKey(pin);
+      if (!this.activePendingGpio[key]) {
+        this.activePendingGpio[key] = { mode: 'OUTPUT', value: 0, analogVal: 0 };
+      } else {
+        this.activePendingGpio[key].mode = 'OUTPUT';
+      }
+      const denom = Math.max(1, maxDuty);
+      const raw = Math.max(0, Number(val) || 0);
+      const scaled = denom === 255 ? Math.min(255, raw) : Math.max(0, Math.min(255, Math.round((raw / denom) * 255)));
+      this.activePendingGpio[key].analogVal = scaled;
+      this.activePendingGpio[key].value = scaled > 127 ? 1 : 0;
+    };
     return {
+      ...port8051Consts,
+      ...digitalPinConsts,
       HIGH: 1,
       LOW: 0,
       INPUT: 'INPUT' as const,
@@ -232,7 +274,7 @@ export class VirtualMcuRuntime {
         this.millisClock += Math.max(0, (Number(us) || 0) / 1000);
       },
       pinMode: (pin: number | string, mode: 'INPUT' | 'OUTPUT' | 'INPUT_PULLUP') => {
-        const key = String(pin);
+        const key = normalizePinKey(pin);
         const isPullup = mode === 'INPUT_PULLUP';
         if (isPullup) {
           this.pullupPins.add(key);
@@ -248,20 +290,22 @@ export class VirtualMcuRuntime {
         }
       },
       digitalWrite: (pin: number | string, val: 0 | 1 | boolean | number) => {
-        const key = String(pin);
+        const key = normalizePinKey(pin);
         if (!this.activePendingGpio[key]) {
           this.activePendingGpio[key] = { mode: 'OUTPUT', value: 0, analogVal: 0 };
+        } else {
+          this.activePendingGpio[key].mode = 'OUTPUT';
         }
         this.activePendingGpio[key].value = val === 1 || Boolean(val) ? 1 : 0;
         this.activePendingGpio[key].analogVal = 0;
       },
       digitalRead: (pin: number | string): number => {
-        const key = String(pin);
+        const key = normalizePinKey(pin);
         if (this.activePendingGpio[key]?.mode !== 'OUTPUT') {
           const pinVoltages = this.activeSensorContext?.pinVoltages;
           if (pinVoltages) {
             const stripped = key.replace(/^[D|GP|GPIO]/i, '');
-            const candidates = [key, `D${key}`, `GP${key}`, `GPIO${key}`, stripped];
+            const candidates = [key, key.replace('.', '_'), `D${key}`, `GP${key}`, `GPIO${key}`, stripped];
             for (const c of candidates) {
               if (pinVoltages[c] !== undefined) {
                 return pinVoltages[c] >= this.activeLogicV * 0.6 ? 1 : 0;
@@ -275,7 +319,7 @@ export class VirtualMcuRuntime {
         return this.activePendingGpio[key] ? this.activePendingGpio[key].value : 0;
       },
       analogRead: (pin: number | string): number => {
-        const key = String(pin);
+        const key = normalizePinKey(pin);
         const pinVoltages = this.activeSensorContext?.pinVoltages;
         if (pinVoltages) {
           const stripped = key.replace(/^[A|pin_A|pin]/i, '');
@@ -290,13 +334,29 @@ export class VirtualMcuRuntime {
         return this.activePendingGpio[key] ? this.activePendingGpio[key].analogVal : 0;
       },
       analogWrite: (pin: number | string, val: number) => {
-        const key = String(pin);
-        if (!this.activePendingGpio[key]) {
-          this.activePendingGpio[key] = { mode: 'OUTPUT', value: 0, analogVal: 0 };
-        }
-        const clamped = Math.max(0, Math.min(255, Number(val) || 0));
-        this.activePendingGpio[key].analogVal = clamped;
-        this.activePendingGpio[key].value = clamped > 127 ? 1 : 0;
+        setPinAnalog(pin, val);
+      },
+      ledcSetup: (ch: number, _freq: number, res: number = 8) => {
+        const chNum = Number(ch) || 0;
+        const bits = Math.max(1, Math.min(16, Number(res) || 8));
+        ledcChannelMaxDutyMap.set(chNum, (1 << bits) - 1);
+      },
+      ledcAttachPin: (pin: number | string, ch: number) => {
+        ledcChannelPinMap.set(Number(ch) || 0, normalizePinKey(pin));
+      },
+      ledcAttach: (pin: number | string, _freq: number, res: number = 8) => {
+        const ch = ledcChannelPinMap.size;
+        ledcChannelPinMap.set(ch, normalizePinKey(pin));
+        const bits = Math.max(1, Math.min(16, Number(res) || 8));
+        ledcChannelMaxDutyMap.set(ch, (1 << bits) - 1);
+        return ch;
+      },
+      ledcWrite: (chOrPin: number | string, duty: number) => {
+        const isNum = typeof chOrPin === 'number' || /^\d+$/.test(String(chOrPin).trim());
+        const chNum = Number(chOrPin);
+        const mappedPin = isNum ? ledcChannelPinMap.get(chNum) : undefined;
+        const maxDuty = isNum ? (ledcChannelMaxDutyMap.get(chNum) ?? 255) : 255;
+        setPinAnalog(mappedPin ?? chOrPin, duty, maxDuty);
       },
       pulseIn: () => {
         const currentDistance = this.activeSensorContext?.distanceCm ?? 45.0;
@@ -369,10 +429,25 @@ export class VirtualMcuRuntime {
       'XMLHttpRequest', 'WebSocket', 'Function',
     ];
 
+    const PORT8051_PARAMS = [
+      'P0_0', 'P0_1', 'P0_2', 'P0_3', 'P0_4', 'P0_5', 'P0_6', 'P0_7',
+      'P1_0', 'P1_1', 'P1_2', 'P1_3', 'P1_4', 'P1_5', 'P1_6', 'P1_7',
+      'P2_0', 'P2_1', 'P2_2', 'P2_3', 'P2_4', 'P2_5', 'P2_6', 'P2_7',
+      'P3_0', 'P3_1', 'P3_2', 'P3_3', 'P3_4', 'P3_5', 'P3_6', 'P3_7',
+    ] as const;
+
+    const GPIO_CONST_PARAMS = [
+      ...Array.from({ length: 22 }, (_, i) => `D${i}`),
+      ...Array.from({ length: 29 }, (_, i) => `GP${i}`),
+      ...Array.from({ length: 40 }, (_, i) => `GPIO${i}`),
+    ];
+
     const SANDBOX_PARAMS = [
-      'pinMode', 'digitalWrite', 'digitalRead', 'analogRead', 'analogWrite', 'pulseIn', 'map', 'constrain',
+      'pinMode', 'digitalWrite', 'digitalRead', 'analogRead', 'analogWrite', 'ledcSetup', 'ledcAttachPin', 'ledcAttach', 'ledcWrite', 'pulseIn', 'map', 'constrain',
       'delay', 'delayMicroseconds', 'millis', 'micros', 'Serial', 'HIGH', 'LOW', 'INPUT', 'OUTPUT', 'INPUT_PULLUP',
       'LED_BUILTIN', 'A0', 'A1', 'A2', 'A3', 'A4', 'A5', 'Math',
+      ...PORT8051_PARAMS,
+      ...GPIO_CONST_PARAMS,
     ];
 
     const factoryBody = `
@@ -404,12 +479,18 @@ export class VirtualMcuRuntime {
 
     const sandbox = this.createSandboxDelegates();
     const shadowedArgs = new Array(SHADOWED_GLOBALS.length).fill(undefined);
+    const port8051Args = PORT8051_PARAMS.map((k) => (sandbox as Record<string, unknown>)[k]);
+    const gpioConstArgs = GPIO_CONST_PARAMS.map((k) => (sandbox as Record<string, unknown>)[k]);
 
     const program = factoryFn(
-      sandbox.pinMode, sandbox.digitalWrite, sandbox.digitalRead, sandbox.analogRead, sandbox.analogWrite, sandbox.pulseIn, sandbox.map, sandbox.constrain,
+      sandbox.pinMode, sandbox.digitalWrite, sandbox.digitalRead, sandbox.analogRead, sandbox.analogWrite,
+      sandbox.ledcSetup, sandbox.ledcAttachPin, sandbox.ledcAttach, sandbox.ledcWrite,
+      sandbox.pulseIn, sandbox.map, sandbox.constrain,
       sandbox.delay, sandbox.delayMicroseconds, sandbox.millis, sandbox.micros, sandbox.Serial,
       sandbox.HIGH, sandbox.LOW, sandbox.INPUT, sandbox.OUTPUT, sandbox.INPUT_PULLUP,
       sandbox.LED_BUILTIN, sandbox.A0, sandbox.A1, sandbox.A2, sandbox.A3, sandbox.A4, sandbox.A5, sandbox.Math,
+      ...port8051Args,
+      ...gpioConstArgs,
       ...shadowedArgs
     );
 
@@ -421,7 +502,7 @@ export class VirtualMcuRuntime {
    */
   public executeCycle(
     firmware: FirmwareState,
-    sensorContext?: { distanceCm?: number; temperatureC?: number; humidityPercent?: number; lightLux?: number; isPowered?: boolean; pinVoltages?: Record<string, number> }
+    sensorContext?: SensorContext
   ): McuExecutionResult {
     // Check board executability
     const boardId = firmware.boardId || 'arduino-uno';
@@ -435,11 +516,27 @@ export class VirtualMcuRuntime {
       };
     }
 
-    // EI House Lab MCU power verification: halt firmware if unpowered
+    // Halt execution cleanly when locked by electrical fault or explicit pause
+    if (this.isPaused || sensorContext?.isFaultLocked) {
+      this.lastTickMs = Date.now();
+      return {
+        serialLines: [],
+        gpioUpdates: this.gpio,
+      };
+    }
+
+    // EI House Lab MCU power verification: drop GPIO to 0V and reset execution state if unpowered
     if (sensorContext?.isPowered === false) {
+      for (const key of Object.keys(this.gpio)) {
+        this.gpio[key] = { mode: 'INPUT', value: 0, analogVal: 0 };
+      }
+      this.setupExecuted = false;
+      this.activeLoopGen = null;
+      this.delayUntilMs = 0;
+      this.lastTickMs = Date.now();
       return {
         serialLines: ['[PWR] Board unpowered: Plug in USB Cable or DC Barrel Jack to start firmware execution.'],
-        gpioUpdates: this.gpio,
+        gpioUpdates: { ...this.gpio },
       };
     }
 
@@ -496,15 +593,25 @@ export class VirtualMcuRuntime {
         this.setupExecuted = true;
       }
 
-      if (!this.activeLoopGen) {
-        this.activeLoopGen = this.compiledProgram.runLoop();
-      }
-
-      const step = this.activeLoopGen.next();
-      if (step.done) {
-        this.activeLoopGen = null;
-      } else if (typeof step.value === 'number' && step.value > 0) {
-        this.delayUntilMs = this.millisClock + step.value;
+      // Real-time 1:1 delay cadence: allow short Arduino delays (e.g. delay(5) in PWM fades) to step accurately within a 16ms frame
+      const maxSlicesPerFrame = 32;
+      for (let slice = 0; slice < maxSlicesPerFrame && this.millisClock >= this.delayUntilMs; slice++) {
+        if (!this.activeLoopGen) {
+          this.activeLoopGen = this.compiledProgram.runLoop();
+        }
+        const step = this.activeLoopGen.next();
+        if (step.done) {
+          this.activeLoopGen = null;
+          break; // Execute at most once when loop() finishes synchronously without delay()
+        }
+        if (typeof step.value === 'number' && step.value > 0) {
+          const base = this.delayUntilMs > 0 && this.delayUntilMs <= this.millisClock && this.millisClock - this.delayUntilMs < dt
+            ? this.delayUntilMs
+            : this.millisClock;
+          this.delayUntilMs = base + step.value;
+        } else {
+          break;
+        }
       }
 
       this.gpio = this.activePendingGpio;
