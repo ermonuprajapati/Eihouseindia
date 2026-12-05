@@ -91,14 +91,27 @@ export default async function HomePage() {
                     Where Ideas Become Things.
                   </h1>
                   <p className="text-lg sm:text-2xl font-semibold text-[#172D4D]">
-                    Engineering Knowledge. Practical Innovation. Real-World Solutions.
+                    Engineering Intelligence. Research-Driven Innovation. Industry-Ready Solutions.
                   </p>
                 </div>
 
-                <p className="text-sm sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
-                  EI House brings together engineering education, practical projects, innovative products,
-                  technical services, and a collaborative technology community under one unified ecosystem.
-                </p>
+                <div className="space-y-3 text-sm sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
+                  <p>
+                    Engineering Innovation House (EI House) is an integrated, multidisciplinary engineering and
+                    technology enterprise advancing engineering education, research and development, virtual
+                    laboratories, and industrial innovation across Electronics, Electrical, Mechanical, Civil,
+                    Computer Science, and Information Technology.
+                  </p>
+                  <p>
+                    We bring together engineering design and simulation, interactive virtual labs, PCB and embedded
+                    systems development, robotics and IoT, precision 3D manufacturing, engineered products, and
+                    institutional lab development&mdash;delivering practical engineering solutions for students,
+                    colleges, researchers, startups, and industries.
+                  </p>
+                  <p className="font-medium text-[#172D4D]">
+                    Headquartered in India. Innovating for a global future.
+                  </p>
+                </div>
 
                 <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-2">
                   <Button asChild size="lg" className="bg-[#172D4D] hover:bg-[#0B1528] text-white w-full sm:w-auto">
