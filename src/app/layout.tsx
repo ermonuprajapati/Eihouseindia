@@ -10,7 +10,7 @@ import { JsonLd } from '@/components/seo/JsonLd';
 import { SiteTrafficTracker } from '@/components/analytics/SiteTrafficTracker';
 import { RouteProgressBar } from '@/components/layout/RouteProgressBar';
 import { AppLayoutShell } from '@/components/layout/AppLayoutShell';
-import { buildOrganizationJsonLd, buildWebsiteJsonLd } from '@/lib/seo';
+import { buildOrganizationJsonLd, buildWebsiteJsonLd, getCanonicalBaseUrl } from '@/lib/seo';
 import './globals.css';
 
 const fraunces = Fraunces({
@@ -49,13 +49,8 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
 };
 
-const metadataBaseUrl = (() => {
-  try {
-    return new URL(SITE_CONFIG.url.startsWith('http') ? SITE_CONFIG.url : 'https://eihouseindia.in');
-  } catch {
-    return new URL('https://eihouseindia.in');
-  }
-})();
+const canonicalBaseUrl = getCanonicalBaseUrl();
+const metadataBaseUrl = new URL(canonicalBaseUrl);
 
 export const metadata: Metadata = {
   metadataBase: metadataBaseUrl,
@@ -110,14 +105,11 @@ export const metadata: Metadata = {
     'STEM Education India',
   ],
   authors: [
-    { name: 'Monu Prajapati', url: `${SITE_CONFIG.url}/about#founder` },
-    { name: SITE_CONFIG.name, url: SITE_CONFIG.url },
+    { name: 'Monu Prajapati', url: `${canonicalBaseUrl}/about#founder` },
+    { name: SITE_CONFIG.name, url: canonicalBaseUrl },
   ],
   creator: SITE_CONFIG.name,
   publisher: SITE_CONFIG.name,
-  alternates: {
-    canonical: SITE_CONFIG.url,
-  },
   robots: {
     index: true,
     follow: true,
@@ -135,7 +127,6 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_IN',
-    url: SITE_CONFIG.url,
     siteName: SITE_CONFIG.name,
     title: `${SITE_CONFIG.name} — ${SITE_CONFIG.tagline}`,
     description: SITE_CONFIG.description,

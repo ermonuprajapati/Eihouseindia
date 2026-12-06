@@ -16,6 +16,46 @@ export interface PageSocialMetadataInput {
   robots?: Metadata['robots'];
 }
 
+export function getCanonicalBaseUrl(): string {
+  const candidate = (SITE_CONFIG.canonicalUrl || SITE_CONFIG.url || 'https://eihouseindia.in').replace(/\/+$/, '');
+  try {
+    const parsed = new URL(candidate);
+    if (
+      parsed.hostname === 'localhost' ||
+      parsed.hostname === '127.0.0.1' ||
+      parsed.hostname === 'www.eihouseindia.in'
+    ) {
+      return 'https://eihouseindia.in';
+    }
+    return `https://${parsed.host}`;
+  } catch {
+    return 'https://eihouseindia.in';
+  }
+}
+
+export function normalizeCanonicalUrl(rawUrl: string | undefined, fallbackPath: string): string {
+  const baseUrl = getCanonicalBaseUrl();
+  const normalizedFallback = fallbackPath === '/' ? '' : fallbackPath.startsWith('/') ? fallbackPath : `/${fallbackPath}`;
+  if (!rawUrl || !rawUrl.trim()) {
+    return `${baseUrl}${normalizedFallback}`;
+  }
+  try {
+    const parsed = new URL(rawUrl.trim());
+    if (
+      parsed.hostname === 'localhost' ||
+      parsed.hostname === '127.0.0.1' ||
+      parsed.hostname === 'www.eihouseindia.in' ||
+      parsed.hostname === SITE_CONFIG.domain
+    ) {
+      const p = parsed.pathname === '/' ? '' : parsed.pathname;
+      return `${baseUrl}${p}${parsed.search}`;
+    }
+    return rawUrl.trim();
+  } catch {
+    return `${baseUrl}${normalizedFallback}`;
+  }
+}
+
 /**
  * Builds consistent page-specific canonical, OpenGraph, and Twitter card metadata
  * using relative or absolute image paths resolved via root `metadataBase`.
@@ -33,17 +73,29 @@ export function buildPageSocialMetadata({
   keywords,
   robots,
 }: PageSocialMetadataInput): Metadata {
+  const baseUrl = getCanonicalBaseUrl();
   const normalizedPath = path === '/' ? '' : path.startsWith('/') ? path : `/${path}`;
-  const canonicalUrl = `${SITE_CONFIG.url}${normalizedPath}`;
+  const canonicalUrl = `${baseUrl}${normalizedPath}`;
   const resolvedOgTitle = ogTitle || title;
   const resolvedTwitterTitle = twitterTitle || resolvedOgTitle;
   const resolvedAlt = imageAlt || resolvedOgTitle;
+  const resolvedRobots: Metadata['robots'] = robots ?? {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  };
 
   return {
     title,
     description,
     ...(keywords ? { keywords } : {}),
-    ...(robots ? { robots } : {}),
+    robots: resolvedRobots,
     alternates: {
       canonical: canonicalUrl,
     },
@@ -73,15 +125,16 @@ export function buildPageSocialMetadata({
 }
 
 export function buildOrganizationJsonLd() {
+  const baseUrl = getCanonicalBaseUrl();
   return {
     '@context': 'https://schema.org',
     '@type': ['Organization', 'ResearchOrganization'],
     name: SITE_CONFIG.name,
     alternateName: [...SITE_CONFIG.alternateNames],
     legalName: SITE_CONFIG.entity.legalName,
-    url: SITE_CONFIG.url,
-    logo: `${SITE_CONFIG.url}/icon-512x512.png`,
-    image: `${SITE_CONFIG.url}/icon-512x512.png`,
+    url: baseUrl,
+    logo: `${baseUrl}/icon-512x512.png`,
+    image: `${baseUrl}/icon-512x512.png`,
     description: SITE_CONFIG.description,
     slogan: SITE_CONFIG.tagline,
     email: SITE_CONFIG.contactEmail,
@@ -95,8 +148,8 @@ export function buildOrganizationJsonLd() {
       honorificPrefix: SITE_CONFIG.founder.honorificPrefix,
       jobTitle: SITE_CONFIG.founder.designation,
       description: SITE_CONFIG.founder.bio,
-      image: `${SITE_CONFIG.url}${SITE_CONFIG.founder.image}`,
-      url: `${SITE_CONFIG.url}/about#founder`,
+      image: `${baseUrl}${SITE_CONFIG.founder.image}`,
+      url: `${baseUrl}/about#founder`,
       email: SITE_CONFIG.founder.email,
       knowsAbout: [...SITE_CONFIG.founder.expertise],
     },
@@ -120,6 +173,7 @@ export function buildOrganizationJsonLd() {
 }
 
 export function buildFounderJsonLd() {
+  const baseUrl = getCanonicalBaseUrl();
   return {
     '@context': 'https://schema.org',
     '@type': 'Person',
@@ -127,55 +181,57 @@ export function buildFounderJsonLd() {
     honorificPrefix: SITE_CONFIG.founder.honorificPrefix,
     jobTitle: SITE_CONFIG.founder.designation,
     description: SITE_CONFIG.founder.bio,
-    image: `${SITE_CONFIG.url}${SITE_CONFIG.founder.image}`,
-    url: `${SITE_CONFIG.url}/about#founder`,
+    image: `${baseUrl}${SITE_CONFIG.founder.image}`,
+    url: `${baseUrl}/about#founder`,
     email: SITE_CONFIG.founder.email,
     worksFor: {
       '@type': 'Organization',
       name: SITE_CONFIG.name,
       alternateName: [...SITE_CONFIG.alternateNames],
-      url: SITE_CONFIG.url,
+      url: baseUrl,
     },
     knowsAbout: [...SITE_CONFIG.founder.expertise],
   };
 }
 
 export function buildAboutPageJsonLd() {
+  const baseUrl = getCanonicalBaseUrl();
   return {
     '@context': 'https://schema.org',
     '@type': 'AboutPage',
     name: `About Engineering Innovation House (EI House) — Founded by Monu Prajapati`,
-    url: `${SITE_CONFIG.url}/about`,
+    url: `${baseUrl}/about`,
     description: SITE_CONFIG.description,
     mainEntity: {
       '@type': 'Organization',
       name: SITE_CONFIG.name,
       alternateName: [...SITE_CONFIG.alternateNames],
-      url: SITE_CONFIG.url,
+      url: baseUrl,
       founder: {
         '@type': 'Person',
         name: SITE_CONFIG.founder.name,
         honorificPrefix: SITE_CONFIG.founder.honorificPrefix,
         jobTitle: SITE_CONFIG.founder.designation,
         description: SITE_CONFIG.founder.bio,
-        url: `${SITE_CONFIG.url}/about#founder`,
+        url: `${baseUrl}/about#founder`,
       },
     },
   };
 }
 
 export function buildContactPageJsonLd() {
+  const baseUrl = getCanonicalBaseUrl();
   return {
     '@context': 'https://schema.org',
     '@type': 'ContactPage',
     name: `Contact Engineering Innovation House (EI House) & Founder Monu Prajapati`,
-    url: `${SITE_CONFIG.url}/contact`,
+    url: `${baseUrl}/contact`,
     description: `Connect with Engineering Innovation House (EI House) and Founder & Proprietor Monu Prajapati for STEM education, hardware prototyping, R&D services, and partnerships.`,
     mainEntity: {
       '@type': 'Organization',
       name: SITE_CONFIG.name,
       alternateName: [...SITE_CONFIG.alternateNames],
-      url: SITE_CONFIG.url,
+      url: baseUrl,
       founder: {
         '@type': 'Person',
         name: SITE_CONFIG.founder.name,
@@ -201,27 +257,29 @@ export function buildContactPageJsonLd() {
 }
 
 export function buildWebsiteJsonLd() {
+  const baseUrl = getCanonicalBaseUrl();
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: SITE_CONFIG.name,
-    url: SITE_CONFIG.url,
+    url: baseUrl,
     description: SITE_CONFIG.description,
     potentialAction: {
       '@type': 'SearchAction',
-      target: `${SITE_CONFIG.url}/search?q={search_term_string}`,
+      target: `${baseUrl}/search?q={search_term_string}`,
       'query-input': 'required name=search_term_string',
     },
   };
 }
 
 export function buildBlogPostingJsonLd(post: Post, author?: PublicAuthorProfile | null) {
-  const url = `${SITE_CONFIG.url}/blog/${post.slug}`;
+  const baseUrl = getCanonicalBaseUrl();
+  const url = `${baseUrl}/blog/${post.slug}`;
   const imageUrl = post.coverImage
     ? post.coverImage.startsWith('http')
       ? post.coverImage
-      : `${SITE_CONFIG.url}${post.coverImage}`
-    : `${SITE_CONFIG.url}/images/hero-semiconductor.jpg`;
+      : `${baseUrl}${post.coverImage}`
+    : `${baseUrl}/images/hero-semiconductor.jpg`;
 
   return {
     '@context': 'https://schema.org',
@@ -242,12 +300,12 @@ export function buildBlogPostingJsonLd(post: Post, author?: PublicAuthorProfile 
     author: {
       '@type': 'Person',
       name: author?.displayName || post.authorName || 'EIHOUSE INDIA Contributor',
-      url: `${SITE_CONFIG.url}/author/${author?.username || post.authorUsername || 'editorial'}`,
+      url: `${baseUrl}/author/${author?.username || post.authorUsername || 'editorial'}`,
     },
     publisher: {
       '@type': 'Organization',
       name: SITE_CONFIG.name,
-      url: SITE_CONFIG.url,
+      url: baseUrl,
     },
   };
 }
@@ -266,13 +324,57 @@ export function buildBreadcrumbJsonLd(items: Array<{ name: string; url: string }
 }
 
 export function buildPersonJsonLd(author: PublicAuthorProfile) {
+  const baseUrl = getCanonicalBaseUrl();
   return {
     '@context': 'https://schema.org',
     '@type': 'Person',
     name: author.displayName,
     alternateName: author.username,
     description: author.bio || undefined,
-    url: `${SITE_CONFIG.url}/author/${author.username}`,
+    url: `${baseUrl}/author/${author.username}`,
     sameAs: author.website ? [author.website] : undefined,
+  };
+}
+
+export function buildWebPageJsonLd({
+  name,
+  description,
+  path,
+  breadcrumbName,
+}: {
+  name: string;
+  description: string;
+  path: string;
+  breadcrumbName: string;
+}) {
+  const baseUrl = getCanonicalBaseUrl();
+  const normalizedPath = path === '/' ? '' : path.startsWith('/') ? path : `/${path}`;
+  const pageUrl = `${baseUrl}${normalizedPath}`;
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebPage',
+        '@id': `${pageUrl}#webpage`,
+        url: pageUrl,
+        name,
+        description,
+        isPartOf: {
+          '@type': 'WebSite',
+          url: baseUrl,
+          name: SITE_CONFIG.name,
+        },
+        publisher: {
+          '@type': 'Organization',
+          name: SITE_CONFIG.name,
+          url: baseUrl,
+        },
+      },
+      buildBreadcrumbJsonLd([
+        { name: 'Home', url: baseUrl },
+        { name: breadcrumbName, url: pageUrl },
+      ]),
+    ],
   };
 }

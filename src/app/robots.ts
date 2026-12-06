@@ -1,37 +1,77 @@
 import type { MetadataRoute } from 'next';
-import { SITE_CONFIG } from '@/config/site';
+import { getCanonicalBaseUrl } from '@/lib/seo';
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = SITE_CONFIG.url.replace(/\/+$/, '');
+  const baseUrl = getCanonicalBaseUrl();
 
   return {
     rules: [
       {
         userAgent: '*',
-        allow: '/',
+        allow: [
+          '/',
+          '/api/media/',
+        ],
         disallow: [
-          '/dashboard',
-          '/dashboard/*',
           '/admin',
           '/admin/*',
+          '/dashboard',
+          '/dashboard/*',
           '/auth',
           '/auth/*',
-          '/api',
-          '/api/*',
+          '/login',
+          '/api/admin',
+          '/api/admin/*',
+          '/api/auth',
+          '/api/auth/*',
+          '/api/author',
+          '/api/author/*',
+          '/api/engineering-lab',
+          '/api/engineering-lab/*',
+          '/api/notifications',
+          '/api/notifications/*',
+          '/api/revalidate',
+          '/api/webhooks',
+          '/api/webhooks/*',
+          '/api/feedback',
+          '/api/health',
+          '/api/articles',
+          '/api/datasheets',
+          '/api/datasheets/*',
         ],
       },
       {
         userAgent: 'Googlebot',
-        allow: '/',
+        allow: [
+          '/',
+          '/api/media/',
+        ],
         disallow: [
-          '/dashboard',
-          '/dashboard/*',
           '/admin',
           '/admin/*',
+          '/dashboard',
+          '/dashboard/*',
           '/auth',
           '/auth/*',
-          '/api',
-          '/api/*',
+          '/login',
+          '/api/admin',
+          '/api/admin/*',
+          '/api/auth',
+          '/api/auth/*',
+          '/api/author',
+          '/api/author/*',
+          '/api/engineering-lab',
+          '/api/engineering-lab/*',
+          '/api/notifications',
+          '/api/notifications/*',
+          '/api/revalidate',
+          '/api/webhooks',
+          '/api/webhooks/*',
+          '/api/feedback',
+          '/api/health',
+          '/api/articles',
+          '/api/datasheets',
+          '/api/datasheets/*',
         ],
       },
       {
@@ -39,6 +79,7 @@ export default function robots(): MetadataRoute.Robots {
         allow: [
           '/',
           '/images/*',
+          '/api/media/',
           '/*.jpg$',
           '/*.jpeg$',
           '/*.png$',
@@ -46,13 +87,15 @@ export default function robots(): MetadataRoute.Robots {
           '/*.svg$',
         ],
         disallow: [
-          '/dashboard/*',
           '/admin/*',
-          '/api/*',
+          '/dashboard/*',
+          '/api/admin/*',
+          '/api/auth/*',
+          '/api/author/*',
+          '/api/engineering-lab/*',
         ],
       },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,
-    host: baseUrl,
   };
 }

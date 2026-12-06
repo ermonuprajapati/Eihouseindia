@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SITE_CONFIG } from '@/config/site';
-import { buildPageSocialMetadata } from '@/lib/seo';
+import { buildPageSocialMetadata, buildWebPageJsonLd } from '@/lib/seo';
+import { JsonLd } from '@/components/seo/JsonLd';
 
 export const metadata: Metadata = buildPageSocialMetadata({
   title: 'Cookie Policy — EI House',
@@ -27,6 +28,15 @@ export const metadata: Metadata = buildPageSocialMetadata({
 export default function CookiePolicyPage() {
   return (
     <div className="min-h-screen flex flex-col bg-[#FAFBFD]">
+      <JsonLd
+        data={buildWebPageJsonLd({
+          name: 'Cookie Policy — EI House',
+          description:
+            'Information on how EIHOUSE INDIA uses essential cookies, analytics, and Google AdSense advertising cookies.',
+          path: '/cookie-policy',
+          breadcrumbName: 'Cookie Policy',
+        })}
+      />
       <SiteHeader />
       <main className="flex-1 mx-auto w-full max-w-4xl px-4 py-14 sm:px-6 lg:px-8 space-y-6 text-slate-700 leading-relaxed">
         <header className="space-y-2 border-b border-slate-200 pb-6">

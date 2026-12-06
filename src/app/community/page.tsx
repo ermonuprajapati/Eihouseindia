@@ -24,7 +24,8 @@ import {
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { Button } from '@/components/ui/button';
-import { buildPageSocialMetadata } from '@/lib/seo';
+import { buildPageSocialMetadata, buildWebPageJsonLd } from '@/lib/seo';
+import { JsonLd } from '@/components/seo/JsonLd';
 import { CommunityNetworkAnimation } from '@/components/animations/CommunityNetworkAnimation';
 
 export const metadata: Metadata = buildPageSocialMetadata({
@@ -188,6 +189,15 @@ export default function CommunityPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAFBFD]">
+      <JsonLd
+        data={buildWebPageJsonLd({
+          name: 'Engineering Community & Network — EI House India',
+          description:
+            'Join the EI House technology network. Connect with engineers, discuss debugging challenges, showcase hardware prototypes, publish technical articles, and attend events.',
+          path: '/community',
+          breadcrumbName: 'Community',
+        })}
+      />
       <SiteHeader />
 
       <main className="flex-1">
@@ -219,13 +229,13 @@ export default function CommunityPage() {
 
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <Button asChild size="lg" className="bg-[#172D4D] hover:bg-[#0B1528] text-white shadow-md">
-                  <Link href="/dashboard/editor">
+                  <Link href="/dashboard/editor" rel="nofollow">
                     <PenLine className="h-4 w-4 mr-2" />
                     <span>Write An Article</span>
                   </Link>
                 </Button>
                 <Button asChild variant="outline" size="lg" className="border-slate-300 hover:bg-slate-50">
-                  <Link href="/auth/register">Create Free Developer Profile</Link>
+                  <Link href="/auth/register" rel="nofollow">Create Free Developer Profile</Link>
                 </Button>
                 <Button asChild variant="ghost" size="lg" className="text-slate-700 hover:text-[#0B1528]">
                   <a href="#discussions">Browse Active Discussions →</a>
@@ -431,7 +441,7 @@ export default function CommunityPage() {
                     Share your teardown on EI House to reach thousands of peers.
                   </p>
                   <Button asChild size="sm" className="w-full bg-[#172D4D] hover:bg-[#0B1528] text-white">
-                    <Link href="/dashboard/editor">Open Markdown Editor</Link>
+                    <Link href="/dashboard/editor" rel="nofollow">Open Markdown Editor</Link>
                   </Button>
                   <Link
                     href="/community-guidelines"
@@ -501,7 +511,7 @@ export default function CommunityPage() {
             </p>
             <div className="pt-2 flex flex-wrap justify-center gap-4">
               <Button asChild size="lg" className="bg-[#F59E0B] hover:bg-[#D97706] text-[#0B1528] font-bold shadow-lg">
-                <Link href="/dashboard/editor">
+                <Link href="/dashboard/editor" rel="nofollow">
                   <span>Submit Project Teardown</span>
                   <ArrowRight className="h-4 w-4 ml-1.5" />
                 </Link>

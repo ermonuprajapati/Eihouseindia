@@ -6,6 +6,7 @@ export const SITE_CONFIG = {
   brandName: 'EI HOUSE INDIA',
   alternateNames: ['EI House', 'EI House India', 'EIHOUSE INDIA', 'EIHOUSE', 'Engineering Innovation House India'],
   domain: 'eihouseindia.in',
+  canonicalUrl: 'https://eihouseindia.in',
   url: process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL || 'https://eihouseindia.in',
   tagline: 'Where Ideas Become Things.',
   subtitle: 'Learn · Build · Innovate · Explore · Connect · Grow',

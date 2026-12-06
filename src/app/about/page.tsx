@@ -755,7 +755,7 @@ export default function AboutPage() {
                   <p className="font-bold text-[#0B1528] text-sm">Engineers & Authors</p>
                   <p className="text-xs text-slate-600">Publish articles, share schematics, and earn recognition in our community.</p>
                   <Button asChild size="sm" variant="outline" className="w-full text-xs">
-                    <Link href="/dashboard/editor">Write an Article</Link>
+                    <Link href="/dashboard/editor" rel="nofollow">Write an Article</Link>
                   </Button>
                 </div>
 

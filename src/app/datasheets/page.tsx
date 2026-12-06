@@ -1,10 +1,13 @@
 import type { Metadata } from 'next';
 import { SITE_CONFIG } from '@/config/site';
-import { buildPageSocialMetadata } from '@/lib/seo';
+import { buildPageSocialMetadata, getCanonicalBaseUrl } from '@/lib/seo';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { DatasheetsPortalClient } from '@/components/datasheets/DatasheetsPortalClient';
 import { JsonLd } from '@/components/seo/JsonLd';
+import { getCatalogDatasheetPage } from '@/modules/datasheets/catalog-index';
+
+export const revalidate = 3600;
 
 export const metadata: Metadata = buildPageSocialMetadata({
   title: 'Component Datasheet Finder | EI House India',
@@ -16,20 +19,22 @@ export const metadata: Metadata = buildPageSocialMetadata({
 });
 
 export default function DatasheetsPage() {
+  const baseUrl = getCanonicalBaseUrl();
+  const initialCatalogData = getCatalogDatasheetPage({ page: 1, limit: 24 });
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
     name: 'Component Datasheet Finder | EI House India',
     description:
       'Search electronic components by part number, manufacturer or component name. Access technical datasheets, specifications and engineering documentation from trusted sources.',
-    url: `${SITE_CONFIG.url}/datasheets`,
+    url: `${baseUrl}/datasheets`,
     publisher: {
       '@type': 'Organization',
       name: SITE_CONFIG.name,
-      url: SITE_CONFIG.url,
+      url: baseUrl,
       logo: {
         '@type': 'ImageObject',
-        url: `${SITE_CONFIG.url}/favicon-96x96.png`,
+        url: `${baseUrl}/favicon-96x96.png`,
       },
     },
   };
@@ -38,7 +43,7 @@ export default function DatasheetsPage() {
     <>
       <JsonLd data={jsonLd} />
       <SiteHeader />
-      <DatasheetsPortalClient />
+      <DatasheetsPortalClient initialCatalogData={initialCatalogData} />
       <SiteFooter />
     </>
   );

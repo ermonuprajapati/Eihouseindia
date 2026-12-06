@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SITE_CONFIG } from '@/config/site';
-import { buildPageSocialMetadata } from '@/lib/seo';
+import { buildPageSocialMetadata, buildWebPageJsonLd } from '@/lib/seo';
+import { JsonLd } from '@/components/seo/JsonLd';
 
 export const metadata: Metadata = buildPageSocialMetadata({
   title: 'Privacy Policy — EI House',
@@ -25,6 +26,14 @@ export const metadata: Metadata = buildPageSocialMetadata({
 export default function PrivacyPolicyPage() {
   return (
     <div className="min-h-screen flex flex-col bg-[#FAFBFD]">
+      <JsonLd
+        data={buildWebPageJsonLd({
+          name: 'Privacy Policy — EI House',
+          description: 'How EIHOUSE INDIA handles authentication data, contributor profiles, and reader privacy.',
+          path: '/privacy-policy',
+          breadcrumbName: 'Privacy Policy',
+        })}
+      />
       <SiteHeader />
       <main className="flex-1 mx-auto w-full max-w-4xl px-4 py-14 sm:px-6 lg:px-8 space-y-6 text-slate-700 leading-relaxed">
         <header className="space-y-2 border-b border-slate-200 pb-6">

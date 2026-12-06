@@ -7,7 +7,7 @@ import { SiteFooter } from '@/components/layout/SiteFooter';
 import { ArticleCard } from '@/components/articles/ArticleCard';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { SITE_CONFIG } from '@/config/site';
-import { buildPersonJsonLd } from '@/lib/seo';
+import { buildPersonJsonLd, getCanonicalBaseUrl } from '@/lib/seo';
 import {
   getPublicAuthorByUsername,
   getPublishedPostsByAuthorId,
@@ -23,10 +23,14 @@ export async function generateMetadata({
   const { username } = await params;
   const author = await getPublicAuthorByUsername(username);
   if (!author) {
-    return { title: 'Author Profile' };
+    return {
+      title: 'Author Profile',
+      robots: { index: false, follow: false },
+    };
   }
 
-  const authorCanonical = `${SITE_CONFIG.url}/author/${author.username}`;
+  const posts = await getPublishedPostsByAuthorId(author.uid, 1);
+  const authorCanonical = `${getCanonicalBaseUrl()}/author/${author.username}`;
   const authorTitle = `${author.displayName} (@${author.username})`;
   const authorDescription =
     author.bio || `Technical articles and engineering publications by ${author.displayName} on EIHOUSE INDIA.`;
@@ -37,6 +41,10 @@ export async function generateMetadata({
     description: authorDescription,
     alternates: {
       canonical: authorCanonical,
+    },
+    robots: {
+      index: posts.length > 0,
+      follow: true,
     },
     openGraph: {
       type: 'profile',

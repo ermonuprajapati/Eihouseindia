@@ -16,7 +16,8 @@ import {
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { Button } from '@/components/ui/button';
-import { buildPageSocialMetadata } from '@/lib/seo';
+import { buildPageSocialMetadata, buildWebPageJsonLd } from '@/lib/seo';
+import { JsonLd } from '@/components/seo/JsonLd';
 import { ProductsCatalogClient } from '@/components/store/ProductsCatalogClient';
 import { ProductsHardwareAnimation } from '@/components/animations/ProductsHardwareAnimation';
 
@@ -80,6 +81,15 @@ export default function ProductsPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAFBFD]">
+      <JsonLd
+        data={buildWebPageJsonLd({
+          name: 'Hardware Store & Components — EI House India',
+          description:
+            'Shop authentic engineering development boards, IoT kits, sensors, robotics modules, 3D printing filaments, and electronic components directly or via verified suppliers.',
+          path: '/products',
+          breadcrumbName: 'Hardware Store',
+        })}
+      />
       <SiteHeader />
 
       <main className="flex-1">

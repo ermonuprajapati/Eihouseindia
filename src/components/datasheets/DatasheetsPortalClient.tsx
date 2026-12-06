@@ -30,6 +30,11 @@ import {
   getDigiKeySearchUrl,
   getMouserSearchUrl,
 } from '@/modules/datasheets/datasheet-service';
+import type {
+  CatalogCategorySummary,
+  CatalogDatasheetPageResult,
+  CatalogDatasheetSummary,
+} from '@/modules/datasheets/catalog-index';
 import type { ComponentDatasheet } from '@/types';
 
 const POPULAR_SEARCH_CHIPS = [
@@ -47,45 +52,11 @@ const POPULAR_SEARCH_CHIPS = [
   'MAX485',
 ];
 
-interface CatalogDatasheetSummary {
-  id: string;
-  templateId: string | null;
-  type: string;
-  name: string;
-  partNumber: string;
-  manufacturer: string;
-  series: string;
-  category25Id: string;
-  categoryNumber: string;
-  categoryName: string;
-  familyType: string;
-  subType: string;
-  subSubType: string;
-  defaultValue: string;
-  description: string;
-  footprint: string;
-  packageType: string;
-  mountingType: string;
-  simulationStatus?: string;
-  pinCount: number;
-  operatingTempMinC?: number;
-  operatingTempMaxC?: number;
-  datasheetRatings: Record<string, string | number | boolean>;
-  localDatasheetUrl: string;
-  datasheetUrl: string;
-  verifiedManufacturerUrl: string | null;
-  allDataSheetUrl: string;
-}
-
-interface CatalogCategorySummary {
-  id: string;
-  number: string;
-  name: string;
-  label: string;
-  count: number;
-}
-
-export function DatasheetsPortalClient() {
+export function DatasheetsPortalClient({
+  initialCatalogData,
+}: {
+  initialCatalogData?: CatalogDatasheetPageResult;
+} = {}) {
   const auth = useOptionalAuth();
   const isEditor = Boolean(auth?.isEditor);
 
@@ -116,21 +87,37 @@ export function DatasheetsPortalClient() {
     subTypes: string[];
     subSubTypes: string[];
     items: CatalogDatasheetSummary[];
-  }>({
-    total: 8880,
-    filteredTotal: 0,
-    page: 1,
-    totalPages: 1,
-    categories: [],
-    familyTypes: [],
-    subTypes: [],
-    subSubTypes: [],
-    items: [],
-  });
+  }>(
+    initialCatalogData || {
+      total: 8880,
+      filteredTotal: 0,
+      page: 1,
+      totalPages: 1,
+      categories: [],
+      familyTypes: [],
+      subTypes: [],
+      subSubTypes: [],
+      items: [],
+    }
+  );
 
   const prevSearchRef = React.useRef(searchQuery);
+  const hasInitialHydratedRef = React.useRef(Boolean(initialCatalogData));
   useEffect(() => {
     if (portalMode !== 'catalog') return;
+    if (
+      hasInitialHydratedRef.current &&
+      !searchQuery.trim() &&
+      catalogCat25 === 'all' &&
+      catalogFamily === 'all' &&
+      catalogSubType === 'all' &&
+      catalogSubSubType === 'all' &&
+      catalogPage === 1
+    ) {
+      hasInitialHydratedRef.current = false;
+      return;
+    }
+    hasInitialHydratedRef.current = false;
     let cancelled = false;
     const isSearchTyping = prevSearchRef.current !== searchQuery;
     prevSearchRef.current = searchQuery;

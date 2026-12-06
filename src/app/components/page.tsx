@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { FUTURE_COMPONENT_CATEGORIES } from '@/config/site';
-import { buildPageSocialMetadata } from '@/lib/seo';
+import { buildPageSocialMetadata, buildWebPageJsonLd } from '@/lib/seo';
+import { JsonLd } from '@/components/seo/JsonLd';
 
 export const metadata: Metadata = buildPageSocialMetadata({
   title: 'Electronics Component Directory & Parametric Taxonomy — EI House',
@@ -28,6 +29,15 @@ export const metadata: Metadata = buildPageSocialMetadata({
 export default function ComponentsRoadmapPage() {
   return (
     <div className="min-h-screen flex flex-col bg-[#FAFBFD]">
+      <JsonLd
+        data={buildWebPageJsonLd({
+          name: 'Electronics Component Directory & Parametric Taxonomy — EI House',
+          description:
+            'Comprehensive electronics component parametric directory for EIHOUSE INDIA covering passives, discrete semiconductors, ICs, MCUs, and sensor families.',
+          path: '/components',
+          breadcrumbName: 'Component Directory',
+        })}
+      />
       <SiteHeader />
       <main className="flex-1 mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8 space-y-10">
         <header className="space-y-3 border-b border-slate-200 pb-6 max-w-3xl">

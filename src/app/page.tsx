@@ -718,7 +718,7 @@ export default async function HomePage() {
                   <Link href="/articles" prefetch={false}>Browse All Articles</Link>
                 </Button>
                 <Button asChild size="sm" className="bg-[#172D4D] hover:bg-[#0B1528] text-white">
-                  <Link href="/dashboard/editor" prefetch={false}>
+                  <Link href="/dashboard/editor" rel="nofollow" prefetch={false}>
                     <PenLine className="h-3.5 w-3.5 mr-1" />
                     <span>Write An Article</span>
                   </Link>
@@ -740,7 +740,7 @@ export default async function HomePage() {
                   Be the first author to publish a technical guide or project walkthrough on EI House.
                 </p>
                 <Button asChild size="sm">
-                  <Link href="/dashboard/editor" prefetch={false}>Start Writing Now</Link>
+                  <Link href="/dashboard/editor" rel="nofollow" prefetch={false}>Start Writing Now</Link>
                 </Button>
               </div>
             )}

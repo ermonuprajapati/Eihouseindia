@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { SITE_CONFIG } from '@/config/site';
-import { buildPageSocialMetadata } from '@/lib/seo';
+import { buildPageSocialMetadata, getCanonicalBaseUrl } from '@/lib/seo';
 import { EngineeringLabClientWrapper } from '@/components/engineering-lab/EngineeringLabClientWrapper';
 
 const LAB_KEYWORDS = [
@@ -93,12 +93,13 @@ export async function generateMetadata({
 }
 
 export default function EngineeringLabPage() {
+  const baseUrl = getCanonicalBaseUrl();
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
       {
         '@type': 'WebApplication',
-        '@id': `${SITE_CONFIG.url}/engineering-lab#app`,
+        '@id': `${baseUrl}/engineering-lab#app`,
         name: 'EI HOUSE Engineering Lab',
         alternateName: [
           'EI House Engineering Lab',
@@ -106,7 +107,7 @@ export default function EngineeringLabPage() {
           'EI House Virtual Lab',
           'Universal Engineering Lab',
         ],
-        url: `${SITE_CONFIG.url}/engineering-lab`,
+        url: `${baseUrl}/engineering-lab`,
         applicationCategory: 'DesignApplication, EducationalApplication',
         operatingSystem: 'All modern web browsers',
         description:
@@ -119,14 +120,14 @@ export default function EngineeringLabPage() {
         provider: {
           '@type': 'Organization',
           name: 'EI HOUSE INDIA',
-          url: SITE_CONFIG.url,
-          logo: `${SITE_CONFIG.url}/icon.png`,
+          url: baseUrl,
+          logo: `${baseUrl}/icon.png`,
         },
         author: {
           '@type': 'Person',
           name: 'Monu Prajapati',
           jobTitle: 'Founder',
-          url: SITE_CONFIG.url,
+          url: baseUrl,
         },
         featureList: [
           'Real-time SPICE circuit simulation (analog & digital)',
@@ -144,13 +145,13 @@ export default function EngineeringLabPage() {
             '@type': 'ListItem',
             position: 1,
             name: 'Home',
-            item: SITE_CONFIG.url,
+            item: baseUrl,
           },
           {
             '@type': 'ListItem',
             position: 2,
             name: 'EI HOUSE Engineering Lab',
-            item: `${SITE_CONFIG.url}/engineering-lab`,
+            item: `${baseUrl}/engineering-lab`,
           },
         ],
       },

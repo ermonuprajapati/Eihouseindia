@@ -5,7 +5,7 @@ import { SiteFooter } from '@/components/layout/SiteFooter';
 import { PaginatedArticlesList } from '@/components/articles/PaginatedArticlesList';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { SITE_CONFIG } from '@/config/site';
-import { buildBreadcrumbJsonLd } from '@/lib/seo';
+import { buildBreadcrumbJsonLd, getCanonicalBaseUrl } from '@/lib/seo';
 import { getPublicCategories, getPublishedPostsFeed } from '@/modules/posts/public-queries';
 
 export const revalidate = 60;
@@ -19,9 +19,12 @@ export async function generateMetadata({
   const categories = await getPublicCategories();
   const category = categories.find((c) => c.slug === slug || c.id === slug);
   if (!category) {
-    return { title: 'Category Not Found' };
+    return {
+      title: 'Category Not Found',
+      robots: { index: false, follow: false },
+    };
   }
-  const canonical = `${SITE_CONFIG.url}/category/${category.slug}`;
+  const canonical = `${getCanonicalBaseUrl()}/category/${category.slug}`;
 
   // Check if category has articles to prevent Google from indexing thin/empty taxonomy pages
   const feed = await getPublishedPostsFeed({
@@ -80,12 +83,13 @@ export default async function CategoryPage({
     offset: 0,
   });
 
+  const baseUrl = getCanonicalBaseUrl();
   return (
     <div className="min-h-screen flex flex-col bg-[#FAFBFD]">
       <JsonLd
         data={buildBreadcrumbJsonLd([
-          { name: 'Home', url: SITE_CONFIG.url },
-          { name: category.name, url: `${SITE_CONFIG.url}/category/${category.slug}` },
+          { name: 'Home', url: baseUrl },
+          { name: category.name, url: `${baseUrl}/category/${category.slug}` },
         ])}
       />
       <SiteHeader />

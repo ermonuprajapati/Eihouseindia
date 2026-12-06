@@ -7,7 +7,8 @@ import {
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { Button } from '@/components/ui/button';
-import { buildPageSocialMetadata } from '@/lib/seo';
+import { buildPageSocialMetadata, buildWebPageJsonLd } from '@/lib/seo';
+import { JsonLd } from '@/components/seo/JsonLd';
 import { ProjectsLaserMeshAnimation } from '@/components/animations/ProjectsLaserMeshAnimation';
 
 export const metadata: Metadata = buildPageSocialMetadata({
@@ -96,6 +97,15 @@ export default function ProjectsPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAFBFD]">
+      <JsonLd
+        data={buildWebPageJsonLd({
+          name: 'Engineering Projects Hub — Practical Hardware & Research',
+          description:
+            'Explore verified engineering projects, schematics, source code, final-year project reports, and documentation across Embedded Systems, IoT, Robotics, and Electronics.',
+          path: '/projects',
+          breadcrumbName: 'Projects',
+        })}
+      />
       <SiteHeader />
 
       <main className="flex-1">
@@ -164,7 +174,7 @@ export default function ProjectsPage() {
                 </p>
               </div>
               <Button asChild variant="outline" size="sm">
-                <Link href="/dashboard/editor">Submit Your Project</Link>
+                <Link href="/dashboard/editor" rel="nofollow">Submit Your Project</Link>
               </Button>
             </div>
 
