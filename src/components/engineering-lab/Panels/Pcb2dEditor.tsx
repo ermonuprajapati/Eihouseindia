@@ -90,6 +90,32 @@ const GRID_SPACING_PRESETS = [
   { label: '2.54 mm (0.1")', value: 2.54 },
 ];
 
+/**
+ * Computes responsive fit scale and origin offsets so both 2D rendering
+ * and pointer coordinate hit-testing stay strictly 1:1 synchronized.
+ */
+function computePcbViewportMetrics(
+  canvasWidth: number,
+  canvasHeight: number,
+  boardWidthMm: number,
+  boardHeightMm: number,
+  zoomLevel: number,
+  panOffset: { x: number; y: number } = { x: 0, y: 0 }
+) {
+  const safeBoardW = Math.max(1, boardWidthMm);
+  const safeBoardH = Math.max(1, boardHeightMm);
+  const horizPadding = canvasWidth > 420 ? 120 : 80;
+  const vertPadding = canvasHeight > 320 ? 54 : 44;
+  const baseScale = Math.min(
+    Math.max(0.5, canvasWidth - horizPadding) / safeBoardW,
+    Math.max(0.5, canvasHeight - vertPadding) / safeBoardH
+  );
+  const scale = baseScale * zoomLevel;
+  const offsetX = (canvasWidth - safeBoardW * scale) / 2 + panOffset.x;
+  const offsetY = (canvasHeight - safeBoardH * scale) / 2 + panOffset.y;
+  return { baseScale, scale, offsetX, offsetY };
+}
+
 export function Pcb2dEditor({
   pcb,
   components = [],
@@ -102,6 +128,39 @@ export function Pcb2dEditor({
   onTriggerImport,
 }: Pcb2dEditorProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const canvasViewportRef = useRef<HTMLDivElement>(null);
+  const [canvasSize, setCanvasSize] = useState<{ width: number; height: number }>({
+    width: 850,
+    height: 560,
+  });
+
+  // Dynamically size #pcb-2d-canvas to fill the available viewport container without overflow
+  useEffect(() => {
+    const container = canvasViewportRef.current;
+    if (!container) return;
+
+    const updateSize = () => {
+      // Subtract 2px for the 1px canvas border so sizing never triggers ResizeObserver feedback loops
+      const nextWidth = Math.max(320, Math.floor(container.clientWidth) - 2);
+      const nextHeight = Math.max(240, Math.floor(container.clientHeight) - 2);
+      setCanvasSize((prev) =>
+        prev.width === nextWidth && prev.height === nextHeight
+          ? prev
+          : { width: nextWidth, height: nextHeight }
+      );
+    };
+
+    updateSize();
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const observer = new ResizeObserver(() => updateSize());
+      observer.observe(container);
+      return () => observer.disconnect();
+    }
+
+    window.addEventListener('resize', updateSize);
+    return () => window.removeEventListener('resize', updateSize);
+  }, []);
 
   // Board dimensions
   const [boardWidth, setBoardWidth] = useState(pcb.widthMm);
@@ -712,10 +771,13 @@ export function Pcb2dEditor({
     ctx.save();
     ctx.translate(panOffset.x, panOffset.y);
 
-    const baseScale = Math.min((width - 90) / pcb.widthMm, (height - 90) / pcb.heightMm);
-    const scale = baseScale * zoomLevel;
-    const offsetX = (width - pcb.widthMm * scale) / 2;
-    const offsetY = (height - pcb.heightMm * scale) / 2;
+    const { scale, offsetX, offsetY } = computePcbViewportMetrics(
+      width,
+      height,
+      pcb.widthMm,
+      pcb.heightMm,
+      zoomLevel
+    );
 
     // EDA background grid
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
@@ -1304,6 +1366,7 @@ export function Pcb2dEditor({
     gridSpacingMm,
     drcViolations,
     gndPourLayer,
+    canvasSize,
   ]);
 
   // ----------------------------------------------------
@@ -1320,10 +1383,14 @@ export function Pcb2dEditor({
     const canvasX = (e.clientX - rect.left) * (canvas.width / rect.width);
     const canvasY = (e.clientY - rect.top) * (canvas.height / rect.height);
 
-    const baseScale = Math.min((canvas.width - 90) / pcb.widthMm, (canvas.height - 90) / pcb.heightMm);
-    const scale = baseScale * zoomLevel;
-    const offsetX = (canvas.width - pcb.widthMm * scale) / 2 + panOffset.x;
-    const offsetY = (canvas.height - pcb.heightMm * scale) / 2 + panOffset.y;
+    const { scale, offsetX, offsetY } = computePcbViewportMetrics(
+      canvas.width,
+      canvas.height,
+      pcb.widthMm,
+      pcb.heightMm,
+      zoomLevel,
+      panOffset
+    );
 
     const mmX = (canvasX - offsetX) / scale;
     const mmY = (canvasY - offsetY) / scale;
@@ -1892,7 +1959,7 @@ export function Pcb2dEditor({
 
   return (
     <div
-      className="flex-1 min-h-0 flex flex-col bg-[#070D18] text-slate-200 select-none overflow-hidden h-full"
+      className="flex-1 min-h-0 min-w-0 flex flex-col bg-[#070D18] text-slate-200 select-none overflow-hidden h-full"
       onContextMenu={(e) => {
         const targetEl = e.target as HTMLElement | null;
         if (targetEl?.id === 'pcb-2d-canvas') return;
@@ -2426,7 +2493,7 @@ export function Pcb2dEditor({
       {/* Main Canvas & Right Inspector */}
       {/* ---------------------------------------------------- */}
       <div
-        className="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden relative"
+        className="flex-1 min-h-0 min-w-0 flex flex-col lg:flex-row overflow-hidden relative"
         onContextMenu={(e) => {
           const targetEl = e.target as HTMLElement | null;
           if (targetEl?.closest('button, input, textarea, select, [data-testid="pcb-context-menu"]')) return;
@@ -2436,7 +2503,7 @@ export function Pcb2dEditor({
       >
         {/* Canvas Area */}
         <div
-          className="flex-1 min-h-0 min-w-0 relative flex items-center justify-center p-2 bg-[#050D1A] overflow-hidden"
+          className="flex-1 min-h-0 min-w-0 relative flex items-center justify-center p-1 bg-[#050D1A] overflow-hidden"
           onContextMenu={(e) => {
             const targetEl = e.target as HTMLElement | null;
             if (targetEl?.closest('button, input, textarea, select, [data-testid="pcb-context-menu"]')) return;
@@ -2713,39 +2780,44 @@ export function Pcb2dEditor({
           )}
 
           {/* 2D EDA Canvas */}
-          <canvas
-            id="pcb-2d-canvas"
-            ref={canvasRef}
-            width={850}
-            height={560}
-            onMouseDown={handleCanvasMouseDown}
-            onMouseMove={handleCanvasMouseMove}
-            onMouseUp={handleCanvasMouseUp}
-            onTouchStart={handleCanvasTouchStart}
-            onTouchMove={handleCanvasTouchMove}
-            onTouchEnd={handleCanvasTouchEnd}
-            onTouchCancel={handleCanvasTouchEnd}
-            onClick={(e) => {
-              setPcbContextMenu(null);
-              handleCanvasClick(e);
-            }}
-            onContextMenu={handleCanvasContextMenu}
-            style={{
-              cursor:
-                isPanning
-                  ? 'grabbing'
-                  : toolMode === 'pan'
-                  ? 'grab'
-                  : toolMode === 'route' || routingStartPad
-                  ? 'crosshair'
-                  : isDraggingComp
-                  ? 'grabbing'
-                  : selectedCompId
-                  ? 'grab'
-                  : 'default',
-            }}
-            className="touch-none max-w-full max-h-full rounded-xl border border-slate-800 shadow-2xl"
-          />
+          <div
+            ref={canvasViewportRef}
+            className="w-full h-full min-w-0 min-h-0 flex items-center justify-center overflow-hidden"
+          >
+            <canvas
+              id="pcb-2d-canvas"
+              ref={canvasRef}
+              width={canvasSize.width}
+              height={canvasSize.height}
+              onMouseDown={handleCanvasMouseDown}
+              onMouseMove={handleCanvasMouseMove}
+              onMouseUp={handleCanvasMouseUp}
+              onTouchStart={handleCanvasTouchStart}
+              onTouchMove={handleCanvasTouchMove}
+              onTouchEnd={handleCanvasTouchEnd}
+              onTouchCancel={handleCanvasTouchEnd}
+              onClick={(e) => {
+                setPcbContextMenu(null);
+                handleCanvasClick(e);
+              }}
+              onContextMenu={handleCanvasContextMenu}
+              style={{
+                cursor:
+                  isPanning
+                    ? 'grabbing'
+                    : toolMode === 'pan'
+                    ? 'grab'
+                    : toolMode === 'route' || routingStartPad
+                    ? 'crosshair'
+                    : isDraggingComp
+                    ? 'grabbing'
+                    : selectedCompId
+                    ? 'grab'
+                    : 'default',
+              }}
+              className="block touch-none max-w-full max-h-full rounded-xl border border-slate-800 shadow-2xl"
+            />
+          </div>
 
           {/* Interactive Hover HUD Tooltip for Pads / Vias */}
           {hoveredPad && mouseCoord?.clientX && mouseCoord?.clientY && (
@@ -2801,7 +2873,7 @@ export function Pcb2dEditor({
         {/* ---------------------------------------------------- */}
         {/* Right Sidebar: DRC & Stackup Inspector */}
         {/* ---------------------------------------------------- */}
-        <div className="w-full lg:w-72 shrink-0 bg-slate-900 border-l border-slate-800 flex flex-col font-mono text-xs overflow-y-auto">
+        <div className="w-full lg:w-72 max-h-[38vh] lg:max-h-none shrink-0 bg-slate-900 border-t lg:border-t-0 lg:border-l border-slate-800 flex flex-col font-mono text-xs overflow-y-auto">
           {/* Tab Navigation */}
           <div className="flex border-b border-slate-800 bg-slate-950 text-[11px]">
             <button
