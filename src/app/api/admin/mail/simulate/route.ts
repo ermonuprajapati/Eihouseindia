@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getAdminDb } from '@/config/firebase-admin';
 import { db } from '@/config/firebase';
 import { doc, setDoc } from 'firebase/firestore';
+import { requireEditorOrAdmin } from '@/lib/access-control';
 import type { AdminEmailMessage } from '@/types';
 
 function stripUndefined(obj: Record<string, unknown>): Record<string, unknown> {
@@ -15,6 +16,10 @@ function stripUndefined(obj: Record<string, unknown>): Record<string, unknown> {
 }
 
 export async function POST(request: Request) {
+  const authResult = await requireEditorOrAdmin(request);
+  if (!authResult.success) {
+    return authResult.response;
+  }
   try {
     const body = await request.json().catch(() => ({}));
     const senderName = body.senderName || 'Dr. Vikram Malhotra';

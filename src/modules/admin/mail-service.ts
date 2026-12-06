@@ -1,6 +1,19 @@
 import { collection, query, orderBy, limit, getDocs, doc, updateDoc, deleteDoc } from 'firebase/firestore';
-import { db } from '@/config/firebase';
+import { auth, db } from '@/config/firebase';
 import type { AdminEmailMessage, EmailFolder } from '@/types';
+
+async function getAdminAuthHeaders(extra?: Record<string, string>): Promise<Record<string, string>> {
+  const headers: Record<string, string> = { ...(extra || {}) };
+  try {
+    const token = await auth.currentUser?.getIdToken();
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
+  } catch {
+    // Ignore token lookup error; server will enforce auth
+  }
+  return headers;
+}
 
 export type SenderAccountType = 'info' | 'admin' | 'founder';
 
@@ -343,7 +356,8 @@ export async function fetchAdminEmails(params?: {
     if (params?.filter) queryParams.set('filter', params.filter);
     if (params?.searchQuery) queryParams.set('q', params.searchQuery);
 
-    const res = await fetch(`/api/admin/mail?${queryParams.toString()}`);
+    const headers = await getAdminAuthHeaders();
+    const res = await fetch(`/api/admin/mail?${queryParams.toString()}`, { headers });
     if (res.ok) {
       const data = await res.json();
       return {
@@ -366,9 +380,10 @@ export async function fetchAdminEmails(params?: {
 }
 
 export async function sendAdminMail(params: SendMailParams): Promise<{ success: boolean; email?: AdminEmailMessage; message?: string }> {
+  const headers = await getAdminAuthHeaders({ 'Content-Type': 'application/json' });
   const res = await fetch('/api/admin/mail', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers,
     body: JSON.stringify(params),
   });
 
@@ -384,9 +399,10 @@ export async function updateAdminEmailStatus(
   updates: Partial<Pick<AdminEmailMessage, 'status' | 'isStarred' | 'folder' | 'tags'>>
 ): Promise<void> {
   try {
+    const headers = await getAdminAuthHeaders({ 'Content-Type': 'application/json' });
     const res = await fetch(`/api/admin/mail/${id}`, {
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify(updates),
     });
     if (!res.ok) {
@@ -403,7 +419,8 @@ export async function updateAdminEmailStatus(
 
 export async function deleteAdminEmail(id: string): Promise<void> {
   try {
-    const res = await fetch(`/api/admin/mail/${id}`, { method: 'DELETE' });
+    const headers = await getAdminAuthHeaders();
+    const res = await fetch(`/api/admin/mail/${id}`, { method: 'DELETE', headers });
     if (!res.ok) {
       throw new Error('API delete failed');
     }
@@ -418,9 +435,10 @@ export async function simulateInboundEmail(sample?: {
   subject?: string;
   message?: string;
 }): Promise<AdminEmailMessage> {
+  const headers = await getAdminAuthHeaders({ 'Content-Type': 'application/json' });
   const res = await fetch('/api/admin/mail/simulate', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers,
     body: JSON.stringify(sample || {}),
   });
 
@@ -437,9 +455,10 @@ export async function syncInboundEmails(): Promise<{
   totalReceived?: number;
   message: string;
 }> {
+  const headers = await getAdminAuthHeaders({ 'Content-Type': 'application/json' });
   const res = await fetch('/api/admin/mail/sync', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers,
   });
 
   const data = await res.json();
@@ -472,7 +491,8 @@ function writeLocalCustomTemplates(templates: MailTemplate[]): void {
 
 export async function fetchCustomMailTemplates(): Promise<MailTemplate[]> {
   try {
-    const res = await fetch('/api/admin/mail/templates');
+    const headers = await getAdminAuthHeaders();
+    const res = await fetch('/api/admin/mail/templates', { headers });
     if (res.ok) {
       const data = await res.json();
       if (Array.isArray(data.templates)) {
@@ -501,9 +521,10 @@ export async function saveCustomMailTemplate(input: {
   const now = new Date().toISOString();
 
   try {
+    const headers = await getAdminAuthHeaders({ 'Content-Type': 'application/json' });
     const res = await fetch('/api/admin/mail/templates', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify({
         ...input,
         title: cleanTitle,
@@ -551,8 +572,10 @@ export async function saveCustomMailTemplate(input: {
 
 export async function deleteCustomMailTemplate(id: string): Promise<MailTemplate[]> {
   try {
+    const headers = await getAdminAuthHeaders();
     const res = await fetch(`/api/admin/mail/templates?id=${encodeURIComponent(id)}`, {
       method: 'DELETE',
+      headers,
     });
     if (res.ok) {
       const data = await res.json();

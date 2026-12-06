@@ -105,9 +105,14 @@ export async function GET() {
       return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
     });
 
+    const sanitized = sorted.map((item) => {
+      const { userEmail: _userEmail, userId: _userId, ...publicFields } = item;
+      return publicFields;
+    });
+
     return NextResponse.json({
       success: true,
-      reviews: sorted,
+      reviews: sanitized,
     });
   } catch (error) {
     console.error('[API Feedback] Fetch error:', error);
