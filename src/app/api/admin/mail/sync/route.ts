@@ -3,6 +3,7 @@ import { Resend } from 'resend';
 import { getAdminDb } from '@/config/firebase-admin';
 import { db } from '@/config/firebase';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { requireEditorOrAdmin } from '@/lib/access-control';
 import type { AdminEmailMessage } from '@/types';
 
 function getResendClient(): Resend | null {
@@ -23,7 +24,11 @@ function stripUndefined(obj: Record<string, unknown>): Record<string, unknown> {
   return clean;
 }
 
-export async function POST() {
+export async function POST(request: Request) {
+  const authResult = await requireEditorOrAdmin(request);
+  if (!authResult.success) {
+    return authResult.response;
+  }
   try {
     const resend = getResendClient();
     if (!resend) {
@@ -131,6 +136,6 @@ export async function POST() {
   }
 }
 
-export async function GET() {
-  return POST();
+export async function GET(request: Request) {
+  return POST(request);
 }

@@ -2,11 +2,16 @@ import { NextResponse } from 'next/server';
 import { getAdminDb } from '@/config/firebase-admin';
 import { db } from '@/config/firebase';
 import { doc, updateDoc, deleteDoc } from 'firebase/firestore';
+import { requireEditorOrAdmin } from '@/lib/access-control';
 
 export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const authResult = await requireEditorOrAdmin(request);
+  if (!authResult.success) {
+    return authResult.response;
+  }
   try {
     const { id } = await params;
     const updates = await request.json();
@@ -39,9 +44,13 @@ export async function PATCH(
 }
 
 export async function DELETE(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const authResult = await requireEditorOrAdmin(request);
+  if (!authResult.success) {
+    return authResult.response;
+  }
   try {
     const { id } = await params;
     const adminDb = getAdminDb();

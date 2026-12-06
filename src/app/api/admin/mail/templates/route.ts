@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getAdminDb } from '@/config/firebase-admin';
 import { db } from '@/config/firebase';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { requireEditorOrAdmin } from '@/lib/access-control';
 import type { MailTemplate, SenderAccountType } from '@/modules/admin/mail-service';
 
 const SETTINGS_COLLECTION = 'settings';
@@ -65,7 +66,11 @@ async function writeTemplatesDoc(templates: StoredTemplateRecord[]): Promise<voi
   await setDoc(doc(db, SETTINGS_COLLECTION, TEMPLATES_DOC_ID), payload, { merge: true });
 }
 
-export async function GET() {
+export async function GET(request: Request) {
+  const authResult = await requireEditorOrAdmin(request);
+  if (!authResult.success) {
+    return authResult.response;
+  }
   try {
     const templates = await readTemplatesDoc();
     return NextResponse.json({ success: true, templates });
@@ -82,6 +87,10 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const authResult = await requireEditorOrAdmin(request);
+  if (!authResult.success) {
+    return authResult.response;
+  }
   try {
     const body = (await request.json()) as Record<string, unknown>;
     const title = String(body.title || '').trim();
@@ -141,6 +150,10 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  const authResult = await requireEditorOrAdmin(request);
+  if (!authResult.success) {
+    return authResult.response;
+  }
   try {
     const { searchParams } = new URL(request.url);
     let id = searchParams.get('id') || '';

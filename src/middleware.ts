@@ -30,8 +30,8 @@ export function middleware(request: NextRequest) {
     response.headers.set('X-Robots-Tag', 'noindex, follow');
   }
 
-  // 2. Early Access Control Gate for Admin API Routes (exempting /api/admin/mail to avoid blocking legitimate admin mail actions)
-  if (pathname.startsWith('/api/admin') && !pathname.startsWith('/api/admin/mail')) {
+  // 2. Early Access Control Gate for Admin API Routes
+  if (pathname.startsWith('/api/admin')) {
     const authHeader = request.headers.get('authorization') || '';
     const internalSecret = request.headers.get('x-internal-test-secret') || '';
     const expectedSecret = process.env.INTERNAL_TEST_SECRET || 'eihouse-internal-dev-key';

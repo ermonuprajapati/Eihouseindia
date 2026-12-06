@@ -164,7 +164,7 @@ export function buildOrganizationJsonLd() {
       {
         '@type': 'ContactPoint',
         contactType: 'Founder & Executive Office',
-        email: SITE_CONFIG.bootstrapAdminEmail,
+        email: SITE_CONFIG.founder.email,
         availableLanguage: ['English', 'Hindi'],
         areaServed: 'IN',
       },
@@ -248,7 +248,7 @@ export function buildContactPageJsonLd() {
         {
           '@type': 'ContactPoint',
           contactType: 'Founder Desk',
-          email: SITE_CONFIG.bootstrapAdminEmail,
+          email: SITE_CONFIG.founder.email,
           availableLanguage: ['English', 'Hindi'],
         },
       ],

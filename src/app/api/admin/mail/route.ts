@@ -4,6 +4,7 @@ import { getAdminDb } from '@/config/firebase-admin';
 import { db } from '@/config/firebase';
 import { collection, getDocs, doc, setDoc, query, orderBy, limit } from 'firebase/firestore';
 import { SITE_CONFIG } from '@/config/site';
+import { requireEditorOrAdmin } from '@/lib/access-control';
 import type { AdminEmailMessage, EmailFolder } from '@/types';
 
 function getResendClient(): Resend | null {
@@ -25,6 +26,10 @@ function stripUndefined(obj: Record<string, unknown>): Record<string, unknown> {
 }
 
 export async function GET(request: Request) {
+  const authResult = await requireEditorOrAdmin(request);
+  if (!authResult.success) {
+    return authResult.response;
+  }
   try {
     const { searchParams } = new URL(request.url);
     const folder = (searchParams.get('folder') || 'all') as EmailFolder | 'all';
@@ -88,6 +93,10 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const authResult = await requireEditorOrAdmin(request);
+  if (!authResult.success) {
+    return authResult.response;
+  }
   try {
     const body = await request.json();
     const { to, subject, bodyHtml, bodyText, cc, bcc, fromName, fromAccount = 'info', inReplyTo } = body;

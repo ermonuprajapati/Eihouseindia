@@ -3,10 +3,13 @@ import { NextRequest } from 'next/server';
 import {
   buildBlogPostingJsonLd,
   buildBreadcrumbJsonLd,
+  buildContactPageJsonLd,
+  buildOrganizationJsonLd,
   buildPageSocialMetadata,
   buildPersonJsonLd,
   buildWebPageJsonLd,
 } from '@/lib/seo';
+import { SITE_CONFIG } from '@/config/site';
 import robots from '@/app/robots';
 import { middleware } from '@/middleware';
 import type { Post, PublicAuthorProfile } from '@/types';
@@ -141,7 +144,7 @@ describe('SEO Structured Data Builders', () => {
     expect(schema['@graph'][1]['@type']).toBe('BreadcrumbList');
   });
 
-  it('keeps admin, dashboard, auth/login, and private api disallowed while allowing /api/media/ and public pages in robots.txt', () => {
+  it('keeps admin, dashboard, auth/login, and private api disallowed while allowing /author/, /api/media/, and public pages in robots.txt', () => {
     const config = robots();
     const rules = Array.isArray(config.rules) ? config.rules : [config.rules];
     const mainRule = rules.find((r) => r.userAgent === '*');
@@ -149,17 +152,29 @@ describe('SEO Structured Data Builders', () => {
     const allows = Array.isArray(mainRule!.allow) ? mainRule!.allow : [mainRule!.allow];
     const disallows = Array.isArray(mainRule!.disallow) ? mainRule!.disallow : [mainRule!.disallow];
     expect(allows).toContain('/');
+    expect(allows).toContain('/author/');
     expect(allows).toContain('/api/media/');
-    expect(disallows).toContain('/admin');
-    expect(disallows).toContain('/dashboard');
-    expect(disallows).toContain('/auth');
-    expect(disallows).toContain('/login');
+    expect(disallows).toContain('/admin/');
+    expect(disallows).toContain('/dashboard/');
+    expect(disallows).toContain('/auth$');
+    expect(disallows).toContain('/auth/');
+    expect(disallows).not.toContain('/auth');
+    expect(disallows).toContain('/login/');
     expect(disallows).toContain('/api/admin/*');
     expect(disallows).not.toContain('/api/*');
     expect(config.sitemap).toMatch(/\/sitemap\.xml$/);
   });
 
-  it('sets X-Robots-Tag noindex headers on auth, dashboard, admin, private api, and search routes while sparing public pages & /api/media/', () => {
+  it('does not expose private bootstrapAdminEmail in public Organization or ContactPage JSON-LD', () => {
+    const orgJson = JSON.stringify(buildOrganizationJsonLd());
+    const contactJson = JSON.stringify(buildContactPageJsonLd());
+    expect(orgJson).not.toContain(SITE_CONFIG.bootstrapAdminEmail);
+    expect(contactJson).not.toContain(SITE_CONFIG.bootstrapAdminEmail);
+    expect(orgJson).toContain(SITE_CONFIG.founder.email);
+    expect(contactJson).toContain(SITE_CONFIG.founder.email);
+  });
+
+  it('sets X-Robots-Tag noindex headers on auth, dashboard, admin, private api, and search routes, protects /api/admin/mail, and spares /author/* & /api/media/', () => {
     const noindexNoFollowPaths = ['/auth/login', '/auth/register', '/dashboard', '/dashboard/editor', '/admin', '/api/health'];
     for (const p of noindexNoFollowPaths) {
       const req = new NextRequest(`https://eihouseindia.in${p}`);
@@ -167,8 +182,15 @@ describe('SEO Structured Data Builders', () => {
       expect(res.headers.get('X-Robots-Tag')).toBe('noindex, nofollow');
     }
 
+    const adminMailUnauth = middleware(new NextRequest('https://eihouseindia.in/api/admin/mail'));
+    expect(adminMailUnauth.status).toBe(401);
+    expect(adminMailUnauth.headers.get('X-Robots-Tag')).toBe('noindex, nofollow');
+
     const searchRes = middleware(new NextRequest('https://eihouseindia.in/search?q=esp32'));
     expect(searchRes.headers.get('X-Robots-Tag')).toBe('noindex, follow');
+
+    const authorRes = middleware(new NextRequest('https://eihouseindia.in/author/er_monuprajapati_2024'));
+    expect(authorRes.headers.get('X-Robots-Tag')).toBeNull();
 
     const publicRes = middleware(new NextRequest('https://eihouseindia.in/privacy-policy'));
     expect(publicRes.headers.get('X-Robots-Tag')).toBeNull();
