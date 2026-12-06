@@ -1,11 +1,44 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+import { NextRequest } from 'next/server';
 import {
   buildBlogPostingJsonLd,
   buildBreadcrumbJsonLd,
   buildPageSocialMetadata,
   buildPersonJsonLd,
+  buildWebPageJsonLd,
 } from '@/lib/seo';
+import robots from '@/app/robots';
+import { middleware } from '@/middleware';
 import type { Post, PublicAuthorProfile } from '@/types';
+
+vi.mock('@/modules/posts/public-queries', () => ({
+  getPublicCategories: vi.fn(async () => [
+    {
+      id: 'electronics-components',
+      name: 'Electronics Components',
+      slug: 'electronics-components',
+      description: 'Components',
+      order: 1,
+    },
+  ]),
+  getPublishedPosts: vi.fn(async () => [
+    {
+      id: 'post_1',
+      title: 'Test Post',
+      slug: 'test-post',
+      status: 'PUBLISHED',
+      categoryId: 'electronics-components',
+      categorySlug: 'electronics-components',
+      authorUsername: 'monu',
+      coverImage: '/images/hero-semiconductor.jpg',
+      createdAt: '2026-11-01T00:00:00.000Z',
+      updatedAt: '2026-11-02T00:00:00.000Z',
+      publishedAt: '2026-11-02T00:00:00.000Z',
+    },
+  ]),
+}));
+
+import sitemap from '@/app/sitemap';
 
 describe('SEO Structured Data Builders', () => {
   const samplePost: Post = {
@@ -93,5 +126,67 @@ describe('SEO Structured Data Builders', () => {
       },
     ]);
     expect(meta.twitter?.images).toEqual(['/images/og/engineering-lab-3d-studio.png']);
+    expect(meta.robots).toMatchObject({ index: true, follow: true });
+  });
+
+  it('builds valid WebPage + BreadcrumbList JSON-LD', () => {
+    const schema = buildWebPageJsonLd({
+      name: 'Privacy Policy — EI House',
+      description: 'Privacy details',
+      path: '/privacy-policy',
+      breadcrumbName: 'Privacy Policy',
+    });
+    expect(schema['@graph']).toHaveLength(2);
+    expect(schema['@graph'][0]['@type']).toBe('WebPage');
+    expect(schema['@graph'][1]['@type']).toBe('BreadcrumbList');
+  });
+
+  it('keeps admin, dashboard, auth/login, and private api disallowed while allowing /api/media/ and public pages in robots.txt', () => {
+    const config = robots();
+    const rules = Array.isArray(config.rules) ? config.rules : [config.rules];
+    const mainRule = rules.find((r) => r.userAgent === '*');
+    expect(mainRule).toBeDefined();
+    const allows = Array.isArray(mainRule!.allow) ? mainRule!.allow : [mainRule!.allow];
+    const disallows = Array.isArray(mainRule!.disallow) ? mainRule!.disallow : [mainRule!.disallow];
+    expect(allows).toContain('/');
+    expect(allows).toContain('/api/media/');
+    expect(disallows).toContain('/admin');
+    expect(disallows).toContain('/dashboard');
+    expect(disallows).toContain('/auth');
+    expect(disallows).toContain('/login');
+    expect(disallows).toContain('/api/admin/*');
+    expect(disallows).not.toContain('/api/*');
+    expect(config.sitemap).toMatch(/\/sitemap\.xml$/);
+  });
+
+  it('sets X-Robots-Tag noindex headers on auth, dashboard, admin, private api, and search routes while sparing public pages & /api/media/', () => {
+    const noindexNoFollowPaths = ['/auth/login', '/auth/register', '/dashboard', '/dashboard/editor', '/admin', '/api/health'];
+    for (const p of noindexNoFollowPaths) {
+      const req = new NextRequest(`https://eihouseindia.in${p}`);
+      const res = middleware(req);
+      expect(res.headers.get('X-Robots-Tag')).toBe('noindex, nofollow');
+    }
+
+    const searchRes = middleware(new NextRequest('https://eihouseindia.in/search?q=esp32'));
+    expect(searchRes.headers.get('X-Robots-Tag')).toBe('noindex, follow');
+
+    const publicRes = middleware(new NextRequest('https://eihouseindia.in/privacy-policy'));
+    expect(publicRes.headers.get('X-Robots-Tag')).toBeNull();
+
+    const mediaRes = middleware(new NextRequest('https://eihouseindia.in/api/media/med_123'));
+    expect(mediaRes.headers.get('X-Robots-Tag')).toBeNull();
+  });
+
+  it('generates stable static lastModified timestamps in sitemap.xml', async () => {
+    const first = await sitemap();
+    await new Promise((r) => setTimeout(r, 15));
+    const second = await sitemap();
+
+    const firstPrivacy = first.find((e) => e.url.endsWith('/privacy-policy'));
+    const secondPrivacy = second.find((e) => e.url.endsWith('/privacy-policy'));
+    expect(firstPrivacy).toBeDefined();
+    expect(firstPrivacy?.lastModified?.toString()).toBe(secondPrivacy?.lastModified?.toString());
+    expect(first.some((e) => e.url.endsWith('/components'))).toBe(true);
+    expect(first.some((e) => e.url.endsWith('/auth/login'))).toBe(false);
   });
 });

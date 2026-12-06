@@ -15,7 +15,8 @@ import {
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { Button } from '@/components/ui/button';
-import { buildPageSocialMetadata } from '@/lib/seo';
+import { buildPageSocialMetadata, buildWebPageJsonLd } from '@/lib/seo';
+import { JsonLd } from '@/components/seo/JsonLd';
 import { LearnKnowledgeAnimation } from '@/components/animations/LearnKnowledgeAnimation';
 
 export const metadata: Metadata = buildPageSocialMetadata({
@@ -104,6 +105,15 @@ export default function LearnPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAFBFD]">
+      <JsonLd
+        data={buildWebPageJsonLd({
+          name: 'Engineering & STEM Education — Learn with EI House',
+          description:
+            'Structured 45-day practical training programs, hands-on workshops, and certifications in Embedded Systems, IoT, Robotics, PCB Design, and Industrial Automation.',
+          path: '/learn',
+          breadcrumbName: 'Learn & Training',
+        })}
+      />
       <SiteHeader />
 
       <main className="flex-1">

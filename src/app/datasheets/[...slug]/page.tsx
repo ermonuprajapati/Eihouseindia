@@ -3,9 +3,11 @@ import { notFound } from 'next/navigation';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { CatalogDatasheetView } from '@/components/datasheets/CatalogDatasheetView';
+import { JsonLd } from '@/components/seo/JsonLd';
 import { findCatalogEntryByDatasheetSlug } from '@/modules/engineering-lab/circuit-engine/component-catalog';
 import { DEFAULT_DATASHEETS } from '@/modules/datasheets/datasheet-service';
 import { SITE_CONFIG } from '@/config/site';
+import { buildWebPageJsonLd, getCanonicalBaseUrl } from '@/lib/seo';
 
 interface PageProps {
   params: Promise<{ slug: string[] }>;
@@ -63,15 +65,20 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!entry) {
     return {
       title: 'Datasheet Not Found | EI House India',
+      robots: { index: false, follow: false },
     };
   }
   const part = entry.manufacturerPartNumber || entry.partNumber || entry.name;
   const title = `${part} Datasheet & Pinout (${entry.manufacturer || 'EI House'}) | EI House India`;
   const description = `${entry.description} Package: ${entry.footprint}. Taxonomy: ${entry.familyType} > ${entry.subType} > ${entry.subSubType}.`;
-  const canonical = `${SITE_CONFIG.url}/datasheets/${slug.join('/')}`;
+  const canonical = `${getCanonicalBaseUrl()}/datasheets/${slug.join('/')}`;
   return {
     title,
     description,
+    robots: {
+      index: true,
+      follow: true,
+    },
     alternates: {
       canonical,
     },
@@ -106,8 +113,17 @@ export default async function CatalogDatasheetDetailPage({ params }: PageProps) 
     notFound();
   }
 
+  const part = entry.manufacturerPartNumber || entry.partNumber || entry.name;
+  const jsonLd = buildWebPageJsonLd({
+    name: `${part} Datasheet & Pinout (${entry.manufacturer || 'EI House'}) | EI House India`,
+    description: `${entry.description} Package: ${entry.footprint}. Taxonomy: ${entry.familyType} > ${entry.subType} > ${entry.subSubType}.`,
+    path: `/datasheets/${slug.join('/')}`,
+    breadcrumbName: `${part} Datasheet`,
+  });
+
   return (
     <>
+      <JsonLd data={jsonLd} />
       <SiteHeader />
       <CatalogDatasheetView entry={entry} />
       <SiteFooter />

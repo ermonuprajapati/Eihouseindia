@@ -10,7 +10,12 @@ import { ArticleViewTracker } from '@/components/articles/ArticleViewTracker';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { SITE_CONFIG } from '@/config/site';
 import { TiptapArticleRenderer } from '@/lib/tiptap-renderer';
-import { buildBlogPostingJsonLd, buildBreadcrumbJsonLd } from '@/lib/seo';
+import {
+  buildBlogPostingJsonLd,
+  buildBreadcrumbJsonLd,
+  getCanonicalBaseUrl,
+  normalizeCanonicalUrl,
+} from '@/lib/seo';
 import {
   getPublicAuthorByUsername,
   getPublishedPostBySlug,
@@ -36,7 +41,7 @@ export async function generateMetadata({
 
   const title = post.metaTitle || post.title;
   const description = post.metaDescription || post.excerpt;
-  const canonical = post.canonicalUrl || `${SITE_CONFIG.url}/blog/${post.slug}`;
+  const canonical = normalizeCanonicalUrl(post.canonicalUrl, `/blog/${post.slug}`);
   const ogImage = post.coverImage || '/images/hero-semiconductor.jpg';
 
   return {
@@ -80,14 +85,15 @@ export default async function BlogArticlePage({
     getVisibleCommentsForPost(post.id),
   ]);
 
+  const baseUrl = getCanonicalBaseUrl();
   const publishedDate = post.publishedAt || post.createdAt;
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
-    { name: 'Home', url: SITE_CONFIG.url },
+    { name: 'Home', url: baseUrl },
     {
       name: post.categoryName || 'Articles',
-      url: `${SITE_CONFIG.url}/category/${post.categorySlug || post.categoryId}`,
+      url: `${baseUrl}/category/${post.categorySlug || post.categoryId}`,
     },
-    { name: post.title, url: `${SITE_CONFIG.url}/blog/${post.slug}` },
+    { name: post.title, url: `${baseUrl}/blog/${post.slug}` },
   ]);
 
   return (

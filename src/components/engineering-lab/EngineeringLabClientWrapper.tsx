@@ -249,7 +249,7 @@ export function EngineeringLabAuthGate() {
             size="lg"
             className="w-full h-11 bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer"
           >
-            <Link href="/auth/login?redirect=/engineering-lab">
+            <Link href="/auth/login?redirect=/engineering-lab" rel="nofollow">
               <span>Sign In to Launch Lab</span>
               <ArrowRight className="h-4 w-4 ml-1" />
             </Link>
@@ -260,7 +260,7 @@ export function EngineeringLabAuthGate() {
             size="lg"
             className="w-full h-11 border-slate-700 bg-transparent hover:bg-slate-800/60 text-slate-200 font-semibold text-sm transition-all cursor-pointer"
           >
-            <Link href="/auth/register?redirect=/engineering-lab">
+            <Link href="/auth/register?redirect=/engineering-lab" rel="nofollow">
               <span>Create Free Account</span>
             </Link>
           </Button>

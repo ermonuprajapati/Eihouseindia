@@ -189,7 +189,7 @@ export function LibraryCatalogClient({ initialItems }: LibraryCatalogClientProps
                   <span>Add New Resource</span>
                 </Button>
                 <Button asChild size="sm" variant="outline" className="h-8 text-xs">
-                  <Link href="/admin">Admin Console</Link>
+                  <Link href="/admin" rel="nofollow">Admin Console</Link>
                 </Button>
               </div>
             </div>

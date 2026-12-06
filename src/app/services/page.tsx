@@ -14,7 +14,8 @@ import {
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { Button } from '@/components/ui/button';
-import { buildPageSocialMetadata } from '@/lib/seo';
+import { buildPageSocialMetadata, buildWebPageJsonLd } from '@/lib/seo';
+import { JsonLd } from '@/components/seo/JsonLd';
 import { ServicesPcbRoutingAnimation } from '@/components/animations/ServicesPcbRoutingAnimation';
 
 export const metadata: Metadata = buildPageSocialMetadata({
@@ -76,6 +77,15 @@ export default function ServicesPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAFBFD]">
+      <JsonLd
+        data={buildWebPageJsonLd({
+          name: 'Engineering Services & Turnkey Hardware R&D — EI House',
+          description:
+            'Professional PCB design, embedded firmware development, rapid 3D prototyping, IoT hardware engineering, and academic lab setup services by EI House India.',
+          path: '/services',
+          breadcrumbName: 'Engineering Services',
+        })}
+      />
       <SiteHeader />
 
       <main className="flex-1">

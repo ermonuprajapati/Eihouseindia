@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SITE_CONFIG } from '@/config/site';
-import { buildPageSocialMetadata } from '@/lib/seo';
+import { buildPageSocialMetadata, buildWebPageJsonLd } from '@/lib/seo';
+import { JsonLd } from '@/components/seo/JsonLd';
 
 export const metadata: Metadata = buildPageSocialMetadata({
   title: 'Shipping & Digital Delivery Policy — EI House',
@@ -26,6 +27,15 @@ export const metadata: Metadata = buildPageSocialMetadata({
 export default function ShippingPolicyPage() {
   return (
     <div className="min-h-screen flex flex-col bg-[#FAFBFD]">
+      <JsonLd
+        data={buildWebPageJsonLd({
+          name: 'Shipping & Digital Delivery Policy — EI House',
+          description:
+            'Delivery timelines for instant digital courses, engineering lab access, and physical hardware kits from EIHOUSE INDIA.',
+          path: '/shipping-policy',
+          breadcrumbName: 'Shipping Policy',
+        })}
+      />
       <SiteHeader />
       <main className="flex-1 mx-auto w-full max-w-4xl px-4 py-14 sm:px-6 lg:px-8 space-y-6 text-slate-700 leading-relaxed">
         <header className="space-y-2 border-b border-slate-200 pb-6">
@@ -42,7 +52,7 @@ export default function ShippingPolicyPage() {
           All online courses, Pro memberships, digital datasheets, and Engineering Lab upgrades are
           delivered <strong>instantly</strong> upon successful payment confirmation. Access is
           automatically unlocked in your{' '}
-          <a href="/dashboard" className="text-[#1D4ED8] hover:underline">
+          <a href="/dashboard" rel="nofollow" className="text-[#1D4ED8] hover:underline">
             EI HOUSE Dashboard
           </a>
           , and an official payment receipt is dispatched from{' '}

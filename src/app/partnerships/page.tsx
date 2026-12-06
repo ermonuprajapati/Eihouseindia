@@ -20,7 +20,8 @@ import {
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { Button } from '@/components/ui/button';
-import { buildPageSocialMetadata } from '@/lib/seo';
+import { buildPageSocialMetadata, buildWebPageJsonLd } from '@/lib/seo';
+import { JsonLd } from '@/components/seo/JsonLd';
 import { FranchiseLabAnimation } from '@/components/animations/FranchiseLabAnimation';
 
 export const metadata: Metadata = buildPageSocialMetadata({
@@ -180,6 +181,15 @@ export default function PartnershipsPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAFBFD]">
+      <JsonLd
+        data={buildWebPageJsonLd({
+          name: 'Institutional Partnerships & Franchise Innovation Labs — EI House',
+          description:
+            'Partner with Engineering Innovation House to establish state-of-the-art Robotics, IoT, and STEM Innovation Labs in your college, university, or school.',
+          path: '/partnerships',
+          breadcrumbName: 'Partnerships & Labs',
+        })}
+      />
       <SiteHeader />
 
       <main className="flex-1">

@@ -128,7 +128,7 @@ export function PaginatedArticlesList({
           </p>
           <div className="mt-6 flex justify-center gap-3">
             <Button asChild variant="primary">
-              <Link href="/dashboard/editor">Write an Article</Link>
+              <Link href="/dashboard/editor" rel="nofollow">Write an Article</Link>
             </Button>
             <Button asChild variant="outline">
               <Link href="/">Return Home</Link>

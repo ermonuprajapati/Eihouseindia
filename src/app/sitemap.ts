@@ -1,62 +1,68 @@
 import type { MetadataRoute } from 'next';
-import { SITE_CONFIG } from '@/config/site';
+import { getCanonicalBaseUrl } from '@/lib/seo';
 import { getPublicCategories, getPublishedPosts } from '@/modules/posts/public-queries';
 
-export const dynamic = 'force-dynamic';
 export const revalidate = 3600; // Revalidate at most every hour
 
+const STATIC_LAST_MODIFIED = new Date('2026-12-06T00:00:00.000Z');
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = SITE_CONFIG.url.replace(/\/+$/, '');
-  const now = new Date();
+  const baseUrl = getCanonicalBaseUrl();
 
   // 1. High-value Core Static Landing & Hub Pages
   const staticRoutes: MetadataRoute.Sitemap = [
     {
       url: baseUrl,
-      lastModified: now,
+      lastModified: STATIC_LAST_MODIFIED,
       changeFrequency: 'daily',
       priority: 1.0,
       images: [
-        `${baseUrl}/images/hero-semiconductor.jpg`,
+        `${baseUrl}/images/og/home-hero.png`,
         `${baseUrl}/icon.png`,
       ],
     },
     {
       url: `${baseUrl}/engineering-lab`,
-      lastModified: now,
+      lastModified: STATIC_LAST_MODIFIED,
       changeFrequency: 'daily',
       priority: 1.0,
       images: [
-        `${baseUrl}/images/hero-semiconductor.jpg`,
+        `${baseUrl}/images/og/engineering-lab.png`,
       ],
     },
     {
       url: `${baseUrl}/articles`,
-      lastModified: now,
+      lastModified: STATIC_LAST_MODIFIED,
       changeFrequency: 'daily',
       priority: 0.95,
     },
     {
       url: `${baseUrl}/products`,
-      lastModified: now,
+      lastModified: STATIC_LAST_MODIFIED,
       changeFrequency: 'daily',
       priority: 0.90,
     },
     {
       url: `${baseUrl}/tools`,
-      lastModified: now,
+      lastModified: STATIC_LAST_MODIFIED,
       changeFrequency: 'weekly',
       priority: 0.90,
+      images: [
+        `${baseUrl}/images/og/tools.png`,
+      ],
     },
     {
       url: `${baseUrl}/datasheets`,
-      lastModified: now,
+      lastModified: STATIC_LAST_MODIFIED,
       changeFrequency: 'daily',
       priority: 0.90,
+      images: [
+        `${baseUrl}/images/og/datasheets.png`,
+      ],
     },
     {
       url: `${baseUrl}/learn`,
-      lastModified: now,
+      lastModified: STATIC_LAST_MODIFIED,
       changeFrequency: 'weekly',
       priority: 0.90,
       images: [
@@ -65,25 +71,28 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: `${baseUrl}/projects`,
-      lastModified: now,
+      lastModified: STATIC_LAST_MODIFIED,
       changeFrequency: 'weekly',
       priority: 0.90,
     },
     {
       url: `${baseUrl}/library`,
-      lastModified: now,
+      lastModified: STATIC_LAST_MODIFIED,
       changeFrequency: 'weekly',
       priority: 0.85,
+      images: [
+        `${baseUrl}/images/og/library.png`,
+      ],
     },
     {
       url: `${baseUrl}/services`,
-      lastModified: now,
+      lastModified: STATIC_LAST_MODIFIED,
       changeFrequency: 'weekly',
       priority: 0.85,
     },
     {
       url: `${baseUrl}/about`,
-      lastModified: now,
+      lastModified: STATIC_LAST_MODIFIED,
       changeFrequency: 'weekly',
       priority: 0.85,
       images: [
@@ -92,67 +101,79 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: `${baseUrl}/community`,
-      lastModified: now,
+      lastModified: STATIC_LAST_MODIFIED,
       changeFrequency: 'daily',
       priority: 0.80,
+      images: [
+        `${baseUrl}/images/og/community.png`,
+      ],
     },
     {
       url: `${baseUrl}/components`,
-      lastModified: now,
+      lastModified: STATIC_LAST_MODIFIED,
       changeFrequency: 'weekly',
       priority: 0.80,
+      images: [
+        `${baseUrl}/images/og/components.png`,
+      ],
     },
     {
       url: `${baseUrl}/contact`,
-      lastModified: now,
+      lastModified: STATIC_LAST_MODIFIED,
       changeFrequency: 'monthly',
       priority: 0.75,
+      images: [
+        `${baseUrl}/images/og/contact.png`,
+      ],
     },
     {
       url: `${baseUrl}/partnerships`,
-      lastModified: now,
+      lastModified: STATIC_LAST_MODIFIED,
       changeFrequency: 'monthly',
       priority: 0.75,
+      images: [
+        `${baseUrl}/images/og/partnerships.png`,
+      ],
     },
     {
       url: `${baseUrl}/community-guidelines`,
-      lastModified: now,
+      lastModified: STATIC_LAST_MODIFIED,
       changeFrequency: 'monthly',
       priority: 0.70,
     },
     {
       url: `${baseUrl}/privacy-policy`,
-      lastModified: now,
+      lastModified: STATIC_LAST_MODIFIED,
       changeFrequency: 'monthly',
       priority: 0.70,
     },
     {
       url: `${baseUrl}/terms`,
-      lastModified: now,
+      lastModified: STATIC_LAST_MODIFIED,
       changeFrequency: 'monthly',
       priority: 0.70,
     },
     {
       url: `${baseUrl}/disclaimer`,
-      lastModified: now,
+      lastModified: STATIC_LAST_MODIFIED,
       changeFrequency: 'monthly',
       priority: 0.70,
     },
     {
       url: `${baseUrl}/cookie-policy`,
-      lastModified: now,
+      lastModified: STATIC_LAST_MODIFIED,
       changeFrequency: 'monthly',
       priority: 0.70,
     },
     {
       url: `${baseUrl}/refund-policy`,
-      lastModified: now,
+      lastModified: STATIC_LAST_MODIFIED,
       changeFrequency: 'monthly',
       priority: 0.70,
     },
     {
       url: `${baseUrl}/shipping-policy`,
-      lastModified: now,
+      lastModified: STATIC_LAST_MODIFIED,
       changeFrequency: 'monthly',
       priority: 0.70,
     },

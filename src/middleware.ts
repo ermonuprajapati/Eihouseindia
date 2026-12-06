@@ -13,6 +13,23 @@ export function middleware(request: NextRequest) {
   response.headers.set('X-DNS-Prefetch-Control', 'on');
   response.headers.set('X-XSS-Protection', '1; mode=block');
 
+  // 1b. Enforce X-Robots-Tag noindex on private, auth, dashboard, admin, private API, and search routes
+  const isNoIndexNoFollow =
+    pathname === '/auth' ||
+    pathname.startsWith('/auth/') ||
+    pathname === '/login' ||
+    pathname === '/dashboard' ||
+    pathname.startsWith('/dashboard/') ||
+    pathname === '/admin' ||
+    pathname.startsWith('/admin/') ||
+    ((pathname === '/api' || pathname.startsWith('/api/')) && !pathname.startsWith('/api/media/'));
+
+  if (isNoIndexNoFollow) {
+    response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  } else if (pathname === '/search' || pathname.startsWith('/search/')) {
+    response.headers.set('X-Robots-Tag', 'noindex, follow');
+  }
+
   // 2. Early Access Control Gate for Admin API Routes (exempting /api/admin/mail to avoid blocking legitimate admin mail actions)
   if (pathname.startsWith('/api/admin') && !pathname.startsWith('/api/admin/mail')) {
     const authHeader = request.headers.get('authorization') || '';
