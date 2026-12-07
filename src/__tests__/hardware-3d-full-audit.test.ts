@@ -791,6 +791,59 @@ describe('0.0001% ZERO-SKIP: All 8,880 Entries, 3D Hardware CAD, Top-Left Pin Or
         model3d: starterBat.model3d,
       })
     ).toBe(true);
+    // BT1 ("9V Alkaline Battery (PP3)") and starter bat1 must keep upright 9V model across voltage edits
+    for (const editedVal of ['13.2V', '13.3V', '13.4V', '13.5V', '13.7V', '13.9V', '12V', '5V', '3.3V']) {
+      expect(
+        isGenuine9VBatteryModel({
+          type: 'BATTERY',
+          value: editedVal,
+          label: '9V Alkaline Battery 1',
+          model3d: 'battery_9v_block',
+        })
+      ).toBe(true);
+      expect(
+        isGenuine9VBatteryModel({
+          type: starterBat.type,
+          templateId: starterBat.templateId,
+          value: editedVal,
+          label: starterBat.label,
+          model3d: starterBat.model3d,
+        })
+      ).toBe(true);
+    }
+    // Non-9V batteries (18650, 1.5V AA, CR2032, 12V Lead-Acid) and DC/bench supplies must remain false
+    expect(
+      isGenuine9VBatteryModel({
+        type: 'BATTERY',
+        value: '3.7V',
+        label: '3.7V 18650 Li-Ion Cell 1',
+        model3d: 'battery_9v_block',
+      })
+    ).toBe(false);
+    expect(
+      isGenuine9VBatteryModel({
+        type: 'BATTERY_AA',
+        value: '1.5V AA',
+        label: '1.5V Alkaline AA Battery Cell 1',
+        model3d: 'battery_9v_block',
+      })
+    ).toBe(false);
+    expect(
+      isGenuine9VBatteryModel({
+        type: 'BATTERY_CR2032',
+        value: '3.0V Coin',
+        label: '3V CR2032 Lithium Coin Cell 1',
+        model3d: 'capacitor_radial_can',
+      })
+    ).toBe(false);
+    expect(
+      isGenuine9VBatteryModel({
+        type: 'BATTERY_LEAD_ACID',
+        value: '12V 7.0Ah',
+        label: '12V 7Ah Sealed Lead-Acid 1',
+        model3d: 'battery_9v_block',
+      })
+    ).toBe(false);
     expect(
       isGenuine9VBatteryModel({
         type: 'DC_VOLTAGE',
@@ -806,6 +859,52 @@ describe('0.0001% ZERO-SKIP: All 8,880 Entries, 3D Hardware CAD, Top-Left Pin Or
         label: liMetal.name,
       })
     ).toBe(false);
+    // Taxonomy power supplies (SIM_VOLTAGE_SOURCE, TEST_EQUIP_SOURCE) must remain false
+    const simSupply = COMPONENT_CATALOG.find((c) => c.type === 'SIM_VOLTAGE_SOURCE')!;
+    expect(simSupply).toBeDefined();
+    expect(
+      isGenuine9VBatteryModel({
+        type: simSupply.type,
+        templateId: simSupply.templateId,
+        value: simSupply.defaultValue,
+        label: simSupply.name,
+        model3d: simSupply.model3d,
+      })
+    ).toBe(false);
+    const testEquipSupply = COMPONENT_CATALOG.find((c) => c.type === 'TEST_EQUIP_SOURCE')!;
+    expect(testEquipSupply).toBeDefined();
+    expect(
+      isGenuine9VBatteryModel({
+        type: testEquipSupply.type,
+        templateId: testEquipSupply.templateId,
+        value: testEquipSupply.defaultValue,
+        label: testEquipSupply.name,
+        model3d: testEquipSupply.model3d,
+      })
+    ).toBe(false);
+    // Generic BT1 with battery_9v_block model3d keeps upright 9V model & y=48 pin anchors at 13.5V even if label is renamed
+    expect(
+      isGenuine9VBatteryModel({
+        type: 'BATTERY',
+        value: '13.5V',
+        label: 'BT1',
+        model3d: 'battery_9v_block',
+      })
+    ).toBe(true);
+    const editedBatLabels = getComponentPinLabels({
+      id: 'bat1_edited',
+      type: 'BATTERY_9V',
+      label: '9V Alkaline Battery 1',
+      value: '13.5V',
+      pins: starterBat.pins,
+      parameters: { ...starterBat.parameters, originalType: 'BATTERY', model3d: 'battery_9v_block' },
+      x3d: -95,
+      y3d: 0,
+      z3d: 0,
+      rotY: 0,
+    });
+    expect(editedBatLabels[0].localPos).toEqual([-6.5, 48, 0]);
+    expect(editedBatLabels[1].localPos).toEqual([6.5, 48, 0]);
 
     // THT vs SMD pin & breadboard wire resolver parity across SMD components
     const smdSample = COMPONENT_CATALOG.find(

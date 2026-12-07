@@ -59,19 +59,21 @@ export function isGenuine9VBatteryModel(meta?: {
   const lblU = String(meta?.label || '').toUpperCase();
   const m3d = String(meta?.model3d || '').toLowerCase();
 
+  const non9VVoltageRegex = /(?:^|[^0-9.])(?:12|24|5|3\.3|3\.7|3\.9|230|400|1\.5)V\b/;
   const explicitNon9V =
-    valU.includes('12V') ||
-    valU.includes('24V') ||
-    valU.includes('5V') ||
-    valU.includes('3.3V') ||
-    valU.includes('3.7V') ||
-    valU.includes('3.9V') ||
-    valU.includes('230V') ||
-    valU.includes('400V') ||
-    valU.includes('18650') ||
-    valU.includes('21700') ||
-    valU.includes('CR2032') ||
-    valU.includes('LIPO') ||
+    /(?:^|[^A-Z0-9])(?:18650|21700|CR2032|LIPO|LEAD[\s_-]?ACID|SLA)(?:$|[^A-Z0-9])/.test(`${upperT} ${valU} ${lblU}`) ||
+    /\bAA\b/.test(`${valU} ${lblU}`) ||
+    upperT === 'BATTERY_AA' ||
+    upperT === 'BATTERY_CR2032' ||
+    upperT === 'BATTERY_LEAD_ACID' ||
+    upperT === 'DC_VOLTAGE' ||
+    upperT === 'AC_VOLTAGE' ||
+    lblU.includes('18650') ||
+    lblU.includes('21700') ||
+    lblU.includes('CR2032') ||
+    lblU.includes('LIPO') ||
+    lblU.includes('LEAD') ||
+    /(?:^|[^0-9.])(?:1\.5|12)V\b/.test(lblU) ||
     lblU.includes('SMPS') ||
     lblU.includes('BENCH SUPPLY') ||
     lblU.includes('LAB SUPPLY') ||
@@ -82,10 +84,17 @@ export function isGenuine9VBatteryModel(meta?: {
     upperT.includes('POWER_SUPPLY');
   if (explicitNon9V) return false;
 
-  return (
+  const isExplicit9VIdentity =
     upperT === 'BATTERY_9V' ||
-    m3d.includes('battery_9v') ||
     /(?:^|[_-])9v(?:$|[_-])/.test(tidLower) ||
+    (m3d.includes('battery_9v') &&
+      (/(?:^|[^0-9.])9V\b/.test(lblU) || lblU.includes('PP3') || lblU.includes('MAIN DC SUPPLY') || !non9VVoltageRegex.test(valU)));
+  if (isExplicit9VIdentity) return true;
+
+  if (non9VVoltageRegex.test(valU)) return false;
+
+  return (
+    m3d.includes('battery_9v') ||
     (upperT === 'BATTERY' && !tidLower && (/(?:^|[^0-9.])9V\b/.test(valU) || !valU.trim()))
   );
 }

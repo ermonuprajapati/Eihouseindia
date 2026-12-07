@@ -6,10 +6,15 @@ import { OrbitControls, Grid } from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import * as THREE from 'three';
 import { Box, Layers, Hand } from 'lucide-react';
-import { PcbLayout, CircuitComponent } from '../types';
+import { PcbLayout, CircuitComponent, PcbBoardShapeSpec } from '../types';
 import { SharedComponent3D } from '../studio-3d/SharedComponent3D';
 import { isVirtualSchematicSymbol } from './pcb-generator';
 import { FootprintRenderer } from './footprint-renderer';
+import {
+  isPointInBoardShape,
+  sanitizeOutlinePolygonForExtrusion,
+  traceBoardShapePath,
+} from './pcb-shape-studio';
 
 export interface SolderMaskTheme {
   name: string;
@@ -268,7 +273,8 @@ export function sanitizePcbHoles(
   widthMm: number,
   heightMm: number,
   pads: HoleSpec[] = [],
-  mountingHoles: HoleSpec[] = []
+  mountingHoles: HoleSpec[] = [],
+  boardShape?: PcbBoardShapeSpec
 ): SanitizedHole[] {
   const halfW = widthMm / 2;
   const halfH = heightMm / 2;
@@ -295,6 +301,9 @@ export function sanitizePcbHoles(
     const rawY = m.yMm ?? m.y ?? 0;
     const x = Math.max(minX, Math.min(maxX, rawX - halfW));
     const z = Math.max(minZ, Math.min(maxZ, rawY - halfH));
+    if (boardShape && !isPointInBoardShape(rawX, rawY, widthMm, heightMm, boardShape, r + 0.35)) {
+      continue;
+    }
     accepted.push({ x, z, r, type: 'mount' });
   }
 
@@ -321,6 +330,9 @@ export function sanitizePcbHoles(
     const x = rawPx - halfW;
     const z = rawPy - halfH;
     if (x < minX || x > maxX || z < minZ || z > maxZ) continue;
+    if (boardShape && !isPointInBoardShape(rawPx, rawPy, widthMm, heightMm, boardShape, r + 0.25)) {
+      continue;
+    }
 
     // Strict non-intersection and tangent avoidance check (minimum 0.15mm gap)
     let collides = false;
@@ -354,18 +366,59 @@ export function createPcbBoardShape(
     { x: widthMm - 4.0, y: 4.0, diameterMm: 3.2 },
     { x: 4.0, y: heightMm - 4.0, diameterMm: 3.2 },
     { x: widthMm - 4.0, y: heightMm - 4.0, diameterMm: 3.2 },
-  ]
+  ],
+  boardShape?: PcbBoardShapeSpec
 ): THREE.Shape {
   const halfW = widthMm / 2;
   const halfH = heightMm / 2;
   const shape = new THREE.Shape();
-  shape.moveTo(-halfW, -halfH);
-  shape.lineTo(halfW, -halfH);
-  shape.lineTo(halfW, halfH);
-  shape.lineTo(-halfW, halfH);
-  shape.closePath();
 
-  const sanitized = sanitizePcbHoles(widthMm, heightMm, pads, mountingHoles);
+  let usingCustomPoly = false;
+  if (boardShape && boardShape.outlinePoints && boardShape.outlinePoints.length >= 3) {
+    try {
+      const outerPoly = sanitizeOutlinePolygonForExtrusion(boardShape.outlinePoints, 'ccw', 12);
+      if (outerPoly && outerPoly.length >= 3) {
+        shape.moveTo(outerPoly[0].x - halfW, outerPoly[0].y - halfH);
+        for (let i = 1; i < outerPoly.length; i++) {
+          shape.lineTo(outerPoly[i].x - halfW, outerPoly[i].y - halfH);
+        }
+        shape.closePath();
+        usingCustomPoly = true;
+
+        if (boardShape.holes && boardShape.holes.length > 0) {
+          for (const rawHole of boardShape.holes) {
+            const holePoly = sanitizeOutlinePolygonForExtrusion(rawHole, 'cw', 12);
+            if (!holePoly || holePoly.length < 3) continue;
+            const holePath = new THREE.Path();
+            holePath.moveTo(holePoly[0].x - halfW, holePoly[0].y - halfH);
+            for (let i = 1; i < holePoly.length; i++) {
+              holePath.lineTo(holePoly[i].x - halfW, holePoly[i].y - halfH);
+            }
+            holePath.closePath();
+            shape.holes.push(holePath);
+          }
+        }
+      }
+    } catch {
+      usingCustomPoly = false;
+    }
+  }
+
+  if (!usingCustomPoly) {
+    shape.moveTo(-halfW, -halfH);
+    shape.lineTo(halfW, -halfH);
+    shape.lineTo(halfW, halfH);
+    shape.lineTo(-halfW, halfH);
+    shape.closePath();
+  }
+
+  const sanitized = sanitizePcbHoles(
+    widthMm,
+    heightMm,
+    pads,
+    mountingHoles,
+    usingCustomPoly ? boardShape : undefined
+  );
   for (const h of sanitized) {
     const hole = new THREE.Path();
     hole.absarc(h.x, h.z, h.r, 0, Math.PI * 2, true);
@@ -489,10 +542,16 @@ export function Pcb3dViewer({
     const scale = canvas.width / pcb.widthMm;
     const silkColor = theme.silkscreen;
 
-    // Outer border silkscreen
+    // Outer border silkscreen (follows custom boardShape when set, else default rectangle)
     ctx.strokeStyle = silkColor;
     ctx.lineWidth = Math.max(2, Math.round(0.25 * scale));
-    ctx.strokeRect(6, 6, canvas.width - 12, canvas.height - 12);
+    const hasCustomShape = Boolean(pcb.boardShape && pcb.boardShape.outlinePoints.length >= 3);
+    if (hasCustomShape && pcb.boardShape) {
+      traceBoardShapePath(ctx, pcb.boardShape, 0, 0, scale);
+      ctx.stroke();
+    } else {
+      ctx.strokeRect(6, 6, canvas.width - 12, canvas.height - 12);
+    }
 
     // Board branding & metadata cleanly offset from top edge, avoiding component collisions
     ctx.fillStyle = silkColor;
@@ -551,6 +610,15 @@ export function Pcb3dViewer({
       });
     }
 
+    // Mask silkscreen strictly inside custom boardShape & punch drill holes
+    if (pcb.boardShape && pcb.boardShape.outlinePoints.length >= 3) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'destination-in';
+      traceBoardShapePath(ctx, pcb.boardShape, 0, 0, scale);
+      ctx.fill('evenodd');
+      ctx.restore();
+    }
+
     // Real punched-out transparent holes on silkscreen decal matching physical drill holes
     ctx.save();
     ctx.globalCompositeOperation = 'destination-out';
@@ -558,7 +626,8 @@ export function Pcb3dViewer({
       pcb.widthMm,
       pcb.heightMm,
       pcb.pads?.filter((p) => (p.holeMm ?? 0) > 0) || [],
-      pcb.mountingHoles
+      pcb.mountingHoles,
+      pcb.boardShape
     );
     for (const h of decalHoles) {
       const cx = (h.x + halfW) * scale;
@@ -625,6 +694,15 @@ export function Pcb3dViewer({
       }
     });
 
+    // Mask top copper strictly inside custom boardShape & punch drill holes
+    if (pcb.boardShape && pcb.boardShape.outlinePoints.length >= 3) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'destination-in';
+      traceBoardShapePath(ctx, pcb.boardShape, 0, 0, scale);
+      ctx.fill('evenodd');
+      ctx.restore();
+    }
+
     // CRITICAL: PUNCH EVERY DRILL HOLE OUT OF TOP COPPER TEXTURE (ZERO HANGING COPPER!)
     ctx.save();
     ctx.globalCompositeOperation = 'destination-out';
@@ -632,7 +710,8 @@ export function Pcb3dViewer({
       pcb.widthMm,
       pcb.heightMm,
       pcb.pads?.filter((p) => (p.holeMm ?? 0) > 0) || [],
-      pcb.mountingHoles
+      pcb.mountingHoles,
+      pcb.boardShape
     );
     for (const h of decalHoles) {
       const cx = (h.x + halfW) * scale;
@@ -650,7 +729,7 @@ export function Pcb3dViewer({
     texture.anisotropy = 16;
     texture.needsUpdate = true;
     return texture;
-  }, [pcb.tracks, pcb.pads, pcb.mountingHoles, pcb.widthMm, pcb.heightMm, theme.trackTop, halfW, halfH]);
+  }, [pcb.tracks, pcb.pads, pcb.mountingHoles, pcb.widthMm, pcb.heightMm, pcb.boardShape, theme.trackTop, halfW, halfH]);
 
   useEffect(() => {
     return () => {
@@ -739,6 +818,15 @@ export function Pcb3dViewer({
       }
     });
 
+    // Mask bottom copper strictly inside custom boardShape & punch drill holes
+    if (pcb.boardShape && pcb.boardShape.outlinePoints.length >= 3) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'destination-in';
+      traceBoardShapePath(ctx, pcb.boardShape, 0, 0, scale);
+      ctx.fill('evenodd');
+      ctx.restore();
+    }
+
     // CRITICAL: PUNCH EVERY DRILL HOLE OUT OF BOTTOM COPPER TEXTURE (ZERO HANGING COPPER!)
     ctx.save();
     ctx.globalCompositeOperation = 'destination-out';
@@ -746,7 +834,8 @@ export function Pcb3dViewer({
       pcb.widthMm,
       pcb.heightMm,
       pcb.pads?.filter((p) => (p.holeMm ?? 0) > 0) || [],
-      pcb.mountingHoles
+      pcb.mountingHoles,
+      pcb.boardShape
     );
     for (const h of decalHoles) {
       const cx = (h.x + halfW) * scale;
@@ -766,7 +855,7 @@ export function Pcb3dViewer({
     texture.anisotropy = 16;
     texture.needsUpdate = true;
     return texture;
-  }, [pcb.tracks, pcb.pads, pcb.mountingHoles, pcb.widthMm, pcb.heightMm, theme.trackBottom, halfW, halfH, (pcb as { gndPourLayer?: string }).gndPourLayer]);
+  }, [pcb.tracks, pcb.pads, pcb.mountingHoles, pcb.widthMm, pcb.heightMm, pcb.boardShape, theme.trackBottom, halfW, halfH, (pcb as { gndPourLayer?: string }).gndPourLayer]);
 
   useEffect(() => {
     return () => {
@@ -925,7 +1014,8 @@ export function Pcb3dViewer({
       pcb.widthMm,
       pcb.heightMm,
       pcb.pads?.filter((p) => (p.holeMm ?? 0) > 0) || [],
-      pcb.mountingHoles
+      pcb.mountingHoles,
+      pcb.boardShape
     );
 
     const extrudeSettings: THREE.ExtrudeGeometryOptions = {
@@ -938,7 +1028,7 @@ export function Pcb3dViewer({
     geom.rotateX(Math.PI / 2);
     geom.computeVertexNormals();
     return geom;
-  }, [pcb.widthMm, pcb.heightMm, pcb.pads, pcb.mountingHoles, thickness]);
+  }, [pcb.widthMm, pcb.heightMm, pcb.pads, pcb.mountingHoles, pcb.boardShape, thickness]);
 
   useEffect(() => {
     return () => {
@@ -1231,6 +1321,13 @@ export function Pcb3dViewer({
           const hz = posY - halfH;
           const drill = hole.drillMm ?? hole.diameterMm ?? 3.2;
           const holeR = drill / 2;
+          if (
+            pcb.boardShape &&
+            pcb.boardShape.outlinePoints.length >= 3 &&
+            !isPointInBoardShape(posX, posY, pcb.widthMm, pcb.heightMm, pcb.boardShape, holeR + 0.2)
+          ) {
+            return null;
+          }
           const padR = hole.outerMm ? hole.outerMm / 2 : holeR + 1.4; // 6.0mm annular ring
           return (
             <group

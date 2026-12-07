@@ -435,6 +435,64 @@ export interface PcbMountingHole {
   diameterMm: number;
 }
 
+export type PcbShapePresetId =
+  | 'rectangle'
+  | 'rounded_rect'
+  | 'circle'
+  | 'ring'
+  | 'oval'
+  | 'l_shape'
+  | 't_shape'
+  | 'u_shape'
+  | 'polygon_ngon'
+  | 'star'
+  | 'heart'
+  | 'umbrella'
+  | 'custom';
+
+export interface PcbOutlinePoint {
+  x: number;
+  y: number;
+  /** Optional quadratic/cubic Bezier control points leading into this vertex */
+  cx?: number;
+  cy?: number;
+  cx2?: number;
+  cy2?: number;
+}
+
+export interface PcbShapeParams {
+  cornerRadiusMm?: number;
+  ringThicknessMm?: number;
+  innerRadiusMm?: number;
+  outerRadiusMm?: number;
+  starPoints?: number;
+  sides?: number;
+  armWidthMm?: number;
+  armHeightMm?: number;
+  notchWidthMm?: number;
+  notchDepthMm?: number;
+  canopyRatio?: number;
+  handleWidthMm?: number;
+  handleLengthMm?: number;
+}
+
+export interface PcbCutoutShape {
+  id: string;
+  kind: 'rect' | 'circle' | 'polygon';
+  op: 'subtract' | 'add';
+  points: PcbOutlinePoint[];
+}
+
+export interface PcbBoardShapeSpec {
+  preset: PcbShapePresetId;
+  params?: PcbShapeParams;
+  aspectLocked?: boolean;
+  aspectRatio?: number;
+  outlinePoints: PcbOutlinePoint[];
+  holes?: PcbOutlinePoint[][];
+  booleanOps?: PcbCutoutShape[];
+}
+
 export interface PcbLayout {
   widthMm: number;
   heightMm: number;
@@ -445,6 +503,8 @@ export interface PcbLayout {
   cornerRoundingMm?: number;
   mountingHoles?: PcbMountingHole[];
   edgeClearanceMm?: number;
+  /** Optional custom/preset board shape specification (defaults to rectangle when absent) */
+  boardShape?: PcbBoardShapeSpec;
   tracks: PcbTrack[];
   pads: PcbPad[];
   components?: PcbComponentPlacement[];
