@@ -1403,9 +1403,12 @@ export function Pcb3dViewer({
               value={circuitComp?.value || pComp.value}
               label={circuitComp?.label || pComp.label || pComp.designator}
               parameters={{
-                ...circuitComp?.parameters,
                 ...pComp.parameters,
+                ...circuitComp?.parameters,
                 ...(circuitComp?.templateId ? { templateId: circuitComp.templateId } : {}),
+                ...(circuitComp?.model3d || circuitComp?.model3dId
+                  ? { model3d: circuitComp.model3d || circuitComp.model3dId }
+                  : {}),
                 usbPlugged: false,
                 isUsbPlugged: false,
                 ...(liveSim ? {} : { rLevel: 0, gLevel: 0, bLevel: 0, r: 0, g: 0, b: 0 }),
