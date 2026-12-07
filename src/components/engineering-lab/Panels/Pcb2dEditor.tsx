@@ -7,6 +7,10 @@ import {
   PcbPad,
   PcbSilkscreenText,
   PcbMountingHole,
+  PcbBoardShapeSpec,
+  PcbOutlinePoint,
+  PcbShapeParams,
+  PcbShapePresetId,
   CircuitComponent,
   CircuitWire,
   PhysicalSpec,
@@ -17,6 +21,25 @@ import { GerberExporter } from '@/modules/engineering-lab/pcb-engine/gerber-expo
 import { UniversalExportFormat } from '@/modules/engineering-lab/export-engine/universal-exporter';
 import { FootprintRenderer } from '@/modules/engineering-lab/pcb-engine/footprint-renderer';
 import { PcbGenerator, isVirtualSchematicSymbol, DEFAULT_GND_POUR_LAYER } from '@/modules/engineering-lab/pcb-engine/pcb-generator';
+import {
+  SHAPE_PRESET_CATALOG,
+  applyBooleanCutout,
+  autoPlaceComponentsInsideShape,
+  buildPresetBoardShape,
+  buildShapeFromPoints,
+  computeDimensionGuides,
+  deleteOutlineCutoutHole,
+  filterTracksInsideBoardShape,
+  hitTestBoardShapeElement,
+  insertOutlineVertexOnSegment,
+  isPointInBoardShape,
+  placeOrMoveComponentOnPcb,
+  resizeBoardShape,
+  smoothFreehandToOutline,
+  smoothPointsToCurveOutline,
+  toggleOutlineVertexCurve,
+  traceBoardShapePath,
+} from '@/modules/engineering-lab/pcb-engine/pcb-shape-studio';
 import { resolvePhysicalSpec } from '@/modules/engineering-lab/circuit-engine/component-physical-registry';
 import {
   Layers,
@@ -51,6 +74,16 @@ import {
   Check,
   Save,
   Upload,
+  Shapes,
+  Lock,
+  Unlock,
+  PenTool,
+  Spline,
+  Scissors,
+  PlusSquare,
+  Edit3,
+  Search,
+  MapPin,
 } from 'lucide-react';
 import { exportCanvasAsPng, exportCanvasAsJpg, exportCanvasAsPdf } from '@/modules/engineering-lab/export-engine/raster-export';
 import { toast } from 'sonner';
@@ -90,6 +123,32 @@ const GRID_SPACING_PRESETS = [
   { label: '2.54 mm (0.1")', value: 2.54 },
 ];
 
+/**
+ * Computes responsive fit scale and origin offsets so both 2D rendering
+ * and pointer coordinate hit-testing stay strictly 1:1 synchronized.
+ */
+function computePcbViewportMetrics(
+  canvasWidth: number,
+  canvasHeight: number,
+  boardWidthMm: number,
+  boardHeightMm: number,
+  zoomLevel: number,
+  panOffset: { x: number; y: number } = { x: 0, y: 0 }
+) {
+  const safeBoardW = Math.max(1, boardWidthMm);
+  const safeBoardH = Math.max(1, boardHeightMm);
+  const horizPadding = canvasWidth > 420 ? 120 : 80;
+  const vertPadding = canvasHeight > 320 ? 54 : 44;
+  const baseScale = Math.min(
+    Math.max(0.5, canvasWidth - horizPadding) / safeBoardW,
+    Math.max(0.5, canvasHeight - vertPadding) / safeBoardH
+  );
+  const scale = baseScale * zoomLevel;
+  const offsetX = (canvasWidth - safeBoardW * scale) / 2 + panOffset.x;
+  const offsetY = (canvasHeight - safeBoardH * scale) / 2 + panOffset.y;
+  return { baseScale, scale, offsetX, offsetY };
+}
+
 export function Pcb2dEditor({
   pcb,
   components = [],
@@ -102,6 +161,39 @@ export function Pcb2dEditor({
   onTriggerImport,
 }: Pcb2dEditorProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const canvasViewportRef = useRef<HTMLDivElement>(null);
+  const [canvasSize, setCanvasSize] = useState<{ width: number; height: number }>({
+    width: 850,
+    height: 560,
+  });
+
+  // Dynamically size #pcb-2d-canvas to fill the available viewport container without overflow
+  useEffect(() => {
+    const container = canvasViewportRef.current;
+    if (!container) return;
+
+    const updateSize = () => {
+      // Subtract 2px for the 1px canvas border so sizing never triggers ResizeObserver feedback loops
+      const nextWidth = Math.max(320, Math.floor(container.clientWidth) - 2);
+      const nextHeight = Math.max(240, Math.floor(container.clientHeight) - 2);
+      setCanvasSize((prev) =>
+        prev.width === nextWidth && prev.height === nextHeight
+          ? prev
+          : { width: nextWidth, height: nextHeight }
+      );
+    };
+
+    updateSize();
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const observer = new ResizeObserver(() => updateSize());
+      observer.observe(container);
+      return () => observer.disconnect();
+    }
+
+    window.addEventListener('resize', updateSize);
+    return () => window.removeEventListener('resize', updateSize);
+  }, []);
 
   // Board dimensions
   const [boardWidth, setBoardWidth] = useState(pcb.widthMm);
@@ -168,7 +260,26 @@ export function Pcb2dEditor({
   const [showLayerPanel, setShowLayerPanel] = useState<boolean>(false);
 
   // Sidebar / Inspector Active Tab
-  const [sidebarTab, setSidebarTab] = useState<'drc' | 'stackup' | 'inspector'>('drc');
+  const [sidebarTab, setSidebarTab] = useState<'drc' | 'stackup' | 'inspector' | 'studio'>('drc');
+  const [studioSection, setStudioSection] = useState<'shapes' | 'staging'>('shapes');
+  const [aspectLocked, setAspectLocked] = useState<boolean>(pcb.boardShape?.aspectLocked ?? true);
+  const [studioToolMode, setStudioToolMode] = useState<
+    'none' | 'polygon' | 'bezier' | 'freehand' | 'cutout_sub' | 'cutout_add' | 'edit_nodes' | 'place_component'
+  >('none');
+  const [booleanCutterKind, setBooleanCutterKind] = useState<'rect' | 'circle'>('rect');
+  const [draftPoints, setDraftPoints] = useState<PcbOutlinePoint[]>([]);
+  const [bezierDragAnchor, setBezierDragAnchor] = useState<{ x: number; y: number } | null>(null);
+  const [cutoutDragRect, setCutoutDragRect] = useState<{ x1: number; y1: number; x2: number; y2: number } | null>(null);
+  const [highlightedParamKey, setHighlightedParamKey] = useState<string | null>(null);
+  const [selectedVertexIdx, setSelectedVertexIdx] = useState<number | null>(null);
+  const [draggingVertexIdx, setDraggingVertexIdx] = useState<number | null>(null);
+  const [draggingControlIdx, setDraggingControlIdx] = useState<number | null>(null);
+  const [draggingControlWhich, setDraggingControlWhich] = useState<1 | 2>(1);
+  const [selectedSegmentIdx, setSelectedSegmentIdx] = useState<number | null>(null);
+  const [selectedHoleOutlineIdx, setSelectedHoleOutlineIdx] = useState<number | null>(null);
+  const [stagingSearch, setStagingSearch] = useState<string>('');
+  const [stagingSelectedCompId, setStagingSelectedCompId] = useState<string | null>(null);
+  const suppressNextClickRef = useRef<boolean>(false);
   const [drcViolations, setDrcViolations] = useState<DrcViolation[]>([]);
   const [highlightLocation, setHighlightLocation] = useState<{ x: number; y: number } | null>(null);
   const [pcbContextMenu, setPcbContextMenu] = useState<{
@@ -476,10 +587,421 @@ export function Pcb2dEditor({
     toast.success('Reset 4 corner M3 mounting holes to (5mm, 5mm) insets');
   }, [pcb, onUpdatePcb]);
 
+  // ------------------------------------------------------------------
+  // Phase 2: Shape Studio & Component Staging Isolated Helpers
+  // ------------------------------------------------------------------
+  const handleApplyBoardDimensions = useCallback(
+    (rawW: number, rawH: number, changedAxis?: 'w' | 'h') => {
+      const clampedW = Math.max(20, Math.min(300, Number(rawW) || 20));
+      const clampedH = Math.max(20, Math.min(300, Number(rawH) || 20));
+      let nextW = clampedW;
+      let nextH = clampedH;
+
+      if (aspectLocked && changedAxis) {
+        const ratio = pcb.boardShape?.aspectRatio || (pcb.widthMm / Math.max(1, pcb.heightMm));
+        if (changedAxis === 'w') {
+          nextH = Math.round(Math.max(20, Math.min(300, clampedW / ratio)) * 10) / 10;
+        } else {
+          nextW = Math.round(Math.max(20, Math.min(300, clampedH * ratio)) * 10) / 10;
+        }
+      }
+
+      setBoardWidth(nextW);
+      setBoardHeight(nextH);
+
+      if (onUpdatePcb) {
+        const baseHoles: PcbMountingHole[] =
+          pcb.mountingHoles && pcb.mountingHoles.length > 0
+            ? pcb.mountingHoles
+            : [
+                { id: 'mount_tl', xMm: 5.0, yMm: 5.0, x: 5.0, y: 5.0, drillMm: 3.2, outerMm: 6.0, diameterMm: 3.2 },
+                { id: 'mount_tr', xMm: pcb.widthMm - 5.0, yMm: 5.0, x: pcb.widthMm - 5.0, y: 5.0, drillMm: 3.2, outerMm: 6.0, diameterMm: 3.2 },
+                { id: 'mount_bl', xMm: 5.0, yMm: pcb.heightMm - 5.0, x: 5.0, y: pcb.heightMm - 5.0, drillMm: 3.2, outerMm: 6.0, diameterMm: 3.2 },
+                { id: 'mount_br', xMm: pcb.widthMm - 5.0, yMm: pcb.heightMm - 5.0, x: pcb.widthMm - 5.0, y: pcb.heightMm - 5.0, drillMm: 3.2, outerMm: 6.0, diameterMm: 3.2 },
+              ];
+        const updatedHoles: PcbMountingHole[] = baseHoles.map((h) => {
+          let nx = h.x ?? h.xMm ?? 5.0;
+          let ny = h.y ?? h.yMm ?? 5.0;
+          if (!h.isCustomMoved && (h.id === 'mount_tr' || h.id === 'mount_br' || h.id === 'm3_tr' || h.id === 'm3_br' || Math.abs(nx - (pcb.widthMm - 5.0)) < 1.5)) {
+            nx = nextW - 5.0;
+          }
+          if (!h.isCustomMoved && (h.id === 'mount_bl' || h.id === 'mount_br' || h.id === 'm3_bl' || h.id === 'm3_br' || Math.abs(ny - (pcb.heightMm - 5.0)) < 1.5)) {
+            ny = nextH - 5.0;
+          }
+          return { ...h, x: nx, xMm: nx, y: ny, yMm: ny };
+        });
+
+        const nextBoardShape = pcb.boardShape
+          ? resizeBoardShape(pcb.boardShape, pcb.widthMm, pcb.heightMm, nextW, nextH)
+          : undefined;
+
+        onUpdatePcb({
+          ...pcb,
+          widthMm: nextW,
+          heightMm: nextH,
+          mountingHoles: updatedHoles,
+          ...(nextBoardShape ? { boardShape: nextBoardShape } : {}),
+        });
+      } else if (onUpdateDimensions) {
+        onUpdateDimensions(nextW, nextH);
+      }
+    },
+    [aspectLocked, onUpdateDimensions, onUpdatePcb, pcb]
+  );
+
+  const handleSelectShapePreset = useCallback(
+    (presetId: PcbShapePresetId) => {
+      if (!onUpdatePcb) return;
+      if (presetId === 'rectangle') {
+        const rectShape = buildPresetBoardShape('rectangle', boardWidth, boardHeight, {}, aspectLocked);
+        onUpdatePcb({ ...pcb, boardShape: rectShape });
+        setStudioToolMode('none');
+        setSelectedVertexIdx(null);
+        setSelectedSegmentIdx(null);
+        toast.success('Applied Rectangle PCB outline');
+        return;
+      }
+      const nextShape = buildPresetBoardShape(presetId, boardWidth, boardHeight, undefined, aspectLocked);
+      onUpdatePcb({ ...pcb, boardShape: nextShape });
+      setStudioToolMode('none');
+      setDraftPoints([]);
+      setSelectedVertexIdx(null);
+      setSelectedSegmentIdx(null);
+      const label = SHAPE_PRESET_CATALOG.find((c) => c.id === presetId)?.label || presetId;
+      toast.success(`Applied ${label} board shape`);
+    },
+    [aspectLocked, boardHeight, boardWidth, onUpdatePcb, pcb]
+  );
+
+  const handleUpdateShapeParam = useCallback(
+    (key: keyof PcbShapeParams, value: number) => {
+      if (!onUpdatePcb) return;
+      const activePreset = pcb.boardShape?.preset && pcb.boardShape.preset !== 'custom'
+        ? pcb.boardShape.preset
+        : 'rounded_rect';
+      const nextParams: PcbShapeParams = {
+        ...(pcb.boardShape?.params || {}),
+        [key]: value,
+      };
+      if (key === 'innerRadiusMm') {
+        delete nextParams.ringThicknessMm;
+      } else if (key === 'ringThicknessMm') {
+        delete nextParams.innerRadiusMm;
+      }
+      const nextShape = buildPresetBoardShape(activePreset, boardWidth, boardHeight, nextParams, aspectLocked);
+      onUpdatePcb({ ...pcb, boardShape: nextShape });
+    },
+    [aspectLocked, boardHeight, boardWidth, onUpdatePcb, pcb]
+  );
+
+  const handleCommitDraftOutline = useCallback(
+    (pointsToCommit?: PcbOutlinePoint[]) => {
+      if (!onUpdatePcb) return;
+      const rawPts = pointsToCommit || draftPoints;
+      if (rawPts.length < 3) {
+        toast.info('Place at least 3 points to create a closed board outline');
+        return;
+      }
+      const pts =
+        studioToolMode === 'bezier'
+          ? smoothPointsToCurveOutline(rawPts, 0.24)
+          : rawPts;
+      const nextShape: PcbBoardShapeSpec = {
+        preset: 'custom',
+        params: pcb.boardShape?.params || {},
+        aspectLocked,
+        aspectRatio: Math.round((boardWidth / Math.max(1, boardHeight)) * 100) / 100,
+        outlinePoints: pts,
+        holes: pcb.boardShape?.holes,
+      };
+      onUpdatePcb({ ...pcb, boardShape: nextShape });
+      setDraftPoints([]);
+      setBezierDragAnchor(null);
+      setStudioToolMode('none');
+      toast.success(
+        studioToolMode === 'bezier'
+          ? `Closed smooth Curve/Arc outline (${pts.length} nodes)`
+          : `Closed custom board outline (${pts.length} nodes)`
+      );
+    },
+    [aspectLocked, boardHeight, boardWidth, draftPoints, onUpdatePcb, pcb, studioToolMode]
+  );
+
+  const handleResetToDefaultRectangle = useCallback(() => {
+    if (!onUpdatePcb) return;
+    const { boardShape: _removed, ...rest } = pcb;
+    onUpdatePcb(rest);
+    setStudioToolMode('none');
+    setDraftPoints([]);
+    setSelectedVertexIdx(null);
+    setSelectedSegmentIdx(null);
+    toast.info('Reset to default rectangular PCB outline');
+  }, [onUpdatePcb, pcb]);
+
+  const handleUpdateSegmentGeometry = useCallback(
+    (segIdx: number, nextLengthMm?: number, nextAngleDeg?: number) => {
+      if (!onUpdatePcb || !pcb.boardShape || pcb.boardShape.outlinePoints.length < 3) return;
+      const pts = pcb.boardShape.outlinePoints.map((p) => ({ ...p }));
+      const n = pts.length;
+      const p1 = pts[segIdx % n];
+      const nextIdx = (segIdx + 1) % n;
+      const p2 = pts[nextIdx];
+      const curDx = p2.x - p1.x;
+      const curDy = p2.y - p1.y;
+      const curLen = Math.max(0.5, Math.hypot(curDx, curDy));
+      const curAngle = (Math.atan2(curDy, curDx) * 180) / Math.PI;
+      const len = nextLengthMm !== undefined ? Math.max(0.5, Math.min(300, nextLengthMm)) : curLen;
+      const rad = (((nextAngleDeg !== undefined ? nextAngleDeg : curAngle)) * Math.PI) / 180;
+      pts[nextIdx] = {
+        ...p2,
+        x: Math.round(Math.max(0, Math.min(boardWidth, p1.x + len * Math.cos(rad))) * 100) / 100,
+        y: Math.round(Math.max(0, Math.min(boardHeight, p1.y + len * Math.sin(rad))) * 100) / 100,
+      };
+      onUpdatePcb({
+        ...pcb,
+        boardShape: { ...pcb.boardShape, preset: 'custom', outlinePoints: pts },
+      });
+    },
+    [boardHeight, boardWidth, onUpdatePcb, pcb]
+  );
+
+  const handleDeleteSelectedVertex = useCallback(() => {
+    if (!onUpdatePcb || !pcb.boardShape || selectedVertexIdx === null) return;
+    if (pcb.boardShape.outlinePoints.length <= 3) {
+      toast.info('A closed PCB outline requires at least 3 vertices');
+      return;
+    }
+    const nextPts = pcb.boardShape.outlinePoints.filter((_, idx) => idx !== selectedVertexIdx);
+    onUpdatePcb({
+      ...pcb,
+      boardShape: { ...pcb.boardShape, preset: 'custom', outlinePoints: nextPts },
+    });
+    setSelectedVertexIdx(null);
+    toast.success('Removed outline vertex');
+  }, [onUpdatePcb, pcb, selectedVertexIdx]);
+
+  const handleAutoPlaceInsideShape = useCallback(
+    (onlyOutside: boolean = false) => {
+      if (!onUpdatePcb) return;
+      const { nextPcb, placedCount, outsideRemaining } = autoPlaceComponentsInsideShape(
+        pcb,
+        components,
+        onlyOutside
+      );
+
+      let finalPcb = nextPcb;
+      if (wires.length > 0) {
+        const manualTracks = nextPcb.tracks.filter((t) => t.isManual);
+        const nonViaPads = nextPcb.pads.filter((p) => p.componentId !== 'VIA');
+        const { tracks: autoTracks, vias } = PcbAutoRouter.route(
+          nonViaPads,
+          wires,
+          nextPcb.widthMm,
+          nextPcb.heightMm,
+          { defaultSignalWidthMm: traceWidth, powerTrackWidthMm: Math.max(traceWidth * 2, 0.8) },
+          components
+        );
+        const inShapeAutoTracks = filterTracksInsideBoardShape(
+          autoTracks,
+          nextPcb.widthMm,
+          nextPcb.heightMm,
+          nextPcb.boardShape,
+          0.75
+        );
+        const inShapeVias = nextPcb.boardShape
+          ? vias.filter((v) =>
+              isPointInBoardShape(v.x, v.y, nextPcb.widthMm, nextPcb.heightMm, nextPcb.boardShape, 0.9)
+            )
+          : vias;
+        const combinedTracks = [...manualTracks, ...inShapeAutoTracks];
+        const combinedPads = [...nonViaPads, ...inShapeVias];
+        const drcFresh = DrcEngine.runChecks(
+          { ...nextPcb, pads: combinedPads, tracks: combinedTracks },
+          { wires }
+        );
+        setDrcViolations(drcFresh);
+        finalPcb = {
+          ...nextPcb,
+          pads: combinedPads,
+          tracks: combinedTracks,
+          drcErrors: drcFresh.map((v) => ({ id: v.id, message: v.message, severity: v.severity })),
+        };
+      } else {
+        const drcFresh = DrcEngine.runChecks(nextPcb, { wires });
+        setDrcViolations(drcFresh);
+        finalPcb = {
+          ...nextPcb,
+          drcErrors: drcFresh.map((v) => ({ id: v.id, message: v.message, severity: v.severity })),
+        };
+      }
+
+      onUpdatePcb(finalPcb);
+      if (outsideRemaining > 0) {
+        toast.warning(`Placed ${placedCount} component(s); ${outsideRemaining} need larger outline dimensions`);
+      } else {
+        toast.success(`Placed ${placedCount} component(s) cleanly inside active board shape`);
+      }
+    },
+    [components, onUpdatePcb, pcb, traceWidth, wires]
+  );
+
+  const stagingComponentsList = useMemo(() => {
+    const physicalSch = components.filter((c) => !isVirtualSchematicSymbol(c.type));
+    const schMap = new Map(physicalSch.map((c) => [c.id, c]));
+    const rows: {
+      componentId: string;
+      designator: string;
+      label: string;
+      value: string;
+      footprint: string;
+      x?: number;
+      y?: number;
+      isPlaced: boolean;
+      isInside: boolean;
+      schComp?: CircuitComponent;
+    }[] = [];
+
+    const seen = new Set<string>();
+    (pcb.components || []).forEach((pc) => {
+      if (isVirtualSchematicSymbol(pc.type)) return;
+      seen.add(pc.componentId);
+      const spec = resolvePhysicalSpec(pc.type, pc.footprint);
+      const checkMargin = Math.max(1.5, Math.min(spec.bodyDimensionsMm?.width || 8, spec.bodyDimensionsMm?.depth || 6) * 0.25);
+      const inside = isPointInBoardShape(
+        pc.x,
+        pc.y,
+        pcb.widthMm,
+        pcb.heightMm,
+        pcb.boardShape,
+        checkMargin
+      );
+      rows.push({
+        componentId: pc.componentId,
+        designator: pc.designator || pc.label,
+        label: pc.label,
+        value: pc.value || '',
+        footprint: pc.footprint || '',
+        x: pc.x,
+        y: pc.y,
+        isPlaced: true,
+        isInside: inside,
+        schComp: schMap.get(pc.componentId),
+      });
+    });
+
+    physicalSch.forEach((sc) => {
+      if (seen.has(sc.id)) return;
+      rows.push({
+        componentId: sc.id,
+        designator: sc.designator || sc.label,
+        label: sc.label,
+        value: sc.value || '',
+        footprint: sc.footprint || '',
+        isPlaced: false,
+        isInside: false,
+        schComp: sc,
+      });
+    });
+
+    const q = stagingSearch.trim().toLowerCase();
+    if (!q) return rows;
+    return rows.filter(
+      (r) =>
+        r.designator.toLowerCase().includes(q) ||
+        r.label.toLowerCase().includes(q) ||
+        r.value.toLowerCase().includes(q) ||
+        r.footprint.toLowerCase().includes(q)
+    );
+  }, [components, pcb.boardShape, pcb.components, pcb.heightMm, pcb.widthMm, stagingSearch]);
+
+  const handleCancelStudioTool = useCallback(() => {
+    setStudioToolMode('none');
+    setDraftPoints([]);
+    setCutoutDragRect(null);
+    setBezierDragAnchor(null);
+    setDraggingVertexIdx(null);
+    setDraggingControlIdx(null);
+    setSelectedVertexIdx(null);
+    setSelectedSegmentIdx(null);
+    setSelectedHoleOutlineIdx(null);
+  }, []);
+
+  const activateStudioTool = useCallback(
+    (
+      mode: 'polygon' | 'bezier' | 'freehand' | 'cutout_sub' | 'cutout_add' | 'edit_nodes' | 'place_component'
+    ) => {
+      setDraftPoints([]);
+      setCutoutDragRect(null);
+      setBezierDragAnchor(null);
+      setDraggingVertexIdx(null);
+      setDraggingControlIdx(null);
+      setSelectedVertexIdx(null);
+      setSelectedSegmentIdx(null);
+      setSelectedHoleOutlineIdx(null);
+      // Guard against accidental track/pad/hole deletion or routing collision while Shape Studio tool is active
+      setRoutingStartPad(null);
+      setSelectedTrackId(null);
+      setSelectedPadId(null);
+      setSelectedTextId(null);
+      setSelectedHoleId(null);
+      setStudioToolMode((prev) => (prev === mode ? 'none' : mode));
+    },
+    []
+  );
+
+  const handleInsertVertexOnSegment = useCallback(
+    (segIdx: number) => {
+      if (!onUpdatePcb || !pcb.boardShape) return;
+      const { nextShape, insertedIdx } = insertOutlineVertexOnSegment(pcb.boardShape, segIdx);
+      onUpdatePcb({ ...pcb, boardShape: nextShape });
+      setSelectedVertexIdx(insertedIdx);
+      setSelectedSegmentIdx(null);
+      toast.success(`Inserted outline node #${insertedIdx + 1}`);
+    },
+    [onUpdatePcb, pcb]
+  );
+
+  const handleToggleSelectedVertexCurve = useCallback(() => {
+    if (!onUpdatePcb || !pcb.boardShape || selectedVertexIdx === null) return;
+    const nextShape = toggleOutlineVertexCurve(pcb.boardShape, selectedVertexIdx, boardWidth, boardHeight);
+    onUpdatePcb({ ...pcb, boardShape: nextShape });
+    const pt = nextShape.outlinePoints[selectedVertexIdx];
+    toast.info(pt?.cx !== undefined ? 'Enabled Bezier curve handle on node' : 'Converted segment to straight line');
+  }, [boardHeight, boardWidth, onUpdatePcb, pcb, selectedVertexIdx]);
+
+  const handleUpdateSelectedVertexCoord = useCallback(
+    (axis: 'x' | 'y', val: number) => {
+      if (!onUpdatePcb || !pcb.boardShape || selectedVertexIdx === null || !Number.isFinite(val)) return;
+      const clamped = Math.round(Math.max(0, Math.min(axis === 'x' ? boardWidth : boardHeight, val)) * 100) / 100;
+      const nextPts = pcb.boardShape.outlinePoints.map((pt, idx) =>
+        idx === selectedVertexIdx ? { ...pt, [axis]: clamped } : pt
+      );
+      onUpdatePcb({
+        ...pcb,
+        boardShape: { ...pcb.boardShape, preset: 'custom', outlinePoints: nextPts },
+      });
+    },
+    [boardHeight, boardWidth, onUpdatePcb, pcb, selectedVertexIdx]
+  );
+
+  const handleDeleteSelectedHoleOutline = useCallback(() => {
+    if (!onUpdatePcb || !pcb.boardShape || selectedHoleOutlineIdx === null) return;
+    const nextShape = deleteOutlineCutoutHole(pcb.boardShape, selectedHoleOutlineIdx);
+    onUpdatePcb({ ...pcb, boardShape: nextShape });
+    setSelectedHoleOutlineIdx(null);
+    toast.success('Deleted selected board cutout');
+  }, [onUpdatePcb, pcb, selectedHoleOutlineIdx]);
+
   // Keyboard shortcut listener
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLTextAreaElement ||
+        e.target instanceof HTMLSelectElement
+      ) {
+        return;
+      }
 
       if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z')) {
         e.preventDefault();
@@ -495,7 +1017,26 @@ export function Pcb2dEditor({
         return;
       }
 
+      if (e.key === 'Enter' && (studioToolMode === 'polygon' || studioToolMode === 'bezier') && draftPoints.length >= 3) {
+        e.preventDefault();
+        handleCommitDraftOutline();
+        return;
+      }
+
       if (e.key === 'Delete' || e.key === 'Backspace') {
+        if (studioToolMode === 'edit_nodes') {
+          if (selectedVertexIdx !== null) {
+            e.preventDefault();
+            handleDeleteSelectedVertex();
+          } else if (selectedHoleOutlineIdx !== null) {
+            e.preventDefault();
+            handleDeleteSelectedHoleOutline();
+          }
+          return;
+        }
+        if (studioToolMode !== 'none') {
+          return;
+        }
         if (selectedTextId && onUpdatePcb) {
           e.preventDefault();
           handleDeleteSelectedText();
@@ -510,6 +1051,12 @@ export function Pcb2dEditor({
           handleDeleteSelectedHole();
         }
       } else if (e.key === 'Escape') {
+        if (studioToolMode !== 'none') {
+          e.preventDefault();
+          handleCancelStudioTool();
+          return;
+        }
+        handleCancelStudioTool();
         setRoutingStartPad(null);
         setSelectedTrackId(null);
         setSelectedPadId(null);
@@ -523,6 +1070,9 @@ export function Pcb2dEditor({
         setToolMode('select');
         setIsExportMenuOpen(false);
         setPcbContextMenu(null);
+      } else if (studioToolMode !== 'none') {
+        // Prevent single-letter canvas hotkeys from colliding with active Shape Studio tools
+        return;
       } else if (e.key === 'r' || e.key === 'R') {
         if (selectedTextId && onUpdatePcb) {
           e.preventDefault();
@@ -576,6 +1126,14 @@ export function Pcb2dEditor({
     handleInsertPlatedVia,
     handleUndo,
     handleRedo,
+    studioToolMode,
+    draftPoints,
+    selectedVertexIdx,
+    selectedHoleOutlineIdx,
+    handleCommitDraftOutline,
+    handleDeleteSelectedVertex,
+    handleDeleteSelectedHoleOutline,
+    handleCancelStudioTool,
   ]);
 
   // Dismiss PCB Layout right-click menu cleanly when clicking anywhere else on console/viewport
@@ -630,13 +1188,17 @@ export function Pcb2dEditor({
   // Courtyard-Aware Zero-Overlap Auto-Placement & Dynamic Board Auto-Sizing
   const handleAutoPlace = useCallback(() => {
     if (!onUpdatePcb) return;
+    if (pcb.boardShape && pcb.boardShape.outlinePoints.length >= 3) {
+      handleAutoPlaceInsideShape(false);
+      return;
+    }
     const newPcb = PcbGenerator.generatePcbFromSchematic(components, wires);
     onUpdatePcb(newPcb);
     if (onUpdateDimensions) {
       onUpdateDimensions(newPcb.widthMm, newPcb.heightMm);
     }
     toast.success(`Auto-placed ${newPcb.components?.length || 0} components (${newPcb.widthMm}×${newPcb.heightMm}mm board)`);
-  }, [components, wires, onUpdatePcb, onUpdateDimensions]);
+  }, [components, handleAutoPlaceInsideShape, onUpdateDimensions, onUpdatePcb, pcb.boardShape, wires]);
 
   // Clear all tracks
   const handleClearAllTraces = () => {
@@ -712,10 +1274,13 @@ export function Pcb2dEditor({
     ctx.save();
     ctx.translate(panOffset.x, panOffset.y);
 
-    const baseScale = Math.min((width - 90) / pcb.widthMm, (height - 90) / pcb.heightMm);
-    const scale = baseScale * zoomLevel;
-    const offsetX = (width - pcb.widthMm * scale) / 2;
-    const offsetY = (height - pcb.heightMm * scale) / 2;
+    const { scale, offsetX, offsetY } = computePcbViewportMetrics(
+      width,
+      height,
+      pcb.widthMm,
+      pcb.heightMm,
+      zoomLevel
+    );
 
     // EDA background grid
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
@@ -736,20 +1301,33 @@ export function Pcb2dEditor({
       }
     }
 
-    // 1. Draw FR4 Board Substrate (Dark EDA Substrate)
+    // 1. Draw FR4 Board Substrate (Custom Shape Studio outline or default rectangle)
     ctx.fillStyle = '#0B1117';
     ctx.strokeStyle = '#047857';
     ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.roundRect(offsetX, offsetY, pcb.widthMm * scale, pcb.heightMm * scale, 8 * zoomLevel);
-    ctx.fill();
-    ctx.stroke();
+    const hasCustomBoardShape = Boolean(pcb.boardShape && pcb.boardShape.outlinePoints.length >= 3);
+    if (hasCustomBoardShape && pcb.boardShape) {
+      traceBoardShapePath(ctx, pcb.boardShape, offsetX, offsetY, scale);
+      ctx.fill('evenodd');
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.roundRect(offsetX, offsetY, pcb.widthMm * scale, pcb.heightMm * scale, 8 * zoomLevel);
+      ctx.fill();
+      ctx.stroke();
+    }
 
     // 1.1 Ground Pour / GND Plane (KiCad / Altium Professional 2-Layer Standard)
     // Strictly beneath signal tracks, with isolation clearance around non-GND pads/vias and traces.
     if (visibleLayers.copperPour && gndPourLayer !== 'off') {
       const margin = 1.8 * scale;
       const isBottomGnd = gndPourLayer === 'bottom_copper';
+
+      ctx.save();
+      if (hasCustomBoardShape && pcb.boardShape) {
+        traceBoardShapePath(ctx, pcb.boardShape, offsetX, offsetY, scale);
+        ctx.clip('evenodd');
+      }
 
       // Subtle translucent ground pour plane (B.Cu blue or F.Cu red)
       ctx.fillStyle = isBottomGnd ? 'rgba(37, 99, 235, 0.22)' : 'rgba(239, 68, 68, 0.18)';
@@ -789,6 +1367,8 @@ export function Pcb2dEditor({
           ctx.lineTo(offsetX + t.to.x * scale, offsetY + t.to.y * scale);
           ctx.stroke();
         });
+
+      ctx.restore();
 
       // Silkscreen / Copper zone indicator in top-left corner
       ctx.fillStyle = isBottomGnd ? 'rgba(59, 130, 246, 0.85)' : 'rgba(239, 68, 68, 0.85)';
@@ -1284,6 +1864,314 @@ export function Pcb2dEditor({
       ctx.fill();
     }
 
+    // 11. Shape Studio Live Dimension Guides & Interactive Drawing/Node/Staging Overlays
+    if (pcb.boardShape || sidebarTab === 'studio') {
+      const guides = computeDimensionGuides(pcb.widthMm, pcb.heightMm, pcb.boardShape);
+      guides.forEach((g) => {
+        const isHot = highlightedParamKey === g.paramKey;
+        const gx1 = offsetX + g.from.x * scale;
+        const gy1 = offsetY + g.from.y * scale;
+        const gx2 = offsetX + g.to.x * scale;
+        const gy2 = offsetY + g.to.y * scale;
+
+        ctx.save();
+        ctx.strokeStyle = isHot ? '#F59E0B' : 'rgba(34, 211, 238, 0.72)';
+        ctx.lineWidth = isHot ? 2.5 : 1.25;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(gx1, gy1);
+        ctx.lineTo(gx2, gy2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        [
+          { x: gx1, y: gy1 },
+          { x: gx2, y: gy2 },
+        ].forEach((endPt) => {
+          ctx.fillStyle = isHot ? '#F59E0B' : '#22D3EE';
+          ctx.beginPath();
+          ctx.arc(endPt.x, endPt.y, isHot ? 3.5 : 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        const midX = (gx1 + gx2) / 2;
+        const midY = (gy1 + gy2) / 2;
+        ctx.font = 'bold 9px monospace';
+        const textW = ctx.measureText(g.label).width + 8;
+        ctx.fillStyle = isHot ? 'rgba(120, 53, 15, 0.92)' : 'rgba(11, 21, 40, 0.88)';
+        ctx.strokeStyle = isHot ? '#F59E0B' : '#0891B2';
+        ctx.fillRect(midX - textW / 2, midY - 8, textW, 15);
+        ctx.strokeRect(midX - textW / 2, midY - 8, textW, 15);
+        ctx.fillStyle = isHot ? '#FDE68A' : '#67E8F9';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(g.label, midX, midY);
+        ctx.restore();
+      });
+    }
+
+    // Polygon / Bezier / Freehand Live Draft
+    if (
+      (studioToolMode === 'polygon' || studioToolMode === 'bezier' || studioToolMode === 'freehand') &&
+      draftPoints.length > 0
+    ) {
+      const renderDraftPts =
+        studioToolMode === 'bezier' && draftPoints.length >= 3
+          ? smoothPointsToCurveOutline(draftPoints, 0.24)
+          : draftPoints;
+      ctx.save();
+      ctx.strokeStyle = studioToolMode === 'freehand' ? '#A78BFA' : studioToolMode === 'bezier' ? '#2DD4BF' : '#38BDF8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(offsetX + renderDraftPts[0].x * scale, offsetY + renderDraftPts[0].y * scale);
+      for (let i = 1; i < renderDraftPts.length; i++) {
+        const pt = renderDraftPts[i];
+        const px = offsetX + pt.x * scale;
+        const py = offsetY + pt.y * scale;
+        if (pt.cx !== undefined && pt.cy !== undefined && pt.cx2 !== undefined && pt.cy2 !== undefined) {
+          ctx.bezierCurveTo(
+            offsetX + pt.cx * scale,
+            offsetY + pt.cy * scale,
+            offsetX + pt.cx2 * scale,
+            offsetY + pt.cy2 * scale,
+            px,
+            py
+          );
+        } else if (pt.cx !== undefined && pt.cy !== undefined) {
+          ctx.quadraticCurveTo(offsetX + pt.cx * scale, offsetY + pt.cy * scale, px, py);
+        } else {
+          ctx.lineTo(px, py);
+        }
+      }
+      ctx.stroke();
+
+      if ((studioToolMode === 'polygon' || studioToolMode === 'bezier') && mouseCoord) {
+        const last = draftPoints[draftPoints.length - 1];
+        const curX = snapCoord(mouseCoord.mmX);
+        const curY = snapCoord(mouseCoord.mmY);
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = studioToolMode === 'bezier' ? '#2DD4BF' : '#22D3EE';
+        ctx.beginPath();
+        ctx.moveTo(offsetX + last.x * scale, offsetY + last.y * scale);
+        if (studioToolMode === 'bezier' && bezierDragAnchor) {
+          const ctrlX = 2 * bezierDragAnchor.x - curX;
+          const ctrlY = 2 * bezierDragAnchor.y - curY;
+          ctx.quadraticCurveTo(
+            offsetX + ctrlX * scale,
+            offsetY + ctrlY * scale,
+            offsetX + bezierDragAnchor.x * scale,
+            offsetY + bezierDragAnchor.y * scale
+          );
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.strokeStyle = '#FACC15';
+          ctx.lineWidth = 1.25;
+          ctx.beginPath();
+          ctx.moveTo(offsetX + ctrlX * scale, offsetY + ctrlY * scale);
+          ctx.lineTo(offsetX + curX * scale, offsetY + curY * scale);
+          ctx.stroke();
+          ctx.fillStyle = '#FACC15';
+          ctx.fillRect(offsetX + ctrlX * scale - 3, offsetY + ctrlY * scale - 3, 6, 6);
+        } else if (studioToolMode === 'bezier') {
+          const prevRef = draftPoints.length >= 2 ? draftPoints[draftPoints.length - 2] : last;
+          const mx = (last.x + curX) / 2 + (curY - prevRef.y) * 0.14;
+          const my = (last.y + curY) / 2 - (curX - prevRef.x) * 0.14;
+          ctx.quadraticCurveTo(offsetX + mx * scale, offsetY + my * scale, offsetX + curX * scale, offsetY + curY * scale);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        } else {
+          ctx.lineTo(offsetX + curX * scale, offsetY + curY * scale);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        const segLen = Math.hypot(curX - last.x, curY - last.y);
+        const segDeg = Math.round((Math.atan2(curY - last.y, curX - last.x) * 180) / Math.PI);
+        ctx.fillStyle = '#0F172A';
+        ctx.fillRect(offsetX + curX * scale + 8, offsetY + curY * scale - 18, 86, 15);
+        ctx.fillStyle = '#67E8F9';
+        ctx.font = 'bold 9px monospace';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`${segLen.toFixed(1)}mm ${segDeg}°`, offsetX + curX * scale + 11, offsetY + curY * scale - 10);
+
+        if (draftPoints.length >= 3 && Math.hypot(curX - draftPoints[0].x, curY - draftPoints[0].y) < 3.0) {
+          ctx.strokeStyle = '#10B981';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(offsetX + draftPoints[0].x * scale, offsetY + draftPoints[0].y * scale, 8, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+
+      if (studioToolMode !== 'freehand') {
+        draftPoints.forEach((pt, idx) => {
+          ctx.fillStyle = idx === 0 ? '#10B981' : '#38BDF8';
+          ctx.beginPath();
+          ctx.arc(offsetX + pt.x * scale, offsetY + pt.y * scale, idx === 0 ? 5 : 4, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+      ctx.restore();
+    }
+
+    // Boolean Cutout / Add Marquee Preview
+    if ((studioToolMode === 'cutout_sub' || studioToolMode === 'cutout_add') && cutoutDragRect) {
+      const rx1 = offsetX + Math.min(cutoutDragRect.x1, cutoutDragRect.x2) * scale;
+      const ry1 = offsetY + Math.min(cutoutDragRect.y1, cutoutDragRect.y2) * scale;
+      const rw = Math.abs(cutoutDragRect.x2 - cutoutDragRect.x1) * scale;
+      const rh = Math.abs(cutoutDragRect.y2 - cutoutDragRect.y1) * scale;
+      ctx.save();
+      ctx.fillStyle = studioToolMode === 'cutout_sub' ? 'rgba(244, 63, 94, 0.25)' : 'rgba(16, 185, 129, 0.25)';
+      ctx.strokeStyle = studioToolMode === 'cutout_sub' ? '#F43F5E' : '#10B981';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      if (booleanCutterKind === 'circle') {
+        ctx.beginPath();
+        ctx.ellipse(rx1 + rw / 2, ry1 + rh / 2, Math.max(2, rw / 2), Math.max(2, rh / 2), 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.fillRect(rx1, ry1, rw, rh);
+        ctx.strokeRect(rx1, ry1, rw, rh);
+      }
+      ctx.restore();
+    }
+
+    // Interactive Vertex / Node, Cutout Hole & Segment Editing Handles
+    if (studioToolMode === 'edit_nodes' && pcb.boardShape?.outlinePoints) {
+      const pts = pcb.boardShape.outlinePoints;
+      const n = pts.length;
+      ctx.save();
+
+      // Highlight cutout holes for selection / safe delete
+      if (pcb.boardShape.holes && pcb.boardShape.holes.length > 0) {
+        pcb.boardShape.holes.forEach((holePts, hIdx) => {
+          if (holePts.length < 3) return;
+          const isSelHole = selectedHoleOutlineIdx === hIdx;
+          ctx.strokeStyle = isSelHole ? '#F43F5E' : 'rgba(251, 113, 133, 0.6)';
+          ctx.lineWidth = isSelHole ? 3 : 1.5;
+          ctx.beginPath();
+          ctx.moveTo(offsetX + holePts[0].x * scale, offsetY + holePts[0].y * scale);
+          for (let i = 1; i < holePts.length; i++) {
+            ctx.lineTo(offsetX + holePts[i].x * scale, offsetY + holePts[i].y * scale);
+          }
+          ctx.closePath();
+          ctx.stroke();
+        });
+      }
+
+      if (selectedSegmentIdx !== null && n >= 2) {
+        const p1 = pts[selectedSegmentIdx % n];
+        const p2 = pts[(selectedSegmentIdx + 1) % n];
+        ctx.strokeStyle = '#F59E0B';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(offsetX + p1.x * scale, offsetY + p1.y * scale);
+        ctx.lineTo(offsetX + p2.x * scale, offsetY + p2.y * scale);
+        ctx.stroke();
+
+        const segLen = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+        const segDeg = Math.round((Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180) / Math.PI);
+        const mx = offsetX + ((p1.x + p2.x) / 2) * scale;
+        const my = offsetY + ((p1.y + p2.y) / 2) * scale - 14;
+        const label = `${segLen.toFixed(1)}mm · ${segDeg}°`;
+        ctx.font = 'bold 9px monospace';
+        const tw = ctx.measureText(label).width + 10;
+        ctx.fillStyle = 'rgba(120, 53, 15, 0.94)';
+        ctx.strokeStyle = '#F59E0B';
+        ctx.lineWidth = 1;
+        ctx.fillRect(mx - tw / 2, my - 8, tw, 15);
+        ctx.strokeRect(mx - tw / 2, my - 8, tw, 15);
+        ctx.fillStyle = '#FDE68A';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, mx, my);
+      }
+
+      // Segment midpoint (+) handles for inserting new vertices
+      if (n >= 3 && n <= 40) {
+        for (let i = 0; i < n; i++) {
+          const p1 = pts[i];
+          const p2 = pts[(i + 1) % n];
+          if (Math.hypot(p2.x - p1.x, p2.y - p1.y) < 3.5) continue;
+          const mx = offsetX + ((p1.x + p2.x) / 2) * scale;
+          const my = offsetY + ((p1.y + p2.y) / 2) * scale;
+          ctx.fillStyle = '#0F172A';
+          ctx.strokeStyle = '#22D3EE';
+          ctx.lineWidth = 1.25;
+          ctx.beginPath();
+          ctx.arc(mx, my, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
+
+      pts.forEach((pt, idx) => {
+        const px = offsetX + pt.x * scale;
+        const py = offsetY + pt.y * scale;
+        const prevPt = pts[(idx - 1 + n) % n];
+        if (pt.cx !== undefined && pt.cy !== undefined) {
+          const cxp = offsetX + pt.cx * scale;
+          const cyp = offsetY + pt.cy * scale;
+          ctx.strokeStyle = 'rgba(250, 204, 21, 0.7)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(offsetX + prevPt.x * scale, offsetY + prevPt.y * scale);
+          ctx.lineTo(cxp, cyp);
+          ctx.stroke();
+          ctx.fillStyle = '#FACC15';
+          ctx.fillRect(cxp - 3.5, cyp - 3.5, 7, 7);
+        }
+        if (pt.cx2 !== undefined && pt.cy2 !== undefined) {
+          const cx2p = offsetX + pt.cx2 * scale;
+          const cy2p = offsetY + pt.cy2 * scale;
+          ctx.strokeStyle = 'rgba(250, 204, 21, 0.7)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(cx2p, cy2p);
+          ctx.stroke();
+          ctx.fillStyle = '#F59E0B';
+          ctx.fillRect(cx2p - 3.5, cy2p - 3.5, 7, 7);
+        }
+        ctx.fillStyle = idx === selectedVertexIdx ? '#F59E0B' : '#38BDF8';
+        ctx.strokeStyle = '#0F172A';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(px, py, idx === selectedVertexIdx ? 5.5 : 4.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    // Staged Component Ghost Preview during place_component mode
+    if (studioToolMode === 'place_component' && stagingSelectedCompId && mouseCoord) {
+      const gxMm = snapCoord(mouseCoord.mmX);
+      const gyMm = snapCoord(mouseCoord.mmY);
+      const stagedItem = stagingComponentsList.find((item) => item.componentId === stagingSelectedCompId);
+      const spec = resolvePhysicalSpec(stagedItem?.schComp?.type || 'RESISTOR', stagedItem?.footprint);
+      const cw = Math.max(spec.courtyardMm?.width || spec.bodyDimensionsMm?.width || 10, 8);
+      const cd = Math.max(spec.courtyardMm?.depth || spec.bodyDimensionsMm?.depth || 8, 6);
+      const valid = isPointInBoardShape(gxMm, gyMm, pcb.widthMm, pcb.heightMm, pcb.boardShape, Math.min(cw, cd) * 0.25);
+
+      ctx.save();
+      ctx.fillStyle = valid ? 'rgba(16, 185, 129, 0.22)' : 'rgba(244, 63, 94, 0.25)';
+      ctx.strokeStyle = valid ? '#10B981' : '#F43F5E';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 3]);
+      ctx.fillRect(offsetX + (gxMm - cw / 2) * scale, offsetY + (gyMm - cd / 2) * scale, cw * scale, cd * scale);
+      ctx.strokeRect(offsetX + (gxMm - cw / 2) * scale, offsetY + (gyMm - cd / 2) * scale, cw * scale, cd * scale);
+      ctx.setLineDash([]);
+      ctx.fillStyle = valid ? '#34D399' : '#FB7185';
+      ctx.font = 'bold 9px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(stagedItem?.designator || 'PLACE', offsetX + gxMm * scale, offsetY + gyMm * scale);
+      ctx.restore();
+    }
+
     ctx.restore();
   }, [
     pcb,
@@ -1304,6 +2192,20 @@ export function Pcb2dEditor({
     gridSpacingMm,
     drcViolations,
     gndPourLayer,
+    canvasSize,
+    sidebarTab,
+    studioToolMode,
+    draftPoints,
+    bezierDragAnchor,
+    cutoutDragRect,
+    highlightedParamKey,
+    selectedVertexIdx,
+    selectedSegmentIdx,
+    selectedHoleOutlineIdx,
+    stagingSelectedCompId,
+    stagingComponentsList,
+    booleanCutterKind,
+    snapCoord,
   ]);
 
   // ----------------------------------------------------
@@ -1320,10 +2222,14 @@ export function Pcb2dEditor({
     const canvasX = (e.clientX - rect.left) * (canvas.width / rect.width);
     const canvasY = (e.clientY - rect.top) * (canvas.height / rect.height);
 
-    const baseScale = Math.min((canvas.width - 90) / pcb.widthMm, (canvas.height - 90) / pcb.heightMm);
-    const scale = baseScale * zoomLevel;
-    const offsetX = (canvas.width - pcb.widthMm * scale) / 2 + panOffset.x;
-    const offsetY = (canvas.height - pcb.heightMm * scale) / 2 + panOffset.y;
+    const { scale, offsetX, offsetY } = computePcbViewportMetrics(
+      canvas.width,
+      canvas.height,
+      pcb.widthMm,
+      pcb.heightMm,
+      zoomLevel,
+      panOffset
+    );
 
     const mmX = (canvasX - offsetX) / scale;
     const mmY = (canvasY - offsetY) / scale;
@@ -1413,6 +2319,43 @@ export function Pcb2dEditor({
         y: coords.canvasY - panStart.y,
       });
       return;
+    }
+
+    // Shape Studio interactive drawing / node editing moves (isolated when studioToolMode !== 'none')
+    if (studioToolMode === 'freehand' && draftPoints.length > 0) {
+      const last = draftPoints[draftPoints.length - 1];
+      if (Math.hypot(coords.mmX - last.x, coords.mmY - last.y) >= 0.8) {
+        setDraftPoints((prev) => [...prev, { x: coords.mmX, y: coords.mmY }]);
+      }
+      return;
+    }
+    if ((studioToolMode === 'cutout_sub' || studioToolMode === 'cutout_add') && cutoutDragRect) {
+      setCutoutDragRect((prev) =>
+        prev ? { ...prev, x2: snapCoord(coords.mmX), y2: snapCoord(coords.mmY) } : null
+      );
+      return;
+    }
+    if (studioToolMode === 'edit_nodes' && pcb.boardShape && onUpdatePcb) {
+      if (draggingControlIdx !== null && pcb.boardShape.outlinePoints[draggingControlIdx]) {
+        const nextPts = pcb.boardShape.outlinePoints.map((pt, idx) =>
+          idx === draggingControlIdx
+            ? draggingControlWhich === 2
+              ? { ...pt, cx2: snapCoord(coords.mmX), cy2: snapCoord(coords.mmY) }
+              : { ...pt, cx: snapCoord(coords.mmX), cy: snapCoord(coords.mmY) }
+            : pt
+        );
+        onUpdatePcb({ ...pcb, boardShape: { ...pcb.boardShape, preset: 'custom', outlinePoints: nextPts } });
+        return;
+      }
+      if (draggingVertexIdx !== null && pcb.boardShape.outlinePoints[draggingVertexIdx]) {
+        const nx = Math.max(0, Math.min(pcb.widthMm, snapCoord(coords.mmX)));
+        const ny = Math.max(0, Math.min(pcb.heightMm, snapCoord(coords.mmY)));
+        const nextPts = pcb.boardShape.outlinePoints.map((pt, idx) =>
+          idx === draggingVertexIdx ? { ...pt, x: nx, y: ny } : pt
+        );
+        onUpdatePcb({ ...pcb, boardShape: { ...pcb.boardShape, preset: 'custom', outlinePoints: nextPts } });
+        return;
+      }
     }
 
     // Live M3 Mounting Hole Dragging
@@ -1515,6 +2458,117 @@ export function Pcb2dEditor({
     if (!coords) return;
     const { mmX, mmY } = coords;
 
+    // Shape Studio tool mouseDown capture
+    if (studioToolMode === 'freehand') {
+      setDraftPoints([{ x: mmX, y: mmY }]);
+      return;
+    }
+    if (studioToolMode === 'cutout_sub' || studioToolMode === 'cutout_add') {
+      const sx = snapCoord(mmX);
+      const sy = snapCoord(mmY);
+      setCutoutDragRect({ x1: sx, y1: sy, x2: sx, y2: sy });
+      return;
+    }
+    if (studioToolMode === 'bezier') {
+      const sx = snapCoord(mmX);
+      const sy = snapCoord(mmY);
+      if (draftPoints.length >= 3 && Math.hypot(sx - draftPoints[0].x, sy - draftPoints[0].y) < 3.0) {
+        handleCommitDraftOutline();
+        return;
+      }
+      setBezierDragAnchor({ x: sx, y: sy });
+      return;
+    }
+    if (studioToolMode === 'edit_nodes' && pcb.boardShape?.outlinePoints) {
+      const hit = hitTestBoardShapeElement(pcb.boardShape, mmX, mmY, 2.6);
+      if (hit?.kind === 'control') {
+        setDraggingControlIdx(hit.vertexIdx);
+        setDraggingControlWhich(hit.controlWhich);
+        setSelectedVertexIdx(hit.vertexIdx);
+        setSelectedHoleOutlineIdx(null);
+        return;
+      }
+      if (hit?.kind === 'vertex') {
+        setDraggingVertexIdx(hit.vertexIdx);
+        setSelectedVertexIdx(hit.vertexIdx);
+        setSelectedHoleOutlineIdx(null);
+        return;
+      }
+      if (hit?.kind === 'midpoint' && onUpdatePcb) {
+        const { nextShape, insertedIdx } = insertOutlineVertexOnSegment(pcb.boardShape, hit.segIdx);
+        onUpdatePcb({ ...pcb, boardShape: nextShape });
+        setSelectedVertexIdx(insertedIdx);
+        setDraggingVertexIdx(insertedIdx);
+        setSelectedSegmentIdx(null);
+        setSelectedHoleOutlineIdx(null);
+        return;
+      }
+      if (hit?.kind === 'segment') {
+        setSelectedSegmentIdx(hit.segIdx);
+        setSelectedVertexIdx(null);
+        setSelectedHoleOutlineIdx(null);
+        return;
+      }
+      if (hit?.kind === 'hole') {
+        setSelectedHoleOutlineIdx(hit.holeIdx);
+        setSelectedVertexIdx(null);
+        setSelectedSegmentIdx(null);
+        return;
+      }
+
+      setSelectedVertexIdx(null);
+      setSelectedSegmentIdx(null);
+      setSelectedHoleOutlineIdx(null);
+      return;
+    }
+    if (studioToolMode === 'polygon' || studioToolMode === 'place_component') {
+      return;
+    }
+
+    // Direct canvas shape/node/edge/cutout selection when browsing Shape Studio
+    if (
+      sidebarTab === 'studio' &&
+      studioToolMode === 'none' &&
+      toolMode === 'select' &&
+      !routingStartPad &&
+      pcb.boardShape?.outlinePoints
+    ) {
+      const hit = hitTestBoardShapeElement(pcb.boardShape, mmX, mmY, 2.5);
+      if (hit) {
+        setStudioToolMode('edit_nodes');
+        setSelectedTrackId(null);
+        setSelectedPadId(null);
+        setSelectedTextId(null);
+        setSelectedHoleId(null);
+        if (hit.kind === 'control') {
+          setDraggingControlIdx(hit.vertexIdx);
+          setDraggingControlWhich(hit.controlWhich);
+          setSelectedVertexIdx(hit.vertexIdx);
+          setSelectedHoleOutlineIdx(null);
+        } else if (hit.kind === 'vertex') {
+          setDraggingVertexIdx(hit.vertexIdx);
+          setSelectedVertexIdx(hit.vertexIdx);
+          setSelectedHoleOutlineIdx(null);
+        } else if (hit.kind === 'midpoint' && onUpdatePcb) {
+          const { nextShape, insertedIdx } = insertOutlineVertexOnSegment(pcb.boardShape, hit.segIdx);
+          onUpdatePcb({ ...pcb, boardShape: nextShape });
+          setSelectedVertexIdx(insertedIdx);
+          setDraggingVertexIdx(insertedIdx);
+          setSelectedSegmentIdx(null);
+          setSelectedHoleOutlineIdx(null);
+        } else if (hit.kind === 'segment') {
+          setSelectedSegmentIdx(hit.segIdx);
+          setSelectedVertexIdx(null);
+          setSelectedHoleOutlineIdx(null);
+        } else if (hit.kind === 'hole') {
+          setSelectedHoleOutlineIdx(hit.holeIdx);
+          setSelectedVertexIdx(null);
+          setSelectedSegmentIdx(null);
+        }
+        return;
+      }
+    }
+
     if (toolMode === 'select' && !routingStartPad) {
       // Check M3 mounting holes
       if (visibleLayers.drillHoles) {
@@ -1549,7 +2603,7 @@ export function Pcb2dEditor({
           setSelectedTextId(null);
           setIsDraggingHole(true);
           setHoleDragOffset({ x: mmX - posX, y: mmY - posY });
-          setSidebarTab('inspector');
+          if (sidebarTab !== 'studio') setSidebarTab('inspector');
           return;
         }
       }
@@ -1568,7 +2622,7 @@ export function Pcb2dEditor({
           setSelectedPadId(null);
           setIsDraggingText(true);
           setTextDragOffset({ x: mmX - clickedText.xMm, y: mmY - clickedText.yMm });
-          setSidebarTab('inspector');
+          if (sidebarTab !== 'studio') setSidebarTab('inspector');
           return;
         }
       }
@@ -1587,13 +2641,92 @@ export function Pcb2dEditor({
         setSelectedTextId(null);
         setIsDraggingComp(true);
         setDragOffset({ x: mmX - clickedComp.x, y: mmY - clickedComp.y });
-        setSidebarTab('inspector');
+        if (sidebarTab !== 'studio') setSidebarTab('inspector');
         return;
       }
     }
   };
 
-  const handleCanvasMouseUp = () => {
+  const handleCanvasMouseUp = (e?: React.MouseEvent<HTMLCanvasElement>) => {
+    if (studioToolMode === 'freehand') {
+      suppressNextClickRef.current = true;
+      if (draftPoints.length >= 3 && onUpdatePcb) {
+        const smoothed = smoothFreehandToOutline(draftPoints, pcb.widthMm, pcb.heightMm);
+        onUpdatePcb({
+          ...pcb,
+          boardShape: {
+            preset: 'custom',
+            params: pcb.boardShape?.params || {},
+            aspectLocked,
+            aspectRatio: Math.round((pcb.widthMm / Math.max(1, pcb.heightMm)) * 100) / 100,
+            outlinePoints: smoothed,
+            holes: pcb.boardShape?.holes,
+          },
+        });
+        setDraftPoints([]);
+        setStudioToolMode('none');
+        toast.success(`Smoothed freehand outline (${smoothed.length} curve points)`);
+      } else {
+        setDraftPoints([]);
+        if (draftPoints.length > 0) {
+          toast.info('Hold and drag across canvas to sketch a closed freehand outline');
+        }
+      }
+    } else if (
+      (studioToolMode === 'cutout_sub' || studioToolMode === 'cutout_add') &&
+      cutoutDragRect &&
+      onUpdatePcb
+    ) {
+      suppressNextClickRef.current = true;
+      const w = Math.abs(cutoutDragRect.x2 - cutoutDragRect.x1);
+      const h = Math.abs(cutoutDragRect.y2 - cutoutDragRect.y1);
+      if (w >= 2 && h >= 2) {
+        const cutterPts = buildShapeFromPoints(
+          booleanCutterKind,
+          cutoutDragRect.x1,
+          cutoutDragRect.y1,
+          cutoutDragRect.x2,
+          cutoutDragRect.y2
+        );
+        const nextShape = applyBooleanCutout(
+          pcb.boardShape,
+          pcb.widthMm,
+          pcb.heightMm,
+          cutterPts,
+          booleanCutterKind,
+          studioToolMode === 'cutout_sub' ? 'subtract' : 'add'
+        );
+        onUpdatePcb({ ...pcb, boardShape: nextShape });
+        toast.success(
+          studioToolMode === 'cutout_sub'
+            ? `Applied cutout/notch (${w.toFixed(1)}×${h.toFixed(1)}mm)`
+            : `Merged extension tab (${w.toFixed(1)}×${h.toFixed(1)}mm)`
+        );
+      }
+      setCutoutDragRect(null);
+    } else if (studioToolMode === 'bezier' && bezierDragAnchor) {
+      suppressNextClickRef.current = true;
+      const coords = e ? getCanvasCoords(e) : mouseCoord;
+      const pullX = coords ? snapCoord(coords.mmX) : bezierDragAnchor.x;
+      const pullY = coords ? snapCoord(coords.mmY) : bezierDragAnchor.y;
+      const dist = Math.hypot(pullX - bezierDragAnchor.x, pullY - bezierDragAnchor.y);
+      const nextPt: PcbOutlinePoint =
+        dist > 1.5 && draftPoints.length > 0
+          ? {
+              x: bezierDragAnchor.x,
+              y: bezierDragAnchor.y,
+              cx: Math.round((2 * bezierDragAnchor.x - pullX) * 100) / 100,
+              cy: Math.round((2 * bezierDragAnchor.y - pullY) * 100) / 100,
+            }
+          : { x: bezierDragAnchor.x, y: bezierDragAnchor.y };
+      setDraftPoints((prev) => [...prev, nextPt]);
+      setBezierDragAnchor(null);
+    } else if (draggingVertexIdx !== null || draggingControlIdx !== null) {
+      suppressNextClickRef.current = true;
+    }
+
+    setDraggingVertexIdx(null);
+    setDraggingControlIdx(null);
     setIsDraggingComp(false);
     setIsDraggingText(false);
     setIsDraggingHole(false);
@@ -1607,6 +2740,12 @@ export function Pcb2dEditor({
     }
     e.preventDefault();
     e.stopPropagation();
+    if (studioToolMode !== 'none') {
+      handleCancelStudioTool();
+      setPcbContextMenu(null);
+      toast.info('Cancelled active Shape Studio tool');
+      return;
+    }
     if (routingStartPad) {
       setRoutingStartPad(null);
       setPcbContextMenu(null);
@@ -1660,9 +2799,56 @@ export function Pcb2dEditor({
 
   const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
     if (e.button !== 0 || toolMode === 'pan') return;
+    if (suppressNextClickRef.current) {
+      suppressNextClickRef.current = false;
+      return;
+    }
     const coords = getCanvasCoords(e);
     if (!coords) return;
     const { mmX, mmY } = coords;
+
+    // Shape Studio click tools take priority only when explicitly active
+    if (studioToolMode === 'place_component' && stagingSelectedCompId && onUpdatePcb) {
+      const targetItem = stagingComponentsList.find((item) => item.componentId === stagingSelectedCompId);
+      const schComp: CircuitComponent =
+        targetItem?.schComp || {
+          id: stagingSelectedCompId,
+          type: 'RESISTOR',
+          label: targetItem?.label || stagingSelectedCompId,
+          designator: targetItem?.designator || stagingSelectedCompId,
+          category: 'passive',
+          value: targetItem?.value || '',
+          footprint: targetItem?.footprint || '',
+          x: mmX,
+          y: mmY,
+          rotation: 0,
+          pins: [],
+          parameters: {},
+        };
+      const snappedX = snapCoord(mmX);
+      const snappedY = snapCoord(mmY);
+      const nextPcb = placeOrMoveComponentOnPcb(pcb, schComp, snappedX, snappedY);
+      onUpdatePcb(nextPcb);
+      setSelectedCompId(stagingSelectedCompId);
+      setStudioToolMode('none');
+      toast.success(`Placed ${targetItem?.designator || stagingSelectedCompId} at (${snappedX.toFixed(1)}, ${snappedY.toFixed(1)}) mm`);
+      return;
+    }
+
+    if (studioToolMode === 'polygon') {
+      const sx = Math.max(0, Math.min(pcb.widthMm, snapCoord(mmX)));
+      const sy = Math.max(0, Math.min(pcb.heightMm, snapCoord(mmY)));
+      if (draftPoints.length >= 3 && Math.hypot(sx - draftPoints[0].x, sy - draftPoints[0].y) < 3.0) {
+        handleCommitDraftOutline();
+        return;
+      }
+      setDraftPoints((prev) => [...prev, { x: sx, y: sy }]);
+      return;
+    }
+
+    if (studioToolMode !== 'none') {
+      return;
+    }
 
     const clickedPad = pcb.pads.find((p) => {
       const d = Math.hypot(p.x - mmX, p.y - mmY);
@@ -1673,7 +2859,7 @@ export function Pcb2dEditor({
       setSelectedPadId(clickedPad.id);
       setSelectedCompId(null);
       setSelectedTrackId(null);
-      setSidebarTab('inspector');
+      if (sidebarTab !== 'studio') setSidebarTab('inspector');
 
       if (toolMode === 'route' || routingStartPad) {
         if (!routingStartPad) {
@@ -1751,7 +2937,7 @@ export function Pcb2dEditor({
       setSelectedPadId(null);
       setSelectedCompId(null);
       setSelectedTextId(null);
-      setSidebarTab('inspector');
+      if (sidebarTab !== 'studio') setSidebarTab('inspector');
     } else {
       setSelectedTrackId(null);
     }
@@ -1892,7 +3078,7 @@ export function Pcb2dEditor({
 
   return (
     <div
-      className="flex-1 min-h-0 flex flex-col bg-[#070D18] text-slate-200 select-none overflow-hidden h-full"
+      className="flex-1 min-h-0 min-w-0 flex flex-col bg-[#070D18] text-slate-200 select-none overflow-hidden h-full"
       onContextMenu={(e) => {
         const targetEl = e.target as HTMLElement | null;
         if (targetEl?.id === 'pcb-2d-canvas') return;
@@ -2426,7 +3612,7 @@ export function Pcb2dEditor({
       {/* Main Canvas & Right Inspector */}
       {/* ---------------------------------------------------- */}
       <div
-        className="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden relative"
+        className="flex-1 min-h-0 min-w-0 flex flex-col lg:flex-row overflow-hidden relative"
         onContextMenu={(e) => {
           const targetEl = e.target as HTMLElement | null;
           if (targetEl?.closest('button, input, textarea, select, [data-testid="pcb-context-menu"]')) return;
@@ -2436,7 +3622,7 @@ export function Pcb2dEditor({
       >
         {/* Canvas Area */}
         <div
-          className="flex-1 min-h-0 min-w-0 relative flex items-center justify-center p-2 bg-[#050D1A] overflow-hidden"
+          className="flex-1 min-h-0 min-w-0 relative flex items-center justify-center p-1 bg-[#050D1A] overflow-hidden"
           onContextMenu={(e) => {
             const targetEl = e.target as HTMLElement | null;
             if (targetEl?.closest('button, input, textarea, select, [data-testid="pcb-context-menu"]')) return;
@@ -2527,6 +3713,47 @@ export function Pcb2dEditor({
               <span>
                 Routing on {activeLayer === 'top_copper' ? 'F.Cu (Top Red)' : 'B.Cu (Bottom Blue)'}: Click destination pad to connect | Press [V] for Via | Right-click to cancel
               </span>
+            </div>
+          )}
+
+          {/* Shape Studio Active Tool Banner */}
+          {studioToolMode !== 'none' && !routingStartPad && (
+            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 bg-slate-950/95 border border-cyan-500/80 text-cyan-200 font-mono text-[11px] px-3 py-1.5 rounded-full shadow-2xl backdrop-blur flex items-center gap-2 max-w-[95%] flex-wrap justify-center">
+              <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse shrink-0" />
+              <span className="truncate">
+                {studioToolMode === 'polygon' && `Polygon (${draftPoints.length} pts): Click to add • Start / Double-click / Enter to close`}
+                {studioToolMode === 'bezier' && `Curve/Arc (${draftPoints.length} pts): Click or drag handles • Double-click / Enter to close`}
+                {studioToolMode === 'freehand' && 'Freehand: Hold & drag to sketch outline'}
+                {studioToolMode === 'cutout_sub' && `Cutout (-): Drag ${booleanCutterKind} on board to subtract`}
+                {studioToolMode === 'cutout_add' && `Boolean Add (+): Drag ${booleanCutterKind} edge overlap to merge`}
+                {studioToolMode === 'edit_nodes' && 'Edit Nodes: Drag nodes/handles • Click (+) midpoint to insert • Del removes node/cutout'}
+                {studioToolMode === 'place_component' && 'Component Placement: Click inside board outline to place'}
+              </span>
+              {(studioToolMode === 'polygon' || studioToolMode === 'bezier') && draftPoints.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setDraftPoints((prev) => prev.slice(0, -1))}
+                  className="px-2 py-0.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded text-[10px] cursor-pointer"
+                >
+                  Undo Pt
+                </button>
+              )}
+              {(studioToolMode === 'polygon' || studioToolMode === 'bezier') && draftPoints.length >= 3 && (
+                <button
+                  type="button"
+                  onClick={() => handleCommitDraftOutline()}
+                  className="px-2 py-0.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded text-[10px] font-bold cursor-pointer"
+                >
+                  Close Outline
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handleCancelStudioTool}
+                className="px-2 py-0.5 bg-rose-950 hover:bg-rose-900 border border-rose-700 text-rose-200 rounded text-[10px] cursor-pointer"
+              >
+                {studioToolMode === 'edit_nodes' ? 'Done' : 'Cancel (Esc)'}
+              </button>
             </div>
           )}
 
@@ -2713,39 +3940,51 @@ export function Pcb2dEditor({
           )}
 
           {/* 2D EDA Canvas */}
-          <canvas
-            id="pcb-2d-canvas"
-            ref={canvasRef}
-            width={850}
-            height={560}
-            onMouseDown={handleCanvasMouseDown}
-            onMouseMove={handleCanvasMouseMove}
-            onMouseUp={handleCanvasMouseUp}
-            onTouchStart={handleCanvasTouchStart}
-            onTouchMove={handleCanvasTouchMove}
-            onTouchEnd={handleCanvasTouchEnd}
-            onTouchCancel={handleCanvasTouchEnd}
-            onClick={(e) => {
-              setPcbContextMenu(null);
-              handleCanvasClick(e);
-            }}
-            onContextMenu={handleCanvasContextMenu}
-            style={{
-              cursor:
-                isPanning
-                  ? 'grabbing'
-                  : toolMode === 'pan'
-                  ? 'grab'
-                  : toolMode === 'route' || routingStartPad
-                  ? 'crosshair'
-                  : isDraggingComp
-                  ? 'grabbing'
-                  : selectedCompId
-                  ? 'grab'
-                  : 'default',
-            }}
-            className="touch-none max-w-full max-h-full rounded-xl border border-slate-800 shadow-2xl"
-          />
+          <div
+            ref={canvasViewportRef}
+            className="w-full h-full min-w-0 min-h-0 flex items-center justify-center overflow-hidden"
+          >
+            <canvas
+              id="pcb-2d-canvas"
+              ref={canvasRef}
+              width={canvasSize.width}
+              height={canvasSize.height}
+              onMouseDown={handleCanvasMouseDown}
+              onMouseMove={handleCanvasMouseMove}
+              onMouseUp={(e) => handleCanvasMouseUp(e)}
+              onDoubleClick={() => {
+                if ((studioToolMode === 'polygon' || studioToolMode === 'bezier') && draftPoints.length >= 3) {
+                  handleCommitDraftOutline();
+                }
+              }}
+              onTouchStart={handleCanvasTouchStart}
+              onTouchMove={handleCanvasTouchMove}
+              onTouchEnd={handleCanvasTouchEnd}
+              onTouchCancel={handleCanvasTouchEnd}
+              onClick={(e) => {
+                setPcbContextMenu(null);
+                handleCanvasClick(e);
+              }}
+              onContextMenu={handleCanvasContextMenu}
+              style={{
+                cursor:
+                  isPanning
+                    ? 'grabbing'
+                    : toolMode === 'pan'
+                    ? 'grab'
+                    : studioToolMode !== 'none'
+                    ? 'crosshair'
+                    : toolMode === 'route' || routingStartPad
+                    ? 'crosshair'
+                    : isDraggingComp
+                    ? 'grabbing'
+                    : selectedCompId
+                    ? 'grab'
+                    : 'default',
+              }}
+              className="block touch-none max-w-full max-h-full rounded-xl border border-slate-800 shadow-2xl"
+            />
+          </div>
 
           {/* Interactive Hover HUD Tooltip for Pads / Vias */}
           {hoveredPad && mouseCoord?.clientX && mouseCoord?.clientY && (
@@ -2801,7 +4040,7 @@ export function Pcb2dEditor({
         {/* ---------------------------------------------------- */}
         {/* Right Sidebar: DRC & Stackup Inspector */}
         {/* ---------------------------------------------------- */}
-        <div className="w-full lg:w-72 shrink-0 bg-slate-900 border-l border-slate-800 flex flex-col font-mono text-xs overflow-y-auto">
+        <div className="w-full lg:w-72 max-h-[38vh] lg:max-h-none shrink-0 bg-slate-900 border-t lg:border-t-0 lg:border-l border-slate-800 flex flex-col font-mono text-xs overflow-y-auto">
           {/* Tab Navigation */}
           <div className="flex border-b border-slate-800 bg-slate-950 text-[11px]">
             <button
@@ -2828,7 +4067,7 @@ export function Pcb2dEditor({
             </button>
             <button
               onClick={() => setSidebarTab('inspector')}
-              className={`flex-1 py-2 text-center font-bold flex items-center justify-center gap-1.5 transition-colors ${
+              className={`flex-1 py-2 text-center font-bold flex items-center justify-center gap-1 transition-colors ${
                 sidebarTab === 'inspector'
                   ? 'text-cyan-400 border-b-2 border-cyan-500 bg-slate-900/60'
                   : 'text-slate-400 hover:text-slate-200'
@@ -2836,6 +4075,19 @@ export function Pcb2dEditor({
             >
               <Settings className="w-3.5 h-3.5" />
               <span>Inspect</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setSidebarTab('studio')}
+              className={`flex-1 py-2 text-center font-bold flex items-center justify-center gap-1 transition-colors ${
+                sidebarTab === 'studio'
+                  ? 'text-cyan-400 border-b-2 border-cyan-500 bg-slate-900/60'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+              title="Board Outline Shape Studio & Component Staging"
+            >
+              <Shapes className="w-3.5 h-3.5" />
+              <span>Shape</span>
             </button>
           </div>
 
@@ -2987,25 +4239,7 @@ export function Pcb2dEditor({
                       value={boardWidth}
                       onChange={(e) => {
                         const w = Math.max(20, Math.min(300, Number(e.target.value)));
-                        setBoardWidth(w);
-                        if (onUpdateDimensions) onUpdateDimensions(w, boardHeight);
-                        if (onUpdatePcb) {
-                          const updatedHoles: PcbMountingHole[] = (pcb.mountingHoles && pcb.mountingHoles.length > 0
-                            ? pcb.mountingHoles
-                            : [
-                                { id: 'mount_tl', xMm: 5.0, yMm: 5.0, x: 5.0, y: 5.0, drillMm: 3.2, outerMm: 6.0, diameterMm: 3.2 },
-                                { id: 'mount_tr', xMm: pcb.widthMm - 5.0, yMm: 5.0, x: pcb.widthMm - 5.0, y: 5.0, drillMm: 3.2, outerMm: 6.0, diameterMm: 3.2 },
-                                { id: 'mount_bl', xMm: 5.0, yMm: pcb.heightMm - 5.0, x: 5.0, y: pcb.heightMm - 5.0, drillMm: 3.2, outerMm: 6.0, diameterMm: 3.2 },
-                                { id: 'mount_br', xMm: pcb.widthMm - 5.0, yMm: pcb.heightMm - 5.0, x: pcb.widthMm - 5.0, y: pcb.heightMm - 5.0, drillMm: 3.2, outerMm: 6.0, diameterMm: 3.2 },
-                              ]
-                          ).map((h) => {
-                            if (!h.isCustomMoved && (h.id === 'mount_tr' || h.id === 'mount_br' || h.id === 'm3_tr' || h.id === 'm3_br' || Math.abs(h.x - (pcb.widthMm - 5.0)) < 1.5)) {
-                              return { ...h, x: w - 5.0, xMm: w - 5.0 };
-                            }
-                            return h;
-                          });
-                          onUpdatePcb({ ...pcb, widthMm: w, mountingHoles: updatedHoles });
-                        }
+                        handleApplyBoardDimensions(w, boardHeight, 'w');
                       }}
                       className="w-full bg-transparent text-emerald-400 text-center focus:outline-hidden"
                     />
@@ -3018,25 +4252,7 @@ export function Pcb2dEditor({
                       value={boardHeight}
                       onChange={(e) => {
                         const h = Math.max(20, Math.min(300, Number(e.target.value)));
-                        setBoardHeight(h);
-                        if (onUpdateDimensions) onUpdateDimensions(boardWidth, h);
-                        if (onUpdatePcb) {
-                          const updatedHoles: PcbMountingHole[] = (pcb.mountingHoles && pcb.mountingHoles.length > 0
-                            ? pcb.mountingHoles
-                            : [
-                                { id: 'mount_tl', xMm: 5.0, yMm: 5.0, x: 5.0, y: 5.0, drillMm: 3.2, outerMm: 6.0, diameterMm: 3.2 },
-                                { id: 'mount_tr', xMm: pcb.widthMm - 5.0, yMm: 5.0, x: pcb.widthMm - 5.0, y: 5.0, drillMm: 3.2, outerMm: 6.0, diameterMm: 3.2 },
-                                { id: 'mount_bl', xMm: 5.0, yMm: pcb.heightMm - 5.0, x: 5.0, y: pcb.heightMm - 5.0, drillMm: 3.2, outerMm: 6.0, diameterMm: 3.2 },
-                                { id: 'mount_br', xMm: pcb.widthMm - 5.0, yMm: pcb.heightMm - 5.0, x: pcb.widthMm - 5.0, y: pcb.heightMm - 5.0, drillMm: 3.2, outerMm: 6.0, diameterMm: 3.2 },
-                              ]
-                          ).map((hole) => {
-                            if (!hole.isCustomMoved && (hole.id === 'mount_bl' || hole.id === 'mount_br' || hole.id === 'm3_bl' || hole.id === 'm3_br' || Math.abs(hole.y - (pcb.heightMm - 5.0)) < 1.5)) {
-                              return { ...hole, y: h - 5.0, yMm: h - 5.0 };
-                            }
-                            return hole;
-                          });
-                          onUpdatePcb({ ...pcb, heightMm: h, mountingHoles: updatedHoles });
-                        }
+                        handleApplyBoardDimensions(boardWidth, h, 'h');
                       }}
                       className="w-full bg-transparent text-emerald-400 text-center focus:outline-hidden"
                     />
@@ -3425,6 +4641,630 @@ export function Pcb2dEditor({
               {!selectedTrack && !selectedPad && !selectedComp && !selectedText && !selectedHole && (
                 <div className="p-4 text-center text-slate-500 space-y-1">
                   <p>Click on any copper track, pad, via, mounting hole, footprint, or silkscreen text on the canvas to inspect and edit its parameters.</p>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* TAB 4: Board Outline Shape Studio & Component Staging */}
+          {sidebarTab === 'studio' && (
+            <div className="flex-1 p-2.5 overflow-y-auto space-y-3 text-[11px]">
+              {/* Sub-tab toggle inside right inspector */}
+              <div className="grid grid-cols-2 gap-1 bg-slate-950 p-0.5 rounded-lg border border-slate-800">
+                <button
+                  type="button"
+                  onClick={() => setStudioSection('shapes')}
+                  className={`py-1.5 rounded font-bold text-[10px] transition-colors cursor-pointer ${
+                    studioSection === 'shapes'
+                      ? 'bg-cyan-950 border border-cyan-500 text-cyan-300'
+                      : 'text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  Shapes &amp; Outline
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setStudioSection('staging')}
+                  className={`py-1.5 rounded font-bold text-[10px] transition-colors cursor-pointer ${
+                    studioSection === 'staging'
+                      ? 'bg-emerald-950 border border-emerald-500 text-emerald-300'
+                      : 'text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  Staging ({stagingComponentsList.length})
+                </button>
+              </div>
+
+              {studioSection === 'shapes' && (
+                <div className="space-y-3">
+                  {/* Overall Size & Aspect Ratio Lock */}
+                  <div className="p-2 bg-slate-950 border border-slate-800 rounded space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] uppercase font-bold text-slate-400">Board Bounds (mm)</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const next = !aspectLocked;
+                          setAspectLocked(next);
+                          if (onUpdatePcb && pcb.boardShape) {
+                            onUpdatePcb({
+                              ...pcb,
+                              boardShape: {
+                                ...pcb.boardShape,
+                                aspectLocked: next,
+                                aspectRatio: Math.round((boardWidth / Math.max(1, boardHeight)) * 100) / 100,
+                              },
+                            });
+                          }
+                        }}
+                        className={`px-1.5 py-0.5 rounded border text-[9px] flex items-center gap-1 cursor-pointer ${
+                          aspectLocked
+                            ? 'bg-cyan-950/70 border-cyan-600 text-cyan-300'
+                            : 'bg-slate-900 border-slate-700 text-slate-400'
+                        }`}
+                        title="Toggle Aspect Ratio Lock when resizing W or H"
+                      >
+                        {aspectLocked ? <Lock className="w-2.5 h-2.5" /> : <Unlock className="w-2.5 h-2.5" />}
+                        <span>{aspectLocked ? 'Locked' : 'Free'}</span>
+                      </button>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <div
+                        className="flex-1 flex items-center bg-slate-900 border border-slate-800 rounded px-1.5 py-1"
+                        onMouseEnter={() => setHighlightedParamKey('widthMm')}
+                        onMouseLeave={() => setHighlightedParamKey(null)}
+                      >
+                        <span className="text-slate-500 mr-1 text-[10px]">W:</span>
+                        <input
+                          type="number"
+                          min={20}
+                          max={300}
+                          value={boardWidth}
+                          onChange={(e) => handleApplyBoardDimensions(Number(e.target.value), boardHeight, 'w')}
+                          className="w-full bg-transparent text-emerald-400 text-center focus:outline-hidden font-bold"
+                        />
+                      </div>
+                      <span className="text-slate-600">×</span>
+                      <div
+                        className="flex-1 flex items-center bg-slate-900 border border-slate-800 rounded px-1.5 py-1"
+                        onMouseEnter={() => setHighlightedParamKey('heightMm')}
+                        onMouseLeave={() => setHighlightedParamKey(null)}
+                      >
+                        <span className="text-slate-500 mr-1 text-[10px]">H:</span>
+                        <input
+                          type="number"
+                          min={20}
+                          max={300}
+                          value={boardHeight}
+                          onChange={(e) => handleApplyBoardDimensions(boardWidth, Number(e.target.value), 'h')}
+                          className="w-full bg-transparent text-emerald-400 text-center focus:outline-hidden font-bold"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Shape Catalog Grid */}
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] uppercase font-bold text-slate-400">Shape Catalog</span>
+                      {pcb.boardShape && (
+                        <button
+                          type="button"
+                          onClick={handleResetToDefaultRectangle}
+                          className="text-[9px] text-amber-400 hover:text-amber-300 underline cursor-pointer"
+                        >
+                          Reset Default Rect
+                        </button>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-3 gap-1">
+                      {SHAPE_PRESET_CATALOG.map((item) => {
+                        const isActive = (pcb.boardShape?.preset || 'rectangle') === item.id;
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => handleSelectShapePreset(item.id)}
+                            className={`px-1.5 py-1.5 rounded border text-[10px] font-semibold truncate transition-colors cursor-pointer ${
+                              isActive
+                                ? 'bg-cyan-950 border-cyan-500 text-cyan-200 shadow-xs'
+                                : 'bg-slate-950 border-slate-800 text-slate-300 hover:bg-slate-800'
+                            }`}
+                            title={item.label}
+                          >
+                            {item.shortLabel}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Active Shape Parameters (with live dimension hover highlights) */}
+                  {(() => {
+                    const activeMeta = SHAPE_PRESET_CATALOG.find((c) => c.id === pcb.boardShape?.preset);
+                    if (!activeMeta || activeMeta.paramDefs.length === 0) return null;
+                    return (
+                      <div className="p-2 bg-slate-950 border border-slate-800 rounded space-y-2">
+                        <div className="text-[10px] uppercase font-bold text-cyan-400">
+                          {activeMeta.label} Dimensions
+                        </div>
+                        {activeMeta.id === 'polygon_ngon' && (
+                          <div className="flex gap-1 pb-1">
+                            {[
+                              { label: 'Hex (6)', sides: 6 },
+                              { label: 'Oct (8)', sides: 8 },
+                            ].map((opt) => (
+                              <button
+                                key={opt.sides}
+                                type="button"
+                                onClick={() => handleUpdateShapeParam('sides', opt.sides)}
+                                className={`flex-1 py-0.5 rounded border text-[10px] font-bold cursor-pointer ${
+                                  (pcb.boardShape?.params?.sides ?? 6) === opt.sides
+                                    ? 'bg-cyan-950 border-cyan-500 text-cyan-300'
+                                    : 'bg-slate-900 border-slate-700 text-slate-400'
+                                }`}
+                              >
+                                {opt.label}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                        {activeMeta.paramDefs.map((def) => {
+                          const rawVal = pcb.boardShape?.params?.[def.key] ?? activeMeta.defaultParams[def.key] ?? def.min;
+                          return (
+                            <div
+                              key={def.key}
+                              className="space-y-1"
+                              onMouseEnter={() => setHighlightedParamKey(def.key)}
+                              onMouseLeave={() => setHighlightedParamKey(null)}
+                            >
+                              <div className="flex items-center justify-between text-[10px]">
+                                <span className="text-slate-300">{def.label}</span>
+                                <span className="text-amber-400 font-bold">
+                                  {Number(rawVal).toFixed(def.step < 1 ? 2 : 0)}
+                                  {def.unit ? ` ${def.unit}` : ''}
+                                </span>
+                              </div>
+                              <input
+                                type="range"
+                                min={def.min}
+                                max={def.max}
+                                step={def.step}
+                                value={Number(rawVal)}
+                                onFocus={() => setHighlightedParamKey(def.key)}
+                                onBlur={() => setHighlightedParamKey(null)}
+                                onChange={(e) => handleUpdateShapeParam(def.key, parseFloat(e.target.value))}
+                                className="w-full accent-cyan-500 cursor-pointer"
+                              />
+                            </div>
+                          );
+                        })}
+                      </div>
+                    );
+                  })()}
+
+                  {/* Custom Drawing & Boolean Cutout Tools */}
+                  <div className="p-2 bg-slate-950 border border-slate-800 rounded space-y-2">
+                    <div className="text-[10px] uppercase font-bold text-slate-400">
+                      Draw, Boolean &amp; Node Tools
+                    </div>
+                    <div className="grid grid-cols-2 gap-1">
+                      <button
+                        type="button"
+                        onClick={() => activateStudioTool('polygon')}
+                        className={`py-1.5 px-1.5 rounded border text-[10px] font-bold flex items-center justify-center gap-1 cursor-pointer ${
+                          studioToolMode === 'polygon'
+                            ? 'bg-cyan-700 border-cyan-400 text-white'
+                            : 'bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-800'
+                        }`}
+                      >
+                        <PenTool className="w-3 h-3" />
+                        <span>Polygon</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => activateStudioTool('bezier')}
+                        className={`py-1.5 px-1.5 rounded border text-[10px] font-bold flex items-center justify-center gap-1 cursor-pointer ${
+                          studioToolMode === 'bezier'
+                            ? 'bg-cyan-700 border-cyan-400 text-white'
+                            : 'bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-800'
+                        }`}
+                      >
+                        <Spline className="w-3 h-3" />
+                        <span>Curve/Arc</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => activateStudioTool('freehand')}
+                        className={`py-1.5 px-1.5 rounded border text-[10px] font-bold flex items-center justify-center gap-1 cursor-pointer ${
+                          studioToolMode === 'freehand'
+                            ? 'bg-purple-700 border-purple-400 text-white'
+                            : 'bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-800'
+                        }`}
+                      >
+                        <Edit3 className="w-3 h-3" />
+                        <span>Freehand</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!pcb.boardShape) {
+                            const rect = buildPresetBoardShape('rectangle', boardWidth, boardHeight, {}, aspectLocked);
+                            onUpdatePcb?.({ ...pcb, boardShape: rect });
+                          }
+                          activateStudioTool('edit_nodes');
+                        }}
+                        className={`py-1.5 px-1.5 rounded border text-[10px] font-bold flex items-center justify-center gap-1 cursor-pointer ${
+                          studioToolMode === 'edit_nodes'
+                            ? 'bg-amber-600 border-amber-400 text-slate-950'
+                            : 'bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-800'
+                        }`}
+                      >
+                        <Crosshair className="w-3 h-3" />
+                        <span>Edit Nodes</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => activateStudioTool('cutout_sub')}
+                        className={`py-1.5 px-1.5 rounded border text-[10px] font-bold flex items-center justify-center gap-1 cursor-pointer ${
+                          studioToolMode === 'cutout_sub'
+                            ? 'bg-rose-700 border-rose-400 text-white'
+                            : 'bg-slate-900 border-slate-700 text-rose-300 hover:bg-slate-800'
+                        }`}
+                      >
+                        <Scissors className="w-3 h-3" />
+                        <span>Cutout (-)</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => activateStudioTool('cutout_add')}
+                        className={`py-1.5 px-1.5 rounded border text-[10px] font-bold flex items-center justify-center gap-1 cursor-pointer ${
+                          studioToolMode === 'cutout_add'
+                            ? 'bg-emerald-700 border-emerald-400 text-white'
+                            : 'bg-slate-900 border-slate-700 text-emerald-300 hover:bg-slate-800'
+                        }`}
+                      >
+                        <PlusSquare className="w-3 h-3" />
+                        <span>Add (+)</span>
+                      </button>
+                    </div>
+
+                    {(studioToolMode === 'cutout_sub' || studioToolMode === 'cutout_add') && (
+                      <div className="space-y-1.5 pt-1 border-t border-slate-800 text-[10px]">
+                        <div className="flex items-center justify-between">
+                          <span className="text-slate-400">Drag shape:</span>
+                          <div className="flex gap-1">
+                            {(['rect', 'circle'] as const).map((kind) => (
+                              <button
+                                key={kind}
+                                type="button"
+                                onClick={() => setBooleanCutterKind(kind)}
+                                className={`px-2 py-0.5 rounded border uppercase font-bold cursor-pointer ${
+                                  booleanCutterKind === kind
+                                    ? 'bg-cyan-950 border-cyan-500 text-cyan-300'
+                                    : 'bg-slate-900 border-slate-700 text-slate-400'
+                                }`}
+                              >
+                                {kind}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={handleCancelStudioTool}
+                          className="w-full py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-[10px] cursor-pointer"
+                        >
+                          Done / Cancel (Esc)
+                        </button>
+                      </div>
+                    )}
+
+                    {studioToolMode === 'freehand' && (
+                      <div className="pt-1 border-t border-slate-800 flex items-center justify-between gap-2 text-[10px]">
+                        <span className="text-purple-300">Hold &amp; drag on canvas</span>
+                        <button
+                          type="button"
+                          onClick={handleCancelStudioTool}
+                          className="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded cursor-pointer"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    )}
+
+                    {(studioToolMode === 'polygon' || studioToolMode === 'bezier') && (
+                      <div className="pt-1 border-t border-slate-800 space-y-1.5">
+                        <div className="text-[10px] text-cyan-300">
+                          {studioToolMode === 'bezier'
+                            ? `Click or drag anchors (${draftPoints.length} pts).`
+                            : `Click vertices on canvas (${draftPoints.length} pts).`}
+                        </div>
+                        <div className="flex gap-1">
+                          <button
+                            type="button"
+                            disabled={draftPoints.length === 0}
+                            onClick={() => setDraftPoints((prev) => prev.slice(0, -1))}
+                            className="px-2 py-1 bg-slate-800 disabled:opacity-40 hover:bg-slate-700 text-slate-200 rounded text-[10px] cursor-pointer"
+                          >
+                            Undo
+                          </button>
+                          <button
+                            type="button"
+                            disabled={draftPoints.length < 3}
+                            onClick={() => handleCommitDraftOutline()}
+                            className="flex-1 py-1 bg-emerald-600 disabled:opacity-40 hover:bg-emerald-500 text-white rounded font-bold text-[10px] cursor-pointer"
+                          >
+                            Close Outline
+                          </button>
+                          <button
+                            type="button"
+                            onClick={handleCancelStudioTool}
+                            className="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-[10px] cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {studioToolMode === 'edit_nodes' && pcb.boardShape && (
+                      <div className="pt-1 border-t border-slate-800 space-y-2 text-[10px]">
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="text-amber-300">
+                            Drag nodes, (+) edge, or cutout.
+                          </span>
+                          <button
+                            type="button"
+                            onClick={handleCancelStudioTool}
+                            className="px-2 py-0.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded shrink-0 cursor-pointer"
+                          >
+                            Done
+                          </button>
+                        </div>
+                        {selectedVertexIdx !== null && pcb.boardShape.outlinePoints[selectedVertexIdx] && (
+                          <div className="bg-slate-900 p-1.5 rounded border border-slate-700 space-y-1.5">
+                            <div className="flex items-center justify-between gap-1">
+                              <span className="text-slate-200 font-bold">Node #{selectedVertexIdx + 1}</span>
+                              <div className="flex gap-1">
+                                <button
+                                  type="button"
+                                  onClick={handleToggleSelectedVertexCurve}
+                                  className="px-1.5 py-0.5 bg-cyan-950 border border-cyan-700 text-cyan-300 rounded cursor-pointer"
+                                >
+                                  {pcb.boardShape.outlinePoints[selectedVertexIdx].cx !== undefined ? 'Straight' : 'Curve'}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={handleDeleteSelectedVertex}
+                                  className="px-1.5 py-0.5 bg-rose-950 border border-rose-700 text-rose-300 rounded cursor-pointer"
+                                >
+                                  Delete
+                                </button>
+                              </div>
+                            </div>
+                            <div className="grid grid-cols-2 gap-1.5">
+                              <label className="flex items-center gap-1 bg-slate-950 px-1.5 py-0.5 rounded border border-slate-800">
+                                <span className="text-slate-500">X:</span>
+                                <input
+                                  type="number"
+                                  step={0.5}
+                                  value={pcb.boardShape.outlinePoints[selectedVertexIdx].x}
+                                  onChange={(e) => handleUpdateSelectedVertexCoord('x', parseFloat(e.target.value))}
+                                  className="w-full bg-transparent text-emerald-400 font-bold focus:outline-hidden"
+                                />
+                              </label>
+                              <label className="flex items-center gap-1 bg-slate-950 px-1.5 py-0.5 rounded border border-slate-800">
+                                <span className="text-slate-500">Y:</span>
+                                <input
+                                  type="number"
+                                  step={0.5}
+                                  value={pcb.boardShape.outlinePoints[selectedVertexIdx].y}
+                                  onChange={(e) => handleUpdateSelectedVertexCoord('y', parseFloat(e.target.value))}
+                                  className="w-full bg-transparent text-cyan-400 font-bold focus:outline-hidden"
+                                />
+                              </label>
+                            </div>
+                          </div>
+                        )}
+                        {selectedSegmentIdx !== null && pcb.boardShape.outlinePoints.length >= 2 && (() => {
+                          const pts = pcb.boardShape.outlinePoints;
+                          const a = pts[selectedSegmentIdx % pts.length];
+                          const b = pts[(selectedSegmentIdx + 1) % pts.length];
+                          const segLen = Math.round(Math.hypot(b.x - a.x, b.y - a.y) * 10) / 10;
+                          const segDeg = Math.round((Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI);
+                          return (
+                            <div className="space-y-1.5 bg-slate-900 p-1.5 rounded border border-amber-600/50">
+                              <div className="flex items-center justify-between">
+                                <span className="text-amber-400 font-bold">Segment #{selectedSegmentIdx + 1}</span>
+                                <button
+                                  type="button"
+                                  onClick={() => handleInsertVertexOnSegment(selectedSegmentIdx)}
+                                  className="px-1.5 py-0.5 bg-cyan-950 border border-cyan-700 text-cyan-300 rounded cursor-pointer"
+                                >
+                                  + Insert Node
+                                </button>
+                              </div>
+                              <div className="grid grid-cols-2 gap-1.5">
+                                <label className="flex items-center gap-1 bg-slate-950 px-1.5 py-0.5 rounded border border-slate-800">
+                                  <span className="text-slate-500">L:</span>
+                                  <input
+                                    type="number"
+                                    step={0.5}
+                                    min={0.5}
+                                    value={segLen}
+                                    onChange={(e) => handleUpdateSegmentGeometry(selectedSegmentIdx, parseFloat(e.target.value), undefined)}
+                                    className="w-full bg-transparent text-emerald-400 font-bold focus:outline-hidden"
+                                  />
+                                </label>
+                                <label className="flex items-center gap-1 bg-slate-950 px-1.5 py-0.5 rounded border border-slate-800">
+                                  <span className="text-slate-500">∠:</span>
+                                  <input
+                                    type="number"
+                                    step={1}
+                                    value={segDeg}
+                                    onChange={(e) => handleUpdateSegmentGeometry(selectedSegmentIdx, undefined, parseFloat(e.target.value))}
+                                    className="w-full bg-transparent text-cyan-400 font-bold focus:outline-hidden"
+                                  />
+                                </label>
+                              </div>
+                            </div>
+                          );
+                        })()}
+                      </div>
+                    )}
+
+                    {/* Cutouts List & Safe Delete */}
+                    {pcb.boardShape?.holes && pcb.boardShape.holes.length > 0 && (
+                      <div className="pt-1.5 border-t border-slate-800 space-y-1 text-[10px]">
+                        <div className="flex items-center justify-between text-slate-400 font-bold">
+                          <span>Cutouts / Holes ({pcb.boardShape.holes.length})</span>
+                          {selectedHoleOutlineIdx !== null && (
+                            <button
+                              type="button"
+                              onClick={handleDeleteSelectedHoleOutline}
+                              className="px-1.5 py-0.5 bg-rose-950 border border-rose-700 text-rose-300 rounded cursor-pointer"
+                            >
+                              Delete Cutout
+                            </button>
+                          )}
+                        </div>
+                        <div className="flex flex-wrap gap-1">
+                          {pcb.boardShape.holes.map((_, hIdx) => (
+                            <button
+                              key={`hole_chip_${hIdx}`}
+                              type="button"
+                              onClick={() => {
+                                setSelectedHoleOutlineIdx((prev) => (prev === hIdx ? null : hIdx));
+                                if (studioToolMode !== 'edit_nodes') setStudioToolMode('edit_nodes');
+                              }}
+                              className={`px-1.5 py-0.5 rounded border cursor-pointer ${
+                                selectedHoleOutlineIdx === hIdx
+                                  ? 'bg-rose-950 border-rose-500 text-rose-200 font-bold'
+                                  : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-slate-200'
+                              }`}
+                            >
+                              Hole #{hIdx + 1}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {studioSection === 'staging' && (
+                <div className="space-y-2.5">
+                  <div className="relative">
+                    <Search className="w-3.5 h-3.5 absolute left-2 top-1/2 -translate-y-1/2 text-slate-500" />
+                    <input
+                      type="text"
+                      value={stagingSearch}
+                      onChange={(e) => setStagingSearch(e.target.value)}
+                      placeholder="Search designator (U1, R5, D3)..."
+                      className="w-full bg-slate-950 border border-slate-800 rounded pl-7 pr-6 py-1.5 text-[11px] text-slate-200 placeholder:text-slate-500 focus:border-cyan-500 focus:outline-hidden"
+                    />
+                    {stagingSearch && (
+                      <button
+                        type="button"
+                        onClick={() => setStagingSearch('')}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white cursor-pointer"
+                      >
+                        ×
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => handleAutoPlaceInsideShape(false)}
+                      className="py-1.5 px-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded text-[10px] flex items-center justify-center gap-1 cursor-pointer shadow-xs"
+                      title="Pack all physical components strictly inside the active PCB outline"
+                    >
+                      <Wand2 className="w-3 h-3" />
+                      <span>Auto-Place All</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleAutoPlaceInsideShape(true)}
+                      className="py-1.5 px-2 bg-slate-950 hover:bg-slate-800 border border-amber-700/70 text-amber-300 font-bold rounded text-[10px] flex items-center justify-center gap-1 cursor-pointer"
+                      title="Only move components currently outside the active shape/cutouts"
+                    >
+                      <MapPin className="w-3 h-3" />
+                      <span>Fit Outside Only</span>
+                    </button>
+                  </div>
+
+                  <div className="space-y-1.5 max-h-[360px] overflow-y-auto pr-0.5">
+                    {stagingComponentsList.length === 0 ? (
+                      <div className="p-3 bg-slate-950 border border-slate-800 rounded text-center text-slate-500 text-[10px]">
+                        No matching components found.
+                      </div>
+                    ) : (
+                      stagingComponentsList.map((item) => {
+                        const isSel = stagingSelectedCompId === item.componentId;
+                        const isPlacingThis = isSel && studioToolMode === 'place_component';
+                        return (
+                          <div
+                            key={item.componentId}
+                            onClick={() => {
+                              setStagingSelectedCompId(item.componentId);
+                              if (item.isPlaced) setSelectedCompId(item.componentId);
+                            }}
+                            className={`p-2 rounded border transition-colors cursor-pointer space-y-1.5 ${
+                              isSel
+                                ? 'bg-cyan-950/40 border-cyan-500/80'
+                                : 'bg-slate-950 border-slate-800 hover:border-slate-700'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-1">
+                              <span className="font-bold text-slate-100 truncate">
+                                {item.designator}{' '}
+                                <span className="text-cyan-400 font-normal">{item.value}</span>
+                              </span>
+                              <span
+                                className={`text-[9px] px-1.5 py-0.5 rounded font-bold shrink-0 ${
+                                  !item.isPlaced
+                                    ? 'bg-cyan-950 text-cyan-300 border border-cyan-700'
+                                    : item.isInside
+                                    ? 'bg-emerald-950 text-emerald-400 border border-emerald-800'
+                                    : 'bg-amber-950 text-amber-300 border border-amber-700'
+                                }`}
+                              >
+                                {!item.isPlaced ? 'Staged' : item.isInside ? 'Inside' : 'Outside'}
+                              </span>
+                            </div>
+                            <div className="flex items-center justify-between text-[10px] text-slate-400">
+                              <span className="truncate">{item.label}</span>
+                              {item.x !== undefined && item.y !== undefined && (
+                                <span className="font-mono shrink-0">
+                                  ({item.x.toFixed(0)}, {item.y.toFixed(0)})
+                                </span>
+                              )}
+                            </div>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setStagingSelectedCompId(item.componentId);
+                                setStudioToolMode(isPlacingThis ? 'none' : 'place_component');
+                              }}
+                              className={`w-full py-1 rounded font-bold text-[10px] flex items-center justify-center gap-1 cursor-pointer transition-colors ${
+                                isPlacingThis
+                                  ? 'bg-amber-500 text-slate-950'
+                                  : 'bg-slate-900 hover:bg-slate-800 border border-slate-700 text-cyan-300'
+                              }`}
+                            >
+                              <MapPin className="w-3 h-3" />
+                              <span>{isPlacingThis ? 'Click Canvas to Place (Esc Cancel)' : 'Place on Board'}</span>
+                            </button>
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
                 </div>
               )}
             </div>

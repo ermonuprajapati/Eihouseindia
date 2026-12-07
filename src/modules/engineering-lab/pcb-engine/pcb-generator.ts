@@ -1,6 +1,7 @@
 import { CircuitComponent, CircuitWire, PcbLayout, PcbPad, PcbTrack, PcbComponentPlacement, PcbMountingHole } from '../types';
 import { PcbGridAutorouter, buildUnifiedPcbNetDsu, verifyPcbManufacturingIntegrity } from './pcb-autorouter';
 import { resolvePhysicalSpec } from '../circuit-engine/component-physical-registry';
+import { resizeBoardShape } from './pcb-shape-studio';
 
 export { verifyPcbManufacturingIntegrity };
 
@@ -594,6 +595,18 @@ export class PcbGenerator {
       ];
     }
 
+    const preservedBoardShape = existingPcb?.boardShape
+      ? existingPcb.widthMm === effectiveWidth && existingPcb.heightMm === effectiveHeight
+        ? existingPcb.boardShape
+        : resizeBoardShape(
+            existingPcb.boardShape,
+            existingPcb.widthMm,
+            existingPcb.heightMm,
+            effectiveWidth,
+            effectiveHeight
+          )
+      : undefined;
+
     return {
       widthMm: effectiveWidth,
       heightMm: effectiveHeight,
@@ -603,6 +616,7 @@ export class PcbGenerator {
       gridSizeMm: existingPcb?.gridSizeMm || 2.54,
       mountingHoles,
       edgeClearanceMm: EDGE_MARGIN,
+      ...(preservedBoardShape ? { boardShape: preservedBoardShape } : {}),
       pads: validPads,
       tracks: finalTracks,
       components: placedComponents,

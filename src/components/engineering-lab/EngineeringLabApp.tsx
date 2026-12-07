@@ -14,7 +14,7 @@ import {
 import { TEMPLATE_555_ASTABLE } from '@/modules/engineering-lab/templates/starter-templates';
 import { CircuitSolver, SolverStepResult } from '@/modules/engineering-lab/circuit-engine/circuit-solver';
 import { VirtualMcuRuntime, GpioState } from '@/modules/engineering-lab/embedded-engine/virtual-mcu-runtime';
-import { PcbGenerator } from '@/modules/engineering-lab/pcb-engine/pcb-generator';
+import { PcbGenerator, isVirtualSchematicSymbol } from '@/modules/engineering-lab/pcb-engine/pcb-generator';
 import { autoAnnotateComponents } from '@/modules/engineering-lab/circuit-engine/schematic-erc';
 
 import { LabHeader, ExportFormat } from './Header/LabHeader';
@@ -223,23 +223,30 @@ export function EngineeringLabApp() {
           );
           return { ...prev, pcb: updatedPcb };
         }
-        // Preserve 2D edits: only regenerate if schematic components genuinely changed
+        // Preserve 2D edits (custom boardShape, dimensions, cutouts, placements):
+        // only regenerate if schematic physical components genuinely changed
         const schematicRealCompIds = new Set(
           prev.components
-            .filter((c) => !c.type?.toUpperCase().includes('GND') && !c.type?.toUpperCase().includes('VCC'))
+            .filter((c) => !isVirtualSchematicSymbol(c.type))
             .map((c) => c.id)
         );
-        const pcbCompIds = new Set((prev.pcb.components || []).map((c) => c.componentId));
+        const pcbCompIds = new Set(
+          (prev.pcb.components || [])
+            .filter((c) => !isVirtualSchematicSymbol(c.type))
+            .map((c) => c.componentId)
+        );
         const idsMatch =
           schematicRealCompIds.size === pcbCompIds.size &&
           [...schematicRealCompIds].every((id) => pcbCompIds.has(id));
 
-        const hasMissingTracks =
+        const hasMissingInitialTracks =
           prev.wires.length > 0 &&
-          prev.components.filter((c) => !c.type?.toUpperCase().includes('GND') && !c.type?.toUpperCase().includes('VCC')).length >= 2 &&
-          (!prev.pcb.tracks || prev.pcb.tracks.length === 0);
+          schematicRealCompIds.size >= 2 &&
+          (!prev.pcb.tracks || prev.pcb.tracks.length === 0) &&
+          !prev.pcb.boardShape &&
+          !(prev.pcb.components || []).some((c) => c.isCustomMoved);
 
-        if (!idsMatch || hasMissingTracks) {
+        if (!idsMatch || hasMissingInitialTracks) {
           const updatedPcb = PcbGenerator.generatePcbFromSchematic(
             prev.components,
             prev.wires,
