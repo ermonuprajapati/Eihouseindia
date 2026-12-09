@@ -3,12 +3,19 @@ import { NextRequest } from 'next/server';
 import {
   buildBlogPostingJsonLd,
   buildBreadcrumbJsonLd,
+  buildCollectionPageJsonLd,
   buildContactPageJsonLd,
+  buildCourseListJsonLd,
+  buildDatasheetCatalogJsonLd,
+  buildDatasheetDetailJsonLd,
   buildOrganizationJsonLd,
   buildPageSocialMetadata,
   buildPersonJsonLd,
   buildWebPageJsonLd,
+  buildWebinarEventJsonLd,
+  buildWebsiteJsonLd,
 } from '@/lib/seo';
+import { GET as getRssFeed } from '@/app/feed.xml/route';
 import { SITE_CONFIG } from '@/config/site';
 import { getBootstrapAdminEmail } from '@/lib/server-secrets';
 import robots from '@/app/robots';
@@ -212,6 +219,95 @@ describe('SEO Structured Data Builders', () => {
     expect(firstPrivacy).toBeDefined();
     expect(firstPrivacy?.lastModified?.toString()).toBe(secondPrivacy?.lastModified?.toString());
     expect(first.some((e) => e.url.endsWith('/components'))).toBe(true);
+    expect(first.some((e) => e.url.endsWith('/webinar'))).toBe(true);
     expect(first.some((e) => e.url.endsWith('/auth/login'))).toBe(false);
+    const datasheetUrls = first.filter((e) => e.url.includes('/datasheets/'));
+    expect(datasheetUrls.length).toBeGreaterThan(100);
+  });
+
+  it('configures worldwide discoverability in Organization, WebSite, hreflang, Datasheet, Webinar & Course schemas', () => {
+    const org = buildOrganizationJsonLd();
+    expect(org.areaServed).toContain('Worldwide');
+    expect(org.areaServed).toContain('US');
+    expect(org.contactPoint.every((c) => Array.isArray(c.areaServed) && c.areaServed.includes('Worldwide'))).toBe(true);
+
+    const website = buildWebsiteJsonLd();
+    expect(website.inLanguage).toBe('en');
+
+    const meta = buildPageSocialMetadata({
+      title: 'Global Engineering Platform',
+      description: 'World-class engineering guides',
+      path: '/tools',
+      image: '/images/og/tools.png',
+    });
+    expect(meta.alternates?.languages).toEqual({
+      en: 'https://eihouseindia.in/tools',
+      'x-default': 'https://eihouseindia.in/tools',
+    });
+    expect(meta.openGraph).toMatchObject({
+      locale: 'en_US',
+      alternateLocale: ['en_IN', 'en_GB'],
+    });
+
+    const dsCatalog = buildDatasheetCatalogJsonLd({ totalComponents: 8880, categoryCount: 25 });
+    expect(dsCatalog['@graph']).toHaveLength(3);
+    expect(dsCatalog['@graph'][1]['@type']).toBe('Dataset');
+
+    const dsDetail = buildDatasheetDetailJsonLd({
+      partNumber: 'LM358',
+      manufacturer: 'Texas Instruments',
+      description: 'Dual Op-Amp',
+      path: '/datasheets/lm358',
+      familyType: 'Op-Amps',
+      subType: 'Dual',
+      subSubType: 'LM358',
+      footprint: 'DIP-8',
+      pinCount: 8,
+      ratings: { Supply: '3V to 32V' },
+    });
+    expect(dsDetail['@graph']).toHaveLength(4);
+    expect(dsDetail['@graph'][0]['@type']).toBe('WebPage');
+    expect(dsDetail['@graph'][1]['@type']).toBe('TechArticle');
+    expect(dsDetail['@graph'][2]['@type']).toBe('Product');
+    expect(dsDetail['@graph'][3]['@type']).toBe('BreadcrumbList');
+
+    const webinarEvent = buildWebinarEventJsonLd({
+      title: 'STM32 & PCB Design Live Bootcamp',
+      description: 'Hands-on session',
+      dateBadge: 'Sat 7 PM UTC',
+      formUrl: 'https://docs.google.com/forms/d/e/123/viewform',
+    });
+    expect(webinarEvent['@type']).toBe('EducationEvent');
+    expect(webinarEvent.eventAttendanceMode).toBe('https://schema.org/OnlineEventAttendanceMode');
+    expect(webinarEvent.isAccessibleForFree).toBe(true);
+    expect(webinarEvent.location['@type']).toBe('VirtualLocation');
+    expect(webinarEvent.offers.priceCurrency).toBe('USD');
+    expect(webinarEvent.offers.price).toBe('0');
+
+    const courses = buildCourseListJsonLd([
+      { id: 'embedded', title: 'Embedded Systems', description: 'STM32 & FreeRTOS', duration: '45 Days' },
+    ]);
+    expect(courses['@graph'][0]['@type']).toBe('ItemList');
+
+    const collection = buildCollectionPageJsonLd({
+      name: 'Articles',
+      description: 'Technical articles',
+      path: '/articles',
+      breadcrumbName: 'Articles',
+      items: [{ name: 'Test Post', url: '/blog/test-post' }],
+    });
+    expect(collection['@graph'][0]['@type']).toBe('CollectionPage');
+  });
+
+  it('serves valid XML RSS 2.0 feed at /feed.xml with escaped entities and cache headers', async () => {
+    const res = await getRssFeed();
+    expect(res.status).toBe(200);
+    expect(res.headers.get('Content-Type')).toContain('application/rss+xml');
+    expect(res.headers.get('Cache-Control')).toContain('s-maxage=3600');
+    const body = await res.text();
+    expect(body).toContain('<rss version="2.0"');
+    expect(body).toContain('https://eihouseindia.in/feed.xml');
+    expect(body).toContain('https://eihouseindia.in/blog/test-post');
+    expect(body).toContain('<title>Test Post</title>');
   });
 });

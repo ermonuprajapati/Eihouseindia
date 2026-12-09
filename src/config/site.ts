@@ -11,8 +11,8 @@ export const SITE_CONFIG = {
   tagline: 'Where Ideas Become Things.',
   subtitle: 'Learn · Build · Innovate · Explore · Connect · Grow',
   description:
-    'Engineering Innovation House (EI House) is an engineering and technology-driven platform founded by Monu Prajapati. Dedicated to engineering education, practical hardware projects, innovative products, technical services, and a collaborative technology community.',
-  locale: 'en-IN',
+    'Engineering Innovation House (EI House) is a global engineering education, hardware R&D & innovation platform founded by Monu Prajapati. Offering a free online virtual electronics lab, 8,880+ component datasheets, hardware products, R&D services, and an international makers community.',
+  locale: 'en_US',
   contactEmail: process.env.CONTACT_EMAIL || 'info@eihouseindia.in',
   emails: {
     info: 'info@eihouseindia.in',       // System notifications, user onboarding, public inquiries & general support
@@ -26,7 +26,7 @@ export const SITE_CONFIG = {
     legalType: 'Engineering & Technology Organization',
     country: 'India',
     focus: 'Engineering Education, Hardware R&D, IoT, Robotics & Technical Publishing',
-    operatingRegion: 'Pan-India & Global',
+    operatingRegion: 'Worldwide & Pan-India',
   },
   founder: {
     name: 'Monu Prajapati',

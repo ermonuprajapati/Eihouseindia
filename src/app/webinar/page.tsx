@@ -6,38 +6,53 @@ import { SiteFooter } from '@/components/layout/SiteFooter';
 import { Button } from '@/components/ui/button';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { WebinarFormSection } from '@/components/webinar/WebinarFormSection';
-import { buildPageSocialMetadata, buildWebPageJsonLd } from '@/lib/seo';
+import { buildPageSocialMetadata, buildWebPageJsonLd, buildWebinarEventJsonLd } from '@/lib/seo';
 import { sanitizeGoogleFormUrl } from '@/modules/webinar/webinar-config';
 import { getPublicWebinarConfig } from '@/modules/webinar/webinar-server';
 
 export const revalidate = 60;
 
 export const metadata: Metadata = buildPageSocialMetadata({
-  title: 'Live Engineering Webinar Registration — EI House India',
+  title: 'Live Engineering Webinars & Virtual Lab Workshops | EI House',
   description:
-    'Register for EI House live technical webinars, hands-on Virtual Engineering Lab sessions, and hardware engineering workshops.',
+    'Register for EI House live worldwide technical webinars, hands-on Virtual Engineering Lab sessions, PCB design workshops, and embedded systems bootcamps.',
   path: '/webinar',
   image: '/images/og/community.png',
-  imageAlt: 'Live Engineering Webinar Registration — EI House India',
+  imageAlt: 'Live Engineering Webinars & Virtual Lab Workshops — EI House',
+  keywords: [
+    'Engineering Webinar Registration',
+    'Online PCB & Embedded Workshop',
+    'Virtual Circuit Lab Live Session',
+    'Robotics & IoT Technical Webinar',
+  ],
 });
 
 export default async function WebinarPage() {
   const webinarConfig = await getPublicWebinarConfig();
-  const hasActiveWebinar = Boolean(
-    webinarConfig.isActive && sanitizeGoogleFormUrl(webinarConfig.formUrl)
-  );
+  const validFormUrl = sanitizeGoogleFormUrl(webinarConfig.formUrl);
+  const hasActiveWebinar = Boolean(webinarConfig.isActive && validFormUrl);
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAFBFD]">
       <JsonLd
         data={buildWebPageJsonLd({
-          name: 'Live Engineering Webinar Registration — EI House India',
+          name: 'Live Engineering Webinars & Virtual Lab Workshops | EI House',
           description:
-            'Register for EI House live technical webinars, hands-on Virtual Engineering Lab sessions, and workshops.',
+            'Register for EI House live worldwide technical webinars, hands-on Virtual Engineering Lab sessions, and hardware engineering workshops.',
           path: '/webinar',
           breadcrumbName: 'Webinar',
         })}
       />
+      {hasActiveWebinar && validFormUrl && (
+        <JsonLd
+          data={buildWebinarEventJsonLd({
+            title: webinarConfig.title,
+            description: webinarConfig.description,
+            dateBadge: webinarConfig.dateBadge,
+            formUrl: validFormUrl,
+          })}
+        />
+      )}
       <SiteHeader />
 
       <main className="flex-1">

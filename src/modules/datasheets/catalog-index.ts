@@ -164,6 +164,13 @@ function getCatalogIndex() {
   return cachedCatalogIndex;
 }
 
+export function getAllCatalogDatasheetPaths(): Array<{ id: string; localDatasheetUrl: string }> {
+  return getCatalogIndex().indexed.map((item) => ({
+    id: item.summary.id,
+    localDatasheetUrl: item.summary.localDatasheetUrl,
+  }));
+}
+
 export function getSingleCatalogDatasheet(singleId: string) {
   const match = findCatalogEntryByDatasheetSlug(singleId);
   if (!match) return null;

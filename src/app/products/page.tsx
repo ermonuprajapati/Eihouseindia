@@ -16,7 +16,7 @@ import {
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { Button } from '@/components/ui/button';
-import { buildPageSocialMetadata, buildWebPageJsonLd } from '@/lib/seo';
+import { buildCollectionPageJsonLd, buildPageSocialMetadata } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { ProductsCatalogClient } from '@/components/store/ProductsCatalogClient';
 import { ProductsHardwareAnimation } from '@/components/animations/ProductsHardwareAnimation';
@@ -24,14 +24,20 @@ import { ProductsHardwareAnimation } from '@/components/animations/ProductsHardw
 export const revalidate = 60;
 
 export const metadata: Metadata = buildPageSocialMetadata({
-  title: 'Hardware Store & Components — EI House India',
+  title: 'Hardware Store, Development Boards & Sensors | EI House',
   description:
-    'Shop authentic engineering development boards, IoT kits, sensors, robotics modules, 3D printing filaments, and electronic components directly or via verified suppliers.',
+    'Bench-tested engineering development boards, microcontroller kits, sensors, robotics modules, 3D printing materials, and electronic hardware components.',
   path: '/products',
   image: '/images/embedded-sensors.jpg',
   imageWidth: 1200,
   imageHeight: 896,
-  imageAlt: 'Hardware Store & Components — EI House India',
+  imageAlt: 'Hardware Store, Development Boards & Sensors — EI House',
+  keywords: [
+    'Engineering Development Boards',
+    'IoT & Robotics Hardware Kits',
+    'Bench Tested Electronics Components',
+    'Microcontroller & Sensor Modules',
+  ],
 });
 
 export default function ProductsPage() {
@@ -84,12 +90,18 @@ export default function ProductsPage() {
   return (
     <div className="min-h-screen flex flex-col bg-[#FAFBFD]">
       <JsonLd
-        data={buildWebPageJsonLd({
-          name: 'Hardware Store & Components — EI House India',
+        data={buildCollectionPageJsonLd({
+          name: 'Hardware Store, Development Boards & Sensors | EI House',
           description:
-            'Shop authentic engineering development boards, IoT kits, sensors, robotics modules, 3D printing filaments, and electronic components directly or via verified suppliers.',
+            'Bench-tested engineering development boards, microcontroller kits, sensors, robotics modules, 3D printing materials, and electronic hardware components.',
           path: '/products',
           breadcrumbName: 'Hardware Store',
+          items: [
+            { name: 'Microcontroller & Embedded Development Boards', url: '/products#products-catalog' },
+            { name: 'IoT & Wireless Telemetry Hardware Kits', url: '/products#products-catalog' },
+            { name: 'Sensors, Actuators & Robotics Modules', url: '/products#products-catalog' },
+            { name: 'Prototyping Equipment & Lab Supplies', url: '/products#products-catalog' },
+          ],
         })}
       />
       <SiteHeader />

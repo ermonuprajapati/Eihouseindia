@@ -47,10 +47,31 @@ export async function generateMetadata({
   return {
     title,
     description,
-    alternates: { canonical },
+    keywords: [...(post.tags || []), post.categoryName || 'Engineering'].filter(Boolean),
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        'max-video-preview': -1,
+        'max-image-preview': 'large',
+        'max-snippet': -1,
+      },
+    },
+    alternates: {
+      canonical,
+      languages: {
+        en: canonical,
+        'x-default': canonical,
+      },
+    },
     openGraph: {
       type: 'article',
+      locale: 'en_US',
+      alternateLocale: ['en_IN', 'en_GB'],
       url: canonical,
+      siteName: SITE_CONFIG.name,
       title,
       description,
       publishedTime: post.publishedAt || post.createdAt,

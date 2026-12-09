@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { getCanonicalBaseUrl } from '@/lib/seo';
 import { getPublicCategories, getPublishedPosts } from '@/modules/posts/public-queries';
+import catalogDatasheetPaths from '@/modules/datasheets/catalog-sitemap-paths.json';
 
 export const revalidate = 3600; // Revalidate at most every hour
 
@@ -262,5 +263,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })
   );
 
-  return [...staticRoutes, ...categoryRoutes, ...articleRoutes, ...authorRoutes];
+  // 6. High-Value Electronic Component Datasheet Pages (8,899 Curated + Catalog Index URLs)
+  const datasheetRoutes: MetadataRoute.Sitemap = (catalogDatasheetPaths as string[]).map(
+    (urlPath, index) => ({
+      url: `${baseUrl}${urlPath.startsWith('/') ? '' : '/'}${urlPath}`,
+      lastModified: STATIC_LAST_MODIFIED,
+      changeFrequency: 'monthly',
+      priority: index < 22 ? 0.75 : 0.7,
+      ...(index < 22 ? { images: [`${baseUrl}/images/og/datasheets.png`] } : {}),
+    })
+  );
+
+  return [...staticRoutes, ...categoryRoutes, ...articleRoutes, ...authorRoutes, ...datasheetRoutes];
 }

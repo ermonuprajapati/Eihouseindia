@@ -24,6 +24,7 @@ import {
   Building2,
   Info,
   ShoppingBag,
+  Calendar,
   LucideIcon,
 } from 'lucide-react';
 import { useAuth } from '@/modules/auth/auth-context';
@@ -96,6 +97,14 @@ const ECOSYSTEM_ITEMS: MegaMenuItem[] = [
     icon: Users,
     iconBg: 'bg-cyan-50 group-hover:bg-cyan-100',
     iconColor: 'text-cyan-600',
+  },
+  {
+    title: 'Live Webinars',
+    href: '/webinar',
+    description: 'Worldwide live technical workshops, PCB & embedded sessions',
+    icon: Calendar,
+    iconBg: 'bg-amber-50 group-hover:bg-amber-100',
+    iconColor: 'text-amber-600',
   },
   {
     title: 'Labs & Franchise',
