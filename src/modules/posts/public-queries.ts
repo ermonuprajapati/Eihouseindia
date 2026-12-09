@@ -23,6 +23,38 @@ interface CacheEntry<T> {
 }
 const serverQueryCache = new Map<string, CacheEntry<unknown>>();
 
+const MAX_QUERY_CACHE_ENTRIES = 250;
+
+const POST_LIST_FIELDS = [
+  'authorId',
+  'authorName',
+  'authorUsername',
+  'authorAvatar',
+  'title',
+  'slug',
+  'excerpt',
+  'coverImage',
+  'categoryId',
+  'categoryName',
+  'categorySlug',
+  'tags',
+  'status',
+  'metaTitle',
+  'metaDescription',
+  'canonicalUrl',
+  'locale',
+  'readingTime',
+  'wordCount',
+  'featured',
+  'viewCount',
+  'reviewerId',
+  'rejectionReason',
+  'createdAt',
+  'updatedAt',
+  'submittedAt',
+  'publishedAt',
+] as const;
+
 function getFromQueryCache<T>(key: string): T | null {
   const entry = serverQueryCache.get(key);
   if (!entry) return null;
@@ -30,14 +62,29 @@ function getFromQueryCache<T>(key: string): T | null {
     serverQueryCache.delete(key);
     return null;
   }
+  serverQueryCache.delete(key);
+  serverQueryCache.set(key, entry);
   return entry.data as T;
 }
 
 function setInQueryCache<T>(key: string, data: T, ttlMs = 60_000): void {
-  if (serverQueryCache.size > 250) {
-    serverQueryCache.clear();
+  const now = Date.now();
+  if (serverQueryCache.has(key)) {
+    serverQueryCache.delete(key);
   }
-  serverQueryCache.set(key, { data, expires: Date.now() + ttlMs });
+  if (serverQueryCache.size >= MAX_QUERY_CACHE_ENTRIES) {
+    for (const [k, v] of serverQueryCache.entries()) {
+      if (now > v.expires) {
+        serverQueryCache.delete(k);
+      }
+    }
+    while (serverQueryCache.size >= MAX_QUERY_CACHE_ENTRIES) {
+      const oldestKey = serverQueryCache.keys().next().value;
+      if (!oldestKey) break;
+      serverQueryCache.delete(oldestKey);
+    }
+  }
+  serverQueryCache.set(key, { data, expires: now + ttlMs });
 }
 
 export function invalidateServerQueryCache(prefix?: string): void {
@@ -179,7 +226,7 @@ export async function getPublishedPosts(options?: {
       if (options?.featuredOnly) {
         ref = ref.where('featured', '==', true);
       }
-      const snap = await ref.get();
+      const snap = await ref.select(...POST_LIST_FIELDS).get();
       const posts = snap.docs.map((d: QueryDocumentSnapshot) => mapDocToPost(d.id, d.data(), false));
       const sorted = sortPostsDescending(posts).slice(offset, offset + limitCount);
       setInQueryCache(cacheKey, sorted, 60_000);
@@ -226,7 +273,7 @@ export async function getPublishedPostsFeed(options?: {
         if (options?.categoryId) {
           ref = ref.where('categoryId', '==', options.categoryId);
         }
-        const snap = await ref.get();
+        const snap = await ref.select(...POST_LIST_FIELDS).get();
         const posts = snap.docs.map((d: QueryDocumentSnapshot) => mapDocToPost(d.id, d.data(), false));
         allPosts = sortPostsDescending(posts);
       } else {

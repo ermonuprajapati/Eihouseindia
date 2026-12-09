@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import {
   Search,
@@ -21,7 +22,10 @@ import {
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useOptionalAuth } from '@/modules/auth/auth-context';
-import { DatasheetAdminModal } from '@/components/datasheets/DatasheetAdminModal';
+const DatasheetAdminModal = dynamic(
+  () => import('@/components/datasheets/DatasheetAdminModal').then((m) => m.DatasheetAdminModal),
+  { ssr: false }
+);
 import {
   fetchDatasheets,
   DEFAULT_DATASHEETS,
@@ -947,13 +951,15 @@ export function DatasheetsPortalClient({
       </main>
 
       {/* Admin Datasheet Management Modal */}
-      <DatasheetAdminModal
-        open={adminModalState.open}
-        item={adminModalState.item}
-        isNew={adminModalState.isNew}
-        onOpenChange={(open) => setAdminModalState((prev) => ({ ...prev, open }))}
-        onSaved={reloadDatasheets}
-      />
+      {adminModalState.open && (
+        <DatasheetAdminModal
+          open={adminModalState.open}
+          item={adminModalState.item}
+          isNew={adminModalState.isNew}
+          onOpenChange={(open) => setAdminModalState((prev) => ({ ...prev, open }))}
+          onSaved={reloadDatasheets}
+        />
+      )}
     </div>
   );
 }

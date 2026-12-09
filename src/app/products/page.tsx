@@ -21,6 +21,8 @@ import { JsonLd } from '@/components/seo/JsonLd';
 import { ProductsCatalogClient } from '@/components/store/ProductsCatalogClient';
 import { ProductsHardwareAnimation } from '@/components/animations/ProductsHardwareAnimation';
 
+export const revalidate = 60;
+
 export const metadata: Metadata = buildPageSocialMetadata({
   title: 'Hardware Store & Components — EI House India',
   description:

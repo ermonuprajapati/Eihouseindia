@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { Cpu } from 'lucide-react';
 
 const DEFAULT_FALLBACK_IMAGES = [
@@ -10,14 +11,38 @@ const DEFAULT_FALLBACK_IMAGES = [
   '/images/hero-semiconductor.jpg',
 ];
 
+const OPTIMIZED_REMOTE_HOSTS = new Set([
+  'firebasestorage.googleapis.com',
+  'eihouseindia.firebasestorage.app',
+  'lh3.googleusercontent.com',
+  'res.cloudinary.com',
+  'avatars.githubusercontent.com',
+]);
+
+function canUseNextImage(src: string): boolean {
+  if (src.startsWith('/') && !src.startsWith('//')) {
+    return true;
+  }
+  try {
+    const parsed = new URL(src);
+    return parsed.protocol === 'https:' && OPTIMIZED_REMOTE_HOSTS.has(parsed.hostname.toLowerCase());
+  } catch {
+    return false;
+  }
+}
+
 export function ArticleCoverMedia({
   src,
   alt,
   aspectClass = 'aspect-[4/3]',
+  priority = false,
+  sizes = '(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 400px',
 }: {
   src?: string;
   alt: string;
   aspectClass?: string;
+  priority?: boolean;
+  sizes?: string;
 }) {
   const [failed, setFailed] = useState(false);
   const resolvedSrc = src && src.trim().length > 0 ? src : DEFAULT_FALLBACK_IMAGES[0];
@@ -34,19 +59,31 @@ export function ArticleCoverMedia({
   }
 
   return (
-    <div className={`${aspectClass} w-full overflow-hidden rounded-md border border-slate-200 bg-slate-100`}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={resolvedSrc}
-        alt={alt}
-        width={600}
-        height={450}
-        decoding="async"
-        referrerPolicy="no-referrer"
-        onError={() => setFailed(true)}
-        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-        loading="lazy"
-      />
+    <div className={`relative ${aspectClass} w-full overflow-hidden rounded-md border border-slate-200 bg-slate-100`}>
+      {canUseNextImage(resolvedSrc) ? (
+        <Image
+          src={resolvedSrc}
+          alt={alt}
+          fill
+          sizes={sizes}
+          priority={priority}
+          onError={() => setFailed(true)}
+          className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+        />
+      ) : (
+        /* eslint-disable-next-line @next/next/no-img-element */
+        <img
+          src={resolvedSrc}
+          alt={alt}
+          width={600}
+          height={450}
+          decoding="async"
+          referrerPolicy="no-referrer"
+          onError={() => setFailed(true)}
+          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+          loading={priority ? 'eager' : 'lazy'}
+        />
+      )}
     </div>
   );
 }

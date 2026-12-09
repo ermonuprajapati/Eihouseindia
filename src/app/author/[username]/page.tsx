@@ -89,6 +89,9 @@ export default async function AuthorProfilePage({
               <img
                 src={author.avatar}
                 alt={author.displayName}
+                width={80}
+                height={80}
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className="h-full w-full object-cover"
               />

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, useMemo } from 'react';
+import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -23,8 +24,14 @@ import { Button } from '@/components/ui/button';
 import { useOptionalAuth } from '@/modules/auth/auth-context';
 import { fetchProducts, DEFAULT_HARDWARE_PRODUCTS } from '@/modules/products/product-service';
 import { fetchSuppliers, DEFAULT_TRUSTED_SUPPLIERS } from '@/modules/suppliers/supplier-service';
-import { ProductOrderModal } from '@/components/store/ProductOrderModal';
-import { ProductDetailModal } from '@/components/store/ProductDetailModal';
+const ProductOrderModal = dynamic(
+  () => import('@/components/store/ProductOrderModal').then((m) => m.ProductOrderModal),
+  { ssr: false }
+);
+const ProductDetailModal = dynamic(
+  () => import('@/components/store/ProductDetailModal').then((m) => m.ProductDetailModal),
+  { ssr: false }
+);
 import { normalizeImageUrl } from '@/lib/image-utils';
 import type { Product, TrustedSupplier, Post } from '@/types';
 
@@ -682,6 +689,9 @@ export function ProductsCatalogClient() {
                           <img
                             src={sup.logoUrl}
                             alt={`${sup.name} logo`}
+                            width={96}
+                            height={32}
+                            decoding="async"
                             loading="lazy"
                             className="max-h-full max-w-full object-contain"
                             onError={() => {
@@ -810,20 +820,24 @@ export function ProductsCatalogClient() {
       </div>
 
       {/* Commercial Product Full Details Dialog (Opens when clicking a product card) */}
-      <ProductDetailModal
-        product={detailModalProduct}
-        relatedBlog={detailModalProduct ? resolveRelatedBlog(detailModalProduct) : null}
-        open={Boolean(detailModalProduct)}
-        onOpenChange={(open) => !open && setDetailModalProduct(null)}
-        onOrderClick={(prod) => setOrderModalProduct(prod)}
-      />
+      {detailModalProduct && (
+        <ProductDetailModal
+          product={detailModalProduct}
+          relatedBlog={resolveRelatedBlog(detailModalProduct)}
+          open={Boolean(detailModalProduct)}
+          onOpenChange={(open) => !open && setDetailModalProduct(null)}
+          onOrderClick={(prod) => setOrderModalProduct(prod)}
+        />
+      )}
 
       {/* Order Inquiry Dialog */}
-      <ProductOrderModal
-        product={orderModalProduct}
-        open={Boolean(orderModalProduct)}
-        onOpenChange={(open) => !open && setOrderModalProduct(null)}
-      />
+      {orderModalProduct && (
+        <ProductOrderModal
+          product={orderModalProduct}
+          open={Boolean(orderModalProduct)}
+          onOpenChange={(open) => !open && setOrderModalProduct(null)}
+        />
+      )}
     </section>
   );
 }

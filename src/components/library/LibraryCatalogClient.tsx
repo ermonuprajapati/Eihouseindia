@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -17,7 +18,10 @@ import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { LibraryAdminModal } from '@/components/library/LibraryAdminModal';
+const LibraryAdminModal = dynamic(
+  () => import('@/components/library/LibraryAdminModal').then((m) => m.LibraryAdminModal),
+  { ssr: false }
+);
 import { useAuth } from '@/modules/auth/auth-context';
 import {
   fetchLibraryItems,
@@ -292,6 +296,9 @@ export function LibraryCatalogClient({ initialItems }: LibraryCatalogClientProps
                       <img
                         src={heroImg}
                         alt={item.imageAlt || `${item.title} cover diagram`}
+                        width={400}
+                        height={225}
+                        decoding="async"
                         loading="lazy"
                         className="h-full w-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
                       />
@@ -334,6 +341,9 @@ export function LibraryCatalogClient({ initialItems }: LibraryCatalogClientProps
                             <img
                               src={logoUrl}
                               alt={`${item.title} icon`}
+                              width={40}
+                              height={40}
+                              decoding="async"
                               loading="lazy"
                               className="max-h-full max-w-full object-contain"
                               onError={(e) => {
@@ -436,14 +446,16 @@ export function LibraryCatalogClient({ initialItems }: LibraryCatalogClientProps
       </main>
 
       {/* Contextual Admin Add/Edit Library Resource Modal */}
-      <LibraryAdminModal
-        item={editingItem}
-        isNew={isCreatingItem}
-        open={Boolean(editingItem)}
-        onOpenChange={(open) => !open && setEditingItem(null)}
-        onSaved={reloadLibrary}
-        defaultOrder={items.length + 1}
-      />
+      {editingItem && (
+        <LibraryAdminModal
+          item={editingItem}
+          isNew={isCreatingItem}
+          open={Boolean(editingItem)}
+          onOpenChange={(open) => !open && setEditingItem(null)}
+          onSaved={reloadLibrary}
+          defaultOrder={items.length + 1}
+        />
+      )}
 
       <SiteFooter />
     </div>

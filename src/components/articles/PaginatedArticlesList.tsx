@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { getPublishedPostsPaginated } from '@/modules/posts/post-service';
 import { ArticleCard } from '@/components/articles/ArticleCard';
 import { Button } from '@/components/ui/button';
 import type { Category, Post } from '@/types';
@@ -66,7 +65,8 @@ export function PaginatedArticlesList({
         }
       }
 
-      // 2. Fallback attempt: client-side Firestore query with offset
+      // 2. Fallback attempt: client-side Firestore query with offset (lazy-loaded)
+      const { getPublishedPostsPaginated } = await import('@/modules/posts/post-service');
       const fallbackRes = await getPublishedPostsPaginated({
         categoryId: activeCategory?.id,
         pageSize: 9,
