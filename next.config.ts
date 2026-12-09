@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   experimental: {
     webpackMemoryOptimizations: true,
+    memoryBasedWorkersCount: true,
+    workerThreads: false,
+    cpus: 1,
     optimizePackageImports: [
       'lucide-react',
       'date-fns',
@@ -61,6 +64,9 @@ const nextConfig: NextConfig = {
     ],
   },
   output: 'standalone',
+  outputFileTracingIncludes: {
+    '/sitemap.xml': ['./src/modules/datasheets/catalog-sitemap-paths.json'],
+  },
   transpilePackages: ['motion'],
   async redirects() {
     return [

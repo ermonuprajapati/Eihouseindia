@@ -1,7 +1,24 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import type { MetadataRoute } from 'next';
 import { getCanonicalBaseUrl } from '@/lib/seo';
 import { getPublicCategories, getPublishedPosts } from '@/modules/posts/public-queries';
-import catalogDatasheetPaths from '@/modules/datasheets/catalog-sitemap-paths.json';
+
+let cachedDatasheetPaths: string[] | null = null;
+function getCatalogDatasheetPaths(): string[] {
+  if (cachedDatasheetPaths) return cachedDatasheetPaths;
+  try {
+    const filePath = path.join(process.cwd(), 'src/modules/datasheets/catalog-sitemap-paths.json');
+    const raw = fs.readFileSync(filePath, 'utf8');
+    const parsed = JSON.parse(raw);
+    cachedDatasheetPaths = Array.isArray(parsed)
+      ? parsed.filter((item): item is string => typeof item === 'string' && item.length > 0)
+      : [];
+  } catch {
+    cachedDatasheetPaths = [];
+  }
+  return cachedDatasheetPaths;
+}
 
 export const revalidate = 3600; // Revalidate at most every hour
 
@@ -264,7 +281,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   );
 
   // 6. High-Value Electronic Component Datasheet Pages (8,899 Curated + Catalog Index URLs)
-  const datasheetRoutes: MetadataRoute.Sitemap = (catalogDatasheetPaths as string[]).map(
+  const datasheetRoutes: MetadataRoute.Sitemap = getCatalogDatasheetPaths().map(
     (urlPath, index) => ({
       url: `${baseUrl}${urlPath.startsWith('/') ? '' : '/'}${urlPath}`,
       lastModified: STATIC_LAST_MODIFIED,
