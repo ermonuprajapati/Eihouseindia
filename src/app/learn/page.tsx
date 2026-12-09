@@ -18,6 +18,10 @@ import { Button } from '@/components/ui/button';
 import { buildPageSocialMetadata, buildWebPageJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { LearnKnowledgeAnimation } from '@/components/animations/LearnKnowledgeAnimation';
+import { WebinarFormSection } from '@/components/webinar/WebinarFormSection';
+import { getPublicWebinarConfig } from '@/modules/webinar/webinar-server';
+
+export const revalidate = 60;
 
 export const metadata: Metadata = buildPageSocialMetadata({
   title: 'Engineering & STEM Education — Learn with EI House',
@@ -30,7 +34,8 @@ export const metadata: Metadata = buildPageSocialMetadata({
   imageAlt: 'Engineering & STEM Education — Learn with EI House',
 });
 
-export default function LearnPage() {
+export default async function LearnPage() {
+  const webinarConfig = await getPublicWebinarConfig();
   const courses = [
     {
       id: 'embedded-systems-stm32-esp32',
@@ -166,6 +171,9 @@ export default function LearnPage() {
             </div>
           </div>
         </section>
+
+        {/* Admin-Controlled Thin Highlighted Webinar Registration Strip */}
+        <WebinarFormSection initialConfig={webinarConfig} variant="strip" />
 
         {/* The 45-Day Training Model Features */}
         <section className="py-12 border-b border-slate-200 bg-slate-50">
