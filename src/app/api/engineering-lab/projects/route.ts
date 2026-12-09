@@ -1,10 +1,28 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { z } from 'zod';
 import {
   CURATED_COMMUNITY_PROJECTS,
   CommunityProject,
 } from '@/modules/engineering-lab/community/community-projects';
 import { isFirebaseAdminConfigured } from '@/config/firebase-admin';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 import { getFirestore } from 'firebase-admin/firestore';
+
+const MAX_CACHED_PROJECTS = 200;
+
+const publishProjectSchema = z.object({
+  title: z.string().trim().min(2).max(100),
+  description: z.string().trim().max(500).optional(),
+  author: z.string().trim().max(60).optional(),
+  category: z.enum(['mcu', 'analog', 'sensors', 'power', 'audio', 'community']).optional(),
+  tags: z.array(z.string().trim().max(40)).max(6).optional(),
+  projectData: z
+    .object({
+      components: z.array(z.unknown()).max(500),
+      wires: z.array(z.unknown()).max(2000),
+    })
+    .passthrough(),
+});
 
 // In-memory fallback cache for instant reliability
 const inMemoryCommunityProjects = new Map<string, CommunityProject>(
@@ -105,42 +123,82 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  try {
-    const body = await request.json();
-    const { title, description, author, category, tags, projectData } = body;
+  const rate = checkRateLimit(`lab-projects:${getClientIp(request)}`, 10, 10 * 60 * 1000);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { success: false, error: 'Too many project publish attempts. Please wait a few minutes.' },
+      { status: 429, headers: { 'Retry-After': String(rate.retryAfterSec) } }
+    );
+  }
 
-    if (!title || !projectData || !projectData.components || !projectData.wires) {
+  const origin = request.headers.get('origin') || '';
+  const host = request.headers.get('host') || '';
+  if (origin && host) {
+    try {
+      if (new URL(origin).host !== host) {
+        return NextResponse.json({ success: false, error: 'Forbidden cross-origin publish.' }, { status: 403 });
+      }
+    } catch {
+      return NextResponse.json({ success: false, error: 'Invalid Origin header.' }, { status: 403 });
+    }
+  }
+
+  try {
+    const rawText = await request.text();
+    if (rawText.length > 512 * 1024) {
       return NextResponse.json(
-        { success: false, error: 'Missing required project data (title, components, wires)' },
+        { success: false, error: 'Project payload exceeds 512 KB limit.' },
+        { status: 413 }
+      );
+    }
+
+    let rawBody: unknown;
+    try {
+      rawBody = JSON.parse(rawText);
+    } catch {
+      return NextResponse.json({ success: false, error: 'Invalid JSON payload.' }, { status: 400 });
+    }
+
+    const parsed = publishProjectSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: parsed.error.issues[0]?.message || 'Missing or invalid project data (title, components, wires)',
+        },
         { status: 400 }
       );
     }
+
+    const { title, description, author, category, tags, projectData } = parsed.data;
 
     const uniqueId = `proj_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
     const nowIso = new Date().toISOString();
 
     const newProject: CommunityProject = {
       id: uniqueId,
-      title: String(title).slice(0, 100),
-      description: String(description || 'Community electronics lab project created on EI House Lab.').slice(0, 500),
-      author: String(author || 'Community Engineer').slice(0, 60),
-      category: ['mcu', 'analog', 'sensors', 'power', 'audio'].includes(category)
-        ? category
-        : 'community',
-      tags: Array.isArray(tags) ? tags.slice(0, 6).map((t) => String(t).trim()) : ['Community', 'VirtualLab'],
+      title,
+      description: description || 'Community electronics lab project created on EI House Lab.',
+      author: author || 'Community Engineer',
+      category: category || 'community',
+      tags: tags && tags.length > 0 ? tags : ['Community', 'VirtualLab'],
       likes: 1,
       views: 1,
       featured: false,
       createdAt: nowIso,
       updatedAt: nowIso,
       projectData: {
-        ...projectData,
+        ...(projectData as unknown as CommunityProject['projectData']),
         id: uniqueId,
-        title: String(title).slice(0, 100),
+        title,
       },
     };
 
-    // Store in-memory cache
+    // Store in bounded in-memory cache
+    if (inMemoryCommunityProjects.size >= MAX_CACHED_PROJECTS) {
+      const oldestKey = inMemoryCommunityProjects.keys().next().value;
+      if (oldestKey) inMemoryCommunityProjects.delete(oldestKey);
+    }
     inMemoryCommunityProjects.set(uniqueId, newProject);
 
     // Save to Firestore if configured

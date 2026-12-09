@@ -2,12 +2,20 @@ import crypto from 'crypto';
 import { NextResponse } from 'next/server';
 import { getAdminAuth, getAdminDb } from '@/config/firebase-admin';
 import { hashEmailKey, hashOtp, maskEmail, resolveEmailFromIdentifier } from '@/lib/auth-server';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 import { sendEditorialEmail } from '@/modules/email/email-service';
 
 const OTP_EXPIRY_MS = 10 * 60 * 1000; // 10 minutes
 const RESEND_COOLDOWN_MS = 30 * 1000; // 30 seconds
 
 export async function POST(request: Request) {
+  const rate = checkRateLimit(`send-otp:${getClientIp(request)}`, 8, 10 * 60 * 1000);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: 'Too many OTP requests. Please wait a few minutes and try again.' },
+      { status: 429, headers: { 'Retry-After': String(rate.retryAfterSec) } }
+    );
+  }
   try {
     const body = await request.json().catch(() => null);
     const identifier = typeof body?.identifier === 'string' ? body.identifier.trim() : '';

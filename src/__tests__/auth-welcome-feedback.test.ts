@@ -209,25 +209,46 @@ describe('Authentication & Access Control — Welcome + Feedback Email Suite', (
       expect(data.sent).toBe(true);
     });
 
-    it('allows unauthenticated requests when valid x-internal-test-secret header is provided', async () => {
-      const uniqueEmail = `internal.secret.${Date.now()}@example.com`;
-      const req = new Request('http://localhost:3000/api/auth/welcome-feedback', {
+    it('rejects hardcoded default internal secret when INTERNAL_TEST_SECRET is unset and allows configured secret', async () => {
+      delete process.env.INTERNAL_TEST_SECRET;
+      const blockedReq = new Request('http://localhost:3000/api/auth/welcome-feedback', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'x-internal-test-secret': process.env.INTERNAL_TEST_SECRET || 'eihouse-internal-dev-key',
+          'x-internal-test-secret': 'eihouse-internal-dev-key',
         },
         body: JSON.stringify({
-          email: uniqueEmail,
-          displayName: 'Internal Secret User',
+          email: `blocked.${Date.now()}@example.com`,
+          displayName: 'Blocked Fallback User',
           trigger: 'manual',
         }),
       });
+      const blockedRes = await welcomeFeedbackHandler(blockedReq);
+      expect(blockedRes.status).toBe(401);
 
-      const res = await welcomeFeedbackHandler(req);
-      expect(res.status).toBe(200);
-      const data = await res.json();
-      expect(data.sent).toBe(true);
+      process.env.INTERNAL_TEST_SECRET = 'configured-secret-key-at-least-16-chars';
+      try {
+        const uniqueEmail = `internal.secret.${Date.now()}@example.com`;
+        const req = new Request('http://localhost:3000/api/auth/welcome-feedback', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-internal-test-secret': 'configured-secret-key-at-least-16-chars',
+          },
+          body: JSON.stringify({
+            email: uniqueEmail,
+            displayName: 'Internal Secret User',
+            trigger: 'manual',
+          }),
+        });
+
+        const res = await welcomeFeedbackHandler(req);
+        expect(res.status).toBe(200);
+        const data = await res.json();
+        expect(data.sent).toBe(true);
+      } finally {
+        delete process.env.INTERNAL_TEST_SECRET;
+      }
     });
 
     it('dispatches Welcome + Feedback email from info@eihouseindia.in for same-origin browser request', async () => {
@@ -320,12 +341,36 @@ describe('Authentication & Access Control — Welcome + Feedback Email Suite', (
   });
 
   describe('3. Notifications Route: POST /api/notifications/email with WELCOME_FEEDBACK', () => {
-    it('accepts WELCOME_FEEDBACK event schema without error', async () => {
+    it('rejects unauthenticated requests to POST /api/notifications/email with 401', async () => {
       const req = new Request('http://localhost:3000/api/notifications/email', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          to: `notifications.feedback.${Date.now()}@example.com`,
+          to: 'victim@example.com',
+          event: 'WELCOME_FEEDBACK',
+          recipientName: 'Victim',
+        }),
+      });
+
+      const res = await notificationsEmailHandler(req);
+      expect(res.status).toBe(401);
+    });
+
+    it('accepts WELCOME_FEEDBACK event schema for authenticated user matching their email', async () => {
+      const userEmail = `notifications.feedback.${Date.now()}@example.com`;
+      mockVerifyIdToken.mockResolvedValueOnce({
+        uid: 'uid_notif_1',
+        email: userEmail,
+      });
+
+      const req = new Request('http://localhost:3000/api/notifications/email', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer valid-user-token',
+        },
+        body: JSON.stringify({
+          to: userEmail,
           event: 'WELCOME_FEEDBACK',
           recipientName: 'Kavita Nair',
           isLocalhostTest: true,

@@ -38,6 +38,7 @@ import { fetchCategories } from '@/modules/categories/category-service';
 import { saveOrSubmitAuthorPost } from '@/modules/posts/post-service';
 import { uploadEditorialImage } from '@/modules/storage/storage-service';
 import { calculateReadingStats, extractPlainTextFromTiptap, slugify } from '@/lib/validation';
+import { getAuthenticatedJsonHeaders } from '@/lib/client-auth';
 import { TiptapArticleRenderer } from '@/lib/tiptap-renderer';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -363,10 +364,11 @@ export function TiptapEditor({ initialPost }: { initialPost?: Post | null }) {
           toast.success('Article published directly to EIHOUSE INDIA.');
           router.push(`/blog/${result.slug}`);
         } else if (intent === 'SUBMIT_REVIEW') {
+          const authHeaders = await getAuthenticatedJsonHeaders();
           // 1. Trigger confirmation email to author
           fetch('/api/notifications/email', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: authHeaders,
             body: JSON.stringify({
               to: profile.email,
               event: 'ARTICLE_SUBMITTED',
@@ -375,10 +377,10 @@ export function TiptapEditor({ initialPost }: { initialPost?: Post | null }) {
             }),
           }).catch(() => undefined);
 
-          // 2. Trigger review request alert to Founder & Administrator desk (er.monuprajapati.2024@gmail.com)
+          // 2. Trigger review request alert to Founder & Administrator desk
           fetch('/api/notifications/email', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: authHeaders,
             body: JSON.stringify({
               event: 'ADMIN_POST_SUBMITTED',
               recipientName: 'Monu Prajapati',
@@ -396,9 +398,10 @@ export function TiptapEditor({ initialPost }: { initialPost?: Post | null }) {
         } else {
           // If editing a post causes it to re-enter PENDING review status, notify admin
           if (result.status === 'PENDING') {
+            const authHeaders = await getAuthenticatedJsonHeaders();
             fetch('/api/notifications/email', {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              headers: authHeaders,
               body: JSON.stringify({
                 event: 'ADMIN_POST_SUBMITTED',
                 recipientName: 'Monu Prajapati',

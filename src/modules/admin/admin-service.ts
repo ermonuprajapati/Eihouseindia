@@ -17,6 +17,7 @@ import { db } from '@/config/firebase';
 import { INITIAL_CATEGORIES } from '@/config/categories';
 import { SITE_CONFIG } from '@/config/site';
 import { handleFirestoreError, OperationType } from '@/lib/firestore-errors';
+import { getAuthenticatedJsonHeaders } from '@/lib/client-auth';
 import { mapSnapshotToPost } from '@/modules/posts/post-service';
 import type {
   Category,
@@ -319,9 +320,10 @@ export async function deletePostAdmin(params: {
     await batch.commit();
 
     // Trigger on-demand cache revalidation
+    const authHeaders = await getAuthenticatedJsonHeaders();
     fetch('/api/revalidate', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders,
       body: JSON.stringify({ slug: post.slug }),
     }).catch(() => undefined);
   } catch (error) {
@@ -884,9 +886,10 @@ export async function replyToInquiryAdmin(params: {
 
   if (inquiry.email) {
     try {
+      const authHeaders = await getAuthenticatedJsonHeaders();
       await fetch('/api/notifications/email', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders,
         body: JSON.stringify({
           to: inquiry.email,
           event: 'ADMIN_INQUIRY_REPLY',

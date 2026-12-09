@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { getAdminDb } from '@/config/firebase-admin';
 import { db } from '@/config/firebase';
 import { collection, doc, getDocs, limit, orderBy, query, setDoc } from 'firebase/firestore';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 import type { FeedbackCategory, UserFeedbackItem } from '@/types';
 
 const BASELINE_REVIEWS: UserFeedbackItem[] = [
@@ -144,6 +145,13 @@ const feedbackSchema = z.object({
 });
 
 export async function POST(request: Request) {
+  const rate = checkRateLimit(`feedback:${getClientIp(request)}`, 10, 10 * 60 * 1000);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: 'Too many feedback submissions. Please try again later.' },
+      { status: 429, headers: { 'Retry-After': String(rate.retryAfterSec) } }
+    );
+  }
   try {
     const body = await request.json().catch(() => null);
     const parsed = feedbackSchema.safeParse(body);
@@ -159,6 +167,11 @@ export async function POST(request: Request) {
     const id = `fb_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
     const now = new Date().toISOString();
 
+    const sanitizedPageUrl =
+      pageUrl.trim().startsWith('/') && !pageUrl.trim().startsWith('//')
+        ? pageUrl.trim()
+        : '/';
+
     const feedbackItem: UserFeedbackItem = {
       id,
       category: category as FeedbackCategory,
@@ -167,7 +180,7 @@ export async function POST(request: Request) {
       ...(userEmail?.trim() ? { userEmail: userEmail.trim().toLowerCase() } : {}),
       ...(userName?.trim() ? { userName: userName.trim() } : {}),
       ...(userId?.trim() ? { userId: userId.trim() } : {}),
-      pageUrl: pageUrl.trim() || '/',
+      pageUrl: sanitizedPageUrl,
       createdAt: now,
       status: 'NEW',
     };

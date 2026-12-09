@@ -1,5 +1,14 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
+function constantTimeMatch(a: string, b: string): boolean {
+  if (!a || !b || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -12,6 +21,16 @@ export function middleware(request: NextRequest) {
   response.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   response.headers.set('X-DNS-Prefetch-Control', 'on');
   response.headers.set('X-XSS-Protection', '1; mode=block');
+  response.headers.set(
+    'Content-Security-Policy',
+    "frame-ancestors 'self'; object-src 'none'; base-uri 'self';"
+  );
+  if (request.nextUrl.protocol === 'https:' || process.env.NODE_ENV === 'production') {
+    response.headers.set(
+      'Strict-Transport-Security',
+      'max-age=31536000; includeSubDomains; preload'
+    );
+  }
 
   // 1b. Enforce X-Robots-Tag noindex on private, auth, dashboard, admin, private API, and search routes
   const isNoIndexNoFollow =
@@ -34,11 +53,11 @@ export function middleware(request: NextRequest) {
   if (pathname.startsWith('/api/admin')) {
     const authHeader = request.headers.get('authorization') || '';
     const internalSecret = request.headers.get('x-internal-test-secret') || '';
-    const expectedSecret = process.env.INTERNAL_TEST_SECRET || 'eihouse-internal-dev-key';
+    const expectedSecret = process.env.INTERNAL_TEST_SECRET?.trim() || '';
 
     const hasAuth =
       authHeader.startsWith('Bearer ') ||
-      (internalSecret && internalSecret === expectedSecret);
+      (expectedSecret.length >= 16 && constantTimeMatch(internalSecret, expectedSecret));
 
     if (!hasAuth) {
       return NextResponse.json(

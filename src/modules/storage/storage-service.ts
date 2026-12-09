@@ -2,6 +2,7 @@ import { ref, deleteObject } from 'firebase/storage';
 import { doc, deleteDoc } from 'firebase/firestore';
 import { db, storage } from '@/config/firebase';
 import { compressAndOptimizeImage } from '@/lib/image-compression';
+import { getAuthenticatedJsonHeaders } from '@/lib/client-auth';
 import type { MediaItem } from '@/types';
 
 const ALLOWED_MIME_TYPES = new Set([
@@ -9,7 +10,6 @@ const ALLOWED_MIME_TYPES = new Set([
   'image/png',
   'image/webp',
   'image/avif',
-  'image/svg+xml',
 ]);
 
 // Allow up to 10 MB raw files from high-res phone cameras
@@ -19,7 +19,7 @@ export function validateImageFile(file: File): { valid: boolean; error?: string 
   if (!ALLOWED_MIME_TYPES.has(file.type)) {
     return {
       valid: false,
-      error: 'Unsupported image format. Please upload SVG, PNG, JPEG, WebP, or AVIF.',
+      error: 'Unsupported image format. Please upload PNG, JPEG, WebP, or AVIF.',
     };
   }
   if (file.size <= 0 || file.size > MAX_RAW_FILE_SIZE_BYTES) {
@@ -49,9 +49,10 @@ export async function uploadResourceDocument(file: File, userId: string): Promis
   const mediaId = `doc_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
   const sanitizedFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 100);
 
+  const authHeaders = await getAuthenticatedJsonHeaders();
   const response = await fetch('/api/media', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: authHeaders,
     body: JSON.stringify({
       mediaId,
       uploaderId: userId,
@@ -87,9 +88,10 @@ export async function uploadEditorialImage(file: File, userId: string): Promise<
   const sanitizedFileName = optimized.fileName.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 100);
 
   // 2. Persist directly into Firestore through the Next.js media API
+  const authHeaders = await getAuthenticatedJsonHeaders();
   const response = await fetch('/api/media', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: authHeaders,
     body: JSON.stringify({
       mediaId,
       uploaderId: userId,
@@ -117,7 +119,11 @@ export async function deleteEditorialMedia(media: MediaItem): Promise<void> {
       media.url.startsWith('/api/media/') ||
       media.url.includes('cloudinary.com')
     ) {
-      await fetch(`/api/media/${media.id}`, { method: 'DELETE' }).catch(() => undefined);
+      const authHeaders = await getAuthenticatedJsonHeaders();
+      await fetch(`/api/media/${media.id}`, {
+        method: 'DELETE',
+        headers: authHeaders,
+      }).catch(() => undefined);
       return;
     }
 

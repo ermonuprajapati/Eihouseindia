@@ -35,6 +35,7 @@ import {
 import { toast } from 'sonner';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
+import { sanitizeEmailHtml } from '@/lib/html-sanitizer';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -966,7 +967,7 @@ export default function AdminMailPage() {
                   {previewMode === 'html' && selectedEmail.bodyHtml ? (
                     <div
                       className="prose prose-sm max-w-none text-slate-800 leading-relaxed"
-                      dangerouslySetInnerHTML={{ __html: selectedEmail.bodyHtml }}
+                      dangerouslySetInnerHTML={{ __html: sanitizeEmailHtml(selectedEmail.bodyHtml) }}
                     />
                   ) : (
                     <div className="whitespace-pre-wrap text-sm text-slate-700 leading-relaxed font-sans">

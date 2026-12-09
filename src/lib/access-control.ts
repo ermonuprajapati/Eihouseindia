@@ -1,7 +1,21 @@
+import crypto from 'crypto';
 import { NextResponse } from 'next/server';
 import { getAdminAuth, getAdminDb } from '@/config/firebase-admin';
-import { SITE_CONFIG } from '@/config/site';
+import { getBootstrapAdminEmail } from '@/lib/server-secrets';
 import type { UserRole } from '@/types';
+
+function isValidConfiguredInternalSecret(candidate: string | null): boolean {
+  const expectedSecret = process.env.INTERNAL_TEST_SECRET?.trim() || '';
+  if (!candidate || !expectedSecret || expectedSecret.length < 16) {
+    return false;
+  }
+  const candidateBuf = Buffer.from(candidate);
+  const expectedBuf = Buffer.from(expectedSecret);
+  if (candidateBuf.length !== expectedBuf.length) {
+    return false;
+  }
+  return crypto.timingSafeEqual(candidateBuf, expectedBuf);
+}
 
 export interface AuthenticatedActor {
   uid: string;
@@ -37,13 +51,12 @@ export async function authorizeRequest(
     allowInternalSecret?: boolean;
   } = {}
 ): Promise<AccessControlResult> {
-  const { allowedRoles, allowInternalSecret = true } = options;
+  const { allowedRoles, allowInternalSecret = false } = options;
 
-  // 1. Check internal test secret for localhost simulation or automated background workers
+  // 1. Optional internal secret check (disabled by default; requires explicit env var >= 16 chars)
   if (allowInternalSecret) {
     const internalSecret = request.headers.get('x-internal-test-secret');
-    const expectedSecret = process.env.INTERNAL_TEST_SECRET || 'eihouse-internal-dev-key';
-    if (internalSecret && internalSecret === expectedSecret) {
+    if (isValidConfiguredInternalSecret(internalSecret)) {
       return {
         success: true,
         actor: {
@@ -105,7 +118,7 @@ export async function authorizeRequest(
   const email = (decoded.email || '').trim().toLowerCase();
   const uid = decoded.uid;
   const isBootstrapAdmin =
-    decoded.email_verified === true && email === SITE_CONFIG.bootstrapAdminEmail.toLowerCase();
+    decoded.email_verified === true && email === getBootstrapAdminEmail();
 
   // 4. Resolve user role (Custom Claims -> Firestore -> Default 'USER')
   let role: UserRole = 'USER';

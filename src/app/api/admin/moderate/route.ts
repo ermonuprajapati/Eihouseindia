@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { FieldValue } from 'firebase-admin/firestore';
 import { getAdminAuth, getAdminDb } from '@/config/firebase-admin';
-import { SITE_CONFIG } from '@/config/site';
+import { getBootstrapAdminEmail } from '@/lib/server-secrets';
 import { moderationDecisionSchema } from '@/lib/validation';
 import { sendEditorialEmail } from '@/modules/email/email-service';
 import { invalidateServerQueryCache } from '@/modules/posts/public-queries';
@@ -34,7 +34,8 @@ export async function POST(request: Request) {
     const userDoc = await adminDb.collection('users').doc(decoded.uid).get();
     const role = userDoc.exists ? userDoc.data()?.role : 'USER';
     const isBootstrapAdmin =
-      decoded.email_verified === true && decoded.email === SITE_CONFIG.bootstrapAdminEmail;
+      decoded.email_verified === true &&
+      (decoded.email || '').trim().toLowerCase() === getBootstrapAdminEmail();
 
     if (!isBootstrapAdmin && role !== 'ADMIN' && role !== 'EDITOR') {
       return NextResponse.json({ error: 'Forbidden: Editor or Admin role required' }, { status: 403 });

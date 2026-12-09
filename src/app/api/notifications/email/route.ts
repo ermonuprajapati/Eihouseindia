@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { sendEditorialEmail } from '@/modules/email/email-service';
-import { SITE_CONFIG } from '@/config/site';
+import { getBootstrapAdminEmail } from '@/lib/server-secrets';
+import { requireAuth } from '@/lib/access-control';
+import { checkRateLimit } from '@/lib/rate-limit';
 
 const emailRequestSchema = z.object({
   to: z.string().email().optional(),
@@ -45,12 +47,41 @@ const emailRequestSchema = z.object({
   isLocalhostTest: z.boolean().optional(),
 });
 
+const ADMIN_OR_EDITOR_EVENTS = new Set([
+  'PAYMENT_RECEIPT',
+  'SUBSCRIPTION_RECEIPT',
+  'COURSE_ACCESS',
+  'ADMIN_INQUIRY_REPLY',
+  'ARTICLE_APPROVED',
+  'ARTICLE_REJECTED',
+  'CHANGES_REQUESTED',
+  'ACCOUNT_NOTICE',
+]);
+
+const ADMIN_DESK_EVENTS = new Set(['ADMIN_POST_SUBMITTED', 'ADMIN_CONTACT_INQUIRY']);
+
 // Cache recently dispatched welcome emails to prevent duplicate sends during fast reloads
 const sentWelcomeCache = new Set<string>();
 
 export async function POST(request: Request) {
+  const authResult = await requireAuth(request);
+  if (!authResult.success) {
+    return authResult.response;
+  }
+
+  const { actor } = authResult;
+  const isStaff = actor.role === 'ADMIN' || actor.role === 'EDITOR' || actor.isBootstrapAdmin;
+
+  const rate = checkRateLimit(`email:${actor.uid}`, 20, 10 * 60 * 1000);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: 'Too many email notification requests. Please try again later.' },
+      { status: 429, headers: { 'Retry-After': String(rate.retryAfterSec) } }
+    );
+  }
+
   try {
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
     const parsed = emailRequestSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
@@ -60,11 +91,28 @@ export async function POST(request: Request) {
     }
 
     const { event } = parsed.data;
-    const targetTo =
-      parsed.data.to ||
-      (event === 'ADMIN_POST_SUBMITTED' || event === 'ADMIN_CONTACT_INQUIRY'
-        ? SITE_CONFIG.bootstrapAdminEmail
-        : '');
+
+    if (ADMIN_OR_EDITOR_EVENTS.has(event) && !isStaff) {
+      return NextResponse.json(
+        { error: 'Forbidden: Requires EDITOR or ADMIN role for this notification event.' },
+        { status: 403 }
+      );
+    }
+
+    let targetTo = parsed.data.to?.trim() || '';
+    if (ADMIN_DESK_EVENTS.has(event)) {
+      // Never allow arbitrary recipient override on internal admin desk notifications
+      targetTo = getBootstrapAdminEmail();
+    } else if (!isStaff) {
+      // Standard users may only trigger self-notifications to their verified account email
+      if (!actor.email || (targetTo && targetTo.toLowerCase() !== actor.email.toLowerCase())) {
+        return NextResponse.json(
+          { error: 'Forbidden: Recipient email must match authenticated user email.' },
+          { status: 403 }
+        );
+      }
+      targetTo = actor.email;
+    }
 
     if (!targetTo) {
       return NextResponse.json({ error: 'Recipient email address is required.' }, { status: 400 });
@@ -78,12 +126,28 @@ export async function POST(request: Request) {
           { status: 200 }
         );
       }
+      if (sentWelcomeCache.size >= 1000) {
+        sentWelcomeCache.clear();
+      }
       sentWelcomeCache.add(normalizedTo);
     }
+
+    const hostHeader = request.headers.get('host') || new URL(request.url).host || '';
+    const allowLocalhostSimulation =
+      Boolean(parsed.data.isLocalhostTest) &&
+      process.env.NODE_ENV !== 'production' &&
+      (hostHeader.includes('localhost') || hostHeader.includes('127.0.0.1'));
 
     const result = await sendEditorialEmail({
       ...parsed.data,
       to: targetTo,
+      ...(ADMIN_DESK_EVENTS.has(event) && !isStaff && actor.email
+        ? {
+            senderEmail: parsed.data.senderEmail ? actor.email : undefined,
+            authorEmail: parsed.data.authorEmail ? actor.email : undefined,
+          }
+        : {}),
+      isLocalhostTest: allowLocalhostSimulation,
     });
     return NextResponse.json(result, { status: 200 });
   } catch (error) {

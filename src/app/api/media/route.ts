@@ -3,27 +3,42 @@ import { z } from 'zod';
 import { FieldValue } from 'firebase-admin/firestore';
 import { getAdminDb } from '@/config/firebase-admin';
 import { cloudinary, isCloudinaryConfigured } from '@/config/cloudinary';
+import { requireAuth } from '@/lib/access-control';
+import { checkRateLimit } from '@/lib/rate-limit';
 import type { MediaItem } from '@/types';
 
 const uploadSchema = z.object({
   mediaId: z.string().min(1).max(128).regex(/^[a-zA-Z0-9_-]+$/),
-  uploaderId: z.string().min(1).max(128),
+  uploaderId: z.string().min(1).max(128).optional(),
   fileName: z.string().min(1).max(200),
   mimeType: z.enum([
     'image/jpeg',
     'image/png',
     'image/webp',
     'image/avif',
-    'image/svg+xml',
     'application/pdf',
   ]),
   sizeBytes: z.number().positive().max(10 * 1024 * 1024), // Max 10 MB raw
-  base64: z.string().min(10),
+  base64: z.string().min(10).max(14_000_000),
 });
 
 export async function POST(request: Request) {
+  const authResult = await requireAuth(request);
+  if (!authResult.success) {
+    return authResult.response;
+  }
+
+  const { actor } = authResult;
+  const rate = checkRateLimit(`media-upload:${actor.uid}`, 30, 10 * 60 * 1000);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: 'Upload rate limit exceeded. Please wait before uploading more files.' },
+      { status: 429, headers: { 'Retry-After': String(rate.retryAfterSec) } }
+    );
+  }
+
   try {
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
     const parsed = uploadSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
@@ -32,7 +47,8 @@ export async function POST(request: Request) {
       );
     }
 
-    const { mediaId, uploaderId, fileName, mimeType, sizeBytes, base64 } = parsed.data;
+    const { mediaId, fileName, mimeType, sizeBytes, base64 } = parsed.data;
+    const uploaderId = actor.uid;
 
     let url = `/api/media/${mediaId}`;
     let storagePath = `firestore://${mediaId}`;
