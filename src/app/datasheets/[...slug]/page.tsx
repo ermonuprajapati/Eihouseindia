@@ -7,7 +7,7 @@ import { JsonLd } from '@/components/seo/JsonLd';
 import { findCatalogEntryByDatasheetSlug } from '@/modules/engineering-lab/circuit-engine/component-catalog';
 import { DEFAULT_DATASHEETS } from '@/modules/datasheets/datasheet-service';
 import { SITE_CONFIG } from '@/config/site';
-import { buildWebPageJsonLd, getCanonicalBaseUrl } from '@/lib/seo';
+import { buildDatasheetDetailJsonLd, getCanonicalBaseUrl } from '@/lib/seo';
 
 interface PageProps {
   params: Promise<{ slug: string[] }>;
@@ -64,26 +64,54 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const entry = resolveEntryFromSlug(slug);
   if (!entry) {
     return {
-      title: 'Datasheet Not Found | EI House India',
+      title: 'Datasheet Not Found | EI House',
       robots: { index: false, follow: false },
     };
   }
   const part = entry.manufacturerPartNumber || entry.partNumber || entry.name;
-  const title = `${part} Datasheet & Pinout (${entry.manufacturer || 'EI House'}) | EI House India`;
-  const description = `${entry.description} Package: ${entry.footprint}. Taxonomy: ${entry.familyType} > ${entry.subType} > ${entry.subSubType}.`;
+  const manufacturer = entry.manufacturer || 'EI House';
+  const familyType = entry.familyType || 'Electronic Components';
+  const subType = entry.subType || 'General';
+  const subSubType = entry.subSubType || part;
+  const footprint = entry.footprint || 'Standard';
+  const title = `${part} Datasheet, Pinout & Technical Specs (${manufacturer}) | EI House`;
+  const description = `${entry.description} Package: ${footprint}. Taxonomy: ${familyType} > ${subType} > ${subSubType}.`;
   const canonical = `${getCanonicalBaseUrl()}/datasheets/${slug.join('/')}`;
   return {
     title,
     description,
+    keywords: [
+      part,
+      `${part} datasheet`,
+      `${part} pinout`,
+      `${part} specs`,
+      manufacturer,
+      familyType,
+      subType,
+      footprint,
+    ].filter((k): k is string => Boolean(k)),
     robots: {
       index: true,
       follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        'max-video-preview': -1,
+        'max-image-preview': 'large',
+        'max-snippet': -1,
+      },
     },
     alternates: {
       canonical,
+      languages: {
+        en: canonical,
+        'x-default': canonical,
+      },
     },
     openGraph: {
-      type: 'website',
+      type: 'article',
+      locale: 'en_US',
+      alternateLocale: ['en_IN', 'en_GB'],
       url: canonical,
       siteName: SITE_CONFIG.name,
       title,
@@ -93,7 +121,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
           url: '/images/og/datasheets.png',
           width: 1200,
           height: 630,
-          alt: `${part} Datasheet & Pinout`,
+          alt: `${part} Datasheet, Pinout & Technical Specs`,
         },
       ],
     },
@@ -114,11 +142,23 @@ export default async function CatalogDatasheetDetailPage({ params }: PageProps) 
   }
 
   const part = entry.manufacturerPartNumber || entry.partNumber || entry.name;
-  const jsonLd = buildWebPageJsonLd({
-    name: `${part} Datasheet & Pinout (${entry.manufacturer || 'EI House'}) | EI House India`,
-    description: `${entry.description} Package: ${entry.footprint}. Taxonomy: ${entry.familyType} > ${entry.subType} > ${entry.subSubType}.`,
+  const manufacturer = entry.manufacturer || 'EI House';
+  const familyType = entry.familyType || 'Electronic Components';
+  const subType = entry.subType || 'General';
+  const subSubType = entry.subSubType || part;
+  const footprint = entry.footprint || 'Standard';
+  const jsonLd = buildDatasheetDetailJsonLd({
+    partNumber: part,
+    manufacturer,
+    description: `${entry.description} Package: ${footprint}. Taxonomy: ${familyType} > ${subType} > ${subSubType}.`,
     path: `/datasheets/${slug.join('/')}`,
-    breadcrumbName: `${part} Datasheet`,
+    familyType,
+    subType,
+    subSubType,
+    footprint,
+    packageType: entry.packageType,
+    pinCount: entry.pins?.length,
+    ratings: (entry.datasheetRatings || {}) as Record<string, string | number | boolean>,
   });
 
   return (

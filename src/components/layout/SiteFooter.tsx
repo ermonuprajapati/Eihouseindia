@@ -53,6 +53,11 @@ export function SiteFooter() {
                 </Link>
               </li>
               <li>
+                <Link href="/webinar" prefetch={false} className="inline-block py-1 text-slate-300 hover:text-white transition-colors">
+                  Live Webinars
+                </Link>
+              </li>
+              <li>
                 <Link href="/projects" prefetch={false} className="inline-block py-1 text-slate-300 hover:text-white transition-colors">
                   Projects & Prototypes
                 </Link>

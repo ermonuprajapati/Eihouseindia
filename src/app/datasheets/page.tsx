@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
-import { SITE_CONFIG } from '@/config/site';
-import { buildPageSocialMetadata, getCanonicalBaseUrl } from '@/lib/seo';
+import { buildDatasheetCatalogJsonLd, buildPageSocialMetadata } from '@/lib/seo';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { DatasheetsPortalClient } from '@/components/datasheets/DatasheetsPortalClient';
@@ -10,34 +9,29 @@ import { getCatalogDatasheetPage } from '@/modules/datasheets/catalog-index';
 export const revalidate = 3600;
 
 export const metadata: Metadata = buildPageSocialMetadata({
-  title: 'Component Datasheet Finder | EI House India',
+  title: '8,880+ Electronic Component Datasheets, Pinouts & Specs | EI House',
   description:
-    'Search electronic components by part number, manufacturer or component name. Access technical datasheets, specifications and engineering documentation from trusted sources.',
+    'Search 8,880+ electronic component datasheets worldwide by part number, manufacturer, or taxonomy. Access instant IC pinouts, MOSFET ratings, microcontroller specs, and verified technical sheets.',
   path: '/datasheets',
   image: '/images/og/datasheets.png',
-  imageAlt: 'Component Datasheet Finder — EI House India',
+  imageAlt: '8,880+ Electronic Component Datasheets, Pinouts & Specs — EI House',
+  keywords: [
+    'Electronic Component Datasheet Finder',
+    'IC Pinout Search',
+    'Part Number Cross Reference',
+    'Microcontroller Datasheets',
+    'MOSFET & Op-Amp Specs',
+    'Passive Component Parameters',
+    'STM32 ESP32 NE555 LM358 Datasheet',
+  ],
 });
 
 export default function DatasheetsPage() {
-  const baseUrl = getCanonicalBaseUrl();
   const initialCatalogData = getCatalogDatasheetPage({ page: 1, limit: 24 });
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'WebPage',
-    name: 'Component Datasheet Finder | EI House India',
-    description:
-      'Search electronic components by part number, manufacturer or component name. Access technical datasheets, specifications and engineering documentation from trusted sources.',
-    url: `${baseUrl}/datasheets`,
-    publisher: {
-      '@type': 'Organization',
-      name: SITE_CONFIG.name,
-      url: baseUrl,
-      logo: {
-        '@type': 'ImageObject',
-        url: `${baseUrl}/favicon-96x96.png`,
-      },
-    },
-  };
+  const jsonLd = buildDatasheetCatalogJsonLd({
+    totalComponents: initialCatalogData.total,
+    categoryCount: initialCatalogData.categories.length,
+  });
 
   return (
     <>

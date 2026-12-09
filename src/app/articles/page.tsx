@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { PaginatedArticlesList } from '@/components/articles/PaginatedArticlesList';
-import { buildPageSocialMetadata, buildWebPageJsonLd } from '@/lib/seo';
+import { buildCollectionPageJsonLd, buildPageSocialMetadata } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { getPublicCategories, getPublishedPostsFeed } from '@/modules/posts/public-queries';
 import { BlogWaveformAnimation } from '@/components/animations/BlogWaveformAnimation';
@@ -10,14 +10,21 @@ import { BlogWaveformAnimation } from '@/components/animations/BlogWaveformAnima
 export const revalidate = 60;
 
 export const metadata: Metadata = buildPageSocialMetadata({
-  title: 'All Published Articles',
+  title: 'Technical Articles — Electronics, Embedded Systems, PCB & Robotics',
   description:
-    'Explore peer-reviewed articles across electronics components, semiconductor technology, embedded systems, robotics, and AI.',
+    'Deep technical articles, circuit design tutorials, firmware guides, and semiconductor analysis across STM32, ESP32, KiCad PCB layout, IoT, robotics, and power electronics.',
   path: '/articles',
   image: '/images/hero-semiconductor.jpg',
   imageWidth: 1376,
   imageHeight: 768,
-  imageAlt: 'EI House Technical Articles & Dispatches',
+  imageAlt: 'EI House Technical Articles & Engineering Dispatches',
+  keywords: [
+    'Electronics Engineering Articles',
+    'Embedded Systems Tutorials',
+    'PCB Design Guides',
+    'Semiconductor Technology',
+    'Robotics & IoT Engineering Blog',
+  ],
 });
 
 export default async function ArticlesPage() {
@@ -29,12 +36,16 @@ export default async function ArticlesPage() {
   return (
     <div className="min-h-screen flex flex-col bg-[#FAFBFD]">
       <JsonLd
-        data={buildWebPageJsonLd({
-          name: 'All Published Articles',
+        data={buildCollectionPageJsonLd({
+          name: 'Technical Articles — Electronics, Embedded Systems, PCB & Robotics',
           description:
-            'Explore peer-reviewed articles across electronics components, semiconductor technology, embedded systems, robotics, and AI.',
+            'Deep technical articles, circuit design tutorials, firmware guides, and semiconductor analysis.',
           path: '/articles',
           breadcrumbName: 'Articles',
+          items: feed.posts.slice(0, 9).map((p) => ({
+            name: p.title,
+            url: `/blog/${p.slug}`,
+          })),
         })}
       />
       <SiteHeader />

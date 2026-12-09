@@ -21,14 +21,21 @@ import { ServicesPcbRoutingAnimation } from '@/components/animations/ServicesPcb
 export const revalidate = 60;
 
 export const metadata: Metadata = buildPageSocialMetadata({
-  title: 'Engineering Services & Turnkey Hardware R&D — EI House',
+  title: 'Custom PCB Design, Firmware & Turnkey Hardware R&D Services | EI House',
   description:
-    'Professional PCB design, embedded firmware development, rapid 3D prototyping, IoT hardware engineering, and academic lab setup services by EI House India.',
+    'Worldwide multi-layer PCB layout & DFM, STM32/ESP32/RTOS embedded firmware engineering, rapid 3D prototyping, and turnkey IoT product development.',
   path: '/services',
   image: '/images/pcb-workbench.jpg',
   imageWidth: 1200,
   imageHeight: 896,
-  imageAlt: 'Engineering Services & Turnkey Hardware R&D — EI House',
+  imageAlt: 'Custom PCB Design, Firmware & Turnkey Hardware R&D Services — EI House',
+  keywords: [
+    'PCB Design Services',
+    'Multi-Layer Gerber Layout & DFM',
+    'Embedded Firmware & RTOS Development',
+    'Turnkey IoT Hardware R&D',
+    'Rapid 3D CAD Prototyping',
+  ],
 });
 
 export default function ServicesPage() {

@@ -4,24 +4,25 @@ import { buildPageSocialMetadata, getCanonicalBaseUrl } from '@/lib/seo';
 import { EngineeringLabClientWrapper } from '@/components/engineering-lab/EngineeringLabClientWrapper';
 
 const LAB_KEYWORDS = [
+  'Online Virtual Electronics Lab',
+  'Free Circuit & 3D Breadboard Simulator',
   'EI HOUSE Engineering Lab',
   'EI House Engineering Lab',
   'EIHOUSE Engineering Lab',
-  'ei house engineering lab',
   'EI House Virtual Lab',
   'EI HOUSE Circuit Simulator',
   'EI HOUSE EDA',
   'Universal Engineering Lab',
   'Circuit Simulator Online',
-  'Web EDA India',
+  'Web EDA',
+  'Online PCB Simulator',
   'PCB Design 3D',
   'Arduino Web Simulator',
   'SPICE Simulation Web',
   'Electronics Laboratory Online',
-  'EI House Engineering',
   'Monu Prajapati',
   'EIHOUSE INDIA',
-  'Electronic Innovation House',
+  'Engineering Innovation House',
 ];
 
 const LAB_TAB_META: Record<string, { title: string; ogTitle: string; description: string; image: string; alt: string }> = {
@@ -81,13 +82,13 @@ export async function generateMetadata({
   }
 
   return buildPageSocialMetadata({
-    title: 'EI HOUSE Engineering Lab — 2D/3D Circuit Simulator, PCB Design & Embedded IDE | EIHOUSE INDIA',
-    ogTitle: `EI HOUSE Engineering Lab — 2D/3D Circuit Simulator & PCB Design | ${SITE_CONFIG.name}`,
+    title: 'Online Virtual Electronics Lab — Free Circuit & 3D Breadboard Simulator | EI House',
+    ogTitle: `Online Virtual Electronics Lab — Free Circuit & 3D Breadboard Simulator | ${SITE_CONFIG.name}`,
     description:
-      'EI HOUSE Engineering Lab (Universal Engineering Lab) is India’s flagship browser-based virtual electronics laboratory by EI HOUSE INDIA. Simulate SPICE analog & digital circuits in real-time, prototype with genuine 3D breadboards, design 2D/3D PCBs with DRC, and program embedded microcontrollers online for free.',
+      'Free browser-based Online Virtual Electronics Lab by Engineering Innovation House (EI House). Simulate SPICE analog & digital circuits in real-time, wire interactive 3D breadboards, design 2D/3D PCBs with DRC & Gerber export, and debug embedded MCUs online.',
     path: '/engineering-lab',
     image: '/images/og/engineering-lab.png',
-    imageAlt: 'EI HOUSE Engineering Lab — 2D/3D Circuit Simulator, PCB Design & Embedded IDE',
+    imageAlt: 'Online Virtual Electronics Lab — Free Circuit & 3D Breadboard Simulator',
     keywords: LAB_KEYWORDS,
   });
 }
@@ -111,15 +112,15 @@ export default function EngineeringLabPage() {
         applicationCategory: 'DesignApplication, EducationalApplication',
         operatingSystem: 'All modern web browsers',
         description:
-          'EI HOUSE Engineering Lab is a free, web-based electronic circuit simulation, 2D/3D PCB design, and embedded firmware programming platform developed by EI HOUSE INDIA.',
+          'EI HOUSE Engineering Lab is a free online virtual electronics lab for real-time SPICE circuit simulation, 3D breadboard prototyping, 2D/3D PCB design, and embedded firmware programming developed by Engineering Innovation House.',
         offers: {
           '@type': 'Offer',
           price: '0',
-          priceCurrency: 'INR',
+          priceCurrency: 'USD',
         },
         provider: {
           '@type': 'Organization',
-          name: 'EI HOUSE INDIA',
+          name: SITE_CONFIG.name,
           url: baseUrl,
           logo: `${baseUrl}/icon.png`,
         },
@@ -163,7 +164,7 @@ export default function EngineeringLabPage() {
             name: 'What is EI HOUSE Engineering Lab?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'EI HOUSE Engineering Lab is India’s free online browser-based electronics engineering laboratory by EI HOUSE INDIA. It offers real-time SPICE circuit simulation, 3D breadboard prototyping, 2D/3D PCB design, Gerber export, and embedded microcontroller programming.',
+              text: 'EI HOUSE Engineering Lab is a free online virtual electronics laboratory by Engineering Innovation House. It offers real-time SPICE circuit simulation, 3D breadboard prototyping, 2D/3D PCB design, Gerber export, and embedded microcontroller programming.',
             },
           },
           {

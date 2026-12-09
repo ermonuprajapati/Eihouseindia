@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { buildPageSocialMetadata, buildWebPageJsonLd } from '@/lib/seo';
+import { buildCollectionPageJsonLd, buildPageSocialMetadata } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { fetchLibraryItems } from '@/modules/library/library-service';
 import { LibraryCatalogClient } from '@/components/library/LibraryCatalogClient';
@@ -7,12 +7,19 @@ import { LibraryCatalogClient } from '@/components/library/LibraryCatalogClient'
 export const revalidate = 60;
 
 export const metadata: Metadata = buildPageSocialMetadata({
-  title: 'Engineering Library & Standards Hub — EI House India',
+  title: 'Engineering Library — Pinouts, CAD STEP Files & Standards | EI House',
   description:
-    'Curated engineering datasheets, pinout diagrams, firmware drivers, 3D CAD STEP files, mechanical fastener standards, and cheat sheets.',
+    'Open engineering library featuring MCU pinout diagrams, firmware drivers, 3D CAD STEP files, mechanical fastener standards, and electronics design reference sheets.',
   path: '/library',
   image: '/images/og/library.png',
-  imageAlt: 'Engineering Library & Standards Hub — EI House India',
+  imageAlt: 'Engineering Library — Pinouts, CAD STEP Files & Standards — EI House',
+  keywords: [
+    'Engineering Reference Library',
+    'MCU Pinout Diagrams',
+    '3D CAD STEP Models',
+    'Electronics Standards & Cheat Sheets',
+    'USB Firmware Drivers',
+  ],
 });
 
 export default async function LibraryPage() {
@@ -21,10 +28,10 @@ export default async function LibraryPage() {
   return (
     <>
       <JsonLd
-        data={buildWebPageJsonLd({
-          name: 'Engineering Library & Standards Hub — EI House India',
+        data={buildCollectionPageJsonLd({
+          name: 'Engineering Library — Pinouts, CAD STEP Files & Standards | EI House',
           description:
-            'Curated engineering datasheets, pinout diagrams, firmware drivers, 3D CAD STEP files, mechanical fastener standards, and cheat sheets.',
+            'Open engineering library featuring MCU pinout diagrams, firmware drivers, 3D CAD STEP files, mechanical fastener standards, and reference sheets.',
           path: '/library',
           breadcrumbName: 'Engineering Library',
         })}

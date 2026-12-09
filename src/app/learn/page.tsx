@@ -15,7 +15,7 @@ import {
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { Button } from '@/components/ui/button';
-import { buildPageSocialMetadata, buildWebPageJsonLd } from '@/lib/seo';
+import { buildCourseListJsonLd, buildPageSocialMetadata, buildWebPageJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { LearnKnowledgeAnimation } from '@/components/animations/LearnKnowledgeAnimation';
 import { WebinarFormSection } from '@/components/webinar/WebinarFormSection';
@@ -24,14 +24,21 @@ import { getPublicWebinarConfig } from '@/modules/webinar/webinar-server';
 export const revalidate = 60;
 
 export const metadata: Metadata = buildPageSocialMetadata({
-  title: 'Engineering & STEM Education — Learn with EI House',
+  title: 'Engineering & STEM Courses — Embedded Systems, IoT, Robotics & PCB Design',
   description:
-    'Structured 45-day practical training programs, hands-on workshops, and certifications in Embedded Systems, IoT, Robotics, PCB Design, and Industrial Automation.',
+    'Hands-on 45-day engineering programs, live online labs, and certifications in Embedded Systems (STM32/ESP32), IoT, Robotics, KiCad PCB Design, and Industrial Automation.',
   path: '/learn',
   image: '/images/learn/learn-hero.jpg',
   imageWidth: 1200,
   imageHeight: 800,
-  imageAlt: 'Engineering & STEM Education — Learn with EI House',
+  imageAlt: 'Engineering & STEM Courses — Learn with EI House',
+  keywords: [
+    'Embedded Systems Course',
+    'STM32 & ESP32 Training',
+    'PCB Design Course',
+    'IoT & Robotics Engineering Program',
+    'STEM Practical Engineering Certification',
+  ],
 });
 
 export default async function LearnPage() {
@@ -112,13 +119,14 @@ export default async function LearnPage() {
     <div className="min-h-screen flex flex-col bg-[#FAFBFD]">
       <JsonLd
         data={buildWebPageJsonLd({
-          name: 'Engineering & STEM Education — Learn with EI House',
+          name: 'Engineering & STEM Courses — Embedded Systems, IoT, Robotics & PCB Design',
           description:
-            'Structured 45-day practical training programs, hands-on workshops, and certifications in Embedded Systems, IoT, Robotics, PCB Design, and Industrial Automation.',
+            'Hands-on 45-day engineering programs, live online labs, and certifications in Embedded Systems (STM32/ESP32), IoT, Robotics, KiCad PCB Design, and Industrial Automation.',
           path: '/learn',
           breadcrumbName: 'Learn & Training',
         })}
       />
+      <JsonLd data={buildCourseListJsonLd(courses)} />
       <SiteHeader />
 
       <main className="flex-1">

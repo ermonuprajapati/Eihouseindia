@@ -12,6 +12,7 @@ export default function robots(): MetadataRoute.Robots {
           '/',
           '/author/',
           '/api/media/',
+          '/feed.xml',
         ],
         disallow: [
           '/admin$',
@@ -51,6 +52,7 @@ export default function robots(): MetadataRoute.Robots {
           '/',
           '/author/',
           '/api/media/',
+          '/feed.xml',
         ],
         disallow: [
           '/admin$',

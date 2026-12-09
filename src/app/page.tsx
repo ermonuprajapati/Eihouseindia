@@ -38,16 +38,28 @@ import { SiliconCircuitMatrixAnimation } from '@/components/animations/SiliconCi
 import { CoreEcosystemHub } from '@/components/home/CoreEcosystemHub';
 import { EngineersFeedbackShowcase } from '@/components/home/EngineersFeedbackShowcase';
 
-import { buildPageSocialMetadata } from '@/lib/seo';
+import { buildCollectionPageJsonLd, buildPageSocialMetadata, buildWebPageJsonLd } from '@/lib/seo';
+import { JsonLd } from '@/components/seo/JsonLd';
 
 export const revalidate = 60;
 
 export const metadata: Metadata = buildPageSocialMetadata({
-  title: `${SITE_CONFIG.name} — ${SITE_CONFIG.tagline}`,
-  description: SITE_CONFIG.description,
+  title: `${SITE_CONFIG.name} — Engineering Education, Hardware R&D & Virtual Electronics Lab`,
+  description:
+    'Worldwide engineering education, hardware R&D & innovation platform: free online virtual electronics lab, 3D breadboard & circuit simulator, 8,880+ electronic component datasheets, PCB design guides, and STEM courses.',
   path: '/',
   image: '/images/og/home-hero.png',
-  imageAlt: `${SITE_CONFIG.name} — ${SITE_CONFIG.tagline}`,
+  imageAlt: `${SITE_CONFIG.name} — Engineering Education, Hardware R&D & Virtual Electronics Lab`,
+  keywords: [
+    'Engineering Innovation House',
+    'EI House',
+    'Online Virtual Electronics Lab',
+    'Free Circuit & 3D Breadboard Simulator',
+    '8880 Electronic Component Datasheets',
+    'PCB Design & Gerber Export',
+    'Engineering Education & Hardware R&D Platform',
+    'Embedded Systems, Robotics & IoT Prototyping',
+  ],
 });
 
 const TECH_TICKER_ITEMS = [
@@ -77,6 +89,34 @@ export default async function HomePage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAFBFD]">
+      <JsonLd
+        data={buildWebPageJsonLd({
+          name: `${SITE_CONFIG.name} — Engineering Education, Hardware R&D & Virtual Electronics Lab`,
+          description:
+            'Worldwide engineering education, hardware R&D & innovation platform featuring an online virtual electronics lab, 8,880+ component datasheets, articles, tools, and hardware products.',
+          path: '/',
+          breadcrumbName: 'Home',
+        })}
+      />
+      <JsonLd
+        data={buildCollectionPageJsonLd({
+          name: `${SITE_CONFIG.name} — Online Circuit Lab, Datasheets & Hardware R&D`,
+          description:
+            'Global electronics engineering platform featuring a free online circuit & 3D breadboard simulator, searchable electronic component datasheets, PCB design guides, and STEM courses.',
+          path: '/',
+          breadcrumbName: 'Home',
+          items: [
+            { name: 'Engineering Lab & Circuit Simulator', url: '/engineering-lab' },
+            { name: 'Electronic Component Datasheet Finder', url: '/datasheets' },
+            { name: 'Technical Engineering Articles', url: '/articles' },
+            { name: 'Engineering Tools & Calculators', url: '/tools' },
+            { name: 'Engineering Library & Standards', url: '/library' },
+            { name: 'STEM & Embedded Systems Courses', url: '/learn' },
+            { name: 'Hardware Store & Components', url: '/products' },
+            { name: 'PCB Design & Prototyping Services', url: '/services' },
+          ],
+        })}
+      />
       <SiteHeader />
 
       <main className="flex-1">

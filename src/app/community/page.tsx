@@ -34,12 +34,18 @@ import { getPublicWebinarConfig } from '@/modules/webinar/webinar-server';
 export const revalidate = 60;
 
 export const metadata: Metadata = buildPageSocialMetadata({
-  title: 'Engineering Community & Network — EI House India',
+  title: 'Engineering Community, Peer Debug & Hardware Makers Network | EI House',
   description:
-    'Join the EI House technology network. Connect with engineers, discuss debugging challenges, showcase hardware prototypes, publish technical articles, and attend events.',
+    'Join global hardware engineers, students, and researchers. Discuss embedded debugging, showcase PCB & robotics builds, publish technical articles, and join live webinars.',
   path: '/community',
   image: '/images/og/community.png',
-  imageAlt: 'Engineering Community & Network — EI House India',
+  imageAlt: 'Engineering Community & Makers Network — EI House',
+  keywords: [
+    'Electronics Engineering Community',
+    'Hardware Makers Network',
+    'Embedded Debugging Forum',
+    'Engineering Webinars & Meetups',
+  ],
 });
 
 export default async function CommunityPage() {

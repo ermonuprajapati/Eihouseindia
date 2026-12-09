@@ -14,6 +14,8 @@ export interface PageSocialMetadataInput {
   twitterTitle?: string;
   keywords?: string[];
   robots?: Metadata['robots'];
+  openGraphLocale?: string;
+  alternateLocales?: string[];
 }
 
 export function getCanonicalBaseUrl(): string {
@@ -72,6 +74,8 @@ export function buildPageSocialMetadata({
   twitterTitle,
   keywords,
   robots,
+  openGraphLocale = 'en_US',
+  alternateLocales = ['en_IN', 'en_GB'],
 }: PageSocialMetadataInput): Metadata {
   const baseUrl = getCanonicalBaseUrl();
   const normalizedPath = path === '/' ? '' : path.startsWith('/') ? path : `/${path}`;
@@ -98,10 +102,15 @@ export function buildPageSocialMetadata({
     robots: resolvedRobots,
     alternates: {
       canonical: canonicalUrl,
+      languages: {
+        en: canonicalUrl,
+        'x-default': canonicalUrl,
+      },
     },
     openGraph: {
       type: 'website',
-      locale: SITE_CONFIG.locale,
+      locale: openGraphLocale,
+      alternateLocale: alternateLocales,
       url: canonicalUrl,
       siteName: SITE_CONFIG.name,
       title: resolvedOgTitle,
@@ -138,6 +147,13 @@ export function buildOrganizationJsonLd() {
     description: SITE_CONFIG.description,
     slogan: SITE_CONFIG.tagline,
     email: SITE_CONFIG.contactEmail,
+    areaServed: ['Worldwide', 'IN', 'US', 'GB', 'DE', 'SG', 'AE', 'CA', 'AU'],
+    knowsAbout: [
+      ...SITE_CONFIG.founder.expertise,
+      'Online Circuit Simulation & 3D Virtual Breadboard',
+      'Schematic Capture, PCB Layout & Gerber Export',
+      'Electronic Component Datasheets & Parametric Reference',
+    ],
     address: {
       '@type': 'PostalAddress',
       addressCountry: 'IN',
@@ -159,14 +175,14 @@ export function buildOrganizationJsonLd() {
         contactType: 'General Inquiries & Customer Support',
         email: SITE_CONFIG.contactEmail,
         availableLanguage: ['English', 'Hindi'],
-        areaServed: 'IN',
+        areaServed: ['Worldwide', 'IN', 'US', 'GB', 'DE', 'SG', 'AE', 'CA', 'AU'],
       },
       {
         '@type': 'ContactPoint',
         contactType: 'Founder & Executive Office',
         email: SITE_CONFIG.founder.email,
         availableLanguage: ['English', 'Hindi'],
-        areaServed: 'IN',
+        areaServed: ['Worldwide', 'IN', 'US', 'GB', 'DE', 'SG', 'AE', 'CA', 'AU'],
       },
     ],
   };
@@ -244,12 +260,14 @@ export function buildContactPageJsonLd() {
           contactType: 'General Inquiries',
           email: SITE_CONFIG.contactEmail,
           availableLanguage: ['English', 'Hindi'],
+          areaServed: ['Worldwide', 'IN', 'US', 'GB', 'DE', 'SG', 'AE', 'CA', 'AU'],
         },
         {
           '@type': 'ContactPoint',
           contactType: 'Founder Desk',
           email: SITE_CONFIG.founder.email,
           availableLanguage: ['English', 'Hindi'],
+          areaServed: ['Worldwide', 'IN', 'US', 'GB', 'DE', 'SG', 'AE', 'CA', 'AU'],
         },
       ],
     },
@@ -262,8 +280,15 @@ export function buildWebsiteJsonLd() {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: SITE_CONFIG.name,
+    alternateName: [...SITE_CONFIG.alternateNames],
     url: baseUrl,
+    inLanguage: 'en',
     description: SITE_CONFIG.description,
+    publisher: {
+      '@type': 'Organization',
+      name: SITE_CONFIG.name,
+      url: baseUrl,
+    },
     potentialAction: {
       '@type': 'SearchAction',
       target: `${baseUrl}/search?q={search_term_string}`,
@@ -288,15 +313,21 @@ export function buildBlogPostingJsonLd(post: Post, author?: PublicAuthorProfile 
       '@type': 'WebPage',
       '@id': url,
     },
+    url,
     headline: post.metaTitle || post.title,
     description: post.metaDescription || post.excerpt,
     image: [imageUrl],
     datePublished: post.publishedAt || post.createdAt,
     dateModified: post.updatedAt,
     wordCount: post.wordCount,
-    inLanguage: post.locale || 'en-IN',
+    inLanguage: post.locale || 'en',
+    isAccessibleForFree: true,
     keywords: post.tags.join(', '),
     articleSection: post.categoryName || 'Technology',
+    speakable: {
+      '@type': 'SpeakableSpecification',
+      cssSelector: ['h1', 'article header p'],
+    },
     author: {
       '@type': 'Person',
       name: author?.displayName || post.authorName || 'EIHOUSE INDIA Contributor',
@@ -306,6 +337,10 @@ export function buildBlogPostingJsonLd(post: Post, author?: PublicAuthorProfile 
       '@type': 'Organization',
       name: SITE_CONFIG.name,
       url: baseUrl,
+      logo: {
+        '@type': 'ImageObject',
+        url: `${baseUrl}/icon-512x512.png`,
+      },
     },
   };
 }
@@ -360,6 +395,7 @@ export function buildWebPageJsonLd({
         url: pageUrl,
         name,
         description,
+        inLanguage: 'en',
         isPartOf: {
           '@type': 'WebSite',
           url: baseUrl,
@@ -375,6 +411,321 @@ export function buildWebPageJsonLd({
         { name: 'Home', url: baseUrl },
         { name: breadcrumbName, url: pageUrl },
       ]),
+    ],
+  };
+}
+
+export function buildDatasheetDetailJsonLd({
+  partNumber,
+  manufacturer,
+  description,
+  path,
+  familyType,
+  subType,
+  subSubType,
+  footprint,
+  packageType,
+  pinCount,
+  ratings,
+}: {
+  partNumber: string;
+  manufacturer: string;
+  description: string;
+  path: string;
+  familyType: string;
+  subType: string;
+  subSubType: string;
+  footprint: string;
+  packageType?: string;
+  pinCount?: number;
+  ratings?: Record<string, string | number | boolean>;
+}) {
+  const baseUrl = getCanonicalBaseUrl();
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  const pageUrl = `${baseUrl}${normalizedPath}`;
+  const ratingEntries = Object.entries(ratings || {})
+    .slice(0, 12)
+    .map(([key, value]) => ({
+      '@type': 'PropertyValue',
+      name: key,
+      value: String(value),
+    }));
+
+  const additionalProperty = [
+    { '@type': 'PropertyValue', name: 'Package / Footprint', value: footprint },
+    ...(packageType ? [{ '@type': 'PropertyValue', name: 'Mounting Type', value: packageType }] : []),
+    ...(typeof pinCount === 'number' && pinCount > 0
+      ? [{ '@type': 'PropertyValue', name: 'Pin Count', value: String(pinCount) }]
+      : []),
+    { '@type': 'PropertyValue', name: 'Taxonomy', value: `${familyType} > ${subType} > ${subSubType}` },
+    ...ratingEntries,
+  ];
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebPage',
+        '@id': `${pageUrl}#webpage`,
+        url: pageUrl,
+        name: `${partNumber} Datasheet, Pinout & Technical Specs`,
+        description,
+        inLanguage: 'en',
+        isPartOf: {
+          '@type': 'WebSite',
+          url: baseUrl,
+          name: SITE_CONFIG.name,
+        },
+      },
+      {
+        '@type': 'TechArticle',
+        '@id': `${pageUrl}#techarticle`,
+        url: pageUrl,
+        headline: `${partNumber} Datasheet, Pinout & Technical Specifications`,
+        description,
+        inLanguage: 'en',
+        isAccessibleForFree: true,
+        proficiencyLevel: 'Beginner to Expert',
+        articleSection: `${familyType} / ${subType}`,
+        about: {
+          '@type': 'Thing',
+          name: `${partNumber} (${manufacturer})`,
+          description,
+        },
+        author: {
+          '@type': 'Organization',
+          name: SITE_CONFIG.name,
+          url: baseUrl,
+        },
+        publisher: {
+          '@type': 'Organization',
+          name: SITE_CONFIG.name,
+          url: baseUrl,
+          logo: {
+            '@type': 'ImageObject',
+            url: `${baseUrl}/icon-512x512.png`,
+          },
+        },
+      },
+      {
+        '@type': 'Product',
+        '@id': `${pageUrl}#component`,
+        name: `${partNumber} Electronic Component`,
+        mpn: partNumber,
+        description,
+        category: `${familyType} > ${subType}`,
+        brand: {
+          '@type': 'Brand',
+          name: manufacturer,
+        },
+        manufacturer: {
+          '@type': 'Organization',
+          name: manufacturer,
+        },
+        url: pageUrl,
+        additionalProperty,
+      },
+      buildBreadcrumbJsonLd([
+        { name: 'Home', url: baseUrl },
+        { name: 'Datasheets', url: `${baseUrl}/datasheets` },
+        { name: `${partNumber} Datasheet`, url: pageUrl },
+      ]),
+    ],
+  };
+}
+
+export function buildDatasheetCatalogJsonLd({
+  totalComponents,
+  categoryCount,
+}: {
+  totalComponents: number;
+  categoryCount: number;
+}) {
+  const baseUrl = getCanonicalBaseUrl();
+  const pageUrl = `${baseUrl}/datasheets`;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': `${pageUrl}#collection`,
+        url: pageUrl,
+        name: 'Electronic Component Datasheet Finder, Pinouts & Specifications',
+        description:
+          'Search verified electronic components by part number, manufacturer, or taxonomy across microcontrollers, op-amps, MOSFETs, sensors, power ICs, and industrial parts.',
+        inLanguage: 'en',
+        isPartOf: {
+          '@type': 'WebSite',
+          url: baseUrl,
+          name: SITE_CONFIG.name,
+        },
+      },
+      {
+        '@type': 'Dataset',
+        '@id': `${pageUrl}#dataset`,
+        name: 'EI House Global Electronic Component Datasheet & Parametric Index',
+        description: `Parametric reference dataset covering ${totalComponents} electronic components organized across ${categoryCount} standardized engineering taxonomy categories with pinouts, packages, and manufacturer links.`,
+        url: pageUrl,
+        inLanguage: 'en',
+        isAccessibleForFree: true,
+        creator: {
+          '@type': 'Organization',
+          name: SITE_CONFIG.name,
+          url: baseUrl,
+        },
+        keywords: [
+          'Electronic Component Datasheets',
+          'IC Pinout Reference',
+          'Part Number Search',
+          'STM32 ESP32 MOSFET Op-Amp Specs',
+          'Parametric Component Taxonomy',
+        ],
+      },
+      buildBreadcrumbJsonLd([
+        { name: 'Home', url: baseUrl },
+        { name: 'Datasheets', url: pageUrl },
+      ]),
+    ],
+  };
+}
+
+export function buildWebinarEventJsonLd({
+  title,
+  description,
+  formUrl,
+  dateBadge,
+}: {
+  title: string;
+  description: string;
+  formUrl: string;
+  dateBadge?: string;
+}) {
+  const baseUrl = getCanonicalBaseUrl();
+  const webinarUrl = `${baseUrl}/webinar`;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'EducationEvent',
+    '@id': `${webinarUrl}#event`,
+    name: title,
+    description: dateBadge ? `${dateBadge} — ${description}` : description,
+    url: webinarUrl,
+    eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode',
+    eventStatus: 'https://schema.org/EventScheduled',
+    isAccessibleForFree: true,
+    inLanguage: 'en',
+    location: {
+      '@type': 'VirtualLocation',
+      url: webinarUrl,
+    },
+    organizer: {
+      '@type': 'Organization',
+      name: SITE_CONFIG.name,
+      url: baseUrl,
+    },
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+      availability: 'https://schema.org/InStock',
+      url: formUrl,
+    },
+  };
+}
+
+export function buildCourseListJsonLd(
+  courses: Array<{ id: string; title: string; description: string; duration?: string }>
+) {
+  const baseUrl = getCanonicalBaseUrl();
+  const pageUrl = `${baseUrl}/learn`;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'ItemList',
+        '@id': `${pageUrl}#courses`,
+        name: 'Engineering & STEM Training Programs',
+        url: pageUrl,
+        numberOfItems: courses.length,
+        itemListElement: courses.map((course, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          item: {
+            '@type': 'Course',
+            name: course.title,
+            description: course.description,
+            url: `${pageUrl}#${course.id}`,
+            inLanguage: 'en',
+            provider: {
+              '@type': 'Organization',
+              name: SITE_CONFIG.name,
+              sameAs: baseUrl,
+            },
+            hasCourseInstance: {
+              '@type': 'CourseInstance',
+              courseMode: 'online',
+              ...(course.duration ? { courseWorkload: course.duration } : {}),
+            },
+          },
+        })),
+      },
+    ],
+  };
+}
+
+export function buildCollectionPageJsonLd({
+  name,
+  description,
+  path,
+  breadcrumbName,
+  items,
+}: {
+  name: string;
+  description: string;
+  path: string;
+  breadcrumbName: string;
+  items?: Array<{ name: string; url: string }>;
+}) {
+  const baseUrl = getCanonicalBaseUrl();
+  const normalizedPath = path === '/' ? '' : path.startsWith('/') ? path : `/${path}`;
+  const pageUrl = `${baseUrl}${normalizedPath}`;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': `${pageUrl}#collection`,
+        url: pageUrl,
+        name,
+        description,
+        inLanguage: 'en',
+        isPartOf: {
+          '@type': 'WebSite',
+          url: baseUrl,
+          name: SITE_CONFIG.name,
+        },
+        ...(items && items.length > 0
+          ? {
+              mainEntity: {
+                '@type': 'ItemList',
+                numberOfItems: items.length,
+                itemListElement: items.map((item, idx) => ({
+                  '@type': 'ListItem',
+                  position: idx + 1,
+                  name: item.name,
+                  url: item.url.startsWith('http') ? item.url : `${baseUrl}${item.url}`,
+                })),
+              },
+            }
+          : {}),
+      },
+      buildBreadcrumbJsonLd(
+        normalizedPath === ''
+          ? [{ name: 'Home', url: baseUrl }]
+          : [
+              { name: 'Home', url: baseUrl },
+              { name: breadcrumbName, url: pageUrl },
+            ]
+      ),
     ],
   };
 }
