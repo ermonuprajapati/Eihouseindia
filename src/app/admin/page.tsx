@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { format } from 'date-fns';
 import {
@@ -39,8 +40,12 @@ import {
 import { toast } from 'sonner';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
-import { UserTrafficAnalytics } from '@/components/admin/UserTrafficAnalytics';
-import { COMPONENT_CATALOG, ComponentTemplate } from '@/modules/engineering-lab/circuit-engine/component-catalog';
+import type { ComponentTemplate } from '@/modules/engineering-lab/circuit-engine/component-catalog';
+
+const UserTrafficAnalytics = dynamic(
+  () => import('@/components/admin/UserTrafficAnalytics').then((m) => m.UserTrafficAnalytics),
+  { ssr: false }
+);
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -114,9 +119,18 @@ import {
   deleteLibraryItemAdmin,
   getLibraryLogoUrl,
 } from '@/modules/library/library-service';
-import { ToolAdminModal } from '@/components/tools/ToolAdminModal';
-import { LibraryAdminModal } from '@/components/library/LibraryAdminModal';
-import { DatasheetAdminModal } from '@/components/datasheets/DatasheetAdminModal';
+const ToolAdminModal = dynamic(
+  () => import('@/components/tools/ToolAdminModal').then((m) => m.ToolAdminModal),
+  { ssr: false }
+);
+const LibraryAdminModal = dynamic(
+  () => import('@/components/library/LibraryAdminModal').then((m) => m.LibraryAdminModal),
+  { ssr: false }
+);
+const DatasheetAdminModal = dynamic(
+  () => import('@/components/datasheets/DatasheetAdminModal').then((m) => m.DatasheetAdminModal),
+  { ssr: false }
+);
 import {
   fetchDatasheets,
   deleteDatasheetAdmin,
@@ -186,10 +200,19 @@ export default function AdminPanelPage() {
   const [loadingData, setLoadingData] = useState(true);
 
   // Engineering Lab Admin filters
+  const [labCatalog, setLabCatalog] = useState<ComponentTemplate[]>([]);
   const [labSearchTerm, setLabSearchTerm] = useState('');
   const [labCategoryFilter, setLabCategoryFilter] = useState('all');
   const [labStatusFilter, setLabStatusFilter] = useState('all');
   const [selectedLabComp, setSelectedLabComp] = useState<ComponentTemplate | null>(null);
+
+  useEffect(() => {
+    if (section === 'engineering-lab' && labCatalog.length === 0) {
+      import('@/modules/engineering-lab/circuit-engine/component-catalog')
+        .then((m) => setLabCatalog(m.COMPONENT_CATALOG))
+        .catch(() => undefined);
+    }
+  }, [section, labCatalog.length]);
   const [stats, setStats] = useState<AdminDashboardStats | null>(null);
   const [posts, setPosts] = useState<Post[]>([]);
   const [users, setUsers] = useState<UserProfile[]>([]);
@@ -1121,7 +1144,7 @@ export default function AdminPanelPage() {
     { id: 'tools', label: `Engineering Tools (${toolsList.length})` },
     { id: 'library', label: `Engineering Library (${libraryList.length})` },
     { id: 'datasheets', label: `Datasheet Finder (${datasheetsList.length})` },
-    { id: 'engineering-lab', label: `Engineering Lab Ecosystem (${COMPONENT_CATALOG.length})` },
+    { id: 'engineering-lab', label: labCatalog.length > 0 ? `Engineering Lab Ecosystem (${labCatalog.length})` : 'Engineering Lab Ecosystem' },
     { id: 'suppliers', label: `Suppliers (Not in Store) (${suppliersList.length})` },
     { id: 'all-articles', label: 'All Articles' },
     { id: 'published', label: 'Published Articles' },
@@ -2166,7 +2189,7 @@ export default function AdminPanelPage() {
                         <div className="flex items-center gap-2">
                           <h2 className="font-display text-2xl font-semibold text-[#0B1528] flex items-center gap-2">
                             <Cpu className="h-6 w-6 text-primary" />
-                            Engineering Lab Ecosystem ({COMPONENT_CATALOG.length} Verified Components)
+                            Engineering Lab Ecosystem ({labCatalog.length} Verified Components)
                           </h2>
                           <Button
                             asChild
@@ -2217,7 +2240,7 @@ export default function AdminPanelPage() {
                           variant="outline"
                           size="sm"
                           onClick={() => {
-                            const blob = new Blob([JSON.stringify(COMPONENT_CATALOG, null, 2)], {
+                            const blob = new Blob([JSON.stringify(labCatalog, null, 2)], {
                               type: 'application/json',
                             });
                             const url = URL.createObjectURL(blob);
@@ -2226,7 +2249,7 @@ export default function AdminPanelPage() {
                             a.download = `ei_house_component_catalog_${new Date().toISOString().slice(0, 10)}.json`;
                             a.click();
                             URL.revokeObjectURL(url);
-                            toast.success(`Exported ${COMPONENT_CATALOG.length} verified components manifest.`);
+                            toast.success(`Exported ${labCatalog.length} verified components manifest.`);
                           }}
                         >
                           <FileText className="h-4 w-4 mr-1.5 text-slate-500" />
@@ -2240,7 +2263,7 @@ export default function AdminPanelPage() {
                       <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
                         <div className="text-xs font-semibold uppercase text-slate-500">MNA SPICE Solvers</div>
                         <div className="mt-1 text-2xl font-bold text-emerald-600 font-mono">
-                          {COMPONENT_CATALOG.filter((c) => c.simulationStatus === 'full_mna').length}
+                          {labCatalog.filter((c) => c.simulationStatus === 'full_mna').length}
                         </div>
                         <div className="text-[11px] text-slate-400 mt-0.5">Nodal matrix transient analysis</div>
                       </div>
@@ -2248,7 +2271,7 @@ export default function AdminPanelPage() {
                       <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
                         <div className="text-xs font-semibold uppercase text-slate-500">MCU Target Boards</div>
                         <div className="mt-1 text-2xl font-bold text-purple-600 font-mono">
-                          {COMPONENT_CATALOG.filter((c) => c.simulationStatus === 'transpiled_mcu').length}
+                          {labCatalog.filter((c) => c.simulationStatus === 'transpiled_mcu').length}
                         </div>
                         <div className="text-[11px] text-slate-400 mt-0.5">AVR, ESP32, STM32, RP2040</div>
                       </div>
@@ -2256,7 +2279,7 @@ export default function AdminPanelPage() {
                       <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
                         <div className="text-xs font-semibold uppercase text-slate-500">Behavioral ICs</div>
                         <div className="mt-1 text-2xl font-bold text-blue-600 font-mono">
-                          {COMPONENT_CATALOG.filter((c) => c.simulationStatus === 'behavioral').length}
+                          {labCatalog.filter((c) => c.simulationStatus === 'behavioral').length}
                         </div>
                         <div className="text-[11px] text-slate-400 mt-0.5">Digital logic &amp; state machines</div>
                       </div>
@@ -2264,7 +2287,7 @@ export default function AdminPanelPage() {
                       <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
                         <div className="text-xs font-semibold uppercase text-slate-500">IPC Footprints</div>
                         <div className="mt-1 text-2xl font-bold text-cyan-600 font-mono">
-                          {COMPONENT_CATALOG.length}
+                          {labCatalog.length}
                         </div>
                         <div className="text-[11px] text-slate-400 mt-0.5">IPC-7351 2D PCB &amp; 3D models</div>
                       </div>
@@ -2332,7 +2355,7 @@ export default function AdminPanelPage() {
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-200 font-mono text-xs">
-                          {COMPONENT_CATALOG.filter((c) => {
+                          {labCatalog.filter((c) => {
                             if (labSearchTerm) {
                               const q = labSearchTerm.toLowerCase();
                               const matchName = c.name.toLowerCase().includes(q);
@@ -5079,14 +5102,16 @@ export default function AdminPanelPage() {
       </Dialog>
 
       {/* Unified Tool Add/Edit Modal with Dual Media Upload */}
-      <ToolAdminModal
-        tool={toolModal}
-        isNew={Boolean(toolModal?.isNew)}
-        open={Boolean(toolModal)}
-        onOpenChange={(o) => !o && setToolModal(null)}
-        onSaved={() => void loadAllAdminData(false)}
-        defaultOrder={toolsList.length + 1}
-      />
+      {toolModal && (
+        <ToolAdminModal
+          tool={toolModal}
+          isNew={Boolean(toolModal?.isNew)}
+          open={Boolean(toolModal)}
+          onOpenChange={(o) => !o && setToolModal(null)}
+          onSaved={() => void loadAllAdminData(false)}
+          defaultOrder={toolsList.length + 1}
+        />
+      )}
 
       {/* Delete Tool Confirmation Dialog */}
       <Dialog open={Boolean(deleteToolTarget)} onOpenChange={(o) => !o && setDeleteToolTarget(null)}>
@@ -5113,23 +5138,27 @@ export default function AdminPanelPage() {
       </Dialog>
 
       {/* Unified Library Add/Edit Modal with Separate Cover, Icon & PDF Upload */}
-      <LibraryAdminModal
-        item={libraryModal}
-        isNew={Boolean(libraryModal?.isNew)}
-        open={Boolean(libraryModal)}
-        onOpenChange={(o) => !o && setLibraryModal(null)}
-        onSaved={() => void loadAllAdminData(false)}
-        defaultOrder={libraryList.length + 1}
-      />
+      {libraryModal && (
+        <LibraryAdminModal
+          item={libraryModal}
+          isNew={Boolean(libraryModal?.isNew)}
+          open={Boolean(libraryModal)}
+          onOpenChange={(o) => !o && setLibraryModal(null)}
+          onSaved={() => void loadAllAdminData(false)}
+          defaultOrder={libraryList.length + 1}
+        />
+      )}
 
       {/* Datasheet Add/Edit Modal */}
-      <DatasheetAdminModal
-        item={datasheetModal}
-        isNew={Boolean(datasheetModal?.isNew)}
-        open={Boolean(datasheetModal)}
-        onOpenChange={(o) => !o && setDatasheetModal(null)}
-        onSaved={() => void loadAllAdminData(false)}
-      />
+      {datasheetModal && (
+        <DatasheetAdminModal
+          item={datasheetModal}
+          isNew={Boolean(datasheetModal?.isNew)}
+          open={Boolean(datasheetModal)}
+          onOpenChange={(o) => !o && setDatasheetModal(null)}
+          onSaved={() => void loadAllAdminData(false)}
+        />
+      )}
 
       {/* Delete Library Confirmation Dialog */}
       <Dialog open={Boolean(deleteLibraryTarget)} onOpenChange={(o) => !o && setDeleteLibraryTarget(null)}>

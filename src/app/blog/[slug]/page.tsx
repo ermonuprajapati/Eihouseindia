@@ -156,6 +156,10 @@ export default async function BlogArticlePage({
                     <img
                       src={post.authorAvatar}
                       alt={post.authorName || 'Author'}
+                      width={40}
+                      height={40}
+                      decoding="async"
+                      loading="lazy"
                       referrerPolicy="no-referrer"
                       className="h-full w-full object-cover"
                     />
@@ -176,7 +180,13 @@ export default async function BlogArticlePage({
           {/* Cover Image */}
           {post.coverImage && (
             <div className="my-8">
-              <ArticleCoverMedia src={post.coverImage} alt={post.title} aspectClass="aspect-[16/9]" />
+              <ArticleCoverMedia
+                src={post.coverImage}
+                alt={post.title}
+                aspectClass="aspect-[16/9]"
+                priority
+                sizes="(max-width: 768px) 100vw, 768px"
+              />
             </div>
           )}
 

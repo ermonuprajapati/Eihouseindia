@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -32,8 +33,14 @@ import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { InteractiveToolModal } from '@/components/tools/InteractiveToolModal';
-import { ToolAdminModal } from '@/components/tools/ToolAdminModal';
+const InteractiveToolModal = dynamic(
+  () => import('@/components/tools/InteractiveToolModal').then((m) => m.InteractiveToolModal),
+  { ssr: false }
+);
+const ToolAdminModal = dynamic(
+  () => import('@/components/tools/ToolAdminModal').then((m) => m.ToolAdminModal),
+  { ssr: false }
+);
 import { useAuth } from '@/modules/auth/auth-context';
 import {
   fetchTools,
@@ -350,6 +357,9 @@ export function ToolsCatalogClient({ initialTools }: ToolsCatalogClientProps) {
                                 <img
                                   src={logoUrl}
                                   alt={`${tool.name} official logo`}
+                                  width={36}
+                                  height={36}
+                                  decoding="async"
                                   loading="lazy"
                                   className="max-h-full max-w-full object-contain"
                                   onError={() =>
@@ -603,6 +613,9 @@ export function ToolsCatalogClient({ initialTools }: ToolsCatalogClientProps) {
                               <img
                                 src={getToolLogoUrl(tool)}
                                 alt={`${tool.name} official logo`}
+                                width={28}
+                                height={28}
+                                decoding="async"
                                 loading="lazy"
                                 className="h-full w-full object-contain"
                                 onError={(e) => {
@@ -698,6 +711,9 @@ export function ToolsCatalogClient({ initialTools }: ToolsCatalogClientProps) {
                         <img
                           src={heroImg}
                           alt={tool.imageAlt || `${tool.name} interface screenshot`}
+                          width={400}
+                          height={225}
+                          decoding="async"
                           loading="lazy"
                           className="h-full w-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
                         />
@@ -747,6 +763,9 @@ export function ToolsCatalogClient({ initialTools }: ToolsCatalogClientProps) {
                                   <img
                                     src={logoUrl}
                                     alt={`${tool.name} official logo`}
+                                    width={44}
+                                    height={44}
+                                    decoding="async"
                                     loading="lazy"
                                     className="max-h-full max-w-full object-contain"
                                     onError={() =>
@@ -855,20 +874,24 @@ export function ToolsCatalogClient({ initialTools }: ToolsCatalogClientProps) {
       </main>
 
       {/* Interactive Solver Dialog */}
-      <InteractiveToolModal
-        tool={activeCalculatorTool}
-        onClose={() => setActiveCalculatorTool(null)}
-      />
+      {activeCalculatorTool && (
+        <InteractiveToolModal
+          tool={activeCalculatorTool}
+          onClose={() => setActiveCalculatorTool(null)}
+        />
+      )}
 
       {/* Contextual Admin Add/Edit Tool Modal */}
-      <ToolAdminModal
-        tool={editingTool}
-        isNew={isCreatingTool}
-        open={Boolean(editingTool)}
-        onOpenChange={(open) => !open && setEditingTool(null)}
-        onSaved={reloadTools}
-        defaultOrder={tools.length + 1}
-      />
+      {editingTool && (
+        <ToolAdminModal
+          tool={editingTool}
+          isNew={isCreatingTool}
+          open={Boolean(editingTool)}
+          onOpenChange={(open) => !open && setEditingTool(null)}
+          onSaved={reloadTools}
+          defaultOrder={tools.length + 1}
+        />
+      )}
 
       <SiteFooter />
     </div>
