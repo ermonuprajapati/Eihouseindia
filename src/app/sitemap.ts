@@ -109,6 +109,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ],
     },
     {
+      url: `${baseUrl}/webinar`,
+      lastModified: STATIC_LAST_MODIFIED,
+      changeFrequency: 'weekly',
+      priority: 0.80,
+      images: [
+        `${baseUrl}/images/og/community.png`,
+      ],
+    },
+    {
       url: `${baseUrl}/components`,
       lastModified: STATIC_LAST_MODIFIED,
       changeFrequency: 'weekly',

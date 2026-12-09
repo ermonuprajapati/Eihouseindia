@@ -27,6 +27,11 @@ import { Button } from '@/components/ui/button';
 import { buildPageSocialMetadata, buildWebPageJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { CommunityNetworkAnimation } from '@/components/animations/CommunityNetworkAnimation';
+import { WebinarFormSection } from '@/components/webinar/WebinarFormSection';
+import { sanitizeGoogleFormUrl } from '@/modules/webinar/webinar-config';
+import { getPublicWebinarConfig } from '@/modules/webinar/webinar-server';
+
+export const revalidate = 60;
 
 export const metadata: Metadata = buildPageSocialMetadata({
   title: 'Engineering Community & Network — EI House India',
@@ -37,7 +42,11 @@ export const metadata: Metadata = buildPageSocialMetadata({
   imageAlt: 'Engineering Community & Network — EI House India',
 });
 
-export default function CommunityPage() {
+export default async function CommunityPage() {
+  const webinarConfig = await getPublicWebinarConfig();
+  const hasActiveWebinar = Boolean(
+    webinarConfig.isActive && sanitizeGoogleFormUrl(webinarConfig.formUrl)
+  );
   const stats = [
     { label: 'Active Hardware Engineers', value: '4,850+', change: 'Pan-India Network' },
     { label: 'College Maker Chapters', value: '28+', change: 'Across 14 States' },
@@ -187,6 +196,46 @@ export default function CommunityPage() {
     },
   ];
 
+  const heroContent = (
+    <>
+      <div className="inline-flex items-center gap-2 rounded-full bg-[#172D4D]/10 px-3.5 py-1 text-xs font-semibold text-[#172D4D] border border-emerald-500/20 backdrop-blur-xs">
+        <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+        <span>Pan-India Hardware &amp; Maker Ecosystem</span>
+        <span className="text-slate-400">·</span>
+        <span className="text-[#F59E0B] font-bold">4,850+ Active Members</span>
+      </div>
+
+      <div className="space-y-3">
+        <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold text-[#0B1528] tracking-tight leading-[1.08] text-balance">
+          Where Engineers Connect, Collaborate &amp; Build Real Hardware.
+        </h1>
+        <p className="text-xl sm:text-2xl font-semibold text-[#172D4D]">
+          Solve bench bugs, publish verified guides, and bring prototypes to life.
+        </p>
+      </div>
+
+      <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
+        Connect with passionate builders, students, mentors, and industry practitioners across India.
+        Share your hardware builds, review KiCad schematics, debug stubborn firmware issues, and collaborate on national projects.
+      </p>
+
+      <div className="flex flex-wrap items-center gap-3 pt-2">
+        <Button asChild size="lg" className="bg-[#172D4D] hover:bg-[#0B1528] text-white shadow-md">
+          <Link href="/dashboard/editor" rel="nofollow">
+            <PenLine className="h-4 w-4 mr-2" />
+            <span>Write An Article</span>
+          </Link>
+        </Button>
+        <Button asChild variant="outline" size="lg" className="border-slate-300 hover:bg-slate-50">
+          <Link href="/auth/register" rel="nofollow">Create Free Developer Profile</Link>
+        </Button>
+        <Button asChild variant="ghost" size="lg" className="text-slate-700 hover:text-[#0B1528]">
+          <a href="#discussions">Browse Active Discussions →</a>
+        </Button>
+      </div>
+    </>
+  );
+
   return (
     <div className="min-h-screen flex flex-col bg-[#FAFBFD]">
       <JsonLd
@@ -205,43 +254,22 @@ export default function CommunityPage() {
         <section className="relative overflow-hidden border-b border-slate-200 bg-white py-14 sm:py-20">
           <CommunityNetworkAnimation />
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
-            <div className="max-w-3xl space-y-6">
-              <div className="inline-flex items-center gap-2 rounded-full bg-[#172D4D]/10 px-3.5 py-1 text-xs font-semibold text-[#172D4D] border border-emerald-500/20 backdrop-blur-xs">
-                <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span>Pan-India Hardware &amp; Maker Ecosystem</span>
-                <span className="text-slate-400">·</span>
-                <span className="text-[#F59E0B] font-bold">4,850+ Active Members</span>
-              </div>
+            {hasActiveWebinar ? (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+                <div className="lg:col-span-7 space-y-6">
+                  {heroContent}
+                </div>
 
-              <div className="space-y-3">
-                <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold text-[#0B1528] tracking-tight leading-[1.08] text-balance">
-                  Where Engineers Connect, Collaborate &amp; Build Real Hardware.
-                </h1>
-                <p className="text-xl sm:text-2xl font-semibold text-[#172D4D]">
-                  Solve bench bugs, publish verified guides, and bring prototypes to life.
-                </p>
+                {/* Top Hero Right Space: Admin-Controlled Prominent Webinar Highlight Card */}
+                <div className="lg:col-span-5">
+                  <WebinarFormSection initialConfig={webinarConfig} variant="hero-card" />
+                </div>
               </div>
-
-              <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
-                Connect with passionate builders, students, mentors, and industry practitioners across India.
-                Share your hardware builds, review KiCad schematics, debug stubborn firmware issues, and collaborate on national projects.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-3 pt-2">
-                <Button asChild size="lg" className="bg-[#172D4D] hover:bg-[#0B1528] text-white shadow-md">
-                  <Link href="/dashboard/editor" rel="nofollow">
-                    <PenLine className="h-4 w-4 mr-2" />
-                    <span>Write An Article</span>
-                  </Link>
-                </Button>
-                <Button asChild variant="outline" size="lg" className="border-slate-300 hover:bg-slate-50">
-                  <Link href="/auth/register" rel="nofollow">Create Free Developer Profile</Link>
-                </Button>
-                <Button asChild variant="ghost" size="lg" className="text-slate-700 hover:text-[#0B1528]">
-                  <a href="#discussions">Browse Active Discussions →</a>
-                </Button>
+            ) : (
+              <div className="max-w-3xl space-y-6">
+                {heroContent}
               </div>
-            </div>
+            )}
           </div>
         </section>
 

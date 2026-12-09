@@ -34,6 +34,7 @@ import {
   Edit3,
   Zap,
   Upload,
+  Video,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { SiteHeader } from '@/components/layout/SiteHeader';
@@ -122,6 +123,16 @@ import {
   DEFAULT_DATASHEETS,
 } from '@/modules/datasheets/datasheet-service';
 import { categorySchema, slugify } from '@/lib/validation';
+import {
+  DEFAULT_WEBINAR_CONFIG,
+  sanitizeGoogleFormUrl,
+  webinarAdminPayloadSchema,
+  type WebinarConfig,
+} from '@/modules/webinar/webinar-config';
+import {
+  getWebinarConfigClient,
+  saveWebinarConfigClient,
+} from '@/modules/webinar/webinar-service';
 import type {
   Category,
   Comment,
@@ -188,6 +199,8 @@ export default function AdminPanelPage() {
   const [reports, setReports] = useState<ReportItem[]>([]);
   const [logs, setLogs] = useState<ModerationLog[]>([]);
   const [settings, setSettings] = useState<SiteSettings | null>(null);
+  const [webinarConfig, setWebinarConfig] = useState<WebinarConfig>(DEFAULT_WEBINAR_CONFIG);
+  const [savingWebinar, setSavingWebinar] = useState(false);
 
   // Moderation modal state
   const [modModal, setModModal] = useState<{
@@ -326,6 +339,7 @@ export default function AdminPanelPage() {
         datasheetsRes,
         feedbacksRes,
         customTemplatesRes,
+        webinarRes,
       ] = await Promise.all([
         getAdminDashboardStats().catch(() => null),
         getPostsForAdmin().catch(() => []),
@@ -345,6 +359,7 @@ export default function AdminPanelPage() {
         fetchDatasheets().catch(() => DEFAULT_DATASHEETS),
         getFeedbacksForAdmin().catch(() => []),
         fetchCustomMailTemplates().catch(() => []),
+        isAdmin ? getWebinarConfigClient().catch(() => DEFAULT_WEBINAR_CONFIG) : Promise.resolve(DEFAULT_WEBINAR_CONFIG),
       ]);
 
       setStats(statsRes);
@@ -356,6 +371,7 @@ export default function AdminPanelPage() {
       setReports(reportsRes);
       setLogs(logsRes);
       setSettings(settingsRes);
+      setWebinarConfig(webinarRes);
       setUsers(usersRes);
       setProductsList(productsRes || []);
       setInquiries(inquiriesRes || []);
@@ -804,6 +820,100 @@ export default function AdminPanelPage() {
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Failed to save settings.');
     }
+  };
+
+  const persistWebinarViaAdminApi = async (
+    payload: {
+      action: 'save' | 'clear';
+      isActive: boolean;
+      formUrl: string;
+      title: string;
+      dateBadge: string;
+      description: string;
+    }
+  ) => {
+    if (!firebaseUser) return;
+    const parsed = webinarAdminPayloadSchema.safeParse(payload);
+    if (!parsed.success) {
+      toast.error(parsed.error.issues[0]?.message || 'Invalid webinar configuration.');
+      return;
+    }
+
+    setSavingWebinar(true);
+    try {
+      const idToken = await firebaseUser.getIdToken();
+      const res = await fetch('/api/admin/webinar', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${idToken}`,
+        },
+        body: JSON.stringify(payload),
+      });
+
+      if (res.status === 503) {
+        // Fallback when local server lacks Admin SDK credentials (still protected by firestore.rules isAdmin())
+        const saved = await saveWebinarConfigClient(
+          payload.action === 'clear'
+            ? { ...DEFAULT_WEBINAR_CONFIG, isActive: false, formUrl: '' }
+            : {
+                isActive: payload.isActive,
+                formUrl: payload.formUrl,
+                title: payload.title,
+                dateBadge: payload.dateBadge,
+                description: payload.description,
+              }
+        );
+        setWebinarConfig(saved);
+        toast.success(
+          payload.action === 'clear'
+            ? 'Webinar registration form cleared & hidden.'
+            : 'Webinar registration form saved.'
+        );
+        return;
+      }
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        toast.error(data.error || 'Failed to update webinar registration form.');
+        return;
+      }
+      if (data.config) {
+        setWebinarConfig(data.config as WebinarConfig);
+      }
+      toast.success(
+        payload.action === 'clear'
+          ? 'Webinar registration form removed & hidden.'
+          : 'Webinar registration form saved.'
+      );
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Failed to update webinar registration form.');
+    } finally {
+      setSavingWebinar(false);
+    }
+  };
+
+  const handleSaveWebinar = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await persistWebinarViaAdminApi({
+      action: 'save',
+      isActive: webinarConfig.isActive,
+      formUrl: webinarConfig.formUrl,
+      title: webinarConfig.title,
+      dateBadge: webinarConfig.dateBadge,
+      description: webinarConfig.description,
+    });
+  };
+
+  const handleRemoveWebinar = async () => {
+    await persistWebinarViaAdminApi({
+      action: 'clear',
+      isActive: false,
+      formUrl: '',
+      title: DEFAULT_WEBINAR_CONFIG.title,
+      dateBadge: DEFAULT_WEBINAR_CONFIG.dateBadge,
+      description: DEFAULT_WEBINAR_CONFIG.description,
+    });
   };
 
   const extractPhoneFromText = (text: string): string | null => {
@@ -3518,82 +3628,254 @@ export default function AdminPanelPage() {
                 )}
 
                 {section === 'settings' && isAdmin && settings && (
-                  <form
-                    onSubmit={handleSaveSettings}
-                    className="max-w-2xl rounded-lg border border-slate-200 bg-white p-6 space-y-5"
-                  >
-                    <h2 className="font-display text-2xl font-semibold text-[#0B1528]">
-                      Website Settings
-                    </h2>
-                    <div className="space-y-2">
-                      <Label htmlFor="set-name">Site Name</Label>
-                      <Input
-                        id="set-name"
-                        value={settings.siteName}
-                        onChange={(e) => setSettings({ ...settings, siteName: e.target.value })}
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="set-tagline">Tagline</Label>
-                      <Input
-                        id="set-tagline"
-                        value={settings.tagline}
-                        onChange={(e) => setSettings({ ...settings, tagline: e.target.value })}
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="set-desc">Meta Description</Label>
-                      <Textarea
-                        id="set-desc"
-                        value={settings.description}
-                        onChange={(e) => setSettings({ ...settings, description: e.target.value })}
-                        rows={3}
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="set-email">Editorial Contact Email</Label>
-                      <Input
-                        id="set-email"
-                        value={settings.contactEmail}
-                        onChange={(e) => setSettings({ ...settings, contactEmail: e.target.value })}
-                      />
-                    </div>
+                  <div className="space-y-8 max-w-2xl">
+                    <form
+                      onSubmit={handleSaveSettings}
+                      className="rounded-lg border border-slate-200 bg-white p-6 space-y-5"
+                    >
+                      <h2 className="font-display text-2xl font-semibold text-[#0B1528]">
+                        Website Settings
+                      </h2>
+                      <div className="space-y-2">
+                        <Label htmlFor="set-name">Site Name</Label>
+                        <Input
+                          id="set-name"
+                          value={settings.siteName}
+                          onChange={(e) => setSettings({ ...settings, siteName: e.target.value })}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="set-tagline">Tagline</Label>
+                        <Input
+                          id="set-tagline"
+                          value={settings.tagline}
+                          onChange={(e) => setSettings({ ...settings, tagline: e.target.value })}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="set-desc">Meta Description</Label>
+                        <Textarea
+                          id="set-desc"
+                          value={settings.description}
+                          onChange={(e) => setSettings({ ...settings, description: e.target.value })}
+                          rows={3}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="set-email">Editorial Contact Email</Label>
+                        <Input
+                          id="set-email"
+                          value={settings.contactEmail}
+                          onChange={(e) => setSettings({ ...settings, contactEmail: e.target.value })}
+                        />
+                      </div>
 
-                    <div className="space-y-3 border-t border-slate-200 pt-4">
-                      <div className="flex items-center justify-between">
-                        <Label htmlFor="set-reg">Allow New Registrations</Label>
-                        <Switch
-                          id="set-reg"
-                          checked={settings.allowRegistrations}
-                          onCheckedChange={(v) =>
-                            setSettings({ ...settings, allowRegistrations: v })
-                          }
-                        />
+                      <div className="space-y-3 border-t border-slate-200 pt-4">
+                        <div className="flex items-center justify-between">
+                          <Label htmlFor="set-reg">Allow New Registrations</Label>
+                          <Switch
+                            id="set-reg"
+                            checked={settings.allowRegistrations}
+                            onCheckedChange={(v) =>
+                              setSettings({ ...settings, allowRegistrations: v })
+                            }
+                          />
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <Label htmlFor="set-verify">Require Email Verification for Submissions</Label>
+                          <Switch
+                            id="set-verify"
+                            checked={settings.requireEmailVerification}
+                            onCheckedChange={(v) =>
+                              setSettings({ ...settings, requireEmailVerification: v })
+                            }
+                          />
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <Label htmlFor="set-maint">Maintenance Mode</Label>
+                          <Switch
+                            id="set-maint"
+                            checked={settings.maintenanceMode}
+                            onCheckedChange={(v) => setSettings({ ...settings, maintenanceMode: v })}
+                          />
+                        </div>
                       </div>
-                      <div className="flex items-center justify-between">
-                        <Label htmlFor="set-verify">Require Email Verification for Submissions</Label>
-                        <Switch
-                          id="set-verify"
-                          checked={settings.requireEmailVerification}
-                          onCheckedChange={(v) =>
-                            setSettings({ ...settings, requireEmailVerification: v })
-                          }
-                        />
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <Label htmlFor="set-maint">Maintenance Mode</Label>
-                        <Switch
-                          id="set-maint"
-                          checked={settings.maintenanceMode}
-                          onCheckedChange={(v) => setSettings({ ...settings, maintenanceMode: v })}
-                        />
-                      </div>
-                    </div>
 
-                    <Button type="submit" variant="primary">
-                      Save Website Settings
-                    </Button>
-                  </form>
+                      <Button type="submit" variant="primary">
+                        Save Website Settings
+                      </Button>
+                    </form>
+
+                    {/* Webinar Registration Form Management Card */}
+                    {(() => {
+                      const trimmedLink = webinarConfig.formUrl.trim();
+                      const isLinkValid =
+                        trimmedLink.length > 0 && sanitizeGoogleFormUrl(trimmedLink) !== null;
+
+                      return (
+                        <form
+                          onSubmit={handleSaveWebinar}
+                          className="rounded-lg border border-slate-200 bg-white p-6 space-y-5"
+                        >
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                            <div className="space-y-1">
+                              <h2 className="font-display text-xl font-semibold text-[#0B1528] flex items-center gap-2">
+                                <Video className="h-5 w-5 text-[#1D4ED8]" />
+                                <span>Webinar Registration Form</span>
+                              </h2>
+                              <p className="text-xs text-slate-500">
+                                Publish your Google Form registration card cleanly on /learn, /community, and /webinar. Only Admin can publish or remove this form.
+                              </p>
+                            </div>
+                            <span
+                              className={`self-start sm:self-auto text-[11px] font-bold px-2.5 py-1 rounded-full border ${
+                                webinarConfig.isActive && isLinkValid
+                                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                  : 'bg-slate-100 text-slate-600 border-slate-200'
+                              }`}
+                            >
+                              {webinarConfig.isActive && isLinkValid ? 'Active' : 'Hidden'}
+                            </span>
+                          </div>
+
+                          <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
+                            <div>
+                              <Label htmlFor="webinar-active-switch" className="font-semibold text-[#0B1528]">
+                                Active / Hidden
+                              </Label>
+                              <p className="text-xs text-slate-500">
+                                Toggle visibility across /learn, /community, and /webinar.
+                              </p>
+                            </div>
+                            <Switch
+                              id="webinar-active-switch"
+                              checked={webinarConfig.isActive}
+                              onCheckedChange={(v) =>
+                                setWebinarConfig((prev) => ({ ...prev, isActive: v }))
+                              }
+                            />
+                          </div>
+
+                          <div className="space-y-2">
+                            <Label htmlFor="webinar-form-url">Google Form Link</Label>
+                            <div className="flex gap-2">
+                              <Input
+                                id="webinar-form-url"
+                                type="url"
+                                placeholder="https://docs.google.com/forms/d/e/.../viewform"
+                                value={webinarConfig.formUrl}
+                                onChange={(e) =>
+                                  setWebinarConfig((prev) => ({ ...prev, formUrl: e.target.value }))
+                                }
+                              />
+                              <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() =>
+                                  setWebinarConfig((prev) => ({
+                                    ...prev,
+                                    formUrl: '',
+                                    isActive: false,
+                                  }))
+                                }
+                              >
+                                Clear Link
+                              </Button>
+                            </div>
+                            {trimmedLink.length > 0 && !isLinkValid && (
+                              <p className="text-xs font-medium text-red-600">
+                                Invalid link: must start with https://docs.google.com/forms/
+                              </p>
+                            )}
+                            {isLinkValid && (
+                              <p className="text-xs font-medium text-emerald-700">
+                                Verified HTTPS Google Form link ready for live registration.
+                              </p>
+                            )}
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                              <Label htmlFor="webinar-title-input">Webinar Title</Label>
+                              <Input
+                                id="webinar-title-input"
+                                value={webinarConfig.title}
+                                onChange={(e) =>
+                                  setWebinarConfig((prev) => ({ ...prev, title: e.target.value }))
+                                }
+                              />
+                            </div>
+                            <div className="space-y-2">
+                              <Label htmlFor="webinar-date-badge">Date / Time Badge</Label>
+                              <Input
+                                id="webinar-date-badge"
+                                placeholder="e.g. Saturday, Dec 12 · 5:00 PM IST"
+                                value={webinarConfig.dateBadge}
+                                onChange={(e) =>
+                                  setWebinarConfig((prev) => ({ ...prev, dateBadge: e.target.value }))
+                                }
+                              />
+                            </div>
+                          </div>
+
+                          <div className="space-y-2">
+                            <Label htmlFor="webinar-desc-input">Short Description</Label>
+                            <Textarea
+                              id="webinar-desc-input"
+                              rows={3}
+                              value={webinarConfig.description}
+                              onChange={(e) =>
+                                setWebinarConfig((prev) => ({ ...prev, description: e.target.value }))
+                              }
+                            />
+                          </div>
+
+                          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <Button type="submit" variant="primary" disabled={savingWebinar}>
+                                {savingWebinar ? 'Saving...' : 'Save Changes'}
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="outline"
+                                className="text-red-600 border-red-200 hover:bg-red-50"
+                                disabled={savingWebinar}
+                                onClick={() => void handleRemoveWebinar()}
+                              >
+                                Remove / Hide Form
+                              </Button>
+                            </div>
+                            <div className="flex items-center gap-3 text-xs">
+                              <Link
+                                href="/webinar"
+                                target="_blank"
+                                className="font-semibold text-[#1D4ED8] hover:underline inline-flex items-center gap-1"
+                              >
+                                <span>/webinar</span>
+                                <ExternalLink className="h-3 w-3" />
+                              </Link>
+                              <Link
+                                href="/learn"
+                                target="_blank"
+                                className="font-semibold text-slate-600 hover:underline inline-flex items-center gap-1"
+                              >
+                                <span>/learn</span>
+                                <ExternalLink className="h-3 w-3" />
+                              </Link>
+                              <Link
+                                href="/community"
+                                target="_blank"
+                                className="font-semibold text-slate-600 hover:underline inline-flex items-center gap-1"
+                              >
+                                <span>/community</span>
+                                <ExternalLink className="h-3 w-3" />
+                              </Link>
+                            </div>
+                          </div>
+                        </form>
+                      );
+                    })()}
+                  </div>
                 )}
               </>
             )}
