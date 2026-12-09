@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/modules/auth/auth-context';
 import { contactSchema } from '@/lib/validation';
+import { getAuthenticatedJsonHeaders } from '@/lib/client-auth';
 import { submitContactInquiry } from '@/modules/posts/post-service';
 
 export function ContactForm() {
@@ -61,9 +62,10 @@ export function ContactForm() {
       await submitContactInquiry(parsed.data);
 
       // Non-blocking email dispatch to Founder & Administrator desk
+      const authHeaders = await getAuthenticatedJsonHeaders();
       fetch('/api/notifications/email', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders,
         body: JSON.stringify({
           event: 'ADMIN_CONTACT_INQUIRY',
           recipientName: 'Monu Prajapati',

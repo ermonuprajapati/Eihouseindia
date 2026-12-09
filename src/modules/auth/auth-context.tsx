@@ -202,7 +202,7 @@ async function triggerWelcomeFeedbackDispatch(
       // Graceful fallback to notifications email route
       fetch('/api/notifications/email', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         keepalive: true,
         body: JSON.stringify({
           to: email,
@@ -346,6 +346,7 @@ async function ensureUserProfileDocument(
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [serverAdminVerified, setServerAdminVerified] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -391,8 +392,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
           if (!user) {
             setProfile(null);
+            setServerAdminVerified(false);
             setLoading(false);
             return;
+          }
+
+          if (user.emailVerified) {
+            user
+              .getIdToken()
+              .then((idToken) =>
+                fetch('/api/auth/role', {
+                  headers: { Authorization: `Bearer ${idToken}` },
+                })
+              )
+              .then((res) => (res.ok ? res.json() : null))
+              .then((data) => {
+                if (!cancelled && (data?.isBootstrapAdmin || data?.role === 'ADMIN')) {
+                  setServerAdminVerified(true);
+                }
+              })
+              .catch(() => undefined);
+          } else {
+            setServerAdminVerified(false);
           }
 
           try {
@@ -493,8 +514,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const isBootstrapAdmin =
-    Boolean(firebaseUser?.emailVerified) &&
-    firebaseUser?.email === SITE_CONFIG.bootstrapAdminEmail;
+    Boolean(firebaseUser?.emailVerified) && serverAdminVerified;
 
   const effectiveRole: UserRole = isBootstrapAdmin
     ? 'ADMIN'

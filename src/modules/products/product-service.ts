@@ -10,6 +10,7 @@ import {
 } from 'firebase/firestore';
 import { db } from '@/config/firebase';
 import { handleFirestoreError, OperationType } from '@/lib/firestore-errors';
+import { getAuthenticatedJsonHeaders } from '@/lib/client-auth';
 import { normalizeImageUrl } from '@/lib/image-utils';
 import type { Product, UserProfile, UserRole } from '@/types';
 
@@ -440,9 +441,10 @@ export async function saveProductAdmin(
     await batch.commit();
 
     // Trigger on-demand cache revalidation
+    const authHeaders = await getAuthenticatedJsonHeaders();
     fetch('/api/revalidate', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders,
       body: JSON.stringify({ path: '/products' }),
     }).catch(() => undefined);
 
@@ -546,9 +548,10 @@ export async function deleteProductAdmin(
     await batch.commit();
 
     // Trigger on-demand cache revalidation
+    const authHeaders = await getAuthenticatedJsonHeaders();
     fetch('/api/revalidate', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders,
       body: JSON.stringify({ path: '/products' }),
     }).catch(() => undefined);
   } catch (error) {

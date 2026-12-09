@@ -3,8 +3,19 @@ import type { Firestore } from 'firebase-admin/firestore';
 import { isPhoneIdentifier, normalizePhoneNumber } from '@/lib/phone';
 
 export function hashOtp(otp: string, email: string): string {
+  const configuredSecret =
+    process.env.OTP_HMAC_SECRET ||
+    process.env.FIREBASE_PRIVATE_KEY ||
+    process.env.INTERNAL_TEST_SECRET ||
+    '';
+
+  if (!configuredSecret && process.env.NODE_ENV === 'production') {
+    throw new Error('OTP HMAC server secret is not configured in production.');
+  }
+
+  const hmacKey = configuredSecret || 'eihouse-local-otp-dev-salt';
   return crypto
-    .createHash('sha256')
+    .createHmac('sha256', hmacKey)
     .update(`${otp.trim()}:${email.trim().toLowerCase()}`)
     .digest('hex');
 }

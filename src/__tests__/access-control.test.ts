@@ -172,16 +172,34 @@ describe('Access Control & Security Gates Suite', () => {
       }
     });
 
-    it('authorizes server-to-server operations with valid x-internal-test-secret', async () => {
-      const req = new Request('http://localhost:3000/api/admin/mail/simulate', {
-        headers: { 'x-internal-test-secret': process.env.INTERNAL_TEST_SECRET || 'eihouse-internal-dev-key' },
+    it('rejects hardcoded dev secret on requireEditorOrAdmin and allows explicit allowInternalSecret only when INTERNAL_TEST_SECRET is configured', async () => {
+      delete process.env.INTERNAL_TEST_SECRET;
+      const devKeyReq = new Request('http://localhost:3000/api/admin/mail/simulate', {
+        headers: { 'x-internal-test-secret': 'eihouse-internal-dev-key' },
       });
 
-      const res = await requireEditorOrAdmin(req);
-      expect(res.success).toBe(true);
-      if (res.success) {
-        expect(res.actor.uid).toBe('internal_system');
-        expect(res.actor.role).toBe('ADMIN');
+      const rejected = await requireEditorOrAdmin(devKeyReq);
+      expect(rejected.success).toBe(false);
+      if (!rejected.success) {
+        expect(rejected.response.status).toBe(401);
+      }
+
+      process.env.INTERNAL_TEST_SECRET = 'super-strong-internal-secret-value-1234';
+      try {
+        const optInReq = new Request('http://localhost:3000/api/internal/worker', {
+          headers: { 'x-internal-test-secret': 'super-strong-internal-secret-value-1234' },
+        });
+        const allowed = await authorizeRequest(optInReq, {
+          allowedRoles: ['ADMIN'],
+          allowInternalSecret: true,
+        });
+        expect(allowed.success).toBe(true);
+        if (allowed.success) {
+          expect(allowed.actor.uid).toBe('internal_system');
+          expect(allowed.actor.role).toBe('ADMIN');
+        }
+      } finally {
+        delete process.env.INTERNAL_TEST_SECRET;
       }
     });
   });
@@ -196,6 +214,7 @@ describe('Access Control & Security Gates Suite', () => {
       expect(res.headers.get('Referrer-Policy')).toBe('strict-origin-when-cross-origin');
       expect(res.headers.get('Permissions-Policy')).toContain('camera=()');
       expect(res.headers.get('X-DNS-Prefetch-Control')).toBe('on');
+      expect(res.headers.get('Content-Security-Policy')).toContain("frame-ancestors 'self'");
     });
 
     it('blocks unauthenticated requests to /api/admin/* at the edge with 401', async () => {

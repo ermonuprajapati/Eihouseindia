@@ -11,6 +11,7 @@ import {
 } from 'firebase/firestore';
 import { db } from '@/config/firebase';
 import { handleFirestoreError, OperationType } from '@/lib/firestore-errors';
+import { getAuthenticatedJsonHeaders } from '@/lib/client-auth';
 import type {
   EngineeringDomain,
   LibraryCategory,
@@ -641,9 +642,10 @@ export async function saveLibraryItemAdmin(
   try {
     await batch.commit();
 
+    const authHeaders = await getAuthenticatedJsonHeaders();
     fetch('/api/revalidate', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders,
       body: JSON.stringify({ path: '/library' }),
     }).catch(() => undefined);
   } catch (error) {
@@ -696,9 +698,10 @@ export async function deleteLibraryItemAdmin(
   try {
     await batch.commit();
 
+    const authHeaders = await getAuthenticatedJsonHeaders();
     fetch('/api/revalidate', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders,
       body: JSON.stringify({ path: '/library' }),
     }).catch(() => undefined);
   } catch (error) {

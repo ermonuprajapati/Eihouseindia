@@ -1,8 +1,8 @@
+import crypto from 'crypto';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getAdminAuth, getAdminDb } from '@/config/firebase-admin';
 import { sendEditorialEmail } from '@/modules/email/email-service';
-import { SITE_CONFIG } from '@/config/site';
 
 const welcomeFeedbackSchema = z.object({
   email: z.string().email(),
@@ -109,8 +109,13 @@ export async function POST(request: Request) {
       const secFetchSite = request.headers.get('sec-fetch-site') || '';
       const internalSecret = request.headers.get('x-internal-test-secret') || '';
 
-      const expectedSecret = process.env.INTERNAL_TEST_SECRET || 'eihouse-internal-dev-key';
-      const isInternalSecretValid = Boolean(internalSecret && internalSecret === expectedSecret);
+      const expectedSecret = process.env.INTERNAL_TEST_SECRET?.trim() || '';
+      let isInternalSecretValid = false;
+      if (internalSecret && expectedSecret.length >= 16) {
+        const a = Buffer.from(internalSecret);
+        const b = Buffer.from(expectedSecret);
+        isInternalSecretValid = a.length === b.length && crypto.timingSafeEqual(a, b);
+      }
 
       let isOriginHostMatch = false;
       if (origin && hostHeader) {

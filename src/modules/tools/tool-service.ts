@@ -11,6 +11,7 @@ import {
 } from 'firebase/firestore';
 import { db } from '@/config/firebase';
 import { handleFirestoreError, OperationType } from '@/lib/firestore-errors';
+import { getAuthenticatedJsonHeaders } from '@/lib/client-auth';
 import type {
   EngineeringDomain,
   EngineeringTool,
@@ -1710,9 +1711,10 @@ export async function saveToolAdmin(
   try {
     await batch.commit();
 
+    const authHeaders = await getAuthenticatedJsonHeaders();
     fetch('/api/revalidate', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders,
       body: JSON.stringify({ path: '/tools' }),
     }).catch(() => undefined);
   } catch (error) {
@@ -1765,9 +1767,10 @@ export async function deleteToolAdmin(
   try {
     await batch.commit();
 
+    const authHeaders = await getAuthenticatedJsonHeaders();
     fetch('/api/revalidate', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders,
       body: JSON.stringify({ path: '/tools' }),
     }).catch(() => undefined);
   } catch (error) {

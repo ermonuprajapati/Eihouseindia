@@ -1,8 +1,16 @@
 import { NextResponse } from 'next/server';
 import { getAdminDb } from '@/config/firebase-admin';
 import { normalizePhoneNumber } from '@/lib/phone';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 
 export async function POST(request: Request) {
+  const rate = checkRateLimit(`check-phone:${getClientIp(request)}`, 15, 10 * 60 * 1000);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { available: false, error: 'Too many verification attempts. Please wait and try again.' },
+      { status: 429, headers: { 'Retry-After': String(rate.retryAfterSec) } }
+    );
+  }
   try {
     const body = await request.json().catch(() => null);
     const rawPhone = typeof body?.phone === 'string' ? body.phone.trim() : '';

@@ -10,6 +10,7 @@ import {
   buildWebPageJsonLd,
 } from '@/lib/seo';
 import { SITE_CONFIG } from '@/config/site';
+import { getBootstrapAdminEmail } from '@/lib/server-secrets';
 import robots from '@/app/robots';
 import { middleware } from '@/middleware';
 import type { Post, PublicAuthorProfile } from '@/types';
@@ -165,11 +166,13 @@ describe('SEO Structured Data Builders', () => {
     expect(config.sitemap).toMatch(/\/sitemap\.xml$/);
   });
 
-  it('does not expose private bootstrapAdminEmail in public Organization or ContactPage JSON-LD', () => {
+  it('does not expose private bootstrapAdminEmail in SITE_CONFIG or public Organization or ContactPage JSON-LD', () => {
+    const bootstrapEmail = getBootstrapAdminEmail();
     const orgJson = JSON.stringify(buildOrganizationJsonLd());
     const contactJson = JSON.stringify(buildContactPageJsonLd());
-    expect(orgJson).not.toContain(SITE_CONFIG.bootstrapAdminEmail);
-    expect(contactJson).not.toContain(SITE_CONFIG.bootstrapAdminEmail);
+    expect('bootstrapAdminEmail' in SITE_CONFIG).toBe(false);
+    expect(orgJson).not.toContain(bootstrapEmail);
+    expect(contactJson).not.toContain(bootstrapEmail);
     expect(orgJson).toContain(SITE_CONFIG.founder.email);
     expect(contactJson).toContain(SITE_CONFIG.founder.email);
   });

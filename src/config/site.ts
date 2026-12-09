@@ -19,7 +19,6 @@ export const SITE_CONFIG = {
     admin: 'admin@eihouseindia.in',     // Invoices, payment receipts, subscriptions, order confirmations & platform operations
     founder: 'founder@eihouseindia.in', // Executive outreach, VIP students, high-value partnerships & personal mentorship
   },
-  bootstrapAdminEmail: process.env.BOOTSTRAP_ADMIN_EMAIL || 'er.monuprajapati.2024@gmail.com',
   whatsappNumber: '917080768737',
   whatsappDisplay: '+91 7080768737',
   entity: {

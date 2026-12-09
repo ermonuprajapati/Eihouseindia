@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { FieldValue } from 'firebase-admin/firestore';
 import { getAdminAuth, getAdminDb } from '@/config/firebase-admin';
-import { SITE_CONFIG } from '@/config/site';
+import { getBootstrapAdminEmail } from '@/lib/server-secrets';
 
 const updateRoleSchema = z.object({
   targetUid: z.string().min(1).max(128),
@@ -30,7 +30,8 @@ export async function POST(request: Request) {
     const decoded = await adminAuth.verifyIdToken(authHeader.slice(7));
     const actorDoc = await adminDb.collection('users').doc(decoded.uid).get();
     const isBootstrapAdmin =
-      decoded.email_verified === true && decoded.email === SITE_CONFIG.bootstrapAdminEmail;
+      decoded.email_verified === true &&
+      (decoded.email || '').trim().toLowerCase() === getBootstrapAdminEmail();
     const isAdmin = isBootstrapAdmin || (actorDoc.exists && actorDoc.data()?.role === 'ADMIN');
 
     if (!isAdmin) {

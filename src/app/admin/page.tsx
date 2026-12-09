@@ -123,6 +123,7 @@ import {
   DEFAULT_DATASHEETS,
 } from '@/modules/datasheets/datasheet-service';
 import { categorySchema, slugify } from '@/lib/validation';
+import { getAuthenticatedJsonHeaders } from '@/lib/client-auth';
 import {
   DEFAULT_WEBINAR_CONFIG,
   sanitizeGoogleFormUrl,
@@ -503,11 +504,12 @@ export default function AdminPanelPage() {
         actorRole: effectiveRole,
       });
       // Non-blocking author email trigger
+      const authHeaders = await getAuthenticatedJsonHeaders();
       const targetUser = users.find((u) => u.uid === post.authorId);
       if (targetUser?.email) {
         fetch('/api/notifications/email', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: authHeaders,
           body: JSON.stringify({
             to: targetUser.email,
             event: 'ARTICLE_APPROVED',
@@ -520,7 +522,7 @@ export default function AdminPanelPage() {
       // Revalidate public cache
       fetch('/api/revalidate', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders,
         body: JSON.stringify({ slug: post.slug }),
       }).catch(() => undefined);
 
@@ -545,9 +547,10 @@ export default function AdminPanelPage() {
       });
       const targetUser = users.find((u) => u.uid === modModal.post.authorId);
       if (targetUser?.email) {
+        const authHeaders = await getAuthenticatedJsonHeaders();
         fetch('/api/notifications/email', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: authHeaders,
           body: JSON.stringify({
             to: targetUser.email,
             event: modModal.decision === 'REJECT' ? 'ARTICLE_REJECTED' : 'CHANGES_REQUESTED',

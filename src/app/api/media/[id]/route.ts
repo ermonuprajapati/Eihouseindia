@@ -1,6 +1,15 @@
 import { NextResponse } from 'next/server';
 import { getAdminDb } from '@/config/firebase-admin';
 import { cloudinary, isCloudinaryConfigured } from '@/config/cloudinary';
+import { requireAuth } from '@/lib/access-control';
+
+const SAFE_RASTER_TYPES = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/avif',
+  'image/gif',
+]);
 
 export async function GET(
   _request: Request,
@@ -24,14 +33,22 @@ export async function GET(
       if (data?.data) {
         const mimeType = (data.mimeType as string) || 'image/jpeg';
         const buffer = Buffer.from(data.data as string, 'base64');
+        const headers: Record<string, string> = {
+          'Content-Type': mimeType,
+          'Content-Length': buffer.length.toString(),
+          'Cache-Control': 'public, max-age=31536000, immutable',
+          'X-Content-Type-Options': 'nosniff',
+        };
+        if (!SAFE_RASTER_TYPES.has(mimeType)) {
+          headers['Content-Security-Policy'] = "sandbox; default-src 'none'";
+          if (mimeType === 'image/svg+xml') {
+            headers['Content-Disposition'] = `attachment; filename="${id}.svg"`;
+          }
+        }
 
         return new Response(buffer, {
           status: 200,
-          headers: {
-            'Content-Type': mimeType,
-            'Content-Length': buffer.length.toString(),
-            'Cache-Control': 'public, max-age=31536000, immutable',
-          },
+          headers,
         });
       }
     }
@@ -40,7 +57,7 @@ export async function GET(
     const metaSnap = await db.collection('media').doc(id).get();
     if (metaSnap.exists) {
       const metaData = metaSnap.data();
-      if (metaData?.url && typeof metaData.url === 'string' && metaData.url.startsWith('http')) {
+      if (metaData?.url && typeof metaData.url === 'string' && metaData.url.startsWith('https://')) {
         return NextResponse.redirect(metaData.url, { status: 307 });
       }
     }
@@ -56,9 +73,17 @@ export async function GET(
 }
 
 export async function DELETE(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const authResult = await requireAuth(request);
+  if (!authResult.success) {
+    return authResult.response;
+  }
+
+  const { actor } = authResult;
+  const isStaff = actor.role === 'ADMIN' || actor.role === 'EDITOR' || actor.isBootstrapAdmin;
+
   try {
     const { id } = await params;
     if (!id || !/^[a-zA-Z0-9_-]+$/.test(id)) {
@@ -66,19 +91,39 @@ export async function DELETE(
     }
 
     const db = getAdminDb();
+    let cloudinaryPublicId = `eihouseindia/${id}`;
 
-    // Remove from Cloudinary if stored there
-    if (isCloudinaryConfigured()) {
-      let cloudinaryPublicId = `eihouseindia/${id}`;
-      if (db) {
-        const metaDoc = await db.collection('media').doc(id).get().catch(() => null);
-        if (metaDoc?.exists) {
-          const storagePath = metaDoc.data()?.storagePath;
-          if (typeof storagePath === 'string' && storagePath.startsWith('cloudinary://')) {
-            cloudinaryPublicId = storagePath.replace('cloudinary://', '');
-          }
+    if (db) {
+      const [metaDoc, fileDoc] = await Promise.all([
+        db.collection('media').doc(id).get().catch(() => null),
+        db.collection('mediaFiles').doc(id).get().catch(() => null),
+      ]);
+
+      const ownerId =
+        (metaDoc?.exists ? (metaDoc.data()?.uploaderId as string | undefined) : undefined) ||
+        (fileDoc?.exists ? (fileDoc.data()?.uploaderId as string | undefined) : undefined);
+
+      if (!isStaff && (!ownerId || ownerId !== actor.uid)) {
+        return NextResponse.json(
+          { error: 'Forbidden: Only the media owner or editorial staff can delete this asset.' },
+          { status: 403 }
+        );
+      }
+
+      if (metaDoc?.exists) {
+        const storagePath = metaDoc.data()?.storagePath;
+        if (typeof storagePath === 'string' && storagePath.startsWith('cloudinary://')) {
+          cloudinaryPublicId = storagePath.replace('cloudinary://', '');
         }
       }
+    } else if (!isStaff) {
+      return NextResponse.json(
+        { error: 'Service Unavailable: Cannot verify asset ownership.' },
+        { status: 503 }
+      );
+    }
+
+    if (isCloudinaryConfigured()) {
       await cloudinary.uploader.destroy(cloudinaryPublicId).catch(() => undefined);
     }
 

@@ -11,6 +11,7 @@ import {
 } from 'firebase/firestore';
 import { db } from '@/config/firebase';
 import { handleFirestoreError, OperationType } from '@/lib/firestore-errors';
+import { getAuthenticatedJsonHeaders } from '@/lib/client-auth';
 import type { TrustedSupplier, UserProfile, UserRole } from '@/types';
 
 function toIso(val: unknown): string {
@@ -507,9 +508,10 @@ export async function seedInitialSuppliers(
 
   try {
     await batch.commit();
+    const authHeaders = await getAuthenticatedJsonHeaders();
     fetch('/api/revalidate', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders,
       body: JSON.stringify({ path: '/products' }),
     }).catch(() => undefined);
   } catch (error) {
@@ -596,9 +598,10 @@ export async function saveSupplierAdmin(
     await batch.commit();
 
     // Trigger cache revalidation for store page
+    const authHeaders = await getAuthenticatedJsonHeaders();
     fetch('/api/revalidate', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders,
       body: JSON.stringify({ path: '/products' }),
     }).catch(() => undefined);
   } catch (error) {
@@ -653,9 +656,10 @@ export async function deleteSupplierAdmin(
     await batch.commit();
 
     // Trigger cache revalidation for store page
+    const authHeaders = await getAuthenticatedJsonHeaders();
     fetch('/api/revalidate', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders,
       body: JSON.stringify({ path: '/products' }),
     }).catch(() => undefined);
   } catch (error) {

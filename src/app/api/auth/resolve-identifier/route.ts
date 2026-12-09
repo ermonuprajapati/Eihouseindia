@@ -1,8 +1,16 @@
 import { NextResponse } from 'next/server';
 import { getAdminDb } from '@/config/firebase-admin';
 import { isPhoneIdentifier, normalizePhoneNumber } from '@/lib/phone';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 
 export async function POST(request: Request) {
+  const rate = checkRateLimit(`resolve-id:${getClientIp(request)}`, 15, 10 * 60 * 1000);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: 'Too many lookup attempts. Please wait a few minutes and try again.' },
+      { status: 429, headers: { 'Retry-After': String(rate.retryAfterSec) } }
+    );
+  }
   try {
     const body = await request.json().catch(() => null);
     const identifier = typeof body?.identifier === 'string' ? body.identifier.trim() : '';

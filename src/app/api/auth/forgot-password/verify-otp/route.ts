@@ -1,11 +1,19 @@
 import crypto from 'crypto';
 import { NextResponse } from 'next/server';
 import { getAdminAuth, getAdminDb } from '@/config/firebase-admin';
-import { hashEmailKey, hashOtp, resolveEmailFromIdentifier } from '@/lib/auth-server';
+import { hashEmailKey, hashOtp, maskEmail, resolveEmailFromIdentifier } from '@/lib/auth-server';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 
 const MAX_ATTEMPTS = 5;
 
 export async function POST(request: Request) {
+  const rate = checkRateLimit(`verify-otp:${getClientIp(request)}`, 10, 10 * 60 * 1000);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: 'Too many verification attempts. Please wait a few minutes and try again.' },
+      { status: 429, headers: { 'Retry-After': String(rate.retryAfterSec) } }
+    );
+  }
   try {
     const body = await request.json().catch(() => null);
     const identifier = typeof body?.identifier === 'string' ? body.identifier.trim() : '';
@@ -100,7 +108,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       success: true,
-      email,
+      maskedEmail: maskEmail(email),
       message: 'Password updated successfully! You can now sign in with your new password.',
     });
   } catch (error) {

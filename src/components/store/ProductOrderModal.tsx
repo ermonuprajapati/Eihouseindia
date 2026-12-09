@@ -18,6 +18,7 @@ import { Label } from '@/components/ui/label';
 import { useAuth } from '@/modules/auth/auth-context';
 import { submitContactInquiry } from '@/modules/posts/post-service';
 import { normalizeImageUrl } from '@/lib/image-utils';
+import { getAuthenticatedJsonHeaders } from '@/lib/client-auth';
 import type { Product } from '@/types';
 
 interface ProductOrderModalProps {
@@ -73,9 +74,10 @@ Shipping City/Address: ${address || 'Not provided'}`;
       });
 
       // Non-blocking email dispatch
+      const authHeaders = await getAuthenticatedJsonHeaders();
       fetch('/api/notifications/email', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders,
         body: JSON.stringify({
           event: 'ADMIN_CONTACT_INQUIRY',
           recipientName: 'Monu Prajapati',

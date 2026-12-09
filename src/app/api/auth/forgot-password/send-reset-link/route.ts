@@ -1,9 +1,17 @@
 import { NextResponse } from 'next/server';
 import { getAdminAuth, getAdminDb } from '@/config/firebase-admin';
-import { resolveEmailFromIdentifier } from '@/lib/auth-server';
+import { maskEmail, resolveEmailFromIdentifier } from '@/lib/auth-server';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 import { sendEditorialEmail } from '@/modules/email/email-service';
 
 export async function POST(request: Request) {
+  const rate = checkRateLimit(`send-reset-link:${getClientIp(request)}`, 8, 10 * 60 * 1000);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: 'Too many password reset requests. Please wait a few minutes and try again.' },
+      { status: 429, headers: { 'Retry-After': String(rate.retryAfterSec) } }
+    );
+  }
   try {
     const body = await request.json().catch(() => null);
     const identifier =
@@ -79,10 +87,11 @@ export async function POST(request: Request) {
       );
     }
 
+    const masked = maskEmail(targetEmail);
     return NextResponse.json({
       success: true,
-      message: `Branded password reset link dispatched to ${targetEmail} from info@eihouseindia.in`,
-      email: targetEmail,
+      message: `Branded password reset link dispatched to ${masked} from info@eihouseindia.in`,
+      maskedEmail: masked,
     });
   } catch (error) {
     console.error('Password reset link generation error:', error);

@@ -26,12 +26,40 @@ function stripUndefined(obj: Record<string, unknown>): Record<string, unknown> {
 export async function POST(request: Request) {
   try {
     const rawBody = await request.text();
-    let payload: Record<string, unknown> = {};
+    const webhookSecret = process.env.RESEND_WEBHOOK_SECRET?.trim() || '';
 
+    if (!webhookSecret) {
+      return NextResponse.json(
+        { error: 'Webhook signing secret is not configured on the server.' },
+        { status: 503 }
+      );
+    }
+
+    const svixId = request.headers.get('svix-id') || '';
+    const svixTimestamp = request.headers.get('svix-timestamp') || '';
+    const svixSignature = request.headers.get('svix-signature') || '';
+    if (!svixId || !svixTimestamp || !svixSignature) {
+      return NextResponse.json(
+        { error: 'Missing required webhook signature headers.' },
+        { status: 401 }
+      );
+    }
+
+    let payload: Record<string, unknown> = {};
     try {
-      payload = JSON.parse(rawBody);
+      const verifier = getResendClient() || new Resend('re_webhook_verifier');
+      const verified = verifier.webhooks.verify({
+        payload: rawBody,
+        headers: {
+          id: svixId,
+          timestamp: svixTimestamp,
+          signature: svixSignature,
+        },
+        webhookSecret,
+      });
+      payload = verified as unknown as Record<string, unknown>;
     } catch {
-      return NextResponse.json({ error: 'Invalid JSON payload' }, { status: 400 });
+      return NextResponse.json({ error: 'Invalid webhook signature.' }, { status: 401 });
     }
 
     // Extract event details

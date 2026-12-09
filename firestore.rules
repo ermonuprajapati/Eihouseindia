@@ -194,8 +194,8 @@ service cloud.firestore {
     // 6. Tags
     match /tags/{tagId} {
       allow get, list: if true;
-      allow create, update: if isSignedIn() && isValidId(tagId);
-      allow delete: if isAdmin() && isValidId(tagId);
+      allow create: if isSignedIn() && isValidId(tagId);
+      allow update, delete: if isEditor() && isValidId(tagId);
     }
 
     // 7. Comments
@@ -222,14 +222,15 @@ service cloud.firestore {
 
     match /mediaFiles/{mediaId} {
       allow read: if true;
-      allow write: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(mediaId) && incoming().uploaderId == request.auth.uid;
+      allow update, delete: if isSignedIn() && isValidId(mediaId) && (existing().uploaderId == request.auth.uid || isAdmin());
     }
 
     // 9. Notifications
     match /notifications/{notificationId} {
       allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
       allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
-      allow create: if isSignedIn() && isValidId(notificationId);
+      allow create: if isSignedIn() && isValidId(notificationId) && (isEditor() || incoming().userId == request.auth.uid);
       allow update: if isSignedIn() && resource.data.userId == request.auth.uid;
       allow delete: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
     }
@@ -284,8 +285,7 @@ service cloud.firestore {
 
     // 12. Admin & Inbound Emails (Resend Inbox)
     match /adminEmails/{emailId} {
-      allow read, update, delete: if isEditor();
-      allow create: if true;
+      allow read, create, update, delete: if isEditor();
     }
 
     // 13. Immutable Audit & Moderation Logs

@@ -1,5 +1,6 @@
 import { Resend } from 'resend';
 import { SITE_CONFIG } from '@/config/site';
+import { getBootstrapAdminEmail } from '@/lib/server-secrets';
 
 export type EditorialEmailEvent =
   | 'WELCOME'
@@ -443,7 +444,7 @@ ${siteUrl}
         </div>
 
         <p style="font-size: 12px; color: #94A3B8; text-align: center; margin: 16px 0 0 0;">
-          Delivered to Founder &amp; Administrator: ${SITE_CONFIG.bootstrapAdminEmail}
+          Delivered to Founder &amp; Administrator: ${getBootstrapAdminEmail()}
         </p>
       `;
       return {
@@ -517,7 +518,7 @@ ${escapeHtml(input.message || '')}
         </table>
 
         <p style="font-size: 12px; color: #94A3B8; text-align: center; margin: 16px 0 0 0;">
-          Delivered to Founder &amp; Proprietor: ${SITE_CONFIG.bootstrapAdminEmail}
+          Delivered to Founder &amp; Proprietor: ${getBootstrapAdminEmail()}
         </p>
       `;
       return {
@@ -874,7 +875,7 @@ export async function sendEditorialEmail(
 
     const { subject, html, text } = getEmailCopy(input);
     const isAdminEvent = input.event === 'ADMIN_POST_SUBMITTED' || input.event === 'ADMIN_CONTACT_INQUIRY';
-    const recipientTo = isAdminEvent ? (input.to || SITE_CONFIG.bootstrapAdminEmail) : input.to;
+    const recipientTo = isAdminEvent ? (input.to || getBootstrapAdminEmail()) : input.to;
 
     const response = await resend.emails.send({
       from,
