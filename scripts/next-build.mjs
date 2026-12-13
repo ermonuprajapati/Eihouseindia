@@ -1,5 +1,33 @@
+import fs from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
+
+/**
+ * Guard against Next.js 15.5.x `@next/font/google` loader crash when Google Fonts
+ * returns an extensionless font URL (e.g. `/l/font?kit=...`):
+ * `TypeError: Cannot read properties of null (reading '1')` at `google/loader.js:122:78`.
+ */
+function ensureSafeGoogleFontLoader() {
+  const loaderPath = path.resolve(
+    process.cwd(),
+    'node_modules/next/dist/compiled/@next/font/dist/google/loader.js'
+  );
+  if (!fs.existsSync(loaderPath)) return;
+
+  const source = fs.readFileSync(loaderPath, 'utf8');
+  const unguardedPattern =
+    /const\s+ext\s*=\s*\/\\\.\(woff\|woff2\|eot\|ttf\|otf\)\/\.exec\(([A-Za-z_$][A-Za-z0-9_$]*)\)\[1\];/;
+  if (!unguardedPattern.test(source)) return;
+
+  const patched = source.replace(
+    unguardedPattern,
+    "const extMatch = /\\.(woff|woff2|eot|ttf|otf)/.exec($1);\n            const ext = extMatch ? extMatch[1] : 'woff2';"
+  );
+  fs.writeFileSync(loaderPath, patched, 'utf8');
+  console.log('[next-build] Applied null-safe Google Font extension guard in @next/font loader.');
+}
+
+ensureSafeGoogleFontLoader();
 
 const MIN_HEAP_MB = 5120;
 const currentOpts = (process.env.NODE_OPTIONS || '').trim();
