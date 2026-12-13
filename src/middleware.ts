@@ -32,7 +32,18 @@ export function middleware(request: NextRequest) {
     );
   }
 
-  // 1b. Enforce X-Robots-Tag noindex on private, auth, dashboard, admin, private API, and search routes
+  const isCredentialPage =
+    pathname === '/credentials' || pathname.startsWith('/credentials/');
+
+  if (isCredentialPage) {
+    response.headers.set('Referrer-Policy', 'no-referrer');
+    response.headers.set(
+      'Cache-Control',
+      'private, no-store, no-cache, must-revalidate, max-age=0'
+    );
+  }
+
+  // 1b. Enforce X-Robots-Tag noindex on private, auth, dashboard, admin, credential, private API, and search routes
   const isNoIndexNoFollow =
     pathname === '/auth' ||
     pathname.startsWith('/auth/') ||
@@ -41,6 +52,7 @@ export function middleware(request: NextRequest) {
     pathname.startsWith('/dashboard/') ||
     pathname === '/admin' ||
     pathname.startsWith('/admin/') ||
+    isCredentialPage ||
     ((pathname === '/api' || pathname.startsWith('/api/')) && !pathname.startsWith('/api/media/'));
 
   if (isNoIndexNoFollow) {

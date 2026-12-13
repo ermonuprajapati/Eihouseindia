@@ -147,7 +147,7 @@ export function DraggableFeedbackWidget() {
           userEmail: email.trim() || undefined,
           userName: name.trim() || undefined,
           userId: firebaseUser?.uid || undefined,
-          pageUrl: pathname || '/',
+          pageUrl: pathname?.startsWith('/credentials') ? '/credentials/[redacted]' : pathname || '/',
         }),
       });
 

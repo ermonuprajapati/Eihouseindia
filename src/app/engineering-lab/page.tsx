@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { SITE_CONFIG } from '@/config/site';
 import { buildPageSocialMetadata, getCanonicalBaseUrl } from '@/lib/seo';
+import { JsonLd } from '@/components/seo/JsonLd';
 import { EngineeringLabClientWrapper } from '@/components/engineering-lab/EngineeringLabClientWrapper';
 
 const LAB_KEYWORDS = [
@@ -190,10 +191,7 @@ export default function EngineeringLabPage() {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <JsonLd data={jsonLd} />
 
       {/* Semantic Content for Search Engines & Accessibility */}
       <section className="sr-only">

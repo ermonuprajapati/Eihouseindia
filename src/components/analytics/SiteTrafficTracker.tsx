@@ -12,11 +12,12 @@ export function SiteTrafficTracker() {
   useEffect(() => {
     if (!pathname) return;
 
-    // Ignore internal admin, auth transitions, or static assets
+    // Ignore internal admin, auth transitions, static assets, or private capability credential URLs
     if (
       pathname.startsWith('/admin') ||
       pathname.startsWith('/api') ||
-      pathname.startsWith('/_next')
+      pathname.startsWith('/_next') ||
+      pathname.startsWith('/credentials')
     ) {
       return;
     }

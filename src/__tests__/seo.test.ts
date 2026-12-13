@@ -1,5 +1,8 @@
+import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
+import { render } from '@testing-library/react';
 import { NextRequest } from 'next/server';
+import { JsonLd } from '@/components/seo/JsonLd';
 import {
   buildBlogPostingJsonLd,
   buildBreadcrumbJsonLd,
@@ -49,7 +52,12 @@ vi.mock('@/modules/posts/public-queries', () => ({
   ]),
 }));
 
+vi.mock('@/components/engineering-lab/EngineeringLabClientWrapper', () => ({
+  EngineeringLabClientWrapper: () => null,
+}));
+
 import sitemap from '@/app/sitemap';
+import EngineeringLabPage from '@/app/engineering-lab/page';
 
 describe('SEO Structured Data Builders', () => {
   const samplePost: Post = {
@@ -309,5 +317,142 @@ describe('SEO Structured Data Builders', () => {
     expect(body).toContain('https://eihouseindia.in/feed.xml');
     expect(body).toContain('https://eihouseindia.in/blog/test-post');
     expect(body).toContain('<title>Test Post</title>');
+  });
+});
+
+describe('JsonLd Security & Regression Suite (SEC-09)', () => {
+  function renderJsonLdAndInspect(data: Record<string, unknown>) {
+    const { container } = render(React.createElement(JsonLd, { data }));
+    const scripts = container.querySelectorAll('script');
+    expect(scripts).toHaveLength(1);
+    const script = scripts[0];
+    expect(script.getAttribute('type')).toBe('application/ld+json');
+
+    const rawHtml = container.innerHTML;
+    const openEnd = rawHtml.indexOf('>');
+    const closeStart = rawHtml.lastIndexOf('</script>');
+    expect(openEnd).toBeGreaterThan(-1);
+    expect(closeStart).toBeGreaterThan(openEnd);
+    expect(rawHtml.toLowerCase().indexOf('</script>')).toBe(closeStart);
+
+    const serializedPayload = rawHtml.slice(openEnd + 1, closeStart);
+    expect(serializedPayload).not.toContain('<');
+
+    const parsed = JSON.parse(script.textContent || '');
+    return { script, serializedPayload, parsed };
+  }
+
+  it('A & G: prevents </script><script>alert(1)</script> breakout and preserves single script DOM element', () => {
+    const payload = {
+      '@context': 'https://schema.org',
+      '@type': 'Person',
+      name: 'Contributor',
+      description: '</script><script>alert(1)</script>',
+    };
+
+    const { serializedPayload, parsed } = renderJsonLdAndInspect(payload);
+    expect(serializedPayload).toContain('\\u003c/script>\\u003cscript>alert(1)\\u003c/script>');
+    expect(parsed).toEqual(payload);
+  });
+
+  it('B: escapes mixed-case, whitespace/tab closing sequences and HTML comments', () => {
+    const payload = {
+      '@type': 'Article',
+      mixed: '</ScRiPt>',
+      spaced: '</SCRIPT >',
+      tabbed: '</SCRIPT\t>',
+      comment: '<!-- hidden -->',
+    };
+
+    const { serializedPayload, parsed } = renderJsonLdAndInspect(payload);
+    expect(serializedPayload).not.toMatch(/<\/script/i);
+    expect(serializedPayload).not.toContain('<!--');
+    expect(parsed).toEqual(payload);
+  });
+
+  it('C: escapes U+2028 and U+2029 separators while preserving exact parsed values', () => {
+    const payload = {
+      '@type': 'Thing',
+      text: 'LineA\u2028LineB\u2029LineC',
+    };
+
+    const { script, serializedPayload, parsed } = renderJsonLdAndInspect(payload);
+    expect(serializedPayload).toContain('\\u2028');
+    expect(serializedPayload).toContain('\\u2029');
+    expect(script.textContent).not.toContain('\u2028');
+    expect(script.textContent).not.toContain('\u2029');
+    expect(parsed).toEqual(payload);
+  });
+
+  it('D & E: preserves quotes, backslashes, Unicode (Ω, ±, μ), 5V < 12V, and existing literal \\u003c without double escaping', () => {
+    const payload = {
+      '@type': 'TechArticle',
+      quote: 'Gain "Av" \\ nominal',
+      symbols: '10kΩ ± 1%, 100μF',
+      comparison: '5V < 12V',
+      literalEscape: '\\u003c',
+    };
+
+    const { serializedPayload, parsed } = renderJsonLdAndInspect(payload);
+    expect(serializedPayload).not.toContain('&lt;');
+    expect(serializedPayload).toContain('5V \\u003c 12V');
+    expect(serializedPayload).toContain('\\\\u003c');
+    expect(parsed).toEqual(payload);
+  });
+
+  it('F: preserves normal structured data output from buildBlogPostingJsonLd', () => {
+    const blogJsonLd = buildBlogPostingJsonLd({
+      id: 'post_sec_09',
+      authorId: 'user_1',
+      authorName: 'Arjun Mehta',
+      authorUsername: 'arjun_mehta',
+      authorAvatar: '',
+      title: 'MOSFET Gate Drive < 10ns Analysis',
+      slug: 'mosfet-gate-drive',
+      excerpt: 'Detailed switching waveform study.',
+      content: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Body' }] }] },
+      coverImage: '/images/pcb-workbench.jpg',
+      categoryId: 'power-electronics',
+      categoryName: 'Power Electronics',
+      categorySlug: 'power-electronics',
+      tags: ['MOSFET'],
+      status: 'PUBLISHED',
+      metaTitle: 'MOSFET Gate Drive < 10ns Analysis',
+      metaDescription: 'Detailed switching waveform study.',
+      canonicalUrl: 'https://eihouseindia.in/blog/mosfet-gate-drive',
+      locale: 'en-IN',
+      readingTime: 5,
+      wordCount: 900,
+      featured: false,
+      viewCount: 10,
+      reviewerId: 'admin_1',
+      rejectionReason: null,
+      createdAt: '2026-11-01T00:00:00.000Z',
+      updatedAt: '2026-11-02T00:00:00.000Z',
+      submittedAt: '2026-11-01T12:00:00.000Z',
+      publishedAt: '2026-11-02T08:00:00.000Z',
+    });
+
+    const { parsed } = renderJsonLdAndInspect(blogJsonLd);
+    expect(parsed['@context']).toBe('https://schema.org');
+    expect(parsed['@type']).toBe('BlogPosting');
+    expect(parsed.headline).toBe('MOSFET Gate Drive < 10ns Analysis');
+    expect(parsed.author).toEqual(blogJsonLd.author);
+    expect(parsed.publisher).toEqual(blogJsonLd.publisher);
+    expect(parsed.url).toBe('https://eihouseindia.in/blog/mosfet-gate-drive');
+  });
+
+  it('Engineering Lab page emits valid WebApplication, BreadcrumbList, and FAQPage JSON-LD via shared JsonLd', () => {
+    const { container } = render(EngineeringLabPage());
+    const scripts = container.querySelectorAll('script[type="application/ld+json"]');
+    expect(scripts).toHaveLength(1);
+
+    const parsed = JSON.parse(scripts[0].textContent || '') as {
+      '@context': string;
+      '@graph': Array<{ '@type': string }>;
+    };
+    expect(parsed['@context']).toBe('https://schema.org');
+    const types = parsed['@graph'].map((node) => node['@type']);
+    expect(types).toEqual(['WebApplication', 'BreadcrumbList', 'FAQPage']);
   });
 });

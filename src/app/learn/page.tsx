@@ -1,3 +1,4 @@
+import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -19,6 +20,7 @@ import { buildCourseListJsonLd, buildPageSocialMetadata, buildWebPageJsonLd } fr
 import { JsonLd } from '@/components/seo/JsonLd';
 import { LearnKnowledgeAnimation } from '@/components/animations/LearnKnowledgeAnimation';
 import { WebinarFormSection } from '@/components/webinar/WebinarFormSection';
+import { CredentialVerificationSection } from '@/components/learn/CredentialVerificationSection';
 import { getPublicWebinarConfig } from '@/modules/webinar/webinar-server';
 
 export const revalidate = 60;
@@ -197,15 +199,22 @@ export default async function LearnPage() {
                 </div>
               </div>
 
-              <div className="flex items-start gap-4 p-4 rounded-xl bg-white border border-slate-200">
+              <a
+                href="#verify-certificate"
+                className="flex items-start gap-4 p-4 rounded-xl bg-white border border-slate-200 hover:border-amber-300 hover:shadow-xs transition-all group"
+              >
                 <div className="h-10 w-10 rounded-lg bg-[#F59E0B]/10 flex items-center justify-center text-[#F59E0B] shrink-0">
                   <Award className="h-5 w-5" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-[#0B1528] text-sm">Verified Certification</h4>
-                  <p className="text-xs text-slate-600 mt-1">Earn an industry-recognized certificate backed by project evaluation and code review.</p>
+                  <h4 className="font-bold text-[#0B1528] text-sm group-hover:text-[#1D4ED8] transition-colors">
+                    Verified Certification
+                  </h4>
+                  <p className="text-xs text-slate-600 mt-1">
+                    Earn an industry-recognized credential backed by evaluation. Verify an issued link &rarr;
+                  </p>
                 </div>
-              </div>
+              </a>
 
               <div className="flex items-start gap-4 p-4 rounded-xl bg-white border border-slate-200">
                 <div className="h-10 w-10 rounded-lg bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D] shrink-0">
@@ -309,6 +318,11 @@ export default async function LearnPage() {
             </div>
           </div>
         </section>
+
+        {/* Universal Digital Credential Verification */}
+        <Suspense fallback={null}>
+          <CredentialVerificationSection />
+        </Suspense>
 
         {/* Enrollment & Inquiries CTA */}
         <section className="py-16 sm:py-20 bg-slate-900 text-white">

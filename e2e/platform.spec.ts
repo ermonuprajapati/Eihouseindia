@@ -31,4 +31,33 @@ test.describe('EIHOUSE INDIA Public & Protected Routes', () => {
     const sitemapText = await sitemap.text();
     expect(sitemapText).toContain('<urlset');
   });
+
+  test('learn page renders credential verification and rejects ID-only lookups', async ({ page }) => {
+    await page.goto('/learn');
+    await expect(page.getByRole('heading', { name: /Verify an EI House Certificate or Credential/i })).toBeVisible();
+
+    const input = page.getByLabel(/Credential verification link or token/i);
+    await input.fill('EIH-PCB-20261212-0001');
+    await page.getByRole('button', { name: /Verify Credential/i }).click();
+
+    await expect(page.getByRole('alert')).toContainText(/Certificate ID alone is disabled/i);
+  });
+
+  test('credential page enforces privacy headers, OG tags, and mobile responsiveness', async ({ page, request }) => {
+    const fakeToken = 'x9K7mP2qR8vL4nW6yZ1cB5fH3jD0sA9gT2uE8wQ4rY4';
+    const res = await request.get(`/credentials/${fakeToken}`);
+    expect(res.headers()['referrer-policy']).toBe('no-referrer');
+    expect(res.headers()['x-robots-tag']).toBe('noindex, nofollow');
+    expect(res.headers()['cache-control']).toContain('no-store');
+
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(`/credentials/${fakeToken}`);
+    const ogTitle = await page.locator('meta[property="og:title"]').getAttribute('content');
+    expect(ogTitle).toBeTruthy();
+
+    const hasHorizontalOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth
+    );
+    expect(hasHorizontalOverflow).toBe(false);
+  });
 });
