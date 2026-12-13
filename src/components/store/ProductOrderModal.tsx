@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { toast } from 'sonner';
-import { ShoppingBag, Send, CheckCircle2, Lock, ArrowRight, Loader2, ShieldCheck } from 'lucide-react';
+import { ShoppingBag, CheckCircle2, Lock, ArrowRight, Loader2, CreditCard, ShieldCheck } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -16,10 +16,61 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/modules/auth/auth-context';
-import { submitContactInquiry } from '@/modules/posts/post-service';
 import { normalizeImageUrl } from '@/lib/image-utils';
 import { getAuthenticatedJsonHeaders } from '@/lib/client-auth';
+import { formatPaiseToInr, parseInrPriceToPaise } from '@/modules/payments/razorpay-shared';
 import type { Product } from '@/types';
+
+interface RazorpaySuccessPayload {
+  razorpay_order_id: string;
+  razorpay_payment_id: string;
+  razorpay_signature: string;
+}
+
+interface RazorpayCheckoutInstance {
+  open: () => void;
+  on: (event: string, handler: (response: { error?: { description?: string } }) => void) => void;
+}
+
+declare global {
+  interface Window {
+    Razorpay?: new (options: Record<string, unknown>) => RazorpayCheckoutInstance;
+  }
+}
+
+let razorpayScriptPromise: Promise<boolean> | null = null;
+
+function loadRazorpayCheckoutScript(): Promise<boolean> {
+  if (typeof window === 'undefined') return Promise.resolve(false);
+  if (typeof window.Razorpay === 'function') return Promise.resolve(true);
+  if (razorpayScriptPromise) return razorpayScriptPromise;
+
+  razorpayScriptPromise = new Promise((resolve) => {
+    const existing = document.querySelector<HTMLScriptElement>(
+      'script[src="https://checkout.razorpay.com/v1/checkout.js"]'
+    );
+    if (existing) {
+      existing.addEventListener('load', () => resolve(typeof window.Razorpay === 'function'));
+      existing.addEventListener('error', () => {
+        razorpayScriptPromise = null;
+        resolve(false);
+      });
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.async = true;
+    script.onload = () => resolve(typeof window.Razorpay === 'function');
+    script.onerror = () => {
+      razorpayScriptPromise = null;
+      resolve(false);
+    };
+    document.body.appendChild(script);
+  });
+
+  return razorpayScriptPromise;
+}
 
 interface ProductOrderModalProps {
   product: Product | null;
@@ -35,7 +86,13 @@ export function ProductOrderModal({ product, open, onOpenChange }: ProductOrderM
   const [quantity, setQuantity] = useState('1');
   const [address, setAddress] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+  const [razorpayOpen, setRazorpayOpen] = useState(false);
+  const [confirmedOrder, setConfirmedOrder] = useState<{
+    receipt: string;
+    orderId: string;
+    paymentId: string;
+    amountFormatted: string;
+  } | null>(null);
 
   useEffect(() => {
     if (firebaseUser) {
@@ -46,61 +103,156 @@ export function ProductOrderModal({ product, open, onOpenChange }: ProductOrderM
 
   if (!product) return null;
 
+  const parsedQty = Math.min(500, Math.max(1, Math.floor(Number(quantity) || 1)));
+  const unitPricePaise = parseInrPriceToPaise(product.price);
+  const totalPaise = unitPricePaise ? unitPricePaise * parsedQty : null;
+  const totalFormatted = totalPaise ? formatPaiseToInr(totalPaise) : product.price;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!firebaseUser) {
       toast.error('Please sign in to place a direct hardware order.');
       return;
     }
-    if (!name.trim() || !email.trim()) {
-      toast.error('Please enter your name and email address.');
+    if (!product.inStock) {
+      toast.error('This item is currently out of stock for online checkout.');
+      return;
+    }
+    if (!name.trim() || !email.trim() || phone.trim().length < 7 || address.trim().length < 5) {
+      toast.error('Please enter your name, email, phone number, and shipping address.');
       return;
     }
 
     setSubmitting(true);
     try {
-      const subject = `Direct Hardware Order: ${product.name} (Qty: ${quantity})`;
-      const message = `Product: ${product.name}
-Price: ${product.price}
-Quantity: ${quantity}
-Customer Phone: ${phone || 'Not provided'}
-Shipping City/Address: ${address || 'Not provided'}`;
+      const scriptLoaded = await loadRazorpayCheckoutScript();
+      if (!scriptLoaded || typeof window.Razorpay !== 'function') {
+        throw new Error('Unable to load Razorpay Checkout. Please check your connection and try again.');
+      }
 
-      await submitContactInquiry({
-        name: name.trim(),
-        email: email.trim(),
-        subject,
-        message,
-      });
-
-      // Non-blocking email dispatch
       const authHeaders = await getAuthenticatedJsonHeaders();
-      fetch('/api/notifications/email', {
+      const orderRes = await fetch('/api/payments/razorpay/order', {
         method: 'POST',
         headers: authHeaders,
         body: JSON.stringify({
-          event: 'ADMIN_CONTACT_INQUIRY',
-          recipientName: 'Monu Prajapati',
-          senderName: name.trim(),
-          senderEmail: email.trim(),
-          subject,
-          message,
+          productId: product.id,
+          quantity: parsedQty,
+          customerName: name.trim(),
+          customerEmail: email.trim(),
+          customerPhone: phone.trim(),
+          shippingAddress: address.trim(),
         }),
-      }).catch(() => undefined);
+      });
 
-      setSubmitted(true);
-      toast.success('Order placed! Our dispatch desk will contact you with shipping ETA.');
+      const orderJson = (await orderRes.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+        keyId?: string;
+        orderId?: string;
+        amountPaise?: number;
+        amountFormatted?: string;
+        currency?: string;
+        receipt?: string;
+      };
+
+      if (!orderRes.ok || !orderJson.ok || !orderJson.orderId || !orderJson.keyId) {
+        throw new Error(orderJson.error || 'Failed to initiate Razorpay payment order.');
+      }
+
+      // Pause Radix Dialog focus trap while Razorpay modal is active
+      setRazorpayOpen(true);
+
+      const rzp = new window.Razorpay({
+        key: orderJson.keyId,
+        amount: orderJson.amountPaise,
+        currency: orderJson.currency || 'INR',
+        name: 'Engineering Innovation House',
+        description: `${parsedQty}x ${product.name}`,
+        order_id: orderJson.orderId,
+        prefill: {
+          name: name.trim(),
+          email: email.trim(),
+          contact: phone.trim(),
+        },
+        notes: {
+          productId: product.id,
+          receipt: orderJson.receipt || '',
+        },
+        theme: {
+          color: '#172D4D',
+        },
+        modal: {
+          ondismiss: () => {
+            setRazorpayOpen(false);
+            setSubmitting(false);
+          },
+        },
+        handler: async (paymentResponse: RazorpaySuccessPayload) => {
+          try {
+            const verifyHeaders = await getAuthenticatedJsonHeaders();
+            const verifyRes = await fetch('/api/payments/razorpay/verify', {
+              method: 'POST',
+              headers: verifyHeaders,
+              body: JSON.stringify({
+                razorpayOrderId: paymentResponse.razorpay_order_id,
+                razorpayPaymentId: paymentResponse.razorpay_payment_id,
+                razorpaySignature: paymentResponse.razorpay_signature,
+              }),
+            });
+
+            const verifyJson = (await verifyRes.json().catch(() => ({}))) as {
+              ok?: boolean;
+              error?: string;
+              receipt?: string;
+              orderId?: string;
+              paymentId?: string;
+              amountFormatted?: string;
+            };
+
+            if (!verifyRes.ok || !verifyJson.ok) {
+              throw new Error(verifyJson.error || 'Payment verification failed.');
+            }
+
+            setConfirmedOrder({
+              receipt: verifyJson.receipt || orderJson.receipt || '',
+              orderId: verifyJson.orderId || paymentResponse.razorpay_order_id,
+              paymentId: verifyJson.paymentId || paymentResponse.razorpay_payment_id,
+              amountFormatted: verifyJson.amountFormatted || totalFormatted,
+            });
+            toast.success('Payment confirmed! Official receipt sent to your email.');
+          } catch (verifyErr) {
+            toast.error(
+              verifyErr instanceof Error
+                ? verifyErr.message
+                : 'Payment captured, but verification failed. Please contact admin@eihouseindia.in.'
+            );
+          } finally {
+            setRazorpayOpen(false);
+            setSubmitting(false);
+          }
+        },
+      });
+
+      rzp.on('payment.failed', (failure) => {
+        setRazorpayOpen(false);
+        setSubmitting(false);
+        toast.error(failure?.error?.description || 'Payment failed or was cancelled.');
+      });
+
+      rzp.open();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Failed to submit order.');
-    } finally {
+      setRazorpayOpen(false);
       setSubmitting(false);
+      toast.error(error instanceof Error ? error.message : 'Failed to start payment.');
     }
   };
 
   const resetAndClose = () => {
+    setRazorpayOpen(false);
+    setSubmitting(false);
     onOpenChange(false);
     setTimeout(() => {
-      setSubmitted(false);
+      setConfirmedOrder(null);
       setName('');
       setEmail('');
       setPhone('');
@@ -110,7 +262,7 @@ Shipping City/Address: ${address || 'Not provided'}`;
   };
 
   return (
-    <Dialog open={open} onOpenChange={resetAndClose}>
+    <Dialog open={open && !razorpayOpen} onOpenChange={(nextOpen) => { if (!nextOpen) resetAndClose(); }}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <div className="flex items-center gap-2">
@@ -120,18 +272,26 @@ Shipping City/Address: ${address || 'Not provided'}`;
             <DialogTitle className="text-xl font-bold text-[#0B1528]">Direct Hardware Order</DialogTitle>
           </div>
           <DialogDescription className="text-xs text-slate-500">
-            Direct bench dispatch from EI House India lab with verified quality inspection &amp; fast courier tracking.
+            Direct bench dispatch from EI House India lab with verified quality inspection &amp; secure Razorpay checkout.
           </DialogDescription>
         </DialogHeader>
 
-        {submitted ? (
-          <div className="space-y-4 py-6 text-center">
+        {confirmedOrder ? (
+          <div className="space-y-4 py-5 text-center">
             <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" />
-            <div className="space-y-1">
-              <h4 className="text-lg font-bold text-[#0B1528]">Order Request Confirmed!</h4>
+            <div className="space-y-1.5">
+              <h4 className="text-lg font-bold text-[#0B1528]">Payment Confirmed &amp; Order Placed!</h4>
               <p className="text-sm text-slate-600">
-                Thank you, <strong>{name}</strong>. Your hardware order for <strong>{quantity}x {product.name}</strong> has been allocated. Our dispatch desk will send tracking details and tax invoice to <strong>{email}</strong> within 4-8 hours.
+                Thank you, <strong>{name}</strong>. Your payment of{' '}
+                <strong>{confirmedOrder.amountFormatted}</strong> for{' '}
+                <strong>{parsedQty}x {product.name}</strong> is confirmed. Official receipt sent to{' '}
+                <strong>{email}</strong>.
               </p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-left text-xs text-slate-700 space-y-1 font-mono">
+              <div><strong>Order Ref:</strong> {confirmedOrder.receipt}</div>
+              <div><strong>Razorpay Order:</strong> {confirmedOrder.orderId}</div>
+              <div><strong>Payment ID:</strong> {confirmedOrder.paymentId}</div>
             </div>
             <div className="pt-2">
               <Button onClick={resetAndClose} variant="primary">
@@ -174,8 +334,10 @@ Shipping City/Address: ${address || 'Not provided'}`;
                 </div>
               </div>
               <div className="text-right shrink-0">
-                <p className="text-base font-extrabold text-[#0B1528]">{product.price}</p>
-                <span className="text-[10px] text-emerald-600 font-semibold">Taxes Included</span>
+                <p className="text-base font-extrabold text-[#0B1528]">{totalFormatted}</p>
+                <span className="text-[10px] text-emerald-600 font-semibold">
+                  {parsedQty > 1 ? `${product.price} × ${parsedQty} · ` : ''}Taxes Included
+                </span>
               </div>
             </div>
 
@@ -240,12 +402,13 @@ Shipping City/Address: ${address || 'Not provided'}`;
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <Label htmlFor="order-phone" className="text-xs font-medium">Phone Number (Courier &amp; Tracking)</Label>
+                    <Label htmlFor="order-phone" className="text-xs font-medium">Phone Number *</Label>
                     <Input
                       id="order-phone"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+91 98765 43210"
+                      required
                     />
                   </div>
                   <div className="space-y-1">
@@ -263,24 +426,44 @@ Shipping City/Address: ${address || 'Not provided'}`;
                 </div>
 
                 <div className="space-y-1">
-                  <Label htmlFor="order-address" className="text-xs font-medium">Shipping City &amp; Pincode</Label>
+                  <Label htmlFor="order-address" className="text-xs font-medium">Shipping Address &amp; Pincode *</Label>
                   <Textarea
                     id="order-address"
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
-                    placeholder="e.g. Pune, Maharashtra - 411001"
+                    placeholder="e.g. Flat 4B, MG Road, Pune, Maharashtra - 411001"
                     rows={2}
+                    required
                   />
                 </div>
 
-                <div className="pt-2 flex justify-end gap-2">
-                  <Button type="button" variant="outline" size="sm" onClick={resetAndClose}>
-                    Cancel
-                  </Button>
-                  <Button type="submit" variant="primary" size="sm" disabled={submitting}>
-                    <Send className="h-3.5 w-3.5 mr-1" />
-                    <span>{submitting ? 'Placing Order...' : 'Confirm & Place Order'}</span>
-                  </Button>
+                {!product.inStock && (
+                  <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+                    Currently out of stock for direct checkout. Please submit a bulk/procurement inquiry below.
+                  </p>
+                )}
+
+                <div className="pt-2 flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1 text-[11px] text-slate-500">
+                    <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+                    <span>Secured by Razorpay</span>
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <Button type="button" variant="outline" size="sm" onClick={resetAndClose}>
+                      Cancel
+                    </Button>
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      size="sm"
+                      disabled={submitting || !product.inStock || !unitPricePaise}
+                    >
+                      <CreditCard className="h-3.5 w-3.5 mr-1.5" />
+                      <span>
+                        {submitting ? 'Opening Checkout...' : `Pay ${totalFormatted} with Razorpay`}
+                      </span>
+                    </Button>
+                  </div>
                 </div>
 
                 <div className="pt-2 text-center border-t border-slate-100">

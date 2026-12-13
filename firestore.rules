@@ -294,5 +294,11 @@ service cloud.firestore {
       allow create: if isEditor() && isValidId(logId);
       allow update, delete: if false;
     }
+
+    // 14. Store Orders (Server-Only Writes via Firebase Admin SDK)
+    match /storeOrders/{orderId} {
+      allow get, list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create, update, delete: if false;
+    }
   }
 }
