@@ -3,7 +3,7 @@ import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
 import { Fraunces, Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
 import { Toaster } from 'sonner';
-import { Analytics } from '@vercel/analytics/next';
+import { SafeAnalytics } from '@/components/analytics/SafeAnalytics';
 import { AuthProvider } from '@/modules/auth/auth-context';
 import { SITE_CONFIG } from '@/config/site';
 import { JsonLd } from '@/components/seo/JsonLd';
@@ -162,10 +162,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="dns-prefetch" href="https://res.cloudinary.com" />
         <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9890536229766150"
+          crossOrigin="anonymous"
+        />
         <Script id="google-analytics-gtm" strategy="lazyOnload">
           {`
             (function() {
               if (navigator.webdriver || /Chrome-Lighthouse|Headless/i.test(navigator.userAgent)) return;
+              if (window.location.pathname && window.location.pathname.indexOf('/credentials') === 0) return;
+              if (window.location.search && /(?:^|[?&])(verify|token)=/i.test(window.location.search)) return;
               var loaded = false;
               function loadGtm() {
                 if (loaded) return;
@@ -205,7 +212,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <AppLayoutShell>{children}</AppLayoutShell>
           <Toaster position="bottom-right" richColors closeButton />
         </AuthProvider>
-        <Analytics />
+        <SafeAnalytics />
       </body>
     </html>
   );
