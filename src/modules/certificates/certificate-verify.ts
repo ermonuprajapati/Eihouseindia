@@ -14,10 +14,13 @@ import {
   LEGACY_PCB_ID_REGEX,
   normalizeCertificateId,
   normalizeCredentialCategory,
+  normalizeCredentialIssueDate,
   sanitizeCertificateVerificationResponse,
   UNIVERSAL_CREDENTIAL_ID_REGEX,
   type CertificateVerificationResponse,
   type CredentialCategory,
+  type CredentialRegistryItem,
+  type EligibleCandidate,
   type CredentialStatus,
 } from '@/modules/certificates/certificate-shared';
 
@@ -35,10 +38,13 @@ export {
   LEGACY_PCB_ID_REGEX,
   normalizeCertificateId,
   normalizeCredentialCategory,
+  normalizeCredentialIssueDate,
   sanitizeCertificateVerificationResponse,
   UNIVERSAL_CREDENTIAL_ID_REGEX,
   type CertificateVerificationResponse,
   type CredentialCategory,
+  type CredentialRegistryItem,
+  type EligibleCandidate,
   type CredentialStatus,
 };
 

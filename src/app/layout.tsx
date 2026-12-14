@@ -163,9 +163,22 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
         <script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9890536229766150"
-          crossOrigin="anonymous"
+          id="google-adsense-loader"
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function() {
+                var p = window.location.pathname || '';
+                var s = window.location.search || '';
+                if (p === '/credentials' || p.indexOf('/credentials/') === 0) return;
+                if (s && /(?:^|[?&])(verify|token)=/i.test(s)) return;
+                var el = document.createElement('script');
+                el.async = true;
+                el.crossOrigin = 'anonymous';
+                el.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9890536229766150';
+                document.head.appendChild(el);
+              })();
+            `,
+          }}
         />
         <Script id="google-analytics-gtm" strategy="lazyOnload">
           {`
@@ -197,14 +210,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Suspense fallback={null}>
           <RouteProgressBar />
         </Suspense>
-        <noscript>
-          <iframe
-            src="https://www.googletagmanager.com/ns.html?id=GTM-NGT8B6V8"
-            height="0"
-            width="0"
-            style={{ display: 'none', visibility: 'hidden' }}
-          />
-        </noscript>
         <JsonLd data={buildOrganizationJsonLd()} />
         <JsonLd data={buildWebsiteJsonLd()} />
         <AuthProvider>

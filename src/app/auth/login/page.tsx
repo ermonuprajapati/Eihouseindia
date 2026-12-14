@@ -34,7 +34,8 @@ export default function LoginPage() {
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const red = new URLSearchParams(window.location.search).get('redirect');
-      if (red) setRedirectPath(red);
+      const safeRed = sanitizeRedirectPath(red, '');
+      if (safeRed) setRedirectPath(safeRed);
       const prefill = new URLSearchParams(window.location.search).get('identifier');
       if (prefill) setIdentifier(prefill);
     }

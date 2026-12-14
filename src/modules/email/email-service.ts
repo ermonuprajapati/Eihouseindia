@@ -1,5 +1,6 @@
 import { Resend } from 'resend';
 import { SITE_CONFIG } from '@/config/site';
+import { resolveDefaultEmailFrom, resolveResendApiKey } from '@/lib/server-secrets';
 import { getBootstrapAdminEmail } from '@/lib/server-secrets';
 
 export type EditorialEmailEvent =
@@ -793,16 +794,10 @@ ${escapeHtml(input.message)}
 export async function sendEditorialEmail(
   input: SendEditorialEmailInput
 ): Promise<EmailDispatchResult> {
-  const apiKey =
-    process.env.EMAIL_PROVIDER_API_KEY ||
-    process.env.RESEND_API_MAIN ||
-    process.env.RESEND_API_KEY;
-  const isUnconfigured = !apiKey || apiKey === 're_YOUR_RESEND_API_KEY' || apiKey.startsWith('re_YOUR_');
+  const apiKey = resolveResendApiKey();
+  const isUnconfigured = !apiKey;
 
-  const defaultFrom =
-    process.env.MAIL_FROM ||
-    process.env.RESEND_FROM_EMAIL ||
-    'Engineering Innovation House <info@eihouseindia.in>';
+  const defaultFrom = resolveDefaultEmailFrom();
 
   if (isUnconfigured) {
     const isTestEnv = process.env.NODE_ENV === 'test';
@@ -847,7 +842,7 @@ export async function sendEditorialEmail(
   }
 
   try {
-    const resend = new Resend(apiKey);
+    const resend = new Resend(apiKey!);
     
     // Determine appropriate sender identity according to 3-tier architecture:
     // admin@ -> Billing, payment receipts, subscriptions, financial invoices

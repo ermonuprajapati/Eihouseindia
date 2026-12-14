@@ -99,4 +99,38 @@ describe('Email Service', () => {
     process.env.RESEND_API_MAIN = originalMain;
     process.env.RESEND_API_KEY = originalKey;
   });
+
+  it('uses real RESEND_API_KEY even when RESEND_API_MAIN holds placeholder re_YOUR_RESEND_API_KEY', async () => {
+    const originalMain = process.env.RESEND_API_MAIN;
+    const originalKey = process.env.RESEND_API_KEY;
+    const originalProvider = process.env.EMAIL_PROVIDER_API_KEY;
+    const originalFetch = global.fetch;
+
+    delete process.env.EMAIL_PROVIDER_API_KEY;
+    process.env.RESEND_API_MAIN = 're_YOUR_RESEND_API_KEY';
+    process.env.RESEND_API_KEY = 're_live_mock_editorial_key';
+    global.fetch = (async () =>
+      new Response(JSON.stringify({ id: 're_mock_editorial_1' }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      })) as typeof fetch;
+
+    try {
+      const result = await sendEditorialEmail({
+        to: 'owner@eihouseindia.in',
+        event: 'WELCOME',
+        recipientName: 'Owner',
+      });
+      expect(result).toMatchObject({
+        sent: true,
+        provider: 'resend',
+        id: 're_mock_editorial_1',
+      });
+    } finally {
+      global.fetch = originalFetch;
+      process.env.RESEND_API_MAIN = originalMain;
+      process.env.RESEND_API_KEY = originalKey;
+      process.env.EMAIL_PROVIDER_API_KEY = originalProvider;
+    }
+  });
 });

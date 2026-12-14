@@ -5,14 +5,12 @@ import { db } from '@/config/firebase';
 import { collection, getDocs, doc, setDoc, query, orderBy, limit } from 'firebase/firestore';
 import { SITE_CONFIG } from '@/config/site';
 import { requireEditorOrAdmin } from '@/lib/access-control';
+import { resolveResendApiKey } from '@/lib/server-secrets';
 import type { AdminEmailMessage, EmailFolder } from '@/types';
 
 function getResendClient(): Resend | null {
-  const apiKey = process.env.RESEND_API_MAIN || process.env.RESEND_API_KEY;
-  if (!apiKey || apiKey === 're_YOUR_RESEND_API_KEY') {
-    return null;
-  }
-  return new Resend(apiKey);
+  const apiKey = resolveResendApiKey();
+  return apiKey ? new Resend(apiKey) : null;
 }
 
 function stripUndefined(obj: Record<string, unknown>): Record<string, unknown> {

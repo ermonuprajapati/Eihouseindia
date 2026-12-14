@@ -5,14 +5,20 @@ import { getFirestore, type Firestore } from 'firebase-admin/firestore';
 let adminAppInstance: App | null = null;
 
 export function isFirebaseAdminConfigured(): boolean {
-  if (process.env.FIREBASE_SERVICE_ACCOUNT_KEY) {
+  const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT_KEY?.trim() || '';
+  if (serviceAccount && !serviceAccount.includes('"...')) {
     return true;
   }
-  return Boolean(
-    process.env.FIREBASE_PROJECT_ID &&
-      process.env.FIREBASE_CLIENT_EMAIL &&
-      process.env.FIREBASE_PRIVATE_KEY
-  );
+  const projectId = process.env.FIREBASE_PROJECT_ID?.trim() || '';
+  const clientEmail = process.env.FIREBASE_CLIENT_EMAIL?.trim() || '';
+  const privateKey = process.env.FIREBASE_PRIVATE_KEY?.trim() || '';
+  if (!projectId || !clientEmail || !privateKey) {
+    return false;
+  }
+  if (privateKey.includes('YOUR_PRIVATE_KEY_HERE')) {
+    return false;
+  }
+  return true;
 }
 
 function getOrInitAdminApp(): App | null {

@@ -1,6 +1,7 @@
 import 'server-only';
 import { Resend } from 'resend';
 import { SITE_CONFIG } from '@/config/site';
+import { resolveDefaultEmailFrom, resolveResendApiKey } from '@/lib/server-secrets';
 import {
   CREDENTIAL_CATEGORY_LABELS,
   DEFAULT_ISSUER_NAME,
@@ -159,14 +160,9 @@ https://eihouseindia.in`;
 export async function sendCredentialIssuedEmail(
   input: SendCredentialEmailInput
 ): Promise<CredentialEmailDispatchResult> {
-  const apiKey =
-    process.env.EMAIL_PROVIDER_API_KEY ||
-    process.env.RESEND_API_MAIN ||
-    process.env.RESEND_API_KEY;
-  const isUnconfigured =
-    !apiKey || apiKey === 're_YOUR_RESEND_API_KEY' || apiKey.startsWith('re_YOUR_');
+  const apiKey = resolveResendApiKey();
 
-  if (isUnconfigured) {
+  if (!apiKey) {
     return {
       sent: false,
       provider: 'unconfigured',
@@ -174,10 +170,7 @@ export async function sendCredentialIssuedEmail(
     };
   }
 
-  const from =
-    process.env.MAIL_FROM ||
-    process.env.RESEND_FROM_EMAIL ||
-    'Engineering Innovation House <info@eihouseindia.in>';
+  const from = resolveDefaultEmailFrom();
 
   try {
     const resend = new Resend(apiKey);

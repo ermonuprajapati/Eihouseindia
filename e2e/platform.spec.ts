@@ -55,6 +55,12 @@ test.describe('EIHOUSE INDIA Public & Protected Routes', () => {
     const ogTitle = await page.locator('meta[property="og:title"]').getAttribute('content');
     expect(ogTitle).toBeTruthy();
 
+    // Verify no third-party GTM or AdSense scripts are loaded on credential verification pages
+    const thirdPartyCount = await page
+      .locator('script[src*="googletagmanager.com"], script[src*="pagead2.googlesyndication.com"], iframe[src*="googletagmanager.com"]')
+      .count();
+    expect(thirdPartyCount).toBe(0);
+
     const hasHorizontalOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth
     );

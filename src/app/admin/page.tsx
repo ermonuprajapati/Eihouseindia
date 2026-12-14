@@ -171,6 +171,7 @@ import type {
 type AdminSection =
   | 'dashboard'
   | 'mail'
+  | 'credentials'
   | 'all-articles'
   | 'products'
   | 'tools'
@@ -1137,6 +1138,7 @@ export default function AdminPanelPage() {
   const navItems: Array<{ id: AdminSection; label: string; adminOnly?: boolean }> = [
     { id: 'dashboard', label: 'Dashboard' },
     { id: 'mail', label: 'Mail & Resend Inbox' },
+    { id: 'credentials', label: 'Digital Credentials', adminOnly: true },
     { id: 'pending', label: `Pending Reviews (${pendingPosts.length})` },
     { id: 'inquiries', label: `Inquiries (${pendingInquiries.length})` },
     { id: 'feedback', label: `User Feedback (${feedbacks.length})` },
@@ -1326,7 +1328,11 @@ export default function AdminPanelPage() {
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => { if (item.id === 'mail') { router.push('/admin/mail'); return; } setSection(item.id); }}
+                    onClick={() => {
+                      if (item.id === 'mail') { router.push('/admin/mail'); return; }
+                      if (item.id === 'credentials') { router.push('/admin/credentials'); return; }
+                      setSection(item.id);
+                    }}
                     className={`w-full text-left px-3 py-2 rounded-md text-sm font-medium transition-colors cursor-pointer ${
                       section === item.id
                         ? 'bg-[#0B1528] text-white'

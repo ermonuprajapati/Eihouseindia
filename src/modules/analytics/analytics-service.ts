@@ -104,12 +104,21 @@ export async function recordSiteVisit(
 ): Promise<void> {
   if (typeof window === 'undefined') return;
 
-  // Ignore admin and internal API endpoints
+  // Ignore admin, internal API endpoints, and token-bearing credential verification URLs
+  let parsedPathname = path;
+  try {
+    parsedPathname = new URL(path, 'https://eihouseindia.in').pathname;
+  } catch {
+    parsedPathname = path.split('?')[0] || path;
+  }
   if (
-    path.startsWith('/admin') ||
-    path.startsWith('/api') ||
-    path.startsWith('/_next') ||
-    path.includes('.')
+    parsedPathname.startsWith('/admin') ||
+    parsedPathname.startsWith('/api') ||
+    parsedPathname.startsWith('/_next') ||
+    parsedPathname === '/credentials' ||
+    parsedPathname.startsWith('/credentials/') ||
+    /(?:^|[?&])(verify|token)=/i.test(path) ||
+    parsedPathname.includes('.')
   ) {
     return;
   }

@@ -76,6 +76,82 @@ export interface CertificateVerificationResponse {
   issuerName: string | null;
 }
 
+export interface EligibleCandidate {
+  registrationId: string | null;
+  eventId: string;
+  category: CredentialCategory;
+  credentialTitle: string;
+  participantName: string;
+  recipientEmail: string;
+  issueDate: string;
+  attendancePercent: number;
+  verifiedBy: string;
+  legacyCertificateId: string | null;
+  registryStatus: string | null;
+  registryDeliveryState: string | null;
+  existingCertificateId: string | null;
+}
+
+export interface CredentialRegistryItem {
+  certificateId: string;
+  category: CredentialCategory;
+  credentialTitle: string;
+  participantName: string;
+  issueDate: string;
+  status: string;
+  deliveryState: string;
+  issuerName: string;
+  createdAt: string;
+  updatedAt: string;
+  revokedAt: string;
+}
+
+const SHORT_MONTH_MAP: Record<string, string> = {
+  jan: '01',
+  feb: '02',
+  mar: '03',
+  apr: '04',
+  may: '05',
+  jun: '06',
+  jul: '07',
+  aug: '08',
+  sep: '09',
+  oct: '10',
+  nov: '11',
+  dec: '12',
+};
+
+/**
+ * Normalizes an issueDate value returned by Google Sheets / GAS (either ISO `YYYY-MM-DD`
+ * or a `Date.toString()` like `"Mon Dec 14 2026 00:00:00 GMT+0530 (India Standard Time)"`)
+ * back to its exact calendar `YYYY-MM-DD` without UTC off-by-one shifts.
+ */
+export function normalizeCredentialIssueDate(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+
+  const isoMatch = /^(\d{4})-(\d{2})-(\d{2})(?:$|T)/.exec(trimmed);
+  if (isoMatch && isValidCalendarDate(isoMatch[1], isoMatch[2], isoMatch[3])) {
+    return `${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}`;
+  }
+
+  const jsDateStrMatch =
+    /^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{1,2})\s+(\d{4})\b/i.exec(
+      trimmed
+    );
+  if (jsDateStrMatch) {
+    const monthStr = SHORT_MONTH_MAP[jsDateStrMatch[1].toLowerCase()];
+    const dayStr = jsDateStrMatch[2].padStart(2, '0');
+    const yearStr = jsDateStrMatch[3];
+    if (monthStr && isValidCalendarDate(yearStr, monthStr, dayStr)) {
+      return `${yearStr}-${monthStr}-${dayStr}`;
+    }
+  }
+
+  return trimmed.slice(0, 64);
+}
+
 function isValidCalendarDate(yearStr: string, monthStr: string, dayStr: string): boolean {
   const year = Number(yearStr);
   const month = Number(monthStr);
@@ -397,7 +473,7 @@ export function sanitizeCertificateVerificationResponse(
     credentialTitle: titleFromUpstream,
     webinarTitle: webinarAlias,
     participantName: cleanPublicText(record.participantName, 160),
-    issueDate: cleanPublicText(record.issueDate, 64),
+    issueDate: normalizeCredentialIssueDate(record.issueDate),
     issuerName: cleanPublicText(record.issuerName, 160) || DEFAULT_ISSUER_NAME,
   };
 }

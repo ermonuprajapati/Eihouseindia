@@ -11,10 +11,16 @@ import {
   isAllowedGasVerifyUrl,
   isTrustedGasResponseUrl,
   isValidCertificateId,
+  normalizeCredentialIssueDate,
   type CertificateVerificationResponse,
   type CredentialCategory,
+  type CredentialRegistryItem,
+  type EligibleCandidate,
 } from '@/modules/certificates/certificate-verify';
 import { sendCredentialIssuedEmail } from '@/modules/certificates/credential-email';
+import { formatCredentialDisplayDate } from '@/modules/certificates/credential-sharing';
+
+export type { CredentialRegistryItem, EligibleCandidate };
 
 const GAS_ISSUANCE_TIMEOUT_MS = 20000;
 
@@ -25,6 +31,9 @@ export interface IssueCredentialInput {
   participantName: string;
   recipientEmail: string;
   issueDate: string; // ISO YYYY-MM-DD
+  dateText?: string;
+  attendanceText?: string;
+  expectedCertificateId?: string;
   templateKey?: string;
   forceRotate?: boolean;
   skipPdf?: boolean;
@@ -146,34 +155,72 @@ export async function issueUniversalCredential(
   const issueDate = input.issueDate.trim();
   const issueYearMatch = /^(\d{4})-\d{2}-\d{2}$/.exec(issueDate);
   const issueYear = issueYearMatch ? Number(issueYearMatch[1]) : new Date().getUTCFullYear();
+  const participantName = input.participantName.trim();
+  const credentialTitle = input.credentialTitle.trim();
+  const recipientEmail = input.recipientEmail.trim().toLowerCase();
 
-  const sourceKeyHash = computeSourceKeyHash(input.category, input.eventId, input.recipientEmail);
+  if (!participantName || !credentialTitle || !recipientEmail.includes('@')) {
+    return { ok: false, outcome: 'ERROR', message: 'Invalid candidate name, title, or email.' };
+  }
+
+  const sourceKeyHash = computeSourceKeyHash(input.category, input.eventId, recipientEmail);
   const rawToken = generateVerificationToken();
   const tokenHash = hashVerificationToken(rawToken);
-  const candidateCertId = generateUniversalCredentialId(issueYear);
 
-  const reserveRes = await callGasIssuanceAction({
-    action: 'reserveCredential',
-    sourceKeyHash,
-    certificateId: candidateCertId,
-    tokenHash,
-    category: input.category,
-    credentialTitle: input.credentialTitle.trim(),
-    participantName: input.participantName.trim(),
-    issueDate,
-    issuerName: DEFAULT_ISSUER_NAME,
-    forceRotate: Boolean(input.forceRotate),
-  });
+  const MAX_COLLISION_ATTEMPTS = 5;
+  let reserveRes: { ok: true; json: Record<string, unknown> } | { ok: false; message: string } = {
+    ok: false,
+    message: 'Reservation failed.',
+  };
+  let candidateCertId = '';
+
+  for (let attempt = 0; attempt < MAX_COLLISION_ATTEMPTS; attempt += 1) {
+    candidateCertId = generateUniversalCredentialId(issueYear);
+    reserveRes = await callGasIssuanceAction({
+      action: 'reserveCredential',
+      sourceKeyHash,
+      certificateId: candidateCertId,
+      tokenHash,
+      category: input.category,
+      credentialTitle,
+      participantName,
+      issueDate,
+      issuerName: DEFAULT_ISSUER_NAME,
+      forceRotate: Boolean(input.forceRotate),
+      ...(input.expectedCertificateId
+        ? { expectedCertificateId: input.expectedCertificateId.trim().toUpperCase() }
+        : {}),
+    });
+
+    if (!reserveRes.ok || reserveRes.json.success !== true) {
+      break;
+    }
+
+    const attemptOutcome = String(reserveRes.json.outcome || '').toUpperCase();
+    if (attemptOutcome !== 'COLLISION_RETRY') {
+      break;
+    }
+  }
 
   if (!reserveRes.ok || reserveRes.json.success !== true) {
     return {
       ok: false,
       outcome: 'ERROR',
+      ...(input.expectedCertificateId
+        ? { certificateId: input.expectedCertificateId.trim().toUpperCase() }
+        : {}),
       message: reserveRes.ok ? String(reserveRes.json.message || 'Reservation failed.') : reserveRes.message,
     };
   }
 
   const outcome = String(reserveRes.json.outcome || '').toUpperCase();
+  if (outcome === 'COLLISION_RETRY') {
+    return {
+      ok: false,
+      outcome: 'ERROR',
+      message: 'Unable to allocate a unique Credential ID after multiple attempts.',
+    };
+  }
   const certificateId = String(reserveRes.json.certificateId || candidateCertId);
   const status = String(reserveRes.json.status || 'VALID').toUpperCase();
 
@@ -196,6 +243,10 @@ export async function issueUniversalCredential(
   }
 
   const credentialUrl = buildPermanentCredentialUrl(rawToken);
+  const resolvedDateText = input.dateText?.trim() || formatCredentialDisplayDate(issueDate);
+  // Populate attendance ONLY when verified WEBINAR attendance text is explicitly supplied; pass "" to clear otherwise.
+  const resolvedAttendanceText =
+    input.category === 'WEBINAR' && input.attendanceText?.trim() ? input.attendanceText.trim() : '';
   let pdfBuffer: Buffer | undefined;
 
   if (!input.skipPdf) {
@@ -207,21 +258,44 @@ export async function issueUniversalCredential(
       certificateId,
       templateKey: input.templateKey || input.category,
       fields: {
-        participantName: input.participantName.trim(),
-        credentialTitle: input.credentialTitle.trim(),
+        category: input.category,
+        participantName,
+        credentialTitle,
         certificateId,
         issueDate,
+        dateText: resolvedDateText,
+        attendanceText: resolvedAttendanceText,
       },
       qrPngBase64,
     });
 
     if (!pdfRes.ok || pdfRes.json.success !== true || typeof pdfRes.json.pdfBase64 !== 'string') {
-      const isRevokedMidFlight = pdfRes.ok && String(pdfRes.json.code || '').toUpperCase() === 'REVOKED';
+      const errCode = pdfRes.ok ? String(pdfRes.json.code || '').toUpperCase() : '';
+      const isRevokedMidFlight = errCode === 'REVOKED';
+      const isQrMissing = errCode === 'QR_PLACEHOLDER_NOT_FOUND';
+      const isTemplateMissing = errCode === 'TEMPLATE_NOT_CONFIGURED';
+      const isTemplateInvalidKey = errCode === 'INVALID_TEMPLATE_KEY';
+      const isTemplateUnauthorized = errCode === 'UNAUTHORIZED_TEMPLATE_ID';
+      const isTemplateFieldsMissing = errCode === 'TEMPLATE_FIELDS_MISSING';
+      const isTemplateWebinarArtwork = errCode === 'TEMPLATE_WEBINAR_ARTWORK_DETECTED';
+
+      const auditErrorCode = isRevokedMidFlight
+        ? 'REVOKED'
+        : isQrMissing
+          ? 'QR_PLACEHOLDER_NOT_FOUND'
+          : isTemplateMissing ||
+              isTemplateInvalidKey ||
+              isTemplateUnauthorized ||
+              isTemplateFieldsMissing ||
+              isTemplateWebinarArtwork
+            ? errCode
+            : 'PDF_RENDER_ERROR';
+
       await callGasIssuanceAction({
         action: 'markDeliveryStatus',
         certificateId,
         deliveryState: isRevokedMidFlight ? 'ABORTED_REVOKED' : 'PDF_FAILED',
-        errorCode: isRevokedMidFlight ? 'REVOKED' : 'PDF_RENDER_ERROR',
+        errorCode: auditErrorCode,
       }).catch(() => undefined);
 
       return {
@@ -230,7 +304,19 @@ export async function issueUniversalCredential(
         certificateId,
         message: isRevokedMidFlight
           ? 'Credential revoked prior to PDF export.'
-          : 'PDF generation failed. Retry safely to rotate token and re-render.',
+          : isQrMissing
+            ? 'QR placeholder element could not be verified on the approved template. PDF export aborted safely.'
+            : isTemplateMissing
+              ? 'Category-neutral certificate template is not configured for non-webinar credentials. Configure EIH_NEUTRAL_TEMPLATE_ID in Apps Script.'
+              : isTemplateInvalidKey
+                ? 'Invalid template key supplied for PDF rendering.'
+                : isTemplateUnauthorized
+                  ? 'Template ID is unauthorized for this credential category.'
+                  : isTemplateFieldsMissing
+                    ? 'Template copy is missing required dynamic text object IDs (p1_i51, p1_i53, p1_i44, p1_i22). Run inspectNeutralTemplateElements() in Apps Script.'
+                    : isTemplateWebinarArtwork
+                      ? 'Non-webinar template copy still contains static WEBINAR artwork labels. Remove static WEBINAR text in Slides before rendering.'
+                      : 'PDF generation failed. Retry safely to rotate token and re-render.',
       };
     }
 
@@ -238,15 +324,39 @@ export async function issueUniversalCredential(
   }
 
   if (!input.skipEmail) {
+    // Re-verify registry status immediately before email dispatch (guards against revocation during Slides export)
+    const preEmailStatus = await callGasIssuanceAction({
+      action: 'checkCredentialStatus',
+      certificateId,
+    });
+
+    if (!preEmailStatus.ok || preEmailStatus.json.success !== true) {
+      return {
+        ok: false,
+        outcome: 'ERROR',
+        certificateId,
+        message: 'Unable to confirm credential status prior to email dispatch. Email aborted safely.',
+      };
+    }
+
+    if (String(preEmailStatus.json.status || '').trim().toUpperCase() === 'REVOKED') {
+      return {
+        ok: false,
+        outcome: 'ABORTED_REVOKED',
+        certificateId,
+        message: 'Credential was revoked prior to email delivery; dispatch aborted.',
+      };
+    }
+
     const publicCredential: CertificateVerificationResponse = {
       success: true,
       valid: true,
       status: 'VALID',
       certificateId,
       category: input.category,
-      credentialTitle: input.credentialTitle.trim(),
-      webinarTitle: input.category === 'WEBINAR' ? input.credentialTitle.trim() : null,
-      participantName: input.participantName.trim(),
+      credentialTitle,
+      webinarTitle: input.category === 'WEBINAR' ? credentialTitle : null,
+      participantName,
       issueDate,
       issuerName: DEFAULT_ISSUER_NAME,
     };
@@ -363,4 +473,138 @@ export async function revokeCredentialById(
   }
 
   return { ok: true, message: `Credential ${normalized} has been revoked.` };
+}
+
+/**
+ * Fetches eligible candidates from GAS using existing spreadsheet eligibility rules.
+ * Never exposes internal secrets or token hashes.
+ */
+export async function getEligibleCandidates(): Promise<{
+  ok: boolean;
+  code?: string;
+  unverifiedConditions?: string[];
+  systemStatus: string;
+  approvedTemplateConfigured: boolean;
+  totalScanned: number;
+  eligible: EligibleCandidate[];
+  message?: string;
+}> {
+  const res = await callGasIssuanceAction({
+    action: 'getEligible',
+    includeDisabledPreview: true,
+  });
+
+  if (!res.ok || res.json.success !== true) {
+    const code = res.ok && typeof res.json.code === 'string' ? res.json.code : undefined;
+    const unverifiedConditions =
+      res.ok && Array.isArray(res.json.unverifiedConditions)
+        ? res.json.unverifiedConditions.filter((c): c is string => typeof c === 'string')
+        : undefined;
+    return {
+      ok: false,
+      ...(code ? { code } : {}),
+      ...(unverifiedConditions ? { unverifiedConditions } : {}),
+      systemStatus:
+        res.ok && typeof res.json.systemStatus === 'string'
+          ? res.json.systemStatus.trim().toUpperCase()
+          : 'UNKNOWN',
+      approvedTemplateConfigured: res.ok ? Boolean(res.json.approvedTemplateConfigured) : false,
+      totalScanned: 0,
+      eligible: [],
+      message: res.ok ? String(res.json.message || 'Unable to fetch eligible candidates.') : res.message,
+    };
+  }
+
+  const rawList = Array.isArray(res.json.eligible) ? res.json.eligible : [];
+  const eligible: EligibleCandidate[] = rawList
+    .filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === 'object')
+    .map((item) => {
+      const rawCat = String(item.category || 'WEBINAR').trim().toUpperCase();
+      const category = (CREDENTIAL_CATEGORIES as readonly string[]).includes(rawCat)
+        ? (rawCat as CredentialCategory)
+        : 'WEBINAR';
+      return {
+        registrationId: typeof item.registrationId === 'string' ? item.registrationId : null,
+        eventId: String(item.eventId || 'WEBINAR-DEFAULT').trim(),
+        category,
+        credentialTitle: String(item.credentialTitle || '').trim(),
+        participantName: String(item.participantName || '').trim(),
+        recipientEmail: String(item.recipientEmail || '').trim().toLowerCase(),
+        issueDate: String(item.issueDate || '').trim(),
+        attendancePercent: Number(item.attendancePercent || 0),
+        verifiedBy: String(item.verifiedBy || '').trim(),
+        legacyCertificateId:
+          typeof item.legacyCertificateId === 'string' && item.legacyCertificateId
+            ? item.legacyCertificateId
+            : null,
+        registryStatus: typeof item.registryStatus === 'string' ? item.registryStatus : null,
+        registryDeliveryState:
+          typeof item.registryDeliveryState === 'string' ? item.registryDeliveryState : null,
+        existingCertificateId:
+          typeof item.existingCertificateId === 'string' ? item.existingCertificateId : null,
+      };
+    });
+
+  return {
+    ok: true,
+    systemStatus: String(res.json.systemStatus || 'DISABLED').trim().toUpperCase(),
+    approvedTemplateConfigured: Boolean(res.json.approvedTemplateConfigured),
+    totalScanned: Number(res.json.totalScanned || eligible.length),
+    eligible,
+  };
+}
+
+/**
+ * Lists safe CredentialRegistry statuses for the Admin UI.
+ * Strictly strips any internal hashes or raw tokens.
+ */
+export async function listCredentialStatuses(limit = 100): Promise<{
+  ok: boolean;
+  initialized: boolean;
+  credentials: CredentialRegistryItem[];
+  message?: string;
+}> {
+  const res = await callGasIssuanceAction({
+    action: 'listCredentials',
+    limit: Math.min(Math.max(limit, 1), 250),
+  });
+
+  if (!res.ok || res.json.success !== true) {
+    return {
+      ok: false,
+      initialized: false,
+      credentials: [],
+      message: res.ok ? String(res.json.message || 'Unable to list credentials.') : res.message,
+    };
+  }
+
+  const rawItems = Array.isArray(res.json.credentials) ? res.json.credentials : [];
+  const credentials: CredentialRegistryItem[] = rawItems
+    .filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === 'object')
+    .map((item) => {
+      const rawCat = String(item.category || 'OTHER').trim().toUpperCase();
+      const category = (CREDENTIAL_CATEGORIES as readonly string[]).includes(rawCat)
+        ? (rawCat as CredentialCategory)
+        : 'OTHER';
+      return {
+        certificateId: String(item.certificateId || '').trim().toUpperCase(),
+        category,
+        credentialTitle: String(item.credentialTitle || '').trim(),
+        participantName: String(item.participantName || '').trim(),
+        issueDate:
+          normalizeCredentialIssueDate(item.issueDate) || String(item.issueDate || '').trim(),
+        status: String(item.status || '').trim().toUpperCase(),
+        deliveryState: String(item.deliveryState || '').trim().toUpperCase(),
+        issuerName: String(item.issuerName || DEFAULT_ISSUER_NAME).trim(),
+        createdAt: String(item.createdAt || '').trim(),
+        updatedAt: String(item.updatedAt || '').trim(),
+        revokedAt: String(item.revokedAt || '').trim(),
+      };
+    });
+
+  return {
+    ok: true,
+    initialized: Boolean(res.json.initialized ?? true),
+    credentials,
+  };
 }

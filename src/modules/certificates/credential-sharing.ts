@@ -1,6 +1,7 @@
 import {
   CREDENTIAL_CATEGORY_LABELS,
   DEFAULT_ISSUER_NAME,
+  normalizeCredentialIssueDate,
   type CertificateVerificationResponse,
   type CredentialCategory,
 } from '@/modules/certificates/certificate-shared';
@@ -23,8 +24,8 @@ export interface CredentialCaptionOption {
  */
 export function parseIssueYearMonth(issueDate: string | null): { year?: string; month?: string } {
   if (!issueDate) return {};
-  const trimmed = issueDate.trim();
-  const isoMatch = /^(\d{4})-(\d{2})(?:-\d{2})?/.exec(trimmed);
+  const normalized = normalizeCredentialIssueDate(issueDate) || issueDate.trim();
+  const isoMatch = /^(\d{4})-(\d{2})(?:-\d{2})?/.exec(normalized);
   if (isoMatch) {
     const year = Number(isoMatch[1]);
     const month = Number(isoMatch[2]);
@@ -33,7 +34,7 @@ export function parseIssueYearMonth(issueDate: string | null): { year?: string; 
     }
   }
 
-  const parsed = new Date(trimmed);
+  const parsed = new Date(normalized);
   if (!Number.isNaN(parsed.getTime())) {
     const year = parsed.getUTCFullYear();
     const month = parsed.getUTCMonth() + 1;
@@ -47,14 +48,14 @@ export function parseIssueYearMonth(issueDate: string | null): { year?: string; 
 
 export function formatCredentialDisplayDate(issueDate: string | null): string {
   if (!issueDate) return 'Issued by EI House';
-  const trimmed = issueDate.trim();
-  const isoMatch = /^(\d{4})-(\d{2})-(\d{2})/.exec(trimmed);
+  const normalized = normalizeCredentialIssueDate(issueDate) || issueDate.trim();
+  const isoMatch = /^(\d{4})-(\d{2})-(\d{2})/.exec(normalized);
   const parsed = isoMatch
     ? new Date(Date.UTC(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3])))
-    : new Date(trimmed);
+    : new Date(normalized);
 
   if (Number.isNaN(parsed.getTime())) {
-    return trimmed;
+    return normalized;
   }
 
   return new Intl.DateTimeFormat('en-US', {

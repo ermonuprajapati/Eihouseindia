@@ -13,11 +13,17 @@ export function SiteTrafficTracker() {
     if (!pathname) return;
 
     // Ignore internal admin, auth transitions, static assets, or private capability credential URLs
+    const hasTokenQuery =
+      typeof window !== 'undefined' &&
+      /(?:^|[?&])(verify|token)=/i.test(window.location.search || '');
+
     if (
       pathname.startsWith('/admin') ||
       pathname.startsWith('/api') ||
       pathname.startsWith('/_next') ||
-      pathname.startsWith('/credentials')
+      pathname === '/credentials' ||
+      pathname.startsWith('/credentials/') ||
+      hasTokenQuery
     ) {
       return;
     }

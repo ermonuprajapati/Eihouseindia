@@ -7,7 +7,9 @@ import {
   normalizeCertificateId,
 } from '@/modules/certificates/certificate-verify';
 import {
+  getEligibleCandidates,
   issueUniversalCredential,
+  listCredentialStatuses,
   retryCredentialSentStatusUpdate,
   revokeCredentialById,
 } from '@/modules/certificates/credential-issuer';
@@ -21,13 +23,20 @@ const NOINDEX_HEADERS = {
 
 const adminCredentialActionSchema = z.discriminatedUnion('action', [
   z.object({
-    action: z.enum(['issue', 'rotate']),
+    action: z.enum(['issue', 'rotate', 'retryPdf', 'retryEmail']),
     eventId: z.string().trim().min(1).max(120),
     category: z.enum(CREDENTIAL_CATEGORIES),
     credentialTitle: z.string().trim().min(2).max(240),
     participantName: z.string().trim().min(2).max(160),
     recipientEmail: z.string().trim().email().max(180),
     issueDate: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected ISO YYYY-MM-DD issueDate.'),
+    dateText: z.string().trim().max(80).optional(),
+    attendanceText: z.string().trim().max(64).optional(),
+    expectedCertificateId: z
+      .string()
+      .optional()
+      .transform((v) => (typeof v === 'string' && v.trim().length > 0 ? normalizeCertificateId(v) : undefined))
+      .refine((v) => v === undefined || isValidCertificateId(v), 'Invalid expected Certificate ID format.'),
     templateKey: z.string().trim().max(80).optional(),
     skipPdf: z.boolean().optional(),
     skipEmail: z.boolean().optional(),
@@ -48,6 +57,71 @@ const adminCredentialActionSchema = z.discriminatedUnion('action', [
       .refine((v) => isValidCertificateId(v), 'Invalid Certificate ID format.'),
   }),
 ]);
+
+/**
+ * GET /api/admin/credentials
+ * Admin-only endpoint to preview eligible candidates (`view=eligible`)
+ * and inspect safe CredentialRegistry delivery/verification statuses (`view=status` or `view=all`).
+ */
+export async function GET(request: Request) {
+  const authResult = await authorizeRequest(request, {
+    allowedRoles: ['ADMIN'],
+    allowInternalSecret: false,
+  });
+
+  if (!authResult.success) {
+    authResult.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+    authResult.response.headers.set('Cache-Control', 'no-store, max-age=0');
+    return authResult.response;
+  }
+
+  const url = new URL(request.url);
+  const view = (url.searchParams.get('view') || 'all').trim().toLowerCase();
+  const limitParam = Number(url.searchParams.get('limit') || '100');
+  const safeLimit = Number.isFinite(limitParam) ? Math.min(Math.max(limitParam, 1), 250) : 100;
+
+  if (view === 'eligible') {
+    const eligibleRes = await getEligibleCandidates();
+    return NextResponse.json(eligibleRes, {
+      status: eligibleRes.ok ? 200 : 502,
+      headers: NOINDEX_HEADERS,
+    });
+  }
+
+  if (view === 'status') {
+    const statusRes = await listCredentialStatuses(safeLimit);
+    return NextResponse.json(statusRes, {
+      status: statusRes.ok ? 200 : 502,
+      headers: NOINDEX_HEADERS,
+    });
+  }
+
+  const [eligibleRes, statusRes] = await Promise.all([
+    getEligibleCandidates(),
+    listCredentialStatuses(safeLimit),
+  ]);
+
+  const anyOk = eligibleRes.ok || statusRes.ok;
+  return NextResponse.json(
+    {
+      ok: eligibleRes.ok && statusRes.ok,
+      systemStatus: eligibleRes.systemStatus,
+      approvedTemplateConfigured: eligibleRes.approvedTemplateConfigured,
+      totalScanned: eligibleRes.totalScanned,
+      eligible: eligibleRes.eligible,
+      eligibleCode: eligibleRes.code || null,
+      unverifiedConditions: eligibleRes.unverifiedConditions || [],
+      eligibleError: eligibleRes.ok ? null : eligibleRes.message || 'Unable to load eligible candidates.',
+      initialized: statusRes.initialized,
+      credentials: statusRes.credentials,
+      statusError: statusRes.ok ? null : statusRes.message || 'Unable to load credential registry.',
+    },
+    {
+      status: anyOk ? 200 : 502,
+      headers: NOINDEX_HEADERS,
+    }
+  );
+}
 
 /**
  * POST /api/admin/credentials
@@ -106,6 +180,9 @@ export async function POST(request: Request) {
     participantName: payload.participantName,
     recipientEmail: payload.recipientEmail,
     issueDate: payload.issueDate,
+    dateText: payload.dateText,
+    attendanceText: payload.category === 'WEBINAR' ? payload.attendanceText : undefined,
+    expectedCertificateId: payload.expectedCertificateId,
     templateKey: payload.templateKey,
     forceRotate: payload.action === 'rotate',
     skipPdf: payload.skipPdf,

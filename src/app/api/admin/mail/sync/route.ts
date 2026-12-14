@@ -4,14 +4,12 @@ import { getAdminDb } from '@/config/firebase-admin';
 import { db } from '@/config/firebase';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { requireEditorOrAdmin } from '@/lib/access-control';
+import { resolveResendApiKey } from '@/lib/server-secrets';
 import type { AdminEmailMessage } from '@/types';
 
 function getResendClient(): Resend | null {
-  const apiKey = process.env.RESEND_API_MAIN || process.env.RESEND_API_KEY;
-  if (!apiKey || apiKey === 're_YOUR_RESEND_API_KEY') {
-    return null;
-  }
-  return new Resend(apiKey);
+  const apiKey = resolveResendApiKey();
+  return apiKey ? new Resend(apiKey) : null;
 }
 
 function stripUndefined(obj: Record<string, unknown>): Record<string, unknown> {

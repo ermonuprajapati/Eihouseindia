@@ -21,7 +21,7 @@ vi.mock('next/navigation', () => ({
 }));
 import { middleware } from '@/middleware';
 import { resetRateLimitStore } from '@/lib/rate-limit';
-import { redactCredentialUrl } from '@/components/analytics/SafeAnalytics';
+import { redactCredentialUrl, isSuppressedAnalyticsUrl } from '@/components/analytics/SafeAnalytics';
 import {
   CERTIFICATE_VERIFY_ALLOWED_KEYS,
   computeSourceKeyHash,
@@ -30,29 +30,38 @@ import {
   generateVerificationToken,
   hashVerificationToken,
   isAllowedGasVerifyUrl,
+  isTrustedGasResponseUrl,
   isValidCertificateId,
   isValidVerificationToken,
   normalizeCertificateId,
   sanitizeCertificateVerificationResponse,
+  verifyCredentialByToken,
 } from '@/modules/certificates/certificate-verify';
 import {
   buildCredentialCaptions,
-  buildLinkedInAddToProfileUrl,
   buildSocialShareUrls,
 } from '@/modules/certificates/credential-sharing';
 import * as accessControl from '@/lib/access-control';
+import { isFirebaseAdminConfigured } from '@/config/firebase-admin';
+import { resolveResendApiKey } from '@/lib/server-secrets';
 import {
   generateCredentialQrPngBuffer,
+  getEligibleCandidates,
   issueUniversalCredential,
+  listCredentialStatuses,
   retryCredentialSentStatusUpdate,
   revokeCredentialById,
 } from '@/modules/certificates/credential-issuer';
 import * as credentialEmail from '@/modules/certificates/credential-email';
 import { buildCredentialIssuedEmailPayload } from '@/modules/certificates/credential-email';
 import { POST as verifyCertificatePost } from '@/app/api/certificates/verify/route';
-import { POST as adminCredentialsPost } from '@/app/api/admin/credentials/route';
+import {
+  GET as adminCredentialsGet,
+  POST as adminCredentialsPost,
+} from '@/app/api/admin/credentials/route';
 import BrandedCredentialPage, { generateMetadata } from '@/app/credentials/[token]/page';
 import { CredentialVerificationSection } from '@/components/learn/CredentialVerificationSection';
+import { CredentialSharePanel } from '@/components/credentials/CredentialSharePanel';
 
 const SAMPLE_GAS_URL =
   'https://script.google.com/macros/s/AKfycbzOnU4W8i5bBneIZbgjXLSsHVuus9jlxTlrwT-fXhws5JPpS_dSrpy0Ay4cWO-zemd09g/exec';
@@ -761,6 +770,12 @@ describe('Stage 1.1 Hardening: Issuance Recovery, Rotation, Revocation, GTM & Se
         )
       )
       .mockResolvedValueOnce(
+        new Response(JSON.stringify({ success: true, status: 'VALID' }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        })
+      )
+      .mockResolvedValueOnce(
         new Response(JSON.stringify({ success: true }), {
           status: 200,
           headers: { 'Content-Type': 'application/json' },
@@ -777,7 +792,9 @@ describe('Stage 1.1 Hardening: Issuance Recovery, Rotation, Revocation, GTM & Se
       message: 'Credential issued and delivered successfully.',
     });
 
-    const markBody = JSON.parse(fetchMock.mock.calls[2][1].body as string);
+    const preEmailCheckBody = JSON.parse(fetchMock.mock.calls[2][1].body as string);
+    expect(preEmailCheckBody.action).toBe('checkCredentialStatus');
+    const markBody = JSON.parse(fetchMock.mock.calls[3][1].body as string);
     expect(markBody.action).toBe('markDeliveryStatus');
     expect(markBody.deliveryState).toBe('SENT');
     expect(markBody.tokenHash).toBeUndefined();
@@ -809,6 +826,12 @@ describe('Stage 1.1 Hardening: Issuance Recovery, Rotation, Revocation, GTM & Se
           { status: 200, headers: { 'Content-Type': 'application/json' } }
         )
       )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ success: true, status: 'VALID' }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        })
+      )
       // GAS markDeliveryStatus('SENT') fails
       .mockResolvedValueOnce(
         new Response(JSON.stringify({ success: false, message: 'Sheet timeout' }), {
@@ -825,7 +848,7 @@ describe('Stage 1.1 Hardening: Issuance Recovery, Rotation, Revocation, GTM & Se
     expect(result.certificateId).toBe('EIH-CRED-2026-ABCD12');
     expect(result.message).not.toContain('successfully');
     expect(emailSpy).toHaveBeenCalledTimes(1);
-    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(fetchMock).toHaveBeenCalledTimes(4);
   });
 
   it('retries only markDeliveryStatus(SENT) via status-update-only retry path without rotating token or regenerating PDF', async () => {
@@ -914,6 +937,12 @@ describe('Stage 1.1 Hardening: Issuance Recovery, Rotation, Revocation, GTM & Se
         )
       )
       .mockResolvedValueOnce(
+        new Response(JSON.stringify({ success: true, status: 'VALID' }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        })
+      )
+      .mockResolvedValueOnce(
         new Response(JSON.stringify({ success: true }), {
           status: 200,
           headers: { 'Content-Type': 'application/json' },
@@ -929,7 +958,7 @@ describe('Stage 1.1 Hardening: Issuance Recovery, Rotation, Revocation, GTM & Se
       certificateId: 'EIH-CRED-2026-ABCD12',
       message: 'Email delivery failed. Retry safely without creating duplicate credentials.',
     });
-    const markFailBody = JSON.parse(fetchMock.mock.calls[2][1].body as string);
+    const markFailBody = JSON.parse(fetchMock.mock.calls[3][1].body as string);
     expect(markFailBody.deliveryState).toBe('EMAIL_FAILED');
 
     // Missing Content-Type in GAS issuance response must fail
@@ -966,6 +995,12 @@ describe('Stage 1.1 Hardening: Issuance Recovery, Rotation, Revocation, GTM & Se
           JSON.stringify({ success: true, pdfBase64: Buffer.from('%PDF-1.4').toString('base64') }),
           { status: 200, headers: { 'Content-Type': 'application/json' } }
         )
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ success: true, status: 'VALID' }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        })
       )
       .mockResolvedValueOnce(
         new Response(JSON.stringify({ success: true }), {
@@ -1058,5 +1093,3087 @@ describe('Stage 1.1 Hardening: Issuance Recovery, Rotation, Revocation, GTM & Se
         );
       }
     }
+  });
+});
+
+describe('Stage 2 Completion: Collisions, Auth, Analytics Suppression, Editable Share & GAS Contract', () => {
+  const originalEnv = process.env;
+  const originalFetch = global.fetch;
+
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    process.env = {
+      ...originalEnv,
+      GAS_CERT_VERIFY_URL: SAMPLE_GAS_URL,
+      GAS_CERT_VERIFY_SECRET: 'super-secret-gas-api-key',
+    };
+  });
+
+  afterEach(() => {
+    process.env = originalEnv;
+    global.fetch = originalFetch;
+  });
+
+  it('retries on COLLISION_RETRY with a fresh Universal ID while retaining sourceKeyHash and tokenHash', async () => {
+    const emailSpy = vi.spyOn(credentialEmail, 'sendCredentialIssuedEmail').mockResolvedValueOnce({
+      sent: true,
+      provider: 'resend',
+      id: 'email_col_1',
+    });
+
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ success: true, outcome: 'COLLISION_RETRY' }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        })
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            success: true,
+            outcome: 'CREATED',
+            certificateId: 'EIH-CRED-2026-UNIQ99',
+            status: 'VALID',
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ success: true, pdfBase64: Buffer.from('%PDF-1.4').toString('base64') }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ success: true, status: 'VALID' }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        })
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ success: true }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        })
+      );
+
+    global.fetch = fetchMock as typeof fetch;
+
+    const result = await issueUniversalCredential({
+      eventId: 'workshop-2026-01',
+      category: 'WORKSHOP',
+      credentialTitle: 'STM32 Bare-Metal Workshop',
+      participantName: 'Meera Nair',
+      recipientEmail: 'meera@example.com',
+      issueDate: '2026-12-12',
+    });
+
+    expect(result.ok).toBe(true);
+    expect(result.outcome).toBe('ISSUED');
+    expect(result.certificateId).toBe('EIH-CRED-2026-UNIQ99');
+    expect(emailSpy).toHaveBeenCalledTimes(1);
+
+    const call1Body = JSON.parse(fetchMock.mock.calls[0][1].body as string);
+    const call2Body = JSON.parse(fetchMock.mock.calls[1][1].body as string);
+    expect(call1Body.certificateId).not.toBe(call2Body.certificateId);
+    expect(call1Body.sourceKeyHash).toBe(call2Body.sourceKeyHash);
+    expect(call1Body.tokenHash).toBe(call2Body.tokenHash);
+  });
+
+  it('prevents duplicate emails on ALREADY_SENT and handles concurrent reservations safely', async () => {
+    const emailSpy = vi.spyOn(credentialEmail, 'sendCredentialIssuedEmail').mockResolvedValue({
+      sent: true,
+      provider: 'resend',
+      id: 'email_conc',
+    });
+
+    let reserveCalls = 0;
+    global.fetch = vi.fn(async (_url, init) => {
+      const parsed = JSON.parse(String(init?.body || '{}'));
+      if (parsed.action === 'reserveCredential') {
+        reserveCalls += 1;
+        if (reserveCalls === 1) {
+          return new Response(
+            JSON.stringify({
+              success: true,
+              outcome: 'CREATED',
+              certificateId: 'EIH-CRED-2026-CONC01',
+              status: 'VALID',
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+          );
+        }
+        return new Response(
+          JSON.stringify({
+            success: true,
+            outcome: 'ALREADY_SENT',
+            certificateId: 'EIH-CRED-2026-CONC01',
+            status: 'VALID',
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      if (parsed.action === 'renderPdf') {
+        return new Response(
+          JSON.stringify({ success: true, pdfBase64: Buffer.from('%PDF-1.4').toString('base64') }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      return new Response(JSON.stringify({ success: true }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }) as typeof fetch;
+
+    const input = {
+      eventId: 'intern-2026',
+      category: 'INTERNSHIP' as const,
+      credentialTitle: 'Hardware R&D Internship',
+      participantName: 'Kabir Sharma',
+      recipientEmail: 'kabir@example.com',
+      issueDate: '2026-12-12',
+    };
+
+    const [res1, res2] = await Promise.all([
+      issueUniversalCredential(input),
+      issueUniversalCredential(input),
+    ]);
+
+    expect([res1.outcome, res2.outcome].sort()).toEqual(['ALREADY_SENT', 'ISSUED']);
+    expect(emailSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects wrong GAS server secret (UNAUTHORIZED), untrusted redirects, and scrubs REVOKED private reasons', async () => {
+    expect(isTrustedGasResponseUrl('https://script.google.com/macros/s/abc/exec')).toBe(true);
+    expect(isTrustedGasResponseUrl('https://script.googleusercontent.com/macros/echo?user_content_key=123')).toBe(true);
+    expect(isTrustedGasResponseUrl('https://evil.example.com/phish')).toBe(false);
+
+    // Wrong server secret -> GAS returns UNAUTHORIZED -> verify rejects with 502
+    global.fetch = vi.fn().mockResolvedValueOnce(
+      new Response(JSON.stringify({ success: false, status: 'UNAUTHORIZED' }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    ) as typeof fetch;
+    const unauthVerify = await verifyCredentialByToken(SAMPLE_RAW_TOKEN);
+    expect(unauthVerify.ok).toBe(false);
+    if (!unauthVerify.ok) {
+      expect(unauthVerify.statusCode).toBe(502);
+    }
+
+    // Untrusted redirect final URL -> rejected with 502
+    const untrustedRes = new Response(JSON.stringify({ success: true, valid: true, status: 'VALID' }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
+    Object.defineProperty(untrustedRes, 'url', { value: 'https://evil.example.com/steal' });
+    global.fetch = vi.fn().mockResolvedValueOnce(untrustedRes) as typeof fetch;
+    const redirectVerify = await verifyCredentialByToken(SAMPLE_RAW_TOKEN);
+    expect(redirectVerify.ok).toBe(false);
+
+    // REVOKED response never leaks private revocationReason
+    const sanitizedRevoked = sanitizeCertificateVerificationResponse({
+      success: true,
+      valid: true, // even if mistakenly true upstream, REVOKED forces valid=false
+      status: 'REVOKED',
+      certificateId: 'EIH-CRED-2026-REV001',
+      category: 'TRAINING',
+      credentialTitle: 'Industrial PLC Training',
+      participantName: 'Vikram Patel',
+      issueDate: '2026-12-10',
+      revocationReason: 'CONFIDENTIAL_DISCIPLINARY_NOTE',
+      email: 'private@example.com',
+    });
+    expect(sanitizedRevoked.valid).toBe(false);
+    expect(sanitizedRevoked.status).toBe('REVOKED');
+    expect(JSON.stringify(sanitizedRevoked)).not.toContain('CONFIDENTIAL_DISCIPLINARY_NOTE');
+    expect(JSON.stringify(sanitizedRevoked)).not.toContain('private@example.com');
+  });
+
+  it('enforces Admin GET/POST authorization and strips internal hashes from safe registry status', async () => {
+    // 1. Unauthenticated GET -> 401
+    vi.spyOn(accessControl, 'authorizeRequest').mockResolvedValueOnce({
+      success: false,
+      response: new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 }),
+    } as never);
+    const unauthGet = await adminCredentialsGet(
+      new Request('https://eihouseindia.in/api/admin/credentials?view=all')
+    );
+    expect(unauthGet.status).toBe(401);
+    expect(unauthGet.headers.get('X-Robots-Tag')).toBe('noindex, nofollow');
+
+    // 2. Non-admin (USER) POST -> 403
+    vi.spyOn(accessControl, 'authorizeRequest').mockResolvedValueOnce({
+      success: false,
+      response: new Response(JSON.stringify({ error: 'Forbidden' }), { status: 403 }),
+    } as never);
+    const forbiddenPost = await adminCredentialsPost(
+      new Request('https://eihouseindia.in/api/admin/credentials', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'revoke', certificateId: 'EIH-CRED-2026-AB12CD', reason: 'Test' }),
+      })
+    );
+    expect(forbiddenPost.status).toBe(403);
+
+    // 3. Authenticated Admin GET returns eligible candidates & registry status without hashes
+    vi.spyOn(accessControl, 'authorizeRequest').mockResolvedValueOnce({
+      success: true,
+      actor: {
+        uid: 'admin_1',
+        email: 'admin@eihouseindia.in',
+        role: 'ADMIN',
+        isBootstrapAdmin: true,
+        token: 'id_tok',
+      },
+    });
+    global.fetch = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            success: true,
+            systemStatus: 'DISABLED',
+            approvedTemplateConfigured: true,
+            totalScanned: 1,
+            eligible: [
+              {
+                registrationId: 'REG-1',
+                eventId: 'WEB-01',
+                category: 'WEBINAR',
+                credentialTitle: 'PCB Design',
+                participantName: 'Asha',
+                recipientEmail: 'asha@example.com',
+                issueDate: '2026-12-12',
+                attendancePercent: 90,
+                verifiedBy: 'Monu',
+              },
+            ],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            success: true,
+            initialized: true,
+            credentials: [
+              {
+                certificateId: 'EIH-CRED-2026-AB12CD',
+                tokenHash: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+                sourceKeyHash: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+                category: 'WEBINAR',
+                credentialTitle: 'PCB Design',
+                participantName: 'Asha',
+                issueDate: '2026-12-12',
+                status: 'VALID',
+                deliveryState: 'SENT',
+                issuerName: 'Engineering Innovation House (EI House)',
+              },
+            ],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      ) as typeof fetch;
+
+    const okGet = await adminCredentialsGet(
+      new Request('https://eihouseindia.in/api/admin/credentials?view=all')
+    );
+    expect(okGet.status).toBe(200);
+    const bodyText = await okGet.text();
+    expect(bodyText).toContain('EIH-CRED-2026-AB12CD');
+    expect(bodyText).not.toContain('aaaa');
+    expect(bodyText).not.toContain('bbbb');
+
+    // Direct helper check
+    expect(typeof getEligibleCandidates).toBe('function');
+    expect(typeof listCredentialStatuses).toBe('function');
+  });
+
+  it('suppresses GTM, AdSense, and analytics on /credentials/* and token-bearing URLs', () => {
+    const layoutSource = fs.readFileSync(path.resolve(process.cwd(), 'src/app/layout.tsx'), 'utf8');
+    // AdSense must not be a raw unguarded <script src="...adsbygoogle.js"> tag
+    expect(layoutSource).not.toMatch(/<script(?![^>]*dangerouslySetInnerHTML)[^>]*pagead2\.googlesyndication\.com/i);
+    // Unconditional <noscript> GTM iframe must not execute on credential pages
+    expect(layoutSource).not.toContain('googletagmanager.com/ns.html');
+    expect(layoutSource).toContain('google-adsense-loader');
+
+    expect(isSuppressedAnalyticsUrl(`https://eihouseindia.in/credentials/${SAMPLE_RAW_TOKEN}`)).toBe(true);
+    expect(isSuppressedAnalyticsUrl(`https://eihouseindia.in/learn?verify=${SAMPLE_RAW_TOKEN}`)).toBe(true);
+    expect(isSuppressedAnalyticsUrl(`https://eihouseindia.in/learn?token=${SAMPLE_RAW_TOKEN}`)).toBe(true);
+    expect(isSuppressedAnalyticsUrl('https://eihouseindia.in/articles')).toBe(false);
+
+    const trackerSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/components/analytics/SiteTrafficTracker.tsx'),
+      'utf8'
+    );
+    expect(trackerSrc).toContain('/credentials');
+    expect(trackerSrc).toContain('(verify|token)=');
+  });
+
+  it('allows editing social captions in CredentialSharePanel without auto-publish or auto-tag claims', () => {
+    const credUrl = `https://eihouseindia.in/credentials/${SAMPLE_RAW_TOKEN}`;
+    render(
+      React.createElement(CredentialSharePanel, {
+        credential: {
+          success: true,
+          valid: true,
+          status: 'VALID',
+          certificateId: 'EIH-CRED-2026-XY78ZW',
+          category: 'COURSE',
+          credentialTitle: 'RTOS Firmware Engineering',
+          webinarTitle: null,
+          participantName: 'Rohan Kumar',
+          issueDate: '2026-12-12',
+          issuerName: 'Engineering Innovation House (EI House)',
+        },
+        credentialUrl: credUrl,
+      })
+    );
+
+    const linkedInEditor = screen.getByLabelText(
+      /LinkedIn Professional Post editable caption/i
+    ) as HTMLTextAreaElement;
+    expect(linkedInEditor.value).toContain('Engineering Innovation House');
+    expect(linkedInEditor.value).toContain(credUrl);
+
+    fireEvent.change(linkedInEditor, {
+      target: { value: `Custom edited post for ${credUrl}` },
+    });
+    expect(linkedInEditor.value).toBe(`Custom edited post for ${credUrl}`);
+
+    const resetBtn = screen.getByRole('button', { name: /Reset/i });
+    fireEvent.click(resetBtn);
+    expect(linkedInEditor.value).toContain('RTOS Firmware Engineering');
+    expect(document.body.textContent).not.toMatch(/automatically publish|automatically tag/i);
+  });
+
+  it('verifies GAS backend source and manifest preserve legacy triggers, disabled system status, LockService, and privacy rules', () => {
+    const gasPath = path.resolve(
+      process.cwd(),
+      'apps-script/credential-platform/CredentialPlatform.gs'
+    );
+    const manifestPath = path.resolve(
+      process.cwd(),
+      'apps-script/credential-platform/appsscript.json'
+    );
+
+    const gasSource = fs.readFileSync(gasPath, 'utf8');
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+
+    expect(manifest.timeZone).toBe('Asia/Kolkata');
+    expect(manifest.runtimeVersion).toBe('V8');
+    expect(manifest.webapp).toEqual({ executeAs: 'USER_DEPLOYING', access: 'ANYONE_ANONYMOUS' });
+    expect(manifest.dependencies.enabledAdvancedServices).toEqual(
+      expect.arrayContaining([expect.objectContaining({ serviceId: 'slides', version: 'v1' })])
+    );
+
+    // Legacy 5 triggers & settings safety
+    for (const triggerFn of [
+      'sendWebinarReminder3Days_',
+      'sendWebinarReminder1Hour_',
+      'handleCertificateAutomationEdit',
+      'handleNewRegistration',
+      'sendWebinarReminder1Day_',
+    ]) {
+      expect(gasSource).toContain(triggerFn);
+    }
+    expect(gasSource).toContain('1XiF3qCPyy_cZl8pDVW1TUYQFjgOkzljbTbL2vVBcYKw');
+    expect(gasSource).toContain('1wNYGX7iXWaovQTarK_kwkbO8OJBDZrCMLf69O-MEFxM');
+    expect(gasSource).toContain('1EeSEfxPUnXan0rrcBUX9nyzPRbozFLvr0k5tVn6g1sw');
+    expect(gasSource).toContain('EIH_CERT_VERIFY_SECRET');
+    expect(gasSource).toContain('LockService.getScriptLock()');
+    expect(gasSource).toContain('lock.releaseLock()');
+    expect(gasSource).toContain('SpreadsheetApp.flush()');
+    expect(gasSource).toContain('oldEl.remove()');
+    expect(gasSource).toContain('setTrashed(true)');
+    expect(gasSource).toContain('COLLISION_RETRY');
+    expect(gasSource).toContain('ROTATED_FOR_RETRY');
+    expect(gasSource).toContain('ALREADY_SENT');
+  });
+});
+
+describe('Stage 2 Final Corrections (FIX 1-8)', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    vi.stubEnv('GAS_CERT_VERIFY_SECRET', 'test-server-secret-value');
+    vi.stubEnv('GAS_CERT_VERIFY_URL', 'https://script.google.com/macros/s/AKfycbz-test-deployment/exec');
+    vi.stubEnv('RESEND_API_KEY', 're_test_key');
+  });
+
+  it('FIX 1: removes global doPost/doGet from CredentialPlatform.gs and documents single-router Code.gs adapter', async () => {
+    const gasSource = fs.readFileSync(
+      path.resolve(process.cwd(), 'apps-script/credential-platform/CredentialPlatform.gs'),
+      'utf8'
+    );
+    const readmeSource = fs.readFileSync(
+      path.resolve(process.cwd(), 'apps-script/credential-platform/README.md'),
+      'utf8'
+    );
+
+    expect(gasSource).not.toMatch(/^\s*function\s+doPost\s*\(/m);
+    expect(gasSource).not.toMatch(/^\s*function\s+doGet\s*\(/m);
+    expect(gasSource).toContain('function credHandleDoPost_(e)');
+    expect(gasSource).toContain('CRED_PLATFORM_ACTIONS');
+    expect(readmeSource).toContain('credHandleDoPost_(e)');
+    expect(readmeSource).toContain('Code.gs');
+  });
+
+  it('FIX 2: sends explicit dateText, verified attendanceText only for WEBINAR, and clears unused template text in GAS', async () => {
+    const { formatCredentialDisplayDate } = await import('@/modules/certificates/credential-sharing');
+    const emailSpy = vi.spyOn(credentialEmail, 'sendCredentialIssuedEmail').mockResolvedValue({
+      sent: true,
+      provider: 'resend',
+      id: 'email_fix2',
+    });
+
+    const gasSource = fs.readFileSync(
+      path.resolve(process.cwd(), 'apps-script/credential-platform/CredentialPlatform.gs'),
+      'utf8'
+    );
+    expect(gasSource).toContain("hasOwnProperty.call(fields, 'dateText')");
+    expect(gasSource).toContain("hasOwnProperty.call(fields, 'attendanceText')");
+    expect(gasSource).toContain("category === 'WEBINAR'");
+
+    // Non-webinar credential must clear attendanceText even if supplied by caller
+    const nonWebinarBodies: Array<Record<string, unknown>> = [];
+    global.fetch = vi.fn(async (_url, init) => {
+      const parsed = JSON.parse(String(init?.body || '{}')) as Record<string, unknown>;
+      nonWebinarBodies.push(parsed);
+      if (parsed.action === 'reserveCredential') {
+        return new Response(
+          JSON.stringify({
+            success: true,
+            outcome: 'CREATED',
+            certificateId: 'EIH-CRED-2026-ABCDEF',
+            status: 'VALID',
+            deliveryState: 'RESERVED',
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      if (parsed.action === 'renderPdf') {
+        return new Response(
+          JSON.stringify({
+            success: true,
+            pdfBase64: Buffer.from('%PDF-1.4\n%course', 'utf8').toString('base64'),
+            fileName: 'course.pdf',
+            mimeType: 'application/pdf',
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      if (parsed.action === 'checkCredentialStatus') {
+        return new Response(
+          JSON.stringify({ success: true, status: 'VALID' }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      return new Response(JSON.stringify({ success: true }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }) as typeof fetch;
+
+    const courseResult = await issueUniversalCredential({
+      category: 'COURSE',
+      eventId: 'course-101',
+      credentialTitle: 'Embedded C Systems',
+      participantName: 'Asha Rao',
+      recipientEmail: 'asha@example.com',
+      issueDate: '2026-06-15',
+      attendanceText: '95%',
+    });
+
+    expect(courseResult.ok).toBe(true);
+    expect(courseResult.outcome).toBe('ISSUED');
+    expect(emailSpy).toHaveBeenCalledTimes(1);
+    const courseRender = nonWebinarBodies.find((b) => b.action === 'renderPdf');
+    const courseFields = courseRender?.fields as Record<string, unknown>;
+    expect(courseFields?.dateText).toBe(formatCredentialDisplayDate('2026-06-15'));
+    expect(courseFields?.attendanceText).toBe('');
+
+    // Webinar credential preserves verified attendanceText and falls back to '' when omitted
+    const webinarBodies: Array<Record<string, unknown>> = [];
+    global.fetch = vi.fn(async (_url, init) => {
+      const parsed = JSON.parse(String(init?.body || '{}')) as Record<string, unknown>;
+      webinarBodies.push(parsed);
+      if (parsed.action === 'reserveCredential') {
+        return new Response(
+          JSON.stringify({
+            success: true,
+            outcome: 'CREATED',
+            certificateId: 'EIH-CRED-2026-GHJKLM',
+            status: 'VALID',
+            deliveryState: 'RESERVED',
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      if (parsed.action === 'renderPdf') {
+        return new Response(
+          JSON.stringify({
+            success: true,
+            pdfBase64: Buffer.from('%PDF-1.4\n%webinar', 'utf8').toString('base64'),
+            fileName: 'webinar.pdf',
+            mimeType: 'application/pdf',
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      if (parsed.action === 'checkCredentialStatus') {
+        return new Response(
+          JSON.stringify({ success: true, status: 'VALID' }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      return new Response(JSON.stringify({ success: true }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }) as typeof fetch;
+
+    await issueUniversalCredential({
+      category: 'WEBINAR',
+      eventId: 'webinar-202',
+      credentialTitle: 'PCB Thermal Design',
+      participantName: 'Vikram Dev',
+      recipientEmail: 'vikram@example.com',
+      issueDate: '2026-07-01',
+      attendanceText: '92%',
+    });
+    const webinarRenderWithAttendance = webinarBodies.find((b) => b.action === 'renderPdf');
+    const webinarFields1 = webinarRenderWithAttendance?.fields as Record<string, unknown>;
+    expect(webinarFields1?.dateText).toBe(formatCredentialDisplayDate('2026-07-01'));
+    expect(webinarFields1?.attendanceText).toBe('92%');
+
+    webinarBodies.length = 0;
+    await issueUniversalCredential({
+      category: 'WEBINAR',
+      eventId: 'webinar-203',
+      credentialTitle: 'PCB Thermal Design II',
+      participantName: 'Vikram Dev',
+      recipientEmail: 'vikram@example.com',
+      issueDate: '2026-07-02',
+    });
+    const webinarRenderWithoutAttendance = webinarBodies.find((b) => b.action === 'renderPdf');
+    const webinarFields2 = webinarRenderWithoutAttendance?.fields as Record<string, unknown>;
+    expect(webinarFields2?.dateText).toBe(formatCredentialDisplayDate('2026-07-02'));
+    expect(webinarFields2?.attendanceText).toBe('');
+  });
+
+  it('FIX 3: fails closed on QR_PLACEHOLDER_NOT_FOUND without hardcoded null objectId fallback and aborts email', async () => {
+    const gasSource = fs.readFileSync(
+      path.resolve(process.cwd(), 'apps-script/credential-platform/CredentialPlatform.gs'),
+      'utf8'
+    );
+    expect(gasSource).toContain('QR_PLACEHOLDER_NOT_FOUND');
+    expect(gasSource).not.toContain('objectId: null');
+
+    const emailSpy = vi.spyOn(credentialEmail, 'sendCredentialIssuedEmail');
+
+    const actions: string[] = [];
+    global.fetch = vi.fn(async (_url, init) => {
+      const parsed = JSON.parse(String(init?.body || '{}')) as Record<string, unknown>;
+      actions.push(String(parsed.action));
+      if (parsed.action === 'reserveCredential') {
+        return new Response(
+          JSON.stringify({
+            success: true,
+            outcome: 'CREATED',
+            certificateId: 'EIH-CRED-2026-QRFAIL',
+            status: 'VALID',
+            deliveryState: 'RESERVED',
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      if (parsed.action === 'renderPdf') {
+        return new Response(
+          JSON.stringify({
+            success: false,
+            code: 'QR_PLACEHOLDER_NOT_FOUND',
+            message: 'Verified QR placeholder element could not be located on approved slide.',
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      return new Response(JSON.stringify({ success: true }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }) as typeof fetch;
+
+    const result = await issueUniversalCredential({
+      category: 'WORKSHOP',
+      eventId: 'ws-qr-1',
+      credentialTitle: 'KiCad Workshop',
+      participantName: 'Meera Nair',
+      recipientEmail: 'meera@example.com',
+      issueDate: '2026-08-10',
+    });
+
+    expect(result.ok).toBe(false);
+    expect(result.outcome).toBe('PDF_FAILED');
+    expect(result.message).toContain('QR placeholder element could not be verified');
+    expect(actions).toEqual(['reserveCredential', 'renderPdf', 'markDeliveryStatus']);
+    expect(emailSpy).not.toHaveBeenCalled();
+  });
+
+  it('FIX 4: fails closed on legacy webinar eligibility when schema is unverified', async () => {
+    const gasSource = fs.readFileSync(
+      path.resolve(process.cwd(), 'apps-script/credential-platform/CredentialPlatform.gs'),
+      'utf8'
+    );
+    expect(gasSource).toContain('ELIGIBILITY_SCHEMA_NOT_VERIFIED');
+
+    global.fetch = vi.fn(async () =>
+      new Response(
+        JSON.stringify({
+          success: false,
+          code: 'ELIGIBILITY_SCHEMA_NOT_VERIFIED',
+          message: 'Legacy webinar eligibility gate cannot be verified automatically.',
+          unverifiedConditions: ['Webinar finished column/date header in live sheet'],
+          eligible: [],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      )
+    ) as typeof fetch;
+
+    const eligibleRes = await getEligibleCandidates();
+    expect(eligibleRes.ok).toBe(false);
+    expect(eligibleRes.code).toBe('ELIGIBILITY_SCHEMA_NOT_VERIFIED');
+    expect(eligibleRes.unverifiedConditions).toEqual([
+      'Webinar finished column/date header in live sheet',
+    ]);
+    expect(eligibleRes.eligible).toEqual([]);
+  });
+
+  it('FIX 5: restores eager AdSense loading on normal pages while suppressing credential and token URLs', () => {
+    const layoutSource = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/app/layout.tsx'),
+      'utf8'
+    );
+
+    expect(layoutSource).toContain('id="google-adsense-loader"');
+    expect(layoutSource).toContain('pagead/js/adsbygoogle.js');
+    const adsenseBlock = layoutSource.split('id="google-adsense-loader"')[1]?.split('/>')[0] ?? '';
+    expect(adsenseBlock).toContain('document.createElement');
+    expect(adsenseBlock).not.toContain('pointerdown');
+    expect(adsenseBlock).not.toContain('mousemove');
+    expect(adsenseBlock).not.toContain('scroll');
+    expect(adsenseBlock).toContain("p === '/credentials'");
+    expect(adsenseBlock).toContain("p.indexOf('/credentials/') === 0");
+    expect(adsenseBlock).toContain('(verify|token)=');
+  });
+
+  it('FIX 6: uses strict path-boundary analytics suppression without false positives on unrelated slugs', () => {
+    expect(isSuppressedAnalyticsUrl('https://eihouseindia.in/credentials')).toBe(true);
+    expect(isSuppressedAnalyticsUrl('https://eihouseindia.in/credentials/')).toBe(true);
+    expect(isSuppressedAnalyticsUrl('https://eihouseindia.in/credentials/abc')).toBe(true);
+    expect(isSuppressedAnalyticsUrl('https://eihouseindia.in/learn?verify=abc')).toBe(true);
+    expect(isSuppressedAnalyticsUrl('https://eihouseindia.in/learn?token=abc')).toBe(true);
+
+    expect(isSuppressedAnalyticsUrl('https://eihouseindia.in/my-credentials')).toBe(false);
+    expect(isSuppressedAnalyticsUrl('https://eihouseindia.in/blog/credentials-guide')).toBe(false);
+
+    expect(redactCredentialUrl('https://eihouseindia.in/credentials/abc')).toBe(
+      'https://eihouseindia.in/credentials/[redacted]'
+    );
+    expect(redactCredentialUrl('https://eihouseindia.in/blog/credentials-guide')).toBe(
+      'https://eihouseindia.in/blog/credentials-guide'
+    );
+  });
+
+  it('FIX 7: aborts email dispatch if credential is revoked during PDF rendering or right before email send', async () => {
+    const emailSpy = vi.spyOn(credentialEmail, 'sendCredentialIssuedEmail');
+
+    // Case A: renderPdf returns REVOKED
+    const actionsRenderRevoked: string[] = [];
+    global.fetch = vi.fn(async (_url, init) => {
+      const parsed = JSON.parse(String(init?.body || '{}')) as Record<string, unknown>;
+      actionsRenderRevoked.push(String(parsed.action));
+      if (parsed.action === 'reserveCredential') {
+        return new Response(
+          JSON.stringify({
+            success: true,
+            outcome: 'CREATED',
+            certificateId: 'EIH-CRED-2026-REV001',
+            status: 'VALID',
+            deliveryState: 'RESERVED',
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      if (parsed.action === 'renderPdf') {
+        return new Response(
+          JSON.stringify({
+            success: false,
+            code: 'REVOKED',
+            message: 'Credential revoked before rendering',
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      return new Response(JSON.stringify({ success: true }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }) as typeof fetch;
+
+    const renderRevokedRes = await issueUniversalCredential({
+      category: 'TRAINING',
+      eventId: 'tr-1',
+      credentialTitle: 'RTOS Basics',
+      participantName: 'Kiran Verma',
+      recipientEmail: 'kiran@example.com',
+      issueDate: '2026-09-01',
+    });
+    expect(renderRevokedRes.outcome).toBe('ABORTED_REVOKED');
+    expect(actionsRenderRevoked).toEqual(['reserveCredential', 'renderPdf', 'markDeliveryStatus']);
+    expect(emailSpy).not.toHaveBeenCalled();
+
+    // Case B: checkCredentialStatus returns REVOKED after PDF render completes
+    const actionsPreEmailRevoked: Array<Record<string, unknown>> = [];
+    global.fetch = vi.fn(async (_url, init) => {
+      const parsed = JSON.parse(String(init?.body || '{}')) as Record<string, unknown>;
+      actionsPreEmailRevoked.push(parsed);
+      if (parsed.action === 'reserveCredential') {
+        return new Response(
+          JSON.stringify({
+            success: true,
+            outcome: 'CREATED',
+            certificateId: 'EIH-CRED-2026-REV002',
+            status: 'VALID',
+            deliveryState: 'RESERVED',
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      if (parsed.action === 'renderPdf') {
+        return new Response(
+          JSON.stringify({
+            success: true,
+            pdfBase64: Buffer.from('%PDF-1.4\n%ok', 'utf8').toString('base64'),
+            fileName: 'ok.pdf',
+            mimeType: 'application/pdf',
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      if (parsed.action === 'checkCredentialStatus') {
+        return new Response(
+          JSON.stringify({
+            success: true,
+            status: 'REVOKED',
+            deliveryState: 'ABORTED_REVOKED',
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      return new Response(JSON.stringify({ success: true }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }) as typeof fetch;
+
+    const preEmailRevokedRes = await issueUniversalCredential({
+      category: 'TRAINING',
+      eventId: 'tr-2',
+      credentialTitle: 'RTOS Advanced',
+      participantName: 'Kiran Verma',
+      recipientEmail: 'kiran@example.com',
+      issueDate: '2026-09-02',
+    });
+    expect(preEmailRevokedRes.outcome).toBe('ABORTED_REVOKED');
+    expect(actionsPreEmailRevoked.map((b) => b.action)).toEqual([
+      'reserveCredential',
+      'renderPdf',
+      'checkCredentialStatus',
+    ]);
+    expect(emailSpy).not.toHaveBeenCalled();
+  });
+
+  it('FIX 8: forwards expectedCertificateId on admin recovery and surfaces SOURCE_MISMATCH cleanly', async () => {
+    vi.spyOn(accessControl, 'authorizeRequest').mockResolvedValueOnce({
+      success: true,
+      actor: {
+        uid: 'admin-uid-1',
+        email: 'admin@eihouseindia.in',
+        role: 'ADMIN',
+        isBootstrapAdmin: true,
+        token: 'id_tok',
+      },
+    });
+
+    const sentReservePayloads: Array<Record<string, unknown>> = [];
+    global.fetch = vi.fn(async (_url, init) => {
+      const parsed = JSON.parse(String(init?.body || '{}')) as Record<string, unknown>;
+      if (parsed.action === 'reserveCredential') {
+        sentReservePayloads.push(parsed);
+        return new Response(
+          JSON.stringify({
+            success: false,
+            code: 'SOURCE_MISMATCH',
+            message: 'SOURCE_MISMATCH: Provided recipient/event details do not match target credentialId.',
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      return new Response(JSON.stringify({ success: true }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }) as typeof fetch;
+
+    const req = new Request('https://eihouseindia.in/api/admin/credentials', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'retryPdf',
+        category: 'COURSE',
+        eventId: 'wrong-event',
+        credentialTitle: 'Embedded C Systems',
+        participantName: 'Asha Rao',
+        recipientEmail: 'wrong@example.com',
+        issueDate: '2026-06-15',
+        expectedCertificateId: 'EIH-CRED-2026-ABCDEF',
+      }),
+    });
+
+    const res = await adminCredentialsPost(req);
+    const json = (await res.json()) as {
+      ok: boolean;
+      outcome: string;
+      certificateId?: string;
+      message: string;
+    };
+
+    expect(sentReservePayloads[0]?.expectedCertificateId).toBe('EIH-CRED-2026-ABCDEF');
+    expect(json.ok).toBe(false);
+    expect(json.outcome).toBe('ERROR');
+    expect(json.certificateId).toBe('EIH-CRED-2026-ABCDEF');
+    expect(json.message).toContain('SOURCE_MISMATCH');
+  });
+});
+
+describe('Legacy Schema Alignment & Final GAS Integration', () => {
+  async function loadGasRuntime(options: {
+    scriptProps?: Record<string, string>;
+    sheets: Record<string, unknown[][]>;
+    extraSandbox?: Record<string, unknown>;
+  }) {
+    const vm = await import('node:vm');
+    const nodeCrypto = await import('node:crypto');
+    const gasSource = fs.readFileSync(
+      path.resolve(process.cwd(), 'apps-script/credential-platform/CredentialPlatform.gs'),
+      'utf8'
+    );
+
+    const makeSheet = (name: string, rows: unknown[][]) => ({
+      getName: () => name,
+      getLastRow: () => rows.length,
+      getLastColumn: () => (rows[0] ? rows[0].length : 0),
+      getDataRange: () => ({
+        getValues: () => rows.map((r) => [...r]),
+      }),
+      getRange: (row: number, col: number, numRows: number, numCols: number) => ({
+        getValues: () =>
+          rows
+            .slice(row - 1, row - 1 + numRows)
+            .map((r) => r.slice(col - 1, col - 1 + numCols)),
+      }),
+      appendRow: (row: unknown[]) => {
+        rows.push(row);
+      },
+    });
+
+    const propsMap = { ...(options.scriptProps || {}) };
+    const sandbox: Record<string, unknown> = {
+      SpreadsheetApp: {
+        openById: () => ({
+          getSheetByName: (name: string) =>
+            options.sheets[name] ? makeSheet(name, options.sheets[name]) : null,
+        }),
+        flush: () => undefined,
+      },
+      PropertiesService: {
+        getScriptProperties: () => ({
+          getProperty: (k: string) => (k in propsMap ? propsMap[k] : null),
+          setProperty: (k: string, v: string) => {
+            propsMap[k] = String(v);
+          },
+        }),
+      },
+      Logger: {
+        log: () => undefined,
+      },
+      LockService: {
+        getScriptLock: () => ({
+          waitLock: () => undefined,
+          releaseLock: () => undefined,
+        }),
+      },
+      Utilities: {
+        DigestAlgorithm: { SHA_256: 'SHA_256' },
+        Charset: { UTF_8: 'UTF_8' },
+        computeDigest: (_alg: string, input: string) => {
+          const buf = nodeCrypto.createHash('sha256').update(String(input), 'utf8').digest();
+          return Array.from(buf).map((b) => (b > 127 ? b - 256 : b));
+        },
+        formatDate: (date: Date, timeZone: string, format: string) => {
+          if (format === 'yyyy-MM-dd') {
+            return new Intl.DateTimeFormat('en-CA', {
+              timeZone: timeZone || 'Asia/Kolkata',
+              year: 'numeric',
+              month: '2-digit',
+              day: '2-digit',
+            }).format(date);
+          }
+          return date.toISOString();
+        },
+      },
+      ContentService: {
+        MimeType: { JSON: 'application/json' },
+        createTextOutput: (txt: string) => ({
+          _txt: txt,
+          setMimeType: () => ({ getContent: () => txt }),
+        }),
+      },
+      ...(options.extraSandbox || {}),
+    };
+
+    vm.createContext(sandbox);
+    vm.runInContext(gasSource, sandbox);
+    const VmDate = vm.runInContext('Date', sandbox) as DateConstructor;
+    const rawIsWebinarFinished = sandbox.credIsWebinarFinished_ as (
+      rawDate: unknown,
+      tz: string,
+      now?: Date
+    ) => boolean;
+    return {
+      gasSource,
+      credActionGetEligible_: sandbox.credActionGetEligible_ as (
+        payload: Record<string, unknown>
+      ) => Record<string, unknown>,
+      credIsWebinarFinished_: (rawDate: unknown, tz: string, now?: Date) =>
+        rawIsWebinarFinished(
+          rawDate,
+          tz,
+          now instanceof Date ? new VmDate(now.getTime()) : now
+        ),
+      credActionReserveCredential_: sandbox.credActionReserveCredential_ as (
+        payload: Record<string, unknown>
+      ) => Record<string, unknown>,
+      credActionVerify_: sandbox.credActionVerify_ as (
+        payload: Record<string, unknown>
+      ) => Record<string, unknown>,
+      credActionListCredentials_: sandbox.credActionListCredentials_ as (
+        payload: Record<string, unknown>
+      ) => Record<string, unknown>,
+      credNormalizeWebinarDateStr_: sandbox.credNormalizeWebinarDateStr_ as (
+        rawDate: unknown,
+        tz: string
+      ) => string,
+      credParseStrictPositiveNumber_: sandbox.credParseStrictPositiveNumber_ as (
+        raw: unknown
+      ) => number,
+      credParseAttendedMinutes_: sandbox.credParseAttendedMinutes_ as (raw: unknown) => number,
+      credNormalizeRegistrationId_: sandbox.credNormalizeRegistrationId_ as (raw: unknown) => string,
+      credResolveRenderTemplate_: sandbox.credResolveRenderTemplate_ as (
+        rawCategory: unknown,
+        rawTemplateKey: unknown
+      ) => Record<string, unknown>,
+      credActionRenderPdf_: sandbox.credActionRenderPdf_ as (
+        payload: Record<string, unknown>
+      ) => Record<string, unknown>,
+      credResolveQrPlacement_: sandbox.credResolveQrPlacement_ as (
+        firstSlide: Record<string, unknown>,
+        isNonWebinar?: boolean
+      ) => Record<string, unknown>,
+      credValidateTemplateSlide_: sandbox.credValidateTemplateSlide_ as (
+        firstSlide: Record<string, unknown>,
+        isNonWebinar?: boolean
+      ) => Record<string, unknown>,
+      inspectNeutralTemplateElements: sandbox.inspectNeutralTemplateElements as () => Record<
+        string,
+        unknown
+      >,
+      createNeutralTemplateCopyFromApproved: sandbox.createNeutralTemplateCopyFromApproved as (
+        options?: Record<string, unknown>
+      ) => Record<string, unknown>,
+      validateAndConfigureNeutralTemplate: sandbox.validateAndConfigureNeutralTemplate as (
+        templateId: string
+      ) => Record<string, unknown>,
+      getScriptPropsSnapshot: () => ({ ...propsMap }),
+    };
+  }
+
+  function buildBaseSheets(overrides?: {
+    settings?: unknown[][];
+    registrations?: unknown[][];
+    attendance?: unknown[][];
+    certificates?: unknown[][];
+  }) {
+    return {
+      Settings: overrides?.settings || [
+        ['Webinar Name', 'PCB Design & DFM'],
+        ['Webinar Date', '2026-12-13'],
+        ['Duration', 60],
+        ['Attendance Minimum Percentage', ''],
+        ['Certificate System Status', 'ENABLED'],
+        ['Time Zone', 'Asia/Kolkata'],
+      ],
+      Registrations: overrides?.registrations || [
+        ['Registration ID', 'Email Address', 'Full Name', 'Registration Status'],
+        ['REG-OK', 'ok@example.com', 'Riya Sharma', 'REGISTERED'],
+      ],
+      Attendance: overrides?.attendance || [
+        [
+          'Registration ID',
+          'Attendance Status',
+          'Join Time',
+          'Leave Time',
+          'Duration (Minutes)',
+          'Certificate Eligibility',
+          'Verified By',
+          'Remarks',
+        ],
+        [
+          'REG-OK',
+          'PRESENT',
+          '18:00',
+          '18:45',
+          45,
+          'VERIFIED ATTENDANCE',
+          'Er. Monu Prajapati',
+          'Full session',
+        ],
+      ],
+      Certificates: overrides?.certificates || [
+        [
+          'Certificate ID',
+          'Registration ID',
+          'Participant Name',
+          'Email Address',
+          'Webinar Title',
+          'Issue Date',
+          'Certificate Status',
+          'PDF Link',
+          'Email Delivery Status',
+          'Email Sent At',
+          'Error Details',
+        ],
+      ],
+    };
+  }
+
+  it('keeps EIH_LEGACY_ELIGIBILITY_VERIFIED fail-closed by default and never sets it in GAS source', async () => {
+    const runtime = await loadGasRuntime({
+      scriptProps: {},
+      sheets: buildBaseSheets(),
+    });
+
+    expect(runtime.gasSource).not.toContain("setProperty('EIH_LEGACY_ELIGIBILITY_VERIFIED'");
+    expect(runtime.gasSource).not.toContain('setProperty("EIH_LEGACY_ELIGIBILITY_VERIFIED"');
+
+    const res = runtime.credActionGetEligible_({});
+    expect(res.success).toBe(false);
+    expect(res.code).toBe('ELIGIBILITY_SCHEMA_NOT_VERIFIED');
+    expect(res.eligible).toEqual([]);
+
+    // Non-webinar categories remain independent of EIH_LEGACY_ELIGIBILITY_VERIFIED
+    const courseRuntime = await loadGasRuntime({
+      scriptProps: {},
+      sheets: {
+        ...buildBaseSheets(),
+        CredentialRegistry: [
+          [
+            'certificateId',
+            'tokenHash',
+            'sourceKeyHash',
+            'category',
+            'credentialTitle',
+            'participantName',
+            'issueDate',
+            'status',
+            'deliveryState',
+            'issuerName',
+            'createdAt',
+            'updatedAt',
+            'revokedAt',
+            'revocationReason',
+          ],
+        ],
+      },
+    });
+    const courseReserve = courseRuntime.credActionReserveCredential_({
+      sourceKeyHash: 'c'.repeat(64),
+      tokenHash: 'd'.repeat(64),
+      certificateId: 'EIH-CRED-2026-NRW001',
+      category: 'COURSE',
+      credentialTitle: 'Embedded Systems Track',
+      participantName: 'Riya Sharma',
+      issueDate: '2026-12-14',
+    });
+    expect(courseReserve.success).toBe(true);
+    expect(courseReserve.outcome).toBe('CREATED');
+  });
+
+  it('enforces Condition 1 (System ENABLED) & Condition 2 (complete Webinar Date passed in Time Zone)', async () => {
+    // 1. Certificate System Status = DISABLED must fail closed even when verified flag is true
+    const disabledSheets = buildBaseSheets({
+      settings: [
+        ['Webinar Name', 'PCB Design & DFM'],
+        ['Webinar Date', '2026-12-10'],
+        ['Duration', 60],
+        ['Attendance Minimum Percentage', 75],
+        ['Certificate System Status', 'DISABLED'],
+        ['Time Zone', 'Asia/Kolkata'],
+      ],
+    });
+    const disabledRt = await loadGasRuntime({
+      scriptProps: { EIH_LEGACY_ELIGIBILITY_VERIFIED: 'true' },
+      sheets: disabledSheets,
+    });
+    const disabledRes = disabledRt.credActionGetEligible_({
+      _referenceNow: '2026-12-14T10:00:00+05:30',
+    });
+    expect(disabledRes.eligible).toEqual([]);
+    expect(disabledRes.systemStatus).toBe('DISABLED');
+
+    // 2. credIsWebinarFinished_ semantics (complete date must have passed in Time Zone)
+    expect(
+      disabledRt.credIsWebinarFinished_(
+        '2026-12-13',
+        'Asia/Kolkata',
+        new Date('2026-12-14T00:05:00+05:30')
+      )
+    ).toBe(true);
+    expect(
+      disabledRt.credIsWebinarFinished_(
+        '2026-12-14',
+        'Asia/Kolkata',
+        new Date('2026-12-14T23:59:00+05:30')
+      )
+    ).toBe(false);
+    expect(
+      disabledRt.credIsWebinarFinished_(
+        '2026-12-20',
+        'Asia/Kolkata',
+        new Date('2026-12-14T10:00:00+05:30')
+      )
+    ).toBe(false);
+    expect(
+      disabledRt.credIsWebinarFinished_(
+        'not-a-date',
+        'Asia/Kolkata',
+        new Date('2026-12-14T10:00:00+05:30')
+      )
+    ).toBe(false);
+
+    // Same-day webinar returns webinarFinished: false and empty eligible list
+    const sameDaySheets = buildBaseSheets({
+      settings: [
+        ['Webinar Name', 'PCB Design & DFM'],
+        ['Webinar Date', '2026-12-14'],
+        ['Duration', 60],
+        ['Attendance Minimum Percentage', ''],
+        ['Certificate System Status', 'ENABLED'],
+        ['Time Zone', 'Asia/Kolkata'],
+      ],
+    });
+    const sameDayRt = await loadGasRuntime({
+      scriptProps: { EIH_LEGACY_ELIGIBILITY_VERIFIED: 'true' },
+      sheets: sameDaySheets,
+    });
+    const sameDayRes = sameDayRt.credActionGetEligible_({
+      _referenceNow: '2026-12-14T20:00:00+05:30',
+    });
+    expect(sameDayRes.webinarFinished).toBe(false);
+    expect(sameDayRes.eligible).toEqual([]);
+  });
+
+  it('enforces exact legacy schema fields and fails closed on every invalid eligibility condition (3-12)', async () => {
+    const comprehensiveSheets = buildBaseSheets({
+      registrations: [
+        ['Registration ID', 'Email Address', 'Full Name', 'Registration Status'],
+        ['REG-OK', 'riya@example.com', 'Riya Sharma', 'REGISTERED'],
+        ['REG-CANCELLED', 'cancel@example.com', 'Cancel User', 'CANCELLED'],
+        ['REG-ZERO-ATT', 'zero@example.com', 'No Att', 'REGISTERED'],
+        ['REG-DUP-ATT', 'dup@example.com', 'Dup Att', 'REGISTERED'],
+        ['REG-ABSENT', 'absent@example.com', 'Absent User', 'REGISTERED'],
+        ['REG-UNVERIFIED', 'unver@example.com', 'Unverified User', 'REGISTERED'],
+        ['REG-NO-VERIFIER', 'nover@example.com', 'No Verifier', 'REGISTERED'],
+        ['REG-BAD-DUR', 'baddur@example.com', 'Bad Duration', 'REGISTERED'],
+        ['REG-LOW-PCT', 'low@example.com', 'Low Pct', 'REGISTERED'],
+        ['REG-NO-NAME', 'noname@example.com', '', 'REGISTERED'],
+        ['REG-BAD-EMAIL', 'not-an-email', 'Bad Email', 'REGISTERED'],
+        ['REG-ISSUED-LEGACY', 'issued@example.com', 'Already Issued', 'REGISTERED'],
+      ],
+      attendance: [
+        [
+          'Registration ID',
+          'Attendance Status',
+          'Join Time',
+          'Leave Time',
+          'Duration (Minutes)',
+          'Certificate Eligibility',
+          'Verified By',
+          'Remarks',
+        ],
+        ['REG-OK', 'PRESENT', '18:00', '18:45', 45, 'VERIFIED ATTENDANCE', 'Monu', ''],
+        ['REG-CANCELLED', 'PRESENT', '18:00', '18:55', 55, 'VERIFIED ATTENDANCE', 'Monu', ''],
+        ['REG-DUP-ATT', 'PRESENT', '18:00', '18:50', 50, 'VERIFIED ATTENDANCE', 'Monu', 'Row 1'],
+        ['REG-DUP-ATT', 'PRESENT', '18:00', '18:50', 50, 'VERIFIED ATTENDANCE', 'Monu', 'Row 2'],
+        ['REG-ABSENT', 'ABSENT', '', '', 55, 'VERIFIED ATTENDANCE', 'Monu', ''],
+        ['REG-UNVERIFIED', 'PRESENT', '18:00', '18:55', 55, 'PENDING REVIEW', 'Monu', ''],
+        ['REG-NO-VERIFIER', 'PRESENT', '18:00', '18:55', 55, 'VERIFIED ATTENDANCE', '', ''],
+        ['REG-BAD-DUR', 'PRESENT', '18:00', '18:55', 'invalid', 'VERIFIED ATTENDANCE', 'Monu', ''],
+        ['REG-LOW-PCT', 'PRESENT', '18:00', '18:44', 44, 'VERIFIED ATTENDANCE', 'Monu', '73.33%'],
+        ['REG-NO-NAME', 'PRESENT', '18:00', '18:55', 55, 'VERIFIED ATTENDANCE', 'Monu', ''],
+        ['REG-BAD-EMAIL', 'PRESENT', '18:00', '18:55', 55, 'VERIFIED ATTENDANCE', 'Monu', ''],
+        ['REG-ISSUED-LEGACY', 'PRESENT', '18:00', '18:55', 55, 'VERIFIED ATTENDANCE', 'Monu', ''],
+      ],
+      certificates: [
+        [
+          'Certificate ID',
+          'Registration ID',
+          'Participant Name',
+          'Email Address',
+          'Webinar Title',
+          'Issue Date',
+          'Certificate Status',
+          'PDF Link',
+          'Email Delivery Status',
+          'Email Sent At',
+          'Error Details',
+        ],
+        [
+          'EIH-PCB-20261213-0001',
+          'REG-ISSUED-LEGACY',
+          'Already Issued',
+          'issued@example.com',
+          'PCB Design & DFM',
+          '2026-12-14',
+          'ISSUED',
+          '',
+          'SENT',
+          '',
+          '',
+        ],
+      ],
+    });
+
+    const rt = await loadGasRuntime({
+      scriptProps: { EIH_LEGACY_ELIGIBILITY_VERIFIED: 'true' },
+      sheets: comprehensiveSheets,
+    });
+
+    const res = rt.credActionGetEligible_({ _referenceNow: '2026-12-14T10:00:00+05:30' });
+    expect(res.success).toBe(true);
+    expect(res.webinarFinished).toBe(true);
+    expect(res.totalScanned).toBe(12);
+
+    const eligibleList = res.eligible as Array<Record<string, unknown>>;
+    expect(eligibleList).toHaveLength(1);
+    expect(eligibleList[0]).toMatchObject({
+      registrationId: 'REG-OK',
+      category: 'WEBINAR',
+      credentialTitle: 'PCB Design & DFM',
+      participantName: 'Riya Sharma',
+      recipientEmail: 'riya@example.com',
+      issueDate: '2026-12-14',
+      attendancePercent: 75,
+      verifiedBy: 'Monu',
+      legacyCertificateId: null,
+    });
+
+    // Condition 10 custom threshold (80%): 45/60=75% excluded, 48/60=80% included
+    const customMinRt = await loadGasRuntime({
+      scriptProps: { EIH_LEGACY_ELIGIBILITY_VERIFIED: 'true' },
+      sheets: buildBaseSheets({
+        settings: [
+          ['Webinar Name', 'PCB Design & DFM'],
+          ['Webinar Date', '2026-12-13'],
+          ['Duration', 60],
+          ['Attendance Minimum Percentage', 80],
+          ['Certificate System Status', 'ENABLED'],
+          ['Time Zone', 'Asia/Kolkata'],
+        ],
+        registrations: [
+          ['Registration ID', 'Email Address', 'Full Name', 'Registration Status'],
+          ['REG-75', 'a75@example.com', 'User 75', 'REGISTERED'],
+          ['REG-80', 'a80@example.com', 'User 80', 'REGISTERED'],
+        ],
+        attendance: [
+          [
+            'Registration ID',
+            'Attendance Status',
+            'Join Time',
+            'Leave Time',
+            'Duration (Minutes)',
+            'Certificate Eligibility',
+            'Verified By',
+            'Remarks',
+          ],
+          ['REG-75', 'PRESENT', '18:00', '18:45', 45, 'VERIFIED ATTENDANCE', 'Monu', ''],
+          ['REG-80', 'PRESENT', '18:00', '18:48', 48, 'VERIFIED ATTENDANCE', 'Monu', ''],
+        ],
+      }),
+    });
+    const customMinRes = customMinRt.credActionGetEligible_({
+      _referenceNow: '2026-12-14T10:00:00+05:30',
+    });
+    const customEligible = customMinRes.eligible as Array<Record<string, unknown>>;
+    expect(customEligible).toHaveLength(1);
+    expect(customEligible[0].registrationId).toBe('REG-80');
+    expect(customEligible[0].attendancePercent).toBe(80);
+  });
+
+  it('documents exact single doPost router, legacyCertificateVerifyDoPost_, ScriptLock risk & QR inspection', () => {
+    const readme = fs.readFileSync(
+      path.resolve(process.cwd(), 'apps-script/credential-platform/README.md'),
+      'utf8'
+    );
+    const apiContract = fs.readFileSync(
+      path.resolve(process.cwd(), 'apps-script/credential-platform/API_CONTRACT.md'),
+      'utf8'
+    );
+    const setupGuide = fs.readFileSync(
+      path.resolve(process.cwd(), 'apps-script/credential-platform/SETUP_AND_VERIFICATION.md'),
+      'utf8'
+    );
+    const gasSource = fs.readFileSync(
+      path.resolve(process.cwd(), 'apps-script/credential-platform/CredentialPlatform.gs'),
+      'utf8'
+    );
+
+    expect(gasSource).not.toMatch(/^\s*function\s+doPost\s*\(/m);
+    expect(gasSource).not.toMatch(/^\s*function\s+doGet\s*\(/m);
+    expect(gasSource).toContain("'checkCredentialStatus'");
+
+    expect(readme).toContain('function legacyCertificateVerifyDoPost_(e)');
+    expect(readme).toContain('return legacyCertificateVerifyDoPost_(e);');
+    expect(readme).toContain('CRED_PLATFORM_ACTIONS.indexOf(parsed.action.trim()) !== -1');
+    expect(readme).toContain('handleCertificateAutomationEdit(e)');
+    expect(readme).toContain('runCertificateAutomation()');
+    expect(readme).toContain('sendIssuedCertificateEmails_()');
+    expect(readme).toContain('inspectApprovedTemplateElements()');
+    expect(readme).toContain('1wNYGX7iXWaovQTarK_kwkbO8OJBDZrCMLf69O-MEFxM');
+
+    expect(apiContract).toContain('Attendance Minimum Percentage');
+    expect(apiContract).toContain('Duration (Minutes)');
+    expect(apiContract).toContain('Certificate Eligibility');
+    expect(apiContract).toContain('credIsWebinarFinished_()');
+
+    expect(setupGuide).toContain('legacyCertificateVerifyDoPost_(e)');
+    expect(setupGuide).toContain('EIH_LEGACY_ELIGIBILITY_VERIFIED');
+    expect(setupGuide).toContain('EIH_QR_OBJECT_ID');
+  });
+
+  it('normalizes Google Sheets Date.toString() issueDate values without IST-to-UTC off-by-one day shifts', async () => {
+    const {
+      normalizeCredentialIssueDate,
+      sanitizeCertificateVerificationResponse,
+    } = await import('@/modules/certificates/certificate-shared');
+    const { formatCredentialDisplayDate, parseIssueYearMonth } = await import(
+      '@/modules/certificates/credential-sharing'
+    );
+
+    const decSheetsDate = 'Mon Dec 14 2026 00:00:00 GMT+0530 (India Standard Time)';
+    const janSheetsDate = 'Fri Jan 01 2027 00:00:00 GMT+0530 (India Standard Time)';
+
+    expect(normalizeCredentialIssueDate(decSheetsDate)).toBe('2026-12-14');
+    expect(normalizeCredentialIssueDate(janSheetsDate)).toBe('2027-01-01');
+    expect(formatCredentialDisplayDate(decSheetsDate)).toBe('December 14, 2026');
+    expect(formatCredentialDisplayDate(janSheetsDate)).toBe('January 1, 2027');
+    expect(parseIssueYearMonth(janSheetsDate)).toEqual({ year: '2027', month: '1' });
+
+    const sanitized = sanitizeCertificateVerificationResponse({
+      success: true,
+      valid: true,
+      status: 'VALID',
+      certificateId: 'EIH-CRED-2026-NVRGL7',
+      category: 'COURSE',
+      credentialTitle: 'Embedded Systems Course',
+      participantName: 'Test Learner',
+      issueDate: decSheetsDate,
+      issuerName: 'Engineering Innovation House (EI House)',
+    });
+    expect(sanitized.issueDate).toBe('2026-12-14');
+
+    const dateObj = new Date('2026-12-14T00:00:00+05:30');
+    const rt = await loadGasRuntime({
+      scriptProps: {},
+      sheets: {
+        ...buildBaseSheets(),
+        CredentialRegistry: [
+          [
+            'certificateId',
+            'tokenHash',
+            'sourceKeyHash',
+            'category',
+            'credentialTitle',
+            'participantName',
+            'issueDate',
+            'status',
+            'deliveryState',
+            'issuerName',
+            'createdAt',
+            'updatedAt',
+            'revokedAt',
+            'revocationReason',
+          ],
+          [
+            'EIH-CRED-2026-DATE01',
+            'e'.repeat(64),
+            'f'.repeat(64),
+            'COURSE',
+            'Embedded Systems Course',
+            'Test Learner',
+            dateObj,
+            'VALID',
+            'SENT',
+            'Engineering Innovation House (EI House)',
+            dateObj,
+            dateObj,
+            '',
+            '',
+          ],
+        ],
+      },
+    });
+
+    const verified = rt.credActionVerify_({ credentialTokenHash: 'e'.repeat(64) });
+    expect(verified.issueDate).toBe('2026-12-14');
+
+    const listed = rt.credActionListCredentials_({ limit: 10 });
+    const items = listed.credentials as Array<Record<string, unknown>>;
+    expect(items).toHaveLength(1);
+    expect(items[0].issueDate).toBe('2026-12-14');
+    expect(items[0].createdAt).toBe(dateObj.toISOString());
+  });
+
+  it('supports owner-confirmed 12-col Registrations, 10-col Attendance, "60 Minutes" Duration, "20 December 2026" date, case-insensitive IDs, and excludes TEST registrations', async () => {
+    const ownerSheets = buildBaseSheets({
+      settings: [
+        ['Webinar Name', 'PCB Design & Simulation: From Fundamentals to Manufacturing'],
+        ['Organizer', 'Engineering Innovation House (EI House)'],
+        ['Webinar Date', '20 December 2026'],
+        ['Start Time', '5:00 PM'],
+        ['Time Zone', 'Asia/Kolkata'],
+        ['Duration', '60 Minutes'],
+        ['Attendance Minimum Percentage', 75],
+        ['Certificate System Status', 'ENABLED'],
+        ['Certificate Eligibility', 'Verified Attendance'],
+      ],
+      registrations: [
+        [
+          'Registration ID',
+          'Registration Timestamp',
+          'Email Address',
+          'Full Name',
+          'WhatsApp Number',
+          'City & State with Country',
+          'Academic / Professional Status',
+          'Educational Stream / Discipline',
+          'PCB Design Experience',
+          'Registration Status',
+          'Confirmation Email Status',
+          'Community Invitation Status',
+        ],
+        [
+          'reg-real-01',
+          '2026-12-10T10:00:00Z',
+          'real.learner@domain.in',
+          'Aarav Verma',
+          '9999999999',
+          'Noida, UP, India',
+          'Student',
+          'ECE',
+          'Beginner',
+          'REGISTERED',
+          'SENT',
+          'SENT',
+        ],
+        [
+          'REG-LEGACY-MIXED',
+          '2026-12-10T10:05:00Z',
+          'legacy.mixed@domain.in',
+          'Kavya Nair',
+          '9999999998',
+          'Kochi, KL, India',
+          'Engineer',
+          'EEE',
+          'Intermediate',
+          'REGISTERED',
+          'SENT',
+          'SENT',
+        ],
+        [
+          'TEST-001',
+          '2026-12-10T10:10:00Z',
+          'owner.real.addr@domain.in',
+          'Valid Looking Name',
+          '9999999997',
+          'Delhi, India',
+          'Student',
+          'ECE',
+          'Beginner',
+          'REGISTERED',
+          'SENT',
+          'SENT',
+        ],
+        [
+          'REG-TEST-EMAIL',
+          '2026-12-10T10:15:00Z',
+          'qa+test@domain.in',
+          'QA Account',
+          '9999999996',
+          'Delhi, India',
+          'Student',
+          'ECE',
+          'Beginner',
+          'REGISTERED',
+          'SENT',
+          'SENT',
+        ],
+        [
+          'REG-TEST-NAME',
+          '2026-12-10T10:20:00Z',
+          'someone@domain.in',
+          'Test User',
+          '9999999995',
+          'Delhi, India',
+          'Student',
+          'ECE',
+          'Beginner',
+          'REGISTERED',
+          'SENT',
+          'SENT',
+        ],
+        [
+          'REG-TEST-REMARK',
+          '2026-12-10T10:25:00Z',
+          'another@domain.in',
+          'Another Person',
+          '9999999994',
+          'Delhi, India',
+          'Student',
+          'ECE',
+          'Beginner',
+          'REGISTERED',
+          'SENT',
+          'SENT',
+        ],
+      ],
+      attendance: [
+        [
+          'Registration ID',
+          'Email Address',
+          'Full Name',
+          'Attendance Status',
+          'Join Time',
+          'Leave Time',
+          'Duration (Minutes)',
+          'Certificate Eligibility',
+          'Verified By',
+          'Remarks',
+        ],
+        [
+          'REG-REAL-01',
+          'real.learner@domain.in',
+          'Aarav Verma',
+          'PRESENT',
+          '17:00',
+          '17:45',
+          '45 Minutes',
+          'Verified Attendance',
+          'Er. Monu Prajapati',
+          'Verified attendee',
+        ],
+        [
+          'reg-legacy-mixed',
+          'legacy.mixed@domain.in',
+          'Kavya Nair',
+          'PRESENT',
+          '17:00',
+          '17:58',
+          58,
+          'Verified Attendance',
+          'Er. Monu Prajapati',
+          '',
+        ],
+        [
+          'TEST-001',
+          'owner.real.addr@domain.in',
+          'Valid Looking Name',
+          'PRESENT',
+          '17:00',
+          '18:00',
+          60,
+          'Verified Attendance',
+          'Er. Monu Prajapati',
+          '',
+        ],
+        [
+          'REG-TEST-EMAIL',
+          'qa+test@domain.in',
+          'QA Account',
+          'PRESENT',
+          '17:00',
+          '18:00',
+          60,
+          'Verified Attendance',
+          'Er. Monu Prajapati',
+          '',
+        ],
+        [
+          'REG-TEST-NAME',
+          'someone@domain.in',
+          'Test User',
+          'PRESENT',
+          '17:00',
+          '18:00',
+          60,
+          'Verified Attendance',
+          'Er. Monu Prajapati',
+          '',
+        ],
+        [
+          'REG-TEST-REMARK',
+          'another@domain.in',
+          'Another Person',
+          'PRESENT',
+          '17:00',
+          '18:00',
+          60,
+          'Verified Attendance',
+          'Er. Monu Prajapati',
+          'TEST RECORD - DO NOT ISSUE',
+        ],
+      ],
+      certificates: [
+        [
+          'Certificate ID',
+          'Registration ID',
+          'Participant Name',
+          'Email Address',
+          'Webinar Title',
+          'Issue Date',
+          'Certificate Status',
+          'PDF Link',
+          'Email Delivery Status',
+          'Email Sent At',
+          'Error Details',
+        ],
+        [
+          'EIH-PCB-20261221-0001',
+          'reg-legacy-mixed',
+          'Kavya Nair',
+          'legacy.mixed@domain.in',
+          'PCB Design & Simulation: From Fundamentals to Manufacturing',
+          '2026-12-21',
+          'ISSUED',
+          '',
+          'SENT',
+          '',
+          '',
+        ],
+      ],
+    });
+
+    const rt = await loadGasRuntime({
+      scriptProps: { EIH_LEGACY_ELIGIBILITY_VERIFIED: 'true' },
+      sheets: ownerSheets,
+    });
+
+    // Before webinar date finishes (20 Dec 2026 23:55 IST): must return empty
+    const sameDayRes = rt.credActionGetEligible_({
+      _referenceNow: '2026-12-20T23:55:00+05:30',
+    });
+    expect(sameDayRes.webinarFinished).toBe(false);
+    expect(sameDayRes.eligible).toEqual([]);
+
+    // After webinar calendar date passes (21 Dec 2026 00:05 IST): only REG-REAL-01 qualifies
+    const nextDayRes = rt.credActionGetEligible_({
+      _referenceNow: '2026-12-21T00:05:00+05:30',
+    });
+    expect(nextDayRes.success).toBe(true);
+    expect(nextDayRes.webinarFinished).toBe(true);
+    const eligible = nextDayRes.eligible as Array<Record<string, unknown>>;
+    expect(eligible).toHaveLength(1);
+    expect(eligible[0]).toMatchObject({
+      registrationId: 'reg-real-01',
+      credentialTitle: 'PCB Design & Simulation: From Fundamentals to Manufacturing',
+      participantName: 'Aarav Verma',
+      recipientEmail: 'real.learner@domain.in',
+      issueDate: '2026-12-21',
+      attendancePercent: 75,
+    });
+
+    // Invalid Duration unit (e.g. "60 hours") still fails closed
+    const badDurRt = await loadGasRuntime({
+      scriptProps: { EIH_LEGACY_ELIGIBILITY_VERIFIED: 'true' },
+      sheets: {
+        ...ownerSheets,
+        Settings: [
+          ['Webinar Name', 'PCB Design & Simulation: From Fundamentals to Manufacturing'],
+          ['Webinar Date', '20 December 2026'],
+          ['Time Zone', 'Asia/Kolkata'],
+          ['Duration', '60 hours'],
+          ['Attendance Minimum Percentage', 75],
+          ['Certificate System Status', 'ENABLED'],
+        ],
+      },
+    });
+    const badDurRes = badDurRt.credActionGetEligible_({
+      _referenceNow: '2026-12-21T09:00:00+05:30',
+    });
+    expect(badDurRes.eligible).toEqual([]);
+  });
+
+  it('validates Duration formats, explicit calendar dates, incidental "test" acceptance, Registration ID whitespace normalization, 75% boundary, and Certificates immutability', async () => {
+    const rt = await loadGasRuntime({
+      scriptProps: { EIH_LEGACY_ELIGIBILITY_VERIFIED: 'true' },
+      sheets: buildBaseSheets(),
+    });
+
+    // 1. Duration parsing ("60", "60 Minutes", "60 minute", "60 mins", "60 min", decimals) & strict rejections
+    expect(rt.credParseStrictPositiveNumber_(60)).toBe(60);
+    expect(rt.credParseStrictPositiveNumber_('60')).toBe(60);
+    expect(rt.credParseStrictPositiveNumber_('60 Minutes')).toBe(60);
+    expect(rt.credParseStrictPositiveNumber_('60 minute')).toBe(60);
+    expect(rt.credParseStrictPositiveNumber_('60 mins')).toBe(60);
+    expect(rt.credParseStrictPositiveNumber_('60 min')).toBe(60);
+    expect(rt.credParseStrictPositiveNumber_('60.5 Minutes')).toBe(60.5);
+    expect(rt.credParseStrictPositiveNumber_('45.25 min')).toBe(45.25);
+
+    expect(Number.isNaN(rt.credParseStrictPositiveNumber_('0'))).toBe(true);
+    expect(Number.isNaN(rt.credParseStrictPositiveNumber_('-10 mins'))).toBe(true);
+    expect(Number.isNaN(rt.credParseStrictPositiveNumber_('60 hours'))).toBe(true);
+    expect(Number.isNaN(rt.credParseStrictPositiveNumber_('60.'))).toBe(true);
+    expect(Number.isNaN(rt.credParseStrictPositiveNumber_('.5'))).toBe(true);
+    expect(Number.isNaN(rt.credParseStrictPositiveNumber_('sixty minutes'))).toBe(true);
+
+    expect(rt.credParseAttendedMinutes_(0)).toBe(0);
+    expect(rt.credParseAttendedMinutes_('45 Minutes')).toBe(45);
+    expect(rt.credParseAttendedMinutes_('45.5 mins')).toBe(45.5);
+    expect(Number.isNaN(rt.credParseAttendedMinutes_('45 hours'))).toBe(true);
+    expect(Number.isNaN(rt.credParseAttendedMinutes_('-5 min'))).toBe(true);
+    expect(Number.isNaN(rt.credParseAttendedMinutes_('invalid'))).toBe(true);
+
+    // 2. Explicit DD Month YYYY parsing, cross-realm Date normalization & strict rejection of invalid/ambiguous strings
+    expect(rt.credNormalizeWebinarDateStr_('20 December 2026', 'Asia/Kolkata')).toBe('2026-12-20');
+    expect(rt.credNormalizeWebinarDateStr_('5 January 2026', 'Asia/Kolkata')).toBe('2026-01-05');
+    expect(
+      rt.credNormalizeWebinarDateStr_(new Date('2026-12-20T00:00:00+05:30'), 'Asia/Kolkata')
+    ).toBe('2026-12-20');
+    expect(rt.credNormalizeWebinarDateStr_('31 February 2026', 'Asia/Kolkata')).toBe('');
+    expect(rt.credNormalizeWebinarDateStr_('2026-02-30', 'Asia/Kolkata')).toBe('');
+    expect(rt.credNormalizeWebinarDateStr_('01/02/2026', 'Asia/Kolkata')).toBe('');
+    expect(rt.credNormalizeWebinarDateStr_('20-12-2026', 'Asia/Kolkata')).toBe('');
+    expect(rt.credNormalizeWebinarDateStr_('ambiguous date', 'Asia/Kolkata')).toBe('');
+
+    // 3. Registration ID normalization helper
+    expect(rt.credNormalizeRegistrationId_('  reg-real-01  ')).toBe('REG-REAL-01');
+    expect(rt.credNormalizeRegistrationId_('reg   02')).toBe('REG 02');
+
+    // 4. End-to-end eligibility: incidental "test" acceptance, explicit TEST markers rejection,
+    //    case/whitespace Registration ID matching, 75% boundary, manual verification, and untouched 11-col Certificates
+    const certificatesBefore = [
+      [
+        'Certificate ID',
+        'Registration ID',
+        'Participant Name',
+        'Email Address',
+        'Webinar Title',
+        'Issue Date',
+        'Certificate Status',
+        'PDF Link',
+        'Email Delivery Status',
+        'Email Sent At',
+        'Error Details',
+      ],
+      [
+        'EIH-PCB-20261221-0009',
+        '  reg-issued-ws  ',
+        'Already Issued User',
+        'issued.ws@domain.in',
+        'PCB Design & Simulation: From Fundamentals to Manufacturing',
+        '2026-12-21',
+        'ISSUED',
+        '',
+        'SENT',
+        '',
+        '',
+      ],
+    ];
+    const certificatesSnapshot = JSON.parse(JSON.stringify(certificatesBefore));
+
+    const edgeSheets = buildBaseSheets({
+      settings: [
+        ['Webinar Name', 'PCB Design & Simulation: From Fundamentals to Manufacturing'],
+        ['Webinar Date', '20 December 2026'],
+        ['Time Zone', 'Asia/Kolkata'],
+        ['Duration', '60 mins'],
+        ['Attendance Minimum Percentage', 75],
+        ['Certificate System Status', 'ENABLED'],
+      ],
+      registrations: [
+        ['Registration ID', 'Email Address', 'Full Name', 'Registration Status'],
+        // Legitimate participant with incidental "test" substrings + whitespace/case mismatch in ID + exact 75% (45 mins)
+        ['  reg-incidental-01  ', 'protester.member@domain.in', 'Testimony Contest', 'REGISTERED'],
+        // Below 75% (44.9 / 60 = 74.83%) -> excluded
+        ['REG-BELOW-75', 'below75@domain.in', 'Below Boundary', 'REGISTERED'],
+        // Issued in Certificates with different case/whitespace -> excluded
+        ['REG-ISSUED-WS', 'issued.ws@domain.in', 'Already Issued User', 'REGISTERED'],
+        // Explicit TEST markers in each field -> all excluded
+        ['REG-TEST-VERIFIER', 'real1@domain.in', 'Real Name One', 'REGISTERED'],
+        ['  TEST   002 ', 'real2@domain.in', 'Real Name Two', 'REGISTERED'],
+        ['REG-REAL-03', 'test.qa@domain.in', 'Real Name Three', 'REGISTERED'],
+        ['REG-REAL-04', 'real4@domain.in', '  [TEST]   Candidate  ', 'REGISTERED'],
+        ['REG-REAL-05', 'real5@domain.in', 'Real Name Five', 'REGISTERED'],
+        // Invalid attendance unit -> excluded
+        ['REG-BAD-UNIT', 'badunit@domain.in', 'Bad Unit User', 'REGISTERED'],
+      ],
+      attendance: [
+        [
+          'Registration ID',
+          'Email Address',
+          'Full Name',
+          'Attendance Status',
+          'Join Time',
+          'Leave Time',
+          'Duration (Minutes)',
+          'Certificate Eligibility',
+          'Verified By',
+          'Remarks',
+        ],
+        [
+          'REG-INCIDENTAL-01',
+          'protester.member@domain.in',
+          'Testimony Contest',
+          'PRESENT',
+          '17:00',
+          '17:45',
+          '45 min',
+          'Verified Attendance',
+          'Er. Monu Prajapati',
+          'Attended latest PCB session',
+        ],
+        [
+          'REG-BELOW-75',
+          'below75@domain.in',
+          'Below Boundary',
+          'PRESENT',
+          '17:00',
+          '17:44',
+          44.9,
+          'Verified Attendance',
+          'Er. Monu Prajapati',
+          '',
+        ],
+        [
+          'REG-ISSUED-WS',
+          'issued.ws@domain.in',
+          'Already Issued User',
+          'PRESENT',
+          '17:00',
+          '17:55',
+          55,
+          'Verified Attendance',
+          'Er. Monu Prajapati',
+          '',
+        ],
+        [
+          'REG-TEST-VERIFIER',
+          'real1@domain.in',
+          'Real Name One',
+          'PRESENT',
+          '17:00',
+          '18:00',
+          60,
+          'Verified Attendance',
+          'TEST',
+          '',
+        ],
+        [
+          'TEST 002',
+          'real2@domain.in',
+          'Real Name Two',
+          'PRESENT',
+          '17:00',
+          '18:00',
+          60,
+          'Verified Attendance',
+          'Er. Monu Prajapati',
+          '',
+        ],
+        [
+          'REG-REAL-03',
+          'test.qa@domain.in',
+          'Real Name Three',
+          'PRESENT',
+          '17:00',
+          '18:00',
+          60,
+          'Verified Attendance',
+          'Er. Monu Prajapati',
+          '',
+        ],
+        [
+          'REG-REAL-04',
+          'real4@domain.in',
+          '[TEST] Candidate',
+          'PRESENT',
+          '17:00',
+          '18:00',
+          60,
+          'Verified Attendance',
+          'Er. Monu Prajapati',
+          '',
+        ],
+        [
+          'REG-REAL-05',
+          'real5@domain.in',
+          'Real Name Five',
+          'PRESENT',
+          '17:00',
+          '18:00',
+          60,
+          'Verified Attendance',
+          'Er. Monu Prajapati',
+          '  test   record  ',
+        ],
+        [
+          'REG-BAD-UNIT',
+          'badunit@domain.in',
+          'Bad Unit User',
+          'PRESENT',
+          '17:00',
+          '18:00',
+          '1 hour',
+          'Verified Attendance',
+          'Er. Monu Prajapati',
+          '',
+        ],
+      ],
+      certificates: certificatesBefore,
+    });
+
+    const edgeRt = await loadGasRuntime({
+      scriptProps: { EIH_LEGACY_ELIGIBILITY_VERIFIED: 'true' },
+      sheets: edgeSheets,
+    });
+    const edgeRes = edgeRt.credActionGetEligible_({
+      _referenceNow: '2026-12-21T09:00:00+05:30',
+    });
+    const edgeEligible = edgeRes.eligible as Array<Record<string, unknown>>;
+    expect(edgeEligible).toHaveLength(1);
+    expect(edgeEligible[0]).toMatchObject({
+      registrationId: 'reg-incidental-01',
+      participantName: 'Testimony Contest',
+      recipientEmail: 'protester.member@domain.in',
+      attendancePercent: 75,
+    });
+
+    // Legacy 11-column Certificates sheet remains completely untouched
+    expect(edgeSheets.Certificates).toEqual(certificatesSnapshot);
+  });
+
+  it('enforces fail-closed template routing across WEBINAR, non-WEBINAR, missing config, invalid keys, and unauthorized IDs', async () => {
+    const NEUTRAL_ID = '1NeutralValidTemplateCopyIdForTest123456';
+    const COURSE_ID = '1CourseSpecificTemplateCopyIdForTest1234';
+
+    // 1. Missing non-webinar template configuration fails closed BEFORE touching DriveApp
+    const unconfiguredRt = await loadGasRuntime({
+      scriptProps: {},
+      sheets: buildBaseSheets(),
+    });
+    expect(unconfiguredRt.credResolveRenderTemplate_('WEBINAR', undefined)).toEqual({
+      ok: true,
+      templateId: '1wNYGX7iXWaovQTarK_kwkbO8OJBDZrCMLf69O-MEFxM',
+      templateKey: 'WEBINAR',
+    });
+    expect(unconfiguredRt.credResolveRenderTemplate_('WEBINAR', '  webinar ')).toEqual({
+      ok: true,
+      templateId: '1wNYGX7iXWaovQTarK_kwkbO8OJBDZrCMLf69O-MEFxM',
+      templateKey: 'WEBINAR',
+    });
+    for (const cat of ['COURSE', 'INTERNSHIP', 'WORKSHOP', 'TRAINING', 'ACHIEVEMENT', 'OTHER']) {
+      const res = unconfiguredRt.credResolveRenderTemplate_(cat, cat);
+      expect(res.ok).toBe(false);
+      expect(res.code).toBe('TEMPLATE_NOT_CONFIGURED');
+
+      const renderRes = unconfiguredRt.credActionRenderPdf_({
+        certificateId: 'EIH-CRED-2026-TMPL01',
+        qrPngBase64: 'ZmFrZQ==',
+        templateKey: cat,
+        fields: { category: cat, participantName: 'Test', credentialTitle: 'Course' },
+      });
+      expect(renderRes.success).toBe(false);
+      expect(renderRes.code).toBe('TEMPLATE_NOT_CONFIGURED');
+    }
+
+    // 2. Non-WEBINAR routing with EIH_NEUTRAL_TEMPLATE_ID & EIH_TEMPLATE_ID_<KEY>
+    const configuredRt = await loadGasRuntime({
+      scriptProps: {
+        EIH_NEUTRAL_TEMPLATE_ID: NEUTRAL_ID,
+        EIH_TEMPLATE_ID_COURSE: COURSE_ID,
+        EIH_TEMPLATE_ID_WEBINAR_PRO: '1WebinarCustomTemplateCopyIdForTest1234',
+      },
+      sheets: buildBaseSheets(),
+    });
+    expect(configuredRt.credResolveRenderTemplate_('COURSE', 'course')).toEqual({
+      ok: true,
+      templateId: COURSE_ID,
+      templateKey: 'COURSE',
+    });
+    expect(configuredRt.credResolveRenderTemplate_('INTERNSHIP', undefined)).toEqual({
+      ok: true,
+      templateId: NEUTRAL_ID,
+      templateKey: 'INTERNSHIP',
+    });
+    expect(configuredRt.credResolveRenderTemplate_('WORKSHOP', 'general')).toEqual({
+      ok: true,
+      templateId: NEUTRAL_ID,
+      templateKey: 'GENERAL',
+    });
+    expect(configuredRt.credResolveRenderTemplate_('WEBINAR', 'webinar_pro')).toEqual({
+      ok: true,
+      templateId: '1WebinarCustomTemplateCopyIdForTest1234',
+      templateKey: 'WEBINAR_PRO',
+    });
+    // Explicit custom key without configured Script Property must NOT silently fall back to neutral
+    expect(configuredRt.credResolveRenderTemplate_('COURSE', 'COURSE_V2').code).toBe(
+      'TEMPLATE_NOT_CONFIGURED'
+    );
+    expect(configuredRt.credResolveRenderTemplate_('WEBINAR', 'WEBINAR_MISSING').code).toBe(
+      'TEMPLATE_NOT_CONFIGURED'
+    );
+
+    // 3. Invalid templateKey formats & categories fail closed
+    expect(configuredRt.credResolveRenderTemplate_('COURSE', '../etc/passwd').code).toBe(
+      'INVALID_TEMPLATE_KEY'
+    );
+    expect(configuredRt.credResolveRenderTemplate_('COURSE', 'BAD KEY!').code).toBe(
+      'INVALID_TEMPLATE_KEY'
+    );
+    expect(configuredRt.credResolveRenderTemplate_('COURSE', 12345).code).toBe(
+      'INVALID_TEMPLATE_KEY'
+    );
+    expect(configuredRt.credResolveRenderTemplate_('UNKNOWN_CAT', 'COURSE').code).toBe(
+      'INVALID_TEMPLATE_KEY'
+    );
+
+    // 4. Unauthorized template IDs: WEBINAR key for COURSE, master ID, webinar template ID for non-webinar, malformed ID
+    expect(configuredRt.credResolveRenderTemplate_('COURSE', 'WEBINAR').code).toBe(
+      'UNAUTHORIZED_TEMPLATE_ID'
+    );
+    const masterLeakRt = await loadGasRuntime({
+      scriptProps: {
+        EIH_NEUTRAL_TEMPLATE_ID: '1EeSEfxPUnXan0rrcBUX9nyzPRbozFLvr0k5tVn6g1sw',
+      },
+      sheets: buildBaseSheets(),
+    });
+    expect(masterLeakRt.credResolveRenderTemplate_('COURSE', 'COURSE').code).toBe(
+      'UNAUTHORIZED_TEMPLATE_ID'
+    );
+    const webinarLeakRt = await loadGasRuntime({
+      scriptProps: {
+        EIH_NEUTRAL_TEMPLATE_ID: '1wNYGX7iXWaovQTarK_kwkbO8OJBDZrCMLf69O-MEFxM',
+        EIH_TEMPLATE_ID_WORKSHOP: 'too-short',
+      },
+      sheets: buildBaseSheets(),
+    });
+    expect(webinarLeakRt.credResolveRenderTemplate_('COURSE', 'COURSE').code).toBe(
+      'UNAUTHORIZED_TEMPLATE_ID'
+    );
+    expect(webinarLeakRt.credResolveRenderTemplate_('WORKSHOP', 'WORKSHOP').code).toBe(
+      'UNAUTHORIZED_TEMPLATE_ID'
+    );
+
+    // 5. Node.js issueUniversalCredential propagates TEMPLATE_NOT_CONFIGURED cleanly
+    vi.stubEnv('GAS_CERT_VERIFY_SECRET', 'test-server-secret-value');
+    vi.stubEnv(
+      'GAS_CERT_VERIFY_URL',
+      'https://script.google.com/macros/s/AKfycbz-test-deployment/exec'
+    );
+    const markPayloads: Array<Record<string, unknown>> = [];
+    global.fetch = vi.fn(async (_url, init) => {
+      const parsed = JSON.parse(String(init?.body || '{}')) as Record<string, unknown>;
+      if (parsed.action === 'reserveCredential') {
+        return new Response(
+          JSON.stringify({
+            success: true,
+            outcome: 'CREATED',
+            certificateId: 'EIH-CRED-2026-TMPL99',
+            status: 'VALID',
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      if (parsed.action === 'renderPdf') {
+        return new Response(
+          JSON.stringify({
+            success: false,
+            code: 'TEMPLATE_NOT_CONFIGURED',
+            message: 'Category-neutral template not configured.',
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      if (parsed.action === 'markDeliveryStatus') {
+        markPayloads.push(parsed);
+      }
+      return new Response(JSON.stringify({ success: true }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }) as typeof fetch;
+
+    const nodeResult = await issueUniversalCredential({
+      eventId: 'COURSE-TMPL-TEST-1',
+      category: 'COURSE',
+      credentialTitle: 'Embedded C Course',
+      participantName: 'Aarav Verma',
+      recipientEmail: 'aarav@domain.in',
+      issueDate: '2026-12-14',
+    });
+    expect(nodeResult.ok).toBe(false);
+    expect(nodeResult.outcome).toBe('PDF_FAILED');
+    expect(nodeResult.message).toContain('EIH_NEUTRAL_TEMPLATE_ID');
+    expect(markPayloads[0]?.errorCode).toBe('TEMPLATE_NOT_CONFIGURED');
+
+    // 6. credResolveQrPlacement_ supports EIH_NEUTRAL_QR_OBJECT_ID and fails closed if missing
+    const neutralQrSlide = {
+      pageElements: [
+        {
+          objectId: 'SLIDES_NEUTRAL_QR_99',
+          image: {},
+          title: 'QR Verification',
+          size: { width: { magnitude: 1270000 }, height: { magnitude: 1270000 } },
+          transform: { scaleX: 1, scaleY: 1, translateX: 2540000, translateY: 3810000 },
+        },
+      ],
+    };
+    const neutralQrRt = await loadGasRuntime({
+      scriptProps: {
+        EIH_QR_OBJECT_ID: 'SLIDES_API646199838_0',
+        EIH_NEUTRAL_QR_OBJECT_ID: 'SLIDES_NEUTRAL_QR_99',
+      },
+      sheets: buildBaseSheets(),
+    });
+    expect(neutralQrRt.credResolveQrPlacement_(neutralQrSlide, true)).toMatchObject({
+      ok: true,
+      objectId: 'SLIDES_NEUTRAL_QR_99',
+    });
+    expect(neutralQrRt.credResolveQrPlacement_(neutralQrSlide, false)).toMatchObject({
+      ok: false,
+      code: 'QR_PLACEHOLDER_NOT_FOUND',
+    });
+  });
+
+  it('loads backup/Code.gs and CredentialPlatform.gs together with zero collisions, routes all 8 actions + legacy EIH-PCB verify, and matches Code.gs attendance math', async () => {
+    const vm = await import('node:vm');
+    const nodeCrypto = await import('node:crypto');
+    const codeGsSource = fs.readFileSync(
+      path.resolve(process.cwd(), 'apps-script/credential-platform/backup/Code.gs'),
+      'utf8'
+    );
+    const credGsSource = fs.readFileSync(
+      path.resolve(process.cwd(), 'apps-script/credential-platform/CredentialPlatform.gs'),
+      'utf8'
+    );
+
+    // 1. Verify zero duplicate global function declarations
+    const codeFns = Array.from(codeGsSource.matchAll(/^\s*function\s+([A-Za-z0-9_$]+)\s*\(/gm)).map(
+      (m) => m[1]
+    );
+    const credFns = Array.from(credGsSource.matchAll(/^\s*function\s+([A-Za-z0-9_$]+)\s*\(/gm)).map(
+      (m) => m[1]
+    );
+    expect(codeFns.filter((fn) => credFns.includes(fn))).toEqual([]);
+    expect(codeFns).toContain('doPost');
+    expect(codeFns).toContain('legacyCertificateVerifyDoPost_');
+    expect(credFns).not.toContain('doPost');
+    expect(credFns).not.toContain('doGet');
+
+    // 2. Load both files together in a single Apps Script V8 VM context and test live routing
+    const sheetsData: Record<string, unknown[][]> = {
+      ...buildBaseSheets({
+        settings: [
+          ['Webinar Name', 'PCB Design & Simulation: From Fundamentals to Manufacturing'],
+          ['Webinar Date', '20 December 2026'],
+          ['Time Zone', 'Asia/Kolkata'],
+          ['Duration', 60.8],
+          ['Attendance Minimum Percentage', 75],
+          ['Certificate System Status', 'ENABLED'],
+        ],
+        registrations: [
+          ['Registration ID', 'Email Address', 'Full Name', 'Registration Status'],
+          ['REG-FLOAT-75', 'float75@domain.in', 'Float Exact', 'REGISTERED'],
+          ['REG-OVER-DUR', 'over@domain.in', 'Over Duration', 'REGISTERED'],
+        ],
+        attendance: [
+          [
+            'Registration ID',
+            'Email Address',
+            'Full Name',
+            'Attendance Status',
+            'Join Time',
+            'Leave Time',
+            'Duration (Minutes)',
+            'Certificate Eligibility',
+            'Verified By',
+            'Remarks',
+          ],
+          [
+            'REG-FLOAT-75',
+            'float75@domain.in',
+            'Float Exact',
+            'PRESENT',
+            '17:00',
+            '17:46',
+            45.6, // (45.6 / 60.8) * 100 === 74.99999999999999 in IEEE-754 -> must pass with 1e-9 epsilon
+            'Verified Attendance',
+            'Er. Monu Prajapati',
+            '',
+          ],
+          [
+            'REG-OVER-DUR',
+            'over@domain.in',
+            'Over Duration',
+            'PRESENT',
+            '17:00',
+            '18:10',
+            65, // > 60.8 total -> blocked like Code.gs calculateCertificateAttendance_
+            'Verified Attendance',
+            'Er. Monu Prajapati',
+            '',
+          ],
+        ],
+        certificates: [
+          [
+            'Certificate ID',
+            'Registration ID',
+            'Participant Name',
+            'Email Address',
+            'Webinar Title',
+            'Issue Date',
+            'Certificate Status',
+            'PDF Link',
+            'Email Delivery Status',
+            'Email Sent At',
+            'Error Details',
+          ],
+          [
+            'EIH-PCB-20261212-0001',
+            'REG-LEGACY-1',
+            'Legacy Learner',
+            'legacy@domain.in',
+            'PCB Design & DFM',
+            '2026-12-12',
+            'ISSUED',
+            'https://drive.google.com/file/d/fake/view',
+            'SENT',
+            '2026-12-12',
+            '',
+          ],
+        ],
+      }),
+      CredentialRegistry: [
+        [
+          'certificateId',
+          'tokenHash',
+          'sourceKeyHash',
+          'category',
+          'credentialTitle',
+          'participantName',
+          'issueDate',
+          'status',
+          'deliveryState',
+          'issuerName',
+          'createdAt',
+          'updatedAt',
+          'revokedAt',
+          'revocationReason',
+        ],
+      ],
+    };
+
+    const makeSheet = (name: string, rows: unknown[][]) => ({
+      getName: () => name,
+      getLastRow: () => rows.length,
+      getLastColumn: () => (rows[0] ? rows[0].length : 0),
+      getDataRange: () => ({ getValues: () => rows.map((r) => [...r]) }),
+      getRange: (row: number, col: number, numRows: number, numCols: number) => ({
+        getValues: () =>
+          rows.slice(row - 1, row - 1 + numRows).map((r) => r.slice(col - 1, col - 1 + numCols)),
+      }),
+      appendRow: (row: unknown[]) => rows.push(row),
+    });
+
+    const propsMap: Record<string, string> = {
+      EIH_CERT_VERIFY_SECRET: 'combined-test-secret-999',
+      EIH_LEGACY_ELIGIBILITY_VERIFIED: 'true',
+    };
+
+    const sandbox: Record<string, unknown> = {
+      console,
+      Logger: { log: () => undefined },
+      SpreadsheetApp: {
+        openById: () => ({
+          getSheetByName: (name: string) =>
+            sheetsData[name] ? makeSheet(name, sheetsData[name]) : null,
+        }),
+        flush: () => undefined,
+      },
+      PropertiesService: {
+        getScriptProperties: () => ({
+          getProperty: (k: string) => (k in propsMap ? propsMap[k] : null),
+          setProperty: (k: string, v: string) => {
+            propsMap[k] = String(v);
+          },
+        }),
+      },
+      LockService: {
+        getScriptLock: () => ({
+          waitLock: () => undefined,
+          tryLock: () => true,
+          releaseLock: () => undefined,
+        }),
+      },
+      Utilities: {
+        DigestAlgorithm: { SHA_256: 'SHA_256' },
+        Charset: { UTF_8: 'UTF_8' },
+        computeDigest: (_alg: string, input: string) => {
+          const buf = nodeCrypto.createHash('sha256').update(String(input), 'utf8').digest();
+          return Array.from(buf).map((b) => (b > 127 ? b - 256 : b));
+        },
+        formatDate: (date: Date, timeZone: string, format: string) => {
+          if (format === 'yyyy-MM-dd') {
+            return new Intl.DateTimeFormat('en-CA', {
+              timeZone: timeZone || 'Asia/Kolkata',
+              year: 'numeric',
+              month: '2-digit',
+              day: '2-digit',
+            }).format(date);
+          }
+          return date.toISOString();
+        },
+      },
+      Session: { getScriptTimeZone: () => 'Asia/Kolkata' },
+      ContentService: {
+        MimeType: { JSON: 'application/json' },
+        createTextOutput: (txt: string) => ({
+          _txt: txt,
+          setMimeType: () => ({ getContent: () => txt }),
+        }),
+      },
+    };
+
+    vm.createContext(sandbox);
+    vm.runInContext(codeGsSource, sandbox);
+    vm.runInContext(credGsSource, sandbox);
+
+    const doPost = sandbox.doPost as (e: unknown) => { getContent: () => string };
+
+    // A. Route legacy EIH-PCB verification via Code.gs doPost -> legacyCertificateVerifyDoPost_
+    const legacyRes = JSON.parse(
+      doPost({
+        postData: {
+          contents: JSON.stringify({
+            token: 'combined-test-secret-999',
+            certificateId: 'EIH-PCB-20261212-0001',
+          }),
+        },
+      }).getContent()
+    );
+    expect(legacyRes).toMatchObject({
+      success: true,
+      valid: true,
+      status: 'VALID',
+      certificateId: 'EIH-PCB-20261212-0001',
+      participantName: 'Legacy Learner',
+      webinarTitle: 'PCB Design & DFM',
+      issueDate: '2026-12-12',
+    });
+
+    // B. Route Universal Credential Platform actions via Code.gs doPost -> credHandleDoPost_
+    const listRes = JSON.parse(
+      doPost({
+        postData: {
+          contents: JSON.stringify({
+            token: 'combined-test-secret-999',
+            action: 'listCredentials',
+            limit: 5,
+          }),
+        },
+      }).getContent()
+    );
+    expect(listRes).toEqual({ success: true, initialized: true, credentials: [] });
+
+    // C. Verify float epsilon (45.6 / 60.8 = 75%) and attended > total rejection
+    const eligRes = (
+      sandbox.credActionGetEligible_ as (p: Record<string, unknown>) => Record<string, unknown>
+    )({ _referenceNow: '2026-12-21T09:00:00+05:30' });
+    const eligibleList = eligRes.eligible as Array<Record<string, unknown>>;
+    expect(eligibleList).toHaveLength(1);
+    expect(eligibleList[0].registrationId).toBe('REG-FLOAT-75');
+    expect(eligibleList[0].attendancePercent).toBe(75);
+  });
+
+  it('validates all 7 credential category routes, inspects neutral templates for leftover WEBINAR artwork/missing IDs, and fails closed in renderPdf', async () => {
+    const NEUTRAL_ID = '1NeutralValidTemplateCopyIdForTest123456';
+    const ALL_NON_WEBINAR = [
+      'COURSE',
+      'INTERNSHIP',
+      'WORKSHOP',
+      'TRAINING',
+      'ACHIEVEMENT',
+      'OTHER',
+    ] as const;
+
+    // 1. All 7 category routes: WEBINAR uses approved template; all 6 non-WEBINAR fail closed when unconfigured and route when configured
+    const configuredRt = await loadGasRuntime({
+      scriptProps: {
+        EIH_NEUTRAL_TEMPLATE_ID: NEUTRAL_ID,
+      },
+      sheets: buildBaseSheets(),
+    });
+    expect(configuredRt.credResolveRenderTemplate_('WEBINAR', undefined)).toEqual({
+      ok: true,
+      templateId: '1wNYGX7iXWaovQTarK_kwkbO8OJBDZrCMLf69O-MEFxM',
+      templateKey: 'WEBINAR',
+    });
+    for (const cat of ALL_NON_WEBINAR) {
+      expect(configuredRt.credResolveRenderTemplate_(cat, undefined)).toEqual({
+        ok: true,
+        templateId: NEUTRAL_ID,
+        templateKey: cat,
+      });
+      expect(configuredRt.credResolveRenderTemplate_(cat, 'WEBINAR').code).toBe(
+        'UNAUTHORIZED_TEMPLATE_ID'
+      );
+    }
+
+    // 2. inspectNeutralTemplateElements detects static WEBINAR artwork leaks & missing dynamic IDs, and passes when clean
+    const makeShape = (objectId: string, text: string) => ({
+      objectId,
+      shape: {
+        text: { textElements: [{ textRun: { content: text } }] },
+      },
+    });
+    const qrImg = {
+      objectId: 'SLIDES_NEUTRAL_QR_01',
+      image: {},
+      title: 'QR Verification',
+      size: { width: { magnitude: 1270000 }, height: { magnitude: 1270000 } },
+      transform: { scaleX: 1, scaleY: 1, translateX: 2540000, translateY: 3810000 },
+    };
+
+    const leakySlides = [
+      makeShape('p1_i51', 'Participant Name'),
+      makeShape('p1_i53', 'Program Title'),
+      makeShape('p1_i44', 'EIH-CRED-2026-0001'),
+      makeShape('p1_i22', '2026-12-14'),
+      makeShape('static_badge', 'WEBINAR'),
+      makeShape('static_footer', 'Awarded for VERIFIED ATTENDANCE'),
+      qrImg,
+    ];
+    const leakyRt = await loadGasRuntime({
+      scriptProps: { EIH_NEUTRAL_TEMPLATE_ID: NEUTRAL_ID },
+      sheets: buildBaseSheets(),
+      extraSandbox: {
+        Slides: {
+          Presentations: {
+            get: () => ({ slides: [{ objectId: 'p1', pageElements: leakySlides }] }),
+          },
+        },
+      },
+    });
+    const leakyInspection = leakyRt.inspectNeutralTemplateElements();
+    const leakyValidation = leakyInspection.validation as Record<string, unknown>;
+    expect(leakyValidation.ready).toBe(false);
+    expect(leakyValidation.missingRequiredShapeIds).toEqual([]);
+    expect((leakyValidation.staticWebinarTextLeaks as unknown[]).length).toBe(2);
+
+    const cleanSlides = [
+      makeShape('p1_i51', 'Participant Name'),
+      makeShape('p1_i53', 'Program Title'),
+      makeShape('p1_i54', '14 December 2026'),
+      makeShape('p1_i44', 'EIH-CRED-2026-0001'),
+      makeShape('p1_i22', '2026-12-14'),
+      makeShape('static_badge', 'CERTIFICATE OF ACHIEVEMENT'),
+      makeShape('static_footer', 'Issued upon verified program completion.'),
+      qrImg,
+    ];
+    let trashedCount = 0;
+    const cleanRt = await loadGasRuntime({
+      scriptProps: { EIH_NEUTRAL_TEMPLATE_ID: NEUTRAL_ID },
+      sheets: buildBaseSheets(),
+      extraSandbox: {
+        Slides: {
+          Presentations: {
+            get: () => ({ slides: [{ objectId: 'p1', pageElements: cleanSlides }] }),
+          },
+        },
+      },
+    });
+    const cleanInspection = cleanRt.inspectNeutralTemplateElements();
+    const cleanValidation = cleanInspection.validation as Record<string, unknown>;
+    expect(cleanValidation.ready).toBe(true);
+    expect(cleanValidation.optionalAttendanceShapePresent).toBe(false);
+    expect(cleanValidation.staticWebinarTextLeaks).toEqual([]);
+
+    // 3. credActionRenderPdf_ fails closed with TEMPLATE_WEBINAR_ARTWORK_DETECTED or TEMPLATE_FIELDS_MISSING and trashes temp copy
+    const failArtworkRt = await loadGasRuntime({
+      scriptProps: { EIH_NEUTRAL_TEMPLATE_ID: NEUTRAL_ID },
+      sheets: buildBaseSheets(),
+      extraSandbox: {
+        DriveApp: {
+          getFileById: () => ({
+            makeCopy: () => ({
+              getId: () => 'temp-copy-id-1',
+            }),
+            setTrashed: (flag: boolean) => {
+              if (flag) trashedCount += 1;
+            },
+          }),
+        },
+        Slides: {
+          Presentations: {
+            get: () => ({ slides: [{ objectId: 'p1', pageElements: leakySlides }] }),
+          },
+        },
+      },
+    });
+    const artworkRes = failArtworkRt.credActionRenderPdf_({
+      certificateId: 'EIH-CRED-2026-ARTWK1',
+      qrPngBase64: 'ZmFrZQ==',
+      fields: { category: 'COURSE', participantName: 'Test', credentialTitle: 'PCB Course' },
+    });
+    expect(artworkRes.success).toBe(false);
+    expect(artworkRes.code).toBe('TEMPLATE_WEBINAR_ARTWORK_DETECTED');
+    expect(trashedCount).toBe(1);
+
+    const missingFieldsRt = await loadGasRuntime({
+      scriptProps: { EIH_NEUTRAL_TEMPLATE_ID: NEUTRAL_ID },
+      sheets: buildBaseSheets(),
+      extraSandbox: {
+        DriveApp: {
+          getFileById: () => ({
+            makeCopy: () => ({
+              getId: () => 'temp-copy-id-2',
+            }),
+            setTrashed: (flag: boolean) => {
+              if (flag) trashedCount += 1;
+            },
+          }),
+        },
+        Slides: {
+          Presentations: {
+            get: () => ({
+              slides: [{ objectId: 'p1', pageElements: [makeShape('p1_i53', 'Title Only'), qrImg] }],
+            }),
+          },
+        },
+      },
+    });
+    const missingFieldsRes = missingFieldsRt.credActionRenderPdf_({
+      certificateId: 'EIH-CRED-2026-MISF01',
+      qrPngBase64: 'ZmFrZQ==',
+      fields: { category: 'COURSE', participantName: 'Test', credentialTitle: 'PCB Course' },
+    });
+    expect(missingFieldsRes.success).toBe(false);
+    expect(missingFieldsRes.code).toBe('TEMPLATE_FIELDS_MISSING');
+    expect(trashedCount).toBe(2);
+
+    // 4. Node issueUniversalCredential maps TEMPLATE_WEBINAR_ARTWORK_DETECTED and TEMPLATE_FIELDS_MISSING cleanly
+    vi.stubEnv('GAS_CERT_VERIFY_SECRET', 'test-server-secret-value');
+    vi.stubEnv(
+      'GAS_CERT_VERIFY_URL',
+      'https://script.google.com/macros/s/AKfycbz-test-deployment/exec'
+    );
+    for (const errCode of ['TEMPLATE_WEBINAR_ARTWORK_DETECTED', 'TEMPLATE_FIELDS_MISSING']) {
+      const recordedAuditCodes: string[] = [];
+      global.fetch = vi.fn(async (_url, init) => {
+        const body = JSON.parse(String(init?.body || '{}')) as Record<string, unknown>;
+        if (body.action === 'reserveCredential') {
+          return new Response(
+            JSON.stringify({
+              success: true,
+              outcome: 'CREATED',
+              certificateId: 'EIH-CRED-2026-NODE99',
+              status: 'VALID',
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+          );
+        }
+        if (body.action === 'renderPdf') {
+          return new Response(
+            JSON.stringify({ success: false, code: errCode, message: 'Failed cleanly.' }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+          );
+        }
+        if (body.action === 'markDeliveryStatus') {
+          recordedAuditCodes.push(String(body.errorCode || ''));
+        }
+        return new Response(JSON.stringify({ success: true }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }) as typeof fetch;
+
+      const issueRes = await issueUniversalCredential({
+        eventId: 'COURSE-GUARD-1',
+        category: 'COURSE',
+        credentialTitle: 'Embedded C Course',
+        participantName: 'Aarav Verma',
+        recipientEmail: 'aarav@domain.in',
+        issueDate: '2026-12-14',
+      });
+      expect(issueRes.ok).toBe(false);
+      expect(issueRes.outcome).toBe('PDF_FAILED');
+      expect(recordedAuditCodes[0]).toBe(errCode);
+    }
+  });
+
+  it('keeps placeholder Resend API keys fail-closed and completes controlled owner email E2E with PDF attachment and SENT mark when mocked active', async () => {
+    vi.stubEnv('GAS_CERT_VERIFY_SECRET', 'test-server-secret-value');
+    vi.stubEnv(
+      'GAS_CERT_VERIFY_URL',
+      'https://script.google.com/macros/s/AKfycbz-test-deployment/exec'
+    );
+
+    const samplePayload = {
+      to: 'eihouseindia@gmail.com',
+      credential: {
+        success: true,
+        valid: true,
+        status: 'VALID' as const,
+        certificateId: 'EIH-CRED-2026-MAIL01',
+        category: 'COURSE' as const,
+        credentialTitle: 'Controlled Email Test Course',
+        webinarTitle: null,
+        participantName: 'Owner Test Learner',
+        issueDate: '2026-12-14',
+        issuerName: 'Engineering Innovation House (EI House)',
+      },
+      credentialUrl: 'https://eihouseindia.in/credentials/abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG',
+      pdfBuffer: Buffer.from('%PDF-1.4\n', 'utf8'),
+      pdfFileName: 'EIH-CRED-2026-MAIL01.pdf',
+    };
+
+    // Placeholder key must NOT send email
+    vi.stubEnv('RESEND_API_KEY', 're_YOUR_RESEND_API_KEY');
+    vi.stubEnv('RESEND_API_MAIN', '');
+    vi.stubEnv('EMAIL_PROVIDER_API_KEY', '');
+    const placeholderRes = await credentialEmail.sendCredentialIssuedEmail(samplePayload);
+    expect(placeholderRes).toMatchObject({ sent: false, provider: 'unconfigured' });
+
+    // Controlled full issuance E2E with mocked pre-email check + owner email dispatch + SENT status update
+    const emailSpy = vi
+      .spyOn(credentialEmail, 'sendCredentialIssuedEmail')
+      .mockResolvedValueOnce({ sent: true, provider: 'resend', id: 're_mock_owner_001' });
+
+    const gasActions: Array<Record<string, unknown>> = [];
+    global.fetch = vi.fn(async (_url, init) => {
+      const parsed = JSON.parse(String(init?.body || '{}')) as Record<string, unknown>;
+      gasActions.push(parsed);
+      if (parsed.action === 'reserveCredential') {
+        return new Response(
+          JSON.stringify({
+            success: true,
+            outcome: 'CREATED',
+            certificateId: 'EIH-CRED-2026-MAIL02',
+            status: 'VALID',
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      if (parsed.action === 'renderPdf') {
+        return new Response(
+          JSON.stringify({
+            success: true,
+            pdfBase64: Buffer.from('%PDF-1.4\nMockPdf').toString('base64'),
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      if (parsed.action === 'checkCredentialStatus') {
+        return new Response(
+          JSON.stringify({
+            success: true,
+            certificateId: 'EIH-CRED-2026-MAIL02',
+            status: 'VALID',
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      if (parsed.action === 'markDeliveryStatus') {
+        return new Response(JSON.stringify({ success: true }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      return new Response(JSON.stringify({ success: false }), { status: 400 });
+    }) as typeof fetch;
+
+    const e2eResult = await issueUniversalCredential({
+      eventId: 'OWNER-EMAIL-E2E-1',
+      category: 'COURSE',
+      credentialTitle: 'Controlled Email Verification Course',
+      participantName: 'Owner Test Learner',
+      recipientEmail: 'eihouseindia@gmail.com',
+      issueDate: '2026-12-14',
+    });
+
+    expect(e2eResult.ok).toBe(true);
+    expect(e2eResult.outcome).toBe('ISSUED');
+    expect(emailSpy).toHaveBeenCalledTimes(1);
+    const emailArg = emailSpy.mock.calls[0]?.[0];
+    expect(emailArg?.to).toBe('eihouseindia@gmail.com');
+    expect(emailArg?.pdfFileName).toBe('EIH-CRED-2026-MAIL02.pdf');
+    expect(emailArg?.credentialUrl).toMatch(/^https:\/\/eihouseindia\.in\/credentials\/[A-Za-z0-9_-]{43}$/);
+    expect(gasActions.map((a) => a.action)).toEqual([
+      'reserveCredential',
+      'renderPdf',
+      'checkCredentialStatus',
+      'markDeliveryStatus',
+    ]);
+    expect(gasActions[3]).toMatchObject({
+      action: 'markDeliveryStatus',
+      certificateId: 'EIH-CRED-2026-MAIL02',
+      deliveryState: 'SENT',
+    });
+
+    // Placeholder RESEND_API_MAIN must not shadow a real RESEND_API_KEY
+    vi.stubEnv('EMAIL_PROVIDER_API_KEY', '');
+    vi.stubEnv('RESEND_API_MAIN', 're_YOUR_RESEND_API_KEY');
+    vi.stubEnv('RESEND_API_KEY', 're_live_mock_non_placeholder_key');
+    global.fetch = vi.fn(async () =>
+      new Response(JSON.stringify({ id: 're_mock_fallback_1' }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    ) as typeof fetch;
+    const fallbackSendRes = await credentialEmail.sendCredentialIssuedEmail(samplePayload);
+    expect(fallbackSendRes).toMatchObject({
+      sent: true,
+      provider: 'resend',
+      id: 're_mock_fallback_1',
+    });
+  });
+
+  it('rejects placeholder FIREBASE_PRIVATE_KEY in isFirebaseAdminConfigured while keeping admin routes fail-closed', () => {
+    vi.stubEnv('FIREBASE_SERVICE_ACCOUNT_KEY', '');
+    vi.stubEnv('FIREBASE_PROJECT_ID', 'eihouseindia');
+    vi.stubEnv('FIREBASE_CLIENT_EMAIL', 'firebase-adminsdk@eihouseindia.iam.gserviceaccount.com');
+    vi.stubEnv(
+      'FIREBASE_PRIVATE_KEY',
+      '-----BEGIN PRIVATE KEY-----\nYOUR_PRIVATE_KEY_HERE\n-----END PRIVATE KEY-----\n'
+    );
+    expect(isFirebaseAdminConfigured()).toBe(false);
+
+    vi.stubEnv(
+      'FIREBASE_PRIVATE_KEY',
+      '-----BEGIN PRIVATE KEY-----\nMIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQTestMockKeyMaterial\n-----END PRIVATE KEY-----\n'
+    );
+    expect(isFirebaseAdminConfigured()).toBe(true);
+  });
+
+  it('creates an idempotent category-neutral Slides copy preserving required objectIds and validates before setting EIH_NEUTRAL_TEMPLATE_ID', async () => {
+    const APPROVED_ID = '1wNYGX7iXWaovQTarK_kwkbO8OJBDZrCMLf69O-MEFxM';
+    const NEW_COPY_ID = '1GeneratedNeutralCopyIdForTest1234567890';
+    const driveFiles: Record<
+      string,
+      { id: string; name: string; trashed: boolean; elements: Array<Record<string, unknown>> }
+    > = {
+      [APPROVED_ID]: {
+        id: APPROVED_ID,
+        name: 'Approved Webinar Certificate',
+        trashed: false,
+        elements: [],
+      },
+    };
+    const makeShapeEl = (objectId: string, text: string) => ({
+      objectId,
+      shape: { text: { textElements: [{ textRun: { content: text } }] } },
+    });
+    const seedWebinarElements = () => [
+      makeShapeEl('p1_i51', 'Participant Name'),
+      makeShapeEl('p1_i53', 'Webinar Title'),
+      makeShapeEl('p1_i54', '20 December 2026'),
+      makeShapeEl('p1_i26', '95.0%'),
+      makeShapeEl('p1_i44', 'EIH-PCB-20261220-0001'),
+      makeShapeEl('p1_i22', 'ISSUE DATE: 20 December 2026'),
+      makeShapeEl('static_badge', 'WEBINAR'),
+      makeShapeEl('static_date_label', 'WEBINAR DATE'),
+      makeShapeEl('static_att_label', 'VERIFIED ATTENDANCE'),
+      makeShapeEl(
+        'static_footer',
+        'This certificate confirms participation in an EI House technical webinar. Attendance is calculated from verified session records. This is not a degree qualification.'
+      ),
+      {
+        objectId: 'SLIDES_API646199838_0',
+        image: {},
+        size: { width: { magnitude: 48 * 12700 }, height: { magnitude: 48 * 12700 } },
+        transform: { scaleX: 1, scaleY: 1, translateX: 397 * 12700, translateY: 500 * 12700 },
+      },
+    ];
+    let makeCopyCount = 0;
+
+    const rt = await loadGasRuntime({
+      scriptProps: {
+        EIH_APPROVED_TEMPLATE_ID: APPROVED_ID,
+        EIH_QR_OBJECT_ID: 'SLIDES_API646199838_0',
+        EIH_CERT_VERIFY_SECRET: 'test-secret-keep-unchanged',
+      },
+      sheets: buildBaseSheets(),
+      extraSandbox: {
+        DriveApp: {
+          getFileById: (id: string) => {
+            const f = driveFiles[id];
+            if (!f) throw new Error('Not found: ' + id);
+            return {
+              getId: () => f.id,
+              getName: () => f.name,
+              isTrashed: () => f.trashed,
+              makeCopy: (name: string) => {
+                makeCopyCount += 1;
+                const copyId = makeCopyCount === 1 ? NEW_COPY_ID : `${NEW_COPY_ID}_${makeCopyCount}`;
+                driveFiles[copyId] = {
+                  id: copyId,
+                  name,
+                  trashed: false,
+                  elements: seedWebinarElements(),
+                };
+                return {
+                  getId: () => copyId,
+                  getName: () => name,
+                  isTrashed: () => false,
+                };
+              },
+            };
+          },
+          getFilesByName: (name: string) => {
+            const matches = Object.values(driveFiles).filter((f) => f.name === name && !f.trashed);
+            let idx = 0;
+            return {
+              hasNext: () => idx < matches.length,
+              next: () => {
+                const cur = matches[idx++];
+                return {
+                  getId: () => cur.id,
+                  getName: () => cur.name,
+                  isTrashed: () => cur.trashed,
+                };
+              },
+            };
+          },
+        },
+        Slides: {
+          Presentations: {
+            get: (id: string) => ({
+              presentationId: id,
+              slides: [{ objectId: 'p1', pageElements: driveFiles[id]?.elements || [] }],
+            }),
+            batchUpdate: (body: { requests: Array<Record<string, unknown>> }, id: string) => {
+              const target = driveFiles[id];
+              if (!target) throw new Error('Missing presentation');
+              for (const req of body.requests) {
+                if (req.deleteObject) {
+                  const objId = (req.deleteObject as { objectId: string }).objectId;
+                  target.elements = target.elements.filter((el) => el.objectId !== objId);
+                } else if (req.deleteText) {
+                  const objId = (req.deleteText as { objectId: string }).objectId;
+                  const el = target.elements.find((x) => x.objectId === objId) as
+                    | { shape?: { text?: { textElements?: Array<{ textRun?: { content?: string } }> } } }
+                    | undefined;
+                  if (el?.shape?.text) el.shape.text.textElements = [{ textRun: { content: '' } }];
+                } else if (req.insertText) {
+                  const { objectId, text } = req.insertText as { objectId: string; text: string };
+                  const el = target.elements.find((x) => x.objectId === objectId) as
+                    | { shape?: { text?: { textElements?: Array<{ textRun?: { content?: string } }> } } }
+                    | undefined;
+                  if (el?.shape?.text) el.shape.text.textElements = [{ textRun: { content: text } }];
+                }
+              }
+            },
+          },
+        },
+      },
+    });
+
+    // 1. First invocation creates ONE copy, updates static artwork, preserves dynamic IDs, and does NOT set Script Properties
+    const createRes = rt.createNeutralTemplateCopyFromApproved();
+    expect(createRes.created).toBe(true);
+    expect(createRes.configured).toBe(false);
+    expect(createRes.templateId).toBe(NEW_COPY_ID);
+    expect(createRes.batchError).toBeNull();
+    expect(makeCopyCount).toBe(1);
+    const val = createRes.validation as Record<string, unknown>;
+    expect(val.ready).toBe(true);
+    expect(val.staticWebinarTextLeaks).toEqual([]);
+    expect(val.missingRequiredShapeIds).toEqual([]);
+    expect(val.optionalAttendanceShapePresent).toBe(false);
+    expect(createRes.preservedObjectIds).toEqual({
+      participantName: true,
+      credentialTitle: true,
+      certificateId: true,
+      issueDate: true,
+      dateText: true,
+      qrObjectId: 'SLIDES_API646199838_0',
+    });
+    expect(driveFiles[NEW_COPY_ID].elements.find((e) => e.objectId === 'static_badge')).toMatchObject({
+      shape: { text: { textElements: [{ textRun: { content: 'CERTIFICATE' } }] } },
+    });
+    expect(driveFiles[NEW_COPY_ID].elements.find((e) => e.objectId === 'static_date_label')).toMatchObject({
+      shape: { text: { textElements: [{ textRun: { content: 'DATE' } }] } },
+    });
+    expect(driveFiles[NEW_COPY_ID].elements.find((e) => e.objectId === 'static_att_label')).toBeUndefined();
+    expect(rt.getScriptPropsSnapshot().EIH_NEUTRAL_TEMPLATE_ID).toBeUndefined();
+
+    // 2. Second invocation is idempotent and must NOT create a duplicate copy
+    const repeatRes = rt.createNeutralTemplateCopyFromApproved();
+    expect(repeatRes.created).toBe(false);
+    expect(repeatRes.alreadyExists).toBe(true);
+    expect(repeatRes.requiresExplicitDecision).toBe(true);
+    expect(makeCopyCount).toBe(1);
+
+    // 3. Reject master, approved webinar template, and leaky template in validateAndConfigureNeutralTemplate
+    expect(
+      rt.validateAndConfigureNeutralTemplate('1EeSEfxPUnXan0rrcBUX9nyzPRbozFLvr0k5tVn6g1sw')
+    ).toMatchObject({ configured: false, valid: false, code: 'UNAUTHORIZED_TEMPLATE_ID' });
+    expect(rt.validateAndConfigureNeutralTemplate(APPROVED_ID)).toMatchObject({
+      configured: false,
+      valid: false,
+      code: 'UNAUTHORIZED_TEMPLATE_ID',
+    });
+
+    driveFiles['1LeakyCopyTemplateId12345678901234'] = {
+      id: '1LeakyCopyTemplateId12345678901234',
+      name: 'Leaky Copy',
+      trashed: false,
+      elements: seedWebinarElements(),
+    };
+    expect(rt.validateAndConfigureNeutralTemplate('1LeakyCopyTemplateId12345678901234')).toMatchObject({
+      configured: false,
+      valid: false,
+      code: 'TEMPLATE_VALIDATION_FAILED',
+    });
+    expect(rt.getScriptPropsSnapshot().EIH_NEUTRAL_TEMPLATE_ID).toBeUndefined();
+
+    // 4. Calling validateAndConfigureNeutralTemplate() with no argument resolves the single generated copy cleanly,
+    //    validates it, and sets EIH_NEUTRAL_TEMPLATE_ID while keeping QR & approved properties untouched
+    const configRes = rt.validateAndConfigureNeutralTemplate(undefined as unknown as string);
+    expect(configRes).toMatchObject({
+      configured: true,
+      valid: true,
+      templateId: NEW_COPY_ID,
+      configuredProperties: ['EIH_NEUTRAL_TEMPLATE_ID'],
+    });
+    expect(rt.getScriptPropsSnapshot()).toEqual({
+      EIH_APPROVED_TEMPLATE_ID: APPROVED_ID,
+      EIH_QR_OBJECT_ID: 'SLIDES_API646199838_0',
+      EIH_CERT_VERIFY_SECRET: 'test-secret-keep-unchanged',
+      EIH_NEUTRAL_TEMPLATE_ID: NEW_COPY_ID,
+    });
+  });
+
+  it('enforces resolveResendApiKey fallback rules, Firebase 503 fail-closed admin guard, and rejects x-internal-test-secret on admin credentials', async () => {
+    // 1. Placeholder keys in higher-priority vars must never shadow valid keys
+    vi.stubEnv('EMAIL_PROVIDER_API_KEY', 're_YOUR_PLACEHOLDER');
+    vi.stubEnv('RESEND_API_MAIN', 're_YOUR_RESEND_API_KEY');
+    vi.stubEnv('RESEND_API_KEY', 're_live_valid_fallback_key');
+    expect(resolveResendApiKey()).toBe('re_live_valid_fallback_key');
+
+    vi.stubEnv('RESEND_API_KEY', 're_YOUR_RESEND_API_KEY');
+    expect(resolveResendApiKey()).toBeNull();
+
+    // 2. Without Firebase Admin configured, Bearer auth fails closed with 503 and x-internal-test-secret is rejected (401)
+    vi.stubEnv('FIREBASE_SERVICE_ACCOUNT_KEY', '');
+    vi.stubEnv('FIREBASE_PRIVATE_KEY', '');
+    vi.stubEnv('INTERNAL_TEST_SECRET', 'very-long-internal-secret-value-123456');
+
+    const bypassAttempt = await adminCredentialsGet(
+      new Request('https://eihouseindia.in/api/admin/credentials?view=all', {
+        headers: { 'x-internal-test-secret': 'very-long-internal-secret-value-123456' },
+      })
+    );
+    expect(bypassAttempt.status).toBe(401);
+    expect(bypassAttempt.headers.get('X-Robots-Tag')).toBe('noindex, nofollow');
+
+    const get503 = await adminCredentialsGet(
+      new Request('https://eihouseindia.in/api/admin/credentials?view=all', {
+        headers: { Authorization: 'Bearer fake.firebase.id.token' },
+      })
+    );
+    expect(get503.status).toBe(503);
+    expect(get503.headers.get('X-Robots-Tag')).toBe('noindex, nofollow');
+
+    const post503 = await adminCredentialsPost(
+      new Request('https://eihouseindia.in/api/admin/credentials', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer fake.firebase.id.token',
+        },
+        body: JSON.stringify({
+          action: 'revoke',
+          certificateId: 'EIH-CRED-2026-REV111',
+          reason: 'Auth guard check',
+        }),
+      })
+    );
+    expect(post503.status).toBe(503);
+
+    // 3. Even with ADMIN session mocked, invalid Certificate ID and invalid category fail closed with 400
+    vi.spyOn(accessControl, 'authorizeRequest').mockResolvedValue({
+      success: true,
+      actor: {
+        uid: 'admin-1',
+        email: 'er.monuprajapati.2024@gmail.com',
+        role: 'ADMIN',
+        isBootstrapAdmin: true,
+        token: 'tok',
+      },
+    });
+    const badCertRes = await adminCredentialsPost(
+      new Request('https://eihouseindia.in/api/admin/credentials', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'revoke',
+          certificateId: 'INVALID_ID',
+          reason: 'Bad ID test',
+        }),
+      })
+    );
+    expect(badCertRes.status).toBe(400);
+
+    const badCatRes = await adminCredentialsPost(
+      new Request('https://eihouseindia.in/api/admin/credentials', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'issue',
+          eventId: 'EVT-1',
+          category: 'UNKNOWN_CATEGORY',
+          credentialTitle: 'Test',
+          participantName: 'Test User',
+          recipientEmail: 'test@example.com',
+          issueDate: '2026-12-14',
+        }),
+      })
+    );
+    expect(badCatRes.status).toBe(400);
   });
 });
