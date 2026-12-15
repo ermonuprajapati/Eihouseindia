@@ -167,7 +167,7 @@ if (!env) {
     if (variables.GAS_CERT_VERIFY_SECRET === 'CONFIGURED') {
       try {
         const gasSecret = env.GAS_CERT_VERIFY_SECRET.trim();
-        const [listRes, eligRes] = await Promise.all([
+        const [listRes, eligRes, ownerDiagRes] = await Promise.all([
           fetch(PRODUCTION_GAS_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -182,9 +182,17 @@ if (!env) {
             redirect: 'follow',
             signal: AbortSignal.timeout(30000),
           }),
+          fetch(PRODUCTION_GAS_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token: gasSecret, action: 'inspectOwnerReadiness' }),
+            redirect: 'follow',
+            signal: AbortSignal.timeout(30000),
+          }),
         ]);
         const listJson = await listRes.json().catch(() => null);
         const eligJson = await eligRes.json().catch(() => null);
+        const ownerDiagJson = await ownerDiagRes.json().catch(() => null);
         const rows = Array.isArray(listJson?.credentials) ? listJson.credentials : [];
         report.productionGas = {
           ok: listRes.status === 200 && listJson?.success === true,
@@ -194,6 +202,56 @@ if (!env) {
           systemStatus: eligJson?.systemStatus || null,
           eligibilityGateCode: eligJson?.code || null,
           approvedTemplateConfigured: eligJson?.approvedTemplateConfigured ?? null,
+          ownerDiagnosticAvailable: Boolean(ownerDiagJson?.success),
+          ownerDiagnostic: ownerDiagJson?.success
+            ? {
+                projectTimeZone: ownerDiagJson.projectTimeZone,
+                triggers: ownerDiagJson.triggers,
+                sheets: ownerDiagJson.sheets,
+                settingsSummary: ownerDiagJson.settingsSummary,
+                scriptPropertiesPresence: ownerDiagJson.scriptPropertiesPresence,
+                reminderReadiness: ownerDiagJson.reminderReadiness,
+              }
+            : { message: ownerDiagJson?.message || null },
+        };
+
+        const diag = report.productionGas.ownerDiagnostic;
+        const missingTriggers = diag?.triggers?.missingHandlers || [];
+        const allSheetsOk = diag?.sheets
+          ? Object.values(diag.sheets).every((s) => s.exists && s.headersOk)
+          : false;
+        report.statusClassification = {
+          websiteHealth: report.websiteHealth?.ok ? 'OPERATIONALLY_HEALTHY' : 'FAILED',
+          publicVerifyEndpoint: report.verifyEndpointHealth?.ok ? 'OPERATIONALLY_HEALTHY' : 'FAILED',
+          webinarFormConfig:
+            report.webinarConfig?.ok && report.webinarConfig.isActive && report.webinarConfig.hasFormUrl
+              ? 'OPERATIONALLY_HEALTHY'
+              : 'MISSING_CONFIGURATION',
+          productionGasBackend: report.productionGas.ok ? 'OPERATIONALLY_HEALTHY' : 'FAILED',
+          spreadsheetSchemas: allSheetsOk ? 'OPERATIONALLY_HEALTHY' : 'FAILED',
+          installedTriggers:
+            diag?.triggers && missingTriggers.length === 0
+              ? 'CONFIGURED_BUT_UNVERIFIED'
+              : 'MISSING_CONFIGURATION',
+          whatsappInviteLink: diag?.settingsSummary?.communityUrl?.isWhatsAppChatInvite
+            ? 'OPERATIONALLY_HEALTHY'
+            : 'MISSING_CONFIGURATION',
+          reminderDryRun: diag?.reminderReadiness?.cutoff?.allowed
+            ? 'OPERATIONALLY_HEALTHY'
+            : 'FAILED',
+          emailDelivery: resendReady ? 'OWNER_ACTION_REQUIRED' : 'MISSING_CONFIGURATION',
+          eligibilityGate:
+            eligJson?.code === 'ELIGIBILITY_SCHEMA_NOT_VERIFIED'
+              ? 'DISABLED_INTENTIONALLY'
+              : 'OPERATIONALLY_HEALTHY',
+          certificateActivation:
+            eligJson?.systemStatus === 'DISABLED'
+              ? 'DISABLED_INTENTIONALLY'
+              : 'OPERATIONALLY_HEALTHY',
+          rateLimiterBackend: upstashConfigured
+            ? 'OPERATIONALLY_HEALTHY'
+            : 'CONFIGURED_BUT_UNVERIFIED',
+          authenticatedAdminUiWalkthrough: 'OWNER_ACTION_REQUIRED',
         };
       } catch (e) {
         report.productionGas = { ok: false, error: e instanceof Error ? e.message : String(e) };

@@ -4660,3 +4660,317 @@ describe('Distributed rate limiting & reliability guards', () => {
     sendSpy.mockRestore();
   });
 });
+
+describe('Phase 3 & Phase 4: GAS Reminder Post-Webinar Cutoff, Dry-Run, Retry & inspectOwnerReadiness', () => {
+  function loadGasVm(customSettings?: unknown[][], customRegs?: unknown[][]) {
+    const codeGsPath = path.join(process.cwd(), 'apps-script/credential-platform/Code.gs');
+    const credGsPath = path.join(process.cwd(), 'apps-script/credential-platform/CredentialPlatform.gs');
+    const codeSource = fs.readFileSync(codeGsPath, 'utf8');
+    const credSource = fs.readFileSync(credGsPath, 'utf8');
+
+    const sheets: Record<string, unknown[][]> = {
+      'Form Responses 1': [['Timestamp', 'Email Address']],
+      Registrations:
+        customRegs || [
+          ['Registration ID', 'Registration Timestamp', 'Email Address', 'Full Name', 'WhatsApp Number', 'City & State', 'Status', 'Discipline', 'Experience', 'Registration Status', 'Confirmation Email Status', 'Community Invitation Status'],
+          ['EIH-PCB-20261215-0001', '2026-12-15T10:00:00Z', 'alice@example.com', 'Alice Rao', '', '', '', '', '', 'REGISTERED', 'SENT', 'SHARED'],
+          ['EIH-PCB-20261215-0002', '2026-12-15T10:01:00Z', 'bob@example.com', 'Bob Nair', '', '', '', '', '', 'REGISTERED', 'SENT', 'SHARED'],
+          ['EIH-PCB-20261215-0003', '2026-12-15T10:02:00Z', 'invalid-email', 'Bad Email', '', '', '', '', '', 'REGISTERED', 'FAILED', 'PENDING'],
+          ['EIH-PCB-20261215-0004', '2026-12-15T10:03:00Z', 'alice@example.com', 'Duplicate Alice', '', '', '', '', '', 'REGISTERED', 'SENT', 'SHARED'],
+          ['EIH-PCB-20261215-0005', '2026-12-15T10:04:00Z', 'cancelled@example.com', 'Cancelled User', '', '', '', '', '', 'CANCELLED', 'SENT', 'PENDING'],
+        ],
+      Attendance: [['Registration ID', 'Email', 'Full Name', 'Attendance', 'Attendance Percentage', 'Certificate Eligibility', 'Verified By']],
+      Certificates: [['Certificate ID', 'Registration ID', 'Participant Name', 'Participant Email', 'Certificate Status', 'Email Delivery Status', 'Email Sent At', 'Error Details', 'PDF Link']],
+      Settings:
+        customSettings || [
+          ['Key', 'Value'],
+          ['Webinar Name', 'EI House PCB Design Webinar'],
+          ['Webinar Date', '2026-12-20'],
+          ['Start Time', '7:00 PM IST'],
+          ['Duration', '60 minutes'],
+          ['Time Zone', 'Asia/Kolkata'],
+          ['Google Meet Link', 'https://meet.google.com/abc-defg-hij'],
+          ['Community URL', 'https://chat.whatsapp.com/SECRETINVITETOKEN99'],
+          ['Registration Form Link', 'https://docs.google.com/forms/d/e/test-form/viewform'],
+          ['Certificate System Status', 'DISABLED'],
+        ],
+      'Email Logs': [['Log ID', 'Timestamp', 'Registration ID', 'Email', 'Name', 'Type', 'Subject', 'Status', 'Sent At', 'Error']],
+      CredentialRegistry: [['certificateId', 'tokenHash', 'sourceKeyHash', 'category', 'credentialTitle', 'participantName', 'issueDate', 'status', 'deliveryState', 'issuerName', 'createdAt', 'updatedAt', 'revokedAt', 'revocationReason']],
+      IssuanceAuditLog: [['logId', 'timestamp', 'certificateId', 'event', 'actor', 'outcome', 'errorCode']],
+    };
+
+    const propsStore = new Map<string, string>([
+      ['RESEND_API_KEY', 're_test_secret_never_print'],
+      ['EIH_CERT_VERIFY_SECRET', 'gas_secret_for_unit_test_123456'],
+      ['EIH_APPROVED_TEMPLATE_ID', '1wNYGX7iXWaovQTarK_kwkbO8OJBDZrCMLf69O-MEFxM'],
+      ['EIH_NEUTRAL_TEMPLATE_ID', '1BX_YU_16Eftb2R2PeyxKZJdhBu5SVYnIn3nkPzEDXLs'],
+    ]);
+
+    const sentPayloads: Array<{ to: string[]; subject: string }> = [];
+    let failOnRecipient: string | null = null;
+    let triggerCreateCalled = false;
+
+    const makeSheet = (name: string) => {
+      if (!sheets[name]) return null;
+      return {
+        getName: () => name,
+        getLastRow: () => sheets[name].length,
+        getLastColumn: () => (sheets[name][0] ? sheets[name][0].length : 0),
+        getDataRange: () => ({ getValues: () => sheets[name] }),
+        getRange: (r: number, c: number, nr?: number, nc?: number) => ({
+          getValues: () =>
+            sheets[name]
+              .slice(r - 1, r - 1 + (nr || 1))
+              .map((row) => row.slice(c - 1, nc ? c - 1 + nc : undefined)),
+          setValue: (v: unknown) => {
+            sheets[name][r - 1][c - 1] = v;
+          },
+        }),
+        appendRow: (row: unknown[]) => {
+          sheets[name].push([...row]);
+        },
+      };
+    };
+
+    const ctx: Record<string, unknown> = {
+      SpreadsheetApp: {
+        openById: () => ({ getSheetByName: makeSheet }),
+        flush: vi.fn(),
+      },
+      PropertiesService: {
+        getScriptProperties: () => ({
+          getProperty: (k: string) => propsStore.get(k) ?? null,
+          setProperty: (k: string, v: string) => {
+            propsStore.set(k, v);
+          },
+        }),
+      },
+      LockService: {
+        getScriptLock: () => ({
+          waitLock: vi.fn(),
+          tryLock: () => true,
+          releaseLock: vi.fn(),
+        }),
+      },
+      ScriptApp: {
+        getProjectTriggers: () => [
+          { getHandlerFunction: () => 'handleNewRegistration', getTriggerSource: () => 'SPREADSHEETS', getEventType: () => 'ON_FORM_SUBMIT' },
+          { getHandlerFunction: () => 'sendWebinarReminder3Days_', getTriggerSource: () => 'CLOCK', getEventType: () => 'CLOCK' },
+          { getHandlerFunction: () => 'sendWebinarReminder1Day_', getTriggerSource: () => 'CLOCK', getEventType: () => 'CLOCK' },
+          { getHandlerFunction: () => 'sendWebinarReminder1Hour_', getTriggerSource: () => 'CLOCK', getEventType: () => 'CLOCK' },
+          { getHandlerFunction: () => 'handleCertificateAutomationEdit', getTriggerSource: () => 'SPREADSHEETS', getEventType: () => 'ON_EDIT' },
+        ],
+        newTrigger: () => {
+          triggerCreateCalled = true;
+          throw new Error('Should not create triggers');
+        },
+        deleteTrigger: () => {
+          triggerCreateCalled = true;
+        },
+      },
+      Session: {
+        getScriptTimeZone: () => 'Asia/Kolkata',
+      },
+      UrlFetchApp: {
+        fetch: (_url: string, opts: { payload?: string }) => {
+          const parsed = JSON.parse(String(opts?.payload || '{}'));
+          const recipient = String((parsed.to || [])[0] || '');
+          sentPayloads.push({ to: parsed.to, subject: parsed.subject });
+          if (failOnRecipient && recipient === failOnRecipient) {
+            return {
+              getResponseCode: () => 502,
+              getContentText: () => '{"message":"Upstream temporary error"}',
+            };
+          }
+          return {
+            getResponseCode: () => 200,
+            getContentText: () => JSON.stringify({ id: `re_msg_${sentPayloads.length}` }),
+          };
+        },
+      },
+      ContentService: {
+        MimeType: { JSON: 'application/json' },
+        createTextOutput: (txt: string) => ({
+          _txt: txt,
+          setMimeType: () => ({ getContent: () => txt }),
+        }),
+      },
+      Utilities: {
+        getUuid: () => crypto.randomUUID(),
+        base64EncodeWebSafe: (v: string) => Buffer.from(v, 'utf8').toString('base64url'),
+        formatDate: (d: Date, tz: string, fmt: string) => {
+          const ist = new Date(d.getTime() + 330 * 60 * 1000);
+          const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+          if (fmt === 'yyyy-MM-dd') {
+            return `${ist.getUTCFullYear()}-${String(ist.getUTCMonth() + 1).padStart(2, '0')}-${String(ist.getUTCDate()).padStart(2, '0')}`;
+          }
+          if (fmt === 'yyyyMMdd') {
+            return `${ist.getUTCFullYear()}${String(ist.getUTCMonth() + 1).padStart(2, '0')}${String(ist.getUTCDate()).padStart(2, '0')}`;
+          }
+          if (fmt === 'dd MMMM yyyy') {
+            return `${String(ist.getUTCDate()).padStart(2, '0')} ${months[ist.getUTCMonth()]} ${ist.getUTCFullYear()}`;
+          }
+          if (fmt === 'HH:mm') {
+            return `${String(ist.getUTCHours()).padStart(2, '0')}:${String(ist.getUTCMinutes()).padStart(2, '0')}`;
+          }
+          if (fmt === 'h:mm a') {
+            const h = ist.getUTCHours();
+            return `${h % 12 === 0 ? 12 : h % 12}:${String(ist.getUTCMinutes()).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`;
+          }
+          return `${tz}:${ist.toISOString()}`;
+        },
+      },
+      Logger: { log: vi.fn() },
+      Date,
+      RegExp,
+      Math,
+      JSON,
+      Object,
+      Array,
+      String,
+      Number,
+      Boolean,
+      Error,
+      isNaN,
+      isFinite,
+    };
+
+    vm.createContext(ctx);
+    vm.runInContext(credSource, ctx);
+    vm.runInContext(codeSource, ctx);
+
+    return {
+      ctx,
+      sheets,
+      propsStore,
+      sentPayloads,
+      setFailRecipient: (r: string | null) => {
+        failOnRecipient = r;
+      },
+      wasTriggerModified: () => triggerCreateCalled,
+    };
+  }
+
+  it('supports dry-run with zero sends, enforces Asia/Kolkata post-webinar cutoff, and prevents duplicates on retries', () => {
+    const { ctx, sheets, propsStore, sentPayloads, setFailRecipient } = loadGasVm();
+    const beforeWebinarNow = new Date('2026-12-17T10:00:00Z'); // 17 Dec 2026 15:30 IST
+    const afterWebinarNow = new Date('2026-12-20T14:31:00Z'); // 20 Dec 2026 20:01 IST (ended at 20:00 IST)
+
+    // 1. Dry-run for 3_DAYS calculates exact intended count without mutating properties, Email Logs, or Resend
+    const dryRes = (ctx.sendWebinarReminderDryRun3Days_ as (o: unknown) => Record<string, unknown>)({
+      referenceNow: beforeWebinarNow,
+    });
+    expect(dryRes.ok).toBe(true);
+    expect(dryRes.dryRun).toBe(true);
+    expect(dryRes.stage).toBe('3_DAYS');
+    expect(dryRes.intendedCount).toBe(2); // Alice + Bob (skips invalid-email, dup Alice, cancelled)
+    expect(dryRes.invalidEmails).toBe(1);
+    expect(dryRes.duplicateEmailCount).toBe(1);
+    expect(sentPayloads.length).toBe(0);
+    expect(sheets['Email Logs'].length).toBe(1);
+
+    // 2. Real 3_DAYS run where Bob temporarily fails -> Alice marked SENT, Bob logged FAILED & retried cleanly
+    setFailRecipient('bob@example.com');
+    const firstRun = (ctx.sendWebinarReminder3Days_ as (o: unknown) => Record<string, unknown>)({
+      referenceNow: beforeWebinarNow,
+    });
+    expect(firstRun.accepted).toBe(1);
+    expect(firstRun.failed).toBe(1);
+    expect(propsStore.get('EI_REMINDER_SENT_3_DAYS_' + Buffer.from('EIH-PCB-20261215-0001').toString('base64url'))).toBe('SENT');
+    expect(propsStore.has('EI_REMINDER_SENT_3_DAYS_' + Buffer.from('EIH-PCB-20261215-0002').toString('base64url'))).toBe(false);
+
+    // Retry with Bob healthy -> Alice skipped (no duplicate), ONLY Bob receives email
+    setFailRecipient(null);
+    const retryRun = (ctx.sendWebinarReminder3Days_ as (o: unknown) => Record<string, unknown>)({
+      referenceNow: beforeWebinarNow,
+    });
+    expect(retryRun.accepted).toBe(1);
+    expect(retryRun.alreadySentCount).toBe(1);
+    expect(sentPayloads.filter((p) => p.to[0] === 'alice@example.com')).toHaveLength(1);
+    expect(sentPayloads.filter((p) => p.to[0] === 'bob@example.com')).toHaveLength(2); // 1 failed + 1 retry
+
+    // 3. 1_DAY & 1_HOUR work independently before cutoff
+    const dayRes = (ctx.sendWebinarReminder1Day_ as (o: unknown) => Record<string, unknown>)({
+      referenceNow: beforeWebinarNow,
+    });
+    const hourRes = (ctx.sendWebinarReminder1Hour_ as (o: unknown) => Record<string, unknown>)({
+      referenceNow: beforeWebinarNow,
+    });
+    expect(dayRes.accepted).toBe(2);
+    expect(hourRes.accepted).toBe(2);
+
+    // 4. After webinar end time (20 Dec 2026 20:01 IST) -> strict abort with zero Resend calls
+    const countBeforeCutoff = sentPayloads.length;
+    const postEndRes = (ctx.sendWebinarReminderDryRun1Hour_ as (o: unknown) => Record<string, unknown>)({
+      referenceNow: afterWebinarNow,
+    });
+    expect(postEndRes.ok).toBe(false);
+    expect(postEndRes.aborted).toBe(true);
+    expect(postEndRes.code).toBe('WEBINAR_ALREADY_ENDED');
+    expect(sentPayloads.length).toBe(countBeforeCutoff);
+  });
+
+  it('fails closed when Webinar Date or Start Time is missing, TBD, or date-only (never assumes a default time)', () => {
+    const missingTime = loadGasVm([
+      ['Key', 'Value'],
+      ['Webinar Name', 'EI House Webinar'],
+      ['Webinar Date', '2026-12-20'],
+      ['Start Time', ''],
+      ['Duration', '60'],
+    ]);
+    const res1 = (missingTime.ctx.sendWebinarReminder1Day_ as (o: unknown) => Record<string, unknown>)({
+      referenceNow: new Date('2026-12-17T10:00:00Z'),
+    });
+    expect(res1.ok).toBe(false);
+    expect(res1.aborted).toBe(true);
+    expect(res1.code).toBe('MISSING_OR_INVALID_START_TIME');
+    expect(missingTime.sentPayloads).toHaveLength(0);
+
+    const tbdDate = loadGasVm([
+      ['Key', 'Value'],
+      ['Webinar Name', 'EI House Webinar'],
+      ['Webinar Date', 'To Be Announced'],
+      ['Start Time', '7:00 PM IST'],
+      ['Duration', '60'],
+    ]);
+    const res2 = (tbdDate.ctx.sendWebinarReminder3Days_ as (o: unknown) => Record<string, unknown>)({
+      referenceNow: new Date('2026-12-17T10:00:00Z'),
+    });
+    expect(res2.ok).toBe(false);
+    expect(res2.code).toBe('MISSING_OR_INVALID_WEBINAR_DATE');
+    expect(tbdDate.sentPayloads).toHaveLength(0);
+  });
+
+  it('inspectOwnerReadiness reports triggers/sheets/WhatsApp invite cleanly without creating triggers, leaking secrets, or emitting PII', () => {
+    const { ctx, sentPayloads, wasTriggerModified } = loadGasVm();
+    const doPost = ctx.doPost as (e: unknown) => { getContent: () => string };
+    const out = JSON.parse(
+      doPost({
+        postData: {
+          contents: JSON.stringify({
+            token: 'gas_secret_for_unit_test_123456',
+            action: 'inspectOwnerReadiness',
+          }),
+        },
+      }).getContent()
+    );
+
+    expect(out.success).toBe(true);
+    expect(out.readOnly).toBe(true);
+    expect(wasTriggerModified()).toBe(false);
+    expect(sentPayloads).toHaveLength(0);
+    expect(out.triggers.missingHandlers).toEqual([]);
+    expect(out.sheets.Registrations.headersOk).toBe(true);
+    expect(out.sheets.IssuanceAuditLog.headersOk).toBe(true);
+    expect(out.settingsSummary.certificateSystemStatus).toBe('DISABLED');
+    expect(out.settingsSummary.communityUrl.isWhatsAppChatInvite).toBe(true);
+    expect(out.scriptPropertiesPresence.RESEND_API_KEY).toBe(true);
+    expect(out.scriptPropertiesPresence.EIH_LEGACY_ELIGIBILITY_VERIFIED).toBe(false);
+
+    const serialized = JSON.stringify(out);
+    expect(serialized).not.toContain('re_test_secret_never_print');
+    expect(serialized).not.toContain('gas_secret_for_unit_test_123456');
+    expect(serialized).not.toContain('SECRETINVITETOKEN99');
+    expect(serialized).not.toContain('alice@example.com');
+  });
+});

@@ -100,6 +100,7 @@ var CRED_PLATFORM_ACTIONS = [
   'checkCredentialStatus',
   'markDeliveryStatus',
   'revokeCredential',
+  'inspectOwnerReadiness',
 ];
 
 /**
@@ -718,6 +719,8 @@ function credHandleDoPost_(e) {
         return credJsonResponse_(credActionMarkDeliveryStatus_(payload));
       case 'revokeCredential':
         return credJsonResponse_(credActionRevokeCredential_(payload));
+      case 'inspectOwnerReadiness':
+        return credJsonResponse_(credActionInspectOwnerReadiness_());
       default:
         return credJsonResponse_({
           success: false,
@@ -2297,5 +2300,16 @@ function credResolveQrPlacement_(firstSlide, isNonWebinar) {
     code: 'QR_PLACEHOLDER_NOT_FOUND',
     message:
       'Unable to uniquely identify the QR placeholder element on the approved template. Run inspectApprovedTemplateElements() and configure EIH_QR_OBJECT_ID.',
+  };
+}
+
+function credActionInspectOwnerReadiness_() {
+  if (typeof inspectOwnerReadiness === 'function') {
+    return inspectOwnerReadiness({ sanitizedForApi: true });
+  }
+  return {
+    success: false,
+    code: 'DIAGNOSTIC_NOT_AVAILABLE',
+    message: 'inspectOwnerReadiness() is not available in this script deployment.',
   };
 }

@@ -218,32 +218,31 @@ Whenever `.env.local` changes:
 ## 16. Advanced Operational Architecture, Monitoring, Recovery & `20 December 2026` Runbook
 
 ### A. Live Production Inventory (`2026-12-15`)
-- **Production Website & Git Commit:** `https://eihouseindia.in` — Commit `3fc0084092c2ef9f4158280cee5c09214d4aed30` (`dpl_F7VaEKqX2zLRc6ENTjVQwj2QSUpg`, `● Ready`).
-- **Google Apps Script (`1ar_gnkKGFvTecxZgDGb-AgdEGHHNYms78UzX13GA99YZDjpqzrN5ByH4`, Version `@6`):**
-  - Verified read-only via `clasp clone`: contains `appsscript.json` (`timeZone: "Asia/Kolkata"`, Slides Advanced Service `v1`, `executeAs: "USER_DEPLOYING"`, `access: "ANYONE_ANONYMOUS"`), `CredentialPlatform.js` (`81,528 B`, byte-identical to `CredentialPlatform.gs`), and `Code.js` (`79,355 B`, unified `doPost(e)` router delegating `CRED_PLATFORM_ACTIONS` to `credHandleDoPost_(e)`).
-  - Deployments: `AKfycbzOnU4W8i5bBneIZbgjXLSsHVuus9jlxTlrwT-fXhws5JPpS_dSrpy0Ay4cWO-zemd09g` (`@6`, Production) & `AKfycbx9R1e6oERjMcWcX2qBlM2Bv_Aj9CtmxUEVu4LeN98ciyAYvGKSUXTHqQ3qDbzZIThTpQ` (`@6`, Staging/Neutral).
-- **Spreadsheet (`1XiF3qCPyy_cZl8pDVW1TUYQFjgOkzljbTbL2vVBcYKw`) Tab Mapping:**
-  - `Form Responses 1` -> `handleNewRegistration(e)` appends `12` columns to `Registrations` (`EIH-PCB-YYYYMMDD-####`, status `REGISTERED`, confirmation `PENDING`, community `PENDING`).
-  - `Attendance` + `Settings` -> evaluated fail-closed by `credActionGetEligible_` (`PRESENT`, `VERIFIED ATTENDANCE`, non-empty `Verified By`, Attendance >= `75%`, Webinar Completed, `EIH_LEGACY_ELIGIBILITY_VERIFIED === 'true'`).
-  - `Certificates` (legacy 11-column tab) -> preserved read-only for deduplication.
-  - `CredentialRegistry` (`14` columns, `33` historical synthetic rows all `REVOKED`) + `IssuanceAuditLog` (`9` columns) -> idempotent credential state and audit ledger.
-  - `Email Logs` (`10` columns) -> confirmation, reminder, and certificate delivery logs.
-- **Preserved Legacy Triggers (`Code.js @6` — DO NOT inspect/recreate blindly):**
-  1. `handleNewRegistration` (Form submit trigger)
-  2. `sendWebinarReminder3Days_`
-  3. `sendWebinarReminder1Day_`
-  4. `sendWebinarReminder1Hour_`
-  5. `handleCertificateAutomationEdit` (edit trigger — remains no-op while `Certificate System Status = DISABLED`)
+- **Production Website & Git Commit:** `https://eihouseindia.in` — Commit `650aaff` / `dpl_93aEu12PsoWGwPjm5A6qodveaGrp` (`src/` runtime code at `3fc0084`, `● Ready`).
+- **Google Apps Script (`1ar_gnkKGFvTecxZgDGb-AgdEGHHNYms78UzX13GA99YZDjpqzrN5ByH4`, Version `@8`):**
+  - Updated with fail-closed reminder post-webinar cutoff (`Asia/Kolkata`, never assumes missing `Start Time`), non-mutating `dryRun` reminder modes (`sendWebinarReminderDryRun3Days_`, `1Day`, `1Hour`), and read-only `inspectOwnerReadiness()` (`Run -> inspectOwnerReadiness` in Apps Script Editor or authenticated `action: "inspectOwnerReadiness"`).
+  - Deployments `AKfycbzOnU4W8i5bBneIZbgjXLSsHVuus9jlxTlrwT-fXhws5JPpS_dSrpy0Ay4cWO-zemd09g` (Production) and `AKfycbx9R1e6oERjMcWcX2qBlM2Bv_Aj9CtmxUEVu4LeN98ciyAYvGKSUXTHqQ3qDbzZIThTpQ` (Staging/Neutral) both serve `@8`.
+- **Spreadsheet (`1XiF3qCPyy_cZl8pDVW1TUYQFjgOkzljbTbL2vVBcYKw`) Verified Live (`inspectOwnerReadiness`, `2026-12-15 23:46 IST`):**
+  - `8/8` tabs exist with `headersOk: true`: `Form Responses 1` (`9` rows), `Registrations` (`8` rows, `12` cols), `Attendance` (`5` rows, `10` cols), `Certificates` (`0` rows, `11` cols), `Settings` (`23` rows, `3` cols), `Email Logs` (`7` rows, `10` cols), `CredentialRegistry` (`33` rows, `14` cols, `0` active rows), `IssuanceAuditLog` (`171` rows, `7` cols).
+  - Live `Settings`: `Webinar Name = "PCB Design & Simulation: From Fundamentals to Manufacturing"`, `Webinar Date = 2026-12-20`, `Start Time = 5:00 PM IST`, `Duration = 60 minutes`, `Attendance Minimum Percentage = 75`, `Certificate System Status = DISABLED`, `meet.google.com/qww-c***`, **`chat.whatsapp.com/LeSSe***` (`isWhatsAppChatInvite: true`)**, `Website URL` configured.
+- **Installed Triggers Verified (`ScriptApp.getProjectTriggers()`, `5/5`, `missingHandlers: []`):**
+  1. `handleNewRegistration` (`SPREADSHEETS`, `ON_FORM_SUBMIT`)
+  2. `sendWebinarReminder3Days_` (`CLOCK`, `CLOCK`)
+  3. `sendWebinarReminder1Day_` (`CLOCK`, `CLOCK`)
+  4. `sendWebinarReminder1Hour_` (`CLOCK`, `CLOCK`)
+  5. `handleCertificateAutomationEdit` (`SPREADSHEETS`, `ON_EDIT` — no-op while `DISABLED`)
+  *(Exact clock schedule dates/hours require visual check in Apps Script UI -> Triggers; `dryRun` across all 3 reminder stages evaluated `intendedCount: 6` cleanly with `0` sends.)*
 - **Monitoring Command (Non-Secret Read-Only):**
   ```powershell
   node scripts/check-owner-readiness.mjs --live
   ```
-  Probes `.env.local` readiness, `https://eihouseindia.in/api/health`, `/api/webinar`, canonical `POST /api/certificates/verify` (`INVALID`), Production GAS `@6` connectivity/registry/eligibility gate, and Upstash rate-limiter status without exposing secrets.
+  Probes `.env.local` readiness, `https://eihouseindia.in/api/health`, `/api/webinar`, canonical `POST /api/certificates/verify` (`INVALID`), Production GAS `@8` `inspectOwnerReadiness()`, registry state, and Upstash rate-limiter status (`statusClassification` breakdown, zero secrets printed).
+- **Apps Script Manual Owner Diagnostic Procedure:** Open Apps Script (`1ar_gnkKGFvTecxZgDGb-AgdEGHHNYms78UzX13GA99YZDjpqzrN5ByH4`) -> select `Code.gs` -> choose **`inspectOwnerReadiness`** in the function dropdown -> click **Run** -> inspect Execution Log (`OWNER READINESS DIAGNOSTIC`). Never creates triggers or sends emails.
 
 ### B. Known Operational Limitations (Actual State)
 1. **Resend Key Scope:** Current `RESEND_API_KEY` is `send_only` (`GET /emails` returns `401 restricted_api_key`); inbox delivery confirmation requires Resend Dashboard inspection or a read+send key.
 2. **Distributed Rate Limiter:** Code supports Upstash Redis REST in `src/lib/rate-limit.ts`, but `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` are not set in Vercel Production; production currently uses per-instance `memory-fallback`.
-3. **Legacy `Code.js @6` Reminder & Automation Caveats:** `sendWebinarReminder_` checks `EI_REMINDER_SENT_<stage>_<base64(regId)>` per attendee and `Asia/Kolkata`, but Version `@6` lacks an explicit `isWebinarFinished_()` post-webinar cutoff or `dryRun` flag; legacy `handleCertificateAutomationEdit` -> `sendIssuedCertificateEmails_()` contains nested `ScriptLock` acquisition and expects an `"Email Address"` header. Keep legacy automatic issuance `DISABLED` and issue approved certificates through `/admin/credentials` + Universal Node Issuance instead.
+3. **Legacy `Code.gs` Auto-Trigger Caveat (Reminders Fixed in `@8`):** Post-webinar reminder cutoff (`Asia/Kolkata`, fail-closed) and `dryRun` support are now live in GAS `@8`. Legacy `handleCertificateAutomationEdit` -> `sendIssuedCertificateEmails_()` still uses nested `ScriptLock` acquisition and expects an `"Email Address"` header, so keep legacy `Certificate System Status = DISABLED` and issue approved certificates through `/admin/credentials` + Universal Node Issuance instead.
 4. **Webinar Banner Date:** Live `GET /api/webinar` reports `isActive: true` with `dateBadge: "FREE LIVE ONLINE WEBINAR | DATE & TIME TO BE ANNOUNCED"`. Update via `/admin` Webinar manager whenever you want `20 December 2026` displayed publicly.
 
 ### C. Safe Recovery Procedures
