@@ -7,6 +7,7 @@ import {
 } from '@/modules/certificates/certificate-verify';
 
 export const dynamic = 'force-dynamic';
+export const maxDuration = 30;
 
 const RATE_LIMIT_MAX_REQUESTS = 20;
 const RATE_LIMIT_WINDOW_MS = 60 * 1000;

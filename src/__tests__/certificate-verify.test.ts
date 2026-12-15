@@ -375,6 +375,34 @@ describe('POST /api/certificates/verify & Privacy Protections', () => {
       })
     );
     expect(missingCtRes.status).toBe(502);
+
+    // Cold-start retry recovers cleanly when first AbortError is followed by valid GAS response
+    const retryMock = vi
+      .fn()
+      .mockRejectedValueOnce(abortErr)
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            success: true,
+            valid: false,
+            status: 'INVALID',
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      );
+    global.fetch = retryMock as typeof fetch;
+
+    const recoveredRes = await verifyCertificatePost(
+      new Request('http://localhost:3000/api/certificates/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-forwarded-for': '203.0.113.141' },
+        body: JSON.stringify({ token: SAMPLE_RAW_TOKEN }),
+      })
+    );
+    expect(recoveredRes.status).toBe(200);
+    expect(retryMock).toHaveBeenCalledTimes(2);
+    const recoveredBody = await recoveredRes.json();
+    expect(recoveredBody.status).toBe('INVALID');
   });
 
   it('accepts complete trusted credential URLs in POST /api/certificates/verify while rejecting external/malformed URLs and client tokenHash', async () => {

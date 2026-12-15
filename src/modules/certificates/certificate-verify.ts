@@ -48,7 +48,8 @@ export {
   type CredentialStatus,
 };
 
-const GAS_VERIFY_TIMEOUT_MS = 8000;
+const GAS_VERIFY_TIMEOUT_MS = 15000;
+const GAS_VERIFY_RETRY_TIMEOUT_MS = 12000;
 const CROCKFORD_SAFE_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 
 /**
@@ -156,89 +157,119 @@ export async function verifyCredentialByToken(
   }
 
   const credentialTokenHash = hashVerificationToken(rawToken);
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), GAS_VERIFY_TIMEOUT_MS);
+  const requestBody = JSON.stringify({
+    token: gasSecret,
+    action: 'verify',
+    credentialTokenHash,
+    ...(optionalCertificateId ? { certificateId: optionalCertificateId } : {}),
+  });
 
-  try {
-    const upstreamRes = await fetch(gasUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-      },
-      body: JSON.stringify({
-        token: gasSecret,
-        action: 'verify',
-        credentialTokenHash,
-        ...(optionalCertificateId ? { certificateId: optionalCertificateId } : {}),
-      }),
-      cache: 'no-store',
-      redirect: 'follow',
-      signal: controller.signal,
-    });
+  const timeoutsMs = [GAS_VERIFY_TIMEOUT_MS, GAS_VERIFY_RETRY_TIMEOUT_MS];
+  let lastOutcome: GasVerifyOutcome = {
+    ok: false,
+    statusCode: 502,
+    message: 'Unable to verify credential right now. Please try again later.',
+  };
 
-    if (!upstreamRes.ok || !isTrustedGasResponseUrl(upstreamRes.url)) {
-      return {
-        ok: false,
-        statusCode: 502,
-        message: 'Unable to verify credential right now. Please try again later.',
-      };
-    }
+  for (let attempt = 0; attempt < timeoutsMs.length; attempt += 1) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeoutsMs[attempt]);
+    const isLastAttempt = attempt === timeoutsMs.length - 1;
 
-    const contentType = (upstreamRes.headers.get('content-type') || '').toLowerCase();
-    if (!contentType.includes('application/json')) {
-      return {
-        ok: false,
-        statusCode: 502,
-        message: 'Unable to verify credential right now. Please try again later.',
-      };
-    }
-
-    let rawJson: unknown;
     try {
-      rawJson = await upstreamRes.json();
-    } catch {
-      return {
-        ok: false,
-        statusCode: 502,
-        message: 'Unable to verify credential right now. Please try again later.',
-      };
-    }
+      const upstreamRes = await fetch(gasUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: requestBody,
+        cache: 'no-store',
+        redirect: 'follow',
+        signal: controller.signal,
+      });
 
-    if (rawJson && typeof rawJson === 'object' && !Array.isArray(rawJson)) {
-      const upstreamStatus = String((rawJson as Record<string, unknown>).status || '')
-        .trim()
-        .toUpperCase();
-      if (
-        upstreamStatus === 'UNAUTHORIZED' ||
-        upstreamStatus === 'INVALID_TOKEN' ||
-        upstreamStatus === 'ERROR'
-      ) {
+      if (!upstreamRes.ok) {
+        const isTransientUpstream = upstreamRes.status >= 500;
+        lastOutcome = {
+          ok: false,
+          statusCode: 502,
+          message: 'Unable to verify credential right now. Please try again later.',
+        };
+        if (isTransientUpstream && !isLastAttempt) {
+          continue;
+        }
+        return lastOutcome;
+      }
+
+      if (!isTrustedGasResponseUrl(upstreamRes.url)) {
         return {
           ok: false,
           statusCode: 502,
           message: 'Unable to verify credential right now. Please try again later.',
         };
       }
-    }
 
-    const sanitized = sanitizeCertificateVerificationResponse(rawJson, optionalCertificateId);
-    return { ok: true, data: sanitized };
-  } catch (err) {
-    const isTimeout = err instanceof Error && err.name === 'AbortError';
-    if (isTimeout) {
-      return {
-        ok: false,
-        statusCode: 504,
-        message: 'Credential verification request timed out. Please try again.',
-      };
+      const contentType = (upstreamRes.headers.get('content-type') || '').toLowerCase();
+      if (!contentType.includes('application/json')) {
+        return {
+          ok: false,
+          statusCode: 502,
+          message: 'Unable to verify credential right now. Please try again later.',
+        };
+      }
+
+      let rawJson: unknown;
+      try {
+        rawJson = await upstreamRes.json();
+      } catch {
+        return {
+          ok: false,
+          statusCode: 502,
+          message: 'Unable to verify credential right now. Please try again later.',
+        };
+      }
+
+      if (rawJson && typeof rawJson === 'object' && !Array.isArray(rawJson)) {
+        const upstreamStatus = String((rawJson as Record<string, unknown>).status || '')
+          .trim()
+          .toUpperCase();
+        if (
+          upstreamStatus === 'UNAUTHORIZED' ||
+          upstreamStatus === 'INVALID_TOKEN' ||
+          upstreamStatus === 'ERROR'
+        ) {
+          return {
+            ok: false,
+            statusCode: 502,
+            message: 'Unable to verify credential right now. Please try again later.',
+          };
+        }
+      }
+
+      const sanitized = sanitizeCertificateVerificationResponse(rawJson, optionalCertificateId);
+      return { ok: true, data: sanitized };
+    } catch (err) {
+      const isTimeout = err instanceof Error && err.name === 'AbortError';
+      lastOutcome = isTimeout
+        ? {
+            ok: false,
+            statusCode: 504,
+            message: 'Credential verification request timed out. Please try again.',
+          }
+        : {
+            ok: false,
+            statusCode: 502,
+            message: 'Unable to verify credential right now. Please try again later.',
+          };
+      if (!isLastAttempt) {
+        continue;
+      }
+      return lastOutcome;
+    } finally {
+      clearTimeout(timeoutId);
     }
-    return {
-      ok: false,
-      statusCode: 502,
-      message: 'Unable to verify credential right now. Please try again later.',
-    };
-  } finally {
-    clearTimeout(timeoutId);
   }
+
+  return lastOutcome;
 }

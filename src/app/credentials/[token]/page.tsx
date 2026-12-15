@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -26,6 +27,11 @@ import {
 import { formatCredentialDisplayDate } from '@/modules/certificates/credential-sharing';
 
 export const dynamic = 'force-dynamic';
+export const maxDuration = 30;
+
+const verifyCredentialForRequest = cache(async (rawToken: string) =>
+  verifyCredentialByToken(rawToken)
+);
 
 const NEUTRAL_METADATA: Metadata = {
   title: 'Credential Verification',
@@ -70,7 +76,7 @@ export async function generateMetadata({
     return NEUTRAL_METADATA;
   }
 
-  const outcome = await verifyCredentialByToken(token);
+  const outcome = await verifyCredentialForRequest(token);
   if (!outcome.ok || outcome.data.status !== 'VALID' || !outcome.data.valid) {
     return NEUTRAL_METADATA;
   }
@@ -132,7 +138,7 @@ export default async function BrandedCredentialPage({
   const baseUrl = getCanonicalBaseUrl();
   const credentialUrl = `${baseUrl}/credentials/${trimmedToken}`;
 
-  const outcome = await verifyCredentialByToken(trimmedToken);
+  const outcome = await verifyCredentialForRequest(trimmedToken);
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAFBFD]">
