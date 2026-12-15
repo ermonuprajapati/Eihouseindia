@@ -23,6 +23,7 @@ import { formatCredentialDisplayDate } from '@/modules/certificates/credential-s
 export type { CredentialRegistryItem, EligibleCandidate };
 
 const GAS_ISSUANCE_TIMEOUT_MS = 20000;
+const GAS_RENDER_PDF_TIMEOUT_MS = 55000;
 
 export interface IssueCredentialInput {
   eventId: string;
@@ -89,8 +90,10 @@ async function callGasIssuanceAction(
     return { ok: false, message: 'Credential GAS backend is not configured.' };
   }
 
+  const timeoutMs =
+    payload.action === 'renderPdf' ? GAS_RENDER_PDF_TIMEOUT_MS : GAS_ISSUANCE_TIMEOUT_MS;
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), GAS_ISSUANCE_TIMEOUT_MS);
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
     const res = await fetch(gasUrl, {

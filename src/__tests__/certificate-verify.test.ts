@@ -64,6 +64,7 @@ import { buildCredentialIssuedEmailPayload } from '@/modules/certificates/creden
 import { POST as verifyCertificatePost } from '@/app/api/certificates/verify/route';
 import {
   GET as adminCredentialsGet,
+  maxDuration as adminCredentialsMaxDuration,
   POST as adminCredentialsPost,
 } from '@/app/api/admin/credentials/route';
 import BrandedCredentialPage, { generateMetadata } from '@/app/credentials/[token]/page';
@@ -4605,5 +4606,57 @@ describe('Distributed rate limiting & reliability guards', () => {
     const degraded = await checkDistributedRateLimit('verify:203.0.113.5', 2, 60_000);
     expect(degraded.backend).toBe('memory-fallback');
     expect(degraded.allowed).toBe(true);
+  });
+
+  it('exports 60s maxDuration on /api/admin/credentials and records PDF_FAILED without sending email if renderPdf aborts on timeout', async () => {
+    expect(adminCredentialsMaxDuration).toBe(60);
+    process.env.GAS_CERT_VERIFY_URL = 'https://script.google.com/macros/s/test-deploy/exec';
+    process.env.GAS_CERT_VERIFY_SECRET = 'test-secret-1234567890';
+    const sendSpy = vi.spyOn(credentialEmail, 'sendCredentialIssuedEmail');
+
+    const abortErr = new Error('The operation was aborted due to timeout');
+    abortErr.name = 'AbortError';
+
+    const markedStates: string[] = [];
+    globalThis.fetch = vi.fn(async (_url, init) => {
+      const payload = JSON.parse(String(init?.body || '{}'));
+      if (payload.action === 'reserveCredential') {
+        return new Response(
+          JSON.stringify({
+            success: true,
+            certificateId: payload.certificateId,
+            status: 'VALID',
+            deliveryState: 'RESERVED',
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } }
+        );
+      }
+      if (payload.action === 'renderPdf') {
+        throw abortErr;
+      }
+      if (payload.action === 'markDeliveryStatus') {
+        markedStates.push(String(payload.deliveryState));
+        return new Response(JSON.stringify({ success: true }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        });
+      }
+      return new Response('{}', { status: 400 });
+    }) as unknown as typeof fetch;
+
+    const res = await issueUniversalCredential({
+      eventId: 'EVT-TIMEOUT-1',
+      category: 'COURSE',
+      credentialTitle: 'Latency Hardening Course',
+      participantName: 'Test Engineer',
+      recipientEmail: 'engineer@example.com',
+      issueDate: '2026-12-15',
+    });
+
+    expect(res.ok).toBe(false);
+    expect(res.outcome).toBe('PDF_FAILED');
+    expect(markedStates).toEqual(['PDF_FAILED']);
+    expect(sendSpy).not.toHaveBeenCalled();
+    sendSpy.mockRestore();
   });
 });

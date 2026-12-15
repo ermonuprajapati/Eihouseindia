@@ -17,6 +17,7 @@ import {
 } from '@/modules/certificates/credential-issuer';
 
 export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
 
 const NOINDEX_HEADERS = {
   'X-Robots-Tag': 'noindex, nofollow',
