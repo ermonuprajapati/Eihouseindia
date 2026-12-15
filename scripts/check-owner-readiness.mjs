@@ -6,11 +6,17 @@
  *
  * Usage:
  *   node scripts/check-owner-readiness.mjs
+ *   node scripts/check-owner-readiness.mjs --live   (runs read-only live HTTP & GAS probes; sends NO email)
  */
 
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
+const PRODUCTION_SITE_URL = 'https://eihouseindia.in';
+const PRODUCTION_GAS_URL =
+  'https://script.google.com/macros/s/AKfycbzOnU4W8i5bBneIZbgjXLSsHVuus9jlxTlrwT-fXhws5JPpS_dSrpy0Ay4cWO-zemd09g/exec';
+const liveMode = process.argv.includes('--live');
 const envPath = path.join(process.cwd(), '.env.local');
 
 function loadEnv(filePath) {
@@ -100,21 +106,121 @@ if (!env) {
     variables.GAS_CERT_VERIFY_URL === 'CONFIGURED' &&
     variables.GAS_CERT_VERIFY_SECRET === 'CONFIGURED';
 
-  console.log(
-    JSON.stringify(
-      {
-        envFilePresent: true,
-        variables,
-        gates: {
-          stagingGasReady,
-          publicVerificationReady: stagingGasReady,
-          resendEmailReady: resendReady,
-          firebaseAdminReady,
-          adminCredentialPanelReady: stagingGasReady && firebaseAdminReady,
+  const upstashConfigured =
+    typeof env.UPSTASH_REDIS_REST_URL === 'string' &&
+    env.UPSTASH_REDIS_REST_URL.trim().startsWith('https://') &&
+    typeof env.UPSTASH_REDIS_REST_TOKEN === 'string' &&
+    env.UPSTASH_REDIS_REST_TOKEN.trim().length > 0;
+
+  async function probeLive() {
+    if (!liveMode) return undefined;
+    const report = {
+      websiteHealth: null,
+      webinarConfig: null,
+      verifyEndpointHealth: null,
+      productionGas: null,
+      rateLimiterBackend: upstashConfigured ? 'upstash-redis' : 'memory-fallback',
+    };
+
+    try {
+      const h = await fetch(`${PRODUCTION_SITE_URL}/api/health`, {
+        signal: AbortSignal.timeout(15000),
+      });
+      report.websiteHealth = { ok: h.status === 200, status: h.status };
+    } catch (e) {
+      report.websiteHealth = { ok: false, error: e instanceof Error ? e.message : String(e) };
+    }
+
+    try {
+      const w = await fetch(`${PRODUCTION_SITE_URL}/api/webinar`, {
+        signal: AbortSignal.timeout(15000),
+      });
+      const wJson = await w.json().catch(() => null);
+      report.webinarConfig = {
+        ok: w.status === 200,
+        status: w.status,
+        isActive: Boolean(wJson?.config?.isActive),
+        hasFormUrl: Boolean(wJson?.config?.formUrl),
+      };
+    } catch (e) {
+      report.webinarConfig = { ok: false, error: e instanceof Error ? e.message : String(e) };
+    }
+
+    try {
+      const tok = crypto.randomBytes(32).toString('base64url');
+      const v = await fetch(`${PRODUCTION_SITE_URL}/api/certificates/verify`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: tok }),
+        signal: AbortSignal.timeout(20000),
+      });
+      const vJson = await v.json().catch(() => null);
+      report.verifyEndpointHealth = {
+        ok: v.status === 200 && vJson?.status === 'INVALID',
+        status: v.status,
+        returnedStatus: vJson?.status || null,
+      };
+    } catch (e) {
+      report.verifyEndpointHealth = { ok: false, error: e instanceof Error ? e.message : String(e) };
+    }
+
+    if (variables.GAS_CERT_VERIFY_SECRET === 'CONFIGURED') {
+      try {
+        const gasSecret = env.GAS_CERT_VERIFY_SECRET.trim();
+        const [listRes, eligRes] = await Promise.all([
+          fetch(PRODUCTION_GAS_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token: gasSecret, action: 'listCredentials' }),
+            redirect: 'follow',
+            signal: AbortSignal.timeout(30000),
+          }),
+          fetch(PRODUCTION_GAS_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token: gasSecret, action: 'getEligible' }),
+            redirect: 'follow',
+            signal: AbortSignal.timeout(30000),
+          }),
+        ]);
+        const listJson = await listRes.json().catch(() => null);
+        const eligJson = await eligRes.json().catch(() => null);
+        const rows = Array.isArray(listJson?.credentials) ? listJson.credentials : [];
+        report.productionGas = {
+          ok: listRes.status === 200 && listJson?.success === true,
+          initialized: Boolean(listJson?.initialized),
+          registryRowCount: rows.length,
+          activeRowCount: rows.filter((r) => r.status !== 'REVOKED').length,
+          systemStatus: eligJson?.systemStatus || null,
+          eligibilityGateCode: eligJson?.code || null,
+          approvedTemplateConfigured: eligJson?.approvedTemplateConfigured ?? null,
+        };
+      } catch (e) {
+        report.productionGas = { ok: false, error: e instanceof Error ? e.message : String(e) };
+      }
+    }
+    return report;
+  }
+
+  probeLive().then((live) => {
+    console.log(
+      JSON.stringify(
+        {
+          envFilePresent: true,
+          variables,
+          gates: {
+            stagingGasReady,
+            publicVerificationReady: stagingGasReady,
+            resendEmailReady: resendReady,
+            firebaseAdminReady,
+            adminCredentialPanelReady: stagingGasReady && firebaseAdminReady,
+            upstashDistributedRateLimitReady: upstashConfigured,
+          },
+          ...(live ? { live } : {}),
         },
-      },
-      null,
-      2
-    )
-  );
+        null,
+        2
+      )
+    );
+  });
 }

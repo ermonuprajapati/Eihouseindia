@@ -212,3 +212,58 @@ Whenever `.env.local` changes:
 2. Merge `CredentialPlatform.gs` & `doPost` router into the dedicated **Production** Google Apps Script project separately, verify `initCredentialPlatform()`, `EIH_QR_OBJECT_ID`, and `EIH_NEUTRAL_TEMPLATE_ID`, and publish a dedicated Production `/exec` URL (**never** point Production to Staging V6) *(completed in Production GAS `@6` / `...zemd09g/exec`; rollback to `@1` preserved at `backup/Code.v1.gs`)*.
 3. Configure Vercel Production environment variables (`APP_URL`, `NEXT_PUBLIC_APP_URL`, Production `GAS_CERT_VERIFY_URL`, Production `GAS_CERT_VERIFY_SECRET`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `FIREBASE_SERVICE_ACCOUNT_KEY` or `FIREBASE_PROJECT_ID`/`FIREBASE_CLIENT_EMAIL`/`FIREBASE_PRIVATE_KEY`, `BOOTSTRAP_ADMIN_EMAIL`) *(completed in Vercel Production)*.
 4. Deploy to Vercel Production, run live post-deploy public verification + `/admin/credentials` checks, and keep rollback ready (`apps-script/credential-platform/backup/Code.gs`, `backup/Code.v1.gs`, prior GAS deployment version `@1`, Vercel instant previous-deployment promote `dpl_5gkS1qKHDvznWiYznZPXCwN1CKGc`).
+
+---
+
+## 16. Advanced Operational Architecture, Monitoring, Recovery & `20 December 2026` Runbook
+
+### A. Live Production Inventory (`2026-12-15`)
+- **Production Website & Git Commit:** `https://eihouseindia.in` — Commit `3fc0084092c2ef9f4158280cee5c09214d4aed30` (`dpl_F7VaEKqX2zLRc6ENTjVQwj2QSUpg`, `● Ready`).
+- **Google Apps Script (`1ar_gnkKGFvTecxZgDGb-AgdEGHHNYms78UzX13GA99YZDjpqzrN5ByH4`, Version `@6`):**
+  - Verified read-only via `clasp clone`: contains `appsscript.json` (`timeZone: "Asia/Kolkata"`, Slides Advanced Service `v1`, `executeAs: "USER_DEPLOYING"`, `access: "ANYONE_ANONYMOUS"`), `CredentialPlatform.js` (`81,528 B`, byte-identical to `CredentialPlatform.gs`), and `Code.js` (`79,355 B`, unified `doPost(e)` router delegating `CRED_PLATFORM_ACTIONS` to `credHandleDoPost_(e)`).
+  - Deployments: `AKfycbzOnU4W8i5bBneIZbgjXLSsHVuus9jlxTlrwT-fXhws5JPpS_dSrpy0Ay4cWO-zemd09g` (`@6`, Production) & `AKfycbx9R1e6oERjMcWcX2qBlM2Bv_Aj9CtmxUEVu4LeN98ciyAYvGKSUXTHqQ3qDbzZIThTpQ` (`@6`, Staging/Neutral).
+- **Spreadsheet (`1XiF3qCPyy_cZl8pDVW1TUYQFjgOkzljbTbL2vVBcYKw`) Tab Mapping:**
+  - `Form Responses 1` -> `handleNewRegistration(e)` appends `12` columns to `Registrations` (`EIH-PCB-YYYYMMDD-####`, status `REGISTERED`, confirmation `PENDING`, community `PENDING`).
+  - `Attendance` + `Settings` -> evaluated fail-closed by `credActionGetEligible_` (`PRESENT`, `VERIFIED ATTENDANCE`, non-empty `Verified By`, Attendance >= `75%`, Webinar Completed, `EIH_LEGACY_ELIGIBILITY_VERIFIED === 'true'`).
+  - `Certificates` (legacy 11-column tab) -> preserved read-only for deduplication.
+  - `CredentialRegistry` (`14` columns, `33` historical synthetic rows all `REVOKED`) + `IssuanceAuditLog` (`9` columns) -> idempotent credential state and audit ledger.
+  - `Email Logs` (`10` columns) -> confirmation, reminder, and certificate delivery logs.
+- **Preserved Legacy Triggers (`Code.js @6` — DO NOT inspect/recreate blindly):**
+  1. `handleNewRegistration` (Form submit trigger)
+  2. `sendWebinarReminder3Days_`
+  3. `sendWebinarReminder1Day_`
+  4. `sendWebinarReminder1Hour_`
+  5. `handleCertificateAutomationEdit` (edit trigger — remains no-op while `Certificate System Status = DISABLED`)
+- **Monitoring Command (Non-Secret Read-Only):**
+  ```powershell
+  node scripts/check-owner-readiness.mjs --live
+  ```
+  Probes `.env.local` readiness, `https://eihouseindia.in/api/health`, `/api/webinar`, canonical `POST /api/certificates/verify` (`INVALID`), Production GAS `@6` connectivity/registry/eligibility gate, and Upstash rate-limiter status without exposing secrets.
+
+### B. Known Operational Limitations (Actual State)
+1. **Resend Key Scope:** Current `RESEND_API_KEY` is `send_only` (`GET /emails` returns `401 restricted_api_key`); inbox delivery confirmation requires Resend Dashboard inspection or a read+send key.
+2. **Distributed Rate Limiter:** Code supports Upstash Redis REST in `src/lib/rate-limit.ts`, but `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` are not set in Vercel Production; production currently uses per-instance `memory-fallback`.
+3. **Legacy `Code.js @6` Reminder & Automation Caveats:** `sendWebinarReminder_` checks `EI_REMINDER_SENT_<stage>_<base64(regId)>` per attendee and `Asia/Kolkata`, but Version `@6` lacks an explicit `isWebinarFinished_()` post-webinar cutoff or `dryRun` flag; legacy `handleCertificateAutomationEdit` -> `sendIssuedCertificateEmails_()` contains nested `ScriptLock` acquisition and expects an `"Email Address"` header. Keep legacy automatic issuance `DISABLED` and issue approved certificates through `/admin/credentials` + Universal Node Issuance instead.
+4. **Webinar Banner Date:** Live `GET /api/webinar` reports `isActive: true` with `dateBadge: "FREE LIVE ONLINE WEBINAR | DATE & TIME TO BE ANNOUNCED"`. Update via `/admin` Webinar manager whenever you want `20 December 2026` displayed publicly.
+
+### C. Safe Recovery Procedures
+- **GAS `renderPdf` Timeout (`55s` Node / `60s` Vercel route):** Check `CredentialRegistry` in `/admin/credentials` (`Registry & Recovery`). Use `Retry Email` / `Rotate` safely (`issueUniversalCredential` rotates token if PDF failed before email dispatch; never resends duplicate emails).
+- **Spreadsheet Write Failure after Resend Send (`SENT_STATUS_UPDATE_FAILED`):** Click **`Retry SENT Status Only (No Resend)`** in `/admin/credentials`; never re-issue or re-send email.
+- **Email Provider Failure (`EMAIL_FAILED`):** Fix DNS/API key in Resend, then click **`Retry Email`** without rotating the active verification token unless compromised.
+- **Duplicate Submission / Request:** `handleNewRegistration` skips existing lowercased emails under `ScriptLock`; `reserveCredential` computes deterministic `sourceKeyHash` under `CRED_LOCK_TIMEOUT_MS = 15000`. Wait for active lock completion and refresh Registry; do not delete rows.
+- **Revoked Credential or Compromised Token:** Click **`Revoke`** immediately (permanent), then if replacement is justified create a rotated reissue only after confirming identity.
+- **Invalid / Corrupted QR or Template Placeholder Error (`QR_PLACEHOLDER_NOT_FOUND`):** Abort issuance (fail-closed), inspect Slides copy via `inspectNeutralTemplateElements()` in Apps Script, and re-run issuance cleanly.
+- **Verification Endpoint Outage / Upstream Cold Start:** `/api/certificates/verify` and `/credentials/[token]` wait up to `15s` + 1 safe `12s` retry; check `npx vercel logs` and `node scripts/check-owner-readiness.mjs --live`.
+- **Upstash Redis Outage / Timeout (`1.5s`):** `checkDistributedRateLimit()` automatically fails over to per-instance `memory-fallback` cleanly (`fail-safe availability`); check Upstash Dashboard & Vercel logs.
+
+### D. `20 December 2026` Owner Handover Checklist
+- **Before `20 December 2026` (Optional Owner Pre-Flight Only):**
+  1. Confirm zero inbox message received in `eihouseindia@gmail.com` from aborted `EIH-CRED-2026-90522C` (`REVOKED`), then explicitly re-authorize `node scripts/verify-credential-email-staging.mjs --authorize-owner-send`.
+  2. Open `https://eihouseindia.in/admin/credentials` in signed-in Chrome to visually inspect KPI cards, tabs, Registry filters, and Sign Out.
+  3. *(Optional)* Add `UPSTASH_REDIS_REST_URL` & `UPSTASH_REDIS_REST_TOKEN` in Vercel Production -> Redeploy.
+  4. *(Optional)* Update public `dateBadge` on `/admin` if announcing `20 December 2026` on `/webinar`, and verify Apps Script UI triggers (`handleNewRegistration`, `sendWebinarReminder3Days_`, `sendWebinarReminder1Day_`, `sendWebinarReminder1Hour_`, `handleCertificateAutomationEdit`).
+- **Reserved Strictly After `20 December 2026` Webinar:**
+  1. Enter & verify real attendee attendance in `Attendance` (`PRESENT`, `VERIFIED ATTENDANCE`, `Verified By`, percentage >= `75%`).
+  2. Review excluded, duplicate, and `[TEST]` rows.
+  3. Verify live spreadsheet headers match legacy expectations, then explicitly set Apps Script Property `EIH_LEGACY_ELIGIBILITY_VERIFIED = 'true'`.
+  4. Run dry eligibility scan in `/admin/credentials`, obtain explicit owner sign-off to set `Certificate System Status = ENABLED`, test 1 controlled issuance, and approve participant issuance.
