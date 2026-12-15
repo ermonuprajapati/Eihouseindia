@@ -368,7 +368,7 @@ export function DatasheetsPortalClient({
               }`}
             >
               <Layers className="h-3.5 w-3.5" />
-              <span>Full Engineering Catalog ({catalogData.total.toLocaleString()} Entries)</span>
+              <span>Full Engineering Catalog ({catalogData.total.toLocaleString('en-US')} Entries)</span>
             </button>
             <button
               type="button"
@@ -385,7 +385,7 @@ export function DatasheetsPortalClient({
           </div>
           {portalMode === 'catalog' && (
             <span className="text-xs font-mono text-slate-600">
-              Showing {catalogData.filteredTotal.toLocaleString()} matching components · Page {catalogData.page} of {catalogData.totalPages}
+              Showing {catalogData.filteredTotal.toLocaleString('en-US')} matching components · Page {catalogData.page} of {catalogData.totalPages}
             </span>
           )}
         </div>
@@ -409,7 +409,7 @@ export function DatasheetsPortalClient({
                   }}
                   className="w-full h-9 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-medium text-slate-800"
                 >
-                  <option value="all">All Categories ({catalogData.total.toLocaleString()})</option>
+                  <option value="all">All Categories ({catalogData.total.toLocaleString('en-US')})</option>
                   {catalogData.categories.map((cat) => (
                     <option key={cat.id} value={cat.id}>
                       {cat.label} ({cat.count})

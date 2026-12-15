@@ -2,8 +2,8 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { format } from 'date-fns';
 import { Edit3 } from 'lucide-react';
+import { formatUtcDisplayDate } from '@/lib/date-utils';
 import { useOptionalAuth } from '@/modules/auth/auth-context';
 import type { Post } from '@/types';
 import { ArticleCoverMedia } from './ArticleCoverMedia';
@@ -13,7 +13,7 @@ export { ArticleCoverMedia };
 export function ArticleCard({ post }: { post: Post }) {
   const auth = useOptionalAuth();
   const isEditor = Boolean(auth?.isEditor);
-  const dateLabel = format(new Date(post.publishedAt || post.createdAt), 'MMM d, yyyy');
+  const dateLabel = formatUtcDisplayDate(post.publishedAt || post.createdAt, 'short');
 
   return (
     <article className="group flex flex-col justify-between border-b border-slate-200 pb-6 sm:border sm:rounded-lg sm:bg-white sm:p-5 sm:hover:border-slate-300 transition-colors">

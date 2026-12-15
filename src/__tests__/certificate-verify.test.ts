@@ -1759,6 +1759,8 @@ describe('Stage 2 Final Corrections (FIX 1-8)', () => {
     );
 
     expect(layoutSource).toContain('id="google-adsense-loader"');
+    expect(layoutSource).toContain('<Script');
+    expect(layoutSource).not.toMatch(/<script\s+id="google-adsense-loader"/);
     expect(layoutSource).toContain('pagead/js/adsbygoogle.js');
     const adsenseBlock = layoutSource.split('id="google-adsense-loader"')[1]?.split('/>')[0] ?? '';
     expect(adsenseBlock).toContain('document.createElement');

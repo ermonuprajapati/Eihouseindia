@@ -9,7 +9,7 @@ export const DEFAULT_HARDWARE_PRODUCTS: Product[] = [
     badge: 'Bestseller',
     price: '₹899',
     mrp: '₹1,299',
-    imageUrl: 'https://res.cloudinary.com/cnr3hofy/image/upload/v1794764750/eihouseindia/test_verify_setup.png',
+    imageUrl: 'https://res.cloudinary.com/cnr3hofy/image/upload/v1794828068/eihouseindia/med_1794828066975_6oh7fe.webp',
     inStock: true,
     features: [
       'Dual Core 240MHz Xtensa LX7',

@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { formatUtcDisplayDate } from '@/lib/date-utils';
 import {
   DEFAULT_HARDWARE_PRODUCTS,
   POPULAR_SUPPLIER_PRESETS,
@@ -30,12 +31,20 @@ describe('Products & Hardware Store Service', () => {
       expect(product.price.startsWith('₹')).toBe(true);
       expect(product.features.length).toBeGreaterThan(0);
       expect(Array.isArray(product.suppliers)).toBe(true);
+      if (product.imageUrl) {
+        expect(product.imageUrl).not.toContain('test_verify_setup');
+      }
 
       product.suppliers.forEach((sup) => {
         expect(sup.name.length).toBeGreaterThan(0);
         expect(sup.url.startsWith('http')).toBe(true);
       });
     });
+  });
+
+  it('formats ISO article dates deterministically in UTC across server and client timezones', () => {
+    expect(formatUtcDisplayDate('2026-11-15T22:08:14.220Z', 'short')).toBe('Nov 15, 2026');
+    expect(formatUtcDisplayDate('2026-11-15T22:08:14.220Z', 'long')).toBe('November 15, 2026');
   });
 
   it('contains verified popular supplier presets with logos', () => {

@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { format } from 'date-fns';
+import { formatUtcDisplayDate } from '@/lib/date-utils';
 import { Flag } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/modules/auth/auth-context';
@@ -194,7 +194,7 @@ export function CommentsSection({
                   </Link>
                   <span aria-hidden="true">·</span>
                   <time dateTime={comment.createdAt}>
-                    {format(new Date(comment.createdAt), 'MMM d, yyyy')}
+                    {formatUtcDisplayDate(comment.createdAt, 'short')}
                   </time>
                 </div>
                 {firebaseUser && (

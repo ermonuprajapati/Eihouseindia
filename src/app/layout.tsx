@@ -162,24 +162,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="dns-prefetch" href="https://res.cloudinary.com" />
         <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
-        <script
-          id="google-adsense-loader"
-          dangerouslySetInnerHTML={{
-            __html: `
-              (function() {
-                var p = window.location.pathname || '';
-                var s = window.location.search || '';
-                if (p === '/credentials' || p.indexOf('/credentials/') === 0) return;
-                if (s && /(?:^|[?&])(verify|token)=/i.test(s)) return;
-                var el = document.createElement('script');
-                el.async = true;
-                el.crossOrigin = 'anonymous';
-                el.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9890536229766150';
-                document.head.appendChild(el);
-              })();
-            `,
-          }}
-        />
         <Script id="google-analytics-gtm" strategy="lazyOnload">
           {`
             (function() {
@@ -218,6 +200,25 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Toaster position="bottom-right" richColors closeButton />
         </AuthProvider>
         <SafeAnalytics />
+        <Script
+          id="google-adsense-loader"
+          strategy="afterInteractive"
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function() {
+                var p = window.location.pathname || '';
+                var s = window.location.search || '';
+                if (p === '/credentials' || p.indexOf('/credentials/') === 0) return;
+                if (s && /(?:^|[?&])(verify|token)=/i.test(s)) return;
+                var el = document.createElement('script');
+                el.async = true;
+                el.crossOrigin = 'anonymous';
+                el.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9890536229766150';
+                document.head.appendChild(el);
+              })();
+            `,
+          }}
+        />
       </body>
     </html>
   );

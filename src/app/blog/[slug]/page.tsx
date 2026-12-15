@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { format } from 'date-fns';
+import { formatUtcDisplayDate } from '@/lib/date-utils';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { ArticleCard, ArticleCoverMedia } from '@/components/articles/ArticleCard';
@@ -153,7 +153,7 @@ export default async function BlogArticlePage({
                 {post.categoryName || 'Engineering'}
               </Link>
               <span aria-hidden="true">·</span>
-              <time dateTime={publishedDate}>{format(new Date(publishedDate), 'MMMM d, yyyy')}</time>
+              <time dateTime={publishedDate}>{formatUtcDisplayDate(publishedDate, 'long')}</time>
               <span aria-hidden="true">·</span>
               <span className="tabular-nums">{post.readingTime} min read</span>
               <span aria-hidden="true">·</span>
