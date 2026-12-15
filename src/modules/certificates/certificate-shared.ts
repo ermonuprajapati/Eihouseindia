@@ -90,6 +90,8 @@ export interface EligibleCandidate {
   registryStatus: string | null;
   registryDeliveryState: string | null;
   existingCertificateId: string | null;
+  adminDecision?: 'REJECTED' | null;
+  adminDecisionReason?: string | null;
 }
 
 export interface CredentialRegistryItem {

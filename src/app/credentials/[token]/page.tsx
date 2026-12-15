@@ -1,5 +1,6 @@
 import { cache } from 'react';
 import type { Metadata } from 'next';
+import { headers } from 'next/headers';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
@@ -17,6 +18,7 @@ import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { Button } from '@/components/ui/button';
 import { CredentialSharePanel } from '@/components/credentials/CredentialSharePanel';
+import { checkRateLimit } from '@/lib/rate-limit';
 import { getCanonicalBaseUrl } from '@/lib/seo';
 import {
   CREDENTIAL_CATEGORY_LABELS,
@@ -128,6 +130,25 @@ export async function generateMetadata({
   };
 }
 
+const PAGE_RATE_LIMIT_MAX_REQUESTS = 30;
+const PAGE_RATE_LIMIT_WINDOW_MS = 60 * 1000;
+
+async function getPageClientIp(): Promise<string> {
+  try {
+    const hdrs = await headers();
+    const forwardedFor = hdrs.get('x-forwarded-for');
+    if (forwardedFor) {
+      const first = forwardedFor.split(',')[0]?.trim();
+      if (first) return first.slice(0, 64);
+    }
+    const realIp = hdrs.get('x-real-ip')?.trim();
+    if (realIp) return realIp.slice(0, 64);
+  } catch {
+    // Non-request context (e.g. unit test render)
+  }
+  return 'unknown';
+}
+
 export default async function BrandedCredentialPage({
   params,
 }: {
@@ -138,7 +159,19 @@ export default async function BrandedCredentialPage({
   const baseUrl = getCanonicalBaseUrl();
   const credentialUrl = `${baseUrl}/credentials/${trimmedToken}`;
 
-  const outcome = await verifyCredentialForRequest(trimmedToken);
+  const clientIp = await getPageClientIp();
+  const rate =
+    clientIp === 'unknown'
+      ? { allowed: true }
+      : checkRateLimit(`cert-page:${clientIp}`, PAGE_RATE_LIMIT_MAX_REQUESTS, PAGE_RATE_LIMIT_WINDOW_MS);
+
+  const outcome = rate.allowed
+    ? await verifyCredentialForRequest(trimmedToken)
+    : {
+        ok: false as const,
+        statusCode: 429,
+        message: 'Too many verification requests. Please wait a moment and try again.',
+      };
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAFBFD]">

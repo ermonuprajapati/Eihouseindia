@@ -2,6 +2,7 @@ import React from 'react';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import vm from 'node:vm';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { NextRequest } from 'next/server';
@@ -25,6 +26,7 @@ import { redactCredentialUrl, isSuppressedAnalyticsUrl } from '@/components/anal
 import {
   CERTIFICATE_VERIFY_ALLOWED_KEYS,
   computeSourceKeyHash,
+  DEFAULT_ISSUER_NAME,
   extractVerificationToken,
   generateUniversalCredentialId,
   generateVerificationToken,
@@ -45,6 +47,7 @@ import * as accessControl from '@/lib/access-control';
 import { isFirebaseAdminConfigured } from '@/config/firebase-admin';
 import { resolveResendApiKey } from '@/lib/server-secrets';
 import {
+  buildPermanentCredentialUrl,
   generateCredentialQrPngBuffer,
   getEligibleCandidates,
   issueUniversalCredential,
@@ -4207,5 +4210,316 @@ describe('Legacy Schema Alignment & Final GAS Integration', () => {
       })
     );
     expect(badCatRes.status).toBe(400);
+  });
+
+  it('builds the approved credential issued email with exact subject, PDF note, LinkedIn, Facebook, WhatsApp links, and EI House caption', () => {
+    const rawToken = generateVerificationToken();
+    const credUrl = buildPermanentCredentialUrl(rawToken);
+    const credential = sanitizeCertificateVerificationResponse({
+      success: true,
+      valid: true,
+      status: 'VALID',
+      certificateId: 'EIH-CRED-2026-MAIL01',
+      category: 'WEBINAR',
+      credentialTitle: 'PCB Design & Embedded Hardware Session',
+      webinarTitle: 'PCB Design & Embedded Hardware Session',
+      participantName: 'Ananya Verma',
+      issueDate: '2026-12-15',
+      issuerName: DEFAULT_ISSUER_NAME,
+    });
+
+    const emailPayload = buildCredentialIssuedEmailPayload({
+      to: 'ananya@example.com',
+      credential,
+      credentialUrl: credUrl,
+      pdfFileName: 'EIH-CRED-2026-MAIL01.pdf',
+    });
+
+    expect(emailPayload.subject).toBe('EI House — Your Credential Has Been Issued');
+    expect(emailPayload.html).toContain('Ananya Verma');
+    expect(emailPayload.html).toContain('EIH-CRED-2026-MAIL01');
+    expect(emailPayload.html).toContain('Attached (EIH-CRED-2026-MAIL01.pdf)');
+    expect(emailPayload.html).toContain(credUrl);
+    expect(emailPayload.html).toContain('linkedin.com/profile/add');
+    expect(emailPayload.html).toContain('linkedin.com/sharing/share-offsite');
+    expect(emailPayload.html).toContain('facebook.com/sharer/sharer.php');
+    expect(emailPayload.html).toContain('https://wa.me/?text=');
+    expect(emailPayload.html).toContain('Engineering Innovation House');
+
+    expect(emailPayload.text).toContain('EIH-CRED-2026-MAIL01.pdf');
+    expect(emailPayload.text).toContain('Share on Facebook:');
+    expect(emailPayload.text).toContain('Share on WhatsApp:');
+    expect(emailPayload.text).toContain('#EIHouseIndia');
+
+    // XSS escaping check in email HTML
+    const xssPayload = buildCredentialIssuedEmailPayload({
+      to: 'xss@example.com',
+      credential: {
+        ...credential,
+        participantName: '<script>alert(1)</script>',
+        credentialTitle: 'PCB "<img onerror=alert(2)>"',
+      },
+      credentialUrl: credUrl,
+    });
+    expect(xssPayload.html).not.toContain('<script>');
+    expect(xssPayload.html).not.toContain('<img onerror=');
+    expect(xssPayload.html).toContain('&lt;script&gt;');
+  });
+
+  it('supports admin rejectCandidate and restoreCandidate workflow blocking issuance while rejected', async () => {
+    const decisionStore = new Map<string, Record<string, unknown>>();
+    const mockDb = {
+      collection: vi.fn(() => ({
+        doc: vi.fn((docId: string) => ({
+          set: vi.fn(async (data: Record<string, unknown>) => {
+            decisionStore.set(docId, data);
+          }),
+          get: vi.fn(async () => ({
+            exists: decisionStore.has(docId),
+            data: () => decisionStore.get(docId),
+          })),
+          delete: vi.fn(async () => {
+            decisionStore.delete(docId);
+          }),
+        })),
+      })),
+    };
+
+    const firebaseAdmin = await import('@/config/firebase-admin');
+    const dbSpy = vi.spyOn(firebaseAdmin, 'getAdminDb').mockReturnValue(mockDb as never);
+    vi.spyOn(accessControl, 'authorizeRequest').mockResolvedValue({
+      success: true,
+      actor: {
+        uid: 'admin-1',
+        email: 'er.monuprajapati.2024@gmail.com',
+        role: 'ADMIN',
+        isBootstrapAdmin: true,
+        token: 'tok',
+      },
+    });
+
+    try {
+      const rejectRes = await adminCredentialsPost(
+        new Request('https://eihouseindia.in/api/admin/credentials', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'rejectCandidate',
+            eventId: 'WEBINAR-2026-12-20',
+            category: 'WEBINAR',
+            recipientEmail: 'candidate@example.com',
+            reason: 'Attendance log under manual review',
+          }),
+        })
+      );
+      expect(rejectRes.status).toBe(200);
+      expect(await rejectRes.json()).toMatchObject({ ok: true, outcome: 'CANDIDATE_REJECTED' });
+
+      // Attempting to issue for the rejected candidate fails closed with 409 Conflict
+      const blockedIssue = await adminCredentialsPost(
+        new Request('https://eihouseindia.in/api/admin/credentials', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'issue',
+            eventId: 'WEBINAR-2026-12-20',
+            category: 'WEBINAR',
+            credentialTitle: 'EI House Webinar',
+            participantName: 'Candidate User',
+            recipientEmail: 'candidate@example.com',
+            issueDate: '2026-12-20',
+          }),
+        })
+      );
+      expect(blockedIssue.status).toBe(409);
+      expect(await blockedIssue.json()).toMatchObject({ ok: false, outcome: 'REJECTED_BY_ADMIN' });
+
+      // GET /api/admin/credentials?view=eligible annotates adminDecision = REJECTED
+      const fetchMock = vi.fn().mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            success: true,
+            systemStatus: 'DISABLED',
+            approvedTemplateConfigured: true,
+            totalScanned: 1,
+            eligible: [
+              {
+                registrationId: 'EIH-PCB-20261220-0001',
+                eventId: 'WEBINAR-2026-12-20',
+                category: 'WEBINAR',
+                credentialTitle: 'EI House Webinar',
+                participantName: 'Candidate User',
+                recipientEmail: 'candidate@example.com',
+                issueDate: '2026-12-20',
+                attendancePercent: 85,
+                verifiedBy: 'Admin',
+                legacyCertificateId: null,
+                registryStatus: null,
+                registryDeliveryState: null,
+                existingCertificateId: null,
+              },
+            ],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      );
+      globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+      const eligibleGet = await adminCredentialsGet(
+        new Request('https://eihouseindia.in/api/admin/credentials?view=eligible')
+      );
+      expect(eligibleGet.status).toBe(200);
+      const eligibleBody = await eligibleGet.json();
+      expect(eligibleBody.eligible[0]).toMatchObject({
+        adminDecision: 'REJECTED',
+        adminDecisionReason: 'Attendance log under manual review',
+      });
+
+      const restoreRes = await adminCredentialsPost(
+        new Request('https://eihouseindia.in/api/admin/credentials', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'restoreCandidate',
+            eventId: 'WEBINAR-2026-12-20',
+            category: 'WEBINAR',
+            recipientEmail: 'candidate@example.com',
+          }),
+        })
+      );
+      expect(restoreRes.status).toBe(200);
+      expect(await restoreRes.json()).toMatchObject({ ok: true, outcome: 'CANDIDATE_RESTORED' });
+      expect(decisionStore.size).toBe(0);
+    } finally {
+      dbSpy.mockRestore();
+    }
+  });
+
+  it('verifies Code.gs handleNewRegistration captures 12-column records, validates required fields, and prevents duplicates', () => {
+    const codeGsPath = path.join(process.cwd(), 'apps-script/credential-platform/backup/Code.gs');
+    const codeSource = fs.readFileSync(codeGsPath, 'utf8');
+
+    const sheets: Record<string, unknown[][]> = {
+      'Form Responses 1': [
+        ['Timestamp', 'Email', 'Full Name', 'WhatsApp', 'Location', 'Status', 'Discipline', 'Experience'],
+        ['2026-12-15T10:00:00Z', 'User1@Example.com', 'Rohan Mehta', '9876543210', 'Pune', 'Student', 'ECE', 'Beginner'],
+        ['2026-12-15T10:05:00Z', 'user1@example.com', 'Rohan Mehta', '9876543210', 'Pune', 'Student', 'ECE', 'Beginner'],
+        ['2026-12-15T10:10:00Z', '', 'No Email', '', '', '', '', ''],
+      ],
+      Registrations: [
+        [
+          'Registration ID',
+          'Registration Timestamp',
+          'Email Address',
+          'Full Name',
+          'WhatsApp Number',
+          'City & State with Country',
+          'Academic / Professional Status',
+          'Educational Stream / Discipline',
+          'PCB Design Experience',
+          'Registration Status',
+          'Confirmation Email Status',
+          'Community Invitation Status',
+        ],
+      ],
+      Settings: [
+        ['Key', 'Value'],
+        ['Webinar Name', 'EI House Embedded Webinar'],
+        ['Webinar Date', '2026-12-20'],
+        ['Start Time', '7:00 PM IST'],
+        ['Duration', '60'],
+      ],
+      'Email Logs': [
+        ['Log ID', 'Timestamp', 'Registration ID', 'Email', 'Name', 'Type', 'Subject', 'Status', 'Sent At', 'Error'],
+      ],
+    };
+
+    const makeMockSheet = (name: string) => ({
+      getName: () => name,
+      getLastRow: () => sheets[name].length,
+      getDataRange: () => ({
+        getValues: () => sheets[name],
+      }),
+      getRange: (row: number, col: number) => ({
+        getValues: () => [sheets[name][row - 1].slice(col - 1)],
+        setValue: (val: unknown) => {
+          while (sheets[name][row - 1].length < col) sheets[name][row - 1].push('');
+          sheets[name][row - 1][col - 1] = val;
+        },
+      }),
+      appendRow: (row: unknown[]) => {
+        sheets[name].push([...row]);
+      },
+    });
+
+    const lockCalls = { acquire: 0, release: 0 };
+    const ctx: Record<string, unknown> = {
+      SpreadsheetApp: {
+        openById: () => ({
+          getSheetByName: (n: string) => makeMockSheet(n),
+        }),
+        flush: () => undefined,
+      },
+      LockService: {
+        getScriptLock: () => ({
+          waitLock: () => {
+            lockCalls.acquire += 1;
+          },
+          releaseLock: () => {
+            lockCalls.release += 1;
+          },
+        }),
+      },
+      PropertiesService: {
+        getScriptProperties: () => ({
+          getProperty: (k: string) => (k === 'RESEND_API_KEY' ? 're_mock_key' : null),
+        }),
+      },
+      UrlFetchApp: {
+        fetch: () => ({
+          getResponseCode: () => 200,
+          getContentText: () => JSON.stringify({ id: 'resend_reg_1' }),
+        }),
+      },
+      Utilities: {
+        formatDate: () => '20261215',
+        getUuid: () => 'abcd1234-5678-90ef-1234-567890abcdef',
+      },
+      Logger: { log: () => undefined },
+      Date,
+      RegExp,
+      Math,
+      Number,
+      String,
+      Object,
+      JSON,
+      Error,
+    };
+
+    vm.createContext(ctx);
+    vm.runInContext(codeSource, ctx);
+
+    const handleReg = ctx.handleNewRegistration as (e: unknown) => void;
+    const formSheet = makeMockSheet('Form Responses 1');
+
+    // 1. Valid registration captures 12 columns and dispatches confirmation log
+    handleReg({ range: { getSheet: () => formSheet, getRow: () => 2 } });
+    expect(sheets.Registrations.length).toBe(2);
+    expect(sheets.Registrations[1][0]).toBe('EIH-PCB-20261215-0001');
+    expect(sheets.Registrations[1][2]).toBe('user1@example.com');
+    expect(sheets.Registrations[1][9]).toBe('REGISTERED');
+    expect(sheets.Registrations[1][10]).toBe('SENT');
+    expect(sheets['Email Logs'].length).toBe(2);
+
+    // 2. Duplicate registration with different casing is skipped safely
+    handleReg({ range: { getSheet: () => formSheet, getRow: () => 3 } });
+    expect(sheets.Registrations.length).toBe(2);
+
+    // 3. Missing email/name fails validation cleanly
+    expect(() => handleReg({ range: { getSheet: () => formSheet, getRow: () => 4 } })).toThrow(
+      /Participant email or name is missing/i
+    );
+    expect(lockCalls.acquire).toBe(3);
+    expect(lockCalls.release).toBe(3);
   });
 });

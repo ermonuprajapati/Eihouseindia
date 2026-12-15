@@ -7,10 +7,12 @@ import {
   AlertTriangle,
   ArrowLeft,
   Award,
+  Ban,
   CheckCircle2,
   Loader2,
   MailCheck,
   RefreshCw,
+  RotateCcw,
   RotateCw,
   Search,
   Send,
@@ -96,6 +98,8 @@ export default function AdminCredentialsPage() {
   const [recoveryMode, setRecoveryMode] = useState<'retryPdf' | 'retryEmail'>('retryPdf');
   const [recoveryEventId, setRecoveryEventId] = useState('');
   const [recoveryEmail, setRecoveryEmail] = useState('');
+  const [rejectCandidateTarget, setRejectCandidateTarget] = useState<EligibleCandidate | null>(null);
+  const [rejectCandidateReason, setRejectCandidateReason] = useState('');
 
   const callAdminCredentialsApi = useCallback(
     async (init: RequestInit & { query?: string }) => {
@@ -232,6 +236,39 @@ export default function AdminCredentialsPage() {
         ? { expectedCertificateId: candidate.existingCertificateId }
         : {}),
     });
+  };
+
+  const handleConfirmRejectCandidate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!rejectCandidateTarget) return;
+    const { ok } = await executePostAction(
+      `cand:${rejectCandidateTarget.recipientEmail}:reject`,
+      {
+        action: 'rejectCandidate',
+        eventId: rejectCandidateTarget.eventId,
+        category: rejectCandidateTarget.category,
+        recipientEmail: rejectCandidateTarget.recipientEmail,
+        reason: rejectCandidateReason.trim(),
+      },
+      'Candidate issuance rejected.'
+    );
+    if (ok) {
+      setRejectCandidateTarget(null);
+      setRejectCandidateReason('');
+    }
+  };
+
+  const handleRestoreCandidate = async (candidate: EligibleCandidate) => {
+    await executePostAction(
+      `cand:${candidate.recipientEmail}:restore`,
+      {
+        action: 'restoreCandidate',
+        eventId: candidate.eventId,
+        category: candidate.category,
+        recipientEmail: candidate.recipientEmail,
+      },
+      'Candidate approval restored.'
+    );
   };
 
   const handleManualSubmit = async (e: React.FormEvent) => {
@@ -572,6 +609,7 @@ export default function AdminCredentialsPage() {
                       const delivery = c.registryDeliveryState || 'NOT_ISSUED';
                       const isSent = delivery === 'SENT';
                       const isRevoked = c.registryStatus === 'REVOKED';
+                      const isRejected = c.adminDecision === 'REJECTED';
                       const isPdfFailed = delivery === 'PDF_FAILED';
                       const isEmailFailed = delivery === 'EMAIL_FAILED';
                       const actionType = isPdfFailed
@@ -608,7 +646,7 @@ export default function AdminCredentialsPage() {
                               )}
                               <span
                                 className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
-                                  isRevoked
+                                  isRevoked || isRejected
                                     ? 'bg-rose-100 text-rose-800'
                                     : isSent
                                       ? 'bg-emerald-100 text-emerald-800'
@@ -617,9 +655,14 @@ export default function AdminCredentialsPage() {
                                         : 'bg-slate-100 text-slate-700'
                                 }`}
                               >
-                                {isRevoked ? 'REVOKED' : delivery}
+                                {isRevoked ? 'REVOKED' : isRejected ? 'REJECTED' : delivery}
                               </span>
                             </div>
+                            {isRejected && c.adminDecisionReason && (
+                              <div className="text-[11px] text-rose-700 mt-0.5">
+                                {c.adminDecisionReason}
+                              </div>
+                            )}
                             {c.legacyCertificateId && (
                               <div className="text-[11px] text-slate-500 mt-0.5">
                                 Legacy: {c.legacyCertificateId}
@@ -634,27 +677,54 @@ export default function AdminCredentialsPage() {
                                 <CheckCircle2 className="h-3.5 w-3.5" />
                                 <span>Delivered</span>
                               </span>
-                            ) : (
+                            ) : isRejected ? (
                               <Button
                                 type="button"
                                 size="sm"
-                                disabled={busyKey === key}
-                                onClick={() => void handleCandidateIssue(c, actionType)}
-                                className="bg-[#172D4D] hover:bg-[#0B1528] text-white"
+                                variant="outline"
+                                disabled={busyKey === `cand:${c.recipientEmail}:restore`}
+                                onClick={() => void handleRestoreCandidate(c)}
                               >
-                                {busyKey === key ? (
-                                  <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" />
-                                ) : (
-                                  <Send className="h-3.5 w-3.5 mr-1" />
-                                )}
-                                <span>
-                                  {isPdfFailed
-                                    ? 'Retry PDF'
-                                    : isEmailFailed
-                                      ? 'Retry Email'
-                                      : 'Issue Credential'}
-                                </span>
+                                <RotateCcw className="h-3.5 w-3.5 mr-1" />
+                                <span>Restore Approval</span>
                               </Button>
+                            ) : (
+                              <div className="inline-flex items-center justify-end gap-2">
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="outline"
+                                  disabled={busyKey === `cand:${c.recipientEmail}:reject`}
+                                  onClick={() => {
+                                    setRejectCandidateTarget(c);
+                                    setRejectCandidateReason('');
+                                  }}
+                                  className="text-rose-700 border-rose-200 hover:bg-rose-50"
+                                >
+                                  <Ban className="h-3.5 w-3.5 mr-1" />
+                                  <span>Reject</span>
+                                </Button>
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  disabled={busyKey === key}
+                                  onClick={() => void handleCandidateIssue(c, actionType)}
+                                  className="bg-[#172D4D] hover:bg-[#0B1528] text-white"
+                                >
+                                  {busyKey === key ? (
+                                    <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" />
+                                  ) : (
+                                    <Send className="h-3.5 w-3.5 mr-1" />
+                                  )}
+                                  <span>
+                                    {isPdfFailed
+                                      ? 'Retry PDF'
+                                      : isEmailFailed
+                                        ? 'Retry Email'
+                                        : 'Approve & Issue'}
+                                  </span>
+                                </Button>
+                              </div>
                             )}
                           </td>
                         </tr>
@@ -1160,6 +1230,57 @@ export default function AdminCredentialsPage() {
                 disabled={busyKey === `revoke:${revokeTargetId}` || revokeReason.trim().length < 3}
               >
                 Confirm Revocation
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Reject Eligible Candidate Dialog */}
+      <Dialog
+        open={Boolean(rejectCandidateTarget)}
+        onOpenChange={(open) => !open && setRejectCandidateTarget(null)}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              Reject Issuance · {rejectCandidateTarget?.participantName}
+            </DialogTitle>
+            <DialogDescription>
+              Blocks credential issuance for {rejectCandidateTarget?.recipientEmail} until an administrator explicitly restores approval.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleConfirmRejectCandidate} className="space-y-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="reject-candidate-reason">Rejection Reason</Label>
+              <Input
+                id="reject-candidate-reason"
+                required
+                minLength={3}
+                maxLength={300}
+                value={rejectCandidateReason}
+                onChange={(e) => setRejectCandidateReason(e.target.value)}
+                placeholder="e.g. Attendance discrepancy requires manual review"
+              />
+            </div>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setRejectCandidateTarget(null)}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                variant="destructive"
+                disabled={
+                  !rejectCandidateTarget ||
+                  busyKey === `cand:${rejectCandidateTarget.recipientEmail}:reject` ||
+                  rejectCandidateReason.trim().length < 3
+                }
+              >
+                Confirm Rejection
               </Button>
             </DialogFooter>
           </form>

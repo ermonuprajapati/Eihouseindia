@@ -5,7 +5,6 @@ import {
   extractBearerToken,
   requireAdmin,
   requireEditorOrAdmin,
-  requireAuth,
 } from '@/lib/access-control';
 import { sanitizeRedirectPath } from '@/lib/redirect';
 import { middleware } from '@/middleware';
@@ -237,6 +236,27 @@ describe('Access Control & Security Gates Suite', () => {
       expect(docRes.success).toBe(false);
       if (!docRes.success) {
         expect(docRes.response.status).toBe(403);
+      }
+    });
+
+    it('rejects unverified email accounts (email_verified !== true) for ADMIN and EDITOR access with 403', async () => {
+      mockVerifyIdToken.mockResolvedValueOnce({
+        uid: 'unverified_admin_uid',
+        email: 'unverified-admin@eihouseindia.in',
+        email_verified: false,
+        role: 'ADMIN',
+      });
+
+      const req = new Request('http://localhost:3000/api/admin/credentials', {
+        headers: { Authorization: 'Bearer unverified-admin-token' },
+      });
+
+      const res = await requireAdmin(req);
+      expect(res.success).toBe(false);
+      if (!res.success) {
+        expect(res.response.status).toBe(403);
+        const body = await res.response.json();
+        expect(body.error).toContain('Email verification is required');
       }
     });
   });

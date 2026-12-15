@@ -163,8 +163,21 @@ export async function authorizeRequest(
     }
   }
 
-  // 5. Role Enforcement
+  // 5. Role & Email Verification Enforcement
   if (allowedRoles && allowedRoles.length > 0) {
+    const requiresPrivilegedRole = allowedRoles.some(
+      (r) => r === 'ADMIN' || r === 'EDITOR'
+    );
+    if (requiresPrivilegedRole && decoded.email_verified !== true) {
+      return {
+        success: false,
+        response: NextResponse.json(
+          { error: 'Forbidden: Email verification is required for administrative access.' },
+          { status: 403 }
+        ),
+      };
+    }
+
     const hasRole = isBootstrapAdmin || allowedRoles.includes(role);
     if (!hasRole) {
       return {

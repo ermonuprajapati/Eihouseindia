@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import { getAdminDb } from '@/config/firebase-admin';
 import { authorizeRequest } from '@/lib/access-control';
 import {
+  computeSourceKeyHash,
   CREDENTIAL_CATEGORIES,
   isValidCertificateId,
   normalizeCertificateId,
@@ -56,7 +58,60 @@ const adminCredentialActionSchema = z.discriminatedUnion('action', [
       .transform((v) => normalizeCertificateId(v))
       .refine((v) => isValidCertificateId(v), 'Invalid Certificate ID format.'),
   }),
+  z.object({
+    action: z.literal('rejectCandidate'),
+    eventId: z.string().trim().min(1).max(120),
+    category: z.enum(CREDENTIAL_CATEGORIES),
+    recipientEmail: z.string().trim().email().max(180),
+    reason: z.string().trim().min(3).max(300),
+  }),
+  z.object({
+    action: z.literal('restoreCandidate'),
+    eventId: z.string().trim().min(1).max(120),
+    category: z.enum(CREDENTIAL_CATEGORIES),
+    recipientEmail: z.string().trim().email().max(180),
+  }),
 ]);
+
+const CANDIDATE_DECISIONS_COLLECTION = 'credential_candidate_decisions';
+
+function safeGetDecisionDb() {
+  try {
+    return getAdminDb();
+  } catch {
+    return null;
+  }
+}
+
+async function loadCandidateDecisionMap(
+  candidates: Array<{ category: (typeof CREDENTIAL_CATEGORIES)[number]; eventId: string; recipientEmail: string }>
+): Promise<Map<string, { decision: 'REJECTED'; reason: string | null }>> {
+  const map = new Map<string, { decision: 'REJECTED'; reason: string | null }>();
+  if (candidates.length === 0) return map;
+  const adminDb = safeGetDecisionDb();
+  if (!adminDb) return map;
+
+  try {
+    const hashes = candidates.map((c) => computeSourceKeyHash(c.category, c.eventId, c.recipientEmail));
+    const snaps = await Promise.all(
+      hashes.map((h) => adminDb.collection(CANDIDATE_DECISIONS_COLLECTION).doc(h).get().catch(() => null))
+    );
+    snaps.forEach((snap, idx) => {
+      if (snap && snap.exists) {
+        const data = snap.data();
+        if (data?.decision === 'REJECTED') {
+          map.set(hashes[idx], {
+            decision: 'REJECTED',
+            reason: typeof data.reason === 'string' ? data.reason : null,
+          });
+        }
+      }
+    });
+  } catch {
+    // Non-fatal read fallback
+  }
+  return map;
+}
 
 /**
  * GET /api/admin/credentials
@@ -82,10 +137,23 @@ export async function GET(request: Request) {
 
   if (view === 'eligible') {
     const eligibleRes = await getEligibleCandidates();
-    return NextResponse.json(eligibleRes, {
-      status: eligibleRes.ok ? 200 : 502,
-      headers: NOINDEX_HEADERS,
+    const decisions = await loadCandidateDecisionMap(eligibleRes.eligible);
+    const enrichedEligible = eligibleRes.eligible.map((item) => {
+      const hash = computeSourceKeyHash(item.category, item.eventId, item.recipientEmail);
+      const dec = decisions.get(hash);
+      return {
+        ...item,
+        adminDecision: dec ? dec.decision : null,
+        adminDecisionReason: dec ? dec.reason : null,
+      };
     });
+    return NextResponse.json(
+      { ...eligibleRes, eligible: enrichedEligible },
+      {
+        status: eligibleRes.ok ? 200 : 502,
+        headers: NOINDEX_HEADERS,
+      }
+    );
   }
 
   if (view === 'status') {
@@ -100,6 +168,16 @@ export async function GET(request: Request) {
     getEligibleCandidates(),
     listCredentialStatuses(safeLimit),
   ]);
+  const decisions = await loadCandidateDecisionMap(eligibleRes.eligible);
+  const enrichedEligible = eligibleRes.eligible.map((item) => {
+    const hash = computeSourceKeyHash(item.category, item.eventId, item.recipientEmail);
+    const dec = decisions.get(hash);
+    return {
+      ...item,
+      adminDecision: dec ? dec.decision : null,
+      adminDecisionReason: dec ? dec.reason : null,
+    };
+  });
 
   const anyOk = eligibleRes.ok || statusRes.ok;
   return NextResponse.json(
@@ -108,7 +186,7 @@ export async function GET(request: Request) {
       systemStatus: eligibleRes.systemStatus,
       approvedTemplateConfigured: eligibleRes.approvedTemplateConfigured,
       totalScanned: eligibleRes.totalScanned,
-      eligible: eligibleRes.eligible,
+      eligible: enrichedEligible,
       eligibleCode: eligibleRes.code || null,
       unverifiedConditions: eligibleRes.unverifiedConditions || [],
       eligibleError: eligibleRes.ok ? null : eligibleRes.message || 'Unable to load eligible candidates.',
@@ -172,6 +250,77 @@ export async function POST(request: Request) {
       status: res.ok ? 200 : res.outcome === 'ERROR' ? 400 : 502,
       headers: NOINDEX_HEADERS,
     });
+  }
+
+  if (payload.action === 'rejectCandidate') {
+    const adminDb = safeGetDecisionDb();
+    if (!adminDb) {
+      return NextResponse.json(
+        { ok: false, outcome: 'ERROR', message: 'Firebase Admin database is not configured.' },
+        { status: 503, headers: NOINDEX_HEADERS }
+      );
+    }
+    const sourceKeyHash = computeSourceKeyHash(payload.category, payload.eventId, payload.recipientEmail);
+    await adminDb.collection(CANDIDATE_DECISIONS_COLLECTION).doc(sourceKeyHash).set({
+      sourceKeyHash,
+      decision: 'REJECTED',
+      reason: payload.reason.trim(),
+      decidedByUid: authResult.actor.uid,
+      decidedByRole: authResult.actor.role,
+      updatedAt: new Date().toISOString(),
+    });
+    return NextResponse.json(
+      {
+        ok: true,
+        outcome: 'CANDIDATE_REJECTED',
+        message: 'Candidate issuance rejected and audit-logged cleanly.',
+      },
+      { status: 200, headers: NOINDEX_HEADERS }
+    );
+  }
+
+  if (payload.action === 'restoreCandidate') {
+    const adminDb = safeGetDecisionDb();
+    if (!adminDb) {
+      return NextResponse.json(
+        { ok: false, outcome: 'ERROR', message: 'Firebase Admin database is not configured.' },
+        { status: 503, headers: NOINDEX_HEADERS }
+      );
+    }
+    const sourceKeyHash = computeSourceKeyHash(payload.category, payload.eventId, payload.recipientEmail);
+    await adminDb.collection(CANDIDATE_DECISIONS_COLLECTION).doc(sourceKeyHash).delete();
+    return NextResponse.json(
+      {
+        ok: true,
+        outcome: 'CANDIDATE_RESTORED',
+        message: 'Candidate approval restored cleanly.',
+      },
+      { status: 200, headers: NOINDEX_HEADERS }
+    );
+  }
+
+  // Enforce candidate rejection guard on new issuance when Admin DB is active
+  if (payload.action === 'issue') {
+    const adminDb = safeGetDecisionDb();
+    if (adminDb) {
+      const sourceKeyHash = computeSourceKeyHash(payload.category, payload.eventId, payload.recipientEmail);
+      const decisionSnap = await adminDb
+        .collection(CANDIDATE_DECISIONS_COLLECTION)
+        .doc(sourceKeyHash)
+        .get()
+        .catch(() => null);
+      if (decisionSnap?.exists && decisionSnap.data()?.decision === 'REJECTED') {
+        return NextResponse.json(
+          {
+            ok: false,
+            outcome: 'REJECTED_BY_ADMIN',
+            message:
+              'Candidate issuance was rejected by an administrator. Restore approval before issuing.',
+          },
+          { status: 409, headers: NOINDEX_HEADERS }
+        );
+      }
+    }
   }
 
   const result = await issueUniversalCredential({

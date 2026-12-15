@@ -145,7 +145,7 @@ describe('Webinar API Security & Persistence (/api/admin/webinar & /api/webinar)
     );
     expect(userRes.status).toBe(403);
 
-    mockVerifyIdToken.mockResolvedValueOnce({ uid: 'editor_1', email: 'editor@example.com' });
+    mockVerifyIdToken.mockResolvedValueOnce({ uid: 'editor_1', email: 'editor@example.com', email_verified: true });
     mockGetDoc.mockResolvedValueOnce({ exists: true, data: () => ({ role: 'EDITOR' }) });
 
     const editorRes = await postAdminWebinar(
@@ -165,7 +165,7 @@ describe('Webinar API Security & Persistence (/api/admin/webinar & /api/webinar)
   });
 
   it('rejects invalid non-docs.google.com URLs from ADMIN with 400 Bad Request', async () => {
-    mockVerifyIdToken.mockResolvedValueOnce({ uid: 'admin_1', email: 'admin@eihouseindia.in' });
+    mockVerifyIdToken.mockResolvedValueOnce({ uid: 'admin_1', email: 'admin@eihouseindia.in', email_verified: true });
     mockGetDoc.mockResolvedValueOnce({ exists: true, data: () => ({ role: 'ADMIN' }) });
 
     const res = await postAdminWebinar(
@@ -186,7 +186,7 @@ describe('Webinar API Security & Persistence (/api/admin/webinar & /api/webinar)
   });
 
   it('allows verified ADMIN to save and clear webinar form config', async () => {
-    mockVerifyIdToken.mockResolvedValueOnce({ uid: 'admin_1', email: 'admin@eihouseindia.in' });
+    mockVerifyIdToken.mockResolvedValueOnce({ uid: 'admin_1', email: 'admin@eihouseindia.in', email_verified: true });
     mockGetDoc.mockResolvedValueOnce({ exists: true, data: () => ({ role: 'ADMIN' }) });
 
     const saveRes = await postAdminWebinar(
@@ -216,7 +216,7 @@ describe('Webinar API Security & Persistence (/api/admin/webinar & /api/webinar)
     );
     expect(mockBatchCommit).toHaveBeenCalledTimes(1);
 
-    mockVerifyIdToken.mockResolvedValueOnce({ uid: 'admin_1', email: 'admin@eihouseindia.in' });
+    mockVerifyIdToken.mockResolvedValueOnce({ uid: 'admin_1', email: 'admin@eihouseindia.in', email_verified: true });
     mockGetDoc.mockResolvedValueOnce({ exists: true, data: () => ({ role: 'ADMIN' }) });
 
     const clearRes = await postAdminWebinar(

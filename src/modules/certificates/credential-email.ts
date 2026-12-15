@@ -58,6 +58,9 @@ export function buildCredentialIssuedEmailPayload(input: SendCredentialEmailInpu
   const shareUrls = buildSocialShareUrls(credential, credentialUrl);
   const captions = buildCredentialCaptions(credential, credentialUrl);
   const primaryCaption = escapeHtml(captions[0]?.text || '');
+  const attachedPdfName = escapeHtml(
+    input.pdfFileName || `${credential.certificateId || 'EI-House-Credential'}.pdf`
+  );
 
   const html = `<!DOCTYPE html>
 <html lang="en">
@@ -91,17 +94,27 @@ export function buildCredentialIssuedEmailPayload(input: SendCredentialEmailInpu
                     <div><strong>Program / Title:</strong> ${title}</div>
                     <div><strong>Issue Date:</strong> ${issueDate}</div>
                     <div><strong>Issuer:</strong> ${issuer}</div>
+                    <div><strong>Certificate PDF:</strong> Attached (${attachedPdfName})</div>
                   </td>
                 </tr>
               </table>
 
-              <div style="text-align:center;margin:0 0 22px 0;">
+              <div style="text-align:center;margin:0 0 18px 0;">
                 <a href="${escapeHtml(credentialUrl)}" style="display:inline-block;background-color:#172D4D;color:#ffffff;text-decoration:none;font-weight:700;font-size:14px;padding:13px 26px;border-radius:8px;margin:4px;">
                   View Verified Credential &rarr;
                 </a>
                 <a href="${escapeHtml(shareUrls.linkedInAddToProfileUrl)}" style="display:inline-block;background-color:#0A66C2;color:#ffffff;text-decoration:none;font-weight:700;font-size:14px;padding:13px 22px;border-radius:8px;margin:4px;">
                   Add to LinkedIn Profile
                 </a>
+              </div>
+
+              <div style="text-align:center;margin:0 0 22px 0;font-size:12.5px;">
+                <span style="color:#475569;font-weight:600;margin-right:6px;">Share achievement:</span>
+                <a href="${escapeHtml(shareUrls.linkedInShareUrl)}" style="color:#0A66C2;font-weight:600;text-decoration:underline;margin:0 6px;">Share on LinkedIn</a>
+                &middot;
+                <a href="${escapeHtml(shareUrls.facebookShareUrl)}" style="color:#1877F2;font-weight:600;text-decoration:underline;margin:0 6px;">Share on Facebook</a>
+                &middot;
+                <a href="${escapeHtml(shareUrls.whatsAppShareUrl)}" style="color:#15803D;font-weight:600;text-decoration:underline;margin:0 6px;">Share on WhatsApp</a>
               </div>
 
               <div style="background-color:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:16px 18px;margin:0 0 20px 0;">
@@ -136,9 +149,15 @@ Congratulations! Your verified credential for "${
   }" has been issued by ${credential.issuerName || DEFAULT_ISSUER_NAME}.
 
 Credential ID: ${credential.certificateId || ''}
+Program / Title: ${credential.credentialTitle || credential.webinarTitle || 'EI House Program'}
+Issuer: ${credential.issuerName || DEFAULT_ISSUER_NAME}
 Issue Date: ${formatCredentialDisplayDate(credential.issueDate)}
+Certificate PDF: Attached (${input.pdfFileName || `${credential.certificateId || 'EI-House-Credential'}.pdf`})
 Permanent Verification Link: ${credentialUrl}
 Add to LinkedIn Profile: ${shareUrls.linkedInAddToProfileUrl}
+Share on LinkedIn: ${shareUrls.linkedInShareUrl}
+Share on Facebook: ${shareUrls.facebookShareUrl}
+Share on WhatsApp: ${shareUrls.whatsAppShareUrl}
 
 Ready-to-share caption:
 ${captions[0]?.text || ''}
@@ -149,9 +168,7 @@ Engineering Innovation House (EI House)
 https://eihouseindia.in`;
 
   return {
-    subject: `Your Verified EI House Credential — ${
-      credential.credentialTitle || credential.webinarTitle || credential.certificateId
-    }`,
+    subject: 'EI House — Your Credential Has Been Issued',
     html,
     text,
   };

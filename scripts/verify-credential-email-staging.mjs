@@ -202,14 +202,18 @@ async function main() {
   }
 
   const linkedInUrl = `https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name=${encodeURIComponent('[TEST] Controlled Owner Email Verification Course')}&organizationName=${encodeURIComponent('Engineering Innovation House (EI House)')}&certUrl=${encodeURIComponent(permanentUrl)}&certId=${encodeURIComponent(certificateId)}&issueYear=2026&issueMonth=12`;
+  const linkedInShareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(permanentUrl)}`;
+  const facebookShareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(permanentUrl)}`;
+  const whatsAppShareUrl = `https://wa.me/?text=${encodeURIComponent(`I earned a verified credential from Engineering Innovation House (EI House) (Credential ID: ${certificateId}). Verify here: ${permanentUrl}`)}`;
+  const caption = `Excited to share my verified credential from Engineering Innovation House (EI House)!\nCredential ID: ${certificateId}\nVerify credential: ${permanentUrl}\n#EIHouseIndia #Engineering`;
 
   const emailRes = await resend.emails.send({
     from: fromAddress,
     to: AUTHORIZED_TEST_RECIPIENT,
     replyTo: 'info@eihouseindia.in',
-    subject: `[TEST] Your Verified EI House Credential — ${certificateId}`,
-    html: `<p>Hello <strong>OWNER EMAIL VERIFIER</strong>,</p><p>Controlled staging verification email for <strong>${certificateId}</strong>.</p><p><a href="${permanentUrl}">Verify Credential</a> | <a href="${linkedInUrl}">Add to LinkedIn Profile</a></p>`,
-    text: `Controlled staging verification email for ${certificateId}\nVerify: ${permanentUrl}\nLinkedIn: ${linkedInUrl}`,
+    subject: '[TEST] EI House — Your Credential Has Been Issued',
+    html: `<p>Hello <strong>OWNER EMAIL VERIFIER</strong>,</p><p>Congratulations! Your verified credential <strong>${certificateId}</strong> has been issued by Engineering Innovation House (EI House). Your PDF certificate is attached.</p><p><a href="${permanentUrl}">View Verified Credential</a> | <a href="${linkedInUrl}">Add to LinkedIn Profile</a> | <a href="${linkedInShareUrl}">Share on LinkedIn</a> | <a href="${facebookShareUrl}">Share on Facebook</a> | <a href="${whatsAppShareUrl}">Share on WhatsApp</a></p><pre>${caption}</pre>`,
+    text: `Congratulations OWNER EMAIL VERIFIER!\nCredential ID: ${certificateId}\nProgram: [TEST] Controlled Owner Email Verification Course\nIssuer: Engineering Innovation House (EI House)\nAttached PDF: ${certificateId}.pdf\nVerify: ${permanentUrl}\nLinkedIn Profile: ${linkedInUrl}\nShare LinkedIn: ${linkedInShareUrl}\nShare Facebook: ${facebookShareUrl}\nShare WhatsApp: ${whatsAppShareUrl}\n\n${caption}`,
     attachments: [{ filename: `${certificateId}.pdf`, content: pdfBuf }],
   });
 
