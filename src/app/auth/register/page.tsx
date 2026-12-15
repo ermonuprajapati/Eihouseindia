@@ -19,21 +19,22 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { useAuth } from '@/modules/auth/auth-context';
+import {
+  clearStoredRedirectTarget,
+  getStoredRedirectTarget,
+  useAuth,
+} from '@/modules/auth/auth-context';
 import { mapAuthError } from '@/lib/auth-errors';
 import { normalizePhoneNumber } from '@/lib/phone';
-import { sanitizeRedirectPath } from '@/lib/redirect';
 import { GoogleIcon } from '@/components/icons/GoogleIcon';
 
 function getSafeRedirectPath(): string {
-  if (typeof window === 'undefined') return '/dashboard';
-  const raw = new URLSearchParams(window.location.search).get('redirect');
-  return sanitizeRedirectPath(raw, '/dashboard');
+  return getStoredRedirectTarget('/dashboard');
 }
 
 export default function RegisterPage() {
   const router = useRouter();
-  const { firebaseUser, registerWithEmail, loginWithGoogle } = useAuth();
+  const { firebaseUser, redirectError, clearRedirectError, registerWithEmail, loginWithGoogle } = useAuth();
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -56,8 +57,17 @@ export default function RegisterPage() {
   }, []);
 
   useEffect(() => {
+    if (redirectError) {
+      toast.error(redirectError);
+      clearRedirectError?.();
+    }
+  }, [redirectError, clearRedirectError]);
+
+  useEffect(() => {
     if (firebaseUser) {
-      router.replace(getSafeRedirectPath());
+      const target = getSafeRedirectPath();
+      clearStoredRedirectTarget();
+      router.replace(target);
     }
   }, [firebaseUser, router]);
 
@@ -115,12 +125,18 @@ export default function RegisterPage() {
     }
   };
 
-  const handleGoogle = async () => {
+  const handleGoogle = async (mode: 'popup' | 'redirect' = 'popup') => {
     setSubmitting(true);
+    clearRedirectError?.();
     try {
-      await loginWithGoogle();
+      const outcome = await loginWithGoogle({ mode });
+      if (outcome === 'redirecting') {
+        return;
+      }
       toast.success('Signed in with Google.');
-      router.push(getSafeRedirectPath());
+      const target = getSafeRedirectPath();
+      clearStoredRedirectTarget();
+      router.push(target);
     } catch (error) {
       toast.error(mapAuthError(error));
     } finally {
@@ -244,7 +260,7 @@ export default function RegisterPage() {
             type="button"
             variant="outline"
             className="w-full h-10 font-medium flex items-center justify-center gap-2.5"
-            onClick={handleGoogle}
+            onClick={() => void handleGoogle('popup')}
             disabled={submitting}
           >
             <GoogleIcon className="h-4 w-4 shrink-0" />

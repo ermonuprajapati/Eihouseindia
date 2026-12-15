@@ -4,8 +4,64 @@ import React, { createContext, useContext, useEffect, useState, useCallback } fr
 import type { User } from 'firebase/auth';
 import type { Timestamp } from 'firebase/firestore';
 import { SITE_CONFIG } from '@/config/site';
+import { mapAuthError } from '@/lib/auth-errors';
 import { isPhoneIdentifier, normalizePhoneNumber } from '@/lib/phone';
+import { sanitizeRedirectPath } from '@/lib/redirect';
 import type { UserProfile, UserRole } from '@/types';
+
+const AUTH_REDIRECT_FLAG_KEY = 'firebase_auth_redirect';
+const AUTH_REDIRECT_TARGET_KEY = 'eihouse_auth_redirect_target';
+
+const POPUP_FALLBACK_CODES = new Set([
+  'auth/popup-blocked',
+  'auth/internal-error',
+  'auth/cancelled-popup-request',
+  'auth/operation-not-supported-in-this-environment',
+]);
+
+let pendingRedirectResultPromise: Promise<import('firebase/auth').UserCredential | null> | null = null;
+
+function persistSafeRedirectTarget(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const raw = new URLSearchParams(window.location.search).get('redirect');
+    const safeTarget = sanitizeRedirectPath(raw, '');
+    if (safeTarget) {
+      sessionStorage.setItem(AUTH_REDIRECT_TARGET_KEY, safeTarget);
+    }
+  } catch {
+    // Ignore storage restriction
+  }
+}
+
+export function getStoredRedirectTarget(fallback = '/dashboard'): string {
+  if (typeof window === 'undefined') return fallback;
+  try {
+    const urlTarget = sanitizeRedirectPath(
+      new URLSearchParams(window.location.search).get('redirect'),
+      ''
+    );
+    if (urlTarget) return urlTarget;
+    const storedTarget = sanitizeRedirectPath(
+      sessionStorage.getItem(AUTH_REDIRECT_TARGET_KEY),
+      ''
+    );
+    return storedTarget || fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export function clearStoredRedirectTarget(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    sessionStorage.removeItem(AUTH_REDIRECT_TARGET_KEY);
+  } catch {
+    // Ignore
+  }
+}
+
+export type GoogleLoginOutcome = 'signed_in' | 'redirecting';
 
 interface AuthContextValue {
   firebaseUser: User | null;
@@ -14,6 +70,8 @@ interface AuthContextValue {
   isAdmin: boolean;
   isEditor: boolean;
   effectiveRole: UserRole;
+  redirectError?: string | null;
+  clearRedirectError?: () => void;
   loginWithEmail: (identifier: string, password: string) => Promise<void>;
   registerWithEmail: (params: {
     email: string;
@@ -22,7 +80,7 @@ interface AuthContextValue {
     displayName?: string;
     username?: string;
   }) => Promise<void>;
-  loginWithGoogle: () => Promise<void>;
+  loginWithGoogle: (options?: { mode?: 'popup' | 'redirect' }) => Promise<GoogleLoginOutcome | void>;
   logout: () => Promise<void>;
   resendVerificationEmail: () => Promise<void>;
   sendPasswordReset: (email: string) => Promise<void>;
@@ -347,21 +405,43 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [serverAdminVerified, setServerAdminVerified] = useState(false);
+  const [redirectError, setRedirectError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+
+  const clearRedirectError = useCallback(() => {
+    setRedirectError(null);
+  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const isRedirectPending = sessionStorage.getItem('firebase_auth_redirect');
+    let isRedirectPending = false;
+    try {
+      isRedirectPending = Boolean(sessionStorage.getItem(AUTH_REDIRECT_FLAG_KEY));
+    } catch {
+      isRedirectPending = false;
+    }
     if (!isRedirectPending) return;
 
-    sessionStorage.removeItem('firebase_auth_redirect');
-    loadFirebaseDeps()
-      .then(({ auth, firebaseAuth }) =>
-        firebaseAuth.getRedirectResult(auth, firebaseAuth.browserPopupRedirectResolver)
-      )
-      .then((credential) => {
+    let active = true;
+    if (!pendingRedirectResultPromise) {
+      pendingRedirectResultPromise = loadFirebaseDeps()
+        .then(({ auth, firebaseAuth }) =>
+          firebaseAuth.getRedirectResult(auth, firebaseAuth.browserPopupRedirectResolver)
+        )
+        .finally(() => {
+          pendingRedirectResultPromise = null;
+          try {
+            sessionStorage.removeItem(AUTH_REDIRECT_FLAG_KEY);
+          } catch {
+            // Ignore
+          }
+        });
+    }
+
+    pendingRedirectResultPromise
+      .then(async (credential) => {
         if (credential?.user) {
-          ensureUserProfileDocument(credential.user).catch((e) =>
+          await ensureUserProfileDocument(credential.user).catch((e) =>
             console.warn('Redirect profile sync error:', e)
           );
           triggerWelcomeFeedbackDispatch(credential.user, 'google');
@@ -369,12 +449,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       })
       .catch((error) => {
         console.warn('Redirect sign-in error:', error);
+        if (active) {
+          setRedirectError(mapAuthError(error));
+        }
       });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
     let unsubscribeProfile: (() => void) | undefined;
     let unsubscribeAuth: (() => void) | undefined;
+    let roleAbortController: AbortController | undefined;
     let cancelled = false;
 
     const startAuthListener = async () => {
@@ -387,6 +475,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             unsubscribeProfile();
             unsubscribeProfile = undefined;
           }
+          if (roleAbortController) {
+            roleAbortController.abort();
+            roleAbortController = undefined;
+          }
 
           setFirebaseUser(user);
 
@@ -397,21 +489,43 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             return;
           }
 
+          let profileSettled = false;
+          let roleSettled = !user.emailVerified;
+          const maybeFinishLoading = () => {
+            if (!cancelled && profileSettled && roleSettled) {
+              setLoading(false);
+            }
+          };
+
           if (user.emailVerified) {
+            const controller = new AbortController();
+            roleAbortController = controller;
+            const roleTimeoutId = window.setTimeout(() => controller.abort(), 6000);
+
             user
               .getIdToken()
               .then((idToken) =>
                 fetch('/api/auth/role', {
                   headers: { Authorization: `Bearer ${idToken}` },
+                  signal: controller.signal,
                 })
               )
               .then((res) => (res.ok ? res.json() : null))
               .then((data) => {
-                if (!cancelled && (data?.isBootstrapAdmin || data?.role === 'ADMIN')) {
-                  setServerAdminVerified(true);
+                if (!cancelled) {
+                  setServerAdminVerified(Boolean(data?.isBootstrapAdmin || data?.role === 'ADMIN'));
                 }
               })
-              .catch(() => undefined);
+              .catch(() => {
+                if (!cancelled) {
+                  setServerAdminVerified(false);
+                }
+              })
+              .finally(() => {
+                window.clearTimeout(roleTimeoutId);
+                roleSettled = true;
+                maybeFinishLoading();
+              });
           } else {
             setServerAdminVerified(false);
           }
@@ -426,7 +540,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           const cached = getCachedProfile(user.uid);
           if (cached) {
             setProfile(cached);
-            setLoading(false);
+            profileSettled = true;
+            maybeFinishLoading();
           }
 
           // Step 2: Background sync with Firestore
@@ -454,28 +569,33 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                   };
                   setProfile(updatedProfile);
                   setCachedProfile(user.uid, updatedProfile);
-                  setLoading(false);
+                  profileSettled = true;
+                  maybeFinishLoading();
                 } else {
                   ensureUserProfileDocument(user)
                     .then((createdProfile) => {
                       setProfile(createdProfile);
                       setCachedProfile(user.uid, createdProfile);
-                      setLoading(false);
+                      profileSettled = true;
+                      maybeFinishLoading();
                     })
                     .catch((e) => {
                       console.error('Failed to create user profile:', e);
-                      setLoading(false);
+                      profileSettled = true;
+                      maybeFinishLoading();
                     });
                 }
               },
               (error) => {
                 console.error('Profile listener error:', error);
-                setLoading(false);
+                profileSettled = true;
+                maybeFinishLoading();
               }
             );
           } catch (error) {
             console.error('Failed to sync user profile:', error);
-            setLoading(false);
+            profileSettled = true;
+            maybeFinishLoading();
           }
         });
       } catch {
@@ -487,6 +607,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       startAuthListener();
       return () => {
         cancelled = true;
+        if (roleAbortController) roleAbortController.abort();
         if (unsubscribeAuth) unsubscribeAuth();
         if (unsubscribeProfile) unsubscribeProfile();
       };
@@ -508,6 +629,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => {
       cancelled = true;
       events.forEach((ev) => window.removeEventListener(ev, onFirstInteract));
+      if (roleAbortController) roleAbortController.abort();
       if (unsubscribeAuth) unsubscribeAuth();
       if (unsubscribeProfile) unsubscribeProfile();
     };
@@ -605,37 +727,56 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     []
   );
 
-  const loginWithGoogle = useCallback(async () => {
-    const { auth, firebaseAuth } = await loadFirebaseDeps();
-    const provider = new firebaseAuth.GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: 'select_account' });
-    try {
-      const credential = await firebaseAuth.signInWithPopup(
-        auth,
-        provider,
-        firebaseAuth.browserPopupRedirectResolver
-      );
-      await ensureUserProfileDocument(credential.user).catch((e) =>
-        console.warn('Profile sync warning on Google login:', e)
-      );
-      triggerWelcomeFeedbackDispatch(credential.user, 'google');
-    } catch (popupError: unknown) {
-      const code = (popupError as { code?: string })?.code;
-      if (code === 'auth/popup-blocked') {
-        console.info('Google sign-in popup blocked; falling back to signInWithRedirect');
+  const loginWithGoogle = useCallback(
+    async (options?: { mode?: 'popup' | 'redirect' }): Promise<GoogleLoginOutcome> => {
+      setRedirectError(null);
+      const { auth, firebaseAuth } = await loadFirebaseDeps();
+      const provider = new firebaseAuth.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+
+      const startGoogleRedirect = async (): Promise<GoogleLoginOutcome> => {
+        persistSafeRedirectTarget();
         if (typeof window !== 'undefined') {
-          sessionStorage.setItem('firebase_auth_redirect', '1');
+          try {
+            sessionStorage.setItem(AUTH_REDIRECT_FLAG_KEY, '1');
+          } catch {
+            // Ignore
+          }
         }
         await firebaseAuth.signInWithRedirect(
           auth,
           provider,
           firebaseAuth.browserPopupRedirectResolver
         );
-        return;
+        return 'redirecting';
+      };
+
+      if (options?.mode === 'redirect') {
+        return startGoogleRedirect();
       }
-      throw popupError;
-    }
-  }, []);
+
+      try {
+        const credential = await firebaseAuth.signInWithPopup(
+          auth,
+          provider,
+          firebaseAuth.browserPopupRedirectResolver
+        );
+        await ensureUserProfileDocument(credential.user).catch((e) =>
+          console.warn('Profile sync warning on Google login:', e)
+        );
+        triggerWelcomeFeedbackDispatch(credential.user, 'google');
+        return 'signed_in';
+      } catch (popupError: unknown) {
+        const code = (popupError as { code?: string })?.code || '';
+        if (POPUP_FALLBACK_CODES.has(code)) {
+          console.info(`Google sign-in popup fallback triggered (${code}); switching to signInWithRedirect`);
+          return startGoogleRedirect();
+        }
+        throw popupError;
+      }
+    },
+    []
+  );
 
   const logout = useCallback(async () => {
     const { auth, firebaseAuth } = await loadFirebaseDeps();
@@ -719,6 +860,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isAdmin,
         isEditor,
         effectiveRole,
+        redirectError,
+        clearRedirectError,
         loginWithEmail,
         registerWithEmail,
         loginWithGoogle,

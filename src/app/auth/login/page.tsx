@@ -4,37 +4,48 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { Eye, EyeOff, Lock, UserCheck } from 'lucide-react';
+import { Eye, EyeOff, Lock, UserCheck, AlertCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { useAuth } from '@/modules/auth/auth-context';
+import {
+  clearStoredRedirectTarget,
+  getStoredRedirectTarget,
+  useAuth,
+} from '@/modules/auth/auth-context';
 import { mapAuthError } from '@/lib/auth-errors';
 import { sanitizeRedirectPath } from '@/lib/redirect';
 import { GoogleIcon } from '@/components/icons/GoogleIcon';
 
 function getSafeRedirectPath(): string {
-  if (typeof window === 'undefined') return '/dashboard';
-  const raw = new URLSearchParams(window.location.search).get('redirect');
-  return sanitizeRedirectPath(raw, '/dashboard');
+  return getStoredRedirectTarget('/dashboard');
 }
 
 export default function LoginPage() {
   const router = useRouter();
-  const { firebaseUser, loginWithEmail, loginWithGoogle } = useAuth();
+  const {
+    firebaseUser,
+    redirectError,
+    clearRedirectError,
+    loginWithEmail,
+    loginWithGoogle,
+  } = useAuth();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [redirectPath, setRedirectPath] = useState('');
+  const [googleAuthError, setGoogleAuthError] = useState<string | null>(null);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const red = new URLSearchParams(window.location.search).get('redirect');
-      const safeRed = sanitizeRedirectPath(red, '');
+      const safeRed = sanitizeRedirectPath(
+        getStoredRedirectTarget(''),
+        ''
+      );
       if (safeRed) setRedirectPath(safeRed);
       const prefill = new URLSearchParams(window.location.search).get('identifier');
       if (prefill) setIdentifier(prefill);
@@ -42,8 +53,18 @@ export default function LoginPage() {
   }, []);
 
   useEffect(() => {
+    if (redirectError) {
+      setGoogleAuthError(redirectError);
+      toast.error(redirectError);
+      clearRedirectError?.();
+    }
+  }, [redirectError, clearRedirectError]);
+
+  useEffect(() => {
     if (firebaseUser) {
-      router.replace(getSafeRedirectPath());
+      const target = getSafeRedirectPath();
+      clearStoredRedirectTarget();
+      router.replace(target);
     }
   }, [firebaseUser, router]);
 
@@ -65,14 +86,23 @@ export default function LoginPage() {
     }
   };
 
-  const handleGoogle = async () => {
+  const handleGoogle = async (mode: 'popup' | 'redirect' = 'popup') => {
     setSubmitting(true);
+    setGoogleAuthError(null);
+    clearRedirectError?.();
     try {
-      await loginWithGoogle();
+      const outcome = await loginWithGoogle({ mode });
+      if (outcome === 'redirecting') {
+        return;
+      }
       toast.success('Signed in with Google.');
-      router.push(getSafeRedirectPath());
+      const target = getSafeRedirectPath();
+      clearStoredRedirectTarget();
+      router.push(target);
     } catch (error) {
-      toast.error(mapAuthError(error));
+      const msg = mapAuthError(error);
+      setGoogleAuthError(msg);
+      toast.error(msg);
     } finally {
       setSubmitting(false);
     }
@@ -171,16 +201,47 @@ export default function LoginPage() {
             </div>
           </div>
 
+          {googleAuthError && (
+            <div
+              role="alert"
+              className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-800 space-y-2"
+            >
+              <div className="flex items-start gap-2">
+                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-red-600" />
+                <span>{googleAuthError}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => void handleGoogle('redirect')}
+                disabled={submitting}
+                className="font-semibold text-[#1D4ED8] hover:underline cursor-pointer"
+              >
+                Try Google Sign-In via full-page redirect instead
+              </button>
+            </div>
+          )}
+
           <Button
             type="button"
             variant="outline"
             className="w-full h-10 font-medium flex items-center justify-center gap-2.5"
-            onClick={handleGoogle}
+            onClick={() => void handleGoogle('popup')}
             disabled={submitting}
           >
             <GoogleIcon className="h-4 w-4 shrink-0" />
             <span>Continue with Google</span>
           </Button>
+
+          <div className="text-center">
+            <button
+              type="button"
+              onClick={() => void handleGoogle('redirect')}
+              disabled={submitting}
+              className="text-xs font-medium text-slate-500 hover:text-[#1D4ED8] hover:underline cursor-pointer"
+            >
+              Popup blocked or did not complete? Sign in with Google redirect
+            </button>
+          </div>
 
           <p className="text-center text-sm text-slate-600">
             New here?{' '}

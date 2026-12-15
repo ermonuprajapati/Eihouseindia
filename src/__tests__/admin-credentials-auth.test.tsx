@@ -47,9 +47,15 @@ vi.mock('@/components/layout/SiteFooter', () => ({
   SiteFooter: () => <footer data-testid="site-footer" />,
 }));
 
-vi.mock('@/modules/auth/auth-context', () => ({
-  useAuth: () => mockUseAuth(),
-}));
+vi.mock('@/modules/auth/auth-context', async () => {
+  const actual = await vi.importActual<typeof import('@/modules/auth/auth-context')>(
+    '@/modules/auth/auth-context'
+  );
+  return {
+    ...actual,
+    useAuth: () => mockUseAuth(),
+  };
+});
 
 vi.mock('sonner', () => ({
   toast: {
@@ -324,5 +330,73 @@ describe('Admin Credential Auth & Safe Login Redirect Flow', () => {
     });
     expect(screen.getByText('EIH-CRED-2026-PG0023')).toBeInTheDocument();
     expect(screen.queryByText('EIH-CRED-2026-PG0001')).not.toBeInTheDocument();
+  });
+
+  it('does not navigate prematurely when Google login switches to redirect mode', async () => {
+    window.history.replaceState({}, '', '/auth/login?redirect=%2Fadmin%2Fcredentials');
+    mockLoginWithGoogle.mockResolvedValue('redirecting');
+    mockUseAuth.mockReturnValue({
+      firebaseUser: null,
+      loginWithEmail: mockLoginWithEmail,
+      loginWithGoogle: mockLoginWithGoogle,
+    });
+
+    render(<LoginPage />);
+    fireEvent.click(screen.getByRole('button', { name: /Continue with Google/i }));
+
+    await waitFor(() => {
+      expect(mockLoginWithGoogle).toHaveBeenCalledWith({ mode: 'popup' });
+    });
+    expect(mockPush).not.toHaveBeenCalled();
+  });
+
+  it('surfaces Google popup errors with an explicit redirect fallback trigger', async () => {
+    window.history.replaceState({}, '', '/auth/login?redirect=%2Fadmin%2Fcredentials');
+    mockLoginWithGoogle
+      .mockRejectedValueOnce({ code: 'auth/popup-closed-by-user' })
+      .mockResolvedValueOnce('redirecting');
+    mockUseAuth.mockReturnValue({
+      firebaseUser: null,
+      loginWithEmail: mockLoginWithEmail,
+      loginWithGoogle: mockLoginWithGoogle,
+    });
+
+    render(<LoginPage />);
+    fireEvent.click(screen.getByRole('button', { name: /Continue with Google/i }));
+
+    const fallbackBtn = await screen.findByRole('button', {
+      name: /Try Google Sign-In via full-page redirect instead/i,
+    });
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      /Google sign-in popup was closed before completion/i
+    );
+
+    fireEvent.click(fallbackBtn);
+    await waitFor(() => {
+      expect(mockLoginWithGoogle).toHaveBeenLastCalledWith({ mode: 'redirect' });
+    });
+  });
+
+  it('surfaces stored redirectError from OAuth redirect return and preserves stored admin redirect target', async () => {
+    window.sessionStorage.setItem('eihouse_auth_redirect_target', '/admin/credentials');
+    window.history.replaceState({}, '', '/auth/login');
+    const mockClearRedirectError = vi.fn();
+    mockUseAuth.mockReturnValue({
+      firebaseUser: null,
+      redirectError: 'Google redirect error test',
+      clearRedirectError: mockClearRedirectError,
+      loginWithEmail: mockLoginWithEmail,
+      loginWithGoogle: mockLoginWithGoogle,
+    });
+
+    render(<LoginPage />);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Google redirect error test');
+    expect(mockClearRedirectError).toHaveBeenCalled();
+    expect(screen.getByRole('link', { name: 'Create an account' })).toHaveAttribute(
+      'href',
+      '/auth/register?redirect=%2Fadmin%2Fcredentials'
+    );
+    window.sessionStorage.clear();
   });
 });
