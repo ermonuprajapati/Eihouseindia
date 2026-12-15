@@ -4754,11 +4754,11 @@ describe('Phase 3 & Phase 4: GAS Reminder Post-Webinar Cutoff, Dry-Run, Retry & 
       },
       ScriptApp: {
         getProjectTriggers: () => [
-          { getHandlerFunction: () => 'handleNewRegistration', getTriggerSource: () => 'SPREADSHEETS', getEventType: () => 'ON_FORM_SUBMIT' },
-          { getHandlerFunction: () => 'sendWebinarReminder3Days_', getTriggerSource: () => 'CLOCK', getEventType: () => 'CLOCK' },
-          { getHandlerFunction: () => 'sendWebinarReminder1Day_', getTriggerSource: () => 'CLOCK', getEventType: () => 'CLOCK' },
-          { getHandlerFunction: () => 'sendWebinarReminder1Hour_', getTriggerSource: () => 'CLOCK', getEventType: () => 'CLOCK' },
-          { getHandlerFunction: () => 'handleCertificateAutomationEdit', getTriggerSource: () => 'SPREADSHEETS', getEventType: () => 'ON_EDIT' },
+          { getHandlerFunction: () => 'handleNewRegistration', getTriggerSource: () => 'SPREADSHEETS', getEventType: () => 'ON_FORM_SUBMIT', getTriggerSourceId: () => '1XiF3qCPyy_cZl8pDVW1TUYQFjgOkzljbTbL2vVBcYKw' },
+          { getHandlerFunction: () => 'sendWebinarReminder3Days_', getTriggerSource: () => 'CLOCK', getEventType: () => 'CLOCK', getTriggerSourceId: () => '' },
+          { getHandlerFunction: () => 'sendWebinarReminder1Day_', getTriggerSource: () => 'CLOCK', getEventType: () => 'CLOCK', getTriggerSourceId: () => '' },
+          { getHandlerFunction: () => 'sendWebinarReminder1Hour_', getTriggerSource: () => 'CLOCK', getEventType: () => 'CLOCK', getTriggerSourceId: () => '' },
+          { getHandlerFunction: () => 'handleCertificateAutomationEdit', getTriggerSource: () => 'SPREADSHEETS', getEventType: () => 'ON_EDIT', getTriggerSourceId: () => '1XiF3qCPyy_cZl8pDVW1TUYQFjgOkzljbTbL2vVBcYKw' },
         ],
         newTrigger: () => {
           triggerCreateCalled = true;
@@ -4960,6 +4960,8 @@ describe('Phase 3 & Phase 4: GAS Reminder Post-Webinar Cutoff, Dry-Run, Retry & 
     expect(wasTriggerModified()).toBe(false);
     expect(sentPayloads).toHaveLength(0);
     expect(out.triggers.missingHandlers).toEqual([]);
+    expect(out.triggers.scheduleApiExposedByGas).toBe(false);
+    expect(out.triggers.installed.every((t: { triggerSource: string; matchesProductionSpreadsheet: boolean | null }) => t.triggerSource !== 'SPREADSHEETS' || t.matchesProductionSpreadsheet === true)).toBe(true);
     expect(out.sheets.Registrations.headersOk).toBe(true);
     expect(out.sheets.IssuanceAuditLog.headersOk).toBe(true);
     expect(out.settingsSummary.certificateSystemStatus).toBe('DISABLED');

@@ -3346,11 +3346,14 @@ function inspectOwnerReadiness(options) {
     for (var i = 0; i < projectTriggers.length; i++) {
       var t = projectTriggers[i];
       var fnName = String(t.getHandlerFunction ? t.getHandlerFunction() : "");
+      var tSource = String(t.getTriggerSource ? t.getTriggerSource() : "");
+      var tSourceId = String(t.getTriggerSourceId ? t.getTriggerSourceId() : "");
       installedHandlers[fnName] = (installedHandlers[fnName] || 0) + 1;
       triggers.push({
         handlerFunction: fnName,
-        triggerSource: String(t.getTriggerSource ? t.getTriggerSource() : ""),
-        eventType: String(t.getEventType ? t.getEventType() : "")
+        triggerSource: tSource,
+        eventType: String(t.getEventType ? t.getEventType() : ""),
+        matchesProductionSpreadsheet: tSource === "SPREADSHEETS" ? (tSourceId === EI_CONFIG.SPREADSHEET_ID) : null
       });
     }
   } catch (triggerErr) {
@@ -3444,6 +3447,30 @@ function inspectOwnerReadiness(options) {
     dryRunStages["1_HOUR"] = sendWebinarReminder_("1_HOUR", "Your webinar starts in 1 hour!", { dryRun: true, referenceNow: opts.referenceNow });
   }
 
+  var emailLogsSheet = ss.getSheetByName(EI_CONFIG.EMAIL_LOGS_SHEET);
+  var emailLogRecent = [];
+  if (emailLogsSheet && emailLogsSheet.getLastRow() > 1) {
+    var logValues = emailLogsSheet.getDataRange().getValues();
+    var logHeaders = logValues[0].map(function (v) { return String(v || "").trim().toLowerCase(); });
+    var tsIdx = logHeaders.indexOf("timestamp");
+    var typeIdx = logHeaders.indexOf("email type");
+    if (typeIdx === -1) typeIdx = logHeaders.indexOf("type");
+    var stIdx = logHeaders.indexOf("status");
+    var startLogRow = Math.max(1, logValues.length - 5);
+    for (var li = startLogRow; li < logValues.length; li++) {
+      var lRow = logValues[li];
+      var rawTs = tsIdx !== -1 ? lRow[tsIdx] : "";
+      var tsOut = rawTs instanceof Date && !isNaN(rawTs.getTime())
+        ? Utilities.formatDate(rawTs, EI_CONFIG.TIME_ZONE, "yyyy-MM-dd HH:mm:ss z")
+        : String(rawTs || "");
+      emailLogRecent.push({
+        timestampIst: tsOut,
+        emailType: typeIdx !== -1 ? String(lRow[typeIdx] || "") : "",
+        status: stIdx !== -1 ? String(lRow[stIdx] || "") : ""
+      });
+    }
+  }
+
   var result = {
     success: true,
     readOnly: true,
@@ -3451,9 +3478,14 @@ function inspectOwnerReadiness(options) {
     configuredTimeZone: EI_CONFIG.TIME_ZONE,
     triggers: {
       totalCount: triggers.length,
+      scheduleApiExposedByGas: false,
       installed: triggers,
       requiredHandlerStatus: requiredHandlerStatus,
       missingHandlers: missingHandlers
+    },
+    emailLogsSummary: {
+      totalRows: emailLogsSheet ? Math.max(0, emailLogsSheet.getLastRow() - 1) : 0,
+      recentSanitizedEntries: emailLogRecent
     },
     sheets: sheets,
     settingsSummary: {

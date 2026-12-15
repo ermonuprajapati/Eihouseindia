@@ -219,9 +219,9 @@ Whenever `.env.local` changes:
 
 ### A. Live Production Inventory (`2026-12-15`)
 - **Production Website & Git Commit:** `https://eihouseindia.in` — Commit `650aaff` / `dpl_93aEu12PsoWGwPjm5A6qodveaGrp` (`src/` runtime code at `3fc0084`, `● Ready`).
-- **Google Apps Script (`1ar_gnkKGFvTecxZgDGb-AgdEGHHNYms78UzX13GA99YZDjpqzrN5ByH4`, Version `@8`):**
-  - Updated with fail-closed reminder post-webinar cutoff (`Asia/Kolkata`, never assumes missing `Start Time`), non-mutating `dryRun` reminder modes (`sendWebinarReminderDryRun3Days_`, `1Day`, `1Hour`), and read-only `inspectOwnerReadiness()` (`Run -> inspectOwnerReadiness` in Apps Script Editor or authenticated `action: "inspectOwnerReadiness"`).
-  - Deployments `AKfycbzOnU4W8i5bBneIZbgjXLSsHVuus9jlxTlrwT-fXhws5JPpS_dSrpy0Ay4cWO-zemd09g` (Production) and `AKfycbx9R1e6oERjMcWcX2qBlM2Bv_Aj9CtmxUEVu4LeN98ciyAYvGKSUXTHqQ3qDbzZIThTpQ` (Staging/Neutral) both serve `@8`.
+**Google Apps Script (`1ar_gnkKGFvTecxZgDGb-AgdEGHHNYms78UzX13GA99YZDjpqzrN5ByH4`, Version `@9`):**
+  - Updated with fail-closed reminder post-webinar cutoff (`Asia/Kolkata`, never assumes missing `Start Time`), non-mutating `dryRun` reminder modes (`sendWebinarReminderDryRun3Days_`, `1Day`, `1Hour`), and enhanced read-only `inspectOwnerReadiness()` reporting `matchesProductionSpreadsheet` (`getTriggerSourceId()`), `scheduleApiExposedByGas: false`, and sanitized `emailLogsSummary` (zero PII/secrets).
+  - Deployments `AKfycbzOnU4W8i5bBneIZbgjXLSsHVuus9jlxTlrwT-fXhws5JPpS_dSrpy0Ay4cWO-zemd09g` (Production) and `AKfycbx9R1e6oERjMcWcX2qBlM2Bv_Aj9CtmxUEVu4LeN98ciyAYvGKSUXTHqQ3qDbzZIThTpQ` (Staging/Neutral) both serve `@9`.
 - **Spreadsheet (`1XiF3qCPyy_cZl8pDVW1TUYQFjgOkzljbTbL2vVBcYKw`) Verified Live (`inspectOwnerReadiness`, `2026-12-15 23:46 IST`):**
   - `8/8` tabs exist with `headersOk: true`: `Form Responses 1` (`9` rows), `Registrations` (`8` rows, `12` cols), `Attendance` (`5` rows, `10` cols), `Certificates` (`0` rows, `11` cols), `Settings` (`23` rows, `3` cols), `Email Logs` (`7` rows, `10` cols), `CredentialRegistry` (`33` rows, `14` cols, `0` active rows), `IssuanceAuditLog` (`171` rows, `7` cols).
   - Live `Settings`: `Webinar Name = "PCB Design & Simulation: From Fundamentals to Manufacturing"`, `Webinar Date = 2026-12-20`, `Start Time = 5:00 PM IST`, `Duration = 60 minutes`, `Attendance Minimum Percentage = 75`, `Certificate System Status = DISABLED`, `meet.google.com/qww-c***`, **`chat.whatsapp.com/LeSSe***` (`isWhatsAppChatInvite: true`)**, `Website URL` configured.
@@ -242,8 +242,8 @@ Whenever `.env.local` changes:
 ### B. Known Operational Limitations (Actual State)
 1. **Resend Key Scope:** Current `RESEND_API_KEY` is `send_only` (`GET /emails` returns `401 restricted_api_key`); inbox delivery confirmation requires Resend Dashboard inspection or a read+send key.
 2. **Distributed Rate Limiter:** Code supports Upstash Redis REST in `src/lib/rate-limit.ts`, but `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` are not set in Vercel Production; production currently uses per-instance `memory-fallback`.
-3. **Legacy `Code.gs` Auto-Trigger Caveat (Reminders Fixed in `@8`):** Post-webinar reminder cutoff (`Asia/Kolkata`, fail-closed) and `dryRun` support are now live in GAS `@8`. Legacy `handleCertificateAutomationEdit` -> `sendIssuedCertificateEmails_()` still uses nested `ScriptLock` acquisition and expects an `"Email Address"` header, so keep legacy `Certificate System Status = DISABLED` and issue approved certificates through `/admin/credentials` + Universal Node Issuance instead.
-4. **Webinar Banner Date:** Live `GET /api/webinar` reports `isActive: true` with `dateBadge: "FREE LIVE ONLINE WEBINAR | DATE & TIME TO BE ANNOUNCED"`. Update via `/admin` Webinar manager whenever you want `20 December 2026` displayed publicly.
+3. **Legacy `Code.gs` Auto-Trigger Caveat (Reminders Fixed in `@8`/`@9`):** Post-webinar reminder cutoff (`Asia/Kolkata`, fail-closed), `dryRun` support, `getTriggerSourceId()` binding check, and sanitized `emailLogsSummary` are now live in GAS `@9`. Legacy `handleCertificateAutomationEdit` -> `sendIssuedCertificateEmails_()` still uses nested `ScriptLock` acquisition and expects an `"Email Address"` header, so keep legacy `Certificate System Status = DISABLED` and issue approved certificates through `/admin/credentials` + Universal Node Issuance instead.
+4. **Webinar Banner Date (Updated Live):** Firestore `settings/webinar.dateBadge` has been updated to **`FREE LIVE ONLINE WEBINAR | 20 DECEMBER 2026, 5:00 PM IST`**, verified live via `GET https://eihouseindia.in/api/webinar` (`200`).
 
 ### C. Safe Recovery Procedures
 - **GAS `renderPdf` Timeout (`55s` Node / `60s` Vercel route):** Check `CredentialRegistry` in `/admin/credentials` (`Registry & Recovery`). Use `Retry Email` / `Rotate` safely (`issueUniversalCredential` rotates token if PDF failed before email dispatch; never resends duplicate emails).
@@ -256,13 +256,22 @@ Whenever `.env.local` changes:
 - **Upstash Redis Outage / Timeout (`1.5s`):** `checkDistributedRateLimit()` automatically fails over to per-instance `memory-fallback` cleanly (`fail-safe availability`); check Upstash Dashboard & Vercel logs.
 
 ### D. `20 December 2026` Owner Handover Checklist
-- **Before `20 December 2026` (Optional Owner Pre-Flight Only):**
-  1. Confirm zero inbox message received in `eihouseindia@gmail.com` from aborted `EIH-CRED-2026-90522C` (`REVOKED`), then explicitly re-authorize `node scripts/verify-credential-email-staging.mjs --authorize-owner-send`.
-  2. Open `https://eihouseindia.in/admin/credentials` in signed-in Chrome to visually inspect KPI cards, tabs, Registry filters, and Sign Out.
-  3. *(Optional)* Add `UPSTASH_REDIS_REST_URL` & `UPSTASH_REDIS_REST_TOKEN` in Vercel Production -> Redeploy.
-  4. *(Optional)* Update public `dateBadge` on `/admin` if announcing `20 December 2026` on `/webinar`, and verify Apps Script UI triggers (`handleNewRegistration`, `sendWebinarReminder3Days_`, `sendWebinarReminder1Day_`, `sendWebinarReminder1Hour_`, `handleCertificateAutomationEdit`).
-- **Reserved Strictly After `20 December 2026` Webinar:**
-  1. Enter & verify real attendee attendance in `Attendance` (`PRESENT`, `VERIFIED ATTENDANCE`, `Verified By`, percentage >= `75%`).
-  2. Review excluded, duplicate, and `[TEST]` rows.
-  3. Verify live spreadsheet headers match legacy expectations, then explicitly set Apps Script Property `EIH_LEGACY_ELIGIBILITY_VERIFIED = 'true'`.
-  4. Run dry eligibility scan in `/admin/credentials`, obtain explicit owner sign-off to set `Certificate System Status = ENABLED`, test 1 controlled issuance, and approve participant issuance.
+- **Before `20 December 2026` (Owner Confirmation Items Only):**
+  1. Confirm `chat.whatsapp.com/LeSSe***` in `1XiF3qCPyy_cZl8pDVW1TUYQFjgOkzljbTbL2vVBcYKw` -> `Settings` (`Community URL`) is your exact active EI House Announcement Group invite link.
+  2. Open Apps Script UI -> **Triggers** & **Executions** to verify the exact scheduled dates/times for the 3 `CLOCK` triggers (`sendWebinarReminder3Days_`, `sendWebinarReminder1Day_`, `sendWebinarReminder1Hour_`) and review execution history.
+  3. Confirm `eihouseindia@gmail.com` received `0` email from revoked `EIH-CRED-2026-90522C`, then explicitly grant fresh approval to run `node scripts/verify-credential-email-staging.mjs --authorize-owner-send`.
+  4. Open [`https://eihouseindia.in/admin/credentials`](https://eihouseindia.in/admin/credentials) in your signed-in Chrome browser to inspect KPI cards, tabs, search/filter/pagination, Approve/Reject/Restore, Issue/Rotate confirmation modal, and Sign Out.
+  5. *(Optional)* Add `UPSTASH_REDIS_REST_URL` & `UPSTASH_REDIS_REST_TOKEN` in Vercel Production -> Redeploy.
+- **Reserved Strictly After `20 December 2026` Webinar (12-Step Operating Procedure):**
+  1. Enter real participant attendance data into `Attendance` (`1XiF3qCPyy_cZl8pDVW1TUYQFjgOkzljbTbL2vVBcYKw`).
+  2. Cross-check attendance records against real rows in `Registrations`.
+  3. Populate & verify `PRESENT`, `VERIFIED ATTENDANCE`, and `Verified By`.
+  4. Compute attendance percentage using the verified actual session duration (`60` min or actual confirmed duration).
+  5. Enforce the `75%` minimum attendance threshold (`Attendance Minimum Percentage = 75`).
+  6. Exclude duplicate, cancelled, synthetic, and `[TEST]` records.
+  7. Confirm actual live spreadsheet headers match expected schemas (`node scripts/check-owner-readiness.mjs --live`).
+  8. Inspect the eligible candidate queue and verify accuracy before any issuance.
+  9. Explicitly set Apps Script Property **`EIH_LEGACY_ELIGIBILITY_VERIFIED = 'true'`** only after steps 1–8 succeed.
+  10. Obtain explicit owner sign-off before changing `Settings -> Certificate System Status` from `DISABLED` to `ENABLED`.
+  11. Perform **one** controlled single-participant issuance (`Approve & Issue`) and inspect generated PDF, QR verification (`VALID`), and email delivery.
+  12. Only after reviewing the single test issuance, authorize any wider approved batch issuance. Keep `EIH_LEGACY_ELIGIBILITY_VERIFIED` unset and `Certificate System Status = DISABLED` until then (instant rollback: revert `Settings -> Certificate System Status` to `DISABLED`, unset `EIH_LEGACY_ELIGIBILITY_VERIFIED`, and revoke compromised IDs in `/admin/credentials`).

@@ -209,6 +209,7 @@ if (!env) {
                 triggers: ownerDiagJson.triggers,
                 sheets: ownerDiagJson.sheets,
                 settingsSummary: ownerDiagJson.settingsSummary,
+                emailLogsSummary: ownerDiagJson.emailLogsSummary,
                 scriptPropertiesPresence: ownerDiagJson.scriptPropertiesPresence,
                 reminderReadiness: ownerDiagJson.reminderReadiness,
               }
