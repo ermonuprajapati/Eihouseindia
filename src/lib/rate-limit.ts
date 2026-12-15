@@ -64,3 +64,93 @@ export function checkRateLimit(
 export function resetRateLimitStore(): void {
   buckets.clear();
 }
+
+export interface DistributedRateLimitResult {
+  allowed: boolean;
+  remaining: number;
+  retryAfterSec: number;
+  backend: 'upstash-redis' | 'memory-fallback';
+}
+
+function getUpstashConfig(): { url: string; token: string } | null {
+  const url = process.env.UPSTASH_REDIS_REST_URL?.trim();
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
+  if (!url || !token) return null;
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== 'https:') return null;
+    return { url: url.replace(/\/+$/, ''), token };
+  } catch {
+    return null;
+  }
+}
+
+export function isDistributedRateLimitConfigured(): boolean {
+  return getUpstashConfig() !== null;
+}
+
+/**
+ * Shared Redis/Upstash REST fixed-window rate limiter when `UPSTASH_REDIS_REST_URL` and
+ * `UPSTASH_REDIS_REST_TOKEN` are configured; safely falls back to in-memory `checkRateLimit` otherwise.
+ */
+export async function checkDistributedRateLimit(
+  key: string,
+  limit: number,
+  windowMs: number
+): Promise<DistributedRateLimitResult> {
+  const cfg = getUpstashConfig();
+  if (!cfg) {
+    return {
+      ...checkRateLimit(key, limit, windowMs),
+      backend: 'memory-fallback',
+    };
+  }
+
+  const redisKey = `rl:${key}`;
+  try {
+    const res = await fetch(`${cfg.url}/pipeline`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${cfg.token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify([
+        ['INCR', redisKey],
+        ['PTTL', redisKey],
+      ]),
+      signal: AbortSignal.timeout(1500),
+    });
+
+    if (!res.ok) {
+      throw new Error(`Upstash HTTP ${res.status}`);
+    }
+    const pipeline = (await res.json()) as Array<{ result?: number }>;
+    const count = Number(pipeline?.[0]?.result);
+    let pttl = Number(pipeline?.[1]?.result);
+
+    if (!Number.isFinite(count) || count < 1) {
+      throw new Error('Unexpected Upstash INCR response');
+    }
+
+    if (!Number.isFinite(pttl) || pttl < 0) {
+      await fetch(`${cfg.url}/pexpire/${encodeURIComponent(redisKey)}/${windowMs}`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${cfg.token}` },
+        signal: AbortSignal.timeout(1000),
+      }).catch(() => undefined);
+      pttl = windowMs;
+    }
+
+    return {
+      allowed: count <= limit,
+      remaining: Math.max(0, limit - count),
+      retryAfterSec: Math.max(1, Math.ceil(pttl / 1000)),
+      backend: 'upstash-redis',
+    };
+  } catch {
+    return {
+      ...checkRateLimit(key, limit, windowMs),
+      backend: 'memory-fallback',
+    };
+  }
+}

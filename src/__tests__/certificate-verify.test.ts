@@ -21,7 +21,11 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
 }));
 import { middleware } from '@/middleware';
-import { resetRateLimitStore } from '@/lib/rate-limit';
+import {
+  checkDistributedRateLimit,
+  isDistributedRateLimitConfigured,
+  resetRateLimitStore,
+} from '@/lib/rate-limit';
 import { redactCredentialUrl, isSuppressedAnalyticsUrl } from '@/components/analytics/SafeAnalytics';
 import {
   CERTIFICATE_VERIFY_ALLOWED_KEYS,
@@ -4521,5 +4525,85 @@ describe('Legacy Schema Alignment & Final GAS Integration', () => {
     );
     expect(lockCalls.acquire).toBe(3);
     expect(lockCalls.release).toBe(3);
+  });
+});
+
+describe('Distributed rate limiting & reliability guards', () => {
+  const originalUrl = process.env.UPSTASH_REDIS_REST_URL;
+  const originalToken = process.env.UPSTASH_REDIS_REST_TOKEN;
+  const originalFetch = globalThis.fetch;
+
+  beforeEach(() => {
+    resetRateLimitStore();
+    delete process.env.UPSTASH_REDIS_REST_URL;
+    delete process.env.UPSTASH_REDIS_REST_TOKEN;
+  });
+
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+    if (originalUrl === undefined) delete process.env.UPSTASH_REDIS_REST_URL;
+    else process.env.UPSTASH_REDIS_REST_URL = originalUrl;
+    if (originalToken === undefined) delete process.env.UPSTASH_REDIS_REST_TOKEN;
+    else process.env.UPSTASH_REDIS_REST_TOKEN = originalToken;
+  });
+
+  it('uses memory-fallback cleanly when Upstash Redis REST env vars are not configured and enforces burst ceilings', async () => {
+    expect(isDistributedRateLimitConfigured()).toBe(false);
+    const results = await Promise.all([
+      checkDistributedRateLimit('verify:198.51.100.10', 2, 60_000),
+      checkDistributedRateLimit('verify:198.51.100.10', 2, 60_000),
+      checkDistributedRateLimit('verify:198.51.100.10', 2, 60_000),
+    ]);
+    expect(results.every((r) => r.backend === 'memory-fallback')).toBe(true);
+    expect(results.filter((r) => r.allowed)).toHaveLength(2);
+    expect(results.filter((r) => !r.allowed)).toHaveLength(1);
+    expect(results[2].remaining).toBe(0);
+    expect(results[2].retryAfterSec).toBeGreaterThanOrEqual(1);
+  });
+
+  it('uses Upstash Redis REST pipeline when configured with HTTPS URL and falls back safely on upstream errors', async () => {
+    process.env.UPSTASH_REDIS_REST_URL = 'https://example-redis.upstash.io/';
+    process.env.UPSTASH_REDIS_REST_TOKEN = 'test-upstash-token';
+    expect(isDistributedRateLimitConfigured()).toBe(true);
+
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify([{ result: 1 }, { result: -1 }]), { status: 200 })
+      )
+      .mockResolvedValueOnce(new Response(JSON.stringify({ result: 1 }), { status: 200 }))
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify([{ result: 3 }, { result: 45_000 }]), { status: 200 })
+      )
+      .mockResolvedValueOnce(new Response('Internal Error', { status: 500 }));
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    const first = await checkDistributedRateLimit('verify:203.0.113.5', 2, 60_000);
+    expect(first).toEqual({
+      allowed: true,
+      remaining: 1,
+      retryAfterSec: 60,
+      backend: 'upstash-redis',
+    });
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://example-redis.upstash.io/pipeline',
+      expect.objectContaining({ method: 'POST' })
+    );
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://example-redis.upstash.io/pexpire/rl%3Averify%3A203.0.113.5/60000',
+      expect.objectContaining({ method: 'POST' })
+    );
+
+    const limited = await checkDistributedRateLimit('verify:203.0.113.5', 2, 60_000);
+    expect(limited).toEqual({
+      allowed: false,
+      remaining: 0,
+      retryAfterSec: 45,
+      backend: 'upstash-redis',
+    });
+
+    const degraded = await checkDistributedRateLimit('verify:203.0.113.5', 2, 60_000);
+    expect(degraded.backend).toBe('memory-fallback');
+    expect(degraded.allowed).toBe(true);
   });
 });

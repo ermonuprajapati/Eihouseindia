@@ -18,7 +18,7 @@ import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { Button } from '@/components/ui/button';
 import { CredentialSharePanel } from '@/components/credentials/CredentialSharePanel';
-import { checkRateLimit } from '@/lib/rate-limit';
+import { checkDistributedRateLimit } from '@/lib/rate-limit';
 import { getCanonicalBaseUrl } from '@/lib/seo';
 import {
   CREDENTIAL_CATEGORY_LABELS,
@@ -163,7 +163,11 @@ export default async function BrandedCredentialPage({
   const rate =
     clientIp === 'unknown'
       ? { allowed: true }
-      : checkRateLimit(`cert-page:${clientIp}`, PAGE_RATE_LIMIT_MAX_REQUESTS, PAGE_RATE_LIMIT_WINDOW_MS);
+      : await checkDistributedRateLimit(
+          `cert-page:${clientIp}`,
+          PAGE_RATE_LIMIT_MAX_REQUESTS,
+          PAGE_RATE_LIMIT_WINDOW_MS
+        );
 
   const outcome = rate.allowed
     ? await verifyCredentialForRequest(trimmedToken)

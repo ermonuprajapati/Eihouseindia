@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
+import { checkDistributedRateLimit, getClientIp } from '@/lib/rate-limit';
 import {
   buildInvalidCredentialResponse,
   certificateVerifyRequestSchema,
@@ -46,7 +46,7 @@ function safeErrorResponse(
  * - Strictly strips all private fields (email, registrationId, PDF link, email logs, tokenHash).
  */
 export async function POST(request: Request) {
-  const rate = checkRateLimit(
+  const rate = await checkDistributedRateLimit(
     `cert-verify:${getClientIp(request)}`,
     RATE_LIMIT_MAX_REQUESTS,
     RATE_LIMIT_WINDOW_MS

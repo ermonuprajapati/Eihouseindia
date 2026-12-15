@@ -399,4 +399,99 @@ describe('Admin Credential Auth & Safe Login Redirect Flow', () => {
     );
     window.sessionStorage.clear();
   });
+
+  it('renders Enterprise KPI summary, fail-closed technical details, candidate filtering, and 8 registry columns', async () => {
+    (globalThis.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        ok: true,
+        systemStatus: 'DISABLED',
+        approvedTemplateConfigured: true,
+        totalScanned: 2,
+        eligibleCode: 'ELIGIBILITY_SCHEMA_NOT_VERIFIED',
+        eligibleError: 'Legacy schema audit pending.',
+        eligible: [
+          {
+            sourceRowNumber: 2,
+            registrationId: 'REG-01',
+            participantName: 'Aarav Sharma',
+            email: 'aarav@example.com',
+            webinarName: 'Embedded Firmware Bootcamp',
+            category: 'WEBINAR',
+            attendancePercentage: 92,
+            verifiedBy: 'Monu',
+            deliveryState: 'PENDING',
+            adminDecision: 'APPROVED',
+            sourceKeyHash: 'hash-1',
+          },
+          {
+            sourceRowNumber: 3,
+            registrationId: 'REG-02',
+            participantName: 'Neha Verma',
+            email: 'neha@example.com',
+            webinarName: 'PCB Architecture Lab',
+            category: 'WEBINAR',
+            attendancePercentage: 85,
+            verifiedBy: 'Monu',
+            deliveryState: 'REJECTED',
+            adminDecision: 'REJECTED',
+            adminDecisionReason: 'Hold until review',
+            sourceKeyHash: 'hash-2',
+          },
+        ],
+        initialized: true,
+        credentials: [
+          {
+            certificateId: 'EIH-CRED-2026-PG0099',
+            category: 'COURSE',
+            credentialTitle: 'Enterprise PCB Mastery',
+            participantName: 'Rohan Mehta',
+            issueDate: '2026-12-15',
+            status: 'VALID',
+            deliveryState: 'SENT',
+            issuerName: 'Engineering Innovation House (EI House)',
+            createdAt: '2026-12-15T10:00:00.000Z',
+            updatedAt: '2026-12-15T10:00:00.000Z',
+            revokedAt: '',
+          },
+        ],
+      }),
+    });
+
+    mockUseAuth.mockReturnValue({
+      firebaseUser: {
+        uid: 'admin-uid',
+        getIdToken: vi.fn().mockResolvedValue('admin-token'),
+      },
+      loading: false,
+      isAdmin: true,
+    });
+
+    render(<AdminCredentialsPage />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Candidates Scanned')).toBeInTheDocument();
+    });
+    expect(screen.getByText('Eligible Queue')).toBeInTheDocument();
+    expect(screen.getByText('Registry Records')).toBeInTheDocument();
+    expect(screen.getByText('Delivery Health')).toBeInTheDocument();
+    expect(
+      screen.getByText(/Legacy Webinar Eligibility Failed Closed \(ELIGIBILITY_SCHEMA_NOT_VERIFIED\)/i)
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('tab', { name: /Registry & Recovery \(1\)/i }));
+    for (const header of [
+      'Credential ID',
+      'Participant',
+      'Program',
+      'Issue Date',
+      'Credential Status',
+      'Verification Status',
+      'Delivery Status',
+      'Actions',
+    ]) {
+      expect(screen.getByRole('columnheader', { name: header })).toBeInTheDocument();
+    }
+    expect(screen.getByText('EIH-CRED-2026-PG0099')).toBeInTheDocument();
+  });
 });
