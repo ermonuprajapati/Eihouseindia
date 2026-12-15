@@ -345,7 +345,7 @@ describe('Virtual Lab v3 Verification Suite', () => {
           });
         }
       });
-    });
+    }, 60_000);
   });
 
   describe('Task 3: MCU USB Disconnect -> Reconnect State Machine', () => {

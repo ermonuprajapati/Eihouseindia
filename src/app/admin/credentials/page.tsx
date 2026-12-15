@@ -45,6 +45,8 @@ import {
 
 type AdminCredTab = 'eligible' | 'issue' | 'registry';
 
+const REGISTRY_PAGE_SIZE = 20;
+
 export default function AdminCredentialsPage() {
   const router = useRouter();
   const { firebaseUser, loading: authLoading, isAdmin } = useAuth();
@@ -67,6 +69,7 @@ export default function AdminCredentialsPage() {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'VALID' | 'REVOKED' | 'FAILED'>('ALL');
+  const [registryPage, setRegistryPage] = useState(1);
 
   // Manual issuance / rotation form state
   const [formCategory, setFormCategory] = useState<CredentialCategory>('WEBINAR');
@@ -337,6 +340,17 @@ export default function AdminCredentialsPage() {
     });
   }, [credentials, searchQuery, statusFilter]);
 
+  const totalRegistryPages = Math.max(1, Math.ceil(filteredCredentials.length / REGISTRY_PAGE_SIZE));
+  const safeRegistryPage = Math.min(registryPage, totalRegistryPages);
+  const paginatedCredentials = useMemo(() => {
+    const start = (safeRegistryPage - 1) * REGISTRY_PAGE_SIZE;
+    return filteredCredentials.slice(start, start + REGISTRY_PAGE_SIZE);
+  }, [filteredCredentials, safeRegistryPage]);
+
+  useEffect(() => {
+    setRegistryPage(1);
+  }, [searchQuery, statusFilter]);
+
   if (authLoading) {
     return (
       <div className="min-h-screen flex flex-col bg-[#FAFBFD]">
@@ -433,9 +447,11 @@ export default function AdminCredentialsPage() {
         )}
 
         {/* Navigation Tabs */}
-        <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+        <div role="tablist" aria-label="Credential management sections" className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
           <Button
             type="button"
+            role="tab"
+            aria-selected={activeTab === 'eligible'}
             variant={activeTab === 'eligible' ? 'default' : 'outline'}
             size="sm"
             onClick={() => setActiveTab('eligible')}
@@ -446,6 +462,8 @@ export default function AdminCredentialsPage() {
           </Button>
           <Button
             type="button"
+            role="tab"
+            aria-selected={activeTab === 'issue'}
             variant={activeTab === 'issue' ? 'default' : 'outline'}
             size="sm"
             onClick={() => setActiveTab('issue')}
@@ -456,6 +474,8 @@ export default function AdminCredentialsPage() {
           </Button>
           <Button
             type="button"
+            role="tab"
+            aria-selected={activeTab === 'registry'}
             variant={activeTab === 'registry' ? 'default' : 'outline'}
             size="sm"
             onClick={() => setActiveTab('registry')}
@@ -499,7 +519,7 @@ export default function AdminCredentialsPage() {
 
         {/* TAB 1: ELIGIBLE CANDIDATES */}
         {activeTab === 'eligible' && (
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs space-y-4">
+          <section role="tabpanel" aria-label="Eligible Candidates" className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <h2 className="font-display text-lg font-bold text-[#0B1528]">
@@ -649,7 +669,7 @@ export default function AdminCredentialsPage() {
 
         {/* TAB 2: ISSUE / ROTATE FORM */}
         {activeTab === 'issue' && (
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs max-w-3xl space-y-5">
+          <section role="tabpanel" aria-label="Issue or Rotate Credential" className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs max-w-3xl space-y-5">
             <div>
               <h2 className="font-display text-lg font-bold text-[#0B1528]">
                 Issue or Rotate Universal Credential
@@ -807,7 +827,7 @@ export default function AdminCredentialsPage() {
 
         {/* TAB 3: REGISTRY STATUS & RECOVERY */}
         {activeTab === 'registry' && (
-          <div className="space-y-6">
+          <div role="tabpanel" aria-label="Registry and Recovery" className="space-y-6">
             {/* Quick By-ID Recovery / Revocation Card */}
             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-3">
               <h2 className="font-display text-base font-bold text-[#0B1528]">
@@ -815,6 +835,7 @@ export default function AdminCredentialsPage() {
               </h2>
               <div className="flex flex-col sm:flex-row gap-3">
                 <Input
+                  aria-label="Credential ID for direct recovery or revocation"
                   value={manualCertId}
                   onChange={(e) => setManualCertId(e.target.value)}
                   placeholder="Enter Credential ID (e.g. EIH-CRED-2026-AB12CD)"
@@ -863,8 +884,9 @@ export default function AdminCredentialsPage() {
 
                 <div className="flex flex-wrap items-center gap-2">
                   <div className="relative">
-                    <Search className="h-3.5 w-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <Search className="h-3.5 w-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
                     <Input
+                      aria-label="Search credentials by ID, recipient name, title, or category"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Search ID, name, title..."
@@ -904,7 +926,7 @@ export default function AdminCredentialsPage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
-                      {filteredCredentials.map((item) => (
+                      {paginatedCredentials.map((item) => (
                         <tr key={item.certificateId}>
                           <td className="py-3 pr-4 font-mono text-xs font-bold text-[#0B1528] whitespace-nowrap">
                             {item.certificateId}
@@ -1011,6 +1033,39 @@ export default function AdminCredentialsPage() {
                       ))}
                     </tbody>
                   </table>
+                </div>
+              )}
+
+              {filteredCredentials.length > REGISTRY_PAGE_SIZE && (
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-t border-slate-200 pt-3 text-xs text-slate-600">
+                  <span>
+                    Showing {(safeRegistryPage - 1) * REGISTRY_PAGE_SIZE + 1}&ndash;
+                    {Math.min(safeRegistryPage * REGISTRY_PAGE_SIZE, filteredCredentials.length)} of{' '}
+                    {filteredCredentials.length} credentials (Page {safeRegistryPage} of{' '}
+                    {totalRegistryPages})
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-7 text-xs"
+                      disabled={safeRegistryPage <= 1}
+                      onClick={() => setRegistryPage((p) => Math.max(1, p - 1))}
+                    >
+                      Previous
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-7 text-xs"
+                      disabled={safeRegistryPage >= totalRegistryPages}
+                      onClick={() => setRegistryPage((p) => Math.min(totalRegistryPages, p + 1))}
+                    >
+                      Next
+                    </Button>
+                  </div>
                 </div>
               )}
             </section>

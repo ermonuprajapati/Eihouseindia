@@ -604,7 +604,9 @@ describe('GATE 1 & 2: Strict JLCPCB/PCBWay Manufacturing Audit Suite', () => {
     // Verify EngineeringLabApp and Pcb2dEditor files contain recordHistory and Undo/Redo handlers
     const appSource = fs.readFileSync(path.resolve(__dirname, '../components/engineering-lab/EngineeringLabApp.tsx'), 'utf8');
     expect(appSource).toContain('recordHistory()');
-    expect(appSource).toContain('// Preserve 2D edits: only regenerate if schematic components genuinely changed');
+    expect(appSource).toContain('// Preserve 2D edits');
+    expect(appSource).toContain('if (!idsMatch || hasMissingInitialTracks)');
+    expect(appSource).toContain('isCustomMoved');
 
     const editorSource = fs.readFileSync(path.resolve(__dirname, '../components/engineering-lab/Panels/Pcb2dEditor.tsx'), 'utf8');
     expect(editorSource).toContain('undoStack');

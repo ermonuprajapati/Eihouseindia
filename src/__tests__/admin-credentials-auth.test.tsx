@@ -244,4 +244,85 @@ describe('Admin Credential Auth & Safe Login Redirect Flow', () => {
       expect(sanitizeRedirectPath(unsafeTarget, '/dashboard')).toBe('/dashboard');
     }
   );
+
+  it('supports accessible tab navigation, search/status filtering, and registry pagination on /admin/credentials', async () => {
+    const mockCredentials = Array.from({ length: 23 }, (_, idx) => {
+      const n = String(idx + 1).padStart(2, '0');
+      return {
+        certificateId: `EIH-CRED-2026-PG00${n}`,
+        category: 'COURSE',
+        credentialTitle: idx === 21 ? 'Special Robotics Capstone' : `Embedded Course Batch ${n}`,
+        participantName: `Learner ${n}`,
+        issueDate: '2026-12-15',
+        status: idx === 22 ? 'REVOKED' : 'VALID',
+        deliveryState: 'SENT',
+        issuerName: 'Engineering Innovation House (EI House)',
+        createdAt: '2026-12-15T10:00:00.000Z',
+        updatedAt: '2026-12-15T10:00:00.000Z',
+        revokedAt: idx === 22 ? '2026-12-15T11:00:00.000Z' : '',
+      };
+    });
+
+    (globalThis.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        ok: true,
+        systemStatus: 'DISABLED',
+        approvedTemplateConfigured: true,
+        totalScanned: 0,
+        eligible: [],
+        initialized: true,
+        credentials: mockCredentials,
+      }),
+    });
+
+    mockUseAuth.mockReturnValue({
+      firebaseUser: {
+        uid: 'admin-uid',
+        getIdToken: vi.fn().mockResolvedValue('admin-token'),
+      },
+      loading: false,
+      isAdmin: true,
+    });
+
+    render(<AdminCredentialsPage />);
+
+    await waitFor(() => {
+      expect(screen.getByRole('tab', { name: /Registry & Recovery \(23\)/i })).toBeInTheDocument();
+    });
+
+    const registryTab = screen.getByRole('tab', { name: /Registry & Recovery \(23\)/i });
+    fireEvent.click(registryTab);
+    expect(registryTab).toHaveAttribute('aria-selected', 'true');
+
+    // Page 1 shows first 20 credentials
+    expect(screen.getByText('EIH-CRED-2026-PG0001')).toBeInTheDocument();
+    expect(screen.getByText('EIH-CRED-2026-PG0020')).toBeInTheDocument();
+    expect(screen.queryByText('EIH-CRED-2026-PG0021')).not.toBeInTheDocument();
+    expect(screen.getByText(/Page 1 of 2/i)).toBeInTheDocument();
+
+    // Navigate to Page 2
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getByText('EIH-CRED-2026-PG0021')).toBeInTheDocument();
+    expect(screen.getByText('EIH-CRED-2026-PG0023')).toBeInTheDocument();
+    expect(screen.queryByText('EIH-CRED-2026-PG0001')).not.toBeInTheDocument();
+
+    // Accessible labeled inputs + status filter & search reset pagination cleanly
+    expect(
+      screen.getByLabelText('Credential ID for direct recovery or revocation')
+    ).toBeInTheDocument();
+    const searchInput = screen.getByLabelText(
+      'Search credentials by ID, recipient name, title, or category'
+    );
+    fireEvent.change(searchInput, { target: { value: 'Robotics Capstone' } });
+    expect(screen.getByText('EIH-CRED-2026-PG0022')).toBeInTheDocument();
+    expect(screen.queryByText('EIH-CRED-2026-PG0021')).not.toBeInTheDocument();
+
+    fireEvent.change(searchInput, { target: { value: '' } });
+    fireEvent.change(screen.getByLabelText('Filter credential status'), {
+      target: { value: 'REVOKED' },
+    });
+    expect(screen.getByText('EIH-CRED-2026-PG0023')).toBeInTheDocument();
+    expect(screen.queryByText('EIH-CRED-2026-PG0001')).not.toBeInTheDocument();
+  });
 });

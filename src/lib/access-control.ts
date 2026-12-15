@@ -120,6 +120,16 @@ export async function authorizeRequest(
   const isBootstrapAdmin =
     decoded.email_verified === true && email === getBootstrapAdminEmail();
 
+  if (!isBootstrapAdmin && decoded.suspended === true) {
+    return {
+      success: false,
+      response: NextResponse.json(
+        { error: 'Forbidden: Account is suspended.' },
+        { status: 403 }
+      ),
+    };
+  }
+
   // 4. Resolve user role (Custom Claims -> Firestore -> Default 'USER')
   let role: UserRole = 'USER';
   if (isBootstrapAdmin) {
@@ -132,7 +142,17 @@ export async function authorizeRequest(
       if (adminDb) {
         const userDoc = await adminDb.collection('users').doc(uid).get();
         if (userDoc && userDoc.exists) {
-          const docRole = userDoc.data()?.role;
+          const docData = userDoc.data();
+          if (docData?.status === 'SUSPENDED') {
+            return {
+              success: false,
+              response: NextResponse.json(
+                { error: 'Forbidden: Account is suspended.' },
+                { status: 403 }
+              ),
+            };
+          }
+          const docRole = docData?.role;
           if (docRole === 'ADMIN' || docRole === 'EDITOR' || docRole === 'USER') {
             role = docRole;
           }

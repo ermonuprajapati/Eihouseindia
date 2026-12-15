@@ -135,6 +135,7 @@ export async function POST(request: Request) {
 
   if (!authResult.success) {
     authResult.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+    authResult.response.headers.set('Cache-Control', 'no-store, max-age=0');
     return authResult.response;
   }
 

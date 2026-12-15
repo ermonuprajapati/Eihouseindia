@@ -202,6 +202,43 @@ describe('Access Control & Security Gates Suite', () => {
         delete process.env.INTERNAL_TEST_SECRET;
       }
     });
+
+    it('rejects suspended non-bootstrap accounts via custom claim or Firestore status with 403', async () => {
+      mockVerifyIdToken.mockResolvedValueOnce({
+        uid: 'suspended_claim_uid',
+        email: 'suspended@example.com',
+        email_verified: true,
+        suspended: true,
+      });
+
+      const claimReq = new Request('http://localhost:3000/api/admin/credentials', {
+        headers: { Authorization: 'Bearer suspended-claim-token' },
+      });
+      const claimRes = await requireAdmin(claimReq);
+      expect(claimRes.success).toBe(false);
+      if (!claimRes.success) {
+        expect(claimRes.response.status).toBe(403);
+      }
+
+      mockVerifyIdToken.mockResolvedValueOnce({
+        uid: 'suspended_doc_uid',
+        email: 'suspended2@example.com',
+        email_verified: true,
+      });
+      mockGetDoc.mockResolvedValueOnce({
+        exists: true,
+        data: () => ({ role: 'ADMIN', status: 'SUSPENDED' }),
+      });
+
+      const docReq = new Request('http://localhost:3000/api/admin/credentials', {
+        headers: { Authorization: 'Bearer suspended-doc-token' },
+      });
+      const docRes = await requireAdmin(docReq);
+      expect(docRes.success).toBe(false);
+      if (!docRes.success) {
+        expect(docRes.response.status).toBe(403);
+      }
+    });
   });
 
   describe('3. Edge Middleware Route Protection & Security Headers', () => {

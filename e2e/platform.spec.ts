@@ -66,4 +66,17 @@ test.describe('EIHOUSE INDIA Public & Protected Routes', () => {
     );
     expect(hasHorizontalOverflow).toBe(false);
   });
+
+  test('admin credential route redirects unauthenticated visitors and rejects open redirects', async ({ page, request }) => {
+    const apiRes = await request.get('/api/admin/credentials');
+    expect(apiRes.status()).toBe(401);
+
+    await page.goto('/admin/credentials');
+    await expect(page).toHaveURL(/\/auth\/login\?redirect=%2Fadmin%2Fcredentials/);
+
+    await page.goto('/auth/login?redirect=https%3A%2F%2Fevil.example.com%2Fphish');
+    await expect(page.getByRole('heading', { name: /Sign In to EIHOUSE INDIA/i })).toBeVisible();
+    const registerHref = await page.getByRole('link', { name: 'Create an account' }).getAttribute('href');
+    expect(registerHref).toBe('/auth/register');
+  });
 });

@@ -4134,6 +4134,8 @@ describe('Legacy Schema Alignment & Final GAS Integration', () => {
       })
     );
     expect(post503.status).toBe(503);
+    expect(post503.headers.get('X-Robots-Tag')).toBe('noindex, nofollow');
+    expect(post503.headers.get('Cache-Control')).toBe('no-store, max-age=0');
 
     // 3. Even with ADMIN session mocked, invalid Certificate ID and invalid category fail closed with 400
     vi.spyOn(accessControl, 'authorizeRequest').mockResolvedValue({
