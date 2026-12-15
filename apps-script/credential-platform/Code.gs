@@ -1720,102 +1720,122 @@ function calculateWebinarAttendanceDurations() {
 
 function setupWebinarReminderTriggers() {
   const settings = getWebinarSettings_();
-  const webinarDate = settings["Webinar Date"];
+  const parsedWindow = parseWebinarEndTimestamp_(settings);
 
-  if (!(webinarDate instanceof Date) || isNaN(webinarDate.getTime())) {
-    throw new Error("Invalid Webinar Date in Settings.");
+  if (!parsedWindow.ok) {
+    throw new Error("Cannot install reminder dispatcher: " + parsedWindow.reason);
   }
-
-  const rawTime = settings["Start Time"];
-  let hour;
-  let minute;
-
-  if (rawTime instanceof Date && !isNaN(rawTime.getTime())) {
-    hour = Number(Utilities.formatDate(rawTime, EI_CONFIG.TIME_ZONE, "H"));
-    minute = Number(Utilities.formatDate(rawTime, EI_CONFIG.TIME_ZONE, "m"));
-  } else {
-    const match = String(rawTime || "").trim()
-      .match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)?$/i);
-
-    if (!match) throw new Error("Invalid Start Time: " + rawTime);
-
-    hour = Number(match[1]);
-    minute = Number(match[2]);
-
-    const meridiem = (match[3] || "").toUpperCase();
-    if (meridiem === "PM" && hour !== 12) hour += 12;
-    if (meridiem === "AM" && hour === 12) hour = 0;
-  }
-
-  if (hour < 0 || hour > 23 || minute < 0 || minute > 59) {
-    throw new Error("Invalid webinar time.");
-  }
-
-  const dateText = Utilities.formatDate(
-    webinarDate, EI_CONFIG.TIME_ZONE, "yyyy-MM-dd"
-  );
-
-  const webinarStart = Utilities.parseDate(
-    dateText + " " +
-    String(hour).padStart(2, "0") + ":" +
-    String(minute).padStart(2, "0"),
-    EI_CONFIG.TIME_ZONE,
-    "yyyy-MM-dd HH:mm"
-  );
-
-  const reminders = [
-    {
-      fn: "sendWebinarReminder3Days_",
-      date: new Date(webinarStart.getTime() - 3 * 86400000),
-      label: "3 Days Before"
-    },
-    {
-      fn: "sendWebinarReminder1Day_",
-      date: new Date(webinarStart.getTime() - 86400000),
-      label: "1 Day Before"
-    },
-    {
-      fn: "sendWebinarReminder1Hour_",
-      date: new Date(webinarStart.getTime() - 3600000),
-      label: "1 Hour Before"
-    }
-  ];
 
   const now = new Date();
+  if (now.getTime() >= parsedWindow.endMs) {
+    throw new Error("Webinar end time has already passed.");
+  }
 
-  reminders.forEach(item => {
-    if (item.date <= now) {
-      throw new Error(item.label + " scheduled time has already passed.");
+  const reminderHandlers = {
+    sendWebinarReminder3Days_: true,
+    sendWebinarReminder1Day_: true,
+    sendWebinarReminder1Hour_: true,
+    dispatchWebinarReminders_: true
+  };
+
+  // Snapshot existing reminder triggers before creating the recurring dispatcher
+  // so there is never an interval with zero functioning reminder triggers.
+  const previousTriggers = ScriptApp.getProjectTriggers().filter(trigger =>
+    Boolean(reminderHandlers[trigger.getHandlerFunction()])
+  );
+
+  ScriptApp.newTrigger("dispatchWebinarReminders_")
+    .timeBased()
+    .everyMinutes(5)
+    .create();
+
+  const dispatcherInstalled = ScriptApp.getProjectTriggers().some(trigger =>
+    trigger.getHandlerFunction() === "dispatchWebinarReminders_"
+  );
+
+  if (!dispatcherInstalled) {
+    throw new Error("Failed to verify recurring reminder dispatcher trigger installation.");
+  }
+
+  // Only remove old reminder triggers after the new recurring dispatcher is verified.
+  // Never touch handleNewRegistration or handleCertificateAutomationEdit, and
+  // IMPORTANT: Never clear EI_REMINDER_SENT_ properties here (preserves duplicate protection).
+  previousTriggers.forEach(trigger => {
+    ScriptApp.deleteTrigger(trigger);
+  });
+
+  Logger.log(
+    "SUCCESS: 5-minute recurring reminder dispatcher installed; legacy one-time reminder triggers removed: " +
+    previousTriggers.length
+  );
+}
+
+
+const REMINDER_STAGE_CONFIGS_ = Object.freeze({
+  "3_DAYS": Object.freeze({
+    stage: "3_DAYS",
+    headline: "Your webinar is in 3 days!",
+    startOffsetMs: 3 * 86400000,
+    expiryOffsetMs: 1 * 86400000,
+    useWebinarEndForExpiry: false
+  }),
+  "1_DAY": Object.freeze({
+    stage: "1_DAY",
+    headline: "Your webinar is tomorrow!",
+    startOffsetMs: 1 * 86400000,
+    expiryOffsetMs: 3600000,
+    useWebinarEndForExpiry: false
+  }),
+  "1_HOUR": Object.freeze({
+    stage: "1_HOUR",
+    headline: "Your webinar starts in 1 hour!",
+    startOffsetMs: 3600000,
+    expiryOffsetMs: 0,
+    useWebinarEndForExpiry: true
+  })
+});
+
+
+function getReminderStageConfig_(stage) {
+  if (typeof stage !== "string") return null;
+  var key = stage.trim();
+  if (!key || !Object.prototype.hasOwnProperty.call(REMINDER_STAGE_CONFIGS_, key)) {
+    return null;
+  }
+  return REMINDER_STAGE_CONFIGS_[key];
+}
+
+
+function isValidIstTimeZoneValue_(rawTz) {
+  var tz = String(rawTz || "").trim().toLowerCase();
+  return tz === "asia/kolkata" || tz === "asia/calcutta";
+}
+
+
+function resolveValidIstTimeZone_(settings, options) {
+  var opts = options && typeof options === "object" ? options : {};
+  if (!isValidIstTimeZoneValue_(EI_CONFIG && EI_CONFIG.TIME_ZONE)) {
+    return { ok: false, reason: "MISSING_OR_INVALID_TIMEZONE" };
+  }
+  if (typeof Session !== "undefined" && Session && typeof Session.getScriptTimeZone === "function") {
+    if (!isValidIstTimeZoneValue_(Session.getScriptTimeZone())) {
+      return { ok: false, reason: "MISSING_OR_INVALID_TIMEZONE" };
     }
-  });
-
-  const handlerNames = reminders.map(item => item.fn);
-
-  // Remove only these three old triggers.
-  ScriptApp.getProjectTriggers().forEach(trigger => {
-    if (handlerNames.includes(trigger.getHandlerFunction())) {
-      ScriptApp.deleteTrigger(trigger);
+  }
+  if (opts.timeZone !== undefined && !isValidIstTimeZoneValue_(opts.timeZone)) {
+    return { ok: false, reason: "MISSING_OR_INVALID_TIMEZONE" };
+  }
+  var hasTzKey = settings && (
+    Object.prototype.hasOwnProperty.call(settings, "Time Zone") ||
+    Object.prototype.hasOwnProperty.call(settings, "Timezone")
+  );
+  if (hasTzKey || opts.requireSettingsTimeZone === true) {
+    var rawSettingsTz = settings["Time Zone"] !== undefined ? settings["Time Zone"] : settings["Timezone"];
+    if (!isValidIstTimeZoneValue_(rawSettingsTz)) {
+      return { ok: false, reason: "MISSING_OR_INVALID_TIMEZONE" };
     }
-  });
-
-  // IMPORTANT: Never clear EI_REMINDER_SENT_ properties here.
-  // This preserves duplicate-email protection.
-
-  reminders.forEach(item => {
-    ScriptApp.newTrigger(item.fn)
-      .timeBased()
-      .at(item.date)
-      .create();
-
-    Logger.log(
-      "SCHEDULED | " + item.label + " | " +
-      Utilities.formatDate(
-        item.date, EI_CONFIG.TIME_ZONE, "dd MMM yyyy, hh:mm a"
-      )
-    );
-  });
-
-  Logger.log("SUCCESS: All 3 reminder triggers created.");
+  }
+  return { ok: true, timeZone: "Asia/Kolkata" };
 }
 
 
@@ -1849,6 +1869,80 @@ function sendWebinarReminderDryRun1Day_(options) {
 function sendWebinarReminderDryRun1Hour_(options) {
   var opts = options && typeof options === "object" ? Object.assign({}, options, { dryRun: true }) : { dryRun: true };
   return sendWebinarReminder_("1_HOUR", "Your webinar starts in 1 hour!", opts);
+}
+
+
+function dispatchWebinarReminders_(options) {
+  var opts = options && typeof options === "object" ? options : {};
+  var dryRun = opts.dryRun === true;
+  var lock = LockService.getScriptLock();
+
+  if (!lock.tryLock(30000)) {
+    Logger.log("REMINDER DISPATCHER SKIPPED | Lock acquisition failed.");
+    return {
+      ok: false,
+      aborted: true,
+      dryRun: dryRun,
+      code: "LOCK_ACQUISITION_FAILED",
+      message: "Another reminder process holds the script lock.",
+      stages: {},
+      totalIntendedCount: 0,
+      totalAccepted: 0,
+      totalFailed: 0
+    };
+  }
+
+  try {
+    var settings = getWebinarSettings_();
+    var cutoff = evaluateReminderCutoff_(settings, opts.referenceNow, opts);
+    if (!cutoff.allowed) {
+      Logger.log("REMINDER DISPATCHER ABORTED | DryRun: " + dryRun + " | " + cutoff.code);
+      return {
+        ok: false,
+        aborted: true,
+        dryRun: dryRun,
+        code: cutoff.code,
+        message: cutoff.message,
+        stages: {},
+        totalIntendedCount: 0,
+        totalAccepted: 0,
+        totalFailed: 0
+      };
+    }
+
+    var stageOrder = ["3_DAYS", "1_DAY", "1_HOUR"];
+    var stages = {};
+    var totalIntendedCount = 0;
+    var totalAccepted = 0;
+    var totalFailed = 0;
+
+    for (var i = 0; i < stageOrder.length; i++) {
+      var st = stageOrder[i];
+      var cfg = REMINDER_STAGE_CONFIGS_[st];
+      var res = sendWebinarReminderLocked_(
+        cfg.stage,
+        cfg.headline,
+        Object.assign({}, opts, { _settings: settings })
+      );
+      stages[st] = res;
+      totalIntendedCount += Number(res.intendedCount || 0);
+      totalAccepted += Number(res.accepted || 0);
+      totalFailed += Number(res.failed || 0);
+    }
+
+    return {
+      ok: true,
+      aborted: false,
+      dryRun: dryRun,
+      code: dryRun ? "DISPATCH_DRY_RUN_COMPLETED" : "DISPATCH_COMPLETED",
+      stages: stages,
+      totalIntendedCount: totalIntendedCount,
+      totalAccepted: totalAccepted,
+      totalFailed: totalFailed
+    };
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 
@@ -1962,19 +2056,23 @@ function parseWebinarStartTime24h_(rawTime, timeZone) {
 }
 
 
-function parseWebinarEndTimestamp_(settings) {
-  var tz = EI_CONFIG.TIME_ZONE || "Asia/Kolkata";
-  var ymd = parseWebinarDateYmdIst_(settings["Webinar Date"], tz);
+function parseWebinarEndTimestamp_(settings, options) {
+  var tz = "Asia/Kolkata";
+  var ymd = parseWebinarDateYmdIst_(settings ? settings["Webinar Date"] : null, tz);
   if (!ymd) {
     return { ok: false, reason: "MISSING_OR_INVALID_WEBINAR_DATE" };
   }
-  var parsedTime = parseWebinarStartTime24h_(settings["Start Time"], tz);
+  var parsedTime = parseWebinarStartTime24h_(settings ? settings["Start Time"] : null, tz);
   if (!parsedTime) {
     return { ok: false, reason: "MISSING_OR_INVALID_START_TIME" };
   }
-  var durationMinutes = parseCertificateDurationMinutes_(settings["Duration"]);
+  var durationMinutes = parseCertificateDurationMinutes_(settings ? settings["Duration"] : null);
   if (!durationMinutes || !isFinite(durationMinutes) || durationMinutes <= 0) {
     return { ok: false, reason: "MISSING_OR_INVALID_DURATION" };
+  }
+  var tzCheck = resolveValidIstTimeZone_(settings, options);
+  if (!tzCheck.ok) {
+    return { ok: false, reason: tzCheck.reason };
   }
 
   var parts = ymd.split("-");
@@ -1992,13 +2090,13 @@ function parseWebinarEndTimestamp_(settings) {
     durationMinutes: durationMinutes,
     startMs: startMs,
     endMs: endMs,
-    timeZone: tz
+    timeZone: tzCheck.timeZone
   };
 }
 
 
-function evaluateReminderCutoff_(settings, referenceNow) {
-  var window = parseWebinarEndTimestamp_(settings);
+function evaluateReminderCutoff_(settings, referenceNow, options) {
+  var window = parseWebinarEndTimestamp_(settings, options);
   if (!window.ok) {
     return {
       allowed: false,
@@ -2007,7 +2105,17 @@ function evaluateReminderCutoff_(settings, referenceNow) {
       window: null
     };
   }
-  var nowDate = referenceNow instanceof Date && !isNaN(referenceNow.getTime()) ? referenceNow : new Date();
+  if (referenceNow !== undefined && referenceNow !== null) {
+    if (!(referenceNow instanceof Date) || isNaN(referenceNow.getTime())) {
+      return {
+        allowed: false,
+        code: "INVALID_REFERENCE_TIME",
+        message: "Reminder aborted cleanly (fail-closed): INVALID_REFERENCE_TIME",
+        window: window
+      };
+    }
+  }
+  var nowDate = referenceNow instanceof Date ? referenceNow : new Date();
   if (nowDate.getTime() >= window.endMs) {
     return {
       allowed: false,
@@ -2019,8 +2127,86 @@ function evaluateReminderCutoff_(settings, referenceNow) {
   return {
     allowed: true,
     code: "BEFORE_WEBINAR_END",
-    message: "Webinar has not ended; reminders permitted.",
+    message: "Webinar has not ended; evaluate per-stage windows.",
     window: window
+  };
+}
+
+
+function evaluateReminderStageWindow_(stage, settings, referenceNow, options) {
+  var stageConfig = getReminderStageConfig_(stage);
+  if (!stageConfig) {
+    return {
+      allowed: false,
+      code: "INVALID_REMINDER_STAGE",
+      message: "Reminder aborted cleanly (fail-closed): invalid stage configuration.",
+      window: null,
+      stageWindow: null
+    };
+  }
+
+  var cutoff = evaluateReminderCutoff_(settings, referenceNow, options);
+  if (!cutoff.allowed) {
+    return {
+      allowed: false,
+      code: cutoff.code,
+      message: cutoff.message,
+      window: cutoff.window,
+      stageWindow: null
+    };
+  }
+
+  var window = cutoff.window;
+  var nowMs = (referenceNow instanceof Date ? referenceNow : new Date()).getTime();
+  var stageStartMs = window.startMs - stageConfig.startOffsetMs;
+  var stageExpiryMs = stageConfig.useWebinarEndForExpiry
+    ? window.endMs
+    : (window.startMs - stageConfig.expiryOffsetMs);
+
+  var stageWindow = {
+    stage: stageConfig.stage,
+    startMs: stageStartMs,
+    expiryMs: stageExpiryMs,
+    webinarEndMs: window.endMs,
+    timeZone: window.timeZone
+  };
+
+  if (!(stageStartMs < stageExpiryMs && stageExpiryMs <= window.endMs)) {
+    return {
+      allowed: false,
+      code: "INVALID_STAGE_WINDOW",
+      message: "Reminder aborted cleanly (fail-closed): invalid stage bounds.",
+      window: window,
+      stageWindow: stageWindow
+    };
+  }
+
+  if (nowMs < stageStartMs) {
+    return {
+      allowed: false,
+      code: "BEFORE_STAGE_START",
+      message: "Reminder skipped: current time is before inclusive stage start window.",
+      window: window,
+      stageWindow: stageWindow
+    };
+  }
+
+  if (nowMs >= stageExpiryMs) {
+    return {
+      allowed: false,
+      code: "STAGE_WINDOW_EXPIRED",
+      message: "Reminder skipped permanently: exclusive stage expiry window reached.",
+      window: window,
+      stageWindow: stageWindow
+    };
+  }
+
+  return {
+    allowed: true,
+    code: "STAGE_WINDOW_OPEN",
+    message: "Stage window is active.",
+    window: window,
+    stageWindow: stageWindow
   };
 }
 
@@ -2056,272 +2242,326 @@ function sendWebinarReminder_(stage, headline, options) {
   const lock = LockService.getScriptLock();
 
   if (!lock.tryLock(30000)) {
-    throw new Error("Another reminder process is running.");
+    Logger.log("REMINDER SKIPPED | " + stage + " | Lock acquisition failed.");
+    return {
+      ok: false,
+      aborted: true,
+      dryRun: dryRun,
+      stage: stage,
+      code: "LOCK_ACQUISITION_FAILED",
+      message: "Another reminder process holds the script lock.",
+      intendedCount: 0,
+      accepted: 0,
+      skipped: 0,
+      invalidEmails: 0,
+      alreadySentCount: 0,
+      duplicateEmailCount: 0,
+      corruptMarkerCount: 0,
+      failed: 0
+    };
   }
 
   try {
-    const settings = getWebinarSettings_();
-    const cutoff = evaluateReminderCutoff_(settings, opts.referenceNow);
+    return sendWebinarReminderLocked_(stage, headline, opts);
+  } finally {
+    lock.releaseLock();
+  }
+}
 
-    if (!cutoff.allowed) {
-      Logger.log("REMINDER ABORTED | " + stage + " | DryRun: " + dryRun + " | " + cutoff.code);
+
+function sendWebinarReminderLocked_(stage, headline, options) {
+  const opts = options && typeof options === "object" ? options : {};
+  const dryRun = opts.dryRun === true;
+
+  const settings = opts._settings || getWebinarSettings_();
+  const stageCheck = evaluateReminderStageWindow_(stage, settings, opts.referenceNow, opts);
+
+  if (!stageCheck.allowed) {
+    Logger.log("REMINDER ABORTED | " + stage + " | DryRun: " + dryRun + " | " + stageCheck.code);
+    return {
+      ok: false,
+      aborted: true,
+      dryRun: dryRun,
+      stage: stage,
+      code: stageCheck.code,
+      message: stageCheck.message,
+      stageWindow: stageCheck.stageWindow || null,
+      intendedCount: 0,
+      accepted: 0,
+      skipped: 0,
+      invalidEmails: 0,
+      alreadySentCount: 0,
+      duplicateEmailCount: 0,
+      corruptMarkerCount: 0,
+      failed: 0
+    };
+  }
+
+  const ss = SpreadsheetApp.openById(EI_CONFIG.SPREADSHEET_ID);
+  const sheet = ss.getSheetByName(EI_CONFIG.REGISTRATION_SHEET);
+
+  if (!sheet) throw new Error("Registrations sheet not found.");
+
+  const table = getSheetTable_(sheet);
+
+  requireSheetColumns_(
+    table,
+    ["Registration ID", "Full Name", "Email Address", "Registration Status"],
+    EI_CONFIG.REGISTRATION_SHEET
+  );
+
+  const props = PropertiesService.getScriptProperties();
+  let apiKey = "";
+  try {
+    apiKey = props.getProperty("RESEND_API_KEY");
+  } catch (propErr) {
+    Logger.log("REMINDER ABORTED | " + stage + " | Property read failed.");
+    return {
+      ok: false,
+      aborted: true,
+      dryRun: dryRun,
+      stage: stage,
+      code: "PROPERTIES_READ_FAILED",
+      message: "Script Properties unavailable.",
+      intendedCount: 0,
+      accepted: 0,
+      skipped: 0,
+      invalidEmails: 0,
+      alreadySentCount: 0,
+      duplicateEmailCount: 0,
+      corruptMarkerCount: 0,
+      failed: 0
+    };
+  }
+
+  if (!apiKey) {
+    if (dryRun) {
+      Logger.log("REMINDER DRY RUN | " + stage + " | RESEND_API_KEY missing.");
       return {
         ok: false,
         aborted: true,
-        dryRun: dryRun,
+        dryRun: true,
         stage: stage,
-        code: cutoff.code,
-        message: cutoff.message,
+        code: "MISSING_RESEND_API_KEY",
+        message: "RESEND_API_KEY missing in Script Properties.",
         intendedCount: 0,
         accepted: 0,
         skipped: 0,
         invalidEmails: 0,
         alreadySentCount: 0,
         duplicateEmailCount: 0,
+        corruptMarkerCount: 0,
         failed: 0
       };
     }
+    throw new Error("RESEND_API_KEY missing.");
+  }
 
-    const ss = SpreadsheetApp.openById(EI_CONFIG.SPREADSHEET_ID);
-    const sheet = ss.getSheetByName(EI_CONFIG.REGISTRATION_SHEET);
+  const webinarName = String(
+    settings["Webinar Name"] || "EI House Webinar"
+  );
 
-    if (!sheet) throw new Error("Registrations sheet not found.");
+  const dateText = formatDate_(
+    new Date(stageCheck.window.startMs),
+    "dd MMMM yyyy",
+    EI_CONFIG.TIME_ZONE
+  );
 
-    const table = getSheetTable_(sheet);
+  const startTime = stageCheck.window.startTimeFormatted;
+  const duration = stageCheck.window.durationMinutes + " minutes";
 
-    requireSheetColumns_(
-      table,
-      ["Registration ID", "Full Name", "Email Address", "Registration Status"],
-      EI_CONFIG.REGISTRATION_SHEET
-    );
+  const meetLink = String(
+    settings["Meeting Link"] ||
+    settings["Google Meet Link"] ||
+    settings["Meet Link"] ||
+    ""
+  ).trim();
 
-    const apiKey = PropertiesService.getScriptProperties()
-      .getProperty("RESEND_API_KEY");
-
-    if (!apiKey) {
-      if (dryRun) {
-        Logger.log("REMINDER DRY RUN | " + stage + " | RESEND_API_KEY missing.");
-        return {
-          ok: false,
-          aborted: true,
-          dryRun: true,
-          stage: stage,
-          code: "MISSING_RESEND_API_KEY",
-          message: "RESEND_API_KEY missing in Script Properties.",
-          intendedCount: 0,
-          accepted: 0,
-          skipped: 0,
-          invalidEmails: 0,
-          alreadySentCount: 0,
-          duplicateEmailCount: 0,
-          failed: 0
-        };
-      }
-      throw new Error("RESEND_API_KEY missing.");
+  if (!meetLink) {
+    if (dryRun) {
+      Logger.log("REMINDER DRY RUN | " + stage + " | Google Meet Link missing.");
+      return {
+        ok: false,
+        aborted: true,
+        dryRun: true,
+        stage: stage,
+        code: "MISSING_MEET_LINK",
+        message: "Google Meet Link missing in Settings.",
+        intendedCount: 0,
+        accepted: 0,
+        skipped: 0,
+        invalidEmails: 0,
+        alreadySentCount: 0,
+        duplicateEmailCount: 0,
+        corruptMarkerCount: 0,
+        failed: 0
+      };
     }
+    throw new Error("Google Meet Link missing in Settings.");
+  }
 
-    const webinarName = String(
-      settings["Webinar Name"] || "EI House Webinar"
-    );
+  const seenEmails = {};
 
-    const dateText = formatDate_(
-      new Date(cutoff.window.startMs),
-      "dd MMMM yyyy",
-      EI_CONFIG.TIME_ZONE
-    );
+  let intendedCount = 0;
+  let accepted = 0;
+  let skipped = 0;
+  let invalidEmails = 0;
+  let alreadySentCount = 0;
+  let duplicateEmailCount = 0;
+  let corruptMarkerCount = 0;
+  let failed = 0;
 
-    const startTime = cutoff.window.startTimeFormatted;
-    const duration = cutoff.window.durationMinutes + " minutes";
+  table.rows.forEach(row => {
+    const status = String(
+      row[table.index["Registration Status"]] || ""
+    ).trim().toUpperCase();
 
-    const meetLink = String(
-      settings["Meeting Link"] ||
-      settings["Google Meet Link"] ||
-      settings["Meet Link"] ||
-      ""
+    if (status !== "REGISTERED") return;
+
+    const registrationId = String(
+      row[table.index["Registration ID"]] || ""
     ).trim();
 
-    if (!meetLink) {
-      if (dryRun) {
-        Logger.log("REMINDER DRY RUN | " + stage + " | Google Meet Link missing.");
-        return {
-          ok: false,
-          aborted: true,
-          dryRun: true,
-          stage: stage,
-          code: "MISSING_MEET_LINK",
-          message: "Google Meet Link missing in Settings.",
-          intendedCount: 0,
-          accepted: 0,
-          skipped: 0,
-          invalidEmails: 0,
-          alreadySentCount: 0,
-          duplicateEmailCount: 0,
-          failed: 0
-        };
-      }
-      throw new Error("Google Meet Link missing in Settings.");
+    const name = String(
+      row[table.index["Full Name"]] || ""
+    ).trim();
+
+    const email = String(
+      row[table.index["Email Address"]] || ""
+    ).trim().toLowerCase();
+
+    if (!registrationId || !name || !email) {
+      skipped++;
+      Logger.log("SKIPPED | Missing registration details.");
+      return;
     }
 
-    const props = PropertiesService.getScriptProperties();
-    const seenEmails = {};
+    if (!isValidReminderEmail_(email)) {
+      invalidEmails++;
+      skipped++;
+      Logger.log("SKIPPED | Invalid email format for " + registrationId);
+      return;
+    }
 
-    let intendedCount = 0;
-    let accepted = 0;
-    let skipped = 0;
-    let invalidEmails = 0;
-    let alreadySentCount = 0;
-    let duplicateEmailCount = 0;
-    let failed = 0;
+    if (seenEmails[email]) {
+      duplicateEmailCount++;
+      skipped++;
+      return;
+    }
+    seenEmails[email] = true;
 
-    table.rows.forEach(row => {
-      const status = String(
-        row[table.index["Registration Status"]] || ""
-      ).trim().toUpperCase();
+    // Use registration ID + stage for unique duplicate protection.
+    const key = "EI_REMINDER_SENT_" + stage + "_" +
+      Utilities.base64EncodeWebSafe(registrationId);
 
-      if (status !== "REGISTERED") return;
+    let markerValue = null;
+    try {
+      markerValue = props.getProperty(key);
+    } catch (markerErr) {
+      corruptMarkerCount++;
+      skipped++;
+      Logger.log("SKIPPED | Failed reading sent-marker for " + registrationId);
+      return;
+    }
 
-      const registrationId = String(
-        row[table.index["Registration ID"]] || ""
-      ).trim();
-
-      const name = String(
-        row[table.index["Full Name"]] || ""
-      ).trim();
-
-      const email = String(
-        row[table.index["Email Address"]] || ""
-      ).trim().toLowerCase();
-
-      if (!registrationId || !name || !email) {
+    if (markerValue !== null && markerValue !== undefined && markerValue !== "") {
+      if (typeof markerValue !== "string") {
+        corruptMarkerCount++;
         skipped++;
-        Logger.log("SKIPPED | Missing registration details.");
+        Logger.log("SKIPPED | Non-string sent-marker for " + registrationId);
         return;
       }
-
-      if (!isValidReminderEmail_(email)) {
-        invalidEmails++;
-        skipped++;
-        Logger.log("SKIPPED | Invalid email format for " + registrationId);
-        return;
-      }
-
-      if (seenEmails[email]) {
-        duplicateEmailCount++;
-        skipped++;
-        return;
-      }
-      seenEmails[email] = true;
-
-      // Use registration ID + stage for unique duplicate protection.
-      const key = "EI_REMINDER_SENT_" + stage + "_" +
-        Utilities.base64EncodeWebSafe(registrationId);
-
-      if (props.getProperty(key) === "SENT") {
+      const normalizedMarker = markerValue.trim().toUpperCase();
+      if (normalizedMarker === "SENT") {
         alreadySentCount++;
         skipped++;
         return;
       }
-
-      intendedCount++;
-
-      if (dryRun) {
+      if (normalizedMarker !== "FAILED") {
+        corruptMarkerCount++;
+        skipped++;
+        Logger.log("SKIPPED | Invalid sent-marker state for " + registrationId);
         return;
       }
+    }
 
-      const subject = headline + " | " + webinarName;
+    intendedCount++;
 
-      const html = `
-        <div style="font-family:Arial,sans-serif;max-width:620px;margin:auto;color:#222;line-height:1.6;">
-          <div style="background:#142b4a;color:white;padding:24px;text-align:center;">
-            <h2 style="margin:0;">EI HOUSE</h2>
-            <p style="margin:5px 0;">Where Ideas Become Things</p>
-          </div>
+    if (dryRun) {
+      return;
+    }
 
-          <div style="padding:24px;border:1px solid #ddd;">
-            <h2 style="color:#142b4a;">${escapeEmailHtml(headline)}</h2>
+    const stageHeadline = headline || REMINDER_STAGE_CONFIGS_[stage].headline;
+    const subject = stageHeadline + " | " + webinarName;
 
-            <p>Dear <strong>${escapeEmailHtml(name)}</strong>,</p>
+    const html = `
+      <div style="font-family:Arial,sans-serif;max-width:620px;margin:auto;color:#222;line-height:1.6;">
+        <div style="background:#142b4a;color:white;padding:24px;text-align:center;">
+          <h2 style="margin:0;">EI HOUSE</h2>
+          <p style="margin:5px 0;">Where Ideas Become Things</p>
+        </div>
 
-            <p>This is a reminder for your registered EI House technical webinar.</p>
+        <div style="padding:24px;border:1px solid #ddd;">
+          <h2 style="color:#142b4a;">${escapeEmailHtml(stageHeadline)}</h2>
 
-            <p><strong>${escapeEmailHtml(webinarName)}</strong></p>
-            <p><strong>Date:</strong> ${escapeEmailHtml(dateText)}</p>
-            <p><strong>Time:</strong> ${escapeEmailHtml(startTime)} IST</p>
-            <p><strong>Duration:</strong> ${escapeEmailHtml(duration)}</p>
-            <p><strong>Registration ID:</strong> ${escapeEmailHtml(registrationId)}</p>
+          <p>Dear <strong>${escapeEmailHtml(name)}</strong>,</p>
 
-            <p style="text-align:center;margin:28px 0;">
-              <a href="${escapeEmailHtml(meetLink)}"
-                 style="background:#16834a;color:white;padding:13px 22px;text-decoration:none;border-radius:5px;">
-                 Join Webinar on Google Meet
-              </a>
-            </p>
+          <p>This is a reminder for your registered EI House technical webinar.</p>
 
-            <p>Please join on time using the meeting link above.</p>
+          <p><strong>${escapeEmailHtml(webinarName)}</strong></p>
+          <p><strong>Date:</strong> ${escapeEmailHtml(dateText)}</p>
+          <p><strong>Time:</strong> ${escapeEmailHtml(startTime)} IST</p>
+          <p><strong>Duration:</strong> ${escapeEmailHtml(duration)}</p>
+          <p><strong>Registration ID:</strong> ${escapeEmailHtml(registrationId)}</p>
 
-            <p>Regards,<br><strong>EI House Team</strong></p>
-            <p><a href="https://eihouseindia.in">eihouseindia.in</a></p>
-          </div>
-        </div>`;
+          <p style="text-align:center;margin:28px 0;">
+            <a href="${escapeEmailHtml(meetLink)}"
+               style="background:#16834a;color:white;padding:13px 22px;text-decoration:none;border-radius:5px;">
+               Join Webinar on Google Meet
+            </a>
+          </p>
+
+          <p>Please join on time using the meeting link above.</p>
+
+          <p>Regards,<br><strong>EI House Team</strong></p>
+          <p><a href="https://eihouseindia.in">eihouseindia.in</a></p>
+        </div>
+      </div>`;
+
+    let resendId = "";
+    try {
+      const response = UrlFetchApp.fetch(
+        "https://api.resend.com/emails",
+        {
+          method: "post",
+          contentType: "application/json",
+          headers: {
+            Authorization: "Bearer " + apiKey
+          },
+          payload: JSON.stringify({
+            from: "EI House <info@eihouseindia.in>",
+            to: [email],
+            subject: subject,
+            html: html
+          }),
+          muteHttpExceptions: true
+        }
+      );
+
+      const code = response.getResponseCode();
+      const responseText = response.getContentText();
+
+      if (code < 200 || code >= 300) {
+        throw new Error("Resend " + code + ": " + responseText);
+      }
 
       try {
-        const response = UrlFetchApp.fetch(
-          "https://api.resend.com/emails",
-          {
-            method: "post",
-            contentType: "application/json",
-            headers: {
-              Authorization: "Bearer " + apiKey
-            },
-            payload: JSON.stringify({
-              from: "EI House <info@eihouseindia.in>",
-              to: [email],
-              subject: subject,
-              html: html
-            }),
-            muteHttpExceptions: true
-          }
-        );
+        resendId = JSON.parse(responseText).id || "";
+      } catch (ignored) {}
+    } catch (sendError) {
+      failed++;
 
-        const code = response.getResponseCode();
-        const responseText = response.getContentText();
-
-        if (code < 200 || code >= 300) {
-          throw new Error("Resend " + code + ": " + responseText);
-        }
-
-        let resendId = "";
-
-        try {
-          resendId = JSON.parse(responseText).id || "";
-        } catch (ignored) {}
-
-        const sentAt = new Date();
-
-        // Record only after Resend accepts the message.
-        props.setProperty(key, "SENT");
-
-        logWebinarReminder_({
-          registrationId: registrationId,
-          email: email,
-          name: name,
-          emailType: "Webinar Reminder - " + stage,
-          subject: subject,
-          status: "ACCEPTED",
-          sentAt: sentAt,
-          details: resendId ? "Resend ID: " + resendId : responseText
-        });
-
-        accepted++;
-
-        Logger.log(
-          "ACCEPTED | " + stage + " | " + registrationId +
-          " | Resend ID: " + resendId
-        );
-
-      } catch (error) {
-        failed++;
-
+      try {
         logWebinarReminder_({
           registrationId: registrationId,
           email: email,
@@ -2330,72 +2570,107 @@ function sendWebinarReminder_(stage, headline, options) {
           subject: subject,
           status: "FAILED",
           sentAt: "",
-          details: String(error.message || error)
+          details: String(sendError && sendError.message ? sendError.message : sendError)
         });
-
-        Logger.log(
-          "FAILED | " + stage + " | " + registrationId +
-          " | " + error.message
-        );
+      } catch (logFailErr) {
+        Logger.log("WARNING: Reminder failure logging error: " + logFailErr);
       }
-    });
 
-    if (dryRun) {
       Logger.log(
-        "REMINDER DRY RUN | " + stage +
-        " | Intended: " + intendedCount +
-        " | Skipped: " + skipped +
-        " | AlreadySent: " + alreadySentCount +
-        " | InvalidEmails: " + invalidEmails +
-        " | DuplicateEmails: " + duplicateEmailCount
+        "FAILED | " + stage + " | " + registrationId +
+        " | " + (sendError && sendError.message ? sendError.message : sendError)
       );
-      return {
-        ok: true,
-        aborted: false,
-        dryRun: true,
-        stage: stage,
-        code: "DRY_RUN_READY",
-        intendedCount: intendedCount,
-        accepted: 0,
-        skipped: skipped,
-        invalidEmails: invalidEmails,
-        alreadySentCount: alreadySentCount,
-        duplicateEmailCount: duplicateEmailCount,
-        failed: 0
-      };
+      return;
     }
 
-    SpreadsheetApp.flush();
+    // Resend returned 2xx: persist SENT marker immediately before logging
+    // so a subsequent logging failure can NEVER trigger a duplicate retry.
+    const sentAt = new Date();
+    props.setProperty(key, "SENT");
+    accepted++;
+
+    try {
+      logWebinarReminder_({
+        registrationId: registrationId,
+        email: email,
+        name: name,
+        emailType: "Webinar Reminder - " + stage,
+        subject: subject,
+        status: "ACCEPTED",
+        sentAt: sentAt,
+        details: resendId ? "Resend ID: " + resendId : "Resend accepted"
+      });
+    } catch (logSuccessErr) {
+      Logger.log(
+        "WARNING: Reminder ACCEPTED & SENT marker saved for " + registrationId +
+        ", but Email Logs write failed: " +
+        (logSuccessErr && logSuccessErr.message ? logSuccessErr.message : logSuccessErr)
+      );
+    }
 
     Logger.log(
-      "REMINDER RESULT | " + stage +
-      " | Accepted: " + accepted +
+      "ACCEPTED | " + stage + " | " + registrationId +
+      " | Resend ID: " + resendId
+    );
+  });
+
+  if (dryRun) {
+    Logger.log(
+      "REMINDER DRY RUN | " + stage +
+      " | Intended: " + intendedCount +
       " | Skipped: " + skipped +
-      " | Failed: " + failed
+      " | AlreadySent: " + alreadySentCount +
+      " | InvalidEmails: " + invalidEmails +
+      " | DuplicateEmails: " + duplicateEmailCount +
+      " | CorruptMarkers: " + corruptMarkerCount
     );
-
-    Logger.log(
-      "ACCEPTED means Resend accepted the email; it does not confirm inbox delivery."
-    );
-
     return {
       ok: true,
       aborted: false,
-      dryRun: false,
+      dryRun: true,
       stage: stage,
-      code: "COMPLETED",
+      code: "DRY_RUN_READY",
+      stageWindow: stageCheck.stageWindow,
       intendedCount: intendedCount,
-      accepted: accepted,
+      accepted: 0,
       skipped: skipped,
       invalidEmails: invalidEmails,
       alreadySentCount: alreadySentCount,
       duplicateEmailCount: duplicateEmailCount,
-      failed: failed
+      corruptMarkerCount: corruptMarkerCount,
+      failed: 0
     };
-
-  } finally {
-    lock.releaseLock();
   }
+
+  SpreadsheetApp.flush();
+
+  Logger.log(
+    "REMINDER RESULT | " + stage +
+    " | Accepted: " + accepted +
+    " | Skipped: " + skipped +
+    " | Failed: " + failed
+  );
+
+  Logger.log(
+    "ACCEPTED means Resend accepted the email; it does not confirm inbox delivery."
+  );
+
+  return {
+    ok: true,
+    aborted: false,
+    dryRun: false,
+    stage: stage,
+    code: "COMPLETED",
+    stageWindow: stageCheck.stageWindow,
+    intendedCount: intendedCount,
+    accepted: accepted,
+    skipped: skipped,
+    invalidEmails: invalidEmails,
+    alreadySentCount: alreadySentCount,
+    duplicateEmailCount: duplicateEmailCount,
+    corruptMarkerCount: corruptMarkerCount,
+    failed: failed
+  };
 }
 
 
@@ -3360,20 +3635,35 @@ function inspectOwnerReadiness(options) {
     triggers.push({ error: String(triggerErr && triggerErr.message ? triggerErr.message : triggerErr) });
   }
 
-  var requiredHandlers = [
+  var dispatcherInstalled = (installedHandlers["dispatchWebinarReminders_"] || 0) > 0;
+  var legacyReminderCount =
+    (installedHandlers["sendWebinarReminder3Days_"] || 0) +
+    (installedHandlers["sendWebinarReminder1Day_"] || 0) +
+    (installedHandlers["sendWebinarReminder1Hour_"] || 0);
+  var reminderTriggerArchitecture = dispatcherInstalled
+    ? "RECURRING_DISPATCHER"
+    : (legacyReminderCount >= 3 ? "LEGACY_ONE_TIME_TRIGGERS" : "INCOMPLETE");
+
+  var coreHandlers = [
     "handleNewRegistration",
-    "sendWebinarReminder3Days_",
-    "sendWebinarReminder1Day_",
-    "sendWebinarReminder1Hour_",
     "handleCertificateAutomationEdit"
   ];
   var missingHandlers = [];
   var requiredHandlerStatus = {};
-  for (var h = 0; h < requiredHandlers.length; h++) {
-    var name = requiredHandlers[h];
+  for (var h = 0; h < coreHandlers.length; h++) {
+    var name = coreHandlers[h];
     var count = installedHandlers[name] || 0;
     requiredHandlerStatus[name] = count > 0 ? { installed: true, count: count } : { installed: false, count: 0 };
     if (count === 0) missingHandlers.push(name);
+  }
+  ["dispatchWebinarReminders_", "sendWebinarReminder3Days_", "sendWebinarReminder1Day_", "sendWebinarReminder1Hour_"].forEach(function (rName) {
+    var rCount = installedHandlers[rName] || 0;
+    requiredHandlerStatus[rName] = rCount > 0 ? { installed: true, count: rCount } : { installed: false, count: 0 };
+  });
+  if (!dispatcherInstalled) {
+    ["sendWebinarReminder3Days_", "sendWebinarReminder1Day_", "sendWebinarReminder1Hour_"].forEach(function (legName) {
+      if ((installedHandlers[legName] || 0) === 0) missingHandlers.push(legName);
+    });
   }
 
   var sheetExpectations = {
@@ -3437,8 +3727,12 @@ function inspectOwnerReadiness(options) {
   var communityPreview = sanitizeUrlPreview(rawCommunity);
   var formPreview = sanitizeUrlPreview(rawForm);
 
-  var parsedWindow = parseWebinarEndTimestamp_(settings);
-  var cutoff = evaluateReminderCutoff_(settings, opts.referenceNow);
+  var parsedWindow = parseWebinarEndTimestamp_(settings, opts);
+  var cutoff = evaluateReminderCutoff_(settings, opts.referenceNow, opts);
+  var stageWindows = {};
+  ["3_DAYS", "1_DAY", "1_HOUR"].forEach(function (st) {
+    stageWindows[st] = evaluateReminderStageWindow_(st, settings, opts.referenceNow, opts);
+  });
 
   var dryRunStages = {};
   if (typeof sendWebinarReminder_ === "function") {
@@ -3479,6 +3773,7 @@ function inspectOwnerReadiness(options) {
     triggers: {
       totalCount: triggers.length,
       scheduleApiExposedByGas: false,
+      reminderTriggerArchitecture: reminderTriggerArchitecture,
       installed: triggers,
       requiredHandlerStatus: requiredHandlerStatus,
       missingHandlers: missingHandlers
@@ -3522,6 +3817,7 @@ function inspectOwnerReadiness(options) {
     },
     reminderReadiness: {
       cutoff: cutoff,
+      stageWindows: stageWindows,
       dryRunStages: dryRunStages
     }
   };

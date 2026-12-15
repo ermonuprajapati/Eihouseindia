@@ -18,12 +18,69 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import vm from 'node:vm';
 import { createRequire } from 'node:module';
 
 const repoDir = process.cwd();
 const require = createRequire(import.meta.url);
 const AUTHORIZED_TEST_RECIPIENT = 'eihouseindia@gmail.com';
 const authorizeSend = process.argv.includes('--authorize-owner-send');
+
+function loadProductionBuildCredentialEmailPayload() {
+  const ts = require(path.join(repoDir, 'node_modules/typescript'));
+  const cache = new Map();
+
+  function resolveAliasPath(specifier) {
+    if (specifier.startsWith('@/')) {
+      const base = path.join(repoDir, 'src', specifier.slice(2));
+      if (fs.existsSync(base + '.ts')) return base + '.ts';
+      if (fs.existsSync(base + '.tsx')) return base + '.tsx';
+      if (fs.existsSync(path.join(base, 'index.ts'))) return path.join(base, 'index.ts');
+    }
+    return null;
+  }
+
+  function loadTsModule(filePath) {
+    if (cache.has(filePath)) return cache.get(filePath).exports;
+    const source = fs.readFileSync(filePath, 'utf8');
+    const transpiled = ts.transpileModule(source, {
+      compilerOptions: {
+        module: ts.ModuleKind.CommonJS,
+        target: ts.ScriptTarget.ES2020,
+        esModuleInterop: true,
+      },
+      fileName: filePath,
+    }).outputText;
+
+    const mod = { exports: {} };
+    cache.set(filePath, mod);
+
+    const localRequire = (spec) => {
+      if (spec === 'server-only') return {};
+      const aliasTarget = resolveAliasPath(spec);
+      if (aliasTarget) return loadTsModule(aliasTarget);
+      if (spec.startsWith('./') || spec.startsWith('../')) {
+        const rel = path.resolve(path.dirname(filePath), spec);
+        if (fs.existsSync(rel + '.ts')) return loadTsModule(rel + '.ts');
+        if (fs.existsSync(rel)) return require(rel);
+      }
+      return require(spec);
+    };
+
+    const fn = vm.runInThisContext(
+      `(function(exports, require, module, __filename, __dirname) {\n${transpiled}\n})`,
+      { filename: filePath }
+    );
+    fn(mod.exports, localRequire, mod, filePath, path.dirname(filePath));
+    return mod.exports;
+  }
+
+  const emailMod = loadTsModule(path.join(repoDir, 'src/modules/certificates/credential-email.ts'));
+  if (typeof emailMod.buildCredentialIssuedEmailPayload !== 'function') {
+    throw new Error('Failed to load buildCredentialIssuedEmailPayload from production template.');
+  }
+  return emailMod.buildCredentialIssuedEmailPayload;
+}
 
 function loadEnvLocal(envPath) {
   if (!fs.existsSync(envPath)) {
@@ -106,7 +163,31 @@ async function main() {
     return;
   }
 
+  const buildCredentialIssuedEmailPayload = loadProductionBuildCredentialEmailPayload();
+
   if (!authorizeSend) {
+    const samplePayload = buildCredentialIssuedEmailPayload({
+      to: AUTHORIZED_TEST_RECIPIENT,
+      credential: {
+        success: true,
+        valid: true,
+        status: 'VALID',
+        certificateId: 'EIH-CRED-2026-PREFLT',
+        category: 'COURSE',
+        credentialTitle: '[TEST] Preflight Template Check',
+        webinarTitle: '[TEST] Preflight Template Check',
+        participantName: 'OWNER EMAIL VERIFIER',
+        issueDate: '2026-12-16',
+        issuerName: 'Engineering Innovation House (EI House)',
+        issuedAt: null,
+        revokedAt: null,
+      },
+      credentialUrl: 'https://eihouseindia.in/credentials/preflight_preview_token',
+      pdfFileName: 'EIH-CRED-2026-PREFLT.pdf',
+    });
+    if (!samplePayload.html.includes('eihouseindia.in/images/logo.png') || !samplePayload.text) {
+      throw new Error('Production email template validation failed during preflight.');
+    }
     console.log(
       JSON.stringify(
         {
@@ -114,6 +195,7 @@ async function main() {
           authorized: false,
           recipient: AUTHORIZED_TEST_RECIPIENT,
           from: fromAddress,
+          templateSubject: samplePayload.subject,
           message:
             'Resend configuration is ready, but --authorize-owner-send was not passed. Re-run with --authorize-owner-send after explicit owner confirmation to send 1 synthetic test email.',
         },
@@ -212,19 +294,34 @@ async function main() {
       throw new Error(`Unexpected pre-email status: ${preStatus.json?.status}`);
     }
 
-    const linkedInUrl = `https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name=${encodeURIComponent('[TEST] Controlled Owner Email Verification Course')}&organizationName=${encodeURIComponent('Engineering Innovation House (EI House)')}&certUrl=${encodeURIComponent(permanentUrl)}&certId=${encodeURIComponent(certificateId)}&issueYear=2026&issueMonth=12`;
-    const linkedInShareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(permanentUrl)}`;
-    const facebookShareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(permanentUrl)}`;
-    const whatsAppShareUrl = `https://wa.me/?text=${encodeURIComponent(`I earned a verified credential from Engineering Innovation House (EI House) (Credential ID: ${certificateId}). Verify here: ${permanentUrl}`)}`;
-    const caption = `Excited to share my verified credential from Engineering Innovation House (EI House)!\nCredential ID: ${certificateId}\nVerify credential: ${permanentUrl}\n#EIHouseIndia #Engineering`;
+    const { subject, html, text } = buildCredentialIssuedEmailPayload({
+      to: AUTHORIZED_TEST_RECIPIENT,
+      credential: {
+        success: true,
+        valid: true,
+        status: 'VALID',
+        certificateId,
+        category: 'COURSE',
+        credentialTitle: '[TEST] Controlled Owner Email Verification Course',
+        webinarTitle: '[TEST] Controlled Owner Email Verification Course',
+        participantName: 'OWNER EMAIL VERIFIER',
+        issueDate: '2026-12-16',
+        issuerName: 'Engineering Innovation House (EI House)',
+        issuedAt: null,
+        revokedAt: null,
+      },
+      credentialUrl: permanentUrl,
+      pdfBuffer: pdfBuf,
+      pdfFileName: `${certificateId}.pdf`,
+    });
 
     const emailRes = await resend.emails.send({
       from: fromAddress,
       to: AUTHORIZED_TEST_RECIPIENT,
       replyTo: 'info@eihouseindia.in',
-      subject: '[TEST] EI House — Your Credential Has Been Issued',
-      html: `<p>Hello <strong>OWNER EMAIL VERIFIER</strong>,</p><p>Congratulations! Your verified credential <strong>${certificateId}</strong> has been issued by Engineering Innovation House (EI House). Your PDF certificate is attached.</p><p><a href="${permanentUrl}">View Verified Credential</a> | <a href="${linkedInUrl}">Add to LinkedIn Profile</a> | <a href="${linkedInShareUrl}">Share on LinkedIn</a> | <a href="${facebookShareUrl}">Share on Facebook</a> | <a href="${whatsAppShareUrl}">Share on WhatsApp</a></p><pre>${caption}</pre>`,
-      text: `Congratulations OWNER EMAIL VERIFIER!\nCredential ID: ${certificateId}\nProgram: [TEST] Controlled Owner Email Verification Course\nIssuer: Engineering Innovation House (EI House)\nAttached PDF: ${certificateId}.pdf\nVerify: ${permanentUrl}\nLinkedIn Profile: ${linkedInUrl}\nShare LinkedIn: ${linkedInShareUrl}\nShare Facebook: ${facebookShareUrl}\nShare WhatsApp: ${whatsAppShareUrl}\n\n${caption}`,
+      subject: `[TEST] ${subject}`,
+      html,
+      text,
       attachments: [{ filename: `${certificateId}.pdf`, content: pdfBuf }],
     });
 

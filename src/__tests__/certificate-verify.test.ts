@@ -4241,17 +4241,24 @@ describe('Legacy Schema Alignment & Final GAS Integration', () => {
     });
 
     expect(emailPayload.subject).toBe('EI House — Your Credential Has Been Issued');
-    expect(emailPayload.html).toContain('Ananya Verma');
+    expect(emailPayload.html).toContain('Certificate Issued to Ananya Verma');
+    expect(emailPayload.html).toContain('https://eihouseindia.in/images/logo.png');
+    expect(emailPayload.html).toContain('Official Digital Credential Registry');
     expect(emailPayload.html).toContain('EIH-CRED-2026-MAIL01');
     expect(emailPayload.html).toContain('Attached (EIH-CRED-2026-MAIL01.pdf)');
+    expect(emailPayload.html).toContain('View Verified Credential');
+    expect(emailPayload.html).toContain('Add to LinkedIn Profile');
     expect(emailPayload.html).toContain(credUrl);
     expect(emailPayload.html).toContain('linkedin.com/profile/add');
     expect(emailPayload.html).toContain('linkedin.com/sharing/share-offsite');
     expect(emailPayload.html).toContain('facebook.com/sharer/sharer.php');
     expect(emailPayload.html).toContain('https://wa.me/?text=');
     expect(emailPayload.html).toContain('Engineering Innovation House');
+    expect(emailPayload.html).toContain('info@eihouseindia.in');
 
+    expect(emailPayload.text).toContain('Certificate Issued to Ananya Verma');
     expect(emailPayload.text).toContain('EIH-CRED-2026-MAIL01.pdf');
+    expect(emailPayload.text).toContain('Share on LinkedIn:');
     expect(emailPayload.text).toContain('Share on Facebook:');
     expect(emailPayload.text).toContain('Share on WhatsApp:');
     expect(emailPayload.text).toContain('#EIHouseIndia');
@@ -4662,7 +4669,17 @@ describe('Distributed rate limiting & reliability guards', () => {
 });
 
 describe('Phase 3 & Phase 4: GAS Reminder Post-Webinar Cutoff, Dry-Run, Retry & inspectOwnerReadiness', () => {
-  function loadGasVm(customSettings?: unknown[][], customRegs?: unknown[][]) {
+  function loadGasVm(
+    customSettings?: unknown[][],
+    customRegs?: unknown[][],
+    extraOpts?: {
+      sessionTimeZone?: string;
+      lockSucceeds?: boolean;
+      emailLogsFail?: boolean;
+      propsThrowOnGet?: boolean;
+      customAttendance?: unknown[][];
+    }
+  ) {
     const codeGsPath = path.join(process.cwd(), 'apps-script/credential-platform/Code.gs');
     const credGsPath = path.join(process.cwd(), 'apps-script/credential-platform/CredentialPlatform.gs');
     const codeSource = fs.readFileSync(codeGsPath, 'utf8');
@@ -4679,14 +4696,18 @@ describe('Phase 3 & Phase 4: GAS Reminder Post-Webinar Cutoff, Dry-Run, Retry & 
           ['EIH-PCB-20261215-0004', '2026-12-15T10:03:00Z', 'alice@example.com', 'Duplicate Alice', '', '', '', '', '', 'REGISTERED', 'SENT', 'SHARED'],
           ['EIH-PCB-20261215-0005', '2026-12-15T10:04:00Z', 'cancelled@example.com', 'Cancelled User', '', '', '', '', '', 'CANCELLED', 'SENT', 'PENDING'],
         ],
-      Attendance: [['Registration ID', 'Email', 'Full Name', 'Attendance', 'Attendance Percentage', 'Certificate Eligibility', 'Verified By']],
-      Certificates: [['Certificate ID', 'Registration ID', 'Participant Name', 'Participant Email', 'Certificate Status', 'Email Delivery Status', 'Email Sent At', 'Error Details', 'PDF Link']],
+      Attendance:
+        extraOpts?.customAttendance || [
+          ['Registration ID', 'Email Address', 'Full Name', 'Attendance Status', 'Duration (Minutes)', 'Attendance Percentage', 'Certificate Eligibility', 'Verified By'],
+          ['EIH-PCB-20261215-0001', 'alice@example.com', 'Alice Rao', 'PRESENT', 60, 100, 'ELIGIBLE', 'Owner'],
+        ],
+      Certificates: [['Certificate ID', 'Registration ID', 'Participant Name', 'Email Address', 'Webinar Title', 'Issue Date', 'Certificate Status', 'PDF Link', 'Email Delivery Status', 'Email Sent At', 'Error Details']],
       Settings:
         customSettings || [
           ['Key', 'Value'],
           ['Webinar Name', 'EI House PCB Design Webinar'],
           ['Webinar Date', '2026-12-20'],
-          ['Start Time', '7:00 PM IST'],
+          ['Start Time', '5:00 PM IST'],
           ['Duration', '60 minutes'],
           ['Time Zone', 'Asia/Kolkata'],
           ['Google Meet Link', 'https://meet.google.com/abc-defg-hij'],
@@ -4708,7 +4729,25 @@ describe('Phase 3 & Phase 4: GAS Reminder Post-Webinar Cutoff, Dry-Run, Retry & 
 
     const sentPayloads: Array<{ to: string[]; subject: string }> = [];
     let failOnRecipient: string | null = null;
+    let lockBusy = extraOpts?.lockSucceeds === false;
+    let lockHeld = false;
     let triggerCreateCalled = false;
+    let driveMutated = false;
+
+    const projectTriggers: Array<{
+      _id: string;
+      getUniqueId: () => string;
+      getHandlerFunction: () => string;
+      getTriggerSource: () => string;
+      getEventType: () => string;
+      getTriggerSourceId: () => string;
+    }> = [
+      { _id: 't1', getUniqueId: () => 't1', getHandlerFunction: () => 'handleNewRegistration', getTriggerSource: () => 'SPREADSHEETS', getEventType: () => 'ON_FORM_SUBMIT', getTriggerSourceId: () => '1XiF3qCPyy_cZl8pDVW1TUYQFjgOkzljbTbL2vVBcYKw' },
+      { _id: 't2', getUniqueId: () => 't2', getHandlerFunction: () => 'sendWebinarReminder3Days_', getTriggerSource: () => 'CLOCK', getEventType: () => 'CLOCK', getTriggerSourceId: () => '' },
+      { _id: 't3', getUniqueId: () => 't3', getHandlerFunction: () => 'sendWebinarReminder1Day_', getTriggerSource: () => 'CLOCK', getEventType: () => 'CLOCK', getTriggerSourceId: () => '' },
+      { _id: 't4', getUniqueId: () => 't4', getHandlerFunction: () => 'sendWebinarReminder1Hour_', getTriggerSource: () => 'CLOCK', getEventType: () => 'CLOCK', getTriggerSourceId: () => '' },
+      { _id: 't5', getUniqueId: () => 't5', getHandlerFunction: () => 'handleCertificateAutomationEdit', getTriggerSource: () => 'SPREADSHEETS', getEventType: () => 'ON_EDIT', getTriggerSourceId: () => '1XiF3qCPyy_cZl8pDVW1TUYQFjgOkzljbTbL2vVBcYKw' },
+    ];
 
     const makeSheet = (name: string) => {
       if (!sheets[name]) return null;
@@ -4727,6 +4766,9 @@ describe('Phase 3 & Phase 4: GAS Reminder Post-Webinar Cutoff, Dry-Run, Retry & 
           },
         }),
         appendRow: (row: unknown[]) => {
+          if (name === 'Email Logs' && extraOpts?.emailLogsFail) {
+            throw new Error('Simulated Email Logs write failure');
+          }
           sheets[name].push([...row]);
         },
       };
@@ -4737,9 +4779,30 @@ describe('Phase 3 & Phase 4: GAS Reminder Post-Webinar Cutoff, Dry-Run, Retry & 
         openById: () => ({ getSheetByName: makeSheet }),
         flush: vi.fn(),
       },
+      DriveApp: {
+        getFileById: () => {
+          driveMutated = true;
+          throw new Error('DriveApp should not be called while certificate gates are closed');
+        },
+        getFolderById: () => {
+          driveMutated = true;
+          throw new Error('DriveApp should not be called while certificate gates are closed');
+        },
+      },
+      SlidesApp: {
+        openById: () => {
+          driveMutated = true;
+          throw new Error('SlidesApp should not be called while certificate gates are closed');
+        },
+      },
       PropertiesService: {
         getScriptProperties: () => ({
-          getProperty: (k: string) => propsStore.get(k) ?? null,
+          getProperty: (k: string) => {
+            if (extraOpts?.propsThrowOnGet && k.startsWith('EI_REMINDER_SENT_')) {
+              throw new Error('Simulated property read error');
+            }
+            return propsStore.get(k) ?? null;
+          },
           setProperty: (k: string, v: string) => {
             propsStore.set(k, v);
           },
@@ -4748,28 +4811,49 @@ describe('Phase 3 & Phase 4: GAS Reminder Post-Webinar Cutoff, Dry-Run, Retry & 
       LockService: {
         getScriptLock: () => ({
           waitLock: vi.fn(),
-          tryLock: () => true,
-          releaseLock: vi.fn(),
+          tryLock: () => {
+            if (lockBusy || lockHeld) return false;
+            lockHeld = true;
+            return true;
+          },
+          releaseLock: () => {
+            lockHeld = false;
+          },
         }),
       },
       ScriptApp: {
-        getProjectTriggers: () => [
-          { getHandlerFunction: () => 'handleNewRegistration', getTriggerSource: () => 'SPREADSHEETS', getEventType: () => 'ON_FORM_SUBMIT', getTriggerSourceId: () => '1XiF3qCPyy_cZl8pDVW1TUYQFjgOkzljbTbL2vVBcYKw' },
-          { getHandlerFunction: () => 'sendWebinarReminder3Days_', getTriggerSource: () => 'CLOCK', getEventType: () => 'CLOCK', getTriggerSourceId: () => '' },
-          { getHandlerFunction: () => 'sendWebinarReminder1Day_', getTriggerSource: () => 'CLOCK', getEventType: () => 'CLOCK', getTriggerSourceId: () => '' },
-          { getHandlerFunction: () => 'sendWebinarReminder1Hour_', getTriggerSource: () => 'CLOCK', getEventType: () => 'CLOCK', getTriggerSourceId: () => '' },
-          { getHandlerFunction: () => 'handleCertificateAutomationEdit', getTriggerSource: () => 'SPREADSHEETS', getEventType: () => 'ON_EDIT', getTriggerSourceId: () => '1XiF3qCPyy_cZl8pDVW1TUYQFjgOkzljbTbL2vVBcYKw' },
-        ],
-        newTrigger: () => {
+        getProjectTriggers: () => [...projectTriggers],
+        newTrigger: (handlerName: string) => {
           triggerCreateCalled = true;
-          throw new Error('Should not create triggers');
+          const builder = {
+            timeBased: () => builder,
+            everyMinutes: (_m: number) => builder,
+            at: (_d: Date) => builder,
+            forSpreadsheet: () => builder,
+            onFormSubmit: () => builder,
+            onEdit: () => builder,
+            create: () => {
+              const id = `t_${projectTriggers.length + 1}`;
+              projectTriggers.push({
+                _id: id,
+                getUniqueId: () => id,
+                getHandlerFunction: () => handlerName,
+                getTriggerSource: () => 'CLOCK',
+                getEventType: () => 'CLOCK',
+                getTriggerSourceId: () => '',
+              });
+            },
+          };
+          return builder;
         },
-        deleteTrigger: () => {
+        deleteTrigger: (t: { getUniqueId?: () => string }) => {
           triggerCreateCalled = true;
+          const idx = projectTriggers.findIndex((x) => x.getUniqueId() === t.getUniqueId?.());
+          if (idx !== -1) projectTriggers.splice(idx, 1);
         },
       },
       Session: {
-        getScriptTimeZone: () => 'Asia/Kolkata',
+        getScriptTimeZone: () => extraOpts?.sessionTimeZone ?? 'Asia/Kolkata',
       },
       UrlFetchApp: {
         fetch: (_url: string, opts: { payload?: string }) => {
@@ -4844,104 +4928,297 @@ describe('Phase 3 & Phase 4: GAS Reminder Post-Webinar Cutoff, Dry-Run, Retry & 
       sheets,
       propsStore,
       sentPayloads,
+      projectTriggers,
       setFailRecipient: (r: string | null) => {
         failOnRecipient = r;
       },
+      setLockBusy: (b: boolean) => {
+        lockBusy = b;
+      },
       wasTriggerModified: () => triggerCreateCalled,
+      wasDriveMutated: () => driveMutated,
     };
   }
 
-  it('supports dry-run with zero sends, enforces Asia/Kolkata post-webinar cutoff, and prevents duplicates on retries', () => {
+  it('enforces exact Asia/Kolkata inclusive-start and exclusive-expiry reminder stage windows, dry-run zero transport, retryability, and post-webinar cutoff', () => {
     const { ctx, sheets, propsStore, sentPayloads, setFailRecipient } = loadGasVm();
-    const beforeWebinarNow = new Date('2026-12-17T10:00:00Z'); // 17 Dec 2026 15:30 IST
-    const afterWebinarNow = new Date('2026-12-20T14:31:00Z'); // 20 Dec 2026 20:01 IST (ended at 20:00 IST)
 
-    // 1. Dry-run for 3_DAYS calculates exact intended count without mutating properties, Email Logs, or Resend
-    const dryRes = (ctx.sendWebinarReminderDryRun3Days_ as (o: unknown) => Record<string, unknown>)({
-      referenceNow: beforeWebinarNow,
-    });
-    expect(dryRes.ok).toBe(true);
-    expect(dryRes.dryRun).toBe(true);
-    expect(dryRes.stage).toBe('3_DAYS');
-    expect(dryRes.intendedCount).toBe(2); // Alice + Bob (skips invalid-email, dup Alice, cancelled)
-    expect(dryRes.invalidEmails).toBe(1);
-    expect(dryRes.duplicateEmailCount).toBe(1);
-    expect(sentPayloads.length).toBe(0);
-    expect(sheets['Email Logs'].length).toBe(1);
+    // Webinar: 20 Dec 2026, 5:00 PM - 6:00 PM IST (11:30Z - 12:30Z)
+    const before3Days = new Date('2026-12-17T11:29:59Z'); // 17 Dec 16:59:59 IST
+    const exact3DaysStart = new Date('2026-12-17T11:30:00Z'); // 17 Dec 17:00:00 IST
+    const justBefore3DaysExp = new Date('2026-12-19T11:29:59Z'); // 19 Dec 16:59:59 IST
+    const exact1DayStartAnd3DaysExp = new Date('2026-12-19T11:30:00Z'); // 19 Dec 17:00:00 IST
+    const justBefore1DayExp = new Date('2026-12-20T10:29:59Z'); // 20 Dec 15:59:59 IST
+    const exact1HourStartAnd1DayExp = new Date('2026-12-20T10:30:00Z'); // 20 Dec 16:00:00 IST
+    const justBefore1HourExp = new Date('2026-12-20T12:29:59Z'); // 20 Dec 17:59:59 IST
+    const exactWebinarEnd = new Date('2026-12-20T12:30:00Z'); // 20 Dec 18:00:00 IST
+    const afterWebinarEnd = new Date('2026-12-20T12:30:01Z'); // 20 Dec 18:00:01 IST
 
-    // 2. Real 3_DAYS run where Bob temporarily fails -> Alice marked SENT, Bob logged FAILED & retried cleanly
+    // Test 1: Before 17 Dec 5 PM -> NO 3_DAYS send (neither real nor dry-run triggers transport)
+    const early3Days = (ctx.sendWebinarReminder3Days_ as (o: unknown) => Record<string, unknown>)({ referenceNow: before3Days });
+    expect(early3Days.ok).toBe(false);
+    expect(early3Days.code).toBe('BEFORE_STAGE_START');
+    expect(sentPayloads).toHaveLength(0);
+
+    // Dry-run inside open 3_DAYS window -> calculates intendedCount=2 with ZERO transport or sheet/prop mutations
+    const dry3Days = (ctx.sendWebinarReminderDryRun3Days_ as (o: unknown) => Record<string, unknown>)({ referenceNow: exact3DaysStart });
+    expect(dry3Days.ok).toBe(true);
+    expect(dry3Days.code).toBe('DRY_RUN_READY');
+    expect(dry3Days.intendedCount).toBe(2);
+    expect(dry3Days.invalidEmails).toBe(1);
+    expect(dry3Days.duplicateEmailCount).toBe(1);
+    expect(sentPayloads).toHaveLength(0);
+    expect(sheets['Email Logs']).toHaveLength(1);
+
+    // Test 2 & 15 & 16: Early run did NOT strand 3_DAYS; at 17 Dec 5 PM IST Alice succeeds, Bob 5xx -> retry succeeds once without duplicating Alice
     setFailRecipient('bob@example.com');
-    const firstRun = (ctx.sendWebinarReminder3Days_ as (o: unknown) => Record<string, unknown>)({
-      referenceNow: beforeWebinarNow,
-    });
-    expect(firstRun.accepted).toBe(1);
-    expect(firstRun.failed).toBe(1);
+    const run3Days1 = (ctx.sendWebinarReminder3Days_ as (o: unknown) => Record<string, unknown>)({ referenceNow: exact3DaysStart });
+    expect(run3Days1.accepted).toBe(1);
+    expect(run3Days1.failed).toBe(1);
     expect(propsStore.get('EI_REMINDER_SENT_3_DAYS_' + Buffer.from('EIH-PCB-20261215-0001').toString('base64url'))).toBe('SENT');
     expect(propsStore.has('EI_REMINDER_SENT_3_DAYS_' + Buffer.from('EIH-PCB-20261215-0002').toString('base64url'))).toBe(false);
 
-    // Retry with Bob healthy -> Alice skipped (no duplicate), ONLY Bob receives email
     setFailRecipient(null);
-    const retryRun = (ctx.sendWebinarReminder3Days_ as (o: unknown) => Record<string, unknown>)({
-      referenceNow: beforeWebinarNow,
-    });
-    expect(retryRun.accepted).toBe(1);
-    expect(retryRun.alreadySentCount).toBe(1);
-    expect(sentPayloads.filter((p) => p.to[0] === 'alice@example.com')).toHaveLength(1);
-    expect(sentPayloads.filter((p) => p.to[0] === 'bob@example.com')).toHaveLength(2); // 1 failed + 1 retry
+    const run3DaysRetry = (ctx.dispatchWebinarReminders_ as (o: unknown) => Record<string, unknown>)({ referenceNow: justBefore3DaysExp });
+    const retryStage3 = (run3DaysRetry.stages as Record<string, Record<string, unknown>>)['3_DAYS'];
+    expect(retryStage3.ok).toBe(true);
+    expect(retryStage3.accepted).toBe(1);
+    expect(retryStage3.alreadySentCount).toBe(1);
+    // Test 17: Subsequent run after 2xx sends zero duplicates
+    const dup3Days = (ctx.sendWebinarReminder3Days_ as (o: unknown) => Record<string, unknown>)({ referenceNow: justBefore3DaysExp });
+    expect(dup3Days.accepted).toBe(0);
+    expect(sentPayloads.filter((p) => p.to[0] === 'alice@example.com' && p.subject.includes('3 days'))).toHaveLength(1);
+    expect(sentPayloads.filter((p) => p.to[0] === 'bob@example.com' && p.subject.includes('3 days'))).toHaveLength(2); // 1 failed + 1 retry
 
-    // 3. 1_DAY & 1_HOUR work independently before cutoff
-    const dayRes = (ctx.sendWebinarReminder1Day_ as (o: unknown) => Record<string, unknown>)({
-      referenceNow: beforeWebinarNow,
-    });
-    const hourRes = (ctx.sendWebinarReminder1Hour_ as (o: unknown) => Record<string, unknown>)({
-      referenceNow: beforeWebinarNow,
-    });
-    expect(dayRes.accepted).toBe(2);
-    expect(hourRes.accepted).toBe(2);
+    // Test 3: Before 19 Dec 5 PM IST -> NO 1_DAY send
+    const early1Day = (ctx.sendWebinarReminder1Day_ as (o: unknown) => Record<string, unknown>)({ referenceNow: justBefore3DaysExp });
+    expect(early1Day.code).toBe('BEFORE_STAGE_START');
 
-    // 4. After webinar end time (20 Dec 2026 20:01 IST) -> strict abort with zero Resend calls
-    const countBeforeCutoff = sentPayloads.length;
-    const postEndRes = (ctx.sendWebinarReminderDryRun1Hour_ as (o: unknown) => Record<string, unknown>)({
-      referenceNow: afterWebinarNow,
-    });
-    expect(postEndRes.ok).toBe(false);
-    expect(postEndRes.aborted).toBe(true);
-    expect(postEndRes.code).toBe('WEBINAR_ALREADY_ENDED');
-    expect(sentPayloads.length).toBe(countBeforeCutoff);
+    // Test 4, 8 & 20: At 19 Dec 5:00 PM IST -> 3_DAYS expires permanently, 1_DAY opens cleanly & sends independently
+    const dispatchAt1Day = (ctx.dispatchWebinarReminders_ as (o: unknown) => Record<string, unknown>)({ referenceNow: exact1DayStartAnd3DaysExp });
+    const d1Stages = dispatchAt1Day.stages as Record<string, Record<string, unknown>>;
+    expect(d1Stages['3_DAYS'].code).toBe('STAGE_WINDOW_EXPIRED');
+    expect(d1Stages['1_DAY'].ok).toBe(true);
+    expect(d1Stages['1_DAY'].accepted).toBe(2);
+    expect(d1Stages['1_HOUR'].code).toBe('BEFORE_STAGE_START');
+
+    // Test 5 & 7: Before 20 Dec 4 PM IST -> 1_DAY still valid immediately before expiry, 1_HOUR rejected BEFORE_STAGE_START
+    const dry1DayBeforeExp = (ctx.sendWebinarReminderDryRun1Day_ as (o: unknown) => Record<string, unknown>)({ referenceNow: justBefore1DayExp });
+    expect(dry1DayBeforeExp.code).toBe('DRY_RUN_READY');
+    expect(dry1DayBeforeExp.alreadySentCount).toBe(2);
+    const early1Hour = (ctx.sendWebinarReminder1Hour_ as (o: unknown) => Record<string, unknown>)({ referenceNow: justBefore1DayExp });
+    expect(early1Hour.code).toBe('BEFORE_STAGE_START');
+
+    // Test 6 & 8: At 20 Dec 4:00 PM IST -> 1_DAY expires permanently, 1_HOUR opens & sends
+    const dispatchAt1Hour = (ctx.dispatchWebinarReminders_ as (o: unknown) => Record<string, unknown>)({ referenceNow: exact1HourStartAnd1DayExp });
+    const d2Stages = dispatchAt1Hour.stages as Record<string, Record<string, unknown>>;
+    expect(d2Stages['1_DAY'].code).toBe('STAGE_WINDOW_EXPIRED');
+    expect(d2Stages['1_HOUR'].ok).toBe(true);
+    expect(d2Stages['1_HOUR'].accepted).toBe(2);
+
+    // Test 7: 1_HOUR remains valid 1 second before 6:00 PM IST
+    const dry1HourBeforeExp = (ctx.sendWebinarReminderDryRun1Hour_ as (o: unknown) => Record<string, unknown>)({ referenceNow: justBefore1HourExp });
+    expect(dry1HourBeforeExp.code).toBe('DRY_RUN_READY');
+    expect(dry1HourBeforeExp.alreadySentCount).toBe(2);
+
+    // Test 8 & 9: At 6:00 PM IST and 6:00:01 PM IST -> ALL stages fail closed with WEBINAR_ALREADY_ENDED
+    const sentCountAtEnd = sentPayloads.length;
+    for (const ts of [exactWebinarEnd, afterWebinarEnd]) {
+      const dispatchEnded = (ctx.dispatchWebinarReminders_ as (o: unknown) => Record<string, unknown>)({ referenceNow: ts });
+      expect(dispatchEnded.ok).toBe(false);
+      expect(dispatchEnded.code).toBe('WEBINAR_ALREADY_ENDED');
+      for (const fnName of ['sendWebinarReminder3Days_', 'sendWebinarReminder1Day_', 'sendWebinarReminder1Hour_', 'sendWebinarReminderDryRun1Hour_']) {
+        const res = (ctx[fnName] as (o: unknown) => Record<string, unknown>)({ referenceNow: ts });
+        expect(res.ok).toBe(false);
+        expect(res.code).toBe('WEBINAR_ALREADY_ENDED');
+      }
+    }
+    expect(sentPayloads.length).toBe(sentCountAtEnd);
   });
 
-  it('fails closed when Webinar Date or Start Time is missing, TBD, or date-only (never assumes a default time)', () => {
-    const missingTime = loadGasVm([
-      ['Key', 'Value'],
-      ['Webinar Name', 'EI House Webinar'],
-      ['Webinar Date', '2026-12-20'],
-      ['Start Time', ''],
-      ['Duration', '60'],
-    ]);
-    const res1 = (missingTime.ctx.sendWebinarReminder1Day_ as (o: unknown) => Record<string, unknown>)({
-      referenceNow: new Date('2026-12-17T10:00:00Z'),
-    });
-    expect(res1.ok).toBe(false);
-    expect(res1.aborted).toBe(true);
-    expect(res1.code).toBe('MISSING_OR_INVALID_START_TIME');
-    expect(missingTime.sentPayloads).toHaveLength(0);
+  it('fails closed on missing/invalid Webinar Date, Start Time, Duration, Time Zone, or invalid stage configuration', () => {
+    const scenarios: Array<{ label: string; settings: unknown[][]; sessionTz?: string; expectedCode: string; stage?: string }> = [
+      {
+        label: 'missing webinar date',
+        settings: [['Key', 'Value'], ['Webinar Date', ''], ['Start Time', '5:00 PM'], ['Duration', '60'], ['Time Zone', 'Asia/Kolkata']],
+        expectedCode: 'MISSING_OR_INVALID_WEBINAR_DATE',
+      },
+      {
+        label: 'invalid webinar date',
+        settings: [['Key', 'Value'], ['Webinar Date', 'To Be Announced'], ['Start Time', '5:00 PM'], ['Duration', '60'], ['Time Zone', 'Asia/Kolkata']],
+        expectedCode: 'MISSING_OR_INVALID_WEBINAR_DATE',
+      },
+      {
+        label: 'calendar-invalid date',
+        settings: [['Key', 'Value'], ['Webinar Date', '2026-02-30'], ['Start Time', '5:00 PM'], ['Duration', '60'], ['Time Zone', 'Asia/Kolkata']],
+        expectedCode: 'MISSING_OR_INVALID_WEBINAR_DATE',
+      },
+      {
+        label: 'missing start time',
+        settings: [['Key', 'Value'], ['Webinar Date', '2026-12-20'], ['Start Time', ''], ['Duration', '60'], ['Time Zone', 'Asia/Kolkata']],
+        expectedCode: 'MISSING_OR_INVALID_START_TIME',
+      },
+      {
+        label: 'missing/zero duration',
+        settings: [['Key', 'Value'], ['Webinar Date', '2026-12-20'], ['Start Time', '5:00 PM'], ['Duration', '0'], ['Time Zone', 'Asia/Kolkata']],
+        expectedCode: 'MISSING_OR_INVALID_DURATION',
+      },
+      {
+        label: 'invalid settings timezone',
+        settings: [['Key', 'Value'], ['Webinar Date', '2026-12-20'], ['Start Time', '5:00 PM'], ['Duration', '60'], ['Time Zone', 'America/New_York']],
+        expectedCode: 'MISSING_OR_INVALID_TIMEZONE',
+      },
+      {
+        label: 'invalid script session timezone',
+        settings: [['Key', 'Value'], ['Webinar Date', '2026-12-20'], ['Start Time', '5:00 PM'], ['Duration', '60'], ['Time Zone', 'Asia/Kolkata']],
+        sessionTz: 'UTC',
+        expectedCode: 'MISSING_OR_INVALID_TIMEZONE',
+      },
+      {
+        label: 'invalid stage',
+        settings: [['Key', 'Value'], ['Webinar Date', '2026-12-20'], ['Start Time', '5:00 PM'], ['Duration', '60'], ['Time Zone', 'Asia/Kolkata']],
+        stage: '2_HOURS',
+        expectedCode: 'INVALID_REMINDER_STAGE',
+      },
+    ];
 
-    const tbdDate = loadGasVm([
-      ['Key', 'Value'],
-      ['Webinar Name', 'EI House Webinar'],
-      ['Webinar Date', 'To Be Announced'],
-      ['Start Time', '7:00 PM IST'],
-      ['Duration', '60'],
-    ]);
-    const res2 = (tbdDate.ctx.sendWebinarReminder3Days_ as (o: unknown) => Record<string, unknown>)({
-      referenceNow: new Date('2026-12-17T10:00:00Z'),
-    });
-    expect(res2.ok).toBe(false);
-    expect(res2.code).toBe('MISSING_OR_INVALID_WEBINAR_DATE');
-    expect(tbdDate.sentPayloads).toHaveLength(0);
+    for (const sc of scenarios) {
+      const vmRun = loadGasVm(sc.settings, undefined, { sessionTimeZone: sc.sessionTz });
+      const res = sc.stage
+        ? (vmRun.ctx.sendWebinarReminder_ as (s: string, h: string, o: unknown) => Record<string, unknown>)(sc.stage, 'Bad', {
+            referenceNow: new Date('2026-12-17T12:00:00Z'),
+          })
+        : (vmRun.ctx.sendWebinarReminder3Days_ as (o: unknown) => Record<string, unknown>)({
+            referenceNow: new Date('2026-12-17T12:00:00Z'),
+          });
+      expect(res.ok, sc.label).toBe(false);
+      expect(res.aborted, sc.label).toBe(true);
+      expect(res.code, sc.label).toBe(sc.expectedCode);
+      expect(vmRun.sentPayloads, sc.label).toHaveLength(0);
+    }
   });
 
-  it('inspectOwnerReadiness reports triggers/sheets/WhatsApp invite cleanly without creating triggers, leaking secrets, or emitting PII', () => {
+  it('prevents expired stage retries, handles logging failures without retry, fails safely on corrupt markers and lock contention, and migrates triggers safely', () => {
+    // 1. Test 19: Expired stage fails permanently even if never sent
+    const expVm = loadGasVm();
+    const expiredRun = (expVm.ctx.sendWebinarReminder3Days_ as (o: unknown) => Record<string, unknown>)({
+      referenceNow: new Date('2026-12-19T11:30:05Z'), // 19 Dec 17:00:05 IST (3_DAYS expired)
+    });
+    expect(expiredRun.ok).toBe(false);
+    expect(expiredRun.code).toBe('STAGE_WINDOW_EXPIRED');
+    expect(expVm.sentPayloads).toHaveLength(0);
+
+    // 2. Test 17 + C3 #10: Email Logs write failure AFTER Resend 2xx preserves SENT marker & accepted count without retrying
+    const logFailVm = loadGasVm(undefined, undefined, { emailLogsFail: true });
+    const logFailRun = (logFailVm.ctx.sendWebinarReminder3Days_ as (o: unknown) => Record<string, unknown>)({
+      referenceNow: new Date('2026-12-17T12:00:00Z'),
+    });
+    expect(logFailRun.ok).toBe(true);
+    expect(logFailRun.accepted).toBe(2);
+    expect(logFailRun.failed).toBe(0);
+    expect(logFailVm.sentPayloads).toHaveLength(2);
+    expect(logFailVm.propsStore.get('EI_REMINDER_SENT_3_DAYS_' + Buffer.from('EIH-PCB-20261215-0001').toString('base64url'))).toBe('SENT');
+    const secondTry = (logFailVm.ctx.sendWebinarReminder3Days_ as (o: unknown) => Record<string, unknown>)({
+      referenceNow: new Date('2026-12-17T12:05:00Z'),
+    });
+    expect(secondTry.accepted).toBe(0);
+    expect(secondTry.alreadySentCount).toBe(2);
+    expect(logFailVm.sentPayloads).toHaveLength(2);
+
+    // 3. Test 21: Corrupt/invalid sent-marker fails safely (skips without sending duplicate); property read throw fails safely
+    const corruptVm = loadGasVm();
+    corruptVm.propsStore.set('EI_REMINDER_SENT_3_DAYS_' + Buffer.from('EIH-PCB-20261215-0001').toString('base64url'), 'CORRUPT_STATE');
+    const corruptRun = (corruptVm.ctx.sendWebinarReminder3Days_ as (o: unknown) => Record<string, unknown>)({
+      referenceNow: new Date('2026-12-17T12:00:00Z'),
+    });
+    expect(corruptRun.ok).toBe(true);
+    expect(corruptRun.corruptMarkerCount).toBe(1);
+    expect(corruptRun.accepted).toBe(1); // Only Bob sent; Alice skipped safely
+    expect(corruptVm.sentPayloads.filter((p) => p.to[0] === 'alice@example.com')).toHaveLength(0);
+
+    const throwPropsVm = loadGasVm(undefined, undefined, { propsThrowOnGet: true });
+    const throwPropsRun = (throwPropsVm.ctx.sendWebinarReminder3Days_ as (o: unknown) => Record<string, unknown>)({
+      referenceNow: new Date('2026-12-17T12:00:00Z'),
+    });
+    expect(throwPropsRun.corruptMarkerCount).toBe(2);
+    expect(throwPropsRun.accepted).toBe(0);
+    expect(throwPropsVm.sentPayloads).toHaveLength(0);
+
+    // 4. Test 18 & 22: Lock acquisition failure fails closed with zero unprotected sends
+    const lockBusyVm = loadGasVm(undefined, undefined, { lockSucceeds: false });
+    const busy1 = (lockBusyVm.ctx.dispatchWebinarReminders_ as (o: unknown) => Record<string, unknown>)({
+      referenceNow: new Date('2026-12-17T12:00:00Z'),
+    });
+    const busy2 = (lockBusyVm.ctx.sendWebinarReminder3Days_ as (o: unknown) => Record<string, unknown>)({
+      referenceNow: new Date('2026-12-17T12:00:00Z'),
+    });
+    expect(busy1.ok).toBe(false);
+    expect(busy1.code).toBe('LOCK_ACQUISITION_FAILED');
+    expect(busy2.ok).toBe(false);
+    expect(busy2.code).toBe('LOCK_ACQUISITION_FAILED');
+    expect(lockBusyVm.sentPayloads).toHaveLength(0);
+
+    // 5. Trigger migration preserves registration + cert edit triggers and SENT markers while installing recurring dispatcher
+    const migVm = loadGasVm();
+    migVm.propsStore.set('EI_REMINDER_SENT_3_DAYS_EXISTING', 'SENT');
+    (migVm.ctx.setupWebinarReminderTriggers as () => void)();
+    const handlers = migVm.projectTriggers.map((t) => t.getHandlerFunction());
+    expect(handlers).toContain('handleNewRegistration');
+    expect(handlers).toContain('handleCertificateAutomationEdit');
+    expect(handlers).toContain('dispatchWebinarReminders_');
+    expect(handlers).not.toContain('sendWebinarReminder3Days_');
+    expect(handlers).not.toContain('sendWebinarReminder1Day_');
+    expect(handlers).not.toContain('sendWebinarReminder1Hour_');
+    expect(migVm.propsStore.get('EI_REMINDER_SENT_3_DAYS_EXISTING')).toBe('SENT');
+  });
+
+  it('Section D: proves handleCertificateAutomationEdit, runCertificateAutomation, and credActionGetEligible_ fail closed while gates are DISABLED / unset', () => {
+    const vmRun = loadGasVm();
+
+    // 1. Invalid / irrelevant edit events exit safely without throwing or mutating
+    (vmRun.ctx.handleCertificateAutomationEdit as (e: unknown) => void)(null);
+    (vmRun.ctx.handleCertificateAutomationEdit as (e: unknown) => void)({});
+    (vmRun.ctx.handleCertificateAutomationEdit as (e: unknown) => void)({
+      range: { getSheet: () => ({ getName: () => 'Registrations' }) },
+    });
+
+    // 2. Edit on Attendance or Settings with Certificate System Status = DISABLED exits before issuance/Drive/email
+    for (const sheetName of ['Attendance', 'Settings']) {
+      (vmRun.ctx.handleCertificateAutomationEdit as (e: unknown) => void)({
+        range: { getSheet: () => ({ getName: () => sheetName }) },
+      });
+    }
+    expect(vmRun.sheets.Certificates).toHaveLength(1);
+    expect(vmRun.sheets.CredentialRegistry).toHaveLength(1);
+    expect(vmRun.sheets['Email Logs']).toHaveLength(1);
+    expect(vmRun.sentPayloads).toHaveLength(0);
+    expect(vmRun.wasDriveMutated()).toBe(false);
+
+    // 3. Direct runCertificateAutomation & sendIssuedCertificateEmails_ fail closed when DISABLED or before webinar end
+    (vmRun.ctx.runCertificateAutomation as () => void)();
+    (vmRun.ctx.sendIssuedCertificateEmails_ as () => void)();
+    expect(vmRun.sheets.Certificates).toHaveLength(1);
+    expect(vmRun.sentPayloads).toHaveLength(0);
+    expect(vmRun.wasDriveMutated()).toBe(false);
+
+    // 4. credActionGetEligible_ fails closed when EIH_LEGACY_ELIGIBILITY_VERIFIED is unset or false
+    const doPost = vmRun.ctx.doPost as (e: unknown) => { getContent: () => string };
+    const eligOut = JSON.parse(
+      doPost({
+        postData: {
+          contents: JSON.stringify({
+            token: 'gas_secret_for_unit_test_123456',
+            action: 'getEligible',
+          }),
+        },
+      }).getContent()
+    );
+    expect(eligOut.success).toBe(false);
+    expect(eligOut.code).toBe('ELIGIBILITY_SCHEMA_NOT_VERIFIED');
+    expect(eligOut.eligible).toEqual([]);
+  });
+
+  it('inspectOwnerReadiness reports triggers/sheets/WhatsApp invite and stage windows cleanly without creating triggers, leaking secrets, or emitting PII', () => {
     const { ctx, sentPayloads, wasTriggerModified } = loadGasVm();
     const doPost = ctx.doPost as (e: unknown) => { getContent: () => string };
     const out = JSON.parse(
@@ -4968,6 +5245,7 @@ describe('Phase 3 & Phase 4: GAS Reminder Post-Webinar Cutoff, Dry-Run, Retry & 
     expect(out.settingsSummary.communityUrl.isWhatsAppChatInvite).toBe(true);
     expect(out.scriptPropertiesPresence.RESEND_API_KEY).toBe(true);
     expect(out.scriptPropertiesPresence.EIH_LEGACY_ELIGIBILITY_VERIFIED).toBe(false);
+    expect(out.reminderReadiness.stageWindows['3_DAYS'].code).toBe('BEFORE_STAGE_START');
 
     const serialized = JSON.stringify(out);
     expect(serialized).not.toContain('re_test_secret_never_print');
