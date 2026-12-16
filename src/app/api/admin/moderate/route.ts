@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { FieldValue } from 'firebase-admin/firestore';
 import { getAdminAuth, getAdminDb } from '@/config/firebase-admin';
+import { logAdminAudit } from '@/lib/email-guard';
+import { checkDistributedRateLimit } from '@/lib/rate-limit';
 import { getBootstrapAdminEmail } from '@/lib/server-secrets';
 import { moderationDecisionSchema } from '@/lib/validation';
 import { sendEditorialEmail } from '@/modules/email/email-service';
@@ -39,6 +41,18 @@ export async function POST(request: Request) {
 
     if (!isBootstrapAdmin && role !== 'ADMIN' && role !== 'EDITOR') {
       return NextResponse.json({ error: 'Forbidden: Editor or Admin role required' }, { status: 403 });
+    }
+
+    const rate = await checkDistributedRateLimit(
+      `admin-moderate:${decoded.uid}`,
+      60,
+      10 * 60 * 1000
+    );
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { error: 'Too many moderation requests. Please wait and try again.' },
+        { status: 429, headers: { 'Retry-After': String(rate.retryAfterSec) } }
+      );
     }
 
     const body = await request.json();
@@ -142,6 +156,14 @@ export async function POST(request: Request) {
     });
 
     await batch.commit();
+
+    await logAdminAudit({
+      actorUid: decoded.uid,
+      actorEmail: decoded.email || '',
+      action: `POST_${decision}`,
+      target: postId,
+      metadata: { reason: reason || null, authorId: postData.authorId || null },
+    });
 
     // Trigger author email if author record exists
     const authorSnap = await adminDb.collection('users').doc(postData.authorId).get();

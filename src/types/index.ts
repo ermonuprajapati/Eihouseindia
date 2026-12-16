@@ -381,6 +381,8 @@ export interface AdminEmailMessage {
   bodyText: string;
   bodyHtml: string;
   status: 'unread' | 'read';
+  deliveryStatus?: 'sent' | 'delivered' | 'bounced' | 'complained' | 'opened' | 'clicked' | string;
+  bounceReason?: string;
   isStarred?: boolean;
   createdAt: string;
   resendId?: string;

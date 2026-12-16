@@ -1,5 +1,6 @@
 import { Resend } from 'resend';
 import { SITE_CONFIG } from '@/config/site';
+import { escapeHtml, isEmailSuppressed, logOutboundEmail } from '@/lib/email-guard';
 import { resolveDefaultEmailFrom, resolveResendApiKey } from '@/lib/server-secrets';
 import { getBootstrapAdminEmail } from '@/lib/server-secrets';
 
@@ -55,16 +56,6 @@ export interface EmailDispatchResult {
   provider: 'resend' | 'unconfigured';
   id?: string;
   reason?: string;
-}
-
-function escapeHtml(str: string): string {
-  if (!str) return '';
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
 }
 
 function wrapEmailTemplate(contentHtml: string, previewText: string = ''): string {
@@ -211,7 +202,7 @@ function getEmailCopy(input: SendEditorialEmailInput): { subject: string; html: 
               <p style="margin: 0; font-size: 13px; color: #1D4ED8; line-height: 1.5;">
                 👉 <strong>Two effortless ways to share thoughts:</strong><br/>
                 1. Simply <strong>reply directly to this email</strong> (<a href="mailto:info@eihouseindia.in" style="color: #1D4ED8; font-weight: 600; text-decoration: underline;">info@eihouseindia.in</a>) &mdash; our core engineering team reads and responds to every message.<br/>
-                2. Or submit a quick note via our <a href="${feedbackUrl}" style="color: #1D4ED8; font-weight: 600; text-decoration: underline;">online feedback channel</a>.
+                2. Or submit a quick note via our <a href="${escapeHtml(feedbackUrl)}" style="color: #1D4ED8; font-weight: 600; text-decoration: underline;">online feedback channel</a>.
               </p>
             </td>
           </tr>
@@ -270,9 +261,10 @@ ${siteUrl}
     }
 
     case 'EMAIL_VERIFICATION_NOTICE': {
+      const safeName = escapeHtml(input.recipientName || 'Engineer');
       const content = `
         <h2 style="color: #0B1528; font-size: 20px; font-weight: 700; margin: 0 0 16px 0;">Verify your contributor account</h2>
-        <p style="color: #334155; margin: 0 0 16px 0;">Hello ${input.recipientName},</p>
+        <p style="color: #334155; margin: 0 0 16px 0;">Hello ${safeName},</p>
         <p style="color: #334155; margin: 0 0 20px 0;">
           Welcome to <strong>${SITE_CONFIG.name}</strong>. Please complete Firebase email verification using the verification link sent to your inbox to unlock full contributor privileges and article publishing.
         </p>
@@ -289,11 +281,13 @@ ${siteUrl}
     }
 
     case 'ARTICLE_SUBMITTED': {
+      const safeName = escapeHtml(input.recipientName || 'Contributor');
+      const safeTitle = escapeHtml(input.articleTitle || 'Untitled');
       const content = `
         <h2 style="color: #0B1528; font-size: 20px; font-weight: 700; margin: 0 0 16px 0;">Submission Received</h2>
-        <p style="color: #334155; margin: 0 0 16px 0;">Hello ${input.recipientName},</p>
+        <p style="color: #334155; margin: 0 0 16px 0;">Hello ${safeName},</p>
         <p style="color: #334155; margin: 0 0 20px 0;">
-          Your article <strong>"${input.articleTitle || 'Untitled'}"</strong> has been received and added to the ${SITE_CONFIG.name} editorial review queue. Our editors will review your submission shortly.
+          Your article <strong>"${safeTitle}"</strong> has been received and added to the ${SITE_CONFIG.name} editorial review queue. Our editors will review your submission shortly.
         </p>
         <div style="text-align: center; margin: 24px 0;">
           <a href="${siteUrl}/dashboard" style="background-color: #1D4ED8; color: #ffffff; text-decoration: none; padding: 12px 28px; border-radius: 6px; font-weight: 600; font-size: 14px; display: inline-block;">
@@ -308,15 +302,17 @@ ${siteUrl}
     }
 
     case 'ARTICLE_APPROVED': {
-      const articleUrl = input.articleSlug ? `${siteUrl}/blog/${input.articleSlug}` : `${siteUrl}/articles`;
+      const safeName = escapeHtml(input.recipientName || 'Contributor');
+      const safeTitle = escapeHtml(input.articleTitle || 'Your article');
+      const articleUrl = input.articleSlug ? `${siteUrl}/blog/${encodeURIComponent(input.articleSlug)}` : `${siteUrl}/articles`;
       const content = `
         <h2 style="color: #0B1528; font-size: 20px; font-weight: 700; margin: 0 0 16px 0;">🎉 Congratulations! Your Article is Published</h2>
-        <p style="color: #334155; margin: 0 0 16px 0;">Hello ${input.recipientName},</p>
+        <p style="color: #334155; margin: 0 0 16px 0;">Hello ${safeName},</p>
         <p style="color: #334155; margin: 0 0 20px 0;">
-          Your article <strong>"${input.articleTitle || 'Your article'}"</strong> has been approved by the editorial team and is now live on ${SITE_CONFIG.name}!
+          Your article <strong>"${safeTitle}"</strong> has been approved by the editorial team and is now live on ${SITE_CONFIG.name}!
         </p>
         <div style="text-align: center; margin: 24px 0;">
-          <a href="${articleUrl}" style="background-color: #10B981; color: #ffffff; text-decoration: none; padding: 12px 28px; border-radius: 6px; font-weight: 600; font-size: 14px; display: inline-block;">
+          <a href="${escapeHtml(articleUrl)}" style="background-color: #10B981; color: #ffffff; text-decoration: none; padding: 12px 28px; border-radius: 6px; font-weight: 600; font-size: 14px; display: inline-block;">
             View Published Article
           </a>
         </div>
@@ -328,16 +324,19 @@ ${siteUrl}
     }
 
     case 'ARTICLE_REJECTED': {
+      const safeName = escapeHtml(input.recipientName || 'Contributor');
+      const safeTitle = escapeHtml(input.articleTitle || 'Your article');
+      const safeReason = input.reason ? escapeHtml(input.reason) : '';
       const content = `
         <h2 style="color: #0B1528; font-size: 20px; font-weight: 700; margin: 0 0 16px 0;">Editorial Decision</h2>
-        <p style="color: #334155; margin: 0 0 16px 0;">Hello ${input.recipientName},</p>
+        <p style="color: #334155; margin: 0 0 16px 0;">Hello ${safeName},</p>
         <p style="color: #334155; margin: 0 0 16px 0;">
-          Thank you for submitting <strong>"${input.articleTitle || 'Your article'}"</strong>. After review, it was not approved for publication at this time.
+          Thank you for submitting <strong>"${safeTitle}"</strong>. After review, it was not approved for publication at this time.
         </p>
-        ${input.reason ? `
+        ${safeReason ? `
         <div style="background-color: #FEF2F2; border-left: 4px solid #EF4444; padding: 12px 16px; margin: 0 0 20px 0; border-radius: 4px;">
           <strong style="color: #991B1B; font-size: 13px;">Reviewer Feedback:</strong>
-          <p style="color: #7F1D1D; margin: 4px 0 0 0; font-size: 14px;">${input.reason}</p>
+          <p style="color: #7F1D1D; margin: 4px 0 0 0; font-size: 14px;">${safeReason}</p>
         </div>` : ''}
         <p style="color: #334155; margin: 0 0 20px 0;">
           You can revise and resubmit your draft anytime from your contributor dashboard.
@@ -355,16 +354,19 @@ ${siteUrl}
     }
 
     case 'CHANGES_REQUESTED': {
+      const safeName = escapeHtml(input.recipientName || 'Contributor');
+      const safeTitle = escapeHtml(input.articleTitle || 'Your article');
+      const safeReason = input.reason ? escapeHtml(input.reason) : '';
       const content = `
         <h2 style="color: #0B1528; font-size: 20px; font-weight: 700; margin: 0 0 16px 0;">Revisions Requested</h2>
-        <p style="color: #334155; margin: 0 0 16px 0;">Hello ${input.recipientName},</p>
+        <p style="color: #334155; margin: 0 0 16px 0;">Hello ${safeName},</p>
         <p style="color: #334155; margin: 0 0 16px 0;">
-          An editor reviewed <strong>"${input.articleTitle || 'Your article'}"</strong> and requested some revisions before it can be published.
+          An editor reviewed <strong>"${safeTitle}"</strong> and requested some revisions before it can be published.
         </p>
-        ${input.reason ? `
+        ${safeReason ? `
         <div style="background-color: #FFFBEB; border-left: 4px solid #F59E0B; padding: 12px 16px; margin: 0 0 20px 0; border-radius: 4px;">
           <strong style="color: #92400E; font-size: 13px;">Requested Changes:</strong>
-          <p style="color: #78350F; margin: 4px 0 0 0; font-size: 14px;">${input.reason}</p>
+          <p style="color: #78350F; margin: 4px 0 0 0; font-size: 14px;">${safeReason}</p>
         </div>` : ''}
         <p style="color: #334155; margin: 0 0 20px 0;">
           Please update your draft in the editor and click resubmit when ready.
@@ -408,7 +410,7 @@ ${siteUrl}
           <tr>
             <td style="padding: 8px 0; border-top: 1px solid #EDF2F7; color: #64748B; vertical-align: top;">Author:</td>
             <td style="padding: 8px 0; border-top: 1px solid #EDF2F7; color: #0F172A; font-weight: 600;">
-              ${escapeHtml(input.authorName || 'Contributor')} &lt;<a href="mailto:${input.authorEmail || ''}" style="color: #1D4ED8; text-decoration: none;">${escapeHtml(input.authorEmail || 'N/A')}</a>&gt;
+              ${escapeHtml(input.authorName || 'Contributor')} &lt;<a href="mailto:${escapeHtml(input.authorEmail || '')}" style="color: #1D4ED8; text-decoration: none;">${escapeHtml(input.authorEmail || 'N/A')}</a>&gt;
             </td>
           </tr>
           <tr>
@@ -483,7 +485,7 @@ ${siteUrl}
           <tr>
             <td style="padding: 8px 0; border-top: 1px solid #EDF2F7; color: #64748B; vertical-align: top;">Email Address:</td>
             <td style="padding: 8px 0; border-top: 1px solid #EDF2F7; color: #1D4ED8; font-weight: 600;">
-              <a href="mailto:${input.senderEmail || ''}" style="color: #1D4ED8; text-decoration: underline;">
+              <a href="mailto:${escapeHtml(input.senderEmail || '')}" style="color: #1D4ED8; text-decoration: underline;">
                 ${escapeHtml(input.senderEmail || 'N/A')}
               </a>
             </td>
@@ -524,7 +526,7 @@ ${escapeHtml(input.message || '')}
       `;
       return {
         subject: `📩 [EI House Inquiry] ${input.subject || 'New Message'} from ${input.senderName || 'Visitor'}`,
-        html: wrapEmailTemplate(content, `New inquiry from ${input.senderName} (${input.senderEmail}): ${input.subject || ''}`),
+        html: wrapEmailTemplate(content, `New inquiry from ${escapeHtml(input.senderName || 'Visitor')} (${escapeHtml(input.senderEmail || '')}): ${escapeHtml(input.subject || '')}`),
       };
     }
 
@@ -583,7 +585,7 @@ ${escapeHtml(input.message)}
         subject: normalizedSubject,
         html: wrapEmailTemplate(
           content,
-          `Response from EI House regarding: ${input.subject || 'Your Inquiry'}`
+          `Response from EI House regarding: ${escapeHtml(input.subject || 'Your Inquiry')}`
         ),
       };
     }
@@ -736,6 +738,7 @@ ${escapeHtml(input.message)}
 
     case 'PASSWORD_RESET_LINK': {
       const resetLink = input.resetLink || '#';
+      const safeResetLink = escapeHtml(resetLink);
       const safeName = escapeHtml(input.recipientName || 'Engineer');
       const content = `
         <h2 style="color: #0B1528; font-size: 21px; font-weight: 700; margin: 0 0 12px 0;">
@@ -748,7 +751,7 @@ ${escapeHtml(input.message)}
         </p>
         <div style="text-align: center; margin: 28px 0 32px 0;">
           <a
-            href="${resetLink}"
+            href="${safeResetLink}"
             style="background-color: #1D4ED8; color: #ffffff; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-weight: 700; font-size: 15px; display: inline-block; box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);"
           >
             Reset My Password &rarr;
@@ -756,7 +759,7 @@ ${escapeHtml(input.message)}
         </div>
         <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px 18px; margin: 0 0 20px 0; font-size: 12.5px; color: #475569; line-height: 1.5;">
           <strong>Security Notice:</strong> This password reset link is single-use and will expire in <strong>1 hour</strong>. If the button above does not work, copy and paste this link into your browser:<br/>
-          <span style="color: #1D4ED8; word-break: break-all; font-family: monospace; font-size: 11.5px; margin-top: 6px; display: inline-block;">${resetLink}</span>
+          <span style="color: #1D4ED8; word-break: break-all; font-family: monospace; font-size: 11.5px; margin-top: 6px; display: inline-block;">${safeResetLink}</span>
         </div>
         <p style="color: #64748b; font-size: 13px; margin: 0;">
           If you did not request a password reset, you can safely ignore this email. Your current password remains unchanged and your account is secure.
@@ -771,11 +774,15 @@ ${escapeHtml(input.message)}
 
     case 'ACCOUNT_NOTICE':
     default: {
+      const safeName = escapeHtml(input.recipientName || 'Engineer');
+      const safeCustomMessage = escapeHtml(
+        input.customMessage || 'There is an important update regarding your EIHOUSE INDIA account.'
+      );
       const content = `
         <h2 style="color: #0B1528; font-size: 20px; font-weight: 700; margin: 0 0 16px 0;">Important Account Notice</h2>
-        <p style="color: #334155; margin: 0 0 16px 0;">Hello ${input.recipientName},</p>
+        <p style="color: #334155; margin: 0 0 16px 0;">Hello ${safeName},</p>
         <p style="color: #334155; margin: 0 0 20px 0;">
-          ${input.customMessage || 'There is an important update regarding your EIHOUSE INDIA account.'}
+          ${safeCustomMessage}
         </p>
         <div style="text-align: center; margin: 24px 0;">
           <a href="${siteUrl}/dashboard" style="background-color: #1D4ED8; color: #ffffff; text-decoration: none; padding: 12px 28px; border-radius: 6px; font-weight: 600; font-size: 14px; display: inline-block;">
@@ -872,6 +879,15 @@ export async function sendEditorialEmail(
     const isAdminEvent = input.event === 'ADMIN_POST_SUBMITTED' || input.event === 'ADMIN_CONTACT_INQUIRY';
     const recipientTo = isAdminEvent ? (input.to || getBootstrapAdminEmail()) : input.to;
 
+    const suppression = await isEmailSuppressed(recipientTo);
+    if (suppression.suppressed) {
+      return {
+        sent: false,
+        provider: 'resend',
+        reason: 'Suppressed: recipient previously bounced or complained.',
+      };
+    }
+
     const response = await resend.emails.send({
       from,
       to: recipientTo,
@@ -888,6 +904,15 @@ export async function sendEditorialEmail(
         reason: response.error.message,
       };
     }
+
+    await logOutboundEmail({
+      resendId: response.data?.id,
+      to: recipientTo,
+      from,
+      subject,
+      source: 'transactional',
+      status: 'sent',
+    });
 
     return {
       sent: true,

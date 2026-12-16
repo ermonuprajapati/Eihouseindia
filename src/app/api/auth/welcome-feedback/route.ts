@@ -2,6 +2,8 @@ import crypto from 'crypto';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getAdminAuth, getAdminDb } from '@/config/firebase-admin';
+import { checkDistributedRateLimit, getClientIp } from '@/lib/rate-limit';
+import { getBootstrapAdminEmail } from '@/lib/server-secrets';
 import { sendEditorialEmail } from '@/modules/email/email-service';
 
 const welcomeFeedbackSchema = z.object({
@@ -31,6 +33,18 @@ function recordLastSent(key: string, timestamp: number) {
 }
 
 export async function POST(request: Request) {
+  const rate = await checkDistributedRateLimit(
+    `welcome-feedback:${getClientIp(request)}`,
+    10,
+    10 * 60 * 1000
+  );
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: 'Too many welcome email requests. Please try again later.' },
+      { status: 429, headers: { 'Retry-After': String(rate.retryAfterSec) } }
+    );
+  }
+
   try {
     const authHeader = request.headers.get('authorization') || '';
     const bearerToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
@@ -44,11 +58,11 @@ export async function POST(request: Request) {
       );
     }
 
-    const { email, displayName, uid, trigger, feedbackUrl, force, isLocalhost } = parsed.data;
+    const { email, displayName, uid, trigger, feedbackUrl, force } = parsed.data;
     const cleanEmail = email.trim().toLowerCase();
     const cleanName = displayName?.trim() || cleanEmail.split('@')[0] || 'Engineer';
 
-    // 1. Security & Identity Verification
+    // 1. Security & Identity Verification (Strict Bearer Token or INTERNAL_TEST_SECRET)
     let adminAuth = null;
     try {
       adminAuth = getAdminAuth();
@@ -57,40 +71,79 @@ export async function POST(request: Request) {
       adminAuth = null;
     }
 
+    const internalSecret = request.headers.get('x-internal-test-secret') || '';
+    const expectedSecret = process.env.INTERNAL_TEST_SECRET?.trim() || '';
+    let isInternalSecretValid = false;
+    if (internalSecret && expectedSecret.length >= 16) {
+      const a = Buffer.from(internalSecret);
+      const b = Buffer.from(expectedSecret);
+      isInternalSecretValid = a.length === b.length && crypto.timingSafeEqual(a, b);
+    }
+
     let tokenVerified = false;
 
     if (bearerToken) {
-      if (adminAuth) {
-        try {
-          const decoded = await adminAuth.verifyIdToken(bearerToken);
-          if (decoded.email && decoded.email.toLowerCase() !== cleanEmail) {
-            return NextResponse.json(
-              { error: 'Authenticated token email does not match requested email.' },
-              { status: 403 }
-            );
-          }
-          if (uid && decoded.uid !== uid) {
-            return NextResponse.json(
-              { error: 'Authenticated token UID does not match requested UID.' },
-              { status: 403 }
-            );
-          }
-          tokenVerified = true;
-        } catch (tokenErr) {
-          console.warn('[AUTH] ID token verification failed:', tokenErr);
-          // Reject invalid or expired tokens with 401 Unauthorized in ALL environments
-          return NextResponse.json(
-            { error: 'Invalid or expired authentication credentials.' },
-            { status: 401 }
-          );
-        }
-      } else {
-        // Bearer token provided but Admin Auth unavailable to verify it -> reject
+      if (!adminAuth) {
         return NextResponse.json(
           { error: 'Invalid or expired authentication credentials.' },
           { status: 401 }
         );
       }
+
+      let decoded;
+      try {
+        decoded = await adminAuth.verifyIdToken(bearerToken);
+      } catch (tokenErr) {
+        console.warn('[AUTH] ID token verification failed:', tokenErr);
+        return NextResponse.json(
+          { error: 'Invalid or expired authentication credentials.' },
+          { status: 401 }
+        );
+      }
+
+      const tokenEmail = (decoded.email || '').trim().toLowerCase();
+      let isStaff =
+        decoded.email_verified === true &&
+        (tokenEmail === getBootstrapAdminEmail() ||
+          decoded.role === 'ADMIN' ||
+          decoded.role === 'EDITOR');
+
+      if (!isStaff && decoded.email_verified === true) {
+        try {
+          const adminDb = getAdminDb();
+          if (adminDb) {
+            const userDoc = await adminDb.collection('users').doc(decoded.uid).get();
+            const docRole = userDoc.exists ? userDoc.data()?.role : undefined;
+            isStaff = docRole === 'ADMIN' || docRole === 'EDITOR';
+          }
+        } catch {
+          isStaff = false;
+        }
+      }
+
+      if (!isStaff) {
+        if (tokenEmail && tokenEmail !== cleanEmail) {
+          return NextResponse.json(
+            { error: 'Authenticated token email does not match requested email.' },
+            { status: 403 }
+          );
+        }
+        if (uid && decoded.uid !== uid) {
+          return NextResponse.json(
+            { error: 'Authenticated token UID does not match requested UID.' },
+            { status: 403 }
+          );
+        }
+      }
+
+      tokenVerified = true;
+    }
+
+    if (!tokenVerified && !isInternalSecretValid) {
+      return NextResponse.json(
+        { error: 'Unauthorized: Valid Firebase ID token or internal secret required.' },
+        { status: 401 }
+      );
     }
 
     // Determine localhost strictly from server host / URL, never trusting client request body
@@ -101,54 +154,6 @@ export async function POST(request: Request) {
       hostHeader.includes('127.0.0.1') ||
       (process.env.APP_URL?.includes('localhost') ?? false) ||
       (process.env.NEXT_PUBLIC_APP_URL?.includes('localhost') ?? false);
-
-    // Require either a verified Firebase ID token matching email/uid OR a valid internal test secret OR verified same-origin browser call
-    if (!tokenVerified) {
-      const origin = request.headers.get('origin') || '';
-      const referer = request.headers.get('referer') || '';
-      const secFetchSite = request.headers.get('sec-fetch-site') || '';
-      const internalSecret = request.headers.get('x-internal-test-secret') || '';
-
-      const expectedSecret = process.env.INTERNAL_TEST_SECRET?.trim() || '';
-      let isInternalSecretValid = false;
-      if (internalSecret && expectedSecret.length >= 16) {
-        const a = Buffer.from(internalSecret);
-        const b = Buffer.from(expectedSecret);
-        isInternalSecretValid = a.length === b.length && crypto.timingSafeEqual(a, b);
-      }
-
-      let isOriginHostMatch = false;
-      if (origin && hostHeader) {
-        try {
-          isOriginHostMatch = new URL(origin).host === hostHeader;
-        } catch {
-          isOriginHostMatch = false;
-        }
-      }
-
-      let isRefererHostMatch = false;
-      if (referer && hostHeader) {
-        try {
-          isRefererHostMatch = new URL(referer).host === hostHeader;
-        } catch {
-          isRefererHostMatch = false;
-        }
-      }
-
-      const isSameOrigin =
-        secFetchSite === 'same-origin' ||
-        isOriginHostMatch ||
-        isRefererHostMatch;
-
-      const isAuthorizedCaller = isInternalSecretValid || isSameOrigin;
-
-      if (!isAuthorizedCaller) {
-        return NextResponse.json(
-          { error: 'Unauthorized: Valid Firebase ID token, internal secret, or verified same-origin session required.' },
-          { status: 401 }
-        );
-      }
-    }
 
     // 2. Cooldown & Anti-Spam Rate Limiting (based strictly on server localhost / dev mode)
     const cacheKey = uid || cleanEmail;

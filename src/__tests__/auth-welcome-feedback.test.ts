@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { resetRateLimitStore } from '@/lib/rate-limit';
 import { sendEditorialEmail } from '@/modules/email/email-service';
 import { POST as welcomeFeedbackHandler } from '@/app/api/auth/welcome-feedback/route';
 import { POST as notificationsEmailHandler } from '@/app/api/notifications/email/route';
@@ -19,6 +20,7 @@ describe('Authentication & Access Control — Welcome + Feedback Email Suite', (
   const originalKey = process.env.RESEND_API_KEY;
 
   beforeEach(() => {
+    resetRateLimitStore();
     process.env.RESEND_API_MAIN = 're_YOUR_RESEND_API_KEY';
     delete process.env.RESEND_API_KEY;
   });
@@ -187,14 +189,16 @@ describe('Authentication & Access Control — Welcome + Feedback Email Suite', (
       expect(data.error).toContain('Unauthorized');
     });
 
-    it('allows requests when origin host matches hostHeader exactly', async () => {
+    it('rejects requests with matching origin/host headers when no valid Bearer token or internal secret is provided', async () => {
       const uniqueEmail = `exact.origin.${Date.now()}@example.com`;
       const req = new Request('http://localhost:3000/api/auth/welcome-feedback', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Origin': 'http://localhost:3000',
+          'Referer': 'http://localhost:3000/auth/login',
           'Host': 'localhost:3000',
+          'sec-fetch-site': 'same-origin',
         },
         body: JSON.stringify({
           email: uniqueEmail,
@@ -204,9 +208,9 @@ describe('Authentication & Access Control — Welcome + Feedback Email Suite', (
       });
 
       const res = await welcomeFeedbackHandler(req);
-      expect(res.status).toBe(200);
+      expect(res.status).toBe(401);
       const data = await res.json();
-      expect(data.sent).toBe(true);
+      expect(data.error).toContain('Unauthorized');
     });
 
     it('rejects hardcoded default internal secret when INTERNAL_TEST_SECRET is unset and allows configured secret', async () => {
@@ -251,9 +255,11 @@ describe('Authentication & Access Control — Welcome + Feedback Email Suite', (
       }
     });
 
-    it('dispatches Welcome + Feedback email from info@eihouseindia.in for same-origin browser request', async () => {
+    it('rejects spoofed sec-fetch-site same-origin without auth and dispatches from info@eihouseindia.in with valid Bearer token', async () => {
       const uniqueEmail = `test.user.${Date.now()}@example.com`;
-      const req = new Request('http://localhost:3000/api/auth/welcome-feedback', {
+      const uid = `uid_${Date.now()}`;
+
+      const unauthReq = new Request('http://localhost:3000/api/auth/welcome-feedback', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -262,7 +268,25 @@ describe('Authentication & Access Control — Welcome + Feedback Email Suite', (
         body: JSON.stringify({
           email: uniqueEmail,
           displayName: 'Test Innovator',
-          uid: `uid_${Date.now()}`,
+          uid,
+          trigger: 'login',
+        }),
+      });
+
+      const unauthRes = await welcomeFeedbackHandler(unauthReq);
+      expect(unauthRes.status).toBe(401);
+
+      mockVerifyIdToken.mockResolvedValueOnce({ email: uniqueEmail, uid });
+      const req = new Request('http://localhost:3000/api/auth/welcome-feedback', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer valid-firebase-id-token',
+        },
+        body: JSON.stringify({
+          email: uniqueEmail,
+          displayName: 'Test Innovator',
+          uid,
           trigger: 'login',
         }),
       });
@@ -279,12 +303,14 @@ describe('Authentication & Access Control — Welcome + Feedback Email Suite', (
       const uid = `cooldown_user_${Date.now()}`;
       const email = `cooldown.${Date.now()}@example.com`;
 
+      mockVerifyIdToken.mockResolvedValue({ email, uid });
+
       // First call
       const req1 = new Request('http://localhost:3000/api/auth/welcome-feedback', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'sec-fetch-site': 'same-origin',
+          'Authorization': 'Bearer valid-firebase-id-token',
         },
         body: JSON.stringify({
           email,
@@ -303,7 +329,7 @@ describe('Authentication & Access Control — Welcome + Feedback Email Suite', (
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'sec-fetch-site': 'same-origin',
+          'Authorization': 'Bearer valid-firebase-id-token',
         },
         body: JSON.stringify({
           email,
@@ -323,7 +349,7 @@ describe('Authentication & Access Control — Welcome + Feedback Email Suite', (
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'sec-fetch-site': 'same-origin',
+          'Authorization': 'Bearer valid-firebase-id-token',
         },
         body: JSON.stringify({
           email,

@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getAdminDb } from '@/config/firebase-admin';
 import { authorizeRequest } from '@/lib/access-control';
+import { logAdminAudit } from '@/lib/email-guard';
+import { checkDistributedRateLimit } from '@/lib/rate-limit';
 import {
   computeSourceKeyHash,
   CREDENTIAL_CATEGORIES,
@@ -131,6 +133,21 @@ export async function GET(request: Request) {
     return authResult.response;
   }
 
+  const rate = await checkDistributedRateLimit(
+    `admin-credentials-get:${authResult.actor.uid}`,
+    60,
+    10 * 60 * 1000
+  );
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: 'Too many credential workspace requests. Please wait and try again.' },
+      {
+        status: 429,
+        headers: { ...NOINDEX_HEADERS, 'Retry-After': String(rate.retryAfterSec) },
+      }
+    );
+  }
+
   const url = new URL(request.url);
   const view = (url.searchParams.get('view') || 'all').trim().toLowerCase();
   const limitParam = Number(url.searchParams.get('limit') || '100');
@@ -218,6 +235,21 @@ export async function POST(request: Request) {
     return authResult.response;
   }
 
+  const rate = await checkDistributedRateLimit(
+    `admin-credentials-post:${authResult.actor.uid}`,
+    30,
+    10 * 60 * 1000
+  );
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: 'Too many credential action requests. Please wait and try again.' },
+      {
+        status: 429,
+        headers: { ...NOINDEX_HEADERS, 'Retry-After': String(rate.retryAfterSec) },
+      }
+    );
+  }
+
   let body: unknown;
   try {
     body = await request.json();
@@ -239,6 +271,13 @@ export async function POST(request: Request) {
   const payload = parsed.data;
   if (payload.action === 'revoke') {
     const res = await revokeCredentialById(payload.certificateId, payload.reason);
+    await logAdminAudit({
+      actorUid: authResult.actor.uid,
+      actorEmail: authResult.actor.email,
+      action: 'CREDENTIAL_REVOKE',
+      target: payload.certificateId,
+      metadata: { ok: res.ok, reason: payload.reason },
+    });
     return NextResponse.json(res, {
       status: res.ok ? 200 : 502,
       headers: NOINDEX_HEADERS,
@@ -247,6 +286,13 @@ export async function POST(request: Request) {
 
   if (payload.action === 'retrySentStatus') {
     const res = await retryCredentialSentStatusUpdate(payload.certificateId);
+    await logAdminAudit({
+      actorUid: authResult.actor.uid,
+      actorEmail: authResult.actor.email,
+      action: 'CREDENTIAL_RETRY_SENT_STATUS',
+      target: payload.certificateId,
+      metadata: { ok: res.ok, outcome: res.outcome },
+    });
     return NextResponse.json(res, {
       status: res.ok ? 200 : res.outcome === 'ERROR' ? 400 : 502,
       headers: NOINDEX_HEADERS,
@@ -270,6 +316,13 @@ export async function POST(request: Request) {
       decidedByRole: authResult.actor.role,
       updatedAt: new Date().toISOString(),
     });
+    await logAdminAudit({
+      actorUid: authResult.actor.uid,
+      actorEmail: authResult.actor.email,
+      action: 'CREDENTIAL_REJECT_CANDIDATE',
+      target: payload.recipientEmail,
+      metadata: { category: payload.category, eventId: payload.eventId, reason: payload.reason.trim() },
+    });
     return NextResponse.json(
       {
         ok: true,
@@ -290,6 +343,13 @@ export async function POST(request: Request) {
     }
     const sourceKeyHash = computeSourceKeyHash(payload.category, payload.eventId, payload.recipientEmail);
     await adminDb.collection(CANDIDATE_DECISIONS_COLLECTION).doc(sourceKeyHash).delete();
+    await logAdminAudit({
+      actorUid: authResult.actor.uid,
+      actorEmail: authResult.actor.email,
+      action: 'CREDENTIAL_RESTORE_CANDIDATE',
+      target: payload.recipientEmail,
+      metadata: { category: payload.category, eventId: payload.eventId },
+    });
     return NextResponse.json(
       {
         ok: true,
@@ -338,6 +398,20 @@ export async function POST(request: Request) {
     forceRotate: payload.action === 'rotate',
     skipPdf: payload.skipPdf,
     skipEmail: payload.skipEmail,
+  });
+
+  await logAdminAudit({
+    actorUid: authResult.actor.uid,
+    actorEmail: authResult.actor.email,
+    action: `CREDENTIAL_${payload.action.toUpperCase()}`,
+    target: payload.recipientEmail,
+    metadata: {
+      category: payload.category,
+      eventId: payload.eventId,
+      certificateId: result.certificateId || null,
+      outcome: result.outcome,
+      ok: result.ok,
+    },
   });
 
   return NextResponse.json(result, {

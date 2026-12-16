@@ -1,6 +1,7 @@
 import 'server-only';
 import { Resend } from 'resend';
 import { SITE_CONFIG } from '@/config/site';
+import { escapeHtml, isEmailSuppressed, logOutboundEmail } from '@/lib/email-guard';
 import { resolveDefaultEmailFrom, resolveResendApiKey } from '@/lib/server-secrets';
 import {
   CREDENTIAL_CATEGORY_LABELS,
@@ -26,16 +27,6 @@ export interface CredentialEmailDispatchResult {
   provider: 'resend' | 'unconfigured';
   id?: string;
   reason?: string;
-}
-
-function escapeHtml(str: string): string {
-  if (!str) return '';
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
 }
 
 export function buildCredentialIssuedEmailPayload(input: SendCredentialEmailInput): {
@@ -370,6 +361,15 @@ export async function sendCredentialIssuedEmail(
 
   const from = resolveDefaultEmailFrom();
 
+  const suppression = await isEmailSuppressed(input.to);
+  if (suppression.suppressed) {
+    return {
+      sent: false,
+      provider: 'resend',
+      reason: 'Suppressed: recipient previously bounced or complained.',
+    };
+  }
+
   try {
     const resend = new Resend(apiKey);
     const { subject, html, text } = buildCredentialIssuedEmailPayload(input);
@@ -401,6 +401,15 @@ export async function sendCredentialIssuedEmail(
         reason: response.error.message,
       };
     }
+
+    await logOutboundEmail({
+      resendId: response.data?.id,
+      to: input.to,
+      from,
+      subject,
+      source: 'credential',
+      status: 'sent',
+    });
 
     return {
       sent: true,

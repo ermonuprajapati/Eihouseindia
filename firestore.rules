@@ -261,8 +261,13 @@ service cloud.firestore {
       allow create, update, delete: if isEditor() && isValidId(datasheetId);
     }
 
+    match /settings/adminMailTemplates {
+      allow read: if isEditor();
+      allow write: if isAdmin();
+    }
+
     match /settings/{docId} {
-      allow read: if true;
+      allow read: if docId in ['site', 'webinar'] || isEditor();
       allow write: if isAdmin();
     }
 
@@ -299,6 +304,22 @@ service cloud.firestore {
     match /storeOrders/{orderId} {
       allow get, list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
       allow create, update, delete: if false;
+    }
+
+    // 15. Email Reliability, Suppressions & Admin Security Audit Logs (Server-Only Writes)
+    match /emailSuppressions/{docId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /emailLogs/{docId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /adminAuditLogs/{docId} {
+      allow read: if isAdmin();
+      allow write: if false;
     }
   }
 }

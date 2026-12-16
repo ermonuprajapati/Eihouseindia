@@ -31,6 +31,11 @@ import {
   Plus,
   BookmarkPlus,
   Pencil,
+  Ban,
+  CheckCircle2,
+  AlertTriangle,
+  RotateCcw,
+  Sparkles,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { SiteHeader } from '@/components/layout/SiteHeader';
@@ -60,11 +65,17 @@ import {
   fetchCustomMailTemplates,
   saveCustomMailTemplate,
   deleteCustomMailTemplate,
+  fetchMailDeliverability,
+  unsuppressEmailAddress,
+  validateEmailRecipientsInput,
+  getOfficialEmailSignature,
   normalizeReplySubject,
   PRESET_MAIL_TEMPLATES,
   SENDER_ACCOUNTS,
+  type DeliverabilityMetrics,
   type MailTemplate,
   type SenderAccountType,
+  type SuppressedRecipientRecord,
 } from '@/modules/admin/mail-service';
 import { getInquiriesForAdmin } from '@/modules/admin/admin-service';
 import type { AdminEmailMessage, ContactInquiryItem, EmailFolder } from '@/types';
@@ -87,12 +98,63 @@ function avatarColor(str: string) {
   return colors[Math.abs(h) % colors.length];
 }
 
+function getDeliveryStatusBadge(
+  deliveryStatus?: string,
+  folder?: EmailFolder,
+  bounceReason?: string
+): { label: string; className: string; tooltip?: string } | null {
+  const normalized = (deliveryStatus || '').trim().toLowerCase();
+  if (normalized === 'bounced') {
+    return {
+      label: 'Bounced',
+      className: 'bg-red-100 text-red-700 border-red-200',
+      tooltip: bounceReason || 'Recipient email hard-bounced',
+    };
+  }
+  if (normalized === 'complained') {
+    return {
+      label: 'Complained',
+      className: 'bg-amber-100 text-amber-800 border-amber-200',
+      tooltip: bounceReason || 'Recipient marked email as spam',
+    };
+  }
+  if (normalized === 'opened') {
+    return {
+      label: 'Opened',
+      className: 'bg-blue-100 text-blue-700 border-blue-200',
+      tooltip: 'Recipient opened email',
+    };
+  }
+  if (normalized === 'clicked') {
+    return {
+      label: 'Clicked',
+      className: 'bg-blue-100 text-blue-700 border-blue-200',
+      tooltip: 'Recipient clicked a link in email',
+    };
+  }
+  if (normalized === 'delivered') {
+    return {
+      label: 'Delivered',
+      className: 'bg-emerald-100 text-emerald-700 border-emerald-200',
+      tooltip: 'Confirmed delivered to recipient mail server',
+    };
+  }
+  if (normalized === 'sent' || folder === 'sent') {
+    return {
+      label: 'Sent',
+      className: 'bg-slate-100 text-slate-700 border-slate-200',
+      tooltip: 'Dispatched via Resend',
+    };
+  }
+  return null;
+}
+
 /* ─────────────────────────── component ─────────────────────────── */
 export default function AdminMailPage() {
   const router = useRouter();
-  const { firebaseUser, profile, loading: authLoading, isEditor } = useAuth();
+  const { firebaseUser, profile, loading: authLoading, isEditor, isAdmin } = useAuth();
 
-  const [currentFolder, setCurrentFolder] = useState<EmailFolder | 'inquiries'>('inbox');
+  const [currentFolder, setCurrentFolder] = useState<EmailFolder | 'inquiries' | 'suppressions'>('inbox');
   const [filterType, setFilterType] = useState<'all' | 'unread' | 'starred'>('all');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -134,6 +196,18 @@ export default function AdminMailPage() {
   const [setupModalOpen, setSetupModalOpen] = useState(false);
   const [simulating, setSimulating] = useState(false);
   const [syncing, setSyncing] = useState(false);
+  const [includeSignature, setIncludeSignature] = useState(true);
+  const [deliverability, setDeliverability] = useState<DeliverabilityMetrics>({
+    totalSent: 0,
+    delivered: 0,
+    opened: 0,
+    bounced: 0,
+    complained: 0,
+    suppressedCount: 0,
+    deliveredRate: 0,
+  });
+  const [suppressions, setSuppressions] = useState<SuppressedRecipientRecord[]>([]);
+  const [restoringEmail, setRestoringEmail] = useState<string | null>(null);
 
   /* ─── data loading ─── */
   const loadData = useCallback(async (showToast = false, runSync = true) => {
@@ -142,15 +216,20 @@ export default function AdminMailPage() {
       if (runSync) {
         try { await syncInboundEmails(); } catch { /* ignore */ }
       }
-      const [mailRes, inqRes, customTmplsRes] = await Promise.all([
+      const [mailRes, inqRes, customTmplsRes, delivRes] = await Promise.all([
         fetchAdminEmails({ folder: 'all' }),
         getInquiriesForAdmin().catch(() => []),
         fetchCustomMailTemplates().catch(() => []),
+        fetchMailDeliverability().catch(() => null),
       ]);
       setEmails(mailRes.emails || []);
       setResendConfigured(mailRes.resendConfigured);
       setInquiries(inqRes || []);
       setCustomTemplates(customTmplsRes || []);
+      if (delivRes) {
+        setDeliverability(delivRes.metrics);
+        setSuppressions(delivRes.suppressions);
+      }
       if (showToast) toast.success('Inbox refreshed');
     } catch {
       toast.error('Could not refresh mail data');
@@ -191,7 +270,9 @@ export default function AdminMailPage() {
 
   const displayedEmails = useMemo(() => {
     let list = emails;
-    if (currentFolder !== 'inquiries') list = list.filter(m => (m.folder || 'inbox') === currentFolder);
+    if (currentFolder !== 'inquiries' && currentFolder !== 'suppressions') {
+      list = list.filter(m => (m.folder || 'inbox') === currentFolder);
+    }
     if (filterType === 'unread') list = list.filter(m => m.status === 'unread');
     else if (filterType === 'starred') list = list.filter(m => Boolean(m.isStarred));
     if (searchQuery.trim()) {
@@ -205,6 +286,23 @@ export default function AdminMailPage() {
     }
     return list;
   }, [emails, currentFolder, filterType, searchQuery]);
+
+  const displayedSuppressions = useMemo(() => {
+    if (!searchQuery.trim()) return suppressions;
+    const q = searchQuery.toLowerCase().trim();
+    return suppressions.filter(
+      (s) =>
+        s.email.toLowerCase().includes(q) ||
+        s.reason.toLowerCase().includes(q) ||
+        (s.bounceReason || '').toLowerCase().includes(q)
+    );
+  }, [suppressions, searchQuery]);
+
+  const toValidation = useMemo(() => validateEmailRecipientsInput(composeTo), [composeTo]);
+  const ccValidation = useMemo(() => validateEmailRecipientsInput(composeCc), [composeCc]);
+  const bccValidation = useMemo(() => validateEmailRecipientsInput(composeBcc), [composeBcc]);
+  const hasInvalidRecipients =
+    toValidation.hasInvalid || ccValidation.hasInvalid || bccValidation.hasInvalid;
 
   const displayedInquiries = useMemo(() => {
     let list = inquiries;
@@ -277,6 +375,7 @@ export default function AdminMailPage() {
     setShowCcBcc(false);
     setSelectedTemplateId('blank');
     setIsReplyingCompose(false);
+    setIncludeSignature(true);
   };
 
   const allAvailableTemplates = useMemo(
@@ -398,26 +497,56 @@ export default function AdminMailPage() {
       toast.error('Fill in To, Subject, and Message body.');
       return;
     }
+    if (toValidation.validEmails.length === 0 || hasInvalidRecipients) {
+      toast.error('Please fix invalid recipient email address(es) before sending.');
+      return;
+    }
     try {
       setSendingEmail(true);
+      const signature = includeSignature ? getOfficialEmailSignature(composeFromAccount) : null;
+      const bodyWithSigText = signature ? `${composeBody}${signature.text}` : composeBody;
+      const bodyHtmlContent = `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:15px;line-height:1.65;color:#1e293b;">${composeBody.replace(/\n/g, '<br/>')}${signature ? signature.html : ''}<hr style="border:0;border-top:1px solid #e2e8f0;margin:28px 0;"/><p style="font-size:12px;color:#94a3b8;margin:0;">Sent via EI HOUSE INDIA (${SENDER_ACCOUNTS[composeFromAccount].email})</p></div>`;
+
       const res = await sendAdminMail({
-        to: composeTo,
+        to: toValidation.validEmails.join(', '),
         subject: composeSubject,
         fromAccount: composeFromAccount,
-        bodyHtml: `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:15px;line-height:1.65;color:#1e293b;">${composeBody.replace(/\n/g, '<br/>')}<hr style="border:0;border-top:1px solid #e2e8f0;margin:28px 0;"/><p style="font-size:12px;color:#94a3b8;margin:0;">Sent via EI HOUSE INDIA (${SENDER_ACCOUNTS[composeFromAccount].email})</p></div>`,
-        bodyText: composeBody,
-        cc: composeCc || undefined,
-        bcc: composeBcc || undefined,
+        bodyHtml: bodyHtmlContent,
+        bodyText: bodyWithSigText,
+        cc: ccValidation.validEmails.length > 0 ? ccValidation.validEmails.join(', ') : undefined,
+        bcc: bccValidation.validEmails.length > 0 ? bccValidation.validEmails.join(', ') : undefined,
       });
       if (res.email) setEmails(prev => [res.email!, ...prev]);
       toast.success('Email dispatched ✓');
       setComposeOpen(false);
       resetComposeFields();
       setCurrentFolder('sent');
+      void fetchMailDeliverability().then((delivRes) => {
+        setDeliverability(delivRes.metrics);
+        setSuppressions(delivRes.suppressions);
+      }).catch(() => undefined);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to send');
     } finally {
       setSendingEmail(false);
+    }
+  };
+
+  const handleRestoreSuppression = async (email: string) => {
+    try {
+      setRestoringEmail(email);
+      const res = await unsuppressEmailAddress(email);
+      toast.success(res.message || `${email} restored`);
+      setSuppressions((prev) => prev.filter((s) => s.email !== email));
+      const delivRes = await fetchMailDeliverability().catch(() => null);
+      if (delivRes) {
+        setDeliverability(delivRes.metrics);
+        setSuppressions(delivRes.suppressions);
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Could not restore suppressed email');
+    } finally {
+      setRestoringEmail(null);
     }
   };
 
@@ -498,11 +627,12 @@ export default function AdminMailPage() {
 
   /* ─── nav items ─── */
   const navItems = [
-    { id: 'inbox' as const,     label: 'Inbox',     icon: Inbox,     count: counts.unreadInbox,      countColor: 'bg-blue-600 text-white' },
-    { id: 'sent' as const,      label: 'Sent',      icon: Send,      count: counts.totalSent,         countColor: 'bg-slate-200 text-slate-600' },
-    { id: 'starred' as const,   label: 'Starred',   icon: Star,      count: counts.totalStarred,      countColor: 'bg-amber-100 text-amber-700' },
-    { id: 'inquiries' as const, label: 'Inquiries', icon: Users,     count: counts.pendingInquiries,  countColor: 'bg-orange-500 text-white' },
-    { id: 'trash' as const,     label: 'Trash',     icon: Trash2,    count: counts.totalTrash,        countColor: 'bg-slate-200 text-slate-600' },
+    { id: 'inbox' as const,        label: 'Inbox',        icon: Inbox,  count: counts.unreadInbox,           countColor: 'bg-blue-600 text-white' },
+    { id: 'sent' as const,         label: 'Sent',         icon: Send,   count: counts.totalSent,              countColor: 'bg-slate-200 text-slate-600' },
+    { id: 'starred' as const,      label: 'Starred',      icon: Star,   count: counts.totalStarred,           countColor: 'bg-amber-100 text-amber-700' },
+    { id: 'inquiries' as const,    label: 'Inquiries',    icon: Users,  count: counts.pendingInquiries,       countColor: 'bg-orange-500 text-white' },
+    { id: 'suppressions' as const, label: 'Suppressions', icon: Ban,    count: deliverability.suppressedCount, countColor: 'bg-red-100 text-red-700' },
+    { id: 'trash' as const,        label: 'Trash',        icon: Trash2, count: counts.totalTrash,             countColor: 'bg-slate-200 text-slate-600' },
   ] as const;
 
   /* ─── main render ─── */
@@ -543,11 +673,12 @@ export default function AdminMailPage() {
               <div className="flex items-center gap-1.5">
                 {(() => {
                   const folderMeta: Record<string, { label: string; color: string; dot: string }> = {
-                    inbox:     { label: 'Inbox',     color: 'text-blue-700 bg-blue-50 border-blue-200',   dot: 'bg-blue-500' },
-                    sent:      { label: 'Sent',      color: 'text-slate-700 bg-slate-100 border-slate-200', dot: 'bg-slate-400' },
-                    starred:   { label: 'Starred',   color: 'text-amber-700 bg-amber-50 border-amber-200',  dot: 'bg-amber-400' },
-                    trash:     { label: 'Trash',     color: 'text-red-600 bg-red-50 border-red-200',        dot: 'bg-red-400' },
-                    inquiries: { label: 'Inquiries', color: 'text-orange-700 bg-orange-50 border-orange-200', dot: 'bg-orange-500' },
+                    inbox:        { label: 'Inbox',        color: 'text-blue-700 bg-blue-50 border-blue-200',       dot: 'bg-blue-500' },
+                    sent:         { label: 'Sent',         color: 'text-slate-700 bg-slate-100 border-slate-200',   dot: 'bg-slate-400' },
+                    starred:      { label: 'Starred',      color: 'text-amber-700 bg-amber-50 border-amber-200',    dot: 'bg-amber-400' },
+                    trash:        { label: 'Trash',        color: 'text-red-600 bg-red-50 border-red-200',          dot: 'bg-red-400' },
+                    inquiries:    { label: 'Inquiries',    color: 'text-orange-700 bg-orange-50 border-orange-200', dot: 'bg-orange-500' },
+                    suppressions: { label: 'Suppressions', color: 'text-red-700 bg-red-50 border-red-200',          dot: 'bg-red-500' },
                   };
                   const key = filterType === 'starred' ? 'starred' : (currentFolder as string);
                   const meta = folderMeta[key] ?? folderMeta['inbox'];
@@ -555,7 +686,7 @@ export default function AdminMailPage() {
                     <span className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full border ${meta.color}`}>
                       <span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} />
                       {meta.label}
-                      {currentFolder !== 'inquiries' && filterType !== 'starred' && counts.unreadInbox > 0 && currentFolder === 'inbox' && (
+                      {currentFolder !== 'inquiries' && currentFolder !== 'suppressions' && filterType !== 'starred' && counts.unreadInbox > 0 && currentFolder === 'inbox' && (
                         <span className="ml-0.5 font-bold">{counts.unreadInbox} unread</span>
                       )}
                     </span>
@@ -606,8 +737,57 @@ export default function AdminMailPage() {
           </div>
         </div>
 
+        {/* ── Live Deliverability Telemetry Bar ── */}
+        <div className="bg-slate-50 border-b border-slate-200 px-4 sm:px-6 py-2">
+          <div className="max-w-[1700px] mx-auto grid grid-cols-2 md:grid-cols-4 gap-2.5">
+            <div className="flex items-center justify-between rounded-lg bg-white border border-slate-200 px-3 py-2">
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Total Dispatched</p>
+                <p className="text-base font-bold text-slate-900 tabular-nums">{deliverability.totalSent}</p>
+              </div>
+              <Send className="h-4 w-4 text-slate-400" />
+            </div>
+            <div className="flex items-center justify-between rounded-lg bg-white border border-emerald-200 px-3 py-2">
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-emerald-600">Delivered Rate</p>
+                <p className="text-base font-bold text-emerald-700 tabular-nums">
+                  {deliverability.deliveredRate}%
+                  <span className="ml-1.5 text-[11px] font-medium text-slate-400">({deliverability.delivered})</span>
+                </p>
+              </div>
+              <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+            </div>
+            <div className="flex items-center justify-between rounded-lg bg-white border border-red-200 px-3 py-2">
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-red-600">Bounced</p>
+                <p className="text-base font-bold text-red-700 tabular-nums">{deliverability.bounced}</p>
+              </div>
+              <AlertTriangle className="h-4 w-4 text-red-500" />
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setCurrentFolder('suppressions');
+                setFilterType('all');
+                setSelectedEmail(null);
+                setSelectedInquiry(null);
+              }}
+              className="flex items-center justify-between rounded-lg bg-white border border-amber-200 hover:border-red-300 px-3 py-2 text-left transition-colors cursor-pointer"
+            >
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-amber-700">Suppressed Addresses</p>
+                <p className="text-base font-bold text-slate-900 tabular-nums">
+                  {deliverability.suppressedCount}
+                  <span className="ml-1.5 text-[10px] font-semibold text-blue-600">Open Vault &rarr;</span>
+                </p>
+              </div>
+              <Ban className="h-4 w-4 text-amber-600" />
+            </button>
+          </div>
+        </div>
+
         {/* ── 3-pane layout ── */}
-        <div className="flex-1 max-w-[1700px] w-full mx-auto flex overflow-hidden" style={{ height: 'calc(100vh - 128px)' }}>
+        <div className="flex-1 max-w-[1700px] w-full mx-auto flex overflow-hidden" style={{ height: 'calc(100vh - 186px)' }}>
 
           {/* Pane 1: Sidebar nav */}
           <aside className="w-52 shrink-0 flex flex-col bg-white border-r border-slate-200 py-4 overflow-y-auto">
@@ -626,13 +806,13 @@ export default function AdminMailPage() {
             {/* Folder navigation */}
             <nav className="px-2 space-y-0.5">
               {navItems.map(({ id, label, icon: Icon, count, countColor }) => {
-                const active = currentFolder === id || (id === 'starred' && filterType === 'starred' && currentFolder !== 'inquiries' && currentFolder !== 'trash');
+                const active = currentFolder === id || (id === 'starred' && filterType === 'starred' && currentFolder !== 'inquiries' && currentFolder !== 'suppressions' && currentFolder !== 'trash');
                 const handleClick = () => {
                   if (id === 'starred') {
                     setCurrentFolder('inbox');
                     setFilterType('starred');
                   } else {
-                    setCurrentFolder(id as EmailFolder | 'inquiries');
+                    setCurrentFolder(id as EmailFolder | 'inquiries' | 'suppressions');
                     setFilterType('all');
                     setSelectedEmail(null);
                     setSelectedInquiry(null);
@@ -709,7 +889,7 @@ export default function AdminMailPage() {
             </div>
 
             {/* Filter tabs — only for email folders */}
-            {currentFolder !== 'inquiries' && (
+            {currentFolder !== 'inquiries' && currentFolder !== 'suppressions' && (
               <div className="px-3 py-2 border-b border-slate-100 flex items-center gap-1">
                 {(['all', 'unread', 'starred'] as const).map(ft => (
                   <button
@@ -726,7 +906,7 @@ export default function AdminMailPage() {
                   </button>
                 ))}
                 <span className="ml-auto text-[11px] text-slate-400 tabular-nums">
-                  {(currentFolder as string) === 'inquiries' ? displayedInquiries.length : displayedEmails.length}
+                  {displayedEmails.length}
                 </span>
               </div>
             )}
@@ -746,6 +926,33 @@ export default function AdminMailPage() {
                     </div>
                   ))}
                 </div>
+              ) : currentFolder === 'suppressions' ? (
+                displayedSuppressions.length === 0 ? (
+                  <EmptyState icon={CheckCircle2} title="No suppressed addresses" subtitle="All recipients are currently clear to receive email." />
+                ) : (
+                  displayedSuppressions.map((item) => (
+                    <div key={item.email} className="px-4 py-3.5 border-b border-slate-100 hover:bg-slate-50/70">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-slate-900 truncate font-mono">{item.email}</span>
+                        <span className={`text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-full border ${
+                          item.reason === 'complained'
+                            ? 'bg-amber-100 text-amber-800 border-amber-200'
+                            : 'bg-red-100 text-red-700 border-red-200'
+                        }`}>
+                          {item.reason}
+                        </span>
+                      </div>
+                      {item.bounceReason && (
+                        <p className="text-[11px] text-red-600 line-clamp-2 mt-1">{item.bounceReason}</p>
+                      )}
+                      {item.updatedAt && (
+                        <p className="text-[10px] text-slate-400 mt-1">
+                          Updated {formatDistanceToNow(new Date(item.updatedAt), { addSuffix: true })}
+                        </p>
+                      )}
+                    </div>
+                  ))
+                )
               ) : currentFolder === 'inquiries' ? (
                 displayedInquiries.length === 0 ? (
                   <EmptyState icon={Users} title="No inquiries" subtitle="Website contact form submissions will appear here." />
@@ -832,9 +1039,26 @@ export default function AdminMailPage() {
                               </span>
                             </div>
                           </div>
-                          <p className={`text-xs truncate mt-0.5 ${isUnread ? 'font-semibold text-slate-900' : 'text-slate-700'}`}>
-                            {email.subject}
-                          </p>
+                          <div className="flex items-center justify-between gap-2 mt-0.5">
+                            <p className={`text-xs truncate ${isUnread ? 'font-semibold text-slate-900' : 'text-slate-700'}`}>
+                              {email.subject}
+                            </p>
+                            {(() => {
+                              const badge = getDeliveryStatusBadge(
+                                email.deliveryStatus,
+                                email.folder,
+                                email.bounceReason
+                              );
+                              return badge ? (
+                                <span
+                                  title={badge.tooltip}
+                                  className={`shrink-0 text-[9px] font-bold px-1.5 py-0.5 rounded-full border ${badge.className}`}
+                                >
+                                  {badge.label}
+                                </span>
+                              ) : null;
+                            })()}
+                          </div>
                           <p className="text-[11px] text-slate-400 line-clamp-1 mt-0.5">
                             {email.bodyText || 'No preview available'}
                           </p>
@@ -849,7 +1073,90 @@ export default function AdminMailPage() {
 
           {/* Pane 3: Reading / detail pane */}
           <section className="flex-1 flex flex-col bg-white overflow-hidden">
-            {selectedInquiry ? (
+            {currentFolder === 'suppressions' ? (
+              /* ── Suppression & Bounce Vault ── */
+              <div className="flex flex-col h-full">
+                <div className="flex items-center justify-between gap-4 px-6 py-4 border-b border-slate-100 bg-slate-50/70">
+                  <div>
+                    <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                      <Ban className="h-4 w-4 text-red-600" />
+                      Suppression &amp; Bounce Vault ({displayedSuppressions.length})
+                    </h2>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Addresses that hard-bounced or filed spam complaints are automatically blocked prior to send to protect domain reputation.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void loadData(true, false)}
+                    className="h-8 px-3 rounded-lg text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" />
+                    Refresh Vault
+                  </button>
+                </div>
+                <div className="flex-1 overflow-y-auto p-6">
+                  {displayedSuppressions.length === 0 ? (
+                    <EmptyState
+                      icon={CheckCircle2}
+                      title="No suppressed recipients"
+                      subtitle="Your outbound suppression list is clean. Any future Resend hard-bounce or complaint events will appear here automatically."
+                    />
+                  ) : (
+                    <div className="overflow-hidden rounded-xl border border-slate-200">
+                      <table className="w-full text-left text-xs">
+                        <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-200">
+                          <tr>
+                            <th className="px-4 py-3">Recipient Email</th>
+                            <th className="px-4 py-3">Reason</th>
+                            <th className="px-4 py-3">Diagnostic / Bounce Detail</th>
+                            <th className="px-4 py-3">Recorded</th>
+                            <th className="px-4 py-3 text-right">Action</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100 bg-white">
+                          {displayedSuppressions.map((item) => (
+                            <tr key={item.email} className="hover:bg-slate-50/70">
+                              <td className="px-4 py-3 font-mono font-semibold text-slate-900">{item.email}</td>
+                              <td className="px-4 py-3">
+                                <span className={`inline-flex text-[10px] font-bold uppercase px-2 py-0.5 rounded-full border ${
+                                  item.reason === 'complained'
+                                    ? 'bg-amber-100 text-amber-800 border-amber-200'
+                                    : 'bg-red-100 text-red-700 border-red-200'
+                                }`}>
+                                  {item.reason}
+                                </span>
+                              </td>
+                              <td className="px-4 py-3 text-slate-600 max-w-md">
+                                {item.bounceReason || 'Suppressed via Resend webhook event'}
+                              </td>
+                              <td className="px-4 py-3 text-slate-400 whitespace-nowrap">
+                                {item.updatedAt ? format(new Date(item.updatedAt), 'MMM d, yyyy · h:mm a') : '—'}
+                              </td>
+                              <td className="px-4 py-3 text-right">
+                                {isAdmin ? (
+                                  <button
+                                    type="button"
+                                    disabled={restoringEmail === item.email}
+                                    onClick={() => void handleRestoreSuppression(item.email)}
+                                    className="inline-flex items-center gap-1.5 h-7 px-3 rounded-lg text-[11px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 disabled:opacity-50 cursor-pointer"
+                                  >
+                                    <RotateCcw className="h-3 w-3" />
+                                    {restoringEmail === item.email ? 'Restoring…' : 'Restore / Unsuppress'}
+                                  </button>
+                                ) : (
+                                  <span className="text-[11px] text-slate-400">Admin only</span>
+                                )}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+              </div>
+            ) : selectedInquiry ? (
               /* ── Inquiry detail ── */
               <div className="flex flex-col h-full">
                 {/* Toolbar */}
@@ -927,6 +1234,21 @@ export default function AdminMailPage() {
                       className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${previewMode === 'text' ? 'bg-white shadow-sm text-slate-900' : 'text-slate-500'}`}
                     >Plain</button>
                   </div>
+                  {(() => {
+                    const badge = getDeliveryStatusBadge(
+                      selectedEmail.deliveryStatus,
+                      selectedEmail.folder,
+                      selectedEmail.bounceReason
+                    );
+                    return badge ? (
+                      <span
+                        title={badge.tooltip}
+                        className={`inline-flex items-center text-[10px] font-bold px-2 py-0.5 rounded-full border ${badge.className}`}
+                      >
+                        {badge.label}
+                      </span>
+                    ) : null;
+                  })()}
                   {selectedEmail.status === 'read' && (
                     <span className="inline-flex items-center gap-1 text-[10px] text-slate-400">
                       <CheckCheck className="h-3 w-3" /> Read
@@ -937,6 +1259,21 @@ export default function AdminMailPage() {
                 {/* Subject & meta */}
                 <div className="px-7 py-5 border-b border-slate-100">
                   <h2 className="text-xl font-bold text-slate-900 leading-snug mb-3">{selectedEmail.subject}</h2>
+                  {(selectedEmail.deliveryStatus === 'bounced' ||
+                    selectedEmail.deliveryStatus === 'complained' ||
+                    selectedEmail.bounceReason) && (
+                    <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-800 flex items-start gap-2">
+                      <AlertTriangle className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />
+                      <div>
+                        <p className="font-bold">
+                          Delivery Alert ({selectedEmail.deliveryStatus || 'bounced'})
+                        </p>
+                        <p className="text-red-700 mt-0.5">
+                          {selectedEmail.bounceReason || 'Recipient mail server rejected or complained about this dispatch.'}
+                        </p>
+                      </div>
+                    </div>
+                  )}
                   <div className="flex items-start gap-4">
                     <div className={`h-10 w-10 rounded-full shrink-0 flex items-center justify-center text-white text-sm font-bold ${avatarColor(selectedEmail.from)}`}>
                       {getInitials(selectedEmail.from)}
@@ -1199,7 +1536,23 @@ export default function AdminMailPage() {
                   {showCcBcc ? 'Hide CC/BCC' : 'Add CC/BCC'}
                 </button>
               </div>
-              <Input type="email" required value={composeTo} onChange={e => setComposeTo(e.target.value)} placeholder="recipient@example.com" className="text-sm" />
+              <Input type="text" required value={composeTo} onChange={e => setComposeTo(e.target.value)} placeholder="recipient@example.com (comma-separated for multiple)" className="text-sm" />
+              {toValidation.chips.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 mt-2">
+                  {toValidation.chips.map((chip, idx) => (
+                    <span
+                      key={`${chip.raw}-${idx}`}
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-mono border ${
+                        chip.valid
+                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                          : 'bg-red-50 text-red-700 border-red-300 font-semibold'
+                      }`}
+                    >
+                      {chip.valid ? '✓' : '✕'} {chip.raw}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
 
             {showCcBcc && (
@@ -1207,10 +1560,38 @@ export default function AdminMailPage() {
                 <div>
                   <label className="text-xs font-semibold text-slate-600 block mb-1.5">CC</label>
                   <Input type="text" value={composeCc} onChange={e => setComposeCc(e.target.value)} placeholder="cc@example.com" className="text-sm bg-white" />
+                  {ccValidation.chips.length > 0 && (
+                    <div className="flex flex-wrap gap-1 mt-1.5">
+                      {ccValidation.chips.map((chip, idx) => (
+                        <span
+                          key={`cc-${chip.raw}-${idx}`}
+                          className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-mono border ${
+                            chip.valid ? 'bg-white text-slate-700 border-slate-200' : 'bg-red-50 text-red-700 border-red-300'
+                          }`}
+                        >
+                          {chip.valid ? '✓' : '✕'} {chip.raw}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-slate-600 block mb-1.5">BCC</label>
                   <Input type="text" value={composeBcc} onChange={e => setComposeBcc(e.target.value)} placeholder="bcc@example.com" className="text-sm bg-white" />
+                  {bccValidation.chips.length > 0 && (
+                    <div className="flex flex-wrap gap-1 mt-1.5">
+                      {bccValidation.chips.map((chip, idx) => (
+                        <span
+                          key={`bcc-${chip.raw}-${idx}`}
+                          className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-mono border ${
+                            chip.valid ? 'bg-white text-slate-700 border-slate-200' : 'bg-red-50 text-red-700 border-red-300'
+                          }`}
+                        >
+                          {chip.valid ? '✓' : '✕'} {chip.raw}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
             )}
@@ -1221,15 +1602,37 @@ export default function AdminMailPage() {
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-600 block mb-1.5">Message <span className="text-red-500">*</span></label>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="text-xs font-semibold text-slate-600">Message <span className="text-red-500">*</span></label>
+                <button
+                  type="button"
+                  onClick={() => setIncludeSignature((prev) => !prev)}
+                  className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-md border transition-colors cursor-pointer ${
+                    includeSignature
+                      ? 'bg-blue-50 text-blue-700 border-blue-200'
+                      : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                  }`}
+                >
+                  <Sparkles className="h-3 w-3" />
+                  {includeSignature ? 'Official EI HOUSE Signature: ON' : 'Insert Official EI HOUSE Signature'}
+                </button>
+              </div>
               <Textarea
                 required
-                rows={9}
+                rows={8}
                 value={composeBody}
                 onChange={e => setComposeBody(e.target.value)}
                 placeholder="Write your message…"
                 className="text-sm font-sans resize-y"
               />
+              {includeSignature && (
+                <div className="mt-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-600 whitespace-pre-line font-sans">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
+                    Signature Preview ({SENDER_ACCOUNTS[composeFromAccount].email})
+                  </span>
+                  {getOfficialEmailSignature(composeFromAccount).text.trim()}
+                </div>
+              )}
             </div>
 
             <div className="flex items-center justify-end gap-3 pt-2 border-t border-slate-100">
@@ -1242,7 +1645,7 @@ export default function AdminMailPage() {
               </button>
               <button
                 type="submit"
-                disabled={sendingEmail}
+                disabled={sendingEmail || hasInvalidRecipients}
                 className="h-9 px-5 rounded-lg text-sm font-semibold text-white bg-[#0B1528] hover:bg-[#1a2d4d] disabled:opacity-50 flex items-center gap-2 transition-colors cursor-pointer"
               >
                 <Send className="h-3.5 w-3.5" />
@@ -1497,7 +1900,7 @@ export default function AdminMailPage() {
                       <td className="px-3 py-2 font-bold text-slate-900">MX</td>
                       <td className="px-3 py-2 text-slate-600">@</td>
                       <td className="px-3 py-2 text-slate-600">10</td>
-                      <td className="px-3 py-2 text-blue-700">inbound.resend.com</td>
+                      <td className="px-3 py-2 text-blue-700">receive-apne1.forge.rmta.net</td>
                     </tr>
                   </tbody>
                 </table>

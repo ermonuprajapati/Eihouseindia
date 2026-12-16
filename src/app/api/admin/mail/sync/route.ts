@@ -4,6 +4,8 @@ import { getAdminDb } from '@/config/firebase-admin';
 import { db } from '@/config/firebase';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { requireEditorOrAdmin } from '@/lib/access-control';
+import { logAdminAudit } from '@/lib/email-guard';
+import { checkDistributedRateLimit } from '@/lib/rate-limit';
 import { resolveResendApiKey } from '@/lib/server-secrets';
 import type { AdminEmailMessage } from '@/types';
 
@@ -27,6 +29,19 @@ export async function POST(request: Request) {
   if (!authResult.success) {
     return authResult.response;
   }
+
+  const rate = await checkDistributedRateLimit(
+    `admin-mail-sync:${authResult.actor.uid}`,
+    20,
+    5 * 60 * 1000
+  );
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: 'Too many mail sync requests. Please wait a moment.', syncedCount: 0 },
+      { status: 429, headers: { 'Retry-After': String(rate.retryAfterSec) } }
+    );
+  }
+
   try {
     const resend = getResendClient();
     if (!resend) {
@@ -117,6 +132,15 @@ export async function POST(request: Request) {
 
         syncedCount++;
       }
+    }
+
+    if (syncedCount > 0) {
+      await logAdminAudit({
+        actorUid: authResult.actor.uid,
+        actorEmail: authResult.actor.email,
+        action: 'ADMIN_MAIL_SYNC',
+        metadata: { syncedCount, totalReceived: items.length },
+      });
     }
 
     return NextResponse.json({

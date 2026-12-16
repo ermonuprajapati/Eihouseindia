@@ -94,7 +94,10 @@ import { deleteEditorialMedia, uploadEditorialImage } from '@/modules/storage/st
 import { normalizeImageUrl } from '@/lib/image-utils';
 import {
   fetchCustomMailTemplates,
+  fetchMailDeliverability,
   normalizeReplySubject,
+  type AdminAuditLogRecord,
+  type DeliverabilityMetrics,
   type MailTemplate,
 } from '@/modules/admin/mail-service';
 import {
@@ -338,6 +341,8 @@ export default function AdminPanelPage() {
   // Datasheets state
   const [datasheetsList, setDatasheetsList] = useState<ComponentDatasheet[]>(DEFAULT_DATASHEETS);
   const [datasheetModal, setDatasheetModal] = useState<(Partial<ComponentDatasheet> & { isNew?: boolean }) | null>(null);
+  const [mailMetrics, setMailMetrics] = useState<DeliverabilityMetrics | null>(null);
+  const [recentSecurityAudits, setRecentSecurityAudits] = useState<AdminAuditLogRecord[]>([]);
 
   const loadAllAdminData = useCallback(async (showSpinner = false) => {
     if (!firebaseUser || !isEditor) return;
@@ -365,6 +370,7 @@ export default function AdminPanelPage() {
         feedbacksRes,
         customTemplatesRes,
         webinarRes,
+        deliverabilityRes,
       ] = await Promise.all([
         getAdminDashboardStats().catch(() => null),
         getPostsForAdmin().catch(() => []),
@@ -385,6 +391,7 @@ export default function AdminPanelPage() {
         getFeedbacksForAdmin().catch(() => []),
         fetchCustomMailTemplates().catch(() => []),
         isAdmin ? getWebinarConfigClient().catch(() => DEFAULT_WEBINAR_CONFIG) : Promise.resolve(DEFAULT_WEBINAR_CONFIG),
+        fetchMailDeliverability({ includeAudits: isAdmin }).catch(() => null),
       ]);
 
       setStats(statsRes);
@@ -406,6 +413,8 @@ export default function AdminPanelPage() {
       setDatasheetsList(datasheetsRes || DEFAULT_DATASHEETS);
       setFeedbacks(feedbacksRes || []);
       setCustomMailTemplates(customTemplatesRes || []);
+      setMailMetrics(deliverabilityRes?.metrics || null);
+      setRecentSecurityAudits(deliverabilityRes?.recentAudits || []);
 
       if (typeof window !== 'undefined') {
         const params = new URLSearchParams(window.location.search);
@@ -1416,6 +1425,100 @@ export default function AdminPanelPage() {
                           <ArrowRight className="h-5 w-5" />
                         </div>
                       </button>
+                    </div>
+
+                    {/* Security & Mail Health Status Widget */}
+                    <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex items-center gap-2.5">
+                          <div className="h-9 w-9 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center">
+                            <ShieldCheck className="h-5 w-5 text-emerald-700" />
+                          </div>
+                          <div>
+                            <h2 className="font-display text-base font-bold text-[#0B1528]">
+                              Security &amp; Mail Health Status
+                            </h2>
+                            <p className="text-xs text-slate-500">
+                              Real-time zero-trust protections, email deliverability guard, and audit telemetry.
+                            </p>
+                          </div>
+                        </div>
+                        <Button asChild variant="outline" size="sm" className="text-xs">
+                          <Link href="/admin/mail">
+                            Open Mail Suite
+                            <ArrowRight className="h-3.5 w-3.5 ml-1.5" />
+                          </Link>
+                        </Button>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div className="rounded-lg border border-emerald-200 bg-emerald-50/50 px-3.5 py-2.5 flex items-center justify-between">
+                          <div>
+                            <p className="text-xs font-bold text-emerald-900">Zero-Trust Token Auth</p>
+                            <p className="text-[11px] text-emerald-700">Verified Bearer + Role Claims</p>
+                          </div>
+                          <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                            Active
+                          </span>
+                        </div>
+                        <div className="rounded-lg border border-blue-200 bg-blue-50/50 px-3.5 py-2.5 flex items-center justify-between">
+                          <div>
+                            <p className="text-xs font-bold text-blue-900">Suppression Shield Active</p>
+                            <p className="text-[11px] text-blue-700">
+                              {mailMetrics
+                                ? `${mailMetrics.suppressedCount} suppressed · ${mailMetrics.deliveredRate}% delivered`
+                                : 'Pre-send bounce guard'}
+                            </p>
+                          </div>
+                          <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-200">
+                            Guarded
+                          </span>
+                        </div>
+                        <div className="rounded-lg border border-indigo-200 bg-indigo-50/50 px-3.5 py-2.5 flex items-center justify-between">
+                          <div>
+                            <p className="text-xs font-bold text-indigo-900">Webhook Signature Guard</p>
+                            <p className="text-[11px] text-indigo-700">Svix HMAC + Bounce Tracking</p>
+                          </div>
+                          <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200">
+                            Enforced
+                          </span>
+                        </div>
+                      </div>
+
+                      {isAdmin && (
+                        <div className="pt-2 border-t border-slate-100">
+                          <div className="flex items-center justify-between mb-2">
+                            <p className="text-xs font-bold text-slate-700">Recent Admin Security Audit Activity</p>
+                            <span className="text-[11px] text-slate-400 font-mono">adminAuditLogs</span>
+                          </div>
+                          {recentSecurityAudits.length === 0 ? (
+                            <p className="text-xs text-slate-400 py-2">
+                              No security audit events recorded yet. Admin mail dispatches, role updates, and credential actions appear here.
+                            </p>
+                          ) : (
+                            <div className="divide-y divide-slate-100 rounded-lg border border-slate-200 overflow-hidden">
+                              {recentSecurityAudits.map((audit) => (
+                                <div key={audit.id} className="px-3 py-2 bg-slate-50/50 flex items-center justify-between gap-3 text-xs">
+                                  <div className="min-w-0 flex items-center gap-2">
+                                    <span className="shrink-0 font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-800">
+                                      {audit.action}
+                                    </span>
+                                    <span className="truncate text-slate-700 font-medium">
+                                      {audit.target || '—'}
+                                    </span>
+                                    <span className="hidden sm:inline text-[11px] text-slate-400 truncate">
+                                      by {audit.actorEmail || audit.actorUid}
+                                    </span>
+                                  </div>
+                                  <span className="shrink-0 text-[11px] text-slate-400 tabular-nums">
+                                    {audit.createdAt ? format(new Date(audit.createdAt), 'MMM d, HH:mm') : ''}
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </div>
 
                     <div className="space-y-3">

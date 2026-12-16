@@ -88,6 +88,146 @@ export interface MailTemplate {
 
 const CUSTOM_TEMPLATES_STORAGE_KEY = 'ei_admin_custom_mail_templates';
 
+export interface DeliverabilityMetrics {
+  totalSent: number;
+  delivered: number;
+  opened: number;
+  bounced: number;
+  complained: number;
+  suppressedCount: number;
+  deliveredRate: number;
+}
+
+export interface SuppressedRecipientRecord {
+  email: string;
+  reason: 'bounced' | 'complained' | string;
+  bounceReason?: string;
+  updatedAt?: string;
+}
+
+export interface RecipientValidationChip {
+  raw: string;
+  email: string;
+  valid: boolean;
+}
+
+const SIMPLE_EMAIL_REGEX = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/;
+
+export function validateEmailRecipientsInput(raw: string): {
+  chips: RecipientValidationChip[];
+  hasInvalid: boolean;
+  validEmails: string[];
+} {
+  const parts = String(raw || '')
+    .split(',')
+    .map((p) => p.trim())
+    .filter(Boolean);
+  const chips: RecipientValidationChip[] = parts.map((part) => {
+    const match = /<([^<>]+)>/.exec(part);
+    const extracted = (match ? match[1] : part).trim().toLowerCase();
+    const valid = !/[\r\n]/.test(part) && SIMPLE_EMAIL_REGEX.test(extracted);
+    return { raw: part, email: extracted, valid };
+  });
+  return {
+    chips,
+    hasInvalid: chips.some((c) => !c.valid),
+    validEmails: chips.filter((c) => c.valid).map((c) => c.email),
+  };
+}
+
+export function getOfficialEmailSignature(account: SenderAccountType): {
+  text: string;
+  html: string;
+} {
+  const sender = SENDER_ACCOUNTS[account] || SENDER_ACCOUNTS.info;
+  if (account === 'founder') {
+    return {
+      text: `\n--\nEr. Monu Prajapati\nFounder & Proprietor | Engineering Innovation House (EI HOUSE INDIA)\nEmail: founder@eihouseindia.in | Web: https://eihouseindia.in`,
+      html: `<div style="margin-top:24px;padding-top:14px;border-top:1px solid #e2e8f0;font-size:12.5px;line-height:1.55;color:#334155;">
+        <strong style="color:#0b1528;">Er. Monu Prajapati</strong><br/>
+        Founder &amp; Proprietor &bull; <strong>Engineering Innovation House | eihouseindia.in</strong><br/>
+        <span style="color:#64748b;">Direct: <a href="mailto:founder@eihouseindia.in" style="color:#1d4ed8;text-decoration:none;">founder@eihouseindia.in</a> &bull; <a href="https://eihouseindia.in" style="color:#1d4ed8;text-decoration:none;">https://eihouseindia.in</a></span>
+      </div>`,
+    };
+  }
+  if (account === 'admin') {
+    return {
+      text: `\n--\nEI HOUSE Admin & Billing Operations\nEngineering Innovation House | eihouseindia.in\nEmail: admin@eihouseindia.in`,
+      html: `<div style="margin-top:24px;padding-top:14px;border-top:1px solid #e2e8f0;font-size:12.5px;line-height:1.55;color:#334155;">
+        <strong style="color:#0b1528;">EI HOUSE Admin &amp; Billing Operations</strong><br/>
+        <strong>Engineering Innovation House | eihouseindia.in</strong><br/>
+        <span style="color:#64748b;">Billing Desk: <a href="mailto:admin@eihouseindia.in" style="color:#1d4ed8;text-decoration:none;">admin@eihouseindia.in</a> &bull; <a href="https://eihouseindia.in" style="color:#1d4ed8;text-decoration:none;">https://eihouseindia.in</a></span>
+      </div>`,
+    };
+  }
+  return {
+    text: `\n--\n${sender.name} Support & Editorial Team\nEngineering Innovation House | eihouseindia.in\nEmail: info@eihouseindia.in`,
+    html: `<div style="margin-top:24px;padding-top:14px;border-top:1px solid #e2e8f0;font-size:12.5px;line-height:1.55;color:#334155;">
+      <strong style="color:#0b1528;">${sender.name} &mdash; Support &amp; Editorial</strong><br/>
+      <strong>Engineering Innovation House | eihouseindia.in</strong><br/>
+      <span style="color:#64748b;">Official Desk: <a href="mailto:info@eihouseindia.in" style="color:#1d4ed8;text-decoration:none;">info@eihouseindia.in</a> &bull; <a href="https://eihouseindia.in" style="color:#1d4ed8;text-decoration:none;">https://eihouseindia.in</a></span>
+    </div>`,
+  };
+}
+
+export interface AdminAuditLogRecord {
+  id: string;
+  actorUid: string;
+  actorEmail: string;
+  action: string;
+  target?: string;
+  createdAt: string;
+}
+
+export async function fetchMailDeliverability(options?: {
+  includeAudits?: boolean;
+}): Promise<{
+  metrics: DeliverabilityMetrics;
+  suppressions: SuppressedRecipientRecord[];
+  recentAudits: AdminAuditLogRecord[];
+}> {
+  const headers = await getAdminAuthHeaders();
+  const qs = options?.includeAudits ? '?includeAudits=1' : '';
+  const res = await fetch(`/api/admin/mail/suppressions${qs}`, { headers, cache: 'no-store' });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.error || 'Failed to load deliverability telemetry');
+  }
+  return {
+    metrics: data.metrics || {
+      totalSent: 0,
+      delivered: 0,
+      opened: 0,
+      bounced: 0,
+      complained: 0,
+      suppressedCount: 0,
+      deliveredRate: 0,
+    },
+    suppressions: Array.isArray(data.suppressions) ? data.suppressions : [],
+    recentAudits: Array.isArray(data.recentAudits) ? data.recentAudits : [],
+  };
+}
+
+export async function unsuppressEmailAddress(email: string): Promise<{
+  removed: boolean;
+  email: string;
+  message: string;
+}> {
+  const headers = await getAdminAuthHeaders({ 'Content-Type': 'application/json' });
+  const res = await fetch(
+    `/api/admin/mail/suppressions?email=${encodeURIComponent(email)}`,
+    {
+      method: 'DELETE',
+      headers,
+    }
+  );
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.error || 'Failed to restore suppressed address');
+  }
+  return data;
+}
+
 /**
  * Normalizes an incoming email or inquiry subject into a single `Re: <subject>` reply line
  * without duplicating existing `Re:` / `RE:` / `re:` prefixes.

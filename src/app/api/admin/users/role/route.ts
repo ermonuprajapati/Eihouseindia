@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { FieldValue } from 'firebase-admin/firestore';
 import { getAdminAuth, getAdminDb } from '@/config/firebase-admin';
+import { logAdminAudit } from '@/lib/email-guard';
+import { checkDistributedRateLimit } from '@/lib/rate-limit';
 import { getBootstrapAdminEmail } from '@/lib/server-secrets';
 
 const updateRoleSchema = z.object({
@@ -36,6 +38,18 @@ export async function POST(request: Request) {
 
     if (!isAdmin) {
       return NextResponse.json({ error: 'Forbidden: Admin role required' }, { status: 403 });
+    }
+
+    const rate = await checkDistributedRateLimit(
+      `admin-user-role:${decoded.uid}`,
+      30,
+      10 * 60 * 1000
+    );
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { error: 'Too many role modification requests. Please wait and try again.' },
+        { status: 429, headers: { 'Retry-After': String(rate.retryAfterSec) } }
+      );
     }
 
     const body = await request.json();
@@ -92,6 +106,13 @@ export async function POST(request: Request) {
     });
 
     await batch.commit();
+    await logAdminAudit({
+      actorUid: decoded.uid,
+      actorEmail: decoded.email || '',
+      action: 'ASSIGN_USER_ROLE',
+      target: targetUid,
+      metadata: { role, status },
+    });
     return NextResponse.json({ ok: true, targetUid, role, status });
   } catch (error) {
     return NextResponse.json(
