@@ -6,7 +6,10 @@ import type { Timestamp } from 'firebase/firestore';
 import { SITE_CONFIG } from '@/config/site';
 import { mapAuthError } from '@/lib/auth-errors';
 import { isPhoneIdentifier, normalizePhoneNumber } from '@/lib/phone';
-import { sanitizeRedirectPath } from '@/lib/redirect';
+import {
+  getSafeReferrerReturnUrl,
+  sanitizeReturnUrl,
+} from '@/lib/redirect';
 import type { UserProfile, UserRole } from '@/types';
 
 const AUTH_REDIRECT_FLAG_KEY = 'firebase_auth_redirect';
@@ -21,11 +24,28 @@ const POPUP_FALLBACK_CODES = new Set([
 
 let pendingRedirectResultPromise: Promise<import('firebase/auth').UserCredential | null> | null = null;
 
+export function captureReturnUrl(explicitPath?: string | null): string {
+  if (typeof window === 'undefined') return '';
+  try {
+    const candidate =
+      explicitPath !== undefined
+        ? explicitPath
+        : `${window.location.pathname}${window.location.search}`;
+    const safeTarget = sanitizeReturnUrl(candidate, '');
+    if (safeTarget) {
+      sessionStorage.setItem(AUTH_REDIRECT_TARGET_KEY, safeTarget);
+    }
+    return safeTarget;
+  } catch {
+    return '';
+  }
+}
+
 function persistSafeRedirectTarget(): void {
   if (typeof window === 'undefined') return;
   try {
     const raw = new URLSearchParams(window.location.search).get('redirect');
-    const safeTarget = sanitizeRedirectPath(raw, '');
+    const safeTarget = sanitizeReturnUrl(raw, '');
     if (safeTarget) {
       sessionStorage.setItem(AUTH_REDIRECT_TARGET_KEY, safeTarget);
     }
@@ -37,16 +57,20 @@ function persistSafeRedirectTarget(): void {
 export function getStoredRedirectTarget(fallback = '/dashboard'): string {
   if (typeof window === 'undefined') return fallback;
   try {
-    const urlTarget = sanitizeRedirectPath(
-      new URLSearchParams(window.location.search).get('redirect'),
-      ''
-    );
+    const rawQuery = new URLSearchParams(window.location.search).get('redirect');
+    const urlTarget = sanitizeReturnUrl(rawQuery, '');
     if (urlTarget) return urlTarget;
-    const storedTarget = sanitizeRedirectPath(
+    // If an explicit (possibly unsafe) redirect query param was supplied, honor fallback directly
+    if (rawQuery && rawQuery.trim().length > 0) {
+      return fallback;
+    }
+    const storedTarget = sanitizeReturnUrl(
       sessionStorage.getItem(AUTH_REDIRECT_TARGET_KEY),
       ''
     );
-    return storedTarget || fallback;
+    if (storedTarget) return storedTarget;
+    const referrerTarget = getSafeReferrerReturnUrl();
+    return referrerTarget || fallback;
   } catch {
     return fallback;
   }
@@ -781,6 +805,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logout = useCallback(async () => {
     const { auth, firebaseAuth } = await loadFirebaseDeps();
     clearCachedProfile(firebaseUser?.uid);
+    clearStoredRedirectTarget();
     await firebaseAuth.signOut(auth);
     setProfile(null);
   }, [firebaseUser?.uid]);

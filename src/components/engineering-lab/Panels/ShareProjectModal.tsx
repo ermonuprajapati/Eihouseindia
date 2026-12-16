@@ -19,6 +19,8 @@ interface ShareProjectModalProps {
   onClose: () => void;
   project: EngineeringProject;
   onProjectSavedToCloud?: (updatedProject: EngineeringProject) => void;
+  isAuthenticated?: boolean;
+  onRequireAuth?: (actionLabel: string) => void;
 }
 
 export function ShareProjectModal({
@@ -26,6 +28,8 @@ export function ShareProjectModal({
   onClose,
   project,
   onProjectSavedToCloud,
+  isAuthenticated = true,
+  onRequireAuth,
 }: ShareProjectModalProps) {
   const [activeTab, setActiveTab] = useState<'share' | 'publish' | 'embed'>('share');
   const [copiedLink, setCopiedLink] = useState(false);
@@ -62,6 +66,11 @@ export function ShareProjectModal({
   };
 
   const handlePublishToCommunity = async () => {
+    if (!isAuthenticated && onRequireAuth) {
+      onClose();
+      onRequireAuth('publish your project to the Community Hub');
+      return;
+    }
     setIsPublishing(true);
     try {
       const tagsArray = publishTags

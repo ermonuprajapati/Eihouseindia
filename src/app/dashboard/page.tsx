@@ -113,7 +113,7 @@ export default function AuthorDashboardPage() {
 
   useEffect(() => {
     if (!authLoading && !firebaseUser) {
-      router.replace('/auth/login');
+      router.replace('/auth/login?redirect=%2Fdashboard');
     }
   }, [authLoading, firebaseUser, router]);
 

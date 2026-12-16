@@ -514,7 +514,7 @@ export default function AdminPanelPage() {
 
   useEffect(() => {
     if (!authLoading && !firebaseUser) {
-      router.replace('/auth/login');
+      router.replace('/auth/login?redirect=%2Fadmin');
     }
   }, [authLoading, firebaseUser, router]);
 

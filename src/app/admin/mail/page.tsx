@@ -258,7 +258,7 @@ export default function AdminMailPage() {
   };
 
   useEffect(() => {
-    if (!authLoading && !firebaseUser) router.replace('/auth/login');
+    if (!authLoading && !firebaseUser) router.replace('/auth/login?redirect=%2Fadmin%2Fmail');
     if (firebaseUser && isEditor) void loadData(false, true);
   }, [firebaseUser, isEditor, authLoading, router, loadData]);
 

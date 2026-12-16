@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/modules/auth/auth-context';
+import { buildAuthHref, sanitizeReturnUrl } from '@/lib/redirect';
 
 export default function ForgotPasswordPage() {
   const router = useRouter();
@@ -25,12 +26,16 @@ export default function ForgotPasswordPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [cooldown, setCooldown] = useState(0);
+  const [redirectPath, setRedirectPath] = useState('');
   const [doneMessage, setDoneMessage] = useState('Your password has been updated. You can now sign in with your mobile number or email.');
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const prefill = new URLSearchParams(window.location.search).get('identifier');
+      const params = new URLSearchParams(window.location.search);
+      const prefill = params.get('identifier');
       if (prefill) setIdentifier(prefill);
+      const safeRed = sanitizeReturnUrl(params.get('redirect'), '');
+      if (safeRed) setRedirectPath(safeRed);
     }
   }, []);
 
@@ -363,7 +368,13 @@ export default function ForgotPasswordPage() {
                 type="button"
                 variant="primary"
                 className="w-full h-10 font-semibold"
-                onClick={() => router.push(`/auth/login?identifier=${encodeURIComponent(identifier)}`)}
+                onClick={() =>
+                  router.push(
+                    `/auth/login?identifier=${encodeURIComponent(identifier)}${
+                      redirectPath ? `&redirect=${encodeURIComponent(redirectPath)}` : ''
+                    }`
+                  )
+                }
               >
                 Go to Sign In
               </Button>
@@ -372,7 +383,7 @@ export default function ForgotPasswordPage() {
 
           <p className="text-center text-sm text-slate-600">
             Remembered your password?{' '}
-            <Link href="/auth/login" className="font-medium text-[#1D4ED8] hover:underline">
+            <Link href={buildAuthHref('/auth/login', redirectPath)} className="font-medium text-[#1D4ED8] hover:underline">
               Sign In
             </Link>
           </p>

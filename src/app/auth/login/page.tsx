@@ -17,7 +17,7 @@ import {
   useAuth,
 } from '@/modules/auth/auth-context';
 import { mapAuthError } from '@/lib/auth-errors';
-import { sanitizeRedirectPath } from '@/lib/redirect';
+import { buildAuthHref, sanitizeReturnUrl } from '@/lib/redirect';
 import { GoogleIcon } from '@/components/icons/GoogleIcon';
 
 function getSafeRedirectPath(): string {
@@ -42,7 +42,7 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const safeRed = sanitizeRedirectPath(
+      const safeRed = sanitizeReturnUrl(
         getStoredRedirectTarget(''),
         ''
       );
@@ -78,7 +78,9 @@ export default function LoginPage() {
     try {
       await loginWithEmail(identifier, password);
       toast.success('Signed in to EIHOUSE INDIA.');
-      router.push(getSafeRedirectPath());
+      const target = getSafeRedirectPath();
+      clearStoredRedirectTarget();
+      router.push(target);
     } catch (error) {
       toast.error(mapAuthError(error));
     } finally {
@@ -158,7 +160,7 @@ export default function LoginPage() {
                   Password
                 </Label>
                 <Link
-                  href="/auth/forgot-password"
+                  href={buildAuthHref('/auth/forgot-password', redirectPath)}
                   className="text-xs font-medium text-[#1D4ED8] hover:underline"
                 >
                   Forgot password?

@@ -27,7 +27,8 @@ import {
   Calendar,
   LucideIcon,
 } from 'lucide-react';
-import { useAuth } from '@/modules/auth/auth-context';
+import { captureReturnUrl, useAuth } from '@/modules/auth/auth-context';
+import { buildAuthHref, sanitizeReturnUrl } from '@/lib/redirect';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -135,6 +136,19 @@ export function SiteHeader() {
   const headerRef = useRef<HTMLElement | null>(null);
   const pathname = usePathname();
   const router = useRouter();
+  const [currentSearch, setCurrentSearch] = useState('');
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const syncSearch = () => setCurrentSearch(window.location.search || '');
+    syncSearch();
+    window.addEventListener('popstate', syncSearch);
+    return () => window.removeEventListener('popstate', syncSearch);
+  }, [pathname]);
+
+  const currentReturnUrl = sanitizeReturnUrl(`${pathname || '/'}${currentSearch}`, '');
+  const loginHref = buildAuthHref('/auth/login', currentReturnUrl);
+  const registerHref = buildAuthHref('/auth/register', currentReturnUrl);
 
   // Handle logout
   const handleLogout = async () => {
@@ -545,10 +559,10 @@ export function SiteHeader() {
               ) : (
                 <div className="flex items-center gap-1.5 shrink-0 whitespace-nowrap">
                   <Button asChild variant="ghost" size="sm" className="h-8 px-2.5 text-xs font-semibold text-slate-700 hover:text-slate-900 shrink-0">
-                    <Link href="/auth/login" rel="nofollow">Sign In</Link>
+                    <Link href={loginHref} rel="nofollow" onClick={() => captureReturnUrl()}>Sign In</Link>
                   </Button>
                   <Button asChild size="sm" className="h-8 px-3 text-xs bg-[#172D4D] hover:bg-[#0B1528] text-white font-semibold shrink-0">
-                    <Link href="/auth/register" rel="nofollow">Join</Link>
+                    <Link href={registerHref} rel="nofollow" onClick={() => captureReturnUrl()}>Join</Link>
                   </Button>
                 </div>
               )}
@@ -771,12 +785,26 @@ export function SiteHeader() {
                 ) : (
                   <div className="grid grid-cols-2 gap-2 pt-1">
                     <Button asChild variant="outline" className="text-xs h-9 font-semibold text-slate-800">
-                      <Link href="/auth/login" rel="nofollow" onClick={() => setMobileOpen(false)}>
+                      <Link
+                        href={loginHref}
+                        rel="nofollow"
+                        onClick={() => {
+                          captureReturnUrl();
+                          setMobileOpen(false);
+                        }}
+                      >
                         Sign In
                       </Link>
                     </Button>
                     <Button asChild className="text-xs h-9 bg-[#172D4D] hover:bg-[#0B1528] text-white font-semibold">
-                      <Link href="/auth/register" rel="nofollow" onClick={() => setMobileOpen(false)}>
+                      <Link
+                        href={registerHref}
+                        rel="nofollow"
+                        onClick={() => {
+                          captureReturnUrl();
+                          setMobileOpen(false);
+                        }}
+                      >
                         Join
                       </Link>
                     </Button>

@@ -238,7 +238,7 @@ export default async function CommunityPage() {
           </Link>
         </Button>
         <Button asChild variant="outline" size="lg" className="border-slate-300 hover:bg-slate-50">
-          <Link href="/auth/register" rel="nofollow">Create Free Developer Profile</Link>
+          <Link href="/auth/register?redirect=%2Fcommunity" rel="nofollow">Create Free Developer Profile</Link>
         </Button>
         <Button asChild variant="ghost" size="lg" className="text-slate-700 hover:text-[#0B1528]">
           <a href="#discussions">Browse Active Discussions →</a>

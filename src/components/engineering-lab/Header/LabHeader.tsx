@@ -31,6 +31,7 @@ import {
   Sparkles,
   FileJson,
   FileCode2,
+  Lock,
 } from 'lucide-react';
 import { WorkspaceMode } from '@/modules/engineering-lab/types';
 import { VIRTUAL_LAB_NAV_ITEMS } from '@/modules/engineering-lab/navigation-config';
@@ -79,6 +80,8 @@ interface LabHeaderProps {
   isInspectorOpen?: boolean;
   onToggleInspector?: () => void;
   onResetLayout?: () => void;
+  isAuthenticated?: boolean;
+  onRequireAuth?: (actionLabel?: string) => void;
 }
 
 export function LabHeader({
@@ -108,6 +111,8 @@ export function LabHeader({
   isInspectorOpen,
   onToggleInspector,
   onResetLayout,
+  isAuthenticated = true,
+  onRequireAuth,
 }: LabHeaderProps) {
   const [showExportMenu, setShowExportMenu] = useState(false);
   const [showNewMenu, setShowNewMenu] = useState(false);
@@ -153,13 +158,8 @@ export function LabHeader({
       <header className="w-full max-w-[100vw] flex items-center justify-between gap-1.5 px-2 h-11 box-border bg-[#0B1528] text-white border-b border-slate-800 select-none z-50 shrink-0 relative">
       {/* Zone A: Left Brand & Project (Compact shrink-0, max ~185px on < 1480px) */}
       <div className="shrink-0 flex items-center gap-1.5 sm:gap-2 min-w-0">
-        <a
+        <Link
           href="/"
-          onClick={(e) => {
-            if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-            e.preventDefault();
-            window.location.href = '/';
-          }}
           className="flex items-center gap-1.5 group text-slate-300 hover:text-white transition-colors pr-1.5 sm:pr-2 border-r border-slate-700/60 shrink-0 cursor-pointer"
           title="Back to EI House Home"
         >
@@ -175,7 +175,7 @@ export function LabHeader({
               <span className="text-[9px] text-emerald-400 tracking-wider uppercase font-mono">ENG LAB</span>
             </div>
           </div>
-        </a>
+        </Link>
 
         {/* Project Title Input & Save State Badge */}
         <div className="flex items-center gap-1 sm:gap-1.5 min-w-0">
@@ -484,7 +484,13 @@ export function LabHeader({
 
         {/* Open File / Load Project Button */}
         <button
-          onClick={() => fileInputRef.current?.click()}
+          onClick={() => {
+            if (!isAuthenticated && onRequireAuth) {
+              onRequireAuth('import a project file');
+              return;
+            }
+            fileInputRef.current?.click();
+          }}
           className="w-6 h-6 hidden sm:flex items-center justify-center bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white rounded border border-slate-700/80 transition-colors shrink-0"
           title="Import Project (.eihouse.json / .json)"
         >
@@ -544,8 +550,12 @@ export function LabHeader({
 
               <button
                 onClick={() => {
-                  fileInputRef.current?.click();
                   setShowExportMenu(false);
+                  if (!isAuthenticated && onRequireAuth) {
+                    onRequireAuth('import a project file');
+                    return;
+                  }
+                  fileInputRef.current?.click();
                 }}
                 className="w-full px-2.5 py-2 text-left text-emerald-400 hover:bg-emerald-950/60 hover:text-emerald-300 rounded-lg flex items-center justify-between gap-3 group transition-colors border border-emerald-500/25 my-1"
               >
@@ -851,6 +861,28 @@ export function LabHeader({
             <Share2 className="w-3.5 h-3.5 shrink-0" />
             <span className="hidden sm:inline">Share</span>
           </button>
+        )}
+
+        {/* Guest Preview Mode Badge & Direct Sign-In Trigger */}
+        {!isAuthenticated && onRequireAuth && (
+          <div className="flex items-center gap-1 shrink-0 whitespace-nowrap">
+            <span
+              className="hidden 2xl:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-[10px] font-semibold text-amber-300"
+              title="Guest Preview Mode: explore & simulate circuits freely; sign in to edit or save."
+            >
+              Guest Preview Mode
+            </span>
+            <button
+              type="button"
+              onClick={() => onRequireAuth('edit, wire, and save circuits')}
+              className="px-2 py-1 bg-[#1D4ED8] hover:bg-[#1E40AF] text-white rounded font-semibold text-[11px] flex items-center gap-1 shadow-sm border border-blue-400/30 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              title="Sign in to unlock editing, wiring, firmware flashing, and project saving"
+            >
+              <Lock className="w-3 h-3 shrink-0" />
+              <span className="hidden sm:inline">Sign In to Save &amp; Edit</span>
+              <span className="sm:hidden">Sign In</span>
+            </button>
+          </div>
         )}
       </div>
     </header>

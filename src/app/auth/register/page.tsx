@@ -26,6 +26,7 @@ import {
 } from '@/modules/auth/auth-context';
 import { mapAuthError } from '@/lib/auth-errors';
 import { normalizePhoneNumber } from '@/lib/phone';
+import { buildAuthHref, sanitizeReturnUrl } from '@/lib/redirect';
 import { GoogleIcon } from '@/components/icons/GoogleIcon';
 
 function getSafeRedirectPath(): string {
@@ -51,8 +52,8 @@ export default function RegisterPage() {
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const red = new URLSearchParams(window.location.search).get('redirect');
-      if (red) setRedirectPath(red);
+      const safeRed = sanitizeReturnUrl(getStoredRedirectTarget(''), '');
+      if (safeRed) setRedirectPath(safeRed);
     }
   }, []);
 
@@ -99,7 +100,9 @@ export default function RegisterPage() {
         password,
       });
       toast.success('Account created! Please check your email inbox to verify your account.');
-      router.push(getSafeRedirectPath());
+      const target = getSafeRedirectPath();
+      clearStoredRedirectTarget();
+      router.push(target);
     } catch (error) {
       const code = (error as { code?: string })?.code || '';
       const msg = error instanceof Error ? error.message : String(error);
@@ -270,7 +273,7 @@ export default function RegisterPage() {
           <p className="text-center text-sm text-slate-600">
             Already registered?{' '}
             <Link
-              href={redirectPath ? `/auth/login?redirect=${encodeURIComponent(redirectPath)}` : '/auth/login'}
+              href={buildAuthHref('/auth/login', redirectPath)}
               className="font-medium text-[#1D4ED8] hover:underline"
             >
               Sign In
