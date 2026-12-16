@@ -87,16 +87,22 @@ service cloud.firestore {
     match /users/{userId} {
       allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
       allow list: if isAdmin();
-      allow create: if isSignedIn()
-        && isValidId(userId)
-        && isOwner(userId)
-        && isValidUser(incoming())
-        && incoming().uid == request.auth.uid
-        && incoming().role == 'USER';
+      // Provisioned strictly via server Admin SDK transaction (/api/auth/register-profile, incoming().role == 'USER')
+      allow create: if false;
       allow update: if isSignedIn()
+        && isActiveUser()
         && isValidId(userId)
         && (
-          (isOwner(userId) && incoming().uid == existing().uid && incoming().role == existing().role) ||
+          (
+            isOwner(userId)
+            && incoming().uid == existing().uid
+            && incoming().role == existing().role
+            && incoming().status == existing().status
+            && incoming().email == existing().email
+            && incoming().get('phone', '') == existing().get('phone', '')
+            && incoming().get('phoneNormalized', '') == existing().get('phoneNormalized', '')
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'username', 'avatar', 'bio', 'website', 'updatedAt'])
+          ) ||
           isAdmin()
         );
       allow delete: if isAdmin() && isValidId(userId);
@@ -106,18 +112,30 @@ service cloud.firestore {
     match /publicProfiles/{userId} {
       allow get: if isValidId(userId);
       allow list: if true;
-      allow create: if isSignedIn()
-        && isValidId(userId)
-        && isOwner(userId)
-        && isValidPublicProfile(incoming())
-        && incoming().uid == request.auth.uid;
+      allow create: if false;
       allow update: if isSignedIn()
+        && isActiveUser()
         && isValidId(userId)
         && (
-          (isOwner(userId) && incoming().uid == existing().uid) ||
+          (
+            isOwner(userId)
+            && incoming().uid == existing().uid
+            && incoming().role == existing().role
+            && incoming().status == existing().status
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'username', 'avatar', 'bio', 'website', 'updatedAt'])
+          ) ||
           isAdmin()
         );
       allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // 2a. Server-Only Identity Uniqueness Indexes (Admin SDK Only)
+    match /phoneIndex/{phoneKey} {
+      allow read, write: if false;
+    }
+
+    match /emailIndex/{emailKey} {
+      allow read, write: if false;
     }
 
     // 3. Role Marker Collections

@@ -20,11 +20,48 @@ export function hashOtp(otp: string, email: string): string {
     .digest('hex');
 }
 
+function getCanonicalIndexSecret(): string {
+  return (
+    process.env.AUTH_INDEX_HMAC_SECRET ||
+    process.env.OTP_HMAC_SECRET ||
+    process.env.INTERNAL_TEST_SECRET ||
+    'eihouseindia-canonical-identity-index-v1'
+  ).trim();
+}
+
 export function hashEmailKey(email: string): string {
   return crypto
-    .createHash('sha256')
-    .update(email.trim().toLowerCase())
+    .createHmac('sha256', getCanonicalIndexSecret())
+    .update(`email:${email.trim().toLowerCase()}`)
     .digest('hex');
+}
+
+export function hashPhoneKey(normalizedPhone: string): string {
+  return crypto
+    .createHmac('sha256', getCanonicalIndexSecret())
+    .update(`phone:${normalizedPhone.trim()}`)
+    .digest('hex');
+}
+
+export function deriveSafeUsernameServer(raw: string, uid: string): string {
+  const cleaned = raw
+    .toLowerCase()
+    .replace(/[^a-z0-9_]/g, '_')
+    .replace(/_+/g, '_')
+    .replace(/^_|_$/g, '');
+  if (cleaned.length >= 3) {
+    return cleaned.slice(0, 24);
+  }
+  const cleanUid = uid.toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 8) || 'user';
+  return `eng_${cleanUid}`.slice(0, 24);
+}
+
+export function getIdentityToolkitApiKey(): string {
+  return (
+    process.env.FIREBASE_WEB_API_KEY ||
+    process.env.NEXT_PUBLIC_FIREBASE_API_KEY ||
+    'AIzaSyC2lJt0ATzGnHhA8mPk1Y_sBs6Zob2EsNY'
+  ).trim();
 }
 
 export function maskEmail(email: string): string {
@@ -65,6 +102,21 @@ export async function resolveEmailFromIdentifier(
   const phone = normalizePhoneNumber(identifier);
   if (!phone.valid) {
     return { error: phone.error || 'Please enter a valid mobile number.', status: 400 };
+  }
+
+  const phoneKey = hashPhoneKey(phone.normalized);
+  const phoneIndexSnap = await adminDb.collection('phoneIndex').doc(phoneKey).get();
+  if (phoneIndexSnap.exists) {
+    const indexData = phoneIndexSnap.data();
+    const indexedEmail = typeof indexData?.email === 'string' ? indexData.email.trim().toLowerCase() : '';
+    const indexedUid = typeof indexData?.uid === 'string' ? indexData.uid : '';
+    if (indexedEmail && indexedUid) {
+      const userSnap = await adminDb.collection('users').doc(indexedUid).get();
+      const userDisplayName = userSnap.exists
+        ? String(userSnap.data()?.displayName || indexedEmail.split('@')[0])
+        : indexedEmail.split('@')[0];
+      return { email: indexedEmail, displayName: userDisplayName };
+    }
   }
 
   let snap = await adminDb

@@ -45,6 +45,8 @@ function LoginPageContent() {
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [googleAuthError, setGoogleAuthError] = useState<string | null>(null);
+  const [googleUnregistered, setGoogleUnregistered] = useState(false);
+  const [googleUnregisteredEmail, setGoogleUnregisteredEmail] = useState('');
   const hasRedirectedRef = useRef(false);
   const resolvedTargetRef = useRef<string | null>(
     hasUnsafeExplicitQuery ? '/' : linkReturnPath || null
@@ -126,6 +128,8 @@ function LoginPageContent() {
   const handleGoogle = async (mode: 'popup' | 'redirect' = 'popup') => {
     setSubmitting(true);
     setGoogleAuthError(null);
+    setGoogleUnregistered(false);
+    setGoogleUnregisteredEmail('');
     clearRedirectError?.();
     try {
       const outcome = await loginWithGoogle({ mode });
@@ -135,13 +139,27 @@ function LoginPageContent() {
       toast.success('Signed in with Google.');
       commitPostAuthRedirect('push');
     } catch (error) {
+      const codedErr = error as { code?: string; email?: string };
+      const code = codedErr?.code || '';
       const msg = mapAuthError(error);
+      const isNotRegistered =
+        code === 'auth/account-not-registered' ||
+        msg.toLowerCase().includes('create an account');
+      setGoogleUnregistered(isNotRegistered);
+      setGoogleUnregisteredEmail(isNotRegistered && codedErr?.email ? codedErr.email : '');
       setGoogleAuthError(msg);
       toast.error(msg);
     } finally {
       setSubmitting(false);
     }
   };
+
+  const registerFromGoogleHref = (() => {
+    const base = buildAuthHref('/auth/register', linkReturnPath);
+    if (!googleUnregisteredEmail) return base;
+    const joiner = base.includes('?') ? '&' : '?';
+    return `${base}${joiner}email=${encodeURIComponent(googleUnregisteredEmail)}`;
+  })();
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAFBFD]">
@@ -245,14 +263,28 @@ function LoginPageContent() {
                 <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-red-600" />
                 <span>{googleAuthError}</span>
               </div>
-              <button
-                type="button"
-                onClick={() => void handleGoogle('redirect')}
-                disabled={submitting}
-                className="font-semibold text-[#1D4ED8] hover:underline cursor-pointer"
-              >
-                Try Google Sign-In via full-page redirect instead
-              </button>
+              {googleUnregistered ? (
+                <div className="space-y-1">
+                  <p className="font-medium text-red-900">
+                    No account found. Create an account with your Mobile Number &amp; Email first.
+                  </p>
+                  <Link
+                    href={registerFromGoogleHref}
+                    className="inline-block font-semibold text-[#1D4ED8] hover:underline"
+                  >
+                    Create your account first &rarr;
+                  </Link>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => void handleGoogle('redirect')}
+                  disabled={submitting}
+                  className="font-semibold text-[#1D4ED8] hover:underline cursor-pointer"
+                >
+                  Try Google Sign-In via full-page redirect instead
+                </button>
+              )}
             </div>
           )}
 

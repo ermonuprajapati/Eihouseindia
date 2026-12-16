@@ -31,6 +31,14 @@ export function mapAuthError(error: unknown): string {
       return 'Invalid mobile number, email, or password.';
     case 'auth/email-already-in-use':
       return 'An account with this email already exists.';
+    case 'auth/phone-already-in-use':
+      return 'An account with this mobile number already exists. Please sign in instead.';
+    case 'auth/phone-required':
+      return 'A valid 10-digit mobile number is required to create your account.';
+    case 'auth/account-not-registered':
+      return 'No account found for this Google email. Please create an account with your mobile number and email first.';
+    case 'auth/account-suspended':
+      return 'Your account has been suspended. Please contact support for assistance.';
     case 'auth/account-exists-with-different-credential':
       return 'An account already exists with this email using a different sign-in method.';
     case 'auth/network-request-failed':

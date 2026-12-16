@@ -33,7 +33,16 @@ import { GoogleIcon } from '@/components/icons/GoogleIcon';
 function RegisterPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { firebaseUser, redirectError, clearRedirectError, registerWithEmail, loginWithGoogle } = useAuth();
+  const {
+    firebaseUser,
+    redirectError,
+    clearRedirectError,
+    pendingGoogleRegistration,
+    completeGoogleRegistration,
+    cancelGoogleRegistration,
+    registerWithEmail,
+    loginWithGoogle,
+  } = useAuth();
   const rawRedirectParam = searchParams?.get('redirect') ?? null;
   const queryRedirect = sanitizeReturnUrl(rawRedirectParam, '');
   const hasUnsafeExplicitQuery = Boolean(
@@ -44,6 +53,7 @@ function RegisterPageContent() {
     : queryRedirect || peekStoredRedirectTarget('');
 
   const [phone, setPhone] = useState('');
+  const [googlePhone, setGooglePhone] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -97,7 +107,9 @@ function RegisterPageContent() {
         resolvedTargetRef.current = stored;
       }
     }
-  }, [hasUnsafeExplicitQuery, queryRedirect]);
+    const prefillEmail = searchParams?.get('email');
+    if (prefillEmail) setEmail(prefillEmail);
+  }, [hasUnsafeExplicitQuery, queryRedirect, searchParams]);
 
   useEffect(() => {
     if (redirectError) {
@@ -147,10 +159,14 @@ function RegisterPageContent() {
 
       if (
         code === 'auth/email-already-in-use' ||
+        code === 'auth/phone-already-in-use' ||
         msg.toLowerCase().includes('already exists') ||
         msg.toLowerCase().includes('already registered')
       ) {
-        const isPhoneConflict = msg.toLowerCase().includes('mobile') || msg.toLowerCase().includes('phone');
+        const isPhoneConflict =
+          code === 'auth/phone-already-in-use' ||
+          msg.toLowerCase().includes('mobile') ||
+          msg.toLowerCase().includes('phone');
         setExistingDialog({
           open: true,
           reason: isPhoneConflict
@@ -167,17 +183,99 @@ function RegisterPageContent() {
   };
 
   const handleGoogle = async (mode: 'popup' | 'redirect' = 'popup') => {
+    let validatedPhone: string | undefined;
+    if (phone.trim()) {
+      const parsedPhone = normalizePhoneNumber(phone);
+      if (!parsedPhone.valid) {
+        toast.error(parsedPhone.error || 'Please enter a valid 10-digit mobile number.');
+        return;
+      }
+      validatedPhone = parsedPhone.e164;
+    }
+
     setSubmitting(true);
     clearRedirectError?.();
     try {
-      const outcome = await loginWithGoogle({ mode });
+      const outcome = await loginWithGoogle(
+        validatedPhone
+          ? { mode, intent: 'register', phone: validatedPhone }
+          : { mode, intent: 'register' }
+      );
       if (outcome === 'redirecting') {
         return;
       }
-      toast.success('Signed in with Google.');
+      if (outcome === 'needs_phone') {
+        toast.info('Please enter your 10-digit mobile number to finish Google registration.');
+        return;
+      }
+      toast.success('Account created & signed in with Google.');
       commitPostAuthRedirect('push');
     } catch (error) {
-      toast.error(mapAuthError(error));
+      const code = (error as { code?: string })?.code || '';
+      const msg = mapAuthError(error);
+      if (
+        code === 'auth/email-already-in-use' ||
+        code === 'auth/phone-already-in-use' ||
+        msg.toLowerCase().includes('already exists') ||
+        msg.toLowerCase().includes('already registered')
+      ) {
+        const isPhoneConflict =
+          code === 'auth/phone-already-in-use' ||
+          msg.toLowerCase().includes('mobile') ||
+          msg.toLowerCase().includes('phone');
+        setExistingDialog({
+          open: true,
+          reason: isPhoneConflict
+            ? `This mobile number (${validatedPhone || phone}) is already registered with an existing EI HOUSE account.`
+            : 'This Google email address is already registered with an existing EI HOUSE account.',
+          identifier: isPhoneConflict && validatedPhone ? normalizePhoneNumber(validatedPhone).normalized : '',
+        });
+      } else {
+        toast.error(msg);
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleCompleteGooglePhone = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const parsedPhone = normalizePhoneNumber(googlePhone);
+    if (!parsedPhone.valid) {
+      toast.error(parsedPhone.error || 'Please enter a valid 10-digit mobile number.');
+      return;
+    }
+    if (!completeGoogleRegistration) {
+      toast.error('Google registration helper is unavailable.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      await completeGoogleRegistration(parsedPhone.e164);
+      toast.success('Account created! Welcome to EIHOUSE INDIA.');
+      commitPostAuthRedirect('push');
+    } catch (error) {
+      const code = (error as { code?: string })?.code || '';
+      const msg = mapAuthError(error);
+      if (
+        code === 'auth/phone-already-in-use' ||
+        code === 'auth/email-already-in-use' ||
+        msg.toLowerCase().includes('already registered') ||
+        msg.toLowerCase().includes('already exists')
+      ) {
+        const isPhoneConflict =
+          code === 'auth/phone-already-in-use' ||
+          msg.toLowerCase().includes('mobile') ||
+          msg.toLowerCase().includes('phone');
+        setExistingDialog({
+          open: true,
+          reason: msg,
+          identifier: isPhoneConflict ? parsedPhone.normalized : pendingGoogleRegistration?.email || '',
+        });
+      } else {
+        toast.error(msg);
+      }
     } finally {
       setSubmitting(false);
     }
@@ -207,7 +305,54 @@ function RegisterPageContent() {
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          {pendingGoogleRegistration ? (
+            <form onSubmit={handleCompleteGooglePhone} className="space-y-4">
+              <div className="rounded-lg border border-blue-200 bg-blue-50/70 p-3 text-xs text-slate-700 space-y-1">
+                <p className="font-semibold text-[#0B1528]">
+                  Complete your registration for {pendingGoogleRegistration.email}
+                </p>
+                <p>
+                  A verified 10-digit mobile number is required so you can sign in seamlessly with either email or mobile.
+                </p>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="google-complete-phone" className="text-slate-700 font-medium">
+                  Mobile Number
+                </Label>
+                <div className="relative flex items-center">
+                  <span className="absolute left-3 flex items-center gap-1 text-xs font-semibold text-slate-500 select-none">
+                    <Phone className="h-3.5 w-3.5 text-slate-400" />
+                    +91
+                  </span>
+                  <Input
+                    id="google-complete-phone"
+                    type="tel"
+                    inputMode="numeric"
+                    value={googlePhone}
+                    onChange={(e) => setGooglePhone(e.target.value)}
+                    placeholder="9876543210"
+                    className="pl-14"
+                    autoComplete="tel"
+                    required
+                  />
+                </div>
+              </div>
+              <Button type="submit" variant="primary" className="w-full h-10 font-semibold" disabled={submitting}>
+                {submitting ? 'Completing setup...' : 'Complete Account Creation'}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full h-9 text-xs"
+                disabled={submitting}
+                onClick={() => void cancelGoogleRegistration?.()}
+              >
+                Cancel &amp; Use a Different Account
+              </Button>
+            </form>
+          ) : (
+            <>
+              <form onSubmit={handleSubmit} className="space-y-4">
             {/* 1. Mobile Number */}
             <div className="space-y-1.5">
               <Label htmlFor="reg-phone" className="text-slate-700 font-medium">
@@ -305,6 +450,8 @@ function RegisterPageContent() {
             <GoogleIcon className="h-4 w-4 shrink-0" />
             <span>Continue with Google</span>
           </Button>
+            </>
+          )}
 
           <p className="text-center text-sm text-slate-600">
             Already registered?{' '}

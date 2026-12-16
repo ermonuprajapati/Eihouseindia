@@ -1,0 +1,247 @@
+import { NextResponse } from 'next/server';
+import { FieldValue } from 'firebase-admin/firestore';
+import { getAdminAuth, getAdminDb } from '@/config/firebase-admin';
+import { hashEmailKey, hashPhoneKey } from '@/lib/auth-server';
+import { checkDistributedRateLimit, getClientIp } from '@/lib/rate-limit';
+
+export const dynamic = 'force-dynamic';
+
+const NO_STORE_HEADERS = {
+  'Cache-Control': 'no-store, max-age=0',
+  'X-Robots-Tag': 'noindex, nofollow',
+};
+
+async function backfillIdentityIndexes(
+  adminDb: FirebaseFirestore.Firestore,
+  uid: string,
+  email: string,
+  userData: Record<string, unknown> | undefined
+) {
+  if (email) {
+    await adminDb
+      .collection('emailIndex')
+      .doc(hashEmailKey(email))
+      .set(
+        {
+          uid,
+          email,
+          updatedAt: FieldValue.serverTimestamp(),
+        },
+        { merge: true }
+      )
+      .catch(() => undefined);
+  }
+
+  const normalizedPhone =
+    typeof userData?.phoneNormalized === 'string' ? userData.phoneNormalized.trim() : '';
+  if (normalizedPhone && email) {
+    await adminDb
+      .collection('phoneIndex')
+      .doc(hashPhoneKey(normalizedPhone))
+      .set(
+        {
+          uid,
+          email,
+          phone: typeof userData?.phone === 'string' ? userData.phone : '',
+          phoneNormalized: normalizedPhone,
+          updatedAt: FieldValue.serverTimestamp(),
+        },
+        { merge: true }
+      )
+      .catch(() => undefined);
+  }
+}
+
+export async function POST(request: Request) {
+  const rate = await checkDistributedRateLimit(
+    `check-google:${getClientIp(request)}`,
+    25,
+    10 * 60 * 1000
+  );
+  if (!rate.allowed) {
+    return NextResponse.json(
+      {
+        ok: false,
+        code: 'RATE_LIMITED',
+        message: 'Too many verification attempts. Please try again shortly.',
+        error: 'Too many verification attempts. Please try again shortly.',
+      },
+      { status: 429, headers: { ...NO_STORE_HEADERS, 'Retry-After': String(rate.retryAfterSec) } }
+    );
+  }
+
+  const adminAuth = getAdminAuth();
+  const adminDb = getAdminDb();
+  if (!adminAuth || !adminDb) {
+    return NextResponse.json(
+      {
+        ok: false,
+        code: 'SERVICE_UNAVAILABLE',
+        message: 'Authentication verification service is temporarily unavailable.',
+        error: 'Authentication verification service is temporarily unavailable.',
+      },
+      { status: 503, headers: NO_STORE_HEADERS }
+    );
+  }
+
+  const authHeader = request.headers.get('authorization') || '';
+  const bearerToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+  if (!bearerToken) {
+    return NextResponse.json(
+      {
+        ok: false,
+        code: 'UNAUTHORIZED',
+        message: 'Unauthorized: Missing authentication token.',
+        error: 'Unauthorized: Missing authentication token.',
+      },
+      { status: 401, headers: NO_STORE_HEADERS }
+    );
+  }
+
+  let decoded;
+  try {
+    decoded = await adminAuth.verifyIdToken(bearerToken);
+  } catch {
+    return NextResponse.json(
+      {
+        ok: false,
+        code: 'UNAUTHORIZED',
+        message: 'Unauthorized: Invalid or expired authentication token.',
+        error: 'Unauthorized: Invalid or expired authentication token.',
+      },
+      { status: 401, headers: NO_STORE_HEADERS }
+    );
+  }
+
+  const body = (await request.json().catch(() => ({}))) as { intent?: string } | null;
+  const intent: 'login' | 'register' = body?.intent === 'register' ? 'register' : 'login';
+
+  const uid = decoded.uid;
+  const cleanEmail = (decoded.email || '').trim().toLowerCase();
+
+  try {
+    const userSnap = await adminDb.collection('users').doc(uid).get();
+
+    if (userSnap.exists) {
+      const userData = userSnap.data() as Record<string, unknown> | undefined;
+      if (userData?.status === 'SUSPENDED') {
+        return NextResponse.json(
+          {
+            ok: false,
+            registered: true,
+            suspended: true,
+            code: 'ACCOUNT_SUSPENDED',
+            message: 'Your account has been suspended.',
+            error: 'Your account has been suspended.',
+          },
+          { status: 403, headers: NO_STORE_HEADERS }
+        );
+      }
+
+      await backfillIdentityIndexes(adminDb, uid, cleanEmail, userData);
+      return NextResponse.json(
+        { ok: true, registered: true, uid },
+        { status: 200, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    // Legacy / emailIndex check in case an account was created under a pre-index document
+    if (cleanEmail) {
+      const emailIdxSnap = await adminDb.collection('emailIndex').doc(hashEmailKey(cleanEmail)).get();
+      if (emailIdxSnap.exists) {
+        const indexedUid = String(emailIdxSnap.data()?.uid || '');
+        if (indexedUid === uid) {
+          const matchedUser = await adminDb.collection('users').doc(uid).get();
+          if (matchedUser.exists) {
+            if (matchedUser.data()?.status === 'SUSPENDED') {
+              return NextResponse.json(
+                {
+                  ok: false,
+                  registered: true,
+                  code: 'ACCOUNT_SUSPENDED',
+                  message: 'Your account has been suspended.',
+                  error: 'Your account has been suspended.',
+                },
+                { status: 403, headers: NO_STORE_HEADERS }
+              );
+            }
+            return NextResponse.json(
+              { ok: true, registered: true, uid },
+              { status: 200, headers: NO_STORE_HEADERS }
+            );
+          }
+        }
+      } else {
+        const legacyEmailSnap = await adminDb
+          .collection('users')
+          .where('email', '==', cleanEmail)
+          .limit(1)
+          .get();
+        if (!legacyEmailSnap.empty && legacyEmailSnap.docs[0].id === uid) {
+          const legacyData = legacyEmailSnap.docs[0].data() as Record<string, unknown>;
+          if (legacyData?.status === 'SUSPENDED') {
+            return NextResponse.json(
+              {
+                ok: false,
+                registered: true,
+                code: 'ACCOUNT_SUSPENDED',
+                message: 'Your account has been suspended.',
+                error: 'Your account has been suspended.',
+              },
+              { status: 403, headers: NO_STORE_HEADERS }
+            );
+          }
+          await backfillIdentityIndexes(adminDb, uid, cleanEmail, legacyData);
+          return NextResponse.json(
+            { ok: true, registered: true, uid },
+            { status: 200, headers: NO_STORE_HEADERS }
+          );
+        }
+      }
+    }
+
+    // Check admin marker doc for pre-existing bootstrap admin
+    const adminSnap = await adminDb.collection('admins').doc(uid).get();
+    if (adminSnap.exists) {
+      return NextResponse.json(
+        { ok: true, registered: true, uid },
+        { status: 200, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    if (intent === 'register') {
+      return NextResponse.json(
+        { ok: true, registered: false, needsProfileCompletion: true },
+        { status: 200, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    // Unregistered Google account attempting sign-in: clean up unprovisioned Auth user cleanly
+    await adminAuth.deleteUser(uid).catch(() => undefined);
+
+    return NextResponse.json(
+      {
+        ok: false,
+        registered: false,
+        deletedOrphanAuth: true,
+        code: 'ACCOUNT_NOT_REGISTERED',
+        message:
+          'No account found for this Google email. Please create an account with your mobile number and email first.',
+        error:
+          'No account found for this Google email. Please create an account with your mobile number and email first.',
+      },
+      { status: 404, headers: NO_STORE_HEADERS }
+    );
+  } catch (err) {
+    console.error('[AUTH] Google account check failed:', err);
+    return NextResponse.json(
+      {
+        ok: false,
+        code: 'INTERNAL_ERROR',
+        message: 'Unable to verify Google account registration status.',
+        error: 'Unable to verify Google account registration status.',
+      },
+      { status: 500, headers: NO_STORE_HEADERS }
+    );
+  }
+}

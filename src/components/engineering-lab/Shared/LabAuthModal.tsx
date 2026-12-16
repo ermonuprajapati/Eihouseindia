@@ -48,10 +48,17 @@ export function LabAuthModal({
   const [identifier, setIdentifier] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
+  const [googlePhone, setGooglePhone] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [googleError, setGoogleError] = useState<string | null>(null);
+  const [googleUnregistered, setGoogleUnregistered] = useState(false);
+  const [googleSuggestedEmail, setGoogleSuggestedEmail] = useState('');
+  const [registerConflict, setRegisterConflict] = useState<{
+    message: string;
+    identifier: string;
+  } | null>(null);
 
   const forgotPasswordHref = (() => {
     if (typeof window === 'undefined') return '/auth/forgot-password';
@@ -103,6 +110,7 @@ export function LabAuthModal({
     }
 
     setSubmitting(true);
+    setRegisterConflict(null);
     try {
       await auth.registerWithEmail({
         phone: parsedPhone.e164,
@@ -112,7 +120,23 @@ export function LabAuthModal({
       toast.success('Account created! You can now build and save in Engineering Lab.');
       (onAuthSuccess || onClose)();
     } catch (error) {
-      toast.error(mapAuthError(error));
+      const code = (error as { code?: string })?.code || '';
+      const msg = mapAuthError(error);
+      if (
+        code === 'auth/phone-already-in-use' ||
+        code === 'auth/email-already-in-use' ||
+        msg.toLowerCase().includes('already exists')
+      ) {
+        const isPhoneConflict =
+          code === 'auth/phone-already-in-use' ||
+          msg.toLowerCase().includes('mobile') ||
+          msg.toLowerCase().includes('phone');
+        setRegisterConflict({
+          message: msg,
+          identifier: isPhoneConflict ? parsedPhone.normalized : cleanEmail,
+        });
+      }
+      toast.error(msg);
     } finally {
       setSubmitting(false);
     }
@@ -123,19 +147,107 @@ export function LabAuthModal({
       toast.error('Authentication service is initializing. Please try again.');
       return;
     }
+
+    let validatedPhone: string | undefined;
+    if (mode === 'register' && phone.trim()) {
+      const parsedPhone = normalizePhoneNumber(phone);
+      if (!parsedPhone.valid) {
+        toast.error(parsedPhone.error || 'Please enter a valid 10-digit mobile number.');
+        return;
+      }
+      validatedPhone = parsedPhone.e164;
+    }
+
     setSubmitting(true);
     setGoogleError(null);
+    setGoogleUnregistered(false);
+    setGoogleSuggestedEmail('');
+    setRegisterConflict(null);
     captureReturnUrl();
     try {
-      const outcome = await auth.loginWithGoogle({ mode: googleMode });
+      const outcome = await auth.loginWithGoogle(
+        validatedPhone
+          ? { mode: googleMode, intent: mode, phone: validatedPhone }
+          : { mode: googleMode, intent: mode }
+      );
       if (outcome === 'redirecting') {
+        return;
+      }
+      if (outcome === 'needs_phone') {
+        toast.info('Please enter your 10-digit mobile number to finish creating your account.');
         return;
       }
       toast.success('Signed in with Google! Continuing inside Engineering Lab.');
       (onAuthSuccess || onClose)();
     } catch (error) {
+      const codedErr = error as { code?: string; email?: string };
+      const code = codedErr?.code || '';
       const msg = mapAuthError(error);
+      const isNotRegistered =
+        code === 'auth/account-not-registered' ||
+        msg.toLowerCase().includes('create an account');
+      setGoogleUnregistered(isNotRegistered);
+      if (isNotRegistered && codedErr?.email) {
+        setGoogleSuggestedEmail(codedErr.email);
+      }
+      if (
+        mode === 'register' &&
+        (code === 'auth/phone-already-in-use' ||
+          code === 'auth/email-already-in-use' ||
+          msg.toLowerCase().includes('already registered') ||
+          msg.toLowerCase().includes('already exists'))
+      ) {
+        const isPhoneConflict =
+          code === 'auth/phone-already-in-use' ||
+          msg.toLowerCase().includes('mobile') ||
+          msg.toLowerCase().includes('phone');
+        setRegisterConflict({
+          message: msg,
+          identifier: isPhoneConflict && validatedPhone ? normalizePhoneNumber(validatedPhone).normalized : '',
+        });
+      }
       setGoogleError(msg);
+      toast.error(msg);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleCompleteGooglePhone = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!auth?.completeGoogleRegistration) return;
+    const parsedPhone = normalizePhoneNumber(googlePhone);
+    if (!parsedPhone.valid) {
+      toast.error(parsedPhone.error || 'Please enter a valid 10-digit mobile number.');
+      return;
+    }
+
+    setSubmitting(true);
+    setGoogleError(null);
+    try {
+      await auth.completeGoogleRegistration(parsedPhone.e164);
+      toast.success('Account created! Continuing inside Engineering Lab.');
+      (onAuthSuccess || onClose)();
+    } catch (error) {
+      const code = (error as { code?: string })?.code || '';
+      const msg = mapAuthError(error);
+      if (
+        code === 'auth/phone-already-in-use' ||
+        code === 'auth/email-already-in-use' ||
+        msg.toLowerCase().includes('already registered') ||
+        msg.toLowerCase().includes('already exists')
+      ) {
+        const isPhoneConflict =
+          code === 'auth/phone-already-in-use' ||
+          msg.toLowerCase().includes('mobile') ||
+          msg.toLowerCase().includes('phone');
+        setRegisterConflict({
+          message: msg,
+          identifier: isPhoneConflict
+            ? parsedPhone.normalized
+            : auth.pendingGoogleRegistration?.email || '',
+        });
+      }
       toast.error(msg);
     } finally {
       setSubmitting(false);
@@ -144,7 +256,13 @@ export function LabAuthModal({
 
   const handleDismiss = () => {
     setGoogleError(null);
+    setGoogleUnregistered(false);
+    setGoogleSuggestedEmail('');
+    setRegisterConflict(null);
     setSubmitting(false);
+    if (auth?.pendingGoogleRegistration) {
+      void auth.cancelGoogleRegistration?.();
+    }
     onClose();
   };
 
@@ -178,6 +296,8 @@ export function LabAuthModal({
             onClick={() => {
               setMode('login');
               setGoogleError(null);
+              setGoogleUnregistered(false);
+              setRegisterConflict(null);
             }}
             className={`py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer ${
               mode === 'login'
@@ -194,6 +314,8 @@ export function LabAuthModal({
             onClick={() => {
               setMode('register');
               setGoogleError(null);
+              setGoogleUnregistered(false);
+              setRegisterConflict(null);
             }}
             className={`py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer ${
               mode === 'register'
@@ -205,7 +327,54 @@ export function LabAuthModal({
           </button>
         </div>
 
-        {mode === 'login' ? (
+        {auth?.pendingGoogleRegistration ? (
+          <form onSubmit={handleCompleteGooglePhone} className="space-y-3">
+            <div className="rounded-lg border border-blue-500/30 bg-blue-950/40 p-2.5 text-xs text-slate-200 space-y-1">
+              <p className="font-semibold text-white">
+                Complete registration for {auth.pendingGoogleRegistration.email}
+              </p>
+              <p className="text-[11px] text-slate-300">
+                Enter your 10-digit mobile number to link it with your EI HOUSE account.
+              </p>
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="lab-google-complete-phone" className="text-xs text-slate-300">
+                Mobile Number
+              </Label>
+              <div className="relative flex items-center">
+                <span className="absolute left-3 flex items-center gap-1 text-xs font-semibold text-slate-400 select-none">
+                  <Phone className="h-3.5 w-3.5" />
+                  +91
+                </span>
+                <Input
+                  id="lab-google-complete-phone"
+                  type="tel"
+                  inputMode="numeric"
+                  value={googlePhone}
+                  onChange={(e) => setGooglePhone(e.target.value)}
+                  placeholder="9876543210"
+                  className="pl-14 bg-slate-950/80 border-slate-700 text-white placeholder:text-slate-500"
+                  autoComplete="tel"
+                  required
+                />
+              </div>
+            </div>
+            <Button
+              type="submit"
+              disabled={submitting}
+              className="w-full h-10 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs cursor-pointer"
+            >
+              {submitting ? 'Completing setup...' : 'Complete Account & Continue'}
+            </Button>
+            <button
+              type="button"
+              onClick={() => void auth.cancelGoogleRegistration?.()}
+              className="w-full text-center text-[11px] text-slate-400 hover:text-slate-200 cursor-pointer"
+            >
+              Cancel &amp; go back
+            </button>
+          </form>
+        ) : mode === 'login' ? (
           <form onSubmit={handleEmailLogin} className="space-y-3.5">
             <div className="space-y-1">
               <Label htmlFor="lab-auth-identifier" className="text-xs text-slate-300">
@@ -342,6 +511,26 @@ export function LabAuthModal({
               </div>
             </div>
 
+            {registerConflict && (
+              <div
+                role="alert"
+                className="rounded-lg border border-amber-500/40 bg-amber-950/40 p-2.5 text-xs text-amber-100 space-y-1.5"
+              >
+                <p>{registerConflict.message}</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIdentifier(registerConflict.identifier);
+                    setRegisterConflict(null);
+                    setMode('login');
+                  }}
+                  className="font-semibold text-[#60A5FA] hover:underline cursor-pointer"
+                >
+                  Sign in with this account instead &rarr;
+                </button>
+              </div>
+            )}
+
             <Button
               type="submit"
               disabled={submitting}
@@ -352,45 +541,72 @@ export function LabAuthModal({
           </form>
         )}
 
-        <div className="relative">
-          <div className="absolute inset-0 flex items-center">
-            <span className="w-full border-t border-slate-800" />
-          </div>
-          <div className="relative flex justify-center text-[10px] uppercase">
-            <span className="bg-[#0B1528] px-2 text-slate-400">Or continue with</span>
-          </div>
-        </div>
-
-        {googleError && (
-          <div
-            role="alert"
-            className="rounded-lg border border-red-500/40 bg-red-950/40 p-2.5 text-xs text-red-200 space-y-1.5"
-          >
-            <div className="flex items-start gap-2">
-              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-red-400" />
-              <span>{googleError}</span>
+        {!auth?.pendingGoogleRegistration && (
+          <>
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t border-slate-800" />
+              </div>
+              <div className="relative flex justify-center text-[10px] uppercase">
+                <span className="bg-[#0B1528] px-2 text-slate-400">Or continue with</span>
+              </div>
             </div>
-            <button
-              type="button"
-              onClick={() => void handleGoogle('redirect')}
-              disabled={submitting}
-              className="font-semibold text-[#60A5FA] hover:underline cursor-pointer"
-            >
-              Try Google Sign-In via full-page redirect instead
-            </button>
-          </div>
-        )}
 
-        <Button
-          type="button"
-          variant="outline"
-          disabled={submitting}
-          onClick={() => void handleGoogle('popup')}
-          className="w-full h-10 border-slate-700 bg-slate-900/70 hover:bg-slate-800 text-slate-100 font-medium text-xs flex items-center justify-center gap-2 cursor-pointer"
-        >
-          <GoogleIcon className="h-4 w-4 shrink-0" />
-          <span>Continue with Google</span>
-        </Button>
+            {googleError && (
+              <div
+                role="alert"
+                className="rounded-lg border border-red-500/40 bg-red-950/40 p-2.5 text-xs text-red-200 space-y-1.5"
+              >
+                <div className="flex items-start gap-2">
+                  <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-red-400" />
+                  <span>{googleError}</span>
+                </div>
+                {googleUnregistered ? (
+                  <div className="space-y-1">
+                    <p className="text-[11px] text-red-100">
+                      No account found. Create an account with your Mobile Number &amp; Email first.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (googleSuggestedEmail) {
+                          setEmail(googleSuggestedEmail);
+                        }
+                        setMode('register');
+                        setGoogleError(null);
+                        setGoogleUnregistered(false);
+                        setGoogleSuggestedEmail('');
+                      }}
+                      className="font-semibold text-emerald-400 hover:underline cursor-pointer"
+                    >
+                      Create Free Account first &rarr;
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => void handleGoogle('redirect')}
+                    disabled={submitting}
+                    className="font-semibold text-[#60A5FA] hover:underline cursor-pointer"
+                  >
+                    Try Google Sign-In via full-page redirect instead
+                  </button>
+                )}
+              </div>
+            )}
+
+            <Button
+              type="button"
+              variant="outline"
+              disabled={submitting}
+              onClick={() => void handleGoogle('popup')}
+              className="w-full h-10 border-slate-700 bg-slate-900/70 hover:bg-slate-800 text-slate-100 font-medium text-xs flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <GoogleIcon className="h-4 w-4 shrink-0" />
+              <span>Continue with Google</span>
+            </Button>
+          </>
+        )}
 
         <button
           type="button"
