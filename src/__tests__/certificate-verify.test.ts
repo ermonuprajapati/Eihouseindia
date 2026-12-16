@@ -4280,21 +4280,27 @@ describe('Legacy Schema Alignment & Final GAS Integration', () => {
 
   it('supports admin rejectCandidate and restoreCandidate workflow blocking issuance while rejected', async () => {
     const decisionStore = new Map<string, Record<string, unknown>>();
+    const auditStore = new Map<string, Record<string, unknown>>();
+    const storeFor = (collectionName: string) =>
+      collectionName === 'adminAuditLogs' ? auditStore : decisionStore;
     const mockDb = {
-      collection: vi.fn(() => ({
-        doc: vi.fn((docId: string) => ({
-          set: vi.fn(async (data: Record<string, unknown>) => {
-            decisionStore.set(docId, data);
-          }),
-          get: vi.fn(async () => ({
-            exists: decisionStore.has(docId),
-            data: () => decisionStore.get(docId),
+      collection: vi.fn((collectionName: string) => {
+        const targetStore = storeFor(collectionName);
+        return {
+          doc: vi.fn((docId: string) => ({
+            set: vi.fn(async (data: Record<string, unknown>) => {
+              targetStore.set(docId, data);
+            }),
+            get: vi.fn(async () => ({
+              exists: targetStore.has(docId),
+              data: () => targetStore.get(docId),
+            })),
+            delete: vi.fn(async () => {
+              targetStore.delete(docId);
+            }),
           })),
-          delete: vi.fn(async () => {
-            decisionStore.delete(docId);
-          }),
-        })),
-      })),
+        };
+      }),
     };
 
     const firebaseAdmin = await import('@/config/firebase-admin');
