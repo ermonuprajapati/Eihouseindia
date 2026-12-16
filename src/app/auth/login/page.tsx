@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { Suspense, useCallback, useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Eye, EyeOff, Lock, UserCheck, AlertCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { SiteHeader } from '@/components/layout/SiteHeader';
@@ -12,20 +12,18 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
+  captureReturnUrl,
   clearStoredRedirectTarget,
-  getStoredRedirectTarget,
+  peekStoredRedirectTarget,
   useAuth,
 } from '@/modules/auth/auth-context';
 import { mapAuthError } from '@/lib/auth-errors';
 import { buildAuthHref, getSafeReferrerReturnUrl, sanitizeReturnUrl } from '@/lib/redirect';
 import { GoogleIcon } from '@/components/icons/GoogleIcon';
 
-function getSafeRedirectPath(): string {
-  return getStoredRedirectTarget(getSafeReferrerReturnUrl() || '/');
-}
-
-export default function LoginPage() {
+function LoginPageContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const {
     firebaseUser,
     redirectError,
@@ -33,24 +31,65 @@ export default function LoginPage() {
     loginWithEmail,
     loginWithGoogle,
   } = useAuth();
+  const rawRedirectParam = searchParams?.get('redirect') ?? null;
+  const queryRedirect = sanitizeReturnUrl(rawRedirectParam, '');
+  const hasUnsafeExplicitQuery = Boolean(
+    rawRedirectParam && rawRedirectParam.trim().length > 0 && !queryRedirect
+  );
+  const linkReturnPath = hasUnsafeExplicitQuery
+    ? ''
+    : queryRedirect || peekStoredRedirectTarget('');
+
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [redirectPath, setRedirectPath] = useState('');
   const [googleAuthError, setGoogleAuthError] = useState<string | null>(null);
+  const hasRedirectedRef = useRef(false);
+  const resolvedTargetRef = useRef<string | null>(
+    hasUnsafeExplicitQuery ? '/' : linkReturnPath || null
+  );
+
+  const resolveFinalDestination = useCallback(() => {
+    if (hasUnsafeExplicitQuery) return '/';
+    return (
+      queryRedirect ||
+      resolvedTargetRef.current ||
+      peekStoredRedirectTarget('') ||
+      getSafeReferrerReturnUrl() ||
+      '/'
+    );
+  }, [hasUnsafeExplicitQuery, queryRedirect]);
+
+  const commitPostAuthRedirect = useCallback(
+    (method: 'push' | 'replace' = 'replace') => {
+      if (hasRedirectedRef.current) return;
+      hasRedirectedRef.current = true;
+      const finalRedirect = resolveFinalDestination();
+      resolvedTargetRef.current = finalRedirect;
+      clearStoredRedirectTarget();
+      if (method === 'push') {
+        router.push(finalRedirect);
+      } else {
+        router.replace(finalRedirect);
+      }
+    },
+    [resolveFinalDestination, router]
+  );
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const safeRed = sanitizeReturnUrl(
-        getStoredRedirectTarget(''),
-        ''
-      );
-      if (safeRed) setRedirectPath(safeRed);
-      const prefill = new URLSearchParams(window.location.search).get('identifier');
-      if (prefill) setIdentifier(prefill);
+    if (queryRedirect) {
+      captureReturnUrl(queryRedirect);
+      resolvedTargetRef.current = queryRedirect;
+    } else if (!hasUnsafeExplicitQuery) {
+      const stored = peekStoredRedirectTarget('');
+      if (stored) {
+        resolvedTargetRef.current = stored;
+      }
     }
-  }, []);
+    const prefill = searchParams?.get('identifier');
+    if (prefill) setIdentifier(prefill);
+  }, [hasUnsafeExplicitQuery, queryRedirect, searchParams]);
 
   useEffect(() => {
     if (redirectError) {
@@ -62,11 +101,9 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (firebaseUser) {
-      const target = getSafeRedirectPath();
-      clearStoredRedirectTarget();
-      router.replace(target);
+      commitPostAuthRedirect('replace');
     }
-  }, [firebaseUser, router]);
+  }, [firebaseUser, commitPostAuthRedirect]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -78,9 +115,7 @@ export default function LoginPage() {
     try {
       await loginWithEmail(identifier, password);
       toast.success('Signed in to EIHOUSE INDIA.');
-      const target = getSafeRedirectPath();
-      clearStoredRedirectTarget();
-      router.push(target);
+      commitPostAuthRedirect('push');
     } catch (error) {
       toast.error(mapAuthError(error));
     } finally {
@@ -98,9 +133,7 @@ export default function LoginPage() {
         return;
       }
       toast.success('Signed in with Google.');
-      const target = getSafeRedirectPath();
-      clearStoredRedirectTarget();
-      router.push(target);
+      commitPostAuthRedirect('push');
     } catch (error) {
       const msg = mapAuthError(error);
       setGoogleAuthError(msg);
@@ -160,7 +193,7 @@ export default function LoginPage() {
                   Password
                 </Label>
                 <Link
-                  href={buildAuthHref('/auth/forgot-password', redirectPath)}
+                  href={buildAuthHref('/auth/forgot-password', linkReturnPath)}
                   className="text-xs font-medium text-[#1D4ED8] hover:underline"
                 >
                   Forgot password?
@@ -248,7 +281,7 @@ export default function LoginPage() {
           <p className="text-center text-sm text-slate-600">
             New here?{' '}
             <Link
-              href={buildAuthHref('/auth/register', redirectPath)}
+              href={buildAuthHref('/auth/register', linkReturnPath)}
               className="font-medium text-[#1D4ED8] hover:underline"
             >
               Create an account
@@ -258,5 +291,13 @@ export default function LoginPage() {
       </main>
       <SiteFooter />
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#FAFBFD]" />}>
+      <LoginPageContent />
+    </Suspense>
   );
 }

@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { Suspense, useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, CheckCircle2, Eye, EyeOff, KeyRound, Lock, MailCheck, UserCheck, Mail } from 'lucide-react';
 import { toast } from 'sonner';
 import { SiteHeader } from '@/components/layout/SiteHeader';
@@ -11,12 +11,22 @@ import { SiteFooter } from '@/components/layout/SiteFooter';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { getStoredRedirectTarget, useAuth } from '@/modules/auth/auth-context';
+import { captureReturnUrl, peekStoredRedirectTarget, useAuth } from '@/modules/auth/auth-context';
 import { buildAuthHref, sanitizeReturnUrl } from '@/lib/redirect';
 
-export default function ForgotPasswordPage() {
+function ForgotPasswordPageContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { sendPasswordReset } = useAuth();
+  const rawRedirectParam = searchParams?.get('redirect') ?? null;
+  const queryRedirect = sanitizeReturnUrl(rawRedirectParam, '');
+  const hasUnsafeExplicitQuery = Boolean(
+    rawRedirectParam && rawRedirectParam.trim().length > 0 && !queryRedirect
+  );
+  const redirectPath = hasUnsafeExplicitQuery
+    ? ''
+    : queryRedirect || peekStoredRedirectTarget('');
+
   const [step, setStep] = useState<'request' | 'verify' | 'done'>('request');
   const [identifier, setIdentifier] = useState('');
   const [maskedEmail, setMaskedEmail] = useState('');
@@ -26,22 +36,15 @@ export default function ForgotPasswordPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [cooldown, setCooldown] = useState(0);
-  const [redirectPath, setRedirectPath] = useState('');
   const [doneMessage, setDoneMessage] = useState('Your password has been updated. You can now sign in with your mobile number or email.');
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      const prefill = params.get('identifier');
-      if (prefill) setIdentifier(prefill);
-      const rawRedirect = params.get('redirect');
-      const safeRed = sanitizeReturnUrl(
-        rawRedirect !== null ? rawRedirect : getStoredRedirectTarget(''),
-        ''
-      );
-      if (safeRed) setRedirectPath(safeRed);
+    if (queryRedirect) {
+      captureReturnUrl(queryRedirect);
     }
-  }, []);
+    const prefill = searchParams?.get('identifier');
+    if (prefill) setIdentifier(prefill);
+  }, [queryRedirect, searchParams]);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -395,5 +398,13 @@ export default function ForgotPasswordPage() {
       </main>
       <SiteFooter />
     </div>
+  );
+}
+
+export default function ForgotPasswordPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#FAFBFD]" />}>
+      <ForgotPasswordPageContent />
+    </Suspense>
   );
 }

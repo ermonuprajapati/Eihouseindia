@@ -9,14 +9,17 @@ import {
 } from '@/lib/redirect';
 
 const mockPush = vi.fn();
+const mockReplace = vi.fn();
 const mockRefresh = vi.fn();
 let mockPathname = '/products';
 
 vi.mock('next/navigation', () => ({
   usePathname: () => mockPathname,
+  useSearchParams: () =>
+    new URLSearchParams(typeof window !== 'undefined' ? window.location.search : ''),
   useRouter: () => ({
     push: mockPush,
-    replace: vi.fn(),
+    replace: mockReplace,
     refresh: mockRefresh,
   }),
 }));
@@ -88,6 +91,8 @@ vi.mock('@/modules/engineering-lab/studio-3d/Studio3DCanvas', () => ({
 }));
 
 import { SiteHeader } from '@/components/layout/SiteHeader';
+import LoginPage from '@/app/auth/login/page';
+import RegisterPage from '@/app/auth/register/page';
 import { EngineeringLabClientWrapper } from '@/components/engineering-lab/EngineeringLabClientWrapper';
 import { LabAuthModal } from '@/components/engineering-lab/Shared/LabAuthModal';
 import { LabHeader } from '@/components/engineering-lab/Header/LabHeader';
@@ -103,6 +108,8 @@ import {
   captureReturnUrl,
   clearStoredRedirectTarget,
   getStoredRedirectTarget,
+  peekStoredRedirectTarget,
+  recordNonAuthVisitedUrl,
 } from '@/modules/auth/auth-context';
 
 function LabGuardHarness({ onExecuted }: { onExecuted: () => void }) {
@@ -138,6 +145,7 @@ describe('Part A & Part B — Public Engineering Lab Explore Mode & Return URL R
   beforeEach(() => {
     vi.clearAllMocks();
     sessionStorage.clear();
+    clearStoredRedirectTarget();
     mockPathname = '/products';
     mockAuthState.firebaseUser = null;
     mockAuthState.profile = null;
@@ -147,6 +155,7 @@ describe('Part A & Part B — Public Engineering Lab Explore Mode & Return URL R
 
   afterEach(() => {
     sessionStorage.clear();
+    clearStoredRedirectTarget();
   });
 
   describe('1. Centralized sanitizeReturnUrl & buildAuthHref', () => {
@@ -231,6 +240,90 @@ describe('Part A & Part B — Public Engineering Lab Explore Mode & Return URL R
       expect(getStoredRedirectTarget()).toBe('/');
     });
 
+    it('stores return URLs in dual sessionStorage + 15-min localStorage backup and reads non-destructively via peekStoredRedirectTarget', () => {
+      window.history.replaceState({}, '', '/store?category=kits');
+      expect(captureReturnUrl()).toBe('/store?category=kits');
+
+      window.history.replaceState({}, '', '/auth/login');
+      expect(peekStoredRedirectTarget()).toBe('/store?category=kits');
+      // Non-destructive read must preserve stored route across repeated reads
+      expect(peekStoredRedirectTarget()).toBe('/store?category=kits');
+      if (typeof window.localStorage?.getItem === 'function') {
+        const backupRaw = window.localStorage.getItem('eihouse_auth_redirect_backup');
+        expect(backupRaw).toContain('/store?category=kits');
+      }
+
+      clearStoredRedirectTarget();
+      expect(peekStoredRedirectTarget()).toBe('/');
+    });
+
+    it.each([
+      '/store',
+      '/store?category=kits',
+    ])(
+      'navigates from %s through SiteHeader -> Login (Email & Google + multi-render) and returns strictly to %s',
+      async (storeRoute) => {
+        const [pathOnly] = storeRoute.split('?');
+        mockPathname = pathOnly;
+        window.history.replaceState({}, '', storeRoute);
+
+        const { unmount } = render(<SiteHeader />);
+        const signInLink = screen.getAllByRole('link', { name: 'Sign In' })[0];
+        expect(signInLink).toHaveAttribute(
+          'href',
+          `/auth/login?redirect=${encodeURIComponent(storeRoute)}`
+        );
+        fireEvent.mouseDown(signInLink);
+        fireEvent.click(signInLink);
+        unmount();
+
+        // Simulate arriving on /auth/login?redirect=... with synchronous searchParams
+        mockPathname = '/auth/login';
+        window.history.replaceState({}, '', signInLink.getAttribute('href')!);
+        const { rerender, unmount: unmountLogin } = render(<LoginPage />);
+
+        expect(screen.getByRole('link', { name: 'Create an account' })).toHaveAttribute(
+          'href',
+          `/auth/register?redirect=${encodeURIComponent(storeRoute)}`
+        );
+
+        fireEvent.change(screen.getByLabelText('Mobile Number or Email'), {
+          target: { value: 'storeuser@eihouseindia.in' },
+        });
+        fireEvent.change(screen.getByLabelText('Password'), {
+          target: { value: 'password-1234' },
+        });
+        fireEvent.submit(screen.getByRole('button', { name: 'Sign In' }).closest('form')!);
+
+        await waitFor(() => {
+          expect(mockPush).toHaveBeenCalledWith(storeRoute);
+        });
+
+        // Simulate multi-render onAuthStateChanged update while component is unmounting
+        mockAuthState.firebaseUser = { uid: 'store_u1', email: 'storeuser@eihouseindia.in' };
+        rerender(<LoginPage />);
+        await Promise.resolve();
+        expect(mockReplace).not.toHaveBeenCalledWith('/');
+        expect(mockReplace).not.toHaveBeenCalledWith('/dashboard');
+        unmountLogin();
+
+        // Also test Google login flow from the same route
+        vi.clearAllMocks();
+        mockAuthState.firebaseUser = null;
+        window.history.replaceState({}, '', `/auth/login?redirect=${encodeURIComponent(storeRoute)}`);
+        const googleRender = render(<LoginPage />);
+        fireEvent.click(screen.getByRole('button', { name: /Continue with Google/i }));
+        await waitFor(() => {
+          expect(mockPush).toHaveBeenCalledWith(storeRoute);
+        });
+        mockAuthState.firebaseUser = { uid: 'store_u2', email: 'storeuser2@eihouseindia.in' };
+        googleRender.rerender(<LoginPage />);
+        await Promise.resolve();
+        expect(mockReplace).not.toHaveBeenCalledWith('/');
+        expect(mockReplace).not.toHaveBeenCalledWith('/dashboard');
+      }
+    );
+
     it.each([
       ['/store', ''],
       ['/learn', '?track=stm32'],
@@ -259,6 +352,87 @@ describe('Part A & Part B — Public Engineering Lab Explore Mode & Return URL R
         expect(getStoredRedirectTarget()).not.toBe('/dashboard');
       }
     );
+
+    it.each([
+      '/store',
+      '/products?category=mcus',
+      '/learn?module=rtos',
+      '/projects',
+      '/blog/stm32-dma',
+      '/webinar',
+      '/community',
+      '/engineering-lab?tab=pcb-2d',
+      '/tools?calc=ohms',
+      '/contact?subject=Lab',
+    ])(
+      'restores tracked non-auth route %s even when /auth/login has no redirect param and prevents / or /dashboard race overwrite',
+      async (originRoute) => {
+        window.history.replaceState({}, '', originRoute);
+        recordNonAuthVisitedUrl();
+
+        // Simulate navigating to /auth/login directly without ?redirect=
+        mockPathname = '/auth/login';
+        window.history.replaceState({}, '', '/auth/login');
+        expect(recordNonAuthVisitedUrl()).toBe('');
+        expect(getStoredRedirectTarget()).toBe(originRoute);
+
+        const { rerender } = render(<LoginPage />);
+
+        fireEvent.change(screen.getByLabelText('Mobile Number or Email'), {
+          target: { value: 'engineer@eihouseindia.in' },
+        });
+        fireEvent.change(screen.getByLabelText('Password'), {
+          target: { value: 'password-1234' },
+        });
+        fireEvent.submit(screen.getByRole('button', { name: 'Sign In' }).closest('form')!);
+
+        await waitFor(() => {
+          expect(mockPush).toHaveBeenCalledWith(originRoute);
+        });
+
+        // Simulate AuthContext setting firebaseUser right after login resolves while component is still mounted
+        mockAuthState.firebaseUser = { uid: 'u1', email: 'engineer@eihouseindia.in' };
+        rerender(<LoginPage />);
+        await Promise.resolve();
+
+        expect(mockReplace).not.toHaveBeenCalledWith('/');
+        expect(mockReplace).not.toHaveBeenCalledWith('/dashboard');
+        expect(mockPush).not.toHaveBeenCalledWith('/');
+        expect(mockPush).not.toHaveBeenCalledWith('/dashboard');
+      }
+    );
+
+    it('restores originating page after RegisterPage signup without falling back to / or /dashboard', async () => {
+      window.history.replaceState({}, '', '/tools?calc=divider');
+      recordNonAuthVisitedUrl();
+
+      mockPathname = '/auth/register';
+      window.history.replaceState({}, '', '/auth/register');
+
+      const { rerender } = render(<RegisterPage />);
+
+      fireEvent.change(screen.getByLabelText('Mobile Number'), {
+        target: { value: '9876543210' },
+      });
+      fireEvent.change(screen.getByLabelText('Email Address'), {
+        target: { value: 'neweng@eihouseindia.in' },
+      });
+      fireEvent.change(screen.getByLabelText('Create Password'), {
+        target: { value: 'password-1234' },
+      });
+      fireEvent.submit(screen.getByRole('button', { name: 'Create Account' }).closest('form')!);
+
+      await waitFor(() => {
+        expect(mockPush).toHaveBeenCalledWith('/tools?calc=divider');
+      });
+
+      mockAuthState.firebaseUser = { uid: 'u2', email: 'neweng@eihouseindia.in' };
+      rerender(<RegisterPage />);
+      await Promise.resolve();
+
+      expect(mockReplace).not.toHaveBeenCalledWith('/');
+      expect(mockReplace).not.toHaveBeenCalledWith('/dashboard');
+    });
   });
 
   describe('3. Virtual Engineering Lab Public Explore Mode & Action-Gated Auth Modal', () => {

@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { Suspense, useCallback, useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Eye, EyeOff, Lock, Mail, Phone, UserCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { SiteHeader } from '@/components/layout/SiteHeader';
@@ -20,8 +20,9 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import {
+  captureReturnUrl,
   clearStoredRedirectTarget,
-  getStoredRedirectTarget,
+  peekStoredRedirectTarget,
   useAuth,
 } from '@/modules/auth/auth-context';
 import { mapAuthError } from '@/lib/auth-errors';
@@ -29,19 +30,24 @@ import { normalizePhoneNumber } from '@/lib/phone';
 import { buildAuthHref, getSafeReferrerReturnUrl, sanitizeReturnUrl } from '@/lib/redirect';
 import { GoogleIcon } from '@/components/icons/GoogleIcon';
 
-function getSafeRedirectPath(): string {
-  return getStoredRedirectTarget(getSafeReferrerReturnUrl() || '/');
-}
-
-export default function RegisterPage() {
+function RegisterPageContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { firebaseUser, redirectError, clearRedirectError, registerWithEmail, loginWithGoogle } = useAuth();
+  const rawRedirectParam = searchParams?.get('redirect') ?? null;
+  const queryRedirect = sanitizeReturnUrl(rawRedirectParam, '');
+  const hasUnsafeExplicitQuery = Boolean(
+    rawRedirectParam && rawRedirectParam.trim().length > 0 && !queryRedirect
+  );
+  const linkReturnPath = hasUnsafeExplicitQuery
+    ? ''
+    : queryRedirect || peekStoredRedirectTarget('');
+
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [redirectPath, setRedirectPath] = useState('');
 
   // Popup state when user already has an account (by phone or email)
   const [existingDialog, setExistingDialog] = useState<{
@@ -49,13 +55,49 @@ export default function RegisterPage() {
     reason: string;
     identifier: string;
   }>({ open: false, reason: '', identifier: '' });
+  const hasRedirectedRef = useRef(false);
+  const resolvedTargetRef = useRef<string | null>(
+    hasUnsafeExplicitQuery ? '/' : linkReturnPath || null
+  );
+
+  const resolveFinalDestination = useCallback(() => {
+    if (hasUnsafeExplicitQuery) return '/';
+    return (
+      queryRedirect ||
+      resolvedTargetRef.current ||
+      peekStoredRedirectTarget('') ||
+      getSafeReferrerReturnUrl() ||
+      '/'
+    );
+  }, [hasUnsafeExplicitQuery, queryRedirect]);
+
+  const commitPostAuthRedirect = useCallback(
+    (method: 'push' | 'replace' = 'replace') => {
+      if (hasRedirectedRef.current) return;
+      hasRedirectedRef.current = true;
+      const finalRedirect = resolveFinalDestination();
+      resolvedTargetRef.current = finalRedirect;
+      clearStoredRedirectTarget();
+      if (method === 'push') {
+        router.push(finalRedirect);
+      } else {
+        router.replace(finalRedirect);
+      }
+    },
+    [resolveFinalDestination, router]
+  );
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const safeRed = sanitizeReturnUrl(getStoredRedirectTarget(''), '');
-      if (safeRed) setRedirectPath(safeRed);
+    if (queryRedirect) {
+      captureReturnUrl(queryRedirect);
+      resolvedTargetRef.current = queryRedirect;
+    } else if (!hasUnsafeExplicitQuery) {
+      const stored = peekStoredRedirectTarget('');
+      if (stored) {
+        resolvedTargetRef.current = stored;
+      }
     }
-  }, []);
+  }, [hasUnsafeExplicitQuery, queryRedirect]);
 
   useEffect(() => {
     if (redirectError) {
@@ -66,11 +108,9 @@ export default function RegisterPage() {
 
   useEffect(() => {
     if (firebaseUser) {
-      const target = getSafeRedirectPath();
-      clearStoredRedirectTarget();
-      router.replace(target);
+      commitPostAuthRedirect('replace');
     }
-  }, [firebaseUser, router]);
+  }, [firebaseUser, commitPostAuthRedirect]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -100,9 +140,7 @@ export default function RegisterPage() {
         password,
       });
       toast.success('Account created! Please check your email inbox to verify your account.');
-      const target = getSafeRedirectPath();
-      clearStoredRedirectTarget();
-      router.push(target);
+      commitPostAuthRedirect('push');
     } catch (error) {
       const code = (error as { code?: string })?.code || '';
       const msg = error instanceof Error ? error.message : String(error);
@@ -137,9 +175,7 @@ export default function RegisterPage() {
         return;
       }
       toast.success('Signed in with Google.');
-      const target = getSafeRedirectPath();
-      clearStoredRedirectTarget();
-      router.push(target);
+      commitPostAuthRedirect('push');
     } catch (error) {
       toast.error(mapAuthError(error));
     } finally {
@@ -273,7 +309,7 @@ export default function RegisterPage() {
           <p className="text-center text-sm text-slate-600">
             Already registered?{' '}
             <Link
-              href={buildAuthHref('/auth/login', redirectPath)}
+              href={buildAuthHref('/auth/login', linkReturnPath)}
               className="font-medium text-[#1D4ED8] hover:underline"
             >
               Sign In
@@ -312,7 +348,7 @@ export default function RegisterPage() {
               onClick={() => {
                 setExistingDialog((prev) => ({ ...prev, open: false }));
                 const target = `/auth/login?identifier=${encodeURIComponent(existingDialog.identifier)}${
-                  redirectPath ? `&redirect=${encodeURIComponent(redirectPath)}` : ''
+                  linkReturnPath ? `&redirect=${encodeURIComponent(linkReturnPath)}` : ''
                 }`;
                 router.push(target);
               }}
@@ -327,7 +363,7 @@ export default function RegisterPage() {
                 setExistingDialog((prev) => ({ ...prev, open: false }));
                 router.push(
                   `/auth/forgot-password?identifier=${encodeURIComponent(existingDialog.identifier)}${
-                    redirectPath ? `&redirect=${encodeURIComponent(redirectPath)}` : ''
+                    linkReturnPath ? `&redirect=${encodeURIComponent(linkReturnPath)}` : ''
                   }`
                 );
               }}
@@ -340,5 +376,13 @@ export default function RegisterPage() {
 
       <SiteFooter />
     </div>
+  );
+}
+
+export default function RegisterPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#FAFBFD]" />}>
+      <RegisterPageContent />
+    </Suspense>
   );
 }

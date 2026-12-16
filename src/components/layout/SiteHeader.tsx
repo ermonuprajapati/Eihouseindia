@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { Suspense, useState, useRef, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
   Menu,
   X,
@@ -125,6 +125,149 @@ const ECOSYSTEM_ITEMS: MegaMenuItem[] = [
   },
 ];
 
+function SiteHeaderAuthLinksFallback({
+  pathname,
+  variant,
+}: {
+  pathname: string | null;
+  variant: 'desktop' | 'mobile';
+}) {
+  const safePath = sanitizeReturnUrl(pathname || '/', '');
+  const loginHref = buildAuthHref('/auth/login', safePath);
+  const registerHref = buildAuthHref('/auth/register', safePath);
+
+  if (variant === 'mobile') {
+    return (
+      <div className="grid grid-cols-2 gap-2 pt-1">
+        <Button asChild variant="outline" className="text-xs h-9 font-semibold text-slate-800">
+          <Link href={loginHref} rel="nofollow">
+            Sign In
+          </Link>
+        </Button>
+        <Button asChild className="text-xs h-9 bg-[#172D4D] hover:bg-[#0B1528] text-white font-semibold">
+          <Link href={registerHref} rel="nofollow">
+            Join
+          </Link>
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex items-center gap-1.5 shrink-0 whitespace-nowrap">
+      <Button asChild variant="ghost" size="sm" className="h-8 px-2.5 text-xs font-semibold text-slate-700 hover:text-slate-900 shrink-0">
+        <Link href={loginHref} rel="nofollow">
+          Sign In
+        </Link>
+      </Button>
+      <Button asChild size="sm" className="h-8 px-3 text-xs bg-[#172D4D] hover:bg-[#0B1528] text-white font-semibold shrink-0">
+        <Link href={registerHref} rel="nofollow">
+          Join
+        </Link>
+      </Button>
+    </div>
+  );
+}
+
+function SiteHeaderAuthLinks({
+  pathname,
+  variant,
+  onAfterClick,
+}: {
+  pathname: string | null;
+  variant: 'desktop' | 'mobile';
+  onAfterClick?: () => void;
+}) {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const searchString = searchParams?.toString() || '';
+  const windowSearch =
+    typeof window !== 'undefined' && window.location.search ? window.location.search : '';
+  const effectiveSearch = searchString ? `?${searchString}` : windowSearch;
+  const currentFullPath = sanitizeReturnUrl(`${pathname || '/'}${effectiveSearch}`, '');
+  const loginHref = buildAuthHref('/auth/login', currentFullPath);
+  const registerHref = buildAuthHref('/auth/register', currentFullPath);
+
+  const captureCurrentTarget = () => {
+    const liveSearch =
+      typeof window !== 'undefined' && window.location.search
+        ? window.location.search
+        : effectiveSearch;
+    const livePath =
+      typeof window !== 'undefined' && window.location.pathname
+        ? window.location.pathname
+        : pathname || '/';
+    const candidate = `${livePath}${liveSearch}`;
+    return captureReturnUrl(candidate) || currentFullPath;
+  };
+
+  const handlePress = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    authPath: '/auth/login' | '/auth/register',
+    staticHref: string
+  ) => {
+    const captured = captureCurrentTarget();
+    const liveHref = buildAuthHref(authPath, captured);
+    onAfterClick?.();
+    if (liveHref !== staticHref) {
+      e.preventDefault();
+      router.push(liveHref);
+    }
+  };
+
+  if (variant === 'mobile') {
+    return (
+      <div className="grid grid-cols-2 gap-2 pt-1">
+        <Button asChild variant="outline" className="text-xs h-9 font-semibold text-slate-800">
+          <Link
+            href={loginHref}
+            rel="nofollow"
+            onMouseDown={() => captureCurrentTarget()}
+            onClick={(e) => handlePress(e, '/auth/login', loginHref)}
+          >
+            Sign In
+          </Link>
+        </Button>
+        <Button asChild className="text-xs h-9 bg-[#172D4D] hover:bg-[#0B1528] text-white font-semibold">
+          <Link
+            href={registerHref}
+            rel="nofollow"
+            onMouseDown={() => captureCurrentTarget()}
+            onClick={(e) => handlePress(e, '/auth/register', registerHref)}
+          >
+            Join
+          </Link>
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex items-center gap-1.5 shrink-0 whitespace-nowrap">
+      <Button asChild variant="ghost" size="sm" className="h-8 px-2.5 text-xs font-semibold text-slate-700 hover:text-slate-900 shrink-0">
+        <Link
+          href={loginHref}
+          rel="nofollow"
+          onMouseDown={() => captureCurrentTarget()}
+          onClick={(e) => handlePress(e, '/auth/login', loginHref)}
+        >
+          Sign In
+        </Link>
+      </Button>
+      <Button asChild size="sm" className="h-8 px-3 text-xs bg-[#172D4D] hover:bg-[#0B1528] text-white font-semibold shrink-0">
+        <Link
+          href={registerHref}
+          rel="nofollow"
+          onMouseDown={() => captureCurrentTarget()}
+          onClick={(e) => handlePress(e, '/auth/register', registerHref)}
+        >
+          Join
+        </Link>
+      </Button>
+    </div>
+  );
+}
+
 export function SiteHeader() {
   const { firebaseUser, profile, loading, isEditor, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -136,38 +279,6 @@ export function SiteHeader() {
   const headerRef = useRef<HTMLElement | null>(null);
   const pathname = usePathname();
   const router = useRouter();
-  const [currentSearch, setCurrentSearch] = useState('');
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const syncSearch = () => setCurrentSearch(window.location.search || '');
-    syncSearch();
-    window.addEventListener('popstate', syncSearch);
-    window.addEventListener('hashchange', syncSearch);
-    return () => {
-      window.removeEventListener('popstate', syncSearch);
-      window.removeEventListener('hashchange', syncSearch);
-    };
-  }, [pathname]);
-
-  const currentReturnUrl = sanitizeReturnUrl(`${pathname || '/'}${currentSearch}`, '');
-  const loginHref = buildAuthHref('/auth/login', currentReturnUrl);
-  const registerHref = buildAuthHref('/auth/register', currentReturnUrl);
-
-  const handleAuthNavClick = (
-    e: React.MouseEvent<HTMLAnchorElement>,
-    authPath: '/auth/login' | '/auth/register',
-    staticHref: string,
-    closeMobile = false
-  ) => {
-    const liveReturnUrl = captureReturnUrl();
-    const liveHref = buildAuthHref(authPath, liveReturnUrl || currentReturnUrl);
-    if (closeMobile) setMobileOpen(false);
-    if (liveHref !== staticHref) {
-      e.preventDefault();
-      router.push(liveHref);
-    }
-  };
 
   // Handle logout
   const handleLogout = async () => {
@@ -576,26 +687,9 @@ export function SiteHeader() {
                   </DropdownMenuContent>
                 </DropdownMenu>
               ) : (
-                <div className="flex items-center gap-1.5 shrink-0 whitespace-nowrap">
-                  <Button asChild variant="ghost" size="sm" className="h-8 px-2.5 text-xs font-semibold text-slate-700 hover:text-slate-900 shrink-0">
-                    <Link
-                      href={loginHref}
-                      rel="nofollow"
-                      onClick={(e) => handleAuthNavClick(e, '/auth/login', loginHref)}
-                    >
-                      Sign In
-                    </Link>
-                  </Button>
-                  <Button asChild size="sm" className="h-8 px-3 text-xs bg-[#172D4D] hover:bg-[#0B1528] text-white font-semibold shrink-0">
-                    <Link
-                      href={registerHref}
-                      rel="nofollow"
-                      onClick={(e) => handleAuthNavClick(e, '/auth/register', registerHref)}
-                    >
-                      Join
-                    </Link>
-                  </Button>
-                </div>
+                <Suspense fallback={<SiteHeaderAuthLinksFallback pathname={pathname} variant="desktop" />}>
+                  <SiteHeaderAuthLinks pathname={pathname} variant="desktop" />
+                </Suspense>
               )}
             </div>
 
@@ -814,26 +908,13 @@ export function SiteHeader() {
                     </Button>
                   </>
                 ) : (
-                  <div className="grid grid-cols-2 gap-2 pt-1">
-                    <Button asChild variant="outline" className="text-xs h-9 font-semibold text-slate-800">
-                      <Link
-                        href={loginHref}
-                        rel="nofollow"
-                        onClick={(e) => handleAuthNavClick(e, '/auth/login', loginHref, true)}
-                      >
-                        Sign In
-                      </Link>
-                    </Button>
-                    <Button asChild className="text-xs h-9 bg-[#172D4D] hover:bg-[#0B1528] text-white font-semibold">
-                      <Link
-                        href={registerHref}
-                        rel="nofollow"
-                        onClick={(e) => handleAuthNavClick(e, '/auth/register', registerHref, true)}
-                      >
-                        Join
-                      </Link>
-                    </Button>
-                  </div>
+                  <Suspense fallback={<SiteHeaderAuthLinksFallback pathname={pathname} variant="mobile" />}>
+                    <SiteHeaderAuthLinks
+                      pathname={pathname}
+                      variant="mobile"
+                      onAfterClick={() => setMobileOpen(false)}
+                    />
+                  </Suspense>
                 )}
               </div>
             </div>

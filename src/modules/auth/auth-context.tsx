@@ -7,13 +7,17 @@ import { SITE_CONFIG } from '@/config/site';
 import { mapAuthError } from '@/lib/auth-errors';
 import { isPhoneIdentifier, normalizePhoneNumber } from '@/lib/phone';
 import {
+  captureReturnUrl,
+  clearStoredRedirectTarget,
   getSafeReferrerReturnUrl,
+  getStoredRedirectTarget,
+  peekStoredRedirectTarget,
+  recordNonAuthVisitedUrl,
   sanitizeReturnUrl,
 } from '@/lib/redirect';
 import type { UserProfile, UserRole } from '@/types';
 
 const AUTH_REDIRECT_FLAG_KEY = 'firebase_auth_redirect';
-const AUTH_REDIRECT_TARGET_KEY = 'eihouse_auth_redirect_target';
 
 const POPUP_FALLBACK_CODES = new Set([
   'auth/popup-blocked',
@@ -24,22 +28,13 @@ const POPUP_FALLBACK_CODES = new Set([
 
 let pendingRedirectResultPromise: Promise<import('firebase/auth').UserCredential | null> | null = null;
 
-export function captureReturnUrl(explicitPath?: string | null): string {
-  if (typeof window === 'undefined') return '';
-  try {
-    const candidate =
-      explicitPath !== undefined
-        ? explicitPath
-        : `${window.location.pathname}${window.location.search}`;
-    const safeTarget = sanitizeReturnUrl(candidate, '');
-    if (safeTarget) {
-      sessionStorage.setItem(AUTH_REDIRECT_TARGET_KEY, safeTarget);
-    }
-    return safeTarget;
-  } catch {
-    return '';
-  }
-}
+export {
+  captureReturnUrl,
+  clearStoredRedirectTarget,
+  getStoredRedirectTarget,
+  peekStoredRedirectTarget,
+  recordNonAuthVisitedUrl,
+};
 
 function persistSafeRedirectTarget(): void {
   if (typeof window === 'undefined') return;
@@ -47,56 +42,18 @@ function persistSafeRedirectTarget(): void {
     const raw = new URLSearchParams(window.location.search).get('redirect');
     const safeTarget = sanitizeReturnUrl(raw, '');
     if (safeTarget) {
-      sessionStorage.setItem(AUTH_REDIRECT_TARGET_KEY, safeTarget);
+      captureReturnUrl(safeTarget);
       return;
     }
     if (raw && raw.trim().length > 0) {
       return;
     }
-    const existing = sanitizeReturnUrl(
-      sessionStorage.getItem(AUTH_REDIRECT_TARGET_KEY),
-      ''
-    );
-    if (existing) return;
-    const refTarget = getSafeReferrerReturnUrl();
-    if (refTarget) {
-      sessionStorage.setItem(AUTH_REDIRECT_TARGET_KEY, refTarget);
+    const existing = peekStoredRedirectTarget('') || getSafeReferrerReturnUrl();
+    if (existing) {
+      captureReturnUrl(existing);
     }
   } catch {
     // Ignore storage restriction
-  }
-}
-
-export function getStoredRedirectTarget(fallback?: string): string {
-  const resolvedFallback =
-    fallback !== undefined ? fallback : getSafeReferrerReturnUrl() || '/';
-  if (typeof window === 'undefined') return resolvedFallback;
-  try {
-    const rawQuery = new URLSearchParams(window.location.search).get('redirect');
-    const urlTarget = sanitizeReturnUrl(rawQuery, '');
-    if (urlTarget) return urlTarget;
-    // If an explicit (possibly unsafe) redirect query param was supplied, honor resolved fallback directly
-    if (rawQuery && rawQuery.trim().length > 0) {
-      return resolvedFallback;
-    }
-    const storedTarget = sanitizeReturnUrl(
-      sessionStorage.getItem(AUTH_REDIRECT_TARGET_KEY),
-      ''
-    );
-    if (storedTarget) return storedTarget;
-    const referrerTarget = getSafeReferrerReturnUrl();
-    return referrerTarget || resolvedFallback;
-  } catch {
-    return resolvedFallback;
-  }
-}
-
-export function clearStoredRedirectTarget(): void {
-  if (typeof window === 'undefined') return;
-  try {
-    sessionStorage.removeItem(AUTH_REDIRECT_TARGET_KEY);
-  } catch {
-    // Ignore
   }
 }
 

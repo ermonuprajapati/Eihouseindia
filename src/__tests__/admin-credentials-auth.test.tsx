@@ -14,6 +14,8 @@ vi.mock('next/navigation', () => ({
     replace: mockReplace,
     push: mockPush,
   }),
+  useSearchParams: () =>
+    new URLSearchParams(typeof window !== 'undefined' ? window.location.search : ''),
 }));
 
 vi.mock('next/link', () => ({
@@ -67,13 +69,14 @@ vi.mock('sonner', () => ({
 
 import AdminCredentialsPage from '@/app/admin/credentials/page';
 import LoginPage from '@/app/auth/login/page';
-import { sanitizeRedirectPath } from '@/lib/redirect';
+import { clearStoredRedirectTarget, sanitizeRedirectPath } from '@/lib/redirect';
 
 describe('Admin Credential Auth & Safe Login Redirect Flow', () => {
   const originalFetch = globalThis.fetch;
 
   beforeEach(() => {
     vi.clearAllMocks();
+    clearStoredRedirectTarget();
     window.history.replaceState({}, '', '/admin/credentials');
     globalThis.fetch = vi.fn();
     mockLoginWithEmail.mockResolvedValue(undefined);
@@ -82,6 +85,7 @@ describe('Admin Credential Auth & Safe Login Redirect Flow', () => {
 
   afterEach(() => {
     cleanup();
+    clearStoredRedirectTarget();
     globalThis.fetch = originalFetch;
     window.history.replaceState({}, '', '/');
   });
