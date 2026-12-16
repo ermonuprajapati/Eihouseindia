@@ -27,6 +27,8 @@ function LoginPageContent() {
   const {
     firebaseUser,
     redirectError,
+    redirectErrorCode,
+    redirectErrorEmail,
     clearRedirectError,
     loginWithEmail,
     loginWithGoogle,
@@ -47,6 +49,7 @@ function LoginPageContent() {
   const [googleAuthError, setGoogleAuthError] = useState<string | null>(null);
   const [googleUnregistered, setGoogleUnregistered] = useState(false);
   const [googleUnregisteredEmail, setGoogleUnregisteredEmail] = useState('');
+  const [googlePasswordConflict, setGooglePasswordConflict] = useState(false);
   const hasRedirectedRef = useRef(false);
   const resolvedTargetRef = useRef<string | null>(
     hasUnsafeExplicitQuery ? '/' : linkReturnPath || null
@@ -95,11 +98,22 @@ function LoginPageContent() {
 
   useEffect(() => {
     if (redirectError) {
+      const isPasswordConflict = redirectErrorCode === 'auth/email-registered-with-password';
+      const isNotRegistered =
+        !isPasswordConflict &&
+        (redirectErrorCode === 'auth/account-not-registered' ||
+          redirectError.toLowerCase().includes('create an account'));
+      setGooglePasswordConflict(isPasswordConflict);
+      setGoogleUnregistered(isNotRegistered);
+      setGoogleUnregisteredEmail(isNotRegistered && redirectErrorEmail ? redirectErrorEmail : '');
+      if (isPasswordConflict && redirectErrorEmail) {
+        setIdentifier(redirectErrorEmail);
+      }
       setGoogleAuthError(redirectError);
       toast.error(redirectError);
       clearRedirectError?.();
     }
-  }, [redirectError, clearRedirectError]);
+  }, [redirectError, redirectErrorCode, redirectErrorEmail, clearRedirectError]);
 
   useEffect(() => {
     if (firebaseUser) {
@@ -128,6 +142,7 @@ function LoginPageContent() {
   const handleGoogle = async (mode: 'popup' | 'redirect' = 'popup') => {
     setSubmitting(true);
     setGoogleAuthError(null);
+    setGooglePasswordConflict(false);
     setGoogleUnregistered(false);
     setGoogleUnregisteredEmail('');
     clearRedirectError?.();
@@ -142,11 +157,17 @@ function LoginPageContent() {
       const codedErr = error as { code?: string; email?: string };
       const code = codedErr?.code || '';
       const msg = mapAuthError(error);
+      const isPasswordConflict = code === 'auth/email-registered-with-password';
       const isNotRegistered =
-        code === 'auth/account-not-registered' ||
-        msg.toLowerCase().includes('create an account');
+        !isPasswordConflict &&
+        (code === 'auth/account-not-registered' ||
+          msg.toLowerCase().includes('create an account'));
+      setGooglePasswordConflict(isPasswordConflict);
       setGoogleUnregistered(isNotRegistered);
       setGoogleUnregisteredEmail(isNotRegistered && codedErr?.email ? codedErr.email : '');
+      if (isPasswordConflict && codedErr?.email) {
+        setIdentifier(codedErr.email);
+      }
       setGoogleAuthError(msg);
       toast.error(msg);
     } finally {
@@ -275,6 +296,10 @@ function LoginPageContent() {
                     Create your account first &rarr;
                   </Link>
                 </div>
+              ) : googlePasswordConflict ? (
+                <p className="text-[11px] font-medium text-red-900">
+                  Enter your password above to sign in with this registered account.
+                </p>
               ) : (
                 <button
                   type="button"

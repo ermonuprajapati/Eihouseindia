@@ -18,6 +18,7 @@ import type { UserProfile, UserRole } from '@/types';
 
 const AUTH_REDIRECT_FLAG_KEY = 'firebase_auth_redirect';
 const AUTH_GOOGLE_INTENT_KEY = 'eihouse_google_auth_intent';
+const AUTH_GOOGLE_PHONE_KEY = 'eihouse_google_auth_phone';
 
 const POPUP_FALLBACK_CODES = new Set([
   'auth/popup-blocked',
@@ -72,6 +73,8 @@ interface AuthContextValue {
   isEditor: boolean;
   effectiveRole: UserRole;
   redirectError?: string | null;
+  redirectErrorCode?: string | null;
+  redirectErrorEmail?: string | null;
   clearRedirectError?: () => void;
   pendingGoogleRegistration?: PendingGoogleRegistration | null;
   completeGoogleRegistration?: (phone: string) => Promise<void>;
@@ -320,6 +323,11 @@ async function submitServerProfileRegistration(
     if (data?.code === 'PHONE_ALREADY_EXISTS') {
       throw createAuthCodedError('auth/phone-already-in-use', msg);
     }
+    if (data?.code === 'EMAIL_REGISTERED_WITH_PASSWORD') {
+      throw createAuthCodedError('auth/email-registered-with-password', msg, {
+        email: user.email || undefined,
+      });
+    }
     if (data?.code === 'EMAIL_ALREADY_EXISTS') {
       throw createAuthCodedError('auth/email-already-in-use', msg);
     }
@@ -355,6 +363,19 @@ async function checkGoogleAccountOnServer(
     if (data?.code === 'ACCOUNT_SUSPENDED') {
       throw createAuthCodedError('auth/account-suspended', msg);
     }
+    if (data?.code === 'EMAIL_REGISTERED_WITH_PASSWORD') {
+      throw createAuthCodedError('auth/email-registered-with-password', msg, {
+        email: user.email || undefined,
+      });
+    }
+    if (data?.code === 'EMAIL_ALREADY_EXISTS') {
+      throw createAuthCodedError('auth/email-already-in-use', msg, {
+        email: user.email || undefined,
+      });
+    }
+    if (data?.code === 'EMAIL_NOT_VERIFIED') {
+      throw createAuthCodedError('auth/email-not-verified', msg);
+    }
     throw createAuthCodedError('auth/account-not-registered', msg, {
       email: user.email || undefined,
     });
@@ -369,7 +390,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [serverAdminVerified, setServerAdminVerified] = useState(false);
+  const [tokenEmailVerified, setTokenEmailVerified] = useState(false);
   const [redirectError, setRedirectError] = useState<string | null>(null);
+  const [redirectErrorCode, setRedirectErrorCode] = useState<string | null>(null);
+  const [redirectErrorEmail, setRedirectErrorEmail] = useState<string | null>(null);
   const [pendingGoogleRegistration, setPendingGoogleRegistration] =
     useState<PendingGoogleRegistration | null>(null);
   const [loading, setLoading] = useState(true);
@@ -379,16 +403,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const clearRedirectError = useCallback(() => {
     setRedirectError(null);
+    setRedirectErrorCode(null);
+    setRedirectErrorEmail(null);
   }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
     let isRedirectPending = false;
     let storedIntent: 'login' | 'register' = 'login';
+    let storedPhone = '';
     try {
       isRedirectPending = Boolean(sessionStorage.getItem(AUTH_REDIRECT_FLAG_KEY));
       storedIntent =
         sessionStorage.getItem(AUTH_GOOGLE_INTENT_KEY) === 'register' ? 'register' : 'login';
+      storedPhone = sessionStorage.getItem(AUTH_GOOGLE_PHONE_KEY) || '';
     } catch {
       isRedirectPending = false;
     }
@@ -405,7 +433,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           pendingRedirectResultPromise = null;
           try {
             sessionStorage.removeItem(AUTH_REDIRECT_FLAG_KEY);
-            sessionStorage.removeItem(AUTH_GOOGLE_INTENT_KEY);
           } catch {
             // Ignore
           }
@@ -414,6 +441,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     pendingRedirectResultPromise
       .then(async (credential) => {
+        try {
+          sessionStorage.removeItem(AUTH_GOOGLE_INTENT_KEY);
+          sessionStorage.removeItem(AUTH_GOOGLE_PHONE_KEY);
+        } catch {
+          // Ignore
+        }
+
         if (credential?.user) {
           try {
             const check = await checkGoogleAccountOnServer(credential.user, storedIntent);
@@ -426,6 +460,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               return;
             }
             if (storedIntent === 'register' && check.needsProfileCompletion) {
+              if (storedPhone) {
+                await submitServerProfileRegistration(credential.user, {
+                  phone: storedPhone,
+                  displayName: credential.user.displayName || undefined,
+                  intent: 'google',
+                });
+                pendingGoogleUserRef.current = null;
+                setPendingGoogleRegistration(null);
+                authFlowInFlightRef.current = false;
+                applyAuthUserRef.current?.(credential.user);
+                triggerWelcomeFeedbackDispatch(credential.user, 'google');
+                return;
+              }
+
               pendingGoogleUserRef.current = credential.user;
               if (active) {
                 setPendingGoogleRegistration({
@@ -448,7 +496,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             authFlowInFlightRef.current = false;
             applyAuthUserRef.current?.(null);
             if (active) {
+              const codedErr = verifyErr as { code?: string; email?: string };
               setRedirectError(mapAuthError(verifyErr));
+              setRedirectErrorCode(codedErr?.code || null);
+              setRedirectErrorEmail(codedErr?.email || null);
             }
           }
         } else {
@@ -458,6 +509,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
       })
       .catch(async (error) => {
+        try {
+          sessionStorage.removeItem(AUTH_GOOGLE_INTENT_KEY);
+          sessionStorage.removeItem(AUTH_GOOGLE_PHONE_KEY);
+        } catch {
+          // Ignore
+        }
         authFlowInFlightRef.current = false;
         const { auth } = await loadFirebaseDeps().catch(() => ({ auth: null }));
         if (auth) {
@@ -465,7 +522,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
         console.warn('Redirect sign-in error:', error);
         if (active) {
+          const codedErr = error as { code?: string; email?: string };
           setRedirectError(mapAuthError(error));
+          setRedirectErrorCode(codedErr?.code || null);
+          setRedirectErrorEmail(codedErr?.email || null);
         }
       });
 
@@ -500,50 +560,70 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           if (!user) {
             setProfile(null);
             setServerAdminVerified(false);
+            setTokenEmailVerified(false);
             setLoading(false);
             return;
           }
 
           let profileSettled = false;
-          let roleSettled = !user.emailVerified;
+          let roleSettled = false;
           const maybeFinishLoading = () => {
             if (!cancelled && profileSettled && roleSettled) {
               setLoading(false);
             }
           };
 
-          if (user.emailVerified) {
-            const controller = new AbortController();
-            roleAbortController = controller;
-            const roleTimeoutId = window.setTimeout(() => controller.abort(), 6000);
+          const verifyTokenRole = async () => {
+            try {
+              const tokenResult =
+                typeof user.getIdTokenResult === 'function'
+                  ? await user.getIdTokenResult()
+                  : null;
+              const claimEmailVerified =
+                Boolean(user.emailVerified) ||
+                tokenResult?.claims?.email_verified === true;
+              const idToken =
+                tokenResult?.token ||
+                (typeof user.getIdToken === 'function' ? await user.getIdToken() : '');
 
-            user
-              .getIdToken()
-              .then((idToken) =>
-                fetch('/api/auth/role', {
-                  headers: { Authorization: `Bearer ${idToken}` },
-                  signal: controller.signal,
-                })
-              )
-              .then((res) => (res.ok ? res.json() : null))
-              .then((data) => {
-                if (!cancelled) {
-                  setServerAdminVerified(Boolean(data?.isBootstrapAdmin || data?.role === 'ADMIN'));
-                }
-              })
-              .catch(() => {
+              if (!cancelled) {
+                setTokenEmailVerified(claimEmailVerified);
+              }
+
+              if (!claimEmailVerified || !idToken) {
                 if (!cancelled) {
                   setServerAdminVerified(false);
                 }
-              })
-              .finally(() => {
+                return;
+              }
+
+              const controller = new AbortController();
+              roleAbortController = controller;
+              const roleTimeoutId = window.setTimeout(() => controller.abort(), 6000);
+
+              try {
+                const res = await fetch('/api/auth/role', {
+                  headers: { Authorization: `Bearer ${idToken}` },
+                  signal: controller.signal,
+                });
+                const data = res.ok ? await res.json() : null;
+                if (!cancelled) {
+                  setServerAdminVerified(Boolean(data?.isBootstrapAdmin || data?.role === 'ADMIN'));
+                }
+              } finally {
                 window.clearTimeout(roleTimeoutId);
-                roleSettled = true;
-                maybeFinishLoading();
-              });
-          } else {
-            setServerAdminVerified(false);
-          }
+              }
+            } catch {
+              if (!cancelled) {
+                setServerAdminVerified(false);
+              }
+            } finally {
+              roleSettled = true;
+              maybeFinishLoading();
+            }
+          };
+
+          void verifyTokenRole();
 
           try {
             localStorage.setItem('eihouse_has_auth', '1');
@@ -584,11 +664,41 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                   };
                   setProfile(updatedProfile);
                   setCachedProfile(user.uid, updatedProfile);
-                } else {
-                  setProfile(null);
+                  profileSettled = true;
+                  maybeFinishLoading();
+                } else if (
+                  !snapshot.metadata?.fromCache &&
+                  !authFlowInFlightRef.current &&
+                  !pendingGoogleUserRef.current
+                ) {
+                  // Ghost/unprovisioned Auth session (no users/{uid} document): sign out and clean up immediately
+                  clearCachedProfile(user.uid);
+                  const createdRecently =
+                    !user.metadata?.creationTime ||
+                    !user.metadata?.lastSignInTime ||
+                    Math.abs(
+                      Date.parse(user.metadata.lastSignInTime) -
+                        Date.parse(user.metadata.creationTime)
+                    ) < 120_000;
+
+                  Promise.allSettled([
+                    createdRecently && typeof user.delete === 'function'
+                      ? user.delete().catch(() => undefined)
+                      : Promise.resolve(),
+                    firebaseAuth.signOut(auth).catch(() => undefined),
+                  ]).finally(() => {
+                    if (!cancelled) {
+                      setFirebaseUser(null);
+                      setProfile(null);
+                      setServerAdminVerified(false);
+                      setTokenEmailVerified(false);
+                      setLoading(false);
+                    }
+                  });
+                } else if (!snapshot.metadata?.fromCache) {
+                  profileSettled = true;
+                  maybeFinishLoading();
                 }
-                profileSettled = true;
-                maybeFinishLoading();
               },
               (error) => {
                 console.error('Profile listener error:', error);
@@ -649,7 +759,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const isBootstrapAdmin =
-    Boolean(firebaseUser?.emailVerified) && serverAdminVerified;
+    (Boolean(firebaseUser?.emailVerified) || tokenEmailVerified) && serverAdminVerified;
 
   const effectiveRole: UserRole = isBootstrapAdmin
     ? 'ADMIN'
@@ -680,6 +790,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     const { auth, firebaseAuth } = await loadFirebaseDeps();
     const credential = await firebaseAuth.signInWithCustomToken(auth, data.customToken);
+    await credential.user.getIdToken(true).catch(() => undefined);
+    applyAuthUserRef.current?.(credential.user);
     triggerWelcomeFeedbackDispatch(credential.user, 'login');
   }, []);
 
@@ -829,6 +941,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           try {
             sessionStorage.setItem(AUTH_REDIRECT_FLAG_KEY, '1');
             sessionStorage.setItem(AUTH_GOOGLE_INTENT_KEY, intent);
+            if (validatedPhone) {
+              sessionStorage.setItem(AUTH_GOOGLE_PHONE_KEY, validatedPhone);
+            } else {
+              sessionStorage.removeItem(AUTH_GOOGLE_PHONE_KEY);
+            }
           } catch {
             // Ignore
           }
@@ -895,7 +1012,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             { email: credential.user.email || undefined }
           );
         } catch (verifyErr) {
-          await credential.user.delete().catch(() => undefined);
+          // Server endpoints safely delete unprovisioned Auth users; client signs out cleanly without risking existing users on 500/403
           await firebaseAuth.signOut(auth).catch(() => undefined);
           pendingGoogleUserRef.current = null;
           setPendingGoogleRegistration(null);
@@ -921,10 +1038,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = useCallback(async () => {
     const { auth, firebaseAuth } = await loadFirebaseDeps();
+    pendingGoogleUserRef.current = null;
+    setPendingGoogleRegistration(null);
+    authFlowInFlightRef.current = false;
+    try {
+      sessionStorage.removeItem(AUTH_REDIRECT_FLAG_KEY);
+      sessionStorage.removeItem(AUTH_GOOGLE_INTENT_KEY);
+      sessionStorage.removeItem(AUTH_GOOGLE_PHONE_KEY);
+    } catch {
+      // Ignore
+    }
     clearCachedProfile(firebaseUser?.uid);
     clearStoredRedirectTarget();
     await firebaseAuth.signOut(auth);
     setProfile(null);
+    setServerAdminVerified(false);
+    setTokenEmailVerified(false);
   }, [firebaseUser?.uid]);
 
   const resendVerificationEmail = useCallback(async () => {
@@ -951,7 +1080,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const { auth, db, firebaseFirestore } = await loadFirebaseDeps();
     if (!auth.currentUser) return;
     await auth.currentUser.reload();
-    setFirebaseUser({ ...auth.currentUser } as User);
+    await auth.currentUser.getIdToken(true).catch(() => undefined);
+    applyAuthUserRef.current?.(auth.currentUser);
     const snap = await firebaseFirestore.getDoc(
       firebaseFirestore.doc(db, 'users', auth.currentUser.uid)
     );
@@ -960,6 +1090,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const updatedProfile: UserProfile = {
         uid: data.uid,
         email: data.email,
+        phone: data.phone || '',
+        phoneNormalized: data.phoneNormalized || '',
         username: data.username,
         displayName: data.displayName,
         avatar: data.avatar || '',
@@ -1003,6 +1135,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isEditor,
         effectiveRole,
         redirectError,
+        redirectErrorCode,
+        redirectErrorEmail,
         clearRedirectError,
         pendingGoogleRegistration,
         completeGoogleRegistration,

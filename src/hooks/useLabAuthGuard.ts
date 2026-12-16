@@ -45,6 +45,13 @@ export function useLabAuthGuard(): UseLabAuthGuardResult {
     }
   }, [isAuthenticated]);
 
+  // Re-open LabAuthModal automatically after a full-page Google OAuth redirect return in /engineering-lab
+  useEffect(() => {
+    if (!isAuthenticated && (auth?.pendingGoogleRegistration || auth?.redirectError)) {
+      setAuthModalOpen(true);
+    }
+  }, [isAuthenticated, auth?.pendingGoogleRegistration, auth?.redirectError]);
+
   const openAuthModal = useCallback((actionLabel?: string) => {
     modalAuthActiveRef.current = true;
     pendingActionRef.current = null;

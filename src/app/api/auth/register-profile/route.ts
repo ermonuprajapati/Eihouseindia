@@ -136,6 +136,18 @@ export async function POST(request: Request) {
     );
   }
 
+  if (parsed.data.intent === 'google' && decoded.email_verified !== true) {
+    return NextResponse.json(
+      {
+        ok: false,
+        code: 'EMAIL_NOT_VERIFIED',
+        message: 'Your Google account email must be verified before creating an account.',
+        error: 'Your Google account email must be verified before creating an account.',
+      },
+      { status: 403, headers: NO_STORE_HEADERS }
+    );
+  }
+
   const parsedPhone = normalizePhoneNumber(parsed.data.phone);
   if (!parsedPhone.valid) {
     const msg = parsedPhone.error || 'Please enter a valid 10-digit mobile number.';
@@ -173,38 +185,6 @@ export async function POST(request: Request) {
     );
   }
 
-  // Legacy collection fallback checks before transaction for accounts created prior to phoneIndex/emailIndex
-  const [legacyPhoneSnap, legacyEmailSnap] = await Promise.all([
-    adminDb.collection('users').where('phoneNormalized', '==', cleanNormalized).limit(1).get(),
-    adminDb.collection('users').where('email', '==', cleanEmail).limit(1).get(),
-  ]);
-
-  if (!legacyPhoneSnap.empty && legacyPhoneSnap.docs[0].id !== uid) {
-    await adminAuth.deleteUser(uid).catch(() => undefined);
-    return NextResponse.json(
-      {
-        ok: false,
-        code: 'PHONE_ALREADY_EXISTS',
-        message: 'This mobile number is already registered with another account.',
-        error: 'This mobile number is already registered with another account.',
-      },
-      { status: 409, headers: NO_STORE_HEADERS }
-    );
-  }
-
-  if (!legacyEmailSnap.empty && legacyEmailSnap.docs[0].id !== uid) {
-    await adminAuth.deleteUser(uid).catch(() => undefined);
-    return NextResponse.json(
-      {
-        ok: false,
-        code: 'EMAIL_ALREADY_EXISTS',
-        message: 'This email address is already registered.',
-        error: 'This email address is already registered.',
-      },
-      { status: 409, headers: NO_STORE_HEADERS }
-    );
-  }
-
   const displayName = resolveDisplayName(
     parsed.data.displayName || (typeof decoded.name === 'string' ? decoded.name : undefined),
     cleanEmail
@@ -223,26 +203,43 @@ export async function POST(request: Request) {
       const emailIndexRef = adminDb.collection('emailIndex').doc(emailKey);
       const userRef = adminDb.collection('users').doc(uid);
       const publicRef = adminDb.collection('publicProfiles').doc(uid);
+      const legacyPhoneQuery = adminDb
+        .collection('users')
+        .where('phoneNormalized', '==', cleanNormalized)
+        .limit(1);
+      const legacyEmailQuery = adminDb
+        .collection('users')
+        .where('email', '==', cleanEmail)
+        .limit(1);
 
-      const [phoneIdxSnap, emailIdxSnap, userSnap] = await Promise.all([
-        tx.get(phoneIndexRef),
-        tx.get(emailIndexRef),
-        tx.get(userRef),
-      ]);
+      const [phoneIdxSnap, emailIdxSnap, userSnap, legacyPhoneSnap, legacyEmailSnap] =
+        await Promise.all([
+          tx.get(phoneIndexRef),
+          tx.get(emailIndexRef),
+          tx.get(userRef),
+          tx.get(legacyPhoneQuery),
+          tx.get(legacyEmailQuery),
+        ]);
 
       if (userSnap.exists) {
         alreadyRegistered = true;
         return;
       }
 
-      if (phoneIdxSnap.exists && phoneIdxSnap.data()?.uid !== uid) {
+      if (
+        (phoneIdxSnap.exists && phoneIdxSnap.data()?.uid !== uid) ||
+        (!legacyPhoneSnap.empty && legacyPhoneSnap.docs[0].id !== uid)
+      ) {
         throw new RegistrationConflictError(
           'PHONE_ALREADY_EXISTS',
           'This mobile number is already registered with another account.'
         );
       }
 
-      if (emailIdxSnap.exists && emailIdxSnap.data()?.uid !== uid) {
+      if (
+        (emailIdxSnap.exists && emailIdxSnap.data()?.uid !== uid) ||
+        (!legacyEmailSnap.empty && legacyEmailSnap.docs[0].id !== uid)
+      ) {
         throw new RegistrationConflictError(
           'EMAIL_ALREADY_EXISTS',
           'This email address is already registered.'

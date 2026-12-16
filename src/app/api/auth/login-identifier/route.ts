@@ -238,7 +238,9 @@ export async function POST(request: Request) {
       return invalidCredentialsResponse();
     }
 
-    const customToken = await adminAuth.createCustomToken(resolvedUid);
+    const customToken = await adminAuth.createCustomToken(resolvedUid, {
+      email_verified: Boolean(userRecord.emailVerified),
+    });
     return NextResponse.json(
       { ok: true, customToken },
       { status: 200, headers: NO_STORE_HEADERS }

@@ -211,10 +211,12 @@ function RegisterPageContent() {
       toast.success('Account created & signed in with Google.');
       commitPostAuthRedirect('push');
     } catch (error) {
-      const code = (error as { code?: string })?.code || '';
+      const codedErr = error as { code?: string; email?: string };
+      const code = codedErr?.code || '';
       const msg = mapAuthError(error);
       if (
         code === 'auth/email-already-in-use' ||
+        code === 'auth/email-registered-with-password' ||
         code === 'auth/phone-already-in-use' ||
         msg.toLowerCase().includes('already exists') ||
         msg.toLowerCase().includes('already registered')
@@ -227,8 +229,11 @@ function RegisterPageContent() {
           open: true,
           reason: isPhoneConflict
             ? `This mobile number (${validatedPhone || phone}) is already registered with an existing EI HOUSE account.`
-            : 'This Google email address is already registered with an existing EI HOUSE account.',
-          identifier: isPhoneConflict && validatedPhone ? normalizePhoneNumber(validatedPhone).normalized : '',
+            : msg,
+          identifier:
+            isPhoneConflict && validatedPhone
+              ? normalizePhoneNumber(validatedPhone).normalized
+              : codedErr?.email || '',
         });
       } else {
         toast.error(msg);

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   AlertCircle,
@@ -54,11 +54,35 @@ export function LabAuthModal({
   const [submitting, setSubmitting] = useState(false);
   const [googleError, setGoogleError] = useState<string | null>(null);
   const [googleUnregistered, setGoogleUnregistered] = useState(false);
+  const [googlePasswordConflict, setGooglePasswordConflict] = useState(false);
   const [googleSuggestedEmail, setGoogleSuggestedEmail] = useState('');
   const [registerConflict, setRegisterConflict] = useState<{
     message: string;
     identifier: string;
   } | null>(null);
+
+  useEffect(() => {
+    if (!auth?.redirectError) return;
+    const isPasswordConflict = auth.redirectErrorCode === 'auth/email-registered-with-password';
+    const isNotRegistered =
+      !isPasswordConflict &&
+      (auth.redirectErrorCode === 'auth/account-not-registered' ||
+        auth.redirectError.toLowerCase().includes('create an account'));
+    setGooglePasswordConflict(isPasswordConflict);
+    setGoogleUnregistered(isNotRegistered);
+    if (isNotRegistered && auth.redirectErrorEmail) {
+      setGoogleSuggestedEmail(auth.redirectErrorEmail);
+    }
+    if (isPasswordConflict) {
+      setMode('login');
+      if (auth.redirectErrorEmail) {
+        setIdentifier(auth.redirectErrorEmail);
+      }
+    }
+    setGoogleError(auth.redirectError);
+    toast.error(auth.redirectError);
+    auth.clearRedirectError?.();
+  }, [auth?.redirectError, auth?.redirectErrorCode, auth?.redirectErrorEmail, auth]);
 
   const forgotPasswordHref = (() => {
     if (typeof window === 'undefined') return '/auth/forgot-password';
@@ -160,6 +184,7 @@ export function LabAuthModal({
 
     setSubmitting(true);
     setGoogleError(null);
+    setGooglePasswordConflict(false);
     setGoogleUnregistered(false);
     setGoogleSuggestedEmail('');
     setRegisterConflict(null);
@@ -183,14 +208,23 @@ export function LabAuthModal({
       const codedErr = error as { code?: string; email?: string };
       const code = codedErr?.code || '';
       const msg = mapAuthError(error);
+      const isPasswordConflict = code === 'auth/email-registered-with-password';
       const isNotRegistered =
-        code === 'auth/account-not-registered' ||
-        msg.toLowerCase().includes('create an account');
+        !isPasswordConflict &&
+        (code === 'auth/account-not-registered' ||
+          msg.toLowerCase().includes('create an account'));
+      setGooglePasswordConflict(isPasswordConflict);
       setGoogleUnregistered(isNotRegistered);
       if (isNotRegistered && codedErr?.email) {
         setGoogleSuggestedEmail(codedErr.email);
       }
-      if (
+      if (isPasswordConflict) {
+        setMode('login');
+        if (codedErr?.email) {
+          setIdentifier(codedErr.email);
+        }
+        setGoogleError(msg);
+      } else if (
         mode === 'register' &&
         (code === 'auth/phone-already-in-use' ||
           code === 'auth/email-already-in-use' ||
@@ -203,10 +237,12 @@ export function LabAuthModal({
           msg.toLowerCase().includes('phone');
         setRegisterConflict({
           message: msg,
-          identifier: isPhoneConflict && validatedPhone ? normalizePhoneNumber(validatedPhone).normalized : '',
+          identifier: isPhoneConflict && validatedPhone ? normalizePhoneNumber(validatedPhone).normalized : codedErr?.email || '',
         });
+        setGoogleError(null);
+      } else {
+        setGoogleError(msg);
       }
-      setGoogleError(msg);
       toast.error(msg);
     } finally {
       setSubmitting(false);
@@ -256,8 +292,11 @@ export function LabAuthModal({
 
   const handleDismiss = () => {
     setGoogleError(null);
+    setGooglePasswordConflict(false);
     setGoogleUnregistered(false);
     setGoogleSuggestedEmail('');
+    setGooglePhone('');
+    setPassword('');
     setRegisterConflict(null);
     setSubmitting(false);
     if (auth?.pendingGoogleRegistration) {
@@ -582,6 +621,10 @@ export function LabAuthModal({
                       Create Free Account first &rarr;
                     </button>
                   </div>
+                ) : googlePasswordConflict ? (
+                  <p className="text-[11px] text-amber-200">
+                    Enter your registered password above to continue.
+                  </p>
                 ) : (
                   <button
                     type="button"

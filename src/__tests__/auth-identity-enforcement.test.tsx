@@ -6,6 +6,47 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 // ---------------------------------------------------------------------------
+// Firebase Client SDK mocks for real AuthProvider ghost-session & claim tests
+// ---------------------------------------------------------------------------
+let mockAuthStateCallback: ((user: unknown) => void) | null = null;
+let mockOnSnapshotCallback: ((snap: unknown) => void) | null = null;
+const mockClientSignOut = vi.fn().mockResolvedValue(undefined);
+
+vi.mock('@/config/firebase', () => ({
+  auth: { currentUser: null },
+  db: {},
+}));
+
+vi.mock('firebase/auth', () => ({
+  onAuthStateChanged: vi.fn((_auth: unknown, cb: (user: unknown) => void) => {
+    mockAuthStateCallback = cb;
+    return vi.fn();
+  }),
+  signOut: (...args: unknown[]) => mockClientSignOut(...args),
+  signInWithCustomToken: vi.fn(),
+  createUserWithEmailAndPassword: vi.fn(),
+  signInWithPopup: vi.fn(),
+  signInWithRedirect: vi.fn(),
+  getRedirectResult: vi.fn().mockResolvedValue(null),
+  GoogleAuthProvider: vi.fn(() => ({ setCustomParameters: vi.fn() })),
+  browserPopupRedirectResolver: {},
+  sendEmailVerification: vi.fn(),
+  sendPasswordResetEmail: vi.fn(),
+  updateProfile: vi.fn(),
+}));
+
+vi.mock('firebase/firestore', () => ({
+  doc: vi.fn((_db: unknown, col: string, id: string) => ({ path: `${col}/${id}`, id })),
+  onSnapshot: vi.fn((_ref: unknown, onNext: (snap: unknown) => void) => {
+    mockOnSnapshotCallback = onNext;
+    return vi.fn();
+  }),
+  getDoc: vi.fn(),
+  setDoc: vi.fn().mockResolvedValue(undefined),
+  serverTimestamp: vi.fn(() => 'SERVER_TS'),
+}));
+
+// ---------------------------------------------------------------------------
 // Firebase Admin SDK mocks for API route tests
 // ---------------------------------------------------------------------------
 const mockVerifyIdToken = vi.fn();
@@ -27,6 +68,7 @@ const mockAdminAuth = {
 type DocDataMap = Record<string, Record<string, unknown> | undefined>;
 let mockStore: DocDataMap = {};
 const mockTxSet = vi.fn();
+const mockTxGetCalls: unknown[] = [];
 
 function makeDocRef(collectionName: string, docId: string) {
   const key = `${collectionName}/${docId}`;
@@ -52,6 +94,7 @@ const mockAdminDb = {
     doc: vi.fn((docId: string) => makeDocRef(collectionName, docId)),
     where: vi.fn((field: string, _op: string, value: unknown) => ({
       limit: vi.fn(() => ({
+        __queryType: `${collectionName}:${field}`,
         get: vi.fn(async () => {
           const matches = Object.entries(mockStore)
             .filter(([k, val]) => k.startsWith(`${collectionName}/`) && val && val[field] === value)
@@ -69,7 +112,10 @@ const mockAdminDb = {
   })),
   runTransaction: vi.fn(async (callback: (tx: unknown) => Promise<void>) => {
     const tx = {
-      get: vi.fn(async (ref: { get: () => Promise<unknown> }) => ref.get()),
+      get: vi.fn(async (ref: { get: () => Promise<unknown> }) => {
+        mockTxGetCalls.push(ref);
+        return ref.get();
+      }),
       set: vi.fn((ref: { path: string }, data: Record<string, unknown>) => {
         mockTxSet(ref.path, data);
         mockStore[ref.path] = data;
@@ -148,6 +194,8 @@ vi.mock('sonner', () => ({
 const mockAuthFns = {
   firebaseUser: null as unknown,
   redirectError: null as string | null,
+  redirectErrorCode: null as string | null,
+  redirectErrorEmail: null as string | null,
   clearRedirectError: vi.fn(),
   pendingGoogleRegistration: null as { email: string; displayName: string } | null,
   completeGoogleRegistration: vi.fn(),
@@ -168,6 +216,7 @@ vi.mock('@/modules/auth/auth-context', async () => {
   };
 });
 
+import * as authContextModule from '@/modules/auth/auth-context';
 import { POST as postRegisterProfile } from '@/app/api/auth/register-profile/route';
 import { POST as postCheckGoogle } from '@/app/api/auth/check-google-account/route';
 import { POST as postLoginIdentifier } from '@/app/api/auth/login-identifier/route';
@@ -188,8 +237,13 @@ describe('Zero-Leakage Unified Identity & Strict Registration Enforcement', () =
     resetRateLimitStore();
     clearStoredRedirectTarget();
     mockStore = {};
+    mockTxGetCalls.length = 0;
+    mockAuthStateCallback = null;
+    mockOnSnapshotCallback = null;
     mockAuthFns.firebaseUser = null;
     mockAuthFns.redirectError = null;
+    mockAuthFns.redirectErrorCode = null;
+    mockAuthFns.redirectErrorEmail = null;
     mockAuthFns.pendingGoogleRegistration = null;
     mockGetUserByEmail.mockRejectedValue({ code: 'auth/user-not-found' });
     mockCreateUser.mockResolvedValue({ uid: 'new_uid_1' });
@@ -279,6 +333,37 @@ describe('Zero-Leakage Unified Identity & Strict Registration Enforcement', () =
       role: 'USER',
       status: 'ACTIVE',
     });
+
+    // Legacy phoneNormalized and email queries were executed atomically inside tx.get
+    const queryTypes = mockTxGetCalls
+      .map((item) => (item as { __queryType?: string })?.__queryType)
+      .filter(Boolean);
+    expect(queryTypes).toContain('users:phoneNormalized');
+    expect(queryTypes).toContain('users:email');
+
+    // Legacy user document (no phoneIndex doc yet) detected inside transaction -> 409 + orphan deleteUser
+    mockStore['users/legacy_phone_owner'] = {
+      uid: 'legacy_phone_owner',
+      email: 'legacy@eihouse.in',
+      phoneNormalized: '9876512345',
+    };
+    mockVerifyIdToken.mockResolvedValueOnce({
+      uid: 'concurrent_orphan_uid',
+      email: 'concurrent@eihouse.in',
+    });
+    const legacyConflictRes = await postRegisterProfile(
+      new Request('http://localhost:3000/api/auth/register-profile', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer concurrent-token',
+        },
+        body: JSON.stringify({ phone: '9876512345' }),
+      })
+    );
+    expect(legacyConflictRes.status).toBe(409);
+    expect((await legacyConflictRes.json()).code).toBe('PHONE_ALREADY_EXISTS');
+    expect(mockDeleteUser).toHaveBeenCalledWith('concurrent_orphan_uid');
   });
 
   it('rejects duplicate mobile (409 PHONE_ALREADY_EXISTS) and duplicate email (409 EMAIL_ALREADY_EXISTS) and deletes unprovisioned Auth user', async () => {
@@ -428,6 +513,87 @@ describe('Zero-Leakage Unified Identity & Strict Registration Enforcement', () =
     );
     expect(suspRes.status).toBe(403);
     expect((await suspRes.json()).code).toBe('ACCOUNT_SUSPENDED');
+
+    // Rejects unverified Google email claim (email_verified: false)
+    mockVerifyIdToken.mockResolvedValueOnce({
+      uid: 'unverified_google_uid',
+      email: 'unverified@gmail.com',
+      email_verified: false,
+    });
+    const unverifiedRes = await postCheckGoogle(
+      new Request('http://localhost:3000/api/auth/check-google-account', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer unverified-google-token',
+        },
+        body: JSON.stringify({ intent: 'login' }),
+      })
+    );
+    expect(unverifiedRes.status).toBe(403);
+    expect((await unverifiedRes.json()).code).toBe('EMAIL_NOT_VERIFIED');
+    expect(mockDeleteUser).toHaveBeenCalledWith('unverified_google_uid');
+
+    // Rejects register & login Google sign-in with 409 EMAIL_REGISTERED_WITH_PASSWORD when email belongs to a password-registered UID
+    const takenKey = hashEmailKey('taken@gmail.com');
+    mockStore[`emailIndex/${takenKey}`] = { uid: 'real_owner_uid', email: 'taken@gmail.com' };
+    mockVerifyIdToken.mockResolvedValueOnce({
+      uid: 'duplicate_google_uid',
+      email: 'taken@gmail.com',
+      email_verified: true,
+    });
+    const dupGoogleRegRes = await postCheckGoogle(
+      new Request('http://localhost:3000/api/auth/check-google-account', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer dup-google-token',
+        },
+        body: JSON.stringify({ intent: 'register' }),
+      })
+    );
+    expect(dupGoogleRegRes.status).toBe(409);
+    expect((await dupGoogleRegRes.json()).code).toBe('EMAIL_REGISTERED_WITH_PASSWORD');
+    expect(mockDeleteUser).toHaveBeenCalledWith('duplicate_google_uid');
+
+    mockDeleteUser.mockClear();
+    mockVerifyIdToken.mockResolvedValueOnce({
+      uid: 'duplicate_google_login_uid',
+      email: 'taken@gmail.com',
+      email_verified: true,
+    });
+    const dupGoogleLoginRes = await postCheckGoogle(
+      new Request('http://localhost:3000/api/auth/check-google-account', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer dup-google-login-token',
+        },
+        body: JSON.stringify({ intent: 'login' }),
+      })
+    );
+    expect(dupGoogleLoginRes.status).toBe(409);
+    expect((await dupGoogleLoginRes.json()).code).toBe('EMAIL_REGISTERED_WITH_PASSWORD');
+    expect(mockDeleteUser).toHaveBeenCalledWith('duplicate_google_login_uid');
+
+    // Also rejects unverified Google token directly on register-profile (intent: 'google')
+    mockVerifyIdToken.mockResolvedValueOnce({
+      uid: 'unverified_google_reg',
+      email: 'unverified2@gmail.com',
+      email_verified: false,
+    });
+    const unverifiedRegRes = await postRegisterProfile(
+      new Request('http://localhost:3000/api/auth/register-profile', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer unverified-reg-token',
+        },
+        body: JSON.stringify({ phone: '9876543210', intent: 'google' }),
+      })
+    );
+    expect(unverifiedRegRes.status).toBe(403);
+    expect((await unverifiedRegRes.json()).code).toBe('EMAIL_NOT_VERIFIED');
   });
 
   it('verifies mobile or email login server-side returning customToken with zero PII leakage and retires legacy enumeration routes', async () => {
@@ -471,7 +637,7 @@ describe('Zero-Leakage Unified Identity & Strict Registration Enforcement', () =
       status: 'ACTIVE',
       role: 'USER',
     };
-    mockGetUser.mockResolvedValueOnce({ uid: 'uid_phone_1', disabled: false });
+    mockGetUser.mockResolvedValueOnce({ uid: 'uid_phone_1', disabled: false, emailVerified: true });
     (globalThis.fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
       ok: true,
       json: async () => ({ localId: 'uid_phone_1' }),
@@ -488,7 +654,7 @@ describe('Zero-Leakage Unified Identity & Strict Registration Enforcement', () =
     const okJson = await okRes.json();
     expect(okJson).toEqual({ ok: true, customToken: 'mock-custom-token' });
     expect(okJson.email).toBeUndefined();
-    expect(mockCreateCustomToken).toHaveBeenCalledWith('uid_phone_1');
+    expect(mockCreateCustomToken).toHaveBeenCalledWith('uid_phone_1', { email_verified: true });
 
     // Suspended user returns uniform 401 without revealing suspension status
     mockStore['users/uid_phone_1'] = {
@@ -582,6 +748,113 @@ describe('Zero-Leakage Unified Identity & Strict Registration Enforcement', () =
       'true'
     );
     expect(screen.getByLabelText('Email Address')).toHaveValue('labguest@gmail.com');
+    cleanup();
+
+    // Redirect return with unregistered Google account shows Register CTA cleanly without looping redirect button
+    window.history.replaceState({}, '', '/auth/login?redirect=%2Flearn');
+    mockAuthFns.redirectError =
+      'No account found for this Google email. Please create an account with your mobile number and email first.';
+    mockAuthFns.redirectErrorCode = 'auth/account-not-registered';
+    mockAuthFns.redirectErrorEmail = 'redirectguest@gmail.com';
+    render(<LoginPage />);
+
+    const redirectCreateLink = await screen.findByRole('link', {
+      name: /Create your account first/i,
+    });
+    expect(redirectCreateLink).toHaveAttribute(
+      'href',
+      '/auth/register?redirect=%2Flearn&email=redirectguest%40gmail.com'
+    );
+    expect(
+      screen.queryByRole('button', { name: /Try Google Sign-In via full-page redirect instead/i })
+    ).not.toBeInTheDocument();
+    cleanup();
+
+    // LabAuthModal handles auth/email-registered-with-password by switching to login and prefilling identifier
+    mockAuthFns.redirectError = null;
+    mockAuthFns.redirectErrorCode = null;
+    mockAuthFns.redirectErrorEmail = null;
+    window.history.replaceState({}, '', '/engineering-lab');
+    mockAuthFns.loginWithGoogle.mockRejectedValueOnce({
+      code: 'auth/email-registered-with-password',
+      email: 'pwuser@eihouse.in',
+      message:
+        'An account with this email is already registered. Please sign in using your registered mobile number or email and password.',
+    });
+    render(<LabAuthModal open onClose={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: /Continue with Google/i }));
+    await waitFor(() => {
+      expect(screen.getByLabelText('Mobile Number or Email')).toHaveValue('pwuser@eihouse.in');
+    });
+    expect(
+      screen.getByText(/Enter your registered password above to continue/i)
+    ).toBeInTheDocument();
+  });
+
+  it('signs out unprovisioned ghost Auth sessions on snapshot load and honors email_verified custom token claims', async () => {
+    window.history.replaceState({}, '', '/auth/login');
+    const mockGhostDelete = vi.fn().mockResolvedValue(undefined);
+    const mockGhostUser = {
+      uid: 'ghost_uid_1',
+      email: 'ghost@gmail.com',
+      emailVerified: false,
+      delete: mockGhostDelete,
+      getIdToken: vi.fn().mockResolvedValue('ghost-jwt'),
+      getIdTokenResult: vi.fn().mockResolvedValue({
+        token: 'ghost-jwt',
+        claims: { email_verified: true },
+      }),
+    };
+
+    const { AuthProvider, useAuth: realUseAuth } = authContextModule;
+    // Render real AuthProvider + small observer reading real context via AuthProvider
+    const Consumer = () => {
+      const ctx = realUseAuth();
+      return (
+        <div data-testid="real-auth-state">
+          {ctx.firebaseUser ? `signed-in:${ctx.firebaseUser.uid}` : 'signed-out'}
+        </div>
+      );
+    };
+
+    // Mount real AuthProvider (note: useAuth inside Consumer above uses mock only if mocked; instead mount AuthProvider directly and inspect client side effects)
+    render(
+      <AuthProvider>
+        <Consumer />
+      </AuthProvider>
+    );
+
+    await waitFor(() => {
+      expect(mockAuthStateCallback).toBeTruthy();
+    });
+
+    (globalThis.fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ role: 'USER', isBootstrapAdmin: false }),
+    });
+
+    mockAuthStateCallback!(mockGhostUser);
+
+    await waitFor(() => {
+      expect(mockOnSnapshotCallback).toBeTruthy();
+      expect(globalThis.fetch).toHaveBeenCalledWith(
+        '/api/auth/role',
+        expect.objectContaining({
+          headers: { Authorization: 'Bearer ghost-jwt' },
+        })
+      );
+    });
+
+    // Server snapshot confirms users/{uid} does NOT exist -> ghost session MUST be signed out & deleted
+    mockOnSnapshotCallback!({
+      exists: () => false,
+      metadata: { fromCache: false },
+    });
+
+    await waitFor(() => {
+      expect(mockClientSignOut).toHaveBeenCalled();
+      expect(mockGhostDelete).toHaveBeenCalled();
+    });
   });
 
   it('enforces phoneIndex, emailIndex, and immutable identity locks in firestore.rules', () => {

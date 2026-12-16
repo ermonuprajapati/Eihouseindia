@@ -119,6 +119,24 @@ export async function POST(request: Request) {
   const uid = decoded.uid;
   const cleanEmail = (decoded.email || '').trim().toLowerCase();
 
+  if (!cleanEmail || decoded.email_verified !== true) {
+    // Only treat as unprovisioned cleanup when no profile exists; fail closed for unverified tokens
+    const existingSnap = await adminDb.collection('users').doc(uid).get().catch(() => null);
+    if (!existingSnap?.exists && intent === 'login') {
+      await adminAuth.deleteUser(uid).catch(() => undefined);
+    }
+    return NextResponse.json(
+      {
+        ok: false,
+        registered: Boolean(existingSnap?.exists),
+        code: 'EMAIL_NOT_VERIFIED',
+        message: 'A verified Google email address is required to sign in or register.',
+        error: 'A verified Google email address is required to sign in or register.',
+      },
+      { status: 403, headers: NO_STORE_HEADERS }
+    );
+  }
+
   try {
     const userSnap = await adminDb.collection('users').doc(uid).get();
 
@@ -170,15 +188,33 @@ export async function POST(request: Request) {
               { status: 200, headers: NO_STORE_HEADERS }
             );
           }
+        } else if (indexedUid) {
+          await adminAuth.deleteUser(uid).catch(() => undefined);
+          const msg =
+            'An account with this email is already registered. Please sign in using your registered mobile number or email and password.';
+          return NextResponse.json(
+            {
+              ok: false,
+              registered: false,
+              deletedOrphanAuth: true,
+              code: 'EMAIL_REGISTERED_WITH_PASSWORD',
+              message: msg,
+              error: msg,
+            },
+            { status: 409, headers: NO_STORE_HEADERS }
+          );
         }
-      } else {
-        const legacyEmailSnap = await adminDb
-          .collection('users')
-          .where('email', '==', cleanEmail)
-          .limit(1)
-          .get();
-        if (!legacyEmailSnap.empty && legacyEmailSnap.docs[0].id === uid) {
-          const legacyData = legacyEmailSnap.docs[0].data() as Record<string, unknown>;
+      }
+
+      const legacyEmailSnap = await adminDb
+        .collection('users')
+        .where('email', '==', cleanEmail)
+        .limit(1)
+        .get();
+      if (!legacyEmailSnap.empty) {
+        const legacyDoc = legacyEmailSnap.docs[0];
+        const legacyData = legacyDoc.data() as Record<string, unknown>;
+        if (legacyDoc.id === uid) {
           if (legacyData?.status === 'SUSPENDED') {
             return NextResponse.json(
               {
@@ -195,6 +231,21 @@ export async function POST(request: Request) {
           return NextResponse.json(
             { ok: true, registered: true, uid },
             { status: 200, headers: NO_STORE_HEADERS }
+          );
+        } else {
+          await adminAuth.deleteUser(uid).catch(() => undefined);
+          const msg =
+            'An account with this email is already registered. Please sign in using your registered mobile number or email and password.';
+          return NextResponse.json(
+            {
+              ok: false,
+              registered: false,
+              deletedOrphanAuth: true,
+              code: 'EMAIL_REGISTERED_WITH_PASSWORD',
+              message: msg,
+              error: msg,
+            },
+            { status: 409, headers: NO_STORE_HEADERS }
           );
         }
       }
