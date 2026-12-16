@@ -15,7 +15,14 @@ export async function GET(request: NextRequest) {
     if (!item) {
       return NextResponse.json({ error: 'Component datasheet not found' }, { status: 404 });
     }
-    return NextResponse.json({ item });
+    return NextResponse.json(
+      { item },
+      {
+        headers: {
+          'Cache-Control': 'public, s-maxage=120, stale-while-revalidate=600',
+        },
+      }
+    );
   }
 
   const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10) || 1);
@@ -31,5 +38,9 @@ export async function GET(request: NextRequest) {
     limit,
   });
 
-  return NextResponse.json(payload);
+  return NextResponse.json(payload, {
+    headers: {
+      'Cache-Control': 'public, s-maxage=120, stale-while-revalidate=600',
+    },
+  });
 }

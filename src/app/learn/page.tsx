@@ -1,5 +1,6 @@
 import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
@@ -19,11 +20,19 @@ import { Button } from '@/components/ui/button';
 import { buildCourseListJsonLd, buildPageSocialMetadata, buildWebPageJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { LearnKnowledgeAnimation } from '@/components/animations/LearnKnowledgeAnimation';
-import { WebinarFormSection } from '@/components/webinar/WebinarFormSection';
-import { CredentialVerificationSection } from '@/components/learn/CredentialVerificationSection';
 import { getPublicWebinarConfig } from '@/modules/webinar/webinar-server';
 
-export const revalidate = 60;
+const WebinarFormSection = dynamic(
+  () => import('@/components/webinar/WebinarFormSection').then((m) => m.WebinarFormSection),
+  { loading: () => <div className="h-28 w-full rounded-xl bg-slate-100 animate-pulse" /> }
+);
+
+const CredentialVerificationSection = dynamic(
+  () => import('@/components/learn/CredentialVerificationSection').then((m) => m.CredentialVerificationSection),
+  { loading: () => <div className="h-48 w-full rounded-2xl bg-slate-100 animate-pulse" /> }
+);
+
+export const revalidate = 300;
 
 export const metadata: Metadata = buildPageSocialMetadata({
   title: 'Engineering & STEM Courses — Embedded Systems, IoT, Robotics & PCB Design',

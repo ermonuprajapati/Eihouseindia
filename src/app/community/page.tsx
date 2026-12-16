@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import {
   MessageSquare,
@@ -27,11 +28,15 @@ import { Button } from '@/components/ui/button';
 import { buildPageSocialMetadata, buildWebPageJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { CommunityNetworkAnimation } from '@/components/animations/CommunityNetworkAnimation';
-import { WebinarFormSection } from '@/components/webinar/WebinarFormSection';
 import { sanitizeGoogleFormUrl } from '@/modules/webinar/webinar-config';
 import { getPublicWebinarConfig } from '@/modules/webinar/webinar-server';
 
-export const revalidate = 60;
+const WebinarFormSection = dynamic(
+  () => import('@/components/webinar/WebinarFormSection').then((m) => m.WebinarFormSection),
+  { loading: () => <div className="h-44 w-full rounded-2xl bg-slate-100 animate-pulse" /> }
+);
+
+export const revalidate = 300;
 
 export const metadata: Metadata = buildPageSocialMetadata({
   title: 'Engineering Community, Peer Debug & Hardware Makers Network | EI House',

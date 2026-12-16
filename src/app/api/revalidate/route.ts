@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { requireEditorOrAdmin } from '@/lib/access-control';
+import { invalidateServerQueryCache } from '@/modules/posts/public-queries';
 
 const ALLOWED_PATHS = new Set([
   '/',
@@ -13,6 +14,11 @@ const ALLOWED_PATHS = new Set([
   '/learn',
   '/community',
   '/webinar',
+  '/services',
+  '/projects',
+  '/partnerships',
+  '/about',
+  '/components',
   '/engineering-lab',
 ]);
 
@@ -24,6 +30,7 @@ export async function POST(request: Request) {
 
   try {
     const body = await request.json().catch(() => ({}));
+    invalidateServerQueryCache();
     revalidatePath('/');
     revalidatePath('/articles');
     revalidatePath('/engineering-lab');

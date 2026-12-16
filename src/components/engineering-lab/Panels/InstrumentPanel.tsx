@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import dynamic from 'next/dynamic';
 import {
   SimulationWaveformPoint,
   VirtualInstrumentState,
@@ -14,9 +15,42 @@ import {
   Binary,
 } from 'lucide-react';
 import { Oscilloscope4CH } from './VirtualInstruments/Oscilloscope4CH';
-import { DigitalMultimeter65 } from './VirtualInstruments/DigitalMultimeter65';
-import { DdsFunctionGenerator } from './VirtualInstruments/DdsFunctionGenerator';
-import { DigitalLogicAnalyzer16 } from './VirtualInstruments/DigitalLogicAnalyzer16';
+
+const DigitalMultimeter65 = dynamic(
+  () => import('./VirtualInstruments/DigitalMultimeter65').then((m) => m.DigitalMultimeter65),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-full items-center justify-center bg-[#070D18] font-mono text-xs text-emerald-400">
+        Loading 6.5-Digit True-RMS Multimeter...
+      </div>
+    ),
+  }
+);
+
+const DdsFunctionGenerator = dynamic(
+  () => import('./VirtualInstruments/DdsFunctionGenerator').then((m) => m.DdsFunctionGenerator),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-full items-center justify-center bg-[#070D18] font-mono text-xs text-purple-400">
+        Loading Dual DDS Function Generator...
+      </div>
+    ),
+  }
+);
+
+const DigitalLogicAnalyzer16 = dynamic(
+  () => import('./VirtualInstruments/DigitalLogicAnalyzer16').then((m) => m.DigitalLogicAnalyzer16),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-full items-center justify-center bg-[#070D18] font-mono text-xs text-cyan-400">
+        Loading 16-CH Logic Analyzer...
+      </div>
+    ),
+  }
+);
 
 export interface InstrumentPanelProps {
   instruments: VirtualInstrumentState;

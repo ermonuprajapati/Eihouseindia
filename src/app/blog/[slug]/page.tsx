@@ -1,12 +1,17 @@
 import type { Metadata } from 'next';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { formatUtcDisplayDate } from '@/lib/date-utils';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { ArticleCard, ArticleCoverMedia } from '@/components/articles/ArticleCard';
-import { CommentsSection } from '@/components/articles/CommentsSection';
 import { ArticleViewTracker } from '@/components/articles/ArticleViewTracker';
+
+const CommentsSection = dynamic(
+  () => import('@/components/articles/CommentsSection').then((m) => m.CommentsSection),
+  { loading: () => <div className="mt-10 h-40 rounded-lg border border-slate-200 bg-white animate-pulse" /> }
+);
 import { JsonLd } from '@/components/seo/JsonLd';
 import { SITE_CONFIG } from '@/config/site';
 import { TiptapArticleRenderer } from '@/lib/tiptap-renderer';
@@ -23,7 +28,7 @@ import {
   getVisibleCommentsForPost,
 } from '@/modules/posts/public-queries';
 
-export const revalidate = 60;
+export const revalidate = 300;
 
 export async function generateMetadata({
   params,

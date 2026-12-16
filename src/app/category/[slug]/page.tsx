@@ -8,7 +8,7 @@ import { SITE_CONFIG } from '@/config/site';
 import { buildBreadcrumbJsonLd, getCanonicalBaseUrl } from '@/lib/seo';
 import { getPublicCategories, getPublishedPostsFeed } from '@/modules/posts/public-queries';
 
-export const revalidate = 60;
+export const revalidate = 300;
 
 export async function generateMetadata({
   params,

@@ -1,5 +1,6 @@
 import React from 'react';
 import type { Metadata } from 'next';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
@@ -24,7 +25,6 @@ import {
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { ArticleCard } from '@/components/articles/ArticleCard';
-import { NewsletterForm } from '@/components/articles/NewsletterForm';
 import { Button } from '@/components/ui/button';
 import { SITE_CONFIG } from '@/config/site';
 import { getPublishedPosts } from '@/modules/posts/public-queries';
@@ -36,12 +36,21 @@ import {
 } from '@/modules/tools/tool-service';
 import { SiliconCircuitMatrixAnimation } from '@/components/animations/SiliconCircuitMatrixAnimation';
 import { CoreEcosystemHub } from '@/components/home/CoreEcosystemHub';
-import { EngineersFeedbackShowcase } from '@/components/home/EngineersFeedbackShowcase';
+
+const NewsletterForm = dynamic(
+  () => import('@/components/articles/NewsletterForm').then((m) => m.NewsletterForm),
+  { loading: () => <div className="h-11 w-full max-w-md mx-auto rounded-md bg-slate-100 animate-pulse" /> }
+);
+
+const EngineersFeedbackShowcase = dynamic(
+  () => import('@/components/home/EngineersFeedbackShowcase').then((m) => m.EngineersFeedbackShowcase),
+  { loading: () => <div className="h-64 w-full bg-slate-50/70 animate-pulse" /> }
+);
 
 import { buildCollectionPageJsonLd, buildPageSocialMetadata, buildWebPageJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/JsonLd';
 
-export const revalidate = 60;
+export const revalidate = 300;
 
 export const metadata: Metadata = buildPageSocialMetadata({
   title: `${SITE_CONFIG.name} — Engineering Education, Hardware R&D & Virtual Electronics Lab`,

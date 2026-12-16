@@ -18,7 +18,7 @@ const fraunces = Fraunces({
   weight: ['500', '600', '700'],
   variable: '--font-display',
   display: 'swap',
-  preload: false,
+  preload: true,
   fallback: ['Georgia', 'Cambria', 'serif'],
   adjustFontFallback: true,
 });
@@ -38,7 +38,9 @@ const jetbrainsMono = JetBrains_Mono({
   weight: ['400', '500', '600'],
   variable: '--font-mono',
   display: 'swap',
-  preload: false,
+  preload: true,
+  fallback: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+  adjustFontFallback: true,
 });
 
 export const viewport: Viewport = {
@@ -202,7 +204,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SafeAnalytics />
         <Script
           id="google-adsense-loader"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
           dangerouslySetInnerHTML={{
             __html: `
               (function() {

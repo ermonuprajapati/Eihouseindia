@@ -6,7 +6,7 @@ import { buildPageSocialMetadata } from '@/lib/seo';
 import { getPublicCategories, getPublishedPostsFeed } from '@/modules/posts/public-queries';
 import { BlogWaveformAnimation } from '@/components/animations/BlogWaveformAnimation';
 
-export const revalidate = 60;
+export const revalidate = 300;
 
 export const metadata: Metadata = buildPageSocialMetadata({
   title: 'Engineering Blog & Technical Articles',

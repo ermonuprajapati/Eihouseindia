@@ -258,7 +258,7 @@ export function SiteHeader() {
             {/* 1. Flagship Destination: Virtual Lab */}
             <Link
               href="/engineering-lab"
-              prefetch={false}
+              prefetch={true}
               className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-all mr-1 ${
                 pathname.startsWith('/engineering-lab')
                   ? 'bg-blue-600 text-white shadow-sm shadow-blue-500/20'
@@ -276,7 +276,7 @@ export function SiteHeader() {
             {/* 2. Store */}
             <Link
               href="/products"
-              prefetch={false}
+              prefetch={true}
               className={`px-3 py-2 rounded-md transition-colors whitespace-nowrap shrink-0 font-semibold ${
                 pathname.startsWith('/products')
                   ? 'text-[#0B1528] font-bold bg-slate-100/80'
@@ -289,7 +289,7 @@ export function SiteHeader() {
             {/* 3. Learn */}
             <Link
               href="/learn"
-              prefetch={false}
+              prefetch={true}
               className={`px-3 py-2 rounded-md transition-colors whitespace-nowrap shrink-0 font-semibold ${
                 pathname.startsWith('/learn')
                   ? 'text-[#0B1528] font-bold bg-slate-100/80'
@@ -302,7 +302,7 @@ export function SiteHeader() {
             {/* 4. Projects */}
             <Link
               href="/projects"
-              prefetch={false}
+              prefetch={true}
               className={`px-3 py-2 rounded-md transition-colors whitespace-nowrap shrink-0 font-semibold ${
                 pathname.startsWith('/projects')
                   ? 'text-[#0B1528] font-bold bg-slate-100/80'
@@ -352,7 +352,7 @@ export function SiteHeader() {
                         <Link
                           key={item.href}
                           href={item.href}
-                          prefetch={false}
+                          prefetch={true}
                           onClick={() => setActiveMenu(null)}
                           className="group flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 transition-all cursor-pointer"
                         >
@@ -420,7 +420,7 @@ export function SiteHeader() {
                         <Link
                           key={item.href}
                           href={item.href}
-                          prefetch={false}
+                          prefetch={true}
                           onClick={() => setActiveMenu(null)}
                           className="group flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 transition-all cursor-pointer"
                         >
@@ -452,7 +452,7 @@ export function SiteHeader() {
             {/* Universal Search Button */}
             <Link
               href="/search"
-              prefetch={false}
+              prefetch={true}
               className="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-full border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-800 hover:text-blue-700 transition-colors shrink-0 whitespace-nowrap"
               title="Search Platform (⌘K / Ctrl+K)"
             >
@@ -467,7 +467,7 @@ export function SiteHeader() {
             {/* Quick Store / Hardware Link on screens < 1280px */}
             <Link
               href="/products"
-              prefetch={false}
+              prefetch={true}
               className="xl:hidden flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-800 hover:text-blue-700 transition-colors shrink-0 whitespace-nowrap"
               title="Hardware Store"
             >
@@ -603,7 +603,7 @@ export function SiteHeader() {
               <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-3.5">
                 <Link
                   href="/engineering-lab"
-                  prefetch={false}
+                  prefetch={true}
                   onClick={() => setMobileOpen(false)}
                   className="flex items-start gap-3"
                 >

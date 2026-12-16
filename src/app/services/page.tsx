@@ -18,7 +18,7 @@ import { buildPageSocialMetadata, buildWebPageJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { ServicesPcbRoutingAnimation } from '@/components/animations/ServicesPcbRoutingAnimation';
 
-export const revalidate = 60;
+export const revalidate = 600;
 
 export const metadata: Metadata = buildPageSocialMetadata({
   title: 'Custom PCB Design, Firmware & Turnkey Hardware R&D Services | EI House',

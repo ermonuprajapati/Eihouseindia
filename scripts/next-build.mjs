@@ -29,15 +29,22 @@ function ensureSafeGoogleFontLoader() {
 
 ensureSafeGoogleFontLoader();
 
-const MIN_HEAP_MB = 5120;
+const isVercel = Boolean(process.env.VERCEL);
+const VERCEL_SAFE_HEAP_MB = 4096;
+const LOCAL_MIN_HEAP_MB = 5120;
 const currentOpts = (process.env.NODE_OPTIONS || '').trim();
 const match = currentOpts.match(/--max-old-space-size=(\d+)/);
 
 let nextNodeOpts = currentOpts;
-if (!match) {
-  nextNodeOpts = `${currentOpts} --max-old-space-size=${MIN_HEAP_MB}`.trim();
-} else if (Number(match[1]) < MIN_HEAP_MB) {
-  nextNodeOpts = currentOpts.replace(/--max-old-space-size=\d+/, `--max-old-space-size=${MIN_HEAP_MB}`);
+if (isVercel) {
+  // Enforce a Vercel-safe heap ceiling so V8 triggers GC before hitting container OOM limits.
+  nextNodeOpts = match
+    ? currentOpts.replace(/--max-old-space-size=\d+/, `--max-old-space-size=${VERCEL_SAFE_HEAP_MB}`)
+    : `${currentOpts} --max-old-space-size=${VERCEL_SAFE_HEAP_MB}`.trim();
+} else if (!match) {
+  nextNodeOpts = `${currentOpts} --max-old-space-size=${LOCAL_MIN_HEAP_MB}`.trim();
+} else if (Number(match[1]) < LOCAL_MIN_HEAP_MB) {
+  nextNodeOpts = currentOpts.replace(/--max-old-space-size=\d+/, `--max-old-space-size=${LOCAL_MIN_HEAP_MB}`);
 }
 
 const nextBin = path.resolve(process.cwd(), 'node_modules/next/dist/bin/next');

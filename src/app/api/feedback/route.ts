@@ -111,10 +111,17 @@ export async function GET() {
       return publicFields;
     });
 
-    return NextResponse.json({
-      success: true,
-      reviews: sanitized,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        reviews: sanitized,
+      },
+      {
+        headers: {
+          'Cache-Control': 'public, s-maxage=120, stale-while-revalidate=600',
+        },
+      }
+    );
   } catch (error) {
     console.error('[API Feedback] Fetch error:', error);
     return NextResponse.json({

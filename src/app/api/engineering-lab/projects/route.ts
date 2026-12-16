@@ -40,10 +40,17 @@ export async function GET(request: NextRequest) {
     if (projectId) {
       // Check in-memory / curated cache first
       if (inMemoryCommunityProjects.has(projectId)) {
-        return NextResponse.json({
-          success: true,
-          project: inMemoryCommunityProjects.get(projectId),
-        });
+        return NextResponse.json(
+          {
+            success: true,
+            project: inMemoryCommunityProjects.get(projectId),
+          },
+          {
+            headers: {
+              'Cache-Control': 'public, s-maxage=120, stale-while-revalidate=600',
+            },
+          }
+        );
       }
 
       // Check Firestore if configured
@@ -54,7 +61,14 @@ export async function GET(request: NextRequest) {
           const snap = await docRef.get();
           if (snap.exists) {
             const data = snap.data() as CommunityProject;
-            return NextResponse.json({ success: true, project: data });
+            return NextResponse.json(
+              { success: true, project: data },
+              {
+                headers: {
+                  'Cache-Control': 'public, s-maxage=120, stale-while-revalidate=600',
+                },
+              }
+            );
           }
         } catch (dbErr) {
           console.warn('[API] Firestore project read fallback:', dbErr);
@@ -111,11 +125,18 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    return NextResponse.json({
-      success: true,
-      count: allProjects.length,
-      projects: allProjects,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        count: allProjects.length,
+        projects: allProjects,
+      },
+      {
+        headers: {
+          'Cache-Control': 'public, s-maxage=120, stale-while-revalidate=600',
+        },
+      }
+    );
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Failed to retrieve community projects';
     return NextResponse.json({ success: false, error: message }, { status: 500 });

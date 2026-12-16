@@ -4,7 +4,7 @@ import { JsonLd } from '@/components/seo/JsonLd';
 import { fetchTools } from '@/modules/tools/tool-service';
 import { ToolsCatalogClient } from '@/components/tools/ToolsCatalogClient';
 
-export const revalidate = 60;
+export const revalidate = 300;
 
 export const metadata: Metadata = buildPageSocialMetadata({
   title: 'Online Engineering Calculators & Electronics Software Directory | EI House',

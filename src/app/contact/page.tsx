@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import {
   Building2,
@@ -11,11 +12,15 @@ import {
 } from 'lucide-react';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
-import { ContactForm } from '@/components/contact/ContactForm';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { buildContactPageJsonLd, buildOrganizationJsonLd, buildPageSocialMetadata } from '@/lib/seo';
 import { SITE_CONFIG } from '@/config/site';
 import { ContactRadarAnimation } from '@/components/animations/ContactRadarAnimation';
+
+const ContactForm = dynamic(
+  () => import('@/components/contact/ContactForm').then((m) => m.ContactForm),
+  { loading: () => <div className="h-96 w-full rounded-2xl border border-slate-200 bg-white animate-pulse" /> }
+);
 
 export const metadata: Metadata = buildPageSocialMetadata({
   title: `Contact EI House | Founder Monu Prajapati — Engineering Innovation House`,

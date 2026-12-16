@@ -4,7 +4,7 @@ import { JsonLd } from '@/components/seo/JsonLd';
 import { fetchLibraryItems } from '@/modules/library/library-service';
 import { LibraryCatalogClient } from '@/components/library/LibraryCatalogClient';
 
-export const revalidate = 60;
+export const revalidate = 300;
 
 export const metadata: Metadata = buildPageSocialMetadata({
   title: 'Engineering Library — Pinouts, CAD STEP Files & Standards | EI House',

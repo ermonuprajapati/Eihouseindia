@@ -10,7 +10,7 @@ import { buildPageSocialMetadata, buildWebPageJsonLd, buildWebinarEventJsonLd } 
 import { sanitizeGoogleFormUrl } from '@/modules/webinar/webinar-config';
 import { getPublicWebinarConfig } from '@/modules/webinar/webinar-server';
 
-export const revalidate = 60;
+export const revalidate = 300;
 
 export const metadata: Metadata = buildPageSocialMetadata({
   title: 'Live Engineering Webinars & Virtual Lab Workshops | EI House',

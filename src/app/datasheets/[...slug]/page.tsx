@@ -9,6 +9,8 @@ import { DEFAULT_DATASHEETS } from '@/modules/datasheets/datasheet-service';
 import { SITE_CONFIG } from '@/config/site';
 import { buildDatasheetDetailJsonLd, getCanonicalBaseUrl } from '@/lib/seo';
 
+export const revalidate = 3600;
+
 interface PageProps {
   params: Promise<{ slug: string[] }>;
 }
