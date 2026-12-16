@@ -140,13 +140,11 @@ function triggerIcsDownload(event: WebinarEvent, customIcs?: string) {
 interface WebinarSymposiumHubProps {
   initialEvents: WebinarEvent[];
   initialFlagship: WebinarEvent;
-  legacyWebinarNode?: React.ReactNode;
 }
 
 export function WebinarSymposiumHub({
   initialEvents,
   initialFlagship,
-  legacyWebinarNode,
 }: WebinarSymposiumHubProps) {
   const [events, setEvents] = useState<WebinarEvent[]>(initialEvents);
   const [activeTrack, setActiveTrack] = useState<'all' | WebinarTrack>('all');
@@ -352,30 +350,51 @@ export function WebinarSymposiumHub({
               </p>
 
               {/* Schedule & Speaker Meta Row */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-                <div className="rounded-xl border border-slate-800 bg-slate-900/70 px-3.5 py-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 items-stretch">
+                <div className="flex flex-col justify-between h-full rounded-xl border border-slate-800 bg-slate-900/75 px-3.5 py-3">
                   <p className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
                     Schedule (IST)
                   </p>
-                  <p className="text-xs sm:text-sm font-bold text-white mt-0.5">
-                    {formatSymposiumIstDate(flagship.startDateISO)}
+                  <p className="text-xs font-bold text-white mt-1 leading-snug">
+                    {(() => {
+                      const formatted = formatSymposiumIstDate(flagship.startDateISO);
+                      const [datePart, timePart] = formatted.split(' · ');
+                      return timePart ? (
+                        <>
+                          <span className="whitespace-nowrap block">{datePart}</span>
+                          <span className="whitespace-nowrap text-amber-300 font-mono text-[11px]">{timePart}</span>
+                        </>
+                      ) : (
+                        <span className="whitespace-nowrap">{formatted}</span>
+                      );
+                    })()}
                   </p>
                 </div>
-                <div className="rounded-xl border border-slate-800 bg-slate-900/70 px-3.5 py-2.5">
+                <div className="flex flex-col justify-between h-full rounded-xl border border-slate-800 bg-slate-900/75 px-3.5 py-3">
                   <p className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
                     Speaker &amp; Chair
                   </p>
-                  <p className="text-xs sm:text-sm font-bold text-white mt-0.5 truncate">
-                    {flagship.speakerName}
-                  </p>
+                  <div className="mt-1">
+                    <p className="text-xs sm:text-sm font-bold text-white truncate" title={flagship.speakerName}>
+                      {flagship.speakerName}
+                    </p>
+                    <p className="text-[11px] text-slate-400 truncate" title={flagship.speakerOrg}>
+                      {flagship.speakerOrg}
+                    </p>
+                  </div>
                 </div>
-                <div className="rounded-xl border border-slate-800 bg-slate-900/70 px-3.5 py-2.5">
+                <div className="flex flex-col justify-between h-full rounded-xl border border-slate-800 bg-slate-900/75 px-3.5 py-3">
                   <p className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
-                    Domain / Seats
+                    Domain &amp; Seats
                   </p>
-                  <p className="text-xs sm:text-sm font-bold text-amber-300 mt-0.5 tabular-nums">
-                    {flagship.domain} · {flagship.seatsRegistered}/{flagship.seatsTotal}
-                  </p>
+                  <div className="mt-1">
+                    <p className="text-xs sm:text-sm font-bold text-amber-300 truncate">
+                      {flagship.domain}
+                    </p>
+                    <p className="text-[11px] font-mono text-slate-300 tabular-nums whitespace-nowrap">
+                      {flagship.seatsRegistered} / {flagship.seatsTotal} reserved
+                    </p>
+                  </div>
                 </div>
               </div>
 
@@ -417,30 +436,28 @@ export function WebinarSymposiumHub({
                   <span>View Syllabus &amp; Agenda</span>
                 </Button>
 
-                <Button
+                <button
                   type="button"
-                  variant="ghost"
-                  size="lg"
                   onClick={() => handleCopyRegistrationLink(flagship)}
-                  className="h-11 text-slate-300 hover:text-white hover:bg-slate-800/80 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 h-11 px-3.5 rounded-full border border-slate-700/80 bg-slate-900/60 hover:bg-slate-800 text-xs font-semibold text-slate-200 hover:text-white transition-colors cursor-pointer"
                 >
                   {copiedId === flagship.id ? (
                     <>
-                      <Check className="h-4 w-4 mr-1.5 text-emerald-400" />
+                      <Check className="h-3.5 w-3.5 text-emerald-400" />
                       <span className="text-emerald-300">Link Copied</span>
                     </>
                   ) : (
                     <>
-                      <Copy className="h-4 w-4 mr-1.5" />
+                      <Copy className="h-3.5 w-3.5 text-slate-400" />
                       <span>Copy Registration Link</span>
                     </>
                   )}
-                </Button>
+                </button>
               </div>
             </div>
 
-            {/* Right Column: Live Countdown + Calendar Tools + Legacy Card */}
-            <div className="lg:col-span-5 space-y-4">
+            {/* Right Column: Live Countdown + Calendar Tools */}
+            <div className="lg:col-span-5">
               <div className="rounded-2xl border border-slate-700/80 bg-slate-900/90 p-5 sm:p-6 shadow-2xl space-y-5 backdrop-blur-md">
                 <LiveCountdown targetIso={flagship.startDateISO} />
 
@@ -497,9 +514,6 @@ export function WebinarSymposiumHub({
                   </p>
                 </div>
               </div>
-
-              {/* Preserve legacy active Google Form card cleanly if enabled in Admin Settings */}
-              {legacyWebinarNode}
             </div>
           </div>
         </div>
@@ -667,7 +681,7 @@ export function WebinarSymposiumHub({
             </Button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
             {filteredEvents.map((ev) => {
               const meta = WEBINAR_TRACK_META[ev.track];
               const seatPct = Math.min(
@@ -679,11 +693,11 @@ export function WebinarSymposiumHub({
                 <article
                   key={ev.id}
                   id={ev.slug}
-                  className="group relative flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:shadow-lg hover:border-slate-300 transition-all overflow-hidden"
+                  className="group relative flex flex-col h-full rounded-2xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:shadow-lg hover:border-slate-300 transition-all overflow-hidden"
                 >
                   <div className={`h-1 w-full bg-gradient-to-r ${meta.accentClass}`} />
 
-                  <div className="p-6 space-y-4 flex-1">
+                  <div className="p-6 space-y-4 flex-1 flex flex-col">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span
                         className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${meta.badgeClass}`}
@@ -714,7 +728,7 @@ export function WebinarSymposiumHub({
                       </p>
                     </div>
 
-                    <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-3 space-y-1.5 text-xs">
+                    <div className="mt-auto rounded-xl border border-slate-100 bg-slate-50/80 p-3 space-y-1.5 text-xs">
                       <div className="flex items-center gap-2 text-slate-700 font-medium">
                         <Calendar className="h-3.5 w-3.5 text-amber-600 shrink-0" />
                         <span className="truncate">{formatSymposiumIstDate(ev.startDateISO)}</span>
@@ -752,7 +766,7 @@ export function WebinarSymposiumHub({
                     </div>
                   </div>
 
-                  <div className="px-6 py-4 border-t border-slate-100 bg-slate-50/60 flex items-center gap-2">
+                  <div className="mt-auto px-6 py-4 border-t border-slate-100 bg-slate-50/60 flex items-center gap-2">
                     <Button
                       type="button"
                       variant="outline"

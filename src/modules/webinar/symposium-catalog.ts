@@ -423,15 +423,21 @@ export function normalizeWebinarEvent(raw: unknown, idFallback?: string): Webina
 export function formatSymposiumIstDate(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return 'Schedule TBA';
-  return new Intl.DateTimeFormat('en-IN', {
+  const datePart = new Intl.DateTimeFormat('en-IN', {
     day: 'numeric',
-    month: 'long',
+    month: 'short',
     year: 'numeric',
+    timeZone: 'Asia/Kolkata',
+  }).format(date);
+  const timePart = new Intl.DateTimeFormat('en-IN', {
     hour: 'numeric',
     minute: '2-digit',
     hour12: true,
     timeZone: 'Asia/Kolkata',
-  }).format(date) + ' IST';
+  })
+    .format(date)
+    .toUpperCase();
+  return `${datePart} · ${timePart} IST`;
 }
 
 function toIcsUtcStamp(date: Date): string {
