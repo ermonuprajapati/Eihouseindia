@@ -327,24 +327,24 @@ describe('Access Control & Security Gates Suite', () => {
     });
 
     it('rejects external absolute URLs and protocol-relative evasions', () => {
-      expect(sanitizeRedirectPath('https://evil.com')).toBe('/dashboard');
-      expect(sanitizeRedirectPath('http://attacker.com/steal')).toBe('/dashboard');
-      expect(sanitizeRedirectPath('//evil.com')).toBe('/dashboard');
-      expect(sanitizeRedirectPath('//evil.com/path')).toBe('/dashboard');
+      expect(sanitizeRedirectPath('https://evil.com')).toBe('/');
+      expect(sanitizeRedirectPath('http://attacker.com/steal')).toBe('/');
+      expect(sanitizeRedirectPath('//evil.com')).toBe('/');
+      expect(sanitizeRedirectPath('//evil.com/path')).toBe('/');
     });
 
     it('rejects backslash escapes and script schemes', () => {
-      expect(sanitizeRedirectPath('/\\evil.com')).toBe('/dashboard');
-      expect(sanitizeRedirectPath('/\\/evil.com')).toBe('/dashboard');
-      expect(sanitizeRedirectPath('javascript:alert(1)')).toBe('/dashboard');
-      expect(sanitizeRedirectPath('data:text/html,test')).toBe('/dashboard');
+      expect(sanitizeRedirectPath('/\\evil.com')).toBe('/');
+      expect(sanitizeRedirectPath('/\\/evil.com')).toBe('/');
+      expect(sanitizeRedirectPath('javascript:alert(1)')).toBe('/');
+      expect(sanitizeRedirectPath('data:text/html,test')).toBe('/');
     });
 
-    it('falls back to provided fallback or default /dashboard on invalid or empty inputs', () => {
-      expect(sanitizeRedirectPath(null)).toBe('/dashboard');
-      expect(sanitizeRedirectPath(undefined)).toBe('/dashboard');
-      expect(sanitizeRedirectPath('')).toBe('/dashboard');
-      expect(sanitizeRedirectPath('   ')).toBe('/dashboard');
+    it('falls back to provided fallback or default / on invalid or empty inputs', () => {
+      expect(sanitizeRedirectPath(null)).toBe('/');
+      expect(sanitizeRedirectPath(undefined)).toBe('/');
+      expect(sanitizeRedirectPath('')).toBe('/');
+      expect(sanitizeRedirectPath('   ')).toBe('/');
       expect(sanitizeRedirectPath('invalid-no-slash', '/fallback-path')).toBe('/fallback-path');
     });
   });

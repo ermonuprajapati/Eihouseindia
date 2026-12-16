@@ -12,7 +12,7 @@ export function isAuthRoutePath(pathname: string): boolean {
  * Strictly prevents open-redirect vulnerabilities and auth-page redirect loops
  * by allowing only safe relative internal URLs.
  */
-export function sanitizeRedirectPath(rawPath?: string | null, fallback = '/dashboard'): string {
+export function sanitizeRedirectPath(rawPath?: string | null, fallback = '/'): string {
   if (!rawPath || typeof rawPath !== 'string') return fallback;
 
   const trimmed = rawPath.trim();

@@ -111,6 +111,8 @@ export interface SchematicCanvasProps {
   onAutoAnnotate?: () => void;
   activeToolMode?: WireInteractionMode;
   onToolModeChange?: (mode: WireInteractionMode) => void;
+  isAuthenticated?: boolean;
+  onRequireAuth?: (actionLabel?: string) => void;
 }
 
 import { getPinWorldCoord } from '@/modules/engineering-lab/circuit-engine/schematic-erc';
@@ -230,6 +232,8 @@ export function SchematicCanvas({
   onAutoAnnotate,
   activeToolMode,
   onToolModeChange,
+  isAuthenticated = true,
+  onRequireAuth,
 }: SchematicCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -492,6 +496,10 @@ export function SchematicCanvas({
     if (selectedCompIds.size < 2) return;
     const targets = components.filter((c) => selectedCompIds.has(c.id));
     if (targets.length < 2) return;
+    if (!isAuthenticated) {
+      onRequireAuth?.('align schematic components');
+      return;
+    }
 
     let targetVal = 0;
     if (alignment === 'left') {
@@ -529,10 +537,17 @@ export function SchematicCanvas({
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (typeof document !== 'undefined' && document.querySelector('[role="dialog"]')) return;
 
       if ((e.ctrlKey || e.metaKey) && (e.key === 'd' || e.key === 'D')) {
         if (selectedCompIds.size > 0 && onDuplicateComponent) {
           e.preventDefault();
+          if (!isAuthenticated) {
+            e.stopPropagation();
+            e.stopImmediatePropagation?.();
+            onRequireAuth?.('duplicate components');
+            return;
+          }
           selectedCompIds.forEach((id) => onDuplicateComponent(id));
         }
       } else if ((e.ctrlKey || e.metaKey) && (e.key === 'c' || e.key === 'C')) {
@@ -543,11 +558,23 @@ export function SchematicCanvas({
       } else if ((e.ctrlKey || e.metaKey) && (e.key === 'v' || e.key === 'V')) {
         if (onPasteComponent) {
           e.preventDefault();
+          if (!isAuthenticated) {
+            e.stopPropagation();
+            e.stopImmediatePropagation?.();
+            onRequireAuth?.('paste components');
+            return;
+          }
           onPasteComponent(mousePos.x, mousePos.y);
         }
       } else if (!e.ctrlKey && !e.metaKey && (e.key === 'r' || e.key === 'R')) {
         if (selectedCompIds.size > 0) {
           e.preventDefault();
+          if (!isAuthenticated) {
+            e.stopPropagation();
+            e.stopImmediatePropagation?.();
+            onRequireAuth?.('rotate components');
+            return;
+          }
           selectedCompIds.forEach((id) => onRotateComponent(id));
         }
       } else if (!e.ctrlKey && !e.metaKey && (e.key === 'f' || e.key === 'F')) {
@@ -556,6 +583,12 @@ export function SchematicCanvas({
       } else if (e.key === 'Delete' || e.key === 'Backspace') {
         if (selectedCompIds.size > 0 || selectedWireIds.size > 0) {
           e.preventDefault();
+          if (!isAuthenticated) {
+            e.stopPropagation();
+            e.stopImmediatePropagation?.();
+            onRequireAuth?.('delete selected items');
+            return;
+          }
           if (onBatchDelete) {
             onBatchDelete(Array.from(selectedCompIds), Array.from(selectedWireIds));
           } else {
@@ -588,12 +621,24 @@ export function SchematicCanvas({
       } else if (e.key === 'v' || e.key === 'V') {
         setToolMode('select');
       } else if (e.key === 'w' || e.key === 'W') {
+        if (!isAuthenticated) {
+          e.preventDefault();
+          e.stopPropagation();
+          onRequireAuth?.('wire components together');
+          return;
+        }
         setToolMode('wire');
       } else if (e.key === 'h' || e.key === 'H') {
         setToolMode('pan');
       } else if (e.key === 'n' || e.key === 'N') {
         setToolMode('net_highlight');
       } else if (e.key === 'd' || e.key === 'D') {
+        if (!isAuthenticated) {
+          e.preventDefault();
+          e.stopPropagation();
+          onRequireAuth?.('delete schematic items');
+          return;
+        }
         setToolMode('delete');
       }
     };
@@ -617,6 +662,8 @@ export function SchematicCanvas({
     onBatchDelete,
     onSelectComponent,
     handleZoomToFit,
+    isAuthenticated,
+    onRequireAuth,
   ]);
 
   // Simulation current dot flow loop
@@ -806,6 +853,12 @@ export function SchematicCanvas({
 
     // Interactive Wire Segment Dragging (Clean Orthogonal Adjustment, No Infinite Staircase Splits)
     if (draggingSegment && onUpdateWire) {
+      if (!isAuthenticated) {
+        setDraggingSegment(null);
+        pendingWireUpdateRef.current = null;
+        onRequireAuth?.('adjust wire routing');
+        return;
+      }
       const targetWire = wires.find((w) => w.id === draggingSegment.wireId);
       if (targetWire && draggingSegment.initialVertices && draggingSegment.initialVertices.length >= 2) {
         const targetCoord = draggingSegment.isHorizontal ? curCanvasY : curCanvasX;
@@ -846,6 +899,12 @@ export function SchematicCanvas({
 
     // Interactive Corner Vertex Dragging
     if (draggingVertex && onUpdateWire) {
+      if (!isAuthenticated) {
+        setDraggingVertex(null);
+        pendingWireUpdateRef.current = null;
+        onRequireAuth?.('adjust wire routing');
+        return;
+      }
       const targetWire = wires.find((w) => w.id === draggingVertex.wireId);
       if (targetWire && draggingVertex.initialVertices && draggingVertex.initialVertices.length >= 2) {
         const updatedWaypoints = dragWireCornerVertex(
@@ -887,6 +946,13 @@ export function SchematicCanvas({
     if (draggingCompId && dragInitialPositions.size > 0) {
       const deltaX = Math.round((curCanvasX - dragStartPoint.x) / gridSnapSize) * gridSnapSize;
       const deltaY = Math.round((curCanvasY - dragStartPoint.y) / gridSnapSize) * gridSnapSize;
+
+      if (!isAuthenticated && (deltaX !== 0 || deltaY !== 0)) {
+        setDraggingCompId(null);
+        setDragInitialPositions(new Map());
+        onRequireAuth?.('move components on the canvas');
+        return;
+      }
 
       dragInitialPositions.forEach((initPos, id) => {
         const nextX = initPos.x + deltaX;
@@ -993,6 +1059,12 @@ export function SchematicCanvas({
         const curCanvasY = (t.clientY - rect.top - pan.y) / zoom;
         const deltaX = Math.round((curCanvasX - dragStartPoint.x) / gridSnapSize) * gridSnapSize;
         const deltaY = Math.round((curCanvasY - dragStartPoint.y) / gridSnapSize) * gridSnapSize;
+        if (!isAuthenticated && (deltaX !== 0 || deltaY !== 0)) {
+          setDraggingCompId(null);
+          setDragInitialPositions(new Map());
+          onRequireAuth?.('move components on the canvas');
+          return;
+        }
         dragInitialPositions.forEach((initPos, id) => {
           const nextX = initPos.x + deltaX;
           const nextY = initPos.y + deltaY;
@@ -1114,6 +1186,11 @@ export function SchematicCanvas({
       return;
     }
 
+    if (!isAuthenticated) {
+      onRequireAuth?.('wire components together');
+      return;
+    }
+
     // When toolMode === 'wire', execute pin routing
     if (!activeWireStart) {
       setActiveWireStart({ compId, pinId, x: pinX, y: pinY });
@@ -1143,6 +1220,10 @@ export function SchematicCanvas({
 
   // Change wire color
   const handleChangeWireColor = (wireId: string, color: string) => {
+    if (!isAuthenticated) {
+      onRequireAuth?.('change wire colors');
+      return;
+    }
     if (!onUpdateWire) return;
     const wire = wires.find((w) => w.id === wireId);
     if (!wire) return;
@@ -1197,7 +1278,13 @@ export function SchematicCanvas({
 
         {/* Wire (W) */}
         <button
-          onClick={() => setToolMode('wire')}
+          onClick={() => {
+            if (!isAuthenticated) {
+              onRequireAuth?.('wire components together');
+              return;
+            }
+            setToolMode('wire');
+          }}
           className={`flex items-center gap-1 px-2.5 py-1 rounded text-xs font-mono font-semibold transition-all ${
             toolMode === 'wire'
               ? 'bg-amber-600 text-white shadow-sm'
@@ -1292,7 +1379,13 @@ export function SchematicCanvas({
 
         {/* Delete (D) */}
         <button
-          onClick={() => setToolMode('delete')}
+          onClick={() => {
+            if (!isAuthenticated) {
+              onRequireAuth?.('delete schematic items');
+              return;
+            }
+            setToolMode('delete');
+          }}
           className={`flex items-center gap-1 px-2.5 py-1 rounded text-xs font-mono font-semibold transition-all ${
             toolMode === 'delete'
               ? 'bg-rose-600 text-white shadow-sm'
@@ -1309,7 +1402,13 @@ export function SchematicCanvas({
         {/* Rotate (R) when component selected */}
         {selectedCompId && (
           <button
-            onClick={() => onRotateComponent(selectedCompId)}
+            onClick={() => {
+              if (!isAuthenticated) {
+                onRequireAuth?.('rotate components');
+                return;
+              }
+              onRotateComponent(selectedCompId);
+            }}
             className="flex items-center gap-1 px-2 py-1 rounded text-xs font-mono text-emerald-400 hover:bg-slate-800 border border-slate-700 transition-colors"
             title="Rotate Component 90° (R key)"
           >
@@ -1321,7 +1420,13 @@ export function SchematicCanvas({
         {/* Duplicate when component selected */}
         {selectedCompId && onDuplicateComponent && (
           <button
-            onClick={() => onDuplicateComponent(selectedCompId)}
+            onClick={() => {
+              if (!isAuthenticated) {
+                onRequireAuth?.('duplicate components');
+                return;
+              }
+              onDuplicateComponent(selectedCompId);
+            }}
             className="flex items-center gap-1 px-2 py-1 rounded text-xs font-mono text-amber-400 hover:bg-slate-800 border border-slate-700 transition-colors"
             title="Duplicate Component (Ctrl+D)"
           >
@@ -1360,7 +1465,13 @@ export function SchematicCanvas({
         {/* Clear Sheet Action */}
         {onClearSheet && (
           <button
-            onClick={() => setShowClearConfirm(true)}
+            onClick={() => {
+              if (!isAuthenticated) {
+                onRequireAuth?.('clear the schematic sheet');
+                return;
+              }
+              setShowClearConfirm(true);
+            }}
             className="flex items-center gap-1 px-2 py-1 rounded text-xs font-mono text-rose-400 hover:text-white hover:bg-rose-950 transition-colors ml-1"
             title="Clear Schematic Sheet"
           >
@@ -1663,6 +1774,10 @@ export function SchematicCanvas({
                             e.stopPropagation();
                             setWireSelected(wire.id);
                             onSelectComponent(null);
+                            if (!isAuthenticated) {
+                              onRequireAuth?.('adjust wire routing');
+                              return;
+                            }
                             setDraggingSegment({
                               wireId: wire.id,
                               segmentIndex: sIdx,
@@ -1689,6 +1804,10 @@ export function SchematicCanvas({
                           onMouseDown={(e) => {
                             if (e.button === 0 && toolMode === 'select') {
                               e.stopPropagation();
+                              if (!isAuthenticated) {
+                                onRequireAuth?.('adjust wire routing');
+                                return;
+                              }
                               setDraggingSegment({
                                 wireId: wire.id,
                                 segmentIndex: sIdx,
@@ -1720,6 +1839,10 @@ export function SchematicCanvas({
                       onMouseDown={(e) => {
                         if (e.button === 0 && toolMode === 'select') {
                           e.stopPropagation();
+                          if (!isAuthenticated) {
+                            onRequireAuth?.('adjust wire routing');
+                            return;
+                          }
                           setDraggingVertex({
                             wireId: wire.id,
                             vertexIndex: vIdx + 1,
@@ -1761,6 +1884,10 @@ export function SchematicCanvas({
                     className="cursor-pointer"
                     onClick={(e) => {
                       e.stopPropagation();
+                      if (!isAuthenticated) {
+                        onRequireAuth?.('edit wire net labels');
+                        return;
+                      }
                       setEditingNetLabelWireId(wire.id);
                       setTempNetLabel(wire.netName || '');
                     }}
@@ -1934,6 +2061,10 @@ export function SchematicCanvas({
                   return;
                 }
                 if (toolMode === 'delete') {
+                  if (!isAuthenticated) {
+                    onRequireAuth?.('delete components');
+                    return;
+                  }
                   onDeleteComponent(comp.id);
                 } else {
                   if (e.shiftKey) {
@@ -2173,6 +2304,10 @@ export function SchematicCanvas({
               onMouseDown={(e) => e.stopPropagation()}
               onClick={(e) => {
                 e.stopPropagation();
+                if (!isAuthenticated) {
+                  onRequireAuth?.('disconnect wires');
+                  return;
+                }
                 if (onDisconnectWire) {
                   onDisconnectWire(targetWire.id);
                 } else {
@@ -2225,6 +2360,10 @@ export function SchematicCanvas({
               onMouseDown={(e) => e.stopPropagation()}
               onClick={(e) => {
                 e.stopPropagation();
+                if (!isAuthenticated) {
+                  onRequireAuth?.('edit wire net labels');
+                  return;
+                }
                 setEditingNetLabelWireId(targetWire.id);
                 setTempNetLabel(targetWire.netName || '');
               }}
@@ -2272,6 +2411,12 @@ export function SchematicCanvas({
               onMouseDown={(e) => e.stopPropagation()}
               onClick={(e) => {
                 e.stopPropagation();
+                if (!isAuthenticated) {
+                  onRequireAuth?.('edit wire net labels');
+                  setWireContextMenu(null);
+                  setCompContextMenu(null);
+                  return;
+                }
                 setEditingNetLabelWireId(wireContextMenu.wireId);
                 setTempNetLabel(targetWire?.netName || '');
                 setWireContextMenu(null);
@@ -2287,6 +2432,12 @@ export function SchematicCanvas({
               onMouseDown={(e) => e.stopPropagation()}
               onClick={(e) => {
                 e.stopPropagation();
+                if (!isAuthenticated) {
+                  onRequireAuth?.('disconnect wires');
+                  setWireContextMenu(null);
+                  setCompContextMenu(null);
+                  return;
+                }
                 if (targetWire) {
                   if (onDisconnectWire) onDisconnectWire(targetWire.id);
                   else onDeleteWire(targetWire.id);
@@ -2305,6 +2456,12 @@ export function SchematicCanvas({
               onMouseDown={(e) => e.stopPropagation()}
               onClick={(e) => {
                 e.stopPropagation();
+                if (!isAuthenticated) {
+                  onRequireAuth?.('delete wires');
+                  setWireContextMenu(null);
+                  setCompContextMenu(null);
+                  return;
+                }
                 if (onDisconnectWire) onDisconnectWire(wireContextMenu.wireId);
                 else onDeleteWire(wireContextMenu.wireId);
                 setWireContextMenu(null);
@@ -2414,6 +2571,11 @@ export function SchematicCanvas({
             </button>
             <button
               onClick={() => {
+                if (!isAuthenticated) {
+                  onRequireAuth?.('wire components together');
+                  setCanvasContextMenu(null);
+                  return;
+                }
                 setToolMode('wire');
                 setCanvasContextMenu(null);
               }}
@@ -2444,6 +2606,11 @@ export function SchematicCanvas({
             </button>
             <button
               onClick={() => {
+                if (!isAuthenticated) {
+                  onRequireAuth?.('delete schematic items');
+                  setCanvasContextMenu(null);
+                  return;
+                }
                 setToolMode('delete');
                 setCanvasContextMenu(null);
               }}
@@ -2465,6 +2632,11 @@ export function SchematicCanvas({
             {onClearSheet && (
               <button
                 onClick={() => {
+                  if (!isAuthenticated) {
+                    onRequireAuth?.('clear the schematic sheet');
+                    setCanvasContextMenu(null);
+                    return;
+                  }
                   setShowClearConfirm(true);
                   setCanvasContextMenu(null);
                 }}

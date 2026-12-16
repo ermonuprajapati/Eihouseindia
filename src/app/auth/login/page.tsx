@@ -17,11 +17,11 @@ import {
   useAuth,
 } from '@/modules/auth/auth-context';
 import { mapAuthError } from '@/lib/auth-errors';
-import { buildAuthHref, sanitizeReturnUrl } from '@/lib/redirect';
+import { buildAuthHref, getSafeReferrerReturnUrl, sanitizeReturnUrl } from '@/lib/redirect';
 import { GoogleIcon } from '@/components/icons/GoogleIcon';
 
 function getSafeRedirectPath(): string {
-  return getStoredRedirectTarget('/dashboard');
+  return getStoredRedirectTarget(getSafeReferrerReturnUrl() || '/');
 }
 
 export default function LoginPage() {
@@ -248,7 +248,7 @@ export default function LoginPage() {
           <p className="text-center text-sm text-slate-600">
             New here?{' '}
             <Link
-              href={redirectPath ? `/auth/register?redirect=${encodeURIComponent(redirectPath)}` : '/auth/register'}
+              href={buildAuthHref('/auth/register', redirectPath)}
               className="font-medium text-[#1D4ED8] hover:underline"
             >
               Create an account

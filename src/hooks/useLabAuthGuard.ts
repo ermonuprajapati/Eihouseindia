@@ -47,6 +47,7 @@ export function useLabAuthGuard(): UseLabAuthGuardResult {
 
   const openAuthModal = useCallback((actionLabel?: string) => {
     modalAuthActiveRef.current = true;
+    pendingActionRef.current = null;
     if (actionLabel) {
       setPendingActionLabel(actionLabel);
     }
@@ -60,7 +61,9 @@ export function useLabAuthGuard(): UseLabAuthGuardResult {
   }, []);
 
   const completeAuthModal = useCallback(() => {
-    modalAuthActiveRef.current = true;
+    if (!modalAuthActiveRef.current) {
+      pendingActionRef.current = null;
+    }
     setAuthModalOpen(false);
   }, []);
 

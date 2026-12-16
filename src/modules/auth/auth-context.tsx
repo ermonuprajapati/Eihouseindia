@@ -48,21 +48,36 @@ function persistSafeRedirectTarget(): void {
     const safeTarget = sanitizeReturnUrl(raw, '');
     if (safeTarget) {
       sessionStorage.setItem(AUTH_REDIRECT_TARGET_KEY, safeTarget);
+      return;
+    }
+    if (raw && raw.trim().length > 0) {
+      return;
+    }
+    const existing = sanitizeReturnUrl(
+      sessionStorage.getItem(AUTH_REDIRECT_TARGET_KEY),
+      ''
+    );
+    if (existing) return;
+    const refTarget = getSafeReferrerReturnUrl();
+    if (refTarget) {
+      sessionStorage.setItem(AUTH_REDIRECT_TARGET_KEY, refTarget);
     }
   } catch {
     // Ignore storage restriction
   }
 }
 
-export function getStoredRedirectTarget(fallback = '/dashboard'): string {
-  if (typeof window === 'undefined') return fallback;
+export function getStoredRedirectTarget(fallback?: string): string {
+  const resolvedFallback =
+    fallback !== undefined ? fallback : getSafeReferrerReturnUrl() || '/';
+  if (typeof window === 'undefined') return resolvedFallback;
   try {
     const rawQuery = new URLSearchParams(window.location.search).get('redirect');
     const urlTarget = sanitizeReturnUrl(rawQuery, '');
     if (urlTarget) return urlTarget;
-    // If an explicit (possibly unsafe) redirect query param was supplied, honor fallback directly
+    // If an explicit (possibly unsafe) redirect query param was supplied, honor resolved fallback directly
     if (rawQuery && rawQuery.trim().length > 0) {
-      return fallback;
+      return resolvedFallback;
     }
     const storedTarget = sanitizeReturnUrl(
       sessionStorage.getItem(AUTH_REDIRECT_TARGET_KEY),
@@ -70,9 +85,9 @@ export function getStoredRedirectTarget(fallback = '/dashboard'): string {
     );
     if (storedTarget) return storedTarget;
     const referrerTarget = getSafeReferrerReturnUrl();
-    return referrerTarget || fallback;
+    return referrerTarget || resolvedFallback;
   } catch {
-    return fallback;
+    return resolvedFallback;
   }
 }
 

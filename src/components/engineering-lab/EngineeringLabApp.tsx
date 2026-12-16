@@ -620,7 +620,10 @@ export function EngineeringLabApp() {
 
   // Reliable Undo action (StrictMode-pure, auto-recovers fault/burn latch when reverting faulty circuit edits)
   const handleUndo = useCallback(() => {
-    if (!requireAuthForAction('undo circuit edits')) return;
+    if (!isAuthenticated) {
+      requireAuthForAction('undo circuit edits');
+      return;
+    }
     const prevUndo = undoStackRef.current;
     if (prevUndo.length === 0) return;
     const previous = prevUndo[prevUndo.length - 1];
@@ -663,11 +666,14 @@ export function EngineeringLabApp() {
     setSelectedCompId(null);
     setSelectedWireId(null);
     toast.info('Reverted previous change (Undo)');
-  }, [clearStaleFaultLock, requireAuthForAction]);
+  }, [clearStaleFaultLock, isAuthenticated, requireAuthForAction]);
 
   // Reliable Redo action (StrictMode-pure, syncs fault recovery state cleanly)
   const handleRedo = useCallback(() => {
-    if (!requireAuthForAction('redo circuit edits')) return;
+    if (!isAuthenticated) {
+      requireAuthForAction('redo circuit edits');
+      return;
+    }
     const prevRedo = redoStackRef.current;
     if (prevRedo.length === 0) return;
     const next = prevRedo[prevRedo.length - 1];
@@ -690,7 +696,7 @@ export function EngineeringLabApp() {
     setSelectedCompId(null);
     setSelectedWireId(null);
     toast.info('Re-applied change (Redo)');
-  }, [clearStaleFaultLock, requireAuthForAction]);
+  }, [clearStaleFaultLock, isAuthenticated, requireAuthForAction]);
 
   // Reset to Blank Project
   const handleNewBlankProject = useCallback(() => {
@@ -1039,20 +1045,26 @@ export function EngineeringLabApp() {
   }, [guardAction, recordHistory, activeFaults, clearStaleFaultLock]);
 
   const handleUpdateComponentPosition = useCallback((id: string, x: number, y: number) => {
-    if (!requireAuthForAction('move components on the canvas')) return;
+    if (!isAuthenticated) {
+      requireAuthForAction('move components on the canvas');
+      return;
+    }
     setProject((prev) => ({
       ...prev,
       components: prev.components.map((c) => (c.id === id ? { ...c, x, y } : c)),
     }));
-  }, [requireAuthForAction]);
+  }, [isAuthenticated, requireAuthForAction]);
 
   const handleUpdateComponent3DPosition = useCallback((id: string, x3d: number, y3d: number, z3d: number) => {
-    if (!requireAuthForAction('reposition 3D components')) return;
+    if (!isAuthenticated) {
+      requireAuthForAction('reposition 3D components');
+      return;
+    }
     setProject((prev) => ({
       ...prev,
       components: prev.components.map((c) => (c.id === id ? { ...c, x3d, y3d, z3d } : c)),
     }));
-  }, [requireAuthForAction]);
+  }, [isAuthenticated, requireAuthForAction]);
 
   const handleRotateComponent = useCallback((id: string) => {
     guardAction('rotate components', () => {
@@ -1101,12 +1113,17 @@ export function EngineeringLabApp() {
   const [componentClipboard, setComponentClipboard] = useState<CircuitComponent | null>(null);
 
   const handleDuplicateComponent = (id: string) => {
-    const target = project.components.find((c) => c.id === id);
+    if (!isAuthenticated) {
+      guardAction('duplicate components', () => handleDuplicateComponent(id));
+      return;
+    }
+    const target = projectRef.current.components.find((c) => c.id === id);
     if (!target) return;
     guardAction('duplicate components', () => {
       recordHistory();
+      const curComps = projectRef.current.components;
       const prefix = (target.designator || 'COMP1').replace(/[0-9]/g, '') || 'COMP';
-      const samePrefixCount = project.components.filter((c) => (c.designator || '').startsWith(prefix)).length;
+      const samePrefixCount = curComps.filter((c) => (c.designator || '').startsWith(prefix)).length;
       const newDesignator = `${prefix}${samePrefixCount + 1}`;
       const newComp: CircuitComponent = {
         ...JSON.parse(JSON.stringify(target)),
@@ -1126,21 +1143,26 @@ export function EngineeringLabApp() {
   };
 
   const handleCopyComponent = (id: string) => {
-    const target = project.components.find((c) => c.id === id);
+    const target = projectRef.current.components.find((c) => c.id === id);
     if (!target) return;
     setComponentClipboard(JSON.parse(JSON.stringify(target)));
     toast.info(`Copied ${target.designator || 'Component'} to clipboard`);
   };
 
   const handlePasteComponent = (atX?: number, atY?: number) => {
+    if (!isAuthenticated) {
+      guardAction('paste components', () => handlePasteComponent(atX, atY));
+      return;
+    }
     if (!componentClipboard) {
       toast.error('Clipboard is empty. Select a component and press Ctrl+C first.');
       return;
     }
     guardAction('paste components', () => {
       recordHistory();
+      const curComps = projectRef.current.components;
       const prefix = (componentClipboard.designator || 'COMP1').replace(/[0-9]/g, '') || 'COMP';
-      const samePrefixCount = project.components.filter((c) => (c.designator || '').startsWith(prefix)).length;
+      const samePrefixCount = curComps.filter((c) => (c.designator || '').startsWith(prefix)).length;
       const newDesignator = `${prefix}${samePrefixCount + 1}`;
       const newComp: CircuitComponent = {
         ...JSON.parse(JSON.stringify(componentClipboard)),
@@ -1160,7 +1182,10 @@ export function EngineeringLabApp() {
   };
 
   const handleBatchUpdatePositions = (updates: { id: string; x: number; y: number }[]) => {
-    if (!requireAuthForAction('move selected components')) return;
+    if (!isAuthenticated) {
+      requireAuthForAction('move selected components');
+      return;
+    }
     const updateMap = new Map(updates.map((u) => [u.id, { x: u.x, y: u.y }]));
     setProject((prev) => ({
       ...prev,
@@ -1328,12 +1353,13 @@ export function EngineeringLabApp() {
   }, [guardAction]);
 
   const handleLoadProjectFile = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (!requireAuthForAction('import a project file')) {
+    if (!isAuthenticated) {
+      requireAuthForAction('import a project file');
       e.target.value = '';
       return;
     }
+    const file = e.target.files?.[0];
+    if (!file) return;
     const reader = new FileReader();
     reader.onload = (event) => {
       try {
@@ -1373,15 +1399,17 @@ export function EngineeringLabApp() {
   };
 
   const handleLoadExperiment = (exp: GuidedExperiment) => {
-    if (isAuthenticated) {
-      recordHistory();
+    if (!isAuthenticated) {
+      guardAction('load a guided experiment into the workspace', () => handleLoadExperiment(exp));
+      return;
     }
+    recordHistory();
+    try { localStorage.removeItem('ei_house_virtual3d_project'); } catch {}
     loadedFromExternalRef.current = true;
     setProject(exp.initialProject);
     setSelectedCompId(null);
     solverRef.current.reset();
     mcuRef.current.resetGpio();
-    try { localStorage.removeItem('ei_house_virtual3d_project'); } catch {}
     toast.success(`Loaded Experiment: "${exp.title}"`);
   };
 
@@ -1440,9 +1468,14 @@ export function EngineeringLabApp() {
   // ----------------------------------------------------------------
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (authModalOpen) {
+        return;
+      }
+
       // Save: Ctrl+S / Cmd+S universally (even when inside inputs)
       if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) {
         e.preventDefault();
+        if (!isAuthenticated) e.stopPropagation();
         handleSaveProject();
         return;
       }
@@ -1453,6 +1486,7 @@ export function EngineeringLabApp() {
       // Undo: Ctrl+Z / Cmd+Z (without Shift)
       if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === 'z' || e.key === 'Z')) {
         e.preventDefault();
+        if (!isAuthenticated) e.stopPropagation();
         handleUndo();
         return;
       }
@@ -1463,6 +1497,7 @@ export function EngineeringLabApp() {
         ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'z' || e.key === 'Z'))
       ) {
         e.preventDefault();
+        if (!isAuthenticated) e.stopPropagation();
         handleRedo();
         return;
       }
@@ -1475,17 +1510,37 @@ export function EngineeringLabApp() {
       } else if (e.key === 'i' || e.key === 'I') {
         setIsInspectorOpen((o) => !o);
       } else if (e.key === 'r' || e.key === 'R') {
-        if (selectedCompId) handleRotateComponent(selectedCompId);
+        if (selectedCompId) {
+          if (!isAuthenticated) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+          handleRotateComponent(selectedCompId);
+        }
       } else if (e.key === 'm' || e.key === 'M') {
-        if (selectedCompId) handleMirrorComponent(selectedCompId);
+        if (selectedCompId) {
+          if (!isAuthenticated) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+          handleMirrorComponent(selectedCompId);
+        }
       } else if (e.key === 'Delete' || e.key === 'Backspace') {
-        if (selectedCompId) handleDeleteComponent(selectedCompId);
+        if (selectedCompId) {
+          if (!isAuthenticated) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+          handleDeleteComponent(selectedCompId);
+        }
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [
+    authModalOpen,
+    isAuthenticated,
     selectedCompId,
     handleSaveProject,
     handleUndo,
@@ -1635,6 +1690,8 @@ export function EngineeringLabApp() {
                 onAutoAnnotate={handleAutoAnnotate}
                 activeToolMode={schematicToolMode}
                 onToolModeChange={setSchematicToolMode}
+                isAuthenticated={isAuthenticated}
+                onRequireAuth={openAuthModal}
               />
 
               {/* Quick-Probe Trigger Button & Overlay */}
@@ -1690,6 +1747,8 @@ export function EngineeringLabApp() {
               onWidthChange={setInspectorWidth}
               simState={selectedCompId ? simStates[selectedCompId] : undefined}
               wireCurrent={selectedWireId ? wireCurrents[selectedWireId] : undefined}
+              isAuthenticated={isAuthenticated}
+              onRequireAuth={openAuthModal}
             />
           </>
         )}
@@ -1804,6 +1863,8 @@ export function EngineeringLabApp() {
                 onSaveWorkspace={handleSaveProject}
                 onExportProject={handleExportProject}
                 onTriggerImport={triggerProjectImport}
+                isAuthenticated={isAuthenticated}
+                onRequireAuth={openAuthModal}
               />
             </div>
 
@@ -1834,6 +1895,8 @@ export function EngineeringLabApp() {
               onWidthChange={setInspectorWidth}
               simState={selectedCompId ? simStates[selectedCompId] : undefined}
               wireCurrent={selectedWireId ? wireCurrents[selectedWireId] : undefined}
+              isAuthenticated={isAuthenticated}
+              onRequireAuth={openAuthModal}
             />
           </div>
         )}
@@ -1912,6 +1975,8 @@ export function EngineeringLabApp() {
                 onSaveProject={handleSaveProject}
                 isSimulating={isSimulating}
                 simulationStates={simStates}
+                isAuthenticated={isAuthenticated}
+                onRequireAuth={openAuthModal}
               />
             </main>
 
@@ -1938,6 +2003,8 @@ export function EngineeringLabApp() {
               onWidthChange={setInspectorWidth}
               simState={selectedCompId ? simStates[selectedCompId] : undefined}
               wireCurrent={selectedWireId ? wireCurrents[selectedWireId] : undefined}
+              isAuthenticated={isAuthenticated}
+              onRequireAuth={openAuthModal}
             />
           </div>
         )}
@@ -1974,6 +2041,8 @@ export function EngineeringLabApp() {
             onUpdateDimensions={handleUpdatePcbDimensions}
             onUpdatePcb={handleUpdatePcb}
             is3DMode={false}
+            isAuthenticated={isAuthenticated}
+            onRequireAuth={openAuthModal}
           />
         )}
 
@@ -1992,6 +2061,8 @@ export function EngineeringLabApp() {
             is3DMode={true}
             isSimulating={isSimulating}
             simulationStates={simStates}
+            isAuthenticated={isAuthenticated}
+            onRequireAuth={openAuthModal}
           />
         )}
 
@@ -2019,11 +2090,15 @@ export function EngineeringLabApp() {
               });
             }}
             onClearSerial={() => {
-              setProject((p) => ({
-                ...p,
-                firmware: { ...p.firmware, serialLog: [] },
-              }));
+              guardAction('clear serial monitor logs', () => {
+                setProject((p) => ({
+                  ...p,
+                  firmware: { ...p.firmware, serialLog: [] },
+                }));
+              });
             }}
+            isAuthenticated={isAuthenticated}
+            onRequireAuth={openAuthModal}
           />
         )}
 

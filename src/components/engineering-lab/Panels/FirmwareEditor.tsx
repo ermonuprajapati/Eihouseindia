@@ -35,6 +35,8 @@ interface FirmwareEditorProps {
   isFlashing: boolean;
   onSendSerialCommand: (cmd: string) => void;
   onClearSerial: () => void;
+  isAuthenticated?: boolean;
+  onRequireAuth?: (actionLabel?: string) => void;
 }
 
 export function FirmwareEditor({
@@ -44,6 +46,8 @@ export function FirmwareEditor({
   isFlashing,
   onSendSerialCommand,
   onClearSerial,
+  isAuthenticated = true,
+  onRequireAuth,
 }: FirmwareEditorProps) {
   // Current Target Board
   const selectedBoardId = firmware.boardId || 'arduino-uno';
@@ -206,6 +210,10 @@ export function FirmwareEditor({
 
   // Change Active Board
   const handleSelectBoard = (boardId: string) => {
+    if (!isAuthenticated) {
+      onRequireAuth?.('switch microcontroller target board');
+      return;
+    }
     const board = TARGET_BOARDS.find((b) => b.id === boardId);
     if (!board) return;
 
@@ -220,6 +228,10 @@ export function FirmwareEditor({
 
   // Update Active File Code
   const handleCodeChange = (newCode: string) => {
+    if (!isAuthenticated) {
+      onRequireAuth?.('edit embedded firmware code');
+      return;
+    }
     const updatedFiles = projectFiles.map((f) =>
       f.name === activeFileName ? { ...f, content: newCode } : f
     );
@@ -232,6 +244,10 @@ export function FirmwareEditor({
 
   // Add New File
   const handleAddFile = () => {
+    if (!isAuthenticated) {
+      onRequireAuth?.('create new firmware files');
+      return;
+    }
     const fileName = prompt('Enter new file name (e.g. sensor.h, motor.cpp):');
     if (!fileName || !fileName.trim()) return;
     const cleanName = fileName.trim();
@@ -250,6 +266,10 @@ export function FirmwareEditor({
 
   // Delete File
   const handleDeleteFile = (fileName: string) => {
+    if (!isAuthenticated) {
+      onRequireAuth?.('delete firmware files');
+      return;
+    }
     if (fileName === 'sketch.ino') {
       toast.error('The main sketch.ino file cannot be deleted.');
       return;
@@ -265,6 +285,10 @@ export function FirmwareEditor({
 
   // Run Compilation
   const handleCompile = (): CompilationResult => {
+    if (!isAuthenticated) {
+      onRequireAuth?.('compile firmware code');
+      return { success: false, diagnostics: [], buildLogs: [] } as unknown as CompilationResult;
+    }
     setRightTab('build');
     const result = FirmwareCompiler.compile(currentBoard, projectFiles);
     setBuildLogs(result.buildLogs);
@@ -287,6 +311,10 @@ export function FirmwareEditor({
 
   // Flash MCU Simulation
   const handleFlashAndRun = () => {
+    if (!isAuthenticated) {
+      onRequireAuth?.('compile and flash firmware');
+      return;
+    }
     if (!currentBoard.isExecutable) {
       toast.error(`Simulation is not supported for ${currentBoard.name}. Reason: ${currentBoard.limitations}`);
       return;
@@ -317,6 +345,10 @@ export function FirmwareEditor({
 
   // Physical Upload Workflow (Web Serial API)
   const handleConnectWebSerial = async () => {
+    if (!isAuthenticated) {
+      onRequireAuth?.('connect physical hardware over Web Serial');
+      return;
+    }
     if (typeof window === 'undefined' || !('serial' in navigator)) {
       toast.error('Web Serial API is not supported in this browser. Please use Chrome, Edge, or Opera.');
       return;
@@ -339,6 +371,10 @@ export function FirmwareEditor({
   const handleSendSerial = (e: React.FormEvent) => {
     e.preventDefault();
     if (!serialInput.trim()) return;
+    if (!isAuthenticated) {
+      onRequireAuth?.('send serial commands to the MCU');
+      return;
+    }
     onSendSerialCommand(serialInput.trim());
     setSerialInput('');
   };
@@ -504,6 +540,12 @@ export function FirmwareEditor({
           {/* Textarea Code Input */}
           <textarea
             value={activeFile.content}
+            readOnly={!isAuthenticated}
+            onClick={() => {
+              if (!isAuthenticated) {
+                onRequireAuth?.('edit embedded firmware code');
+              }
+            }}
             onChange={(e) => handleCodeChange(e.target.value)}
             spellCheck={false}
             className="flex-1 h-full bg-transparent p-3 font-mono text-xs text-slate-200 resize-none focus:outline-none leading-5 selection:bg-emerald-950 selection:text-emerald-200 whitespace-pre overflow-auto"

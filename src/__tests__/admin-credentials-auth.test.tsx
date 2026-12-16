@@ -193,7 +193,7 @@ describe('Admin Credential Auth & Safe Login Redirect Flow', () => {
     expect(registerLink).toHaveAttribute('href', '/auth/register?redirect=%2Fadmin%2Fcredentials');
   });
 
-  it('preserves default /dashboard redirect when /auth/login has no redirect query param', async () => {
+  it('falls back to safe default / when /auth/login has no redirect query param', async () => {
     window.history.replaceState({}, '', '/auth/login');
     mockUseAuth.mockReturnValue({
       firebaseUser: null,
@@ -212,7 +212,7 @@ describe('Admin Credential Auth & Safe Login Redirect Flow', () => {
     fireEvent.submit(screen.getByRole('button', { name: 'Sign In' }).closest('form')!);
 
     await waitFor(() => {
-      expect(mockPush).toHaveBeenCalledWith('/dashboard');
+      expect(mockPush).toHaveBeenCalledWith('/');
     });
 
     const registerLink = screen.getByRole('link', { name: 'Create an account' });
@@ -226,7 +226,7 @@ describe('Admin Credential Auth & Safe Login Redirect Flow', () => {
     '/\\evil.com',
     'javascript:alert(1)',
   ])(
-    'rejects unsafe open redirect %s on /auth/login and falls back to /dashboard',
+    'rejects unsafe open redirect %s on /auth/login and falls back to /',
     async (unsafeTarget) => {
       window.history.replaceState(
         {},
@@ -242,12 +242,12 @@ describe('Admin Credential Auth & Safe Login Redirect Flow', () => {
       render(<LoginPage />);
 
       await waitFor(() => {
-        expect(mockReplace).toHaveBeenCalledWith('/dashboard');
+        expect(mockReplace).toHaveBeenCalledWith('/');
       });
 
       const registerLink = screen.getByRole('link', { name: 'Create an account' });
       expect(registerLink).toHaveAttribute('href', '/auth/register');
-      expect(sanitizeRedirectPath(unsafeTarget, '/dashboard')).toBe('/dashboard');
+      expect(sanitizeRedirectPath(unsafeTarget, '/')).toBe('/');
     }
   );
 

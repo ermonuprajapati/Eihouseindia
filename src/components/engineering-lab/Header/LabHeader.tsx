@@ -182,9 +182,21 @@ export function LabHeader({
           <input
             type="text"
             value={projectTitle}
-            onChange={(e) => onTitleChange(e.target.value)}
+            readOnly={!isAuthenticated}
+            onClick={() => {
+              if (!isAuthenticated && onRequireAuth) {
+                onRequireAuth('rename this project');
+              }
+            }}
+            onChange={(e) => {
+              if (!isAuthenticated) {
+                onRequireAuth?.('rename this project');
+                return;
+              }
+              onTitleChange(e.target.value);
+            }}
             className="bg-slate-900/80 hover:bg-slate-900 text-[11px] font-medium text-slate-200 px-1.5 py-0.5 rounded border border-slate-700/80 focus:border-emerald-500 focus:outline-none transition-all w-14 sm:w-20 md:w-24 max-w-[65px] sm:max-w-[140px] xl:max-w-[125px] 2xl:max-w-[175px] truncate"
-            title="Click to rename project"
+            title={isAuthenticated ? 'Click to rename project' : 'Sign in to rename project'}
           />
           {hasUnsavedChanges ? (
             <span

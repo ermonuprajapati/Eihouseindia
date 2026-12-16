@@ -6,7 +6,8 @@ import { usePathname } from 'next/navigation';
 import { formatUtcDisplayDate } from '@/lib/date-utils';
 import { Flag } from 'lucide-react';
 import { toast } from 'sonner';
-import { useAuth } from '@/modules/auth/auth-context';
+import { captureReturnUrl, useAuth } from '@/modules/auth/auth-context';
+import { buildAuthHref } from '@/lib/redirect';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import {
@@ -169,9 +170,18 @@ export function CommentsSection({
             Sign in with your EIHOUSE INDIA account to join the technical discussion.
           </p>
           <Button asChild size="sm">
-            <Link href={`/auth/login?redirect=${encodeURIComponent(pathname ? `${pathname}#comments-heading` : '/articles')}`}>
-              Sign In to Comment
-            </Link>
+            {(() => {
+              const liveSearch = typeof window !== 'undefined' ? window.location.search : '';
+              const commentReturnUrl = pathname ? `${pathname}${liveSearch}#comments-heading` : '/blog';
+              return (
+                <Link
+                  href={buildAuthHref('/auth/login', commentReturnUrl)}
+                  onClick={() => captureReturnUrl(commentReturnUrl)}
+                >
+                  Sign In to Comment
+                </Link>
+              );
+            })()}
           </Button>
         </div>
       )}

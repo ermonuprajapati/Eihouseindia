@@ -26,11 +26,11 @@ import {
 } from '@/modules/auth/auth-context';
 import { mapAuthError } from '@/lib/auth-errors';
 import { normalizePhoneNumber } from '@/lib/phone';
-import { buildAuthHref, sanitizeReturnUrl } from '@/lib/redirect';
+import { buildAuthHref, getSafeReferrerReturnUrl, sanitizeReturnUrl } from '@/lib/redirect';
 import { GoogleIcon } from '@/components/icons/GoogleIcon';
 
 function getSafeRedirectPath(): string {
-  return getStoredRedirectTarget('/dashboard');
+  return getStoredRedirectTarget(getSafeReferrerReturnUrl() || '/');
 }
 
 export default function RegisterPage() {
@@ -325,7 +325,11 @@ export default function RegisterPage() {
               className="w-full h-10"
               onClick={() => {
                 setExistingDialog((prev) => ({ ...prev, open: false }));
-                router.push(`/auth/forgot-password?identifier=${encodeURIComponent(existingDialog.identifier)}`);
+                router.push(
+                  `/auth/forgot-password?identifier=${encodeURIComponent(existingDialog.identifier)}${
+                    redirectPath ? `&redirect=${encodeURIComponent(redirectPath)}` : ''
+                  }`
+                );
               }}
             >
               Forgot Password? Reset via Email OTP

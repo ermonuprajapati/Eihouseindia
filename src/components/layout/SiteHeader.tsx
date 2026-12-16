@@ -143,12 +143,31 @@ export function SiteHeader() {
     const syncSearch = () => setCurrentSearch(window.location.search || '');
     syncSearch();
     window.addEventListener('popstate', syncSearch);
-    return () => window.removeEventListener('popstate', syncSearch);
+    window.addEventListener('hashchange', syncSearch);
+    return () => {
+      window.removeEventListener('popstate', syncSearch);
+      window.removeEventListener('hashchange', syncSearch);
+    };
   }, [pathname]);
 
   const currentReturnUrl = sanitizeReturnUrl(`${pathname || '/'}${currentSearch}`, '');
   const loginHref = buildAuthHref('/auth/login', currentReturnUrl);
   const registerHref = buildAuthHref('/auth/register', currentReturnUrl);
+
+  const handleAuthNavClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    authPath: '/auth/login' | '/auth/register',
+    staticHref: string,
+    closeMobile = false
+  ) => {
+    const liveReturnUrl = captureReturnUrl();
+    const liveHref = buildAuthHref(authPath, liveReturnUrl || currentReturnUrl);
+    if (closeMobile) setMobileOpen(false);
+    if (liveHref !== staticHref) {
+      e.preventDefault();
+      router.push(liveHref);
+    }
+  };
 
   // Handle logout
   const handleLogout = async () => {
@@ -559,10 +578,22 @@ export function SiteHeader() {
               ) : (
                 <div className="flex items-center gap-1.5 shrink-0 whitespace-nowrap">
                   <Button asChild variant="ghost" size="sm" className="h-8 px-2.5 text-xs font-semibold text-slate-700 hover:text-slate-900 shrink-0">
-                    <Link href={loginHref} rel="nofollow" onClick={() => captureReturnUrl()}>Sign In</Link>
+                    <Link
+                      href={loginHref}
+                      rel="nofollow"
+                      onClick={(e) => handleAuthNavClick(e, '/auth/login', loginHref)}
+                    >
+                      Sign In
+                    </Link>
                   </Button>
                   <Button asChild size="sm" className="h-8 px-3 text-xs bg-[#172D4D] hover:bg-[#0B1528] text-white font-semibold shrink-0">
-                    <Link href={registerHref} rel="nofollow" onClick={() => captureReturnUrl()}>Join</Link>
+                    <Link
+                      href={registerHref}
+                      rel="nofollow"
+                      onClick={(e) => handleAuthNavClick(e, '/auth/register', registerHref)}
+                    >
+                      Join
+                    </Link>
                   </Button>
                 </div>
               )}
@@ -788,10 +819,7 @@ export function SiteHeader() {
                       <Link
                         href={loginHref}
                         rel="nofollow"
-                        onClick={() => {
-                          captureReturnUrl();
-                          setMobileOpen(false);
-                        }}
+                        onClick={(e) => handleAuthNavClick(e, '/auth/login', loginHref, true)}
                       >
                         Sign In
                       </Link>
@@ -800,10 +828,7 @@ export function SiteHeader() {
                       <Link
                         href={registerHref}
                         rel="nofollow"
-                        onClick={() => {
-                          captureReturnUrl();
-                          setMobileOpen(false);
-                        }}
+                        onClick={(e) => handleAuthNavClick(e, '/auth/register', registerHref, true)}
                       >
                         Join
                       </Link>

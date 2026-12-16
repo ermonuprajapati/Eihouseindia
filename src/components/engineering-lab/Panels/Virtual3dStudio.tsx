@@ -285,6 +285,8 @@ interface Virtual3dStudioProps {
   project?: EngineeringProject;
   onExportProject?: (format: UniversalExportFormat) => void;
   onTriggerImport?: () => void;
+  isAuthenticated?: boolean;
+  onRequireAuth?: (actionLabel?: string) => void;
 }
 
 interface Studio3DHistoryState {
@@ -480,6 +482,8 @@ export function Virtual3dStudio({
   project,
   onExportProject,
   onTriggerImport,
+  isAuthenticated = true,
+  onRequireAuth,
 }: Virtual3dStudioProps) {
   const generatedWireSourceMapRef = useRef<Map<string, string[]>>(new Map());
   const userDrawnWire3dIdsRef = useRef<Set<string>>(new Set());
@@ -506,6 +510,10 @@ export function Virtual3dStudio({
   const hasBreadboard = breadboardCount > 0;
 
   const handleToggleBreadboard = useCallback(() => {
+    if (!isAuthenticated) {
+      onRequireAuth?.('modify the 3D breadboard workspace');
+      return;
+    }
     setBreadboardCount((prev) => {
       const next = prev >= 3 ? 0 : prev + 1;
       try {
@@ -517,7 +525,7 @@ export function Virtual3dStudio({
       else toast.success(`Expanded to ${next} Interlocking Solderless Breadboards with rail jumper bridges.`);
       return next;
     });
-  }, []);
+  }, [isAuthenticated, onRequireAuth]);
 
 
   // Helper: Strip undefined fields so parameters matches Record<string, string | number | boolean>
@@ -2895,6 +2903,7 @@ export function Virtual3dStudio({
 
   const persist3DSnapshot = useCallback(
     (comps3d: Component3D[], wires3d: Wire3D[], schCompsList: CircuitComponent[] = components, schWiresList: CircuitWire[] = wires) => {
+      if (!isAuthenticated) return;
       try {
         if (typeof window === 'undefined' || typeof localStorage === 'undefined' || !localStorage) return;
         const sourceMapRecord: Record<string, string[]> = {};
@@ -2915,7 +2924,7 @@ export function Virtual3dStudio({
         // Ignore storage quota errors
       }
     },
-    [project?.id, components, wires]
+    [isAuthenticated, project?.id, components, wires]
   );
 
   // Hydrate persisted 3D workspace snapshot on mount if matching active project & matching schematic netlist
@@ -3223,6 +3232,10 @@ export function Virtual3dStudio({
 
   // 3D Undo Handler (persists across renders, tab switches, and localStorage)
   const handleUndo3D = useCallback(() => {
+    if (!isAuthenticated) {
+      onRequireAuth?.('undo 3D circuit edits');
+      return;
+    }
     if (undoStack3D.length === 0) return;
     const previous = undoStack3D[undoStack3D.length - 1];
     const sourceMapRecord: Record<string, string[]> = {};
@@ -3240,10 +3253,14 @@ export function Virtual3dStudio({
     onSelectComponent(null);
     onSelectWire(null);
     toast.info('Undo 3D Action');
-  }, [undoStack3D, activeComponents3d, activeWires3d, apply3DSnapshot, onSelectComponent, onSelectWire]);
+  }, [isAuthenticated, onRequireAuth, undoStack3D, activeComponents3d, activeWires3d, apply3DSnapshot, onSelectComponent, onSelectWire]);
 
   // 3D Redo Handler (persists across renders, tab switches, and localStorage)
   const handleRedo3D = useCallback(() => {
+    if (!isAuthenticated) {
+      onRequireAuth?.('redo 3D circuit edits');
+      return;
+    }
     if (redoStack3D.length === 0) return;
     const next = redoStack3D[redoStack3D.length - 1];
     const sourceMapRecord: Record<string, string[]> = {};
@@ -3261,7 +3278,7 @@ export function Virtual3dStudio({
     onSelectComponent(null);
     onSelectWire(null);
     toast.info('Redo 3D Action');
-  }, [redoStack3D, activeComponents3d, activeWires3d, apply3DSnapshot, onSelectComponent, onSelectWire]);
+  }, [isAuthenticated, onRequireAuth, redoStack3D, activeComponents3d, activeWires3d, apply3DSnapshot, onSelectComponent, onSelectWire]);
 
   // Global Keyboard Shortcuts for 3D Studio Undo / Redo
   useEffect(() => {
@@ -3285,6 +3302,10 @@ export function Virtual3dStudio({
 
   // Top Bar Action: New Blank 3D Workbench
   const handleNewBlank3D = () => {
+    if (!isAuthenticated) {
+      onRequireAuth?.('reset the 3D workbench');
+      return;
+    }
     record3DHistory(activeComponents3d, activeWires3d);
     clearUncommittedWires3dCache();
     setIndependentComponents([]);
@@ -3296,6 +3317,10 @@ export function Virtual3dStudio({
 
   // Top Bar Action: Import from 2D Schematic
   const handleImportFromSchematic = useCallback(() => {
+    if (!isAuthenticated) {
+      onRequireAuth?.('import schematic into 3D studio');
+      return;
+    }
     record3DHistory(activeComponents3d, activeWires3d);
     try {
       localStorage.removeItem('ei_house_virtual3d_project');
@@ -3338,10 +3363,14 @@ export function Virtual3dStudio({
     onSelectComponent(null);
     onSelectWire(null);
     toast.success(`Imported ${comps.length} components and ${w.length} wires from Schematic to 3D Breadboard.`);
-  }, [activeComponents3d, activeWires3d, components, wires, onAddComponent, onAddWire, onSelectComponent, onSelectWire, onUpdateComponent, record3DHistory, schematicTo3DComponents, schematicTo3DWires]);
+  }, [isAuthenticated, onRequireAuth, activeComponents3d, activeWires3d, components, wires, onAddComponent, onAddWire, onSelectComponent, onSelectWire, onUpdateComponent, record3DHistory, schematicTo3DComponents, schematicTo3DWires]);
 
   // Top Bar Action: Save 3D Project / Export JSON
   const handleSave3DProject = () => {
+    if (!isAuthenticated) {
+      onRequireAuth?.('save your 3D project');
+      return;
+    }
     if (onSaveWorkspace) {
       onSaveWorkspace();
       return;
@@ -3372,6 +3401,10 @@ export function Virtual3dStudio({
 
   // Toggle MCU USB Power Plug without resetting coordinates or component position
   const handleToggleMcuUsb = useCallback((compId: string) => {
+    if (!isAuthenticated) {
+      onRequireAuth?.('toggle MCU USB power');
+      return;
+    }
     // 1. Determine current state deterministically from activeComponents3d or components
     const targetComp = activeComponents3d.find((c) => c.id === compId) || components.find((c) => c.id === compId);
     const isCurrentlyPlugged = targetComp?.parameters?.usbPlugged !== false;
@@ -3428,7 +3461,7 @@ export function Virtual3dStudio({
         parameters: { ...compToUpdate.parameters, usbPlugged: nextState, dcJackPlugged: false },
       });
     }
-  }, [activeComponents3d, components, onUpdateComponent]);
+  }, [isAuthenticated, onRequireAuth, activeComponents3d, components, onUpdateComponent]);
 
   // Shared helper: resolve newly completed schematic wires from 3D wires (including any previously staged uncommitted jumpers)
   const resolveStaged3DWires = useCallback(
@@ -3495,6 +3528,10 @@ export function Virtual3dStudio({
 
   // Add component handler from 3D Add Drawer
   const handleAddComponent3D = useCallback((c3d: Component3D) => {
+    if (!isAuthenticated) {
+      onRequireAuth?.('place 3D components on the breadboard');
+      return;
+    }
     record3DHistory(activeComponents3d, activeWires3d);
     // Correctly map 3D component types to catalog templates without falling back to Resistor
     let catalogType = c3d.type;
@@ -3597,10 +3634,14 @@ export function Virtual3dStudio({
       spawnedWires.forEach((sw) => onAddWire(sw));
     }
     toast.success(`Spawned ${c3d.label} in 3D workbench.`);
-  }, [components, wires, independentComponents, independentWires, activeComponents3d, activeWires3d, onAddComponent, onAddWire, onSyncProjectSnapshot, record3DHistory, resolveStaged3DWires]);
+  }, [isAuthenticated, onRequireAuth, components, wires, independentComponents, independentWires, activeComponents3d, activeWires3d, onAddComponent, onAddWire, onSyncProjectSnapshot, record3DHistory, resolveStaged3DWires]);
 
   // Update component position/rotation handler
   const handleUpdateComponent3D = useCallback((c3d: Component3D) => {
+    if (!isAuthenticated) {
+      onRequireAuth?.('move or rotate 3D components');
+      return;
+    }
     setIndependentComponents((prev) => {
       const current = prev !== null ? prev : activeComponents3d;
       return current.map((c) => (c.id === c3d.id ? { ...c, ...c3d } : c));
@@ -3642,15 +3683,20 @@ export function Virtual3dStudio({
     } else if (onUpdateComponent3DPosition) {
       onUpdateComponent3DPosition(c3d.id, c3d.x3d, c3d.y3d, c3d.z3d);
     }
-  }, [activeComponents3d, activeWires3d, independentComponents, independentWires, components, wires, onAddWire, onUpdateComponent, onUpdateComponent3DPosition, onSyncProjectSnapshot, resolveStaged3DWires]);
+  }, [isAuthenticated, onRequireAuth, activeComponents3d, activeWires3d, independentComponents, independentWires, components, wires, onAddWire, onUpdateComponent, onUpdateComponent3DPosition, onSyncProjectSnapshot, resolveStaged3DWires]);
 
   // Persist 3D mutations when using independent 3D state so reloads preserve the 3D scene
   useEffect(() => {
+    if (!isAuthenticated) return;
     if (independentComponents === null && independentWires === null) return;
     persist3DSnapshot(activeComponents3d, activeWires3d);
-  }, [independentComponents, independentWires, activeComponents3d, activeWires3d, persist3DSnapshot]);
+  }, [isAuthenticated, independentComponents, independentWires, activeComponents3d, activeWires3d, persist3DSnapshot]);
 
   const handleMirrorSelected = useCallback(() => {
+    if (!isAuthenticated) {
+      onRequireAuth?.('flip 3D components');
+      return;
+    }
     if (!selectedCompId) return;
     const comp = components.find((c) => c.id === selectedCompId);
     const c3d = activeComponents3d.find((c) => c.id === selectedCompId);
@@ -3660,10 +3706,14 @@ export function Virtual3dStudio({
     const flipped = flipComponent3D(c3d);
     handleUpdateComponent3D(flipped);
     toast.info(`Flipped ${comp.label} 180° (Yaw: ${flipped.rotY}°)`);
-  }, [selectedCompId, components, activeComponents3d, activeWires3d, record3DHistory, onRecordHistory, handleUpdateComponent3D]);
+  }, [isAuthenticated, onRequireAuth, selectedCompId, components, activeComponents3d, activeWires3d, record3DHistory, onRecordHistory, handleUpdateComponent3D]);
 
   // Delete component from 3D studio
   const handleDeleteComponent3D = useCallback((id: string) => {
+    if (!isAuthenticated) {
+      onRequireAuth?.('delete 3D components');
+      return;
+    }
     record3DHistory(activeComponents3d, activeWires3d);
     const remainingComps3d = activeComponents3d.filter((c) => c.id !== id);
     const validTieGroupsAfterDelete = new Set<string>();
@@ -3708,10 +3758,14 @@ export function Virtual3dStudio({
     onDeleteComponent(id);
     onSelectComponent(null);
     toast.info('Deleted 3D component and attached wires.');
-  }, [activeComponents3d, activeWires3d, components, getBreadboardHoleForComponentPin, onDeleteComponent, onSelectComponent, record3DHistory]);
+  }, [isAuthenticated, onRequireAuth, activeComponents3d, activeWires3d, components, getBreadboardHoleForComponentPin, onDeleteComponent, onSelectComponent, record3DHistory]);
 
   // Add 3D Wire handler
   const handleAddWire3D = useCallback((w3d: Wire3D) => {
+    if (!isAuthenticated) {
+      onRequireAuth?.('connect 3D jumper wires');
+      return;
+    }
     const curWires3d = independentWires !== null ? independentWires : activeWires3d;
     const isDup = curWires3d.some(
       (w) =>
@@ -3751,10 +3805,14 @@ export function Virtual3dStudio({
       spawnedWires.forEach((sw) => onAddWire(sw));
     }
     toast.success('Connected 3D Dupont jumper wire.');
-  }, [activeComponents3d, activeWires3d, independentWires, components, wires, onAddWire, onSyncProjectSnapshot, record3DHistory, resolveStaged3DWires]);
+  }, [isAuthenticated, onRequireAuth, activeComponents3d, activeWires3d, independentWires, components, wires, onAddWire, onSyncProjectSnapshot, record3DHistory, resolveStaged3DWires]);
 
   // Delete 3D wire handler (propagates immediately to backing schematic CircuitWires so Solver drops power to 0)
   const handleDeleteWire3D = useCallback((wireId: string) => {
+    if (!isAuthenticated) {
+      onRequireAuth?.('delete 3D jumper wires');
+      return;
+    }
     if (generatedWireSourceMapRef.current.size === 0 && wires.length > 0) {
       schematicTo3DWires();
     }
@@ -3857,10 +3915,14 @@ export function Virtual3dStudio({
     } else if (onDeleteWire) {
       idsToDelete.forEach((id) => onDeleteWire(id));
     }
-  }, [activeComponents3d, activeWires3d, independentWires, components, wires, onDeleteWire, onSyncProjectSnapshot, record3DHistory, schematicTo3DWires, getBreadboardHoleForComponentPin]);
+  }, [isAuthenticated, onRequireAuth, activeComponents3d, activeWires3d, independentWires, components, wires, onDeleteWire, onSyncProjectSnapshot, record3DHistory, schematicTo3DWires, getBreadboardHoleForComponentPin]);
 
   // Update 3D Wire handler (e.g. color change)
   const handleUpdateWire3D = useCallback((w3d: Wire3D) => {
+    if (!isAuthenticated) {
+      onRequireAuth?.('modify 3D jumper wires');
+      return;
+    }
     record3DHistory(activeComponents3d, activeWires3d);
     const nextWires3d = (independentWires !== null ? independentWires : activeWires3d).map((w) =>
       w.id === w3d.id ? w3d : w
@@ -3926,7 +3988,7 @@ export function Virtual3dStudio({
       }
       spawnedWires.forEach((sw) => onAddWire(sw));
     }
-  }, [activeComponents3d, activeWires3d, independentWires, components, wires, onDeleteWire, onAddWire, onSyncProjectSnapshot, record3DHistory]);
+  }, [isAuthenticated, onRequireAuth, activeComponents3d, activeWires3d, independentWires, components, wires, onDeleteWire, onAddWire, onSyncProjectSnapshot, record3DHistory]);
 
   const [studioMenu, setStudioMenu] = useState<{ x: number; y: number } | null>(null);
 

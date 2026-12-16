@@ -142,8 +142,14 @@ export function LabAuthModal({
     }
   };
 
+  const handleDismiss = () => {
+    setGoogleError(null);
+    setSubmitting(false);
+    onClose();
+  };
+
   return (
-    <Dialog open={open} onOpenChange={(nextOpen) => (!nextOpen ? onClose() : undefined)}>
+    <Dialog open={open} onOpenChange={(nextOpen) => (!nextOpen ? handleDismiss() : undefined)}>
       <DialogContent className="max-w-md border-slate-700/80 bg-[#0B1528] text-slate-100 shadow-2xl p-6 sm:p-7">
         <DialogHeader className="space-y-2 text-left">
           <div className="inline-flex w-fit items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#172D4D] text-[#60A5FA] border border-blue-500/30">
@@ -388,7 +394,7 @@ export function LabAuthModal({
 
         <button
           type="button"
-          onClick={onClose}
+          onClick={handleDismiss}
           className="w-full text-center text-[11px] text-slate-400 hover:text-slate-200 transition-colors cursor-pointer"
         >
           Continue exploring in Read-Only Mode

@@ -98,6 +98,8 @@ export interface Pcb2dEditorProps {
   onExportGerber?: () => void;
   onExportProject?: (format: UniversalExportFormat) => void;
   onTriggerImport?: () => void;
+  isAuthenticated?: boolean;
+  onRequireAuth?: (actionLabel?: string) => void;
 }
 
 const TRACE_WIDTH_PRESETS = [
@@ -159,6 +161,8 @@ export function Pcb2dEditor({
   onExportGerber,
   onExportProject,
   onTriggerImport,
+  isAuthenticated = true,
+  onRequireAuth,
 }: Pcb2dEditorProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const canvasViewportRef = useRef<HTMLDivElement>(null);
@@ -361,7 +365,17 @@ export function Pcb2dEditor({
     lastPcbRef.current = pcb;
   }, [pcb]);
 
+  const guardMutation = useCallback(
+    (actionLabel: string): boolean => {
+      if (isAuthenticated) return true;
+      onRequireAuth?.(actionLabel);
+      return false;
+    },
+    [isAuthenticated, onRequireAuth]
+  );
+
   const handleUndo = useCallback(() => {
+    if (!guardMutation('undo PCB changes')) return;
     if (undoStack.length === 0) return;
     const prev = undoStack[undoStack.length - 1];
     setUndoStack((s) => s.slice(0, s.length - 1));
@@ -372,9 +386,10 @@ export function Pcb2dEditor({
       isUndoRedoRef.current = false;
     }, 0);
     toast.info('Reverted 2D PCB change (Undo)');
-  }, [undoStack, pcb, onUpdatePcb]);
+  }, [guardMutation, undoStack, pcb, onUpdatePcb]);
 
   const handleRedo = useCallback(() => {
+    if (!guardMutation('redo PCB changes')) return;
     if (redoStack.length === 0) return;
     const next = redoStack[redoStack.length - 1];
     setRedoStack((s) => s.slice(0, s.length - 1));
@@ -385,7 +400,7 @@ export function Pcb2dEditor({
       isUndoRedoRef.current = false;
     }, 0);
     toast.info('Re-applied 2D PCB change (Redo)');
-  }, [redoStack, pcb, onUpdatePcb]);
+  }, [guardMutation, redoStack, pcb, onUpdatePcb]);
 
   // Run initial and reactive DRC
   useEffect(() => {
@@ -404,6 +419,7 @@ export function Pcb2dEditor({
 
   // Rotate selected component 90 degrees
   const handleRotateSelectedComponent = useCallback(() => {
+    if (!guardMutation('rotate PCB components')) return;
     if (!selectedCompId || !pcb.components || !onUpdatePcb) return;
     const targetComp = pcb.components.find((c) => c.componentId === selectedCompId);
     if (!targetComp) return;
@@ -447,10 +463,11 @@ export function Pcb2dEditor({
       tracks: updatedTracks,
     });
     toast.success(`Rotated ${targetComp.designator} to ${newRot}°`);
-  }, [selectedCompId, pcb, onUpdatePcb]);
+  }, [guardMutation, selectedCompId, pcb, onUpdatePcb]);
 
   // Plated Via insertion for layer transition [Shortcut: V]
   const handleInsertPlatedVia = useCallback(() => {
+    if (!guardMutation('insert a plated via')) return;
     const nextLayer = activeLayer === 'top_copper' ? 'bottom_copper' : 'top_copper';
     const viaX = mouseCoord ? snapCoord(mouseCoord.mmX) : Math.round(pcb.widthMm / 2);
     const viaY = mouseCoord ? snapCoord(mouseCoord.mmY) : Math.round(pcb.heightMm / 2);
@@ -503,26 +520,29 @@ export function Pcb2dEditor({
     } else {
       setActiveLayer(nextLayer);
     }
-  }, [activeLayer, mouseCoord, snapCoord, pcb, routingStartPad, onUpdatePcb, traceWidth]);
+  }, [guardMutation, activeLayer, mouseCoord, snapCoord, pcb, routingStartPad, onUpdatePcb, traceWidth]);
 
   const handleDeleteSelectedText = useCallback(() => {
+    if (!guardMutation('delete silkscreen text')) return;
     if (!selectedTextId || !onUpdatePcb) return;
     const nextTexts = (pcb.texts || []).filter((t) => t.id !== selectedTextId);
     onUpdatePcb({ ...pcb, texts: nextTexts });
     setSelectedTextId(null);
     toast.success('Deleted silkscreen text');
-  }, [selectedTextId, pcb, onUpdatePcb]);
+  }, [guardMutation, selectedTextId, pcb, onUpdatePcb]);
 
   const handleRotateSelectedText = useCallback(() => {
+    if (!guardMutation('rotate silkscreen text')) return;
     if (!selectedTextId || !onUpdatePcb) return;
     const nextTexts = (pcb.texts || []).map((t) =>
       t.id === selectedTextId ? { ...t, rotation: ((t.rotation || 0) + 90) % 360 } : t
     );
     onUpdatePcb({ ...pcb, texts: nextTexts });
     toast.info('Rotated silkscreen text 90°');
-  }, [selectedTextId, pcb, onUpdatePcb]);
+  }, [guardMutation, selectedTextId, pcb, onUpdatePcb]);
 
   const handleDeleteSelectedHole = useCallback(() => {
+    if (!guardMutation('delete mounting holes')) return;
     if (!selectedHoleId || !onUpdatePcb) return;
     const baseHoles: PcbMountingHole[] = pcb.mountingHoles && pcb.mountingHoles.length > 0
       ? pcb.mountingHoles
@@ -536,9 +556,10 @@ export function Pcb2dEditor({
     onUpdatePcb({ ...pcb, mountingHoles: nextHoles });
     setSelectedHoleId(null);
     toast.success('Mounting hole deleted');
-  }, [selectedHoleId, pcb, onUpdatePcb]);
+  }, [guardMutation, selectedHoleId, pcb, onUpdatePcb]);
 
   const handleAddMountingHole = useCallback(() => {
+    if (!guardMutation('add mounting holes')) return;
     if (!onUpdatePcb) return;
     const baseHoles: PcbMountingHole[] = pcb.mountingHoles && pcb.mountingHoles.length > 0
       ? pcb.mountingHoles
@@ -569,9 +590,10 @@ export function Pcb2dEditor({
     setSelectedTextId(null);
     setSidebarTab('inspector');
     toast.success(`Added M3 mounting hole at (${newHoleX}, ${newHoleY}) mm`);
-  }, [pcb, onUpdatePcb]);
+  }, [guardMutation, pcb, onUpdatePcb]);
 
   const handleResetCornerHoles = useCallback(() => {
+    if (!guardMutation('reset mounting holes')) return;
     if (!onUpdatePcb) return;
     const cornerInset = 5.0;
     const w = pcb.widthMm;
@@ -585,13 +607,14 @@ export function Pcb2dEditor({
     onUpdatePcb({ ...pcb, mountingHoles: standardCorners });
     setSelectedHoleId(null);
     toast.success('Reset 4 corner M3 mounting holes to (5mm, 5mm) insets');
-  }, [pcb, onUpdatePcb]);
+  }, [guardMutation, pcb, onUpdatePcb]);
 
   // ------------------------------------------------------------------
   // Phase 2: Shape Studio & Component Staging Isolated Helpers
   // ------------------------------------------------------------------
   const handleApplyBoardDimensions = useCallback(
     (rawW: number, rawH: number, changedAxis?: 'w' | 'h') => {
+      if (!guardMutation('resize the PCB board')) return;
       const clampedW = Math.max(20, Math.min(300, Number(rawW) || 20));
       const clampedH = Math.max(20, Math.min(300, Number(rawH) || 20));
       let nextW = clampedW;
@@ -646,11 +669,12 @@ export function Pcb2dEditor({
         onUpdateDimensions(nextW, nextH);
       }
     },
-    [aspectLocked, onUpdateDimensions, onUpdatePcb, pcb]
+    [aspectLocked, guardMutation, onUpdateDimensions, onUpdatePcb, pcb]
   );
 
   const handleSelectShapePreset = useCallback(
     (presetId: PcbShapePresetId) => {
+      if (!guardMutation('change the PCB board shape')) return;
       if (!onUpdatePcb) return;
       if (presetId === 'rectangle') {
         const rectShape = buildPresetBoardShape('rectangle', boardWidth, boardHeight, {}, aspectLocked);
@@ -670,11 +694,12 @@ export function Pcb2dEditor({
       const label = SHAPE_PRESET_CATALOG.find((c) => c.id === presetId)?.label || presetId;
       toast.success(`Applied ${label} board shape`);
     },
-    [aspectLocked, boardHeight, boardWidth, onUpdatePcb, pcb]
+    [aspectLocked, boardHeight, boardWidth, guardMutation, onUpdatePcb, pcb]
   );
 
   const handleUpdateShapeParam = useCallback(
     (key: keyof PcbShapeParams, value: number) => {
+      if (!guardMutation('customize PCB shape parameters')) return;
       if (!onUpdatePcb) return;
       const activePreset = pcb.boardShape?.preset && pcb.boardShape.preset !== 'custom'
         ? pcb.boardShape.preset
@@ -691,11 +716,12 @@ export function Pcb2dEditor({
       const nextShape = buildPresetBoardShape(activePreset, boardWidth, boardHeight, nextParams, aspectLocked);
       onUpdatePcb({ ...pcb, boardShape: nextShape });
     },
-    [aspectLocked, boardHeight, boardWidth, onUpdatePcb, pcb]
+    [aspectLocked, boardHeight, boardWidth, guardMutation, onUpdatePcb, pcb]
   );
 
   const handleCommitDraftOutline = useCallback(
     (pointsToCommit?: PcbOutlinePoint[]) => {
+      if (!guardMutation('save custom board outline')) return;
       if (!onUpdatePcb) return;
       const rawPts = pointsToCommit || draftPoints;
       if (rawPts.length < 3) {
@@ -724,10 +750,11 @@ export function Pcb2dEditor({
           : `Closed custom board outline (${pts.length} nodes)`
       );
     },
-    [aspectLocked, boardHeight, boardWidth, draftPoints, onUpdatePcb, pcb, studioToolMode]
+    [aspectLocked, boardHeight, boardWidth, draftPoints, guardMutation, onUpdatePcb, pcb, studioToolMode]
   );
 
   const handleResetToDefaultRectangle = useCallback(() => {
+    if (!guardMutation('reset PCB board outline')) return;
     if (!onUpdatePcb) return;
     const { boardShape: _removed, ...rest } = pcb;
     onUpdatePcb(rest);
@@ -736,10 +763,11 @@ export function Pcb2dEditor({
     setSelectedVertexIdx(null);
     setSelectedSegmentIdx(null);
     toast.info('Reset to default rectangular PCB outline');
-  }, [onUpdatePcb, pcb]);
+  }, [guardMutation, onUpdatePcb, pcb]);
 
   const handleUpdateSegmentGeometry = useCallback(
     (segIdx: number, nextLengthMm?: number, nextAngleDeg?: number) => {
+      if (!guardMutation('edit PCB outline dimensions')) return;
       if (!onUpdatePcb || !pcb.boardShape || pcb.boardShape.outlinePoints.length < 3) return;
       const pts = pcb.boardShape.outlinePoints.map((p) => ({ ...p }));
       const n = pts.length;
@@ -762,10 +790,11 @@ export function Pcb2dEditor({
         boardShape: { ...pcb.boardShape, preset: 'custom', outlinePoints: pts },
       });
     },
-    [boardHeight, boardWidth, onUpdatePcb, pcb]
+    [boardHeight, boardWidth, guardMutation, onUpdatePcb, pcb]
   );
 
   const handleDeleteSelectedVertex = useCallback(() => {
+    if (!guardMutation('delete PCB outline vertices')) return;
     if (!onUpdatePcb || !pcb.boardShape || selectedVertexIdx === null) return;
     if (pcb.boardShape.outlinePoints.length <= 3) {
       toast.info('A closed PCB outline requires at least 3 vertices');
@@ -778,10 +807,11 @@ export function Pcb2dEditor({
     });
     setSelectedVertexIdx(null);
     toast.success('Removed outline vertex');
-  }, [onUpdatePcb, pcb, selectedVertexIdx]);
+  }, [guardMutation, onUpdatePcb, pcb, selectedVertexIdx]);
 
   const handleAutoPlaceInsideShape = useCallback(
     (onlyOutside: boolean = false) => {
+      if (!guardMutation('auto-place PCB components')) return;
       if (!onUpdatePcb) return;
       const { nextPcb, placedCount, outsideRemaining } = autoPlaceComponentsInsideShape(
         pcb,
@@ -842,7 +872,7 @@ export function Pcb2dEditor({
         toast.success(`Placed ${placedCount} component(s) cleanly inside active board shape`);
       }
     },
-    [components, onUpdatePcb, pcb, traceWidth, wires]
+    [components, guardMutation, onUpdatePcb, pcb, traceWidth, wires]
   );
 
   const stagingComponentsList = useMemo(() => {
@@ -930,6 +960,7 @@ export function Pcb2dEditor({
     (
       mode: 'polygon' | 'bezier' | 'freehand' | 'cutout_sub' | 'cutout_add' | 'edit_nodes' | 'place_component'
     ) => {
+      if (!guardMutation('use Shape Studio editing tools')) return;
       setDraftPoints([]);
       setCutoutDragRect(null);
       setBezierDragAnchor(null);
@@ -946,11 +977,12 @@ export function Pcb2dEditor({
       setSelectedHoleId(null);
       setStudioToolMode((prev) => (prev === mode ? 'none' : mode));
     },
-    []
+    [guardMutation]
   );
 
   const handleInsertVertexOnSegment = useCallback(
     (segIdx: number) => {
+      if (!guardMutation('edit PCB outline nodes')) return;
       if (!onUpdatePcb || !pcb.boardShape) return;
       const { nextShape, insertedIdx } = insertOutlineVertexOnSegment(pcb.boardShape, segIdx);
       onUpdatePcb({ ...pcb, boardShape: nextShape });
@@ -958,19 +990,21 @@ export function Pcb2dEditor({
       setSelectedSegmentIdx(null);
       toast.success(`Inserted outline node #${insertedIdx + 1}`);
     },
-    [onUpdatePcb, pcb]
+    [guardMutation, onUpdatePcb, pcb]
   );
 
   const handleToggleSelectedVertexCurve = useCallback(() => {
+    if (!guardMutation('edit PCB outline curves')) return;
     if (!onUpdatePcb || !pcb.boardShape || selectedVertexIdx === null) return;
     const nextShape = toggleOutlineVertexCurve(pcb.boardShape, selectedVertexIdx, boardWidth, boardHeight);
     onUpdatePcb({ ...pcb, boardShape: nextShape });
     const pt = nextShape.outlinePoints[selectedVertexIdx];
     toast.info(pt?.cx !== undefined ? 'Enabled Bezier curve handle on node' : 'Converted segment to straight line');
-  }, [boardHeight, boardWidth, onUpdatePcb, pcb, selectedVertexIdx]);
+  }, [boardHeight, boardWidth, guardMutation, onUpdatePcb, pcb, selectedVertexIdx]);
 
   const handleUpdateSelectedVertexCoord = useCallback(
     (axis: 'x' | 'y', val: number) => {
+      if (!guardMutation('edit PCB outline coordinates')) return;
       if (!onUpdatePcb || !pcb.boardShape || selectedVertexIdx === null || !Number.isFinite(val)) return;
       const clamped = Math.round(Math.max(0, Math.min(axis === 'x' ? boardWidth : boardHeight, val)) * 100) / 100;
       const nextPts = pcb.boardShape.outlinePoints.map((pt, idx) =>
@@ -981,16 +1015,17 @@ export function Pcb2dEditor({
         boardShape: { ...pcb.boardShape, preset: 'custom', outlinePoints: nextPts },
       });
     },
-    [boardHeight, boardWidth, onUpdatePcb, pcb, selectedVertexIdx]
+    [boardHeight, boardWidth, guardMutation, onUpdatePcb, pcb, selectedVertexIdx]
   );
 
   const handleDeleteSelectedHoleOutline = useCallback(() => {
+    if (!guardMutation('delete board cutouts')) return;
     if (!onUpdatePcb || !pcb.boardShape || selectedHoleOutlineIdx === null) return;
     const nextShape = deleteOutlineCutoutHole(pcb.boardShape, selectedHoleOutlineIdx);
     onUpdatePcb({ ...pcb, boardShape: nextShape });
     setSelectedHoleOutlineIdx(null);
     toast.success('Deleted selected board cutout');
-  }, [onUpdatePcb, pcb, selectedHoleOutlineIdx]);
+  }, [guardMutation, onUpdatePcb, pcb, selectedHoleOutlineIdx]);
 
   // Keyboard shortcut listener
   useEffect(() => {
@@ -1002,9 +1037,16 @@ export function Pcb2dEditor({
       ) {
         return;
       }
+      if (typeof document !== 'undefined' && document.querySelector('[role="dialog"]')) {
+        return;
+      }
 
       if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z')) {
         e.preventDefault();
+        if (!isAuthenticated) {
+          e.stopPropagation();
+          e.stopImmediatePropagation?.();
+        }
         if (e.shiftKey) {
           handleRedo();
         } else {
@@ -1013,6 +1055,10 @@ export function Pcb2dEditor({
         return;
       } else if ((e.ctrlKey || e.metaKey) && (e.key === 'y' || e.key === 'Y')) {
         e.preventDefault();
+        if (!isAuthenticated) {
+          e.stopPropagation();
+          e.stopImmediatePropagation?.();
+        }
         handleRedo();
         return;
       }
@@ -1042,6 +1088,7 @@ export function Pcb2dEditor({
           handleDeleteSelectedText();
         } else if (selectedTrackId && onUpdatePcb) {
           e.preventDefault();
+          if (!guardMutation('delete copper traces')) return;
           const nextTracks = pcb.tracks.filter((t) => t.id !== selectedTrackId);
           onUpdatePcb({ ...pcb, tracks: nextTracks });
           setSelectedTrackId(null);
@@ -1086,9 +1133,17 @@ export function Pcb2dEditor({
         }
       } else if (e.key === 't' || e.key === 'T') {
         e.preventDefault();
+        if (!guardMutation('add silkscreen text')) {
+          e.stopPropagation();
+          return;
+        }
         setIsAddingText((prev) => !prev);
       } else if (e.key === 'x' || e.key === 'X') {
         e.preventDefault();
+        if (!guardMutation('route copper traces')) {
+          e.stopPropagation();
+          return;
+        }
         setToolMode('route');
         setRoutingStartPad(null);
       } else if (e.key === 'h' || e.key === 'H') {
@@ -1159,6 +1214,7 @@ export function Pcb2dEditor({
 
   // Run full Auto-Router with Manhattan 45-chamfered tracks
   const handleAutoRoute = () => {
+    if (!guardMutation('auto-route PCB traces')) return;
     if (!onUpdatePcb) return;
     const { tracks: routedTracks, vias } = PcbAutoRouter.route(
       pcb.pads,
@@ -1187,6 +1243,7 @@ export function Pcb2dEditor({
 
   // Courtyard-Aware Zero-Overlap Auto-Placement & Dynamic Board Auto-Sizing
   const handleAutoPlace = useCallback(() => {
+    if (!guardMutation('auto-place PCB components')) return;
     if (!onUpdatePcb) return;
     if (pcb.boardShape && pcb.boardShape.outlinePoints.length >= 3) {
       handleAutoPlaceInsideShape(false);
@@ -1198,10 +1255,11 @@ export function Pcb2dEditor({
       onUpdateDimensions(newPcb.widthMm, newPcb.heightMm);
     }
     toast.success(`Auto-placed ${newPcb.components?.length || 0} components (${newPcb.widthMm}×${newPcb.heightMm}mm board)`);
-  }, [components, handleAutoPlaceInsideShape, onUpdateDimensions, onUpdatePcb, pcb.boardShape, wires]);
+  }, [components, guardMutation, handleAutoPlaceInsideShape, onUpdateDimensions, onUpdatePcb, pcb.boardShape, wires]);
 
   // Clear all tracks
   const handleClearAllTraces = () => {
+    if (!guardMutation('clear PCB copper traces')) return;
     if (!onUpdatePcb) return;
     onUpdatePcb({
       ...pcb,
@@ -1214,6 +1272,7 @@ export function Pcb2dEditor({
 
   // Auto-Fix DRC Clearances
   const handleFixDrcClearances = () => {
+    if (!guardMutation('apply PCB DRC auto-fixes')) return;
     if (!onUpdatePcb) return;
     const fixedPcb = DrcEngine.autoFixClearances(pcb, 0.25);
     onUpdatePcb(fixedPcb);
@@ -2366,26 +2425,41 @@ export function Pcb2dEditor({
         const rawSnapY = snapCoord(coords.mmY - holeDragOffset.y);
         const clampedX = Math.max(3, Math.min(pcb.widthMm - 3, rawSnapX));
         const clampedY = Math.max(3, Math.min(pcb.heightMm - 3, rawSnapY));
-        const nextHoles = pcb.mountingHoles.map((h, idx) =>
-          (h.id || `m3_${idx}`) === selectedHoleId
-            ? { ...h, id: h.id || `m3_${idx}`, xMm: clampedX, yMm: clampedY, x: clampedX, y: clampedY, isCustomMoved: true }
-            : h
-        );
-        onUpdatePcb({ ...pcb, mountingHoles: nextHoles });
+        const prevX = targetHole.xMm ?? targetHole.x ?? clampedX;
+        const prevY = targetHole.yMm ?? targetHole.y ?? clampedY;
+        if (Math.abs(clampedX - prevX) > 0.05 || Math.abs(clampedY - prevY) > 0.05) {
+          if (!guardMutation('move mounting holes')) {
+            setIsDraggingHole(false);
+            return;
+          }
+          const nextHoles = pcb.mountingHoles.map((h, idx) =>
+            (h.id || `m3_${idx}`) === selectedHoleId
+              ? { ...h, id: h.id || `m3_${idx}`, xMm: clampedX, yMm: clampedY, x: clampedX, y: clampedY, isCustomMoved: true }
+              : h
+          );
+          onUpdatePcb({ ...pcb, mountingHoles: nextHoles });
+        }
         return;
       }
     }
 
     // Live Silkscreen Text Dragging
     if (isDraggingText && selectedTextId && pcb.texts && onUpdatePcb) {
+      const targetText = pcb.texts.find((t) => t.id === selectedTextId);
       const snapX = snapCoord(coords.mmX - textDragOffset.x);
       const snapY = snapCoord(coords.mmY - textDragOffset.y);
       const clampedX = Math.max(2, Math.min(pcb.widthMm - 2, snapX));
       const clampedY = Math.max(2, Math.min(pcb.heightMm - 2, snapY));
-      const nextTexts = pcb.texts.map((t) =>
-        t.id === selectedTextId ? { ...t, xMm: clampedX, yMm: clampedY } : t
-      );
-      onUpdatePcb({ ...pcb, texts: nextTexts });
+      if (!targetText || Math.abs(clampedX - targetText.xMm) > 0.05 || Math.abs(clampedY - targetText.yMm) > 0.05) {
+        if (!guardMutation('move silkscreen text')) {
+          setIsDraggingText(false);
+          return;
+        }
+        const nextTexts = pcb.texts.map((t) =>
+          t.id === selectedTextId ? { ...t, xMm: clampedX, yMm: clampedY } : t
+        );
+        onUpdatePcb({ ...pcb, texts: nextTexts });
+      }
       return;
     }
 
@@ -2401,6 +2475,10 @@ export function Pcb2dEditor({
         const deltaY = clampedY - targetComp.y;
 
         if (Math.abs(deltaX) > 0.05 || Math.abs(deltaY) > 0.05) {
+          if (!guardMutation('move PCB components')) {
+            setIsDraggingComp(false);
+            return;
+          }
           const updatedComponents = pcb.components.map((c) =>
             c.componentId === selectedCompId ? { ...c, x: clampedX, y: clampedY } : c
           );
@@ -2460,16 +2538,19 @@ export function Pcb2dEditor({
 
     // Shape Studio tool mouseDown capture
     if (studioToolMode === 'freehand') {
+      if (!guardMutation('sketch a freehand board outline')) return;
       setDraftPoints([{ x: mmX, y: mmY }]);
       return;
     }
     if (studioToolMode === 'cutout_sub' || studioToolMode === 'cutout_add') {
+      if (!guardMutation('modify board cutouts')) return;
       const sx = snapCoord(mmX);
       const sy = snapCoord(mmY);
       setCutoutDragRect({ x1: sx, y1: sy, x2: sx, y2: sy });
       return;
     }
     if (studioToolMode === 'bezier') {
+      if (!guardMutation('draw a custom board outline')) return;
       const sx = snapCoord(mmX);
       const sy = snapCoord(mmY);
       if (draftPoints.length >= 3 && Math.hypot(sx - draftPoints[0].x, sy - draftPoints[0].y) < 3.0) {
@@ -2482,6 +2563,7 @@ export function Pcb2dEditor({
     if (studioToolMode === 'edit_nodes' && pcb.boardShape?.outlinePoints) {
       const hit = hitTestBoardShapeElement(pcb.boardShape, mmX, mmY, 2.6);
       if (hit?.kind === 'control') {
+        if (!guardMutation('edit PCB outline nodes')) return;
         setDraggingControlIdx(hit.vertexIdx);
         setDraggingControlWhich(hit.controlWhich);
         setSelectedVertexIdx(hit.vertexIdx);
@@ -2489,12 +2571,14 @@ export function Pcb2dEditor({
         return;
       }
       if (hit?.kind === 'vertex') {
+        if (!guardMutation('edit PCB outline nodes')) return;
         setDraggingVertexIdx(hit.vertexIdx);
         setSelectedVertexIdx(hit.vertexIdx);
         setSelectedHoleOutlineIdx(null);
         return;
       }
       if (hit?.kind === 'midpoint' && onUpdatePcb) {
+        if (!guardMutation('edit PCB outline nodes')) return;
         const { nextShape, insertedIdx } = insertOutlineVertexOnSegment(pcb.boardShape, hit.segIdx);
         onUpdatePcb({ ...pcb, boardShape: nextShape });
         setSelectedVertexIdx(insertedIdx);
@@ -2535,6 +2619,9 @@ export function Pcb2dEditor({
     ) {
       const hit = hitTestBoardShapeElement(pcb.boardShape, mmX, mmY, 2.5);
       if (hit) {
+        if (hit.kind === 'control' || hit.kind === 'vertex' || hit.kind === 'midpoint') {
+          if (!guardMutation('edit PCB outline nodes')) return;
+        }
         setStudioToolMode('edit_nodes');
         setSelectedTrackId(null);
         setSelectedPadId(null);
@@ -2591,7 +2678,7 @@ export function Pcb2dEditor({
         });
         if (clickedHole) {
           const hId = clickedHole.id || `m3_${effectiveHoles.indexOf(clickedHole)}`;
-          if (!pcb.mountingHoles || pcb.mountingHoles.length === 0) {
+          if (isAuthenticated && (!pcb.mountingHoles || pcb.mountingHoles.length === 0)) {
             onUpdatePcb?.({ ...pcb, mountingHoles: effectiveHoles });
           }
           const posX = clickedHole.xMm ?? clickedHole.x ?? 0;
@@ -2809,6 +2896,7 @@ export function Pcb2dEditor({
 
     // Shape Studio click tools take priority only when explicitly active
     if (studioToolMode === 'place_component' && stagingSelectedCompId && onUpdatePcb) {
+      if (!guardMutation('place components on the PCB')) return;
       const targetItem = stagingComponentsList.find((item) => item.componentId === stagingSelectedCompId);
       const schComp: CircuitComponent =
         targetItem?.schComp || {
@@ -2836,6 +2924,7 @@ export function Pcb2dEditor({
     }
 
     if (studioToolMode === 'polygon') {
+      if (!guardMutation('draw a custom board outline')) return;
       const sx = Math.max(0, Math.min(pcb.widthMm, snapCoord(mmX)));
       const sy = Math.max(0, Math.min(pcb.heightMm, snapCoord(mmY)));
       if (draftPoints.length >= 3 && Math.hypot(sx - draftPoints[0].x, sy - draftPoints[0].y) < 3.0) {
@@ -2862,6 +2951,7 @@ export function Pcb2dEditor({
       if (sidebarTab !== 'studio') setSidebarTab('inspector');
 
       if (toolMode === 'route' || routingStartPad) {
+        if (!guardMutation('route copper traces')) return;
         if (!routingStartPad) {
           setRoutingStartPad({ id: clickedPad.id, x: clickedPad.x, y: clickedPad.y });
         } else if (routingStartPad.id !== clickedPad.id) {
@@ -2892,6 +2982,7 @@ export function Pcb2dEditor({
     }
 
     if (routingStartPad) {
+      if (!guardMutation('route copper traces')) return;
       const snapX = snapCoord(mmX);
       const snapY = snapCoord(mmY);
       const pts = compute45RoutePoints(routingStartPad, { x: snapX, y: snapY });
@@ -2944,6 +3035,7 @@ export function Pcb2dEditor({
   };
 
   const handleUpdateSelectedTrackWidth = (w: number) => {
+    if (!guardMutation('edit copper track width')) return;
     if (!selectedTrackId || !onUpdatePcb) return;
     const nextTracks = pcb.tracks.map((t) => (t.id === selectedTrackId ? { ...t, widthMm: w } : t));
     onUpdatePcb({ ...pcb, tracks: nextTracks });
@@ -2951,6 +3043,7 @@ export function Pcb2dEditor({
   };
 
   const handleUpdateSelectedPadHole = (h: number) => {
+    if (!guardMutation('edit pad drill size')) return;
     if (!selectedPadId || !onUpdatePcb) return;
     const nextPads = pcb.pads.map((p) => (p.id === selectedPadId ? { ...p, holeMm: h } : p));
     onUpdatePcb({ ...pcb, pads: nextPads });
@@ -2958,6 +3051,7 @@ export function Pcb2dEditor({
   };
 
   const handleAddSilkscreenText = () => {
+    if (!guardMutation('add silkscreen text')) return;
     if (!newTextValue.trim() || !onUpdatePcb) return;
     const newText: PcbSilkscreenText = {
       id: `txt_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
@@ -2980,6 +3074,7 @@ export function Pcb2dEditor({
   };
 
   const handleUpdateSelectedText = (updates: Partial<PcbSilkscreenText>) => {
+    if (!guardMutation('edit silkscreen text')) return;
     if (!selectedTextId || !onUpdatePcb) return;
     const nextTexts = (pcb.texts || []).map((t) =>
       t.id === selectedTextId ? { ...t, ...updates } : t
@@ -3421,6 +3516,7 @@ export function Pcb2dEditor({
             <button
               type="button"
               onClick={() => {
+                if (!guardMutation('delete copper traces')) return;
                 if (onUpdatePcb) {
                   onUpdatePcb({ ...pcb, tracks: pcb.tracks.filter((t) => t.id !== selectedTrackId) });
                   setSelectedTrackId(null);
@@ -3844,6 +3940,7 @@ export function Pcb2dEditor({
                       <button
                         key={l}
                         onClick={() => {
+                          if (!guardMutation('change PCB copper layer stackup')) return;
                           setCopperLayers(l as 2 | 4 | 6 | 8);
                           if (onUpdatePcb) onUpdatePcb({ ...pcb, copperLayers: l as 2 | 4 | 6 | 8 });
                         }}
@@ -3866,6 +3963,7 @@ export function Pcb2dEditor({
                     <select
                       value={boardThicknessMm}
                       onChange={(e) => {
+                        if (!guardMutation('change PCB board thickness')) return;
                         const th = parseFloat(e.target.value);
                         setBoardThicknessMm(th);
                         if (onUpdatePcb) onUpdatePcb({ ...pcb, boardThicknessMm: th });
@@ -4268,6 +4366,7 @@ export function Pcb2dEditor({
                     <button
                       key={l}
                       onClick={() => {
+                        if (!guardMutation('change PCB copper layer stackup')) return;
                         setCopperLayers(l as 2 | 4 | 6 | 8);
                         if (onUpdatePcb) onUpdatePcb({ ...pcb, copperLayers: l as 2 | 4 | 6 | 8 });
                       }}
@@ -4289,6 +4388,7 @@ export function Pcb2dEditor({
                 <select
                   value={boardThicknessMm}
                   onChange={(e) => {
+                    if (!guardMutation('change PCB board thickness')) return;
                     const th = parseFloat(e.target.value);
                     setBoardThicknessMm(th);
                     if (onUpdatePcb) onUpdatePcb({ ...pcb, boardThicknessMm: th });
@@ -4448,6 +4548,7 @@ export function Pcb2dEditor({
                   </div>
                   <button
                     onClick={() => {
+                      if (!guardMutation('delete copper traces')) return;
                       if (onUpdatePcb) {
                         onUpdatePcb({ ...pcb, tracks: pcb.tracks.filter((t) => t.id !== selectedTrack.id) });
                         setSelectedTrackId(null);
@@ -4550,6 +4651,7 @@ export function Pcb2dEditor({
                       max={pcb.widthMm - 3}
                       value={selectedHole.xMm ?? selectedHole.x ?? 5.0}
                       onChange={(e) => {
+                        if (!guardMutation('move mounting holes')) return;
                         const val = parseFloat(e.target.value) || 0;
                         if (!onUpdatePcb) return;
                         const baseHoles: PcbMountingHole[] = (pcb.mountingHoles && pcb.mountingHoles.length > 0)
@@ -4579,6 +4681,7 @@ export function Pcb2dEditor({
                       max={pcb.heightMm - 3}
                       value={selectedHole.yMm ?? selectedHole.y ?? 5.0}
                       onChange={(e) => {
+                        if (!guardMutation('move mounting holes')) return;
                         const val = parseFloat(e.target.value) || 0;
                         if (!onUpdatePcb) return;
                         const baseHoles: PcbMountingHole[] = (pcb.mountingHoles && pcb.mountingHoles.length > 0)
@@ -4684,6 +4787,7 @@ export function Pcb2dEditor({
                       <button
                         type="button"
                         onClick={() => {
+                          if (!guardMutation('change PCB board lock settings')) return;
                           const next = !aspectLocked;
                           setAspectLocked(next);
                           if (onUpdatePcb && pcb.boardShape) {
@@ -4888,6 +4992,7 @@ export function Pcb2dEditor({
                       <button
                         type="button"
                         onClick={() => {
+                          if (!guardMutation('edit PCB outline nodes')) return;
                           if (!pcb.boardShape) {
                             const rect = buildPresetBoardShape('rectangle', boardWidth, boardHeight, {}, aspectLocked);
                             onUpdatePcb?.({ ...pcb, boardShape: rect });
@@ -5311,6 +5416,7 @@ export function Pcb2dEditor({
               <button
                 type="button"
                 onClick={() => {
+                  if (!guardMutation('delete copper traces')) return;
                   onUpdatePcb({ ...pcb, tracks: pcb.tracks.filter((t) => t.id !== selectedTrackId) });
                   setSelectedTrackId(null);
                   setPcbContextMenu(null);

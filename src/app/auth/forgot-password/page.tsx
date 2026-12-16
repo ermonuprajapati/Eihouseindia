@@ -11,7 +11,7 @@ import { SiteFooter } from '@/components/layout/SiteFooter';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { useAuth } from '@/modules/auth/auth-context';
+import { getStoredRedirectTarget, useAuth } from '@/modules/auth/auth-context';
 import { buildAuthHref, sanitizeReturnUrl } from '@/lib/redirect';
 
 export default function ForgotPasswordPage() {
@@ -34,7 +34,11 @@ export default function ForgotPasswordPage() {
       const params = new URLSearchParams(window.location.search);
       const prefill = params.get('identifier');
       if (prefill) setIdentifier(prefill);
-      const safeRed = sanitizeReturnUrl(params.get('redirect'), '');
+      const rawRedirect = params.get('redirect');
+      const safeRed = sanitizeReturnUrl(
+        rawRedirect !== null ? rawRedirect : getStoredRedirectTarget(''),
+        ''
+      );
       if (safeRed) setRedirectPath(safeRed);
     }
   }, []);

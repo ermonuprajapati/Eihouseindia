@@ -83,11 +83,22 @@ vi.mock('@/components/engineering-lab/EngineeringLabApp', () => ({
   ),
 }));
 
+vi.mock('@/modules/engineering-lab/studio-3d/Studio3DCanvas', () => ({
+  Studio3DCanvas: () => <div data-testid="mock-studio-3d-canvas" />,
+}));
+
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { EngineeringLabClientWrapper } from '@/components/engineering-lab/EngineeringLabClientWrapper';
 import { LabAuthModal } from '@/components/engineering-lab/Shared/LabAuthModal';
 import { LabHeader } from '@/components/engineering-lab/Header/LabHeader';
+import { FirmwareEditor } from '@/components/engineering-lab/Panels/FirmwareEditor';
+import { SchematicEditorPanel } from '@/components/engineering-lab/Panels/SchematicEditorPanel';
+import { SchematicCanvas } from '@/components/engineering-lab/Canvas/SchematicCanvas';
+import { Virtual3dStudio } from '@/components/engineering-lab/Panels/Virtual3dStudio';
+import { Pcb2dEditor } from '@/components/engineering-lab/Panels/Pcb2dEditor';
+import { PropertiesInspector } from '@/components/engineering-lab/Panels/PropertiesInspector';
 import { useLabAuthGuard } from '@/hooks/useLabAuthGuard';
+import { TEMPLATE_555_ASTABLE } from '@/modules/engineering-lab/templates/starter-templates';
 import {
   captureReturnUrl,
   clearStoredRedirectTarget,
@@ -209,16 +220,45 @@ describe('Part A & Part B — Public Engineering Lab Explore Mode & Return URL R
       expect(signInLinks[0]).toHaveAttribute('href', '/auth/login');
     });
 
-    it('captures and restores safe return URLs via captureReturnUrl / getStoredRedirectTarget', () => {
+    it('captures and restores safe return URLs via captureReturnUrl / getStoredRedirectTarget and defaults to /', () => {
       window.history.replaceState({}, '', '/blog/pcb-routing?page=2');
       expect(captureReturnUrl()).toBe('/blog/pcb-routing?page=2');
 
       window.history.replaceState({}, '', '/auth/login');
-      expect(getStoredRedirectTarget('/dashboard')).toBe('/blog/pcb-routing?page=2');
+      expect(getStoredRedirectTarget()).toBe('/blog/pcb-routing?page=2');
 
       clearStoredRedirectTarget();
-      expect(getStoredRedirectTarget('/dashboard')).toBe('/dashboard');
+      expect(getStoredRedirectTarget()).toBe('/');
     });
+
+    it.each([
+      ['/store', ''],
+      ['/learn', '?track=stm32'],
+      ['/projects', '?category=iot'],
+      ['/blog/test-post', '?ref=newsletter'],
+      ['/webinar', '?cohort=winter'],
+      ['/engineering-lab', '?tab=3d-studio'],
+    ])(
+      'preserves exact originating page %s%s across SiteHeader -> Login and resolves back without /dashboard fallback',
+      (pagePath, queryStr) => {
+        const expected = `${pagePath}${queryStr}`;
+        mockPathname = pagePath;
+        window.history.replaceState({}, '', expected);
+
+        render(<SiteHeader />);
+        const signInLink = screen.getAllByRole('link', { name: 'Sign In' })[0];
+        expect(signInLink).toHaveAttribute(
+          'href',
+          `/auth/login?redirect=${encodeURIComponent(expected)}`
+        );
+        fireEvent.click(signInLink);
+
+        // Simulate arriving on /auth/login?redirect=...
+        window.history.replaceState({}, '', signInLink.getAttribute('href')!);
+        expect(getStoredRedirectTarget()).toBe(expected);
+        expect(getStoredRedirectTarget()).not.toBe('/dashboard');
+      }
+    );
   });
 
   describe('3. Virtual Engineering Lab Public Explore Mode & Action-Gated Auth Modal', () => {
@@ -320,6 +360,307 @@ describe('Part A & Part B — Public Engineering Lab Explore Mode & Return URL R
       expect(screen.getByText('Guest Preview Mode')).toBeInTheDocument();
       fireEvent.click(screen.getByRole('button', { name: /Sign In to Save & Edit/i }));
       expect(onRequireAuth).toHaveBeenCalledWith('edit, wire, and save circuits');
+    });
+
+    it('locks LabHeader project title input and gates rename clicks for guests', () => {
+      const onTitleChange = vi.fn();
+      const onRequireAuth = vi.fn();
+      render(
+        <LabHeader
+          projectTitle="NE555 Astable"
+          onTitleChange={onTitleChange}
+          activeMode="schematic"
+          onModeChange={vi.fn()}
+          isSimulating={false}
+          onToggleSimulation={vi.fn()}
+          onResetSimulation={vi.fn()}
+          onNewProject={vi.fn()}
+          onSaveProject={vi.fn()}
+          onLoadProject={vi.fn()}
+          onExportProject={vi.fn()}
+          onOpenExperiments={vi.fn()}
+          hasUnsavedChanges={false}
+          canUndo={false}
+          canRedo={false}
+          onUndo={vi.fn()}
+          onRedo={vi.fn()}
+          isAuthenticated={false}
+          onRequireAuth={onRequireAuth}
+        />
+      );
+
+      const titleInput = screen.getByDisplayValue('NE555 Astable') as HTMLInputElement;
+      expect(titleInput.readOnly).toBe(true);
+
+      fireEvent.click(titleInput);
+      fireEvent.change(titleInput, { target: { value: 'Hacked Title' } });
+
+      expect(onTitleChange).not.toHaveBeenCalled();
+      expect(onRequireAuth).toHaveBeenCalledWith('rename this project');
+    });
+
+    it('locks FirmwareEditor editing/compile/serial actions for unauthenticated guests', () => {
+      Element.prototype.scrollIntoView = vi.fn();
+      const onUpdateFirmware = vi.fn();
+      const onFlashFirmware = vi.fn();
+      const onSendSerialCommand = vi.fn();
+      const onRequireAuth = vi.fn();
+
+      render(
+        <FirmwareEditor
+          firmware={TEMPLATE_555_ASTABLE.firmware}
+          onUpdateFirmware={onUpdateFirmware}
+          onFlashFirmware={onFlashFirmware}
+          isFlashing={false}
+          onSendSerialCommand={onSendSerialCommand}
+          onClearSerial={vi.fn()}
+          isAuthenticated={false}
+          onRequireAuth={onRequireAuth}
+        />
+      );
+
+      const editorTextarea = document.querySelector('textarea') as HTMLTextAreaElement;
+      expect(editorTextarea).not.toBeNull();
+      expect(editorTextarea.readOnly).toBe(true);
+      fireEvent.click(editorTextarea);
+      expect(onRequireAuth).toHaveBeenCalledWith('edit embedded firmware code');
+
+      fireEvent.click(screen.getByRole('button', { name: /Verify/i }));
+      expect(onRequireAuth).toHaveBeenCalledWith('compile firmware code');
+      expect(onUpdateFirmware).not.toHaveBeenCalled();
+      expect(onFlashFirmware).not.toHaveBeenCalled();
+
+      const serialInput = screen.getByPlaceholderText('Send Serial command...');
+      fireEvent.change(serialInput, { target: { value: 'STATUS' } });
+      fireEvent.submit(serialInput.closest('form')!);
+      expect(onRequireAuth).toHaveBeenCalledWith('send serial commands to the MCU');
+      expect(onSendSerialCommand).not.toHaveBeenCalled();
+    });
+
+    it('prevents SchematicEditorPanel from persisting viewport or mutating on Auto-Tidy for guests', () => {
+      const onUpdateComponents = vi.fn();
+      const onUpdateWires = vi.fn();
+      const onRequireAuth = vi.fn();
+      sessionStorage.clear();
+
+      render(
+        <SchematicEditorPanel
+          project={TEMPLATE_555_ASTABLE}
+          components={TEMPLATE_555_ASTABLE.components}
+          wires={TEMPLATE_555_ASTABLE.wires}
+          selectedCompId={TEMPLATE_555_ASTABLE.components[0].id}
+          onSelectComponent={vi.fn()}
+          onUpdateComponentPosition={vi.fn()}
+          onRotateComponent={vi.fn()}
+          onDeleteComponent={vi.fn()}
+          onAddWire={vi.fn()}
+          onDeleteWire={vi.fn()}
+          onUpdateComponents={onUpdateComponents}
+          onUpdateWires={onUpdateWires}
+          isAuthenticated={false}
+          onRequireAuth={onRequireAuth}
+        />
+      );
+
+      // Should not write sessionStorage viewport cache while browsing as guest
+      expect(sessionStorage.getItem(`ei_lab_sch_viewport_${TEMPLATE_555_ASTABLE.id}`)).toBeNull();
+
+      // Clicking Auto-Tidy must open auth modal without mutating components
+      fireEvent.click(screen.getByTestId('action-autotidy'));
+      expect(onRequireAuth).toHaveBeenCalledWith('auto-tidy schematic layout');
+      expect(onUpdateComponents).not.toHaveBeenCalled();
+      expect(onUpdateWires).not.toHaveBeenCalled();
+    });
+
+    it('prevents Virtual3dStudio from writing localStorage or resetting workspace for guests', () => {
+      const onRequireAuth = vi.fn();
+      const setItemSpy = vi.spyOn(Storage.prototype, 'setItem');
+      if (typeof window.localStorage?.removeItem === 'function') {
+        window.localStorage.removeItem('ei_house_virtual3d_project');
+      }
+
+      try {
+        render(
+          <Virtual3dStudio
+            project={TEMPLATE_555_ASTABLE}
+            components={TEMPLATE_555_ASTABLE.components}
+            wires={TEMPLATE_555_ASTABLE.wires}
+            selectedCompId={null}
+            onAddComponent={vi.fn()}
+            onUpdateComponent={vi.fn()}
+            onDeleteComponent={vi.fn()}
+            onAddWire={vi.fn()}
+            isSimulating={false}
+            simulationStates={{}}
+            isAuthenticated={false}
+            onRequireAuth={onRequireAuth}
+          />
+        );
+
+        expect(setItemSpy).not.toHaveBeenCalledWith(
+          'ei_house_virtual3d_project',
+          expect.anything()
+        );
+
+        fireEvent.click(screen.getByRole('button', { name: /New Blank 3D/i }));
+        expect(onRequireAuth).toHaveBeenCalled();
+        expect(setItemSpy).not.toHaveBeenCalledWith(
+          'ei_house_virtual3d_project',
+          expect.anything()
+        );
+      } finally {
+        setItemSpy.mockRestore();
+      }
+    });
+
+    it('gates Pcb2dEditor Auto-Route and Stackup mutations when unauthenticated', () => {
+      const origGetContext = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = vi.fn(() => null) as unknown as typeof HTMLCanvasElement.prototype.getContext;
+
+      const onUpdatePcb = vi.fn();
+      const onRequireAuth = vi.fn();
+
+      try {
+        render(
+          <Pcb2dEditor
+            pcb={TEMPLATE_555_ASTABLE.pcb}
+            components={TEMPLATE_555_ASTABLE.components}
+            wires={TEMPLATE_555_ASTABLE.wires}
+            onUpdatePcb={onUpdatePcb}
+            isAuthenticated={false}
+            onRequireAuth={onRequireAuth}
+          />
+        );
+
+        fireEvent.click(screen.getByRole('button', { name: /Auto-Route/i }));
+        expect(onRequireAuth).toHaveBeenCalledWith('auto-route PCB traces');
+        expect(onUpdatePcb).not.toHaveBeenCalled();
+
+        const stackupTabs = screen.getAllByRole('button', { name: 'Stackup' });
+        fireEvent.click(stackupTabs[stackupTabs.length - 1]);
+        fireEvent.click(screen.getByRole('button', { name: '4L' }));
+        expect(onRequireAuth).toHaveBeenCalledWith('change PCB copper layer stackup');
+        expect(onUpdatePcb).not.toHaveBeenCalled();
+      } finally {
+        HTMLCanvasElement.prototype.getContext = origGetContext;
+      }
+    });
+
+    it('discards queued action completely when LabAuthModal is dismissed via X, Escape, or Read-Only button', async () => {
+      const onExecuted = vi.fn();
+      const { rerender } = render(<LabGuardHarness onExecuted={onExecuted} />);
+
+      // Trigger action as guest -> modal opens, action has NOT executed
+      fireEvent.click(screen.getByRole('button', { name: 'Add Component' }));
+      expect(screen.getByText('Sign in to place components in the workspace')).toBeInTheDocument();
+      expect(onExecuted).not.toHaveBeenCalled();
+
+      // Dismiss via Read-Only button
+      fireEvent.click(screen.getByRole('button', { name: /Continue exploring in Read-Only Mode/i }));
+      expect(
+        screen.queryByText('Sign in to place components in the workspace')
+      ).not.toBeInTheDocument();
+      expect(onExecuted).not.toHaveBeenCalled();
+
+      // Trigger again and dismiss with Escape key
+      fireEvent.click(screen.getByRole('button', { name: 'Add Component' }));
+      expect(screen.getByText('Sign in to place components in the workspace')).toBeInTheDocument();
+      fireEvent.keyDown(document.body, { key: 'Escape', code: 'Escape' });
+      await waitFor(() => {
+        expect(
+          screen.queryByText('Sign in to place components in the workspace')
+        ).not.toBeInTheDocument();
+      });
+      expect(onExecuted).not.toHaveBeenCalled();
+
+      // Trigger again and dismiss with dialog X button
+      fireEvent.click(screen.getByRole('button', { name: 'Add Component' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+      await waitFor(() => {
+        expect(
+          screen.queryByText('Sign in to place components in the workspace')
+        ).not.toBeInTheDocument();
+      });
+      expect(onExecuted).not.toHaveBeenCalled();
+
+      // Even if user signs in afterward, previously dismissed actions must stay discarded
+      mockAuthState.firebaseUser = { uid: 'lab_user_later', email: 'later@eihouseindia.in' };
+      rerender(<LabGuardHarness onExecuted={onExecuted} />);
+      await Promise.resolve();
+      expect(onExecuted).not.toHaveBeenCalled();
+    });
+
+    it('blocks SchematicCanvas delete, wire tool switch, and rotation for guests without losing selection', () => {
+      const onDeleteComponent = vi.fn();
+      const onRotateComponent = vi.fn();
+      const onAddWire = vi.fn();
+      const onRequireAuth = vi.fn();
+      const compId = TEMPLATE_555_ASTABLE.components[0].id;
+
+      render(
+        <SchematicCanvas
+          components={TEMPLATE_555_ASTABLE.components}
+          wires={TEMPLATE_555_ASTABLE.wires}
+          selectedCompId={compId}
+          selectedWireId={null}
+          onSelectComponent={vi.fn()}
+          onSelectWire={vi.fn()}
+          onUpdateComponentPosition={vi.fn()}
+          onRotateComponent={onRotateComponent}
+          onDeleteComponent={onDeleteComponent}
+          onAddWire={onAddWire}
+          onDeleteWire={vi.fn()}
+          isSimulating={false}
+          simulationStates={{}}
+          isAuthenticated={false}
+          onRequireAuth={onRequireAuth}
+        />
+      );
+
+      // Select component first via click, then press Delete/Wire/Rotate
+      fireEvent.click(screen.getByTestId(`canvas-comp-${compId}`));
+      fireEvent.keyDown(window, { key: 'Delete', code: 'Delete' });
+      expect(onRequireAuth).toHaveBeenCalledWith('delete selected items');
+      expect(onDeleteComponent).not.toHaveBeenCalled();
+
+      fireEvent.click(screen.getByRole('button', { name: /Wire \(W\)/i }));
+      expect(onRequireAuth).toHaveBeenCalledWith('wire components together');
+      expect(screen.getByText('Mode: SELECT')).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('button', { name: /Rotate \(R\)/i }));
+      expect(onRequireAuth).toHaveBeenCalledWith('rotate components');
+      expect(onRotateComponent).not.toHaveBeenCalled();
+      expect(onAddWire).not.toHaveBeenCalled();
+    });
+
+    it('gates PropertiesInspector edits and buttons for guests while preserving read-only inspection', () => {
+      const onUpdateComponent = vi.fn();
+      const onDeleteComponent = vi.fn();
+      const onRotateComponent = vi.fn();
+      const onRequireAuth = vi.fn();
+
+      render(
+        <PropertiesInspector
+          component={TEMPLATE_555_ASTABLE.components[0]}
+          components={TEMPLATE_555_ASTABLE.components}
+          wires={TEMPLATE_555_ASTABLE.wires}
+          onUpdateComponent={onUpdateComponent}
+          onRotateComponent={onRotateComponent}
+          onDeleteComponent={onDeleteComponent}
+          onClose={vi.fn()}
+          isOpen={true}
+          isAuthenticated={false}
+          onRequireAuth={onRequireAuth}
+        />
+      );
+
+      fireEvent.change(screen.getByPlaceholderText('e.g. Pullup'), {
+        target: { value: 'Unauthorized Note' },
+      });
+      expect(onRequireAuth).toHaveBeenCalledWith('modify component parameters');
+      expect(onUpdateComponent).not.toHaveBeenCalled();
+      expect(onDeleteComponent).not.toHaveBeenCalled();
+      expect(onRotateComponent).not.toHaveBeenCalled();
     });
   });
 });

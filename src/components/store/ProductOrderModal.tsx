@@ -15,7 +15,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { useAuth } from '@/modules/auth/auth-context';
+import { captureReturnUrl, useAuth } from '@/modules/auth/auth-context';
+import { buildAuthHref } from '@/lib/redirect';
 import { normalizeImageUrl } from '@/lib/image-utils';
 import { getAuthenticatedJsonHeaders } from '@/lib/client-auth';
 import { formatPaiseToInr, parseInrPriceToPaise } from '@/modules/payments/razorpay-shared';
@@ -361,17 +362,39 @@ export function ProductOrderModal({ product, open, onOpenChange }: ProductOrderM
                   </div>
                 </div>
                 <div className="flex flex-col sm:flex-row items-center gap-2 pt-1">
-                  <Button asChild size="sm" className="w-full sm:w-auto bg-[#172D4D] hover:bg-[#0B1528] text-white">
-                    <Link href={`/auth/login?redirect=${encodeURIComponent('/products?action=order&productId=' + product.id)}`}>
-                      <span>Sign In to Order</span>
-                      <ArrowRight className="h-3.5 w-3.5 ml-1" />
-                    </Link>
-                  </Button>
-                  <Button asChild variant="outline" size="sm" className="w-full sm:w-auto">
-                    <Link href={`/auth/register?redirect=${encodeURIComponent('/products?action=order&productId=' + product.id)}`}>
-                      <span>Create Free Account</span>
-                    </Link>
-                  </Button>
+                  {(() => {
+                    const basePath =
+                      typeof window !== 'undefined' && !window.location.pathname.startsWith('/auth')
+                        ? window.location.pathname
+                        : '/products';
+                    const params = new URLSearchParams(
+                      typeof window !== 'undefined' ? window.location.search : ''
+                    );
+                    params.set('action', 'order');
+                    params.set('productId', product.id);
+                    const orderReturnUrl = `${basePath}?${params.toString()}`;
+                    return (
+                      <>
+                        <Button asChild size="sm" className="w-full sm:w-auto bg-[#172D4D] hover:bg-[#0B1528] text-white">
+                          <Link
+                            href={buildAuthHref('/auth/login', orderReturnUrl)}
+                            onClick={() => captureReturnUrl(orderReturnUrl)}
+                          >
+                            <span>Sign In to Order</span>
+                            <ArrowRight className="h-3.5 w-3.5 ml-1" />
+                          </Link>
+                        </Button>
+                        <Button asChild variant="outline" size="sm" className="w-full sm:w-auto">
+                          <Link
+                            href={buildAuthHref('/auth/register', orderReturnUrl)}
+                            onClick={() => captureReturnUrl(orderReturnUrl)}
+                          >
+                            <span>Create Free Account</span>
+                          </Link>
+                        </Button>
+                      </>
+                    );
+                  })()}
                 </div>
               </div>
             ) : (

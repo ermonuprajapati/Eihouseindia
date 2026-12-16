@@ -79,6 +79,8 @@ export interface SchematicEditorPanelProps {
   onTriggerImport?: () => void;
   onSaveProject?: () => void;
   isSimulating?: boolean;
+  isAuthenticated?: boolean;
+  onRequireAuth?: (actionLabel?: string) => void;
   simulationStates?: Record<string, {
     on?: boolean;
     onRed?: boolean;
@@ -126,6 +128,8 @@ export function SchematicEditorPanel({
   canRedo = false,
   isSimulating = false,
   simulationStates = {},
+  isAuthenticated = true,
+  onRequireAuth,
 }: SchematicEditorPanelProps) {
   // Primary Tool Selection
   const [tool, setTool] = useState<SchematicTool>('select');
@@ -293,8 +297,18 @@ export function SchematicEditorPanel({
   const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
 
+  const guardMutation = useCallback(
+    (actionLabel: string): boolean => {
+      if (isAuthenticated) return true;
+      onRequireAuth?.(actionLabel);
+      return false;
+    },
+    [isAuthenticated, onRequireAuth]
+  );
+
   // Persist complete session state (viewport, config, annotations) to session store on change
   useEffect(() => {
+    if (!isAuthenticated) return;
     saveEditorViewport(
       {
         pan,
@@ -324,6 +338,7 @@ export function SchematicEditorPanel({
     powerPorts,
     titleBlock,
     project.id,
+    isAuthenticated,
   ]);
   // Dynamic Sheet Dimensions based on standard size
   const sheetDimensions = useMemo(() => {
@@ -374,13 +389,15 @@ export function SchematicEditorPanel({
 
   // Auto-Tidy Layout handler
   const handleAutoTidy = useCallback(() => {
+    if (!guardMutation('auto-tidy schematic layout')) return;
     const layout = autoLayoutCircuit(components, wires, sheetConfig.gridStep);
     onUpdateComponents(layout.components);
     onUpdateWires(layout.wires);
-  }, [components, wires, sheetConfig.gridStep, onUpdateComponents, onUpdateWires]);
+  }, [components, guardMutation, wires, sheetConfig.gridStep, onUpdateComponents, onUpdateWires]);
 
   // Rotate Counter-Clockwise handler (Shift+R)
   const handleRotateCcw = useCallback(() => {
+    if (!guardMutation('rotate schematic components')) return;
     if (selectedCompIds.length > 0) {
       onUpdateComponents(
         components.map((c) => {
@@ -398,17 +415,19 @@ export function SchematicEditorPanel({
         );
       }
     }
-  }, [selectedCompIds, selectedCompId, components, onUpdateComponents]);
+  }, [guardMutation, selectedCompIds, selectedCompId, components, onUpdateComponents]);
 
   // Auto-Annotate components handler
   const handleAutoAnnotate = useCallback(() => {
+    if (!guardMutation('auto-annotate components')) return;
     const annotated = autoAnnotateComponents(components);
     onUpdateComponents(annotated);
-  }, [components, onUpdateComponents]);
+  }, [components, guardMutation, onUpdateComponents]);
 
   // Align Components handler
   const handleAlign = useCallback(
     (type: 'left' | 'top' | 'center' | 'distribute') => {
+      if (!guardMutation('align schematic components')) return;
       if (components.length < 2) return;
       const sorted = [...components];
       if (type === 'left') {
@@ -496,12 +515,14 @@ export function SchematicEditorPanel({
 
       // Tool: Eraser
       if (tool === 'eraser') {
+        if (!guardMutation('delete components from the schematic')) return;
         onDeleteComponent(compId);
         return;
       }
 
       // Tool: No-Connect marker
       if (tool === 'noconnect') {
+        if (!guardMutation('place no-connect markers')) return;
         setNoConnects((prev) => [
           ...prev.filter((nc) => !(nc.compId === compId && nc.pinId === pinId)),
           { id: `nc_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`, compId, pinId, x: wx, y: wy },
@@ -519,6 +540,7 @@ export function SchematicEditorPanel({
 
       // Tool: Wire drawing or direct pin click-to-wire in Wire or Bus mode ONLY
       if (tool === 'wire' || tool === 'bus') {
+        if (!guardMutation('wire schematic pins')) return;
         if (!activeWireStart) {
           setActiveWireStart({ compId, pinId, x: wx, y: wy });
           setWireWaypoints([]);
@@ -591,6 +613,7 @@ export function SchematicEditorPanel({
 
       // Tool: Eraser
       if (tool === 'eraser') {
+        if (!guardMutation('delete schematic wires')) return;
         onDeleteWire(wireId);
         setInternalSelectedWireId(null);
         onSelectWire(null);
@@ -599,6 +622,7 @@ export function SchematicEditorPanel({
 
       // Tool: Junction placement on wire
       if (tool === 'junction') {
+        if (!guardMutation('place schematic junctions')) return;
         setManualJunctions((prev) => [
           ...prev,
           { id: `mj_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`, x: hitX, y: hitY },
@@ -608,6 +632,7 @@ export function SchematicEditorPanel({
 
       // Tool: Net Label attachment
       if (tool === 'netlabel') {
+        if (!guardMutation('add net labels')) return;
         const newNl: SchematicNetLabel = {
           id: `nl_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
           x: hitX,
@@ -623,6 +648,7 @@ export function SchematicEditorPanel({
 
       // Wire tap when in Wire or Bus mode and routing an active wire
       if ((tool === 'wire' || tool === 'bus') && activeWireStart) {
+        if (!guardMutation('wire schematic pins')) return;
         const targetWire = wires.find((w) => w.id === wireId);
         if (targetWire) {
           const resolvedCheck = resolveShortestNetWire(
@@ -686,6 +712,7 @@ export function SchematicEditorPanel({
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (typeof document !== 'undefined' && document.querySelector('[role="dialog"]')) return;
 
       // Space flips wire elbow or triggers pan
       if (e.code === 'Space') {
@@ -715,29 +742,111 @@ export function SchematicEditorPanel({
       if (e.key === 'v' || e.key === 'V') setTool('select');
       else if (e.key === 'h' || e.key === 'H') setTool('pan');
       else if (e.key === 'w' || e.key === 'W') {
+        if (!isAuthenticated) {
+          e.preventDefault();
+          e.stopPropagation();
+          onRequireAuth?.('route schematic wires');
+          return;
+        }
         setTool('wire');
         setActiveWireStart(null);
         setWireWaypoints([]);
-      } else if (e.key === 'j' || e.key === 'J') setTool('junction');
-      else if (e.key === 'n' || e.key === 'N') setTool('netlabel');
-      else if (e.key === 'p' || e.key === 'P') setTool('power');
-      else if (e.key === 'q' || e.key === 'Q') setTool('noconnect');
-      else if (e.key === 'g' || e.key === 'G') setTool('draw_rect');
-      else if (e.key === 't' || e.key === 'T') setTool('text');
+      } else if (e.key === 'j' || e.key === 'J') {
+        if (!isAuthenticated) {
+          e.preventDefault();
+          e.stopPropagation();
+          onRequireAuth?.('place schematic junctions');
+          return;
+        }
+        setTool('junction');
+      } else if (e.key === 'n' || e.key === 'N') {
+        if (!isAuthenticated) {
+          e.preventDefault();
+          e.stopPropagation();
+          onRequireAuth?.('add net labels');
+          return;
+        }
+        setTool('netlabel');
+      } else if (e.key === 'p' || e.key === 'P') {
+        if (!isAuthenticated) {
+          e.preventDefault();
+          e.stopPropagation();
+          onRequireAuth?.('place power ports on the schematic');
+          return;
+        }
+        setTool('power');
+      } else if (e.key === 'q' || e.key === 'Q') {
+        if (!isAuthenticated) {
+          e.preventDefault();
+          e.stopPropagation();
+          onRequireAuth?.('place no-connect markers');
+          return;
+        }
+        setTool('noconnect');
+      } else if (e.key === 'g' || e.key === 'G') {
+        if (!isAuthenticated) {
+          e.preventDefault();
+          e.stopPropagation();
+          onRequireAuth?.('draw schematic annotations');
+          return;
+        }
+        setTool('draw_rect');
+      } else if (e.key === 't' || e.key === 'T') {
+        if (!isAuthenticated) {
+          e.preventDefault();
+          e.stopPropagation();
+          onRequireAuth?.('add text notes to the schematic');
+          return;
+        }
+        setTool('text');
+      }
       else if (e.key === 'r' || e.key === 'R') {
         if (e.shiftKey) {
+          if (!isAuthenticated) {
+            e.preventDefault();
+            e.stopPropagation();
+            e.stopImmediatePropagation?.();
+          }
           handleRotateCcw();
         } else if (currentPlacingComp) {
+          if (!guardMutation('rotate components')) {
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+          }
           setGhostRotation((prev) => (((prev + 90) % 360) as 0 | 90 | 180 | 270));
         } else if (selectedCompIds.length > 0) {
+          if (!guardMutation('rotate components')) {
+            e.preventDefault();
+            e.stopPropagation();
+            e.stopImmediatePropagation?.();
+            return;
+          }
           selectedCompIds.forEach((id) => onRotateComponent(id));
         } else if (selectedCompId) {
+          if (!guardMutation('rotate components')) {
+            e.preventDefault();
+            e.stopPropagation();
+            e.stopImmediatePropagation?.();
+            return;
+          }
           onRotateComponent(selectedCompId);
         }
       } else if (e.key === 'x' || e.key === 'X') {
         if (currentPlacingComp) {
+          if (!guardMutation('mirror components')) {
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+          }
           setGhostMirrored((prev) => !prev);
         } else if (selectedCompIds.length > 0) {
+          if (!guardMutation('mirror components')) {
+            e.preventDefault();
+            e.stopPropagation();
+            e.stopImmediatePropagation?.();
+            return;
+          }
           const idSet = new Set(selectedCompIds);
           onUpdateComponents(
             components.map((c) =>
@@ -745,6 +854,12 @@ export function SchematicEditorPanel({
             )
           );
         } else if (selectedCompId) {
+          if (!guardMutation('mirror components')) {
+            e.preventDefault();
+            e.stopPropagation();
+            e.stopImmediatePropagation?.();
+            return;
+          }
           const comp = components.find((c) => c.id === selectedCompId);
           if (comp) {
             onUpdateComponents(components.map((c) => (c.id === comp.id ? { ...c, mirrored: !c.mirrored } : c)));
@@ -752,14 +867,36 @@ export function SchematicEditorPanel({
         }
       } else if ((e.key === 'y' || e.key === 'Y') && !(e.ctrlKey || e.metaKey)) {
         if (currentPlacingComp) {
+          if (!guardMutation('rotate components')) {
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+          }
           setGhostRotation((prev) => (((prev + 180) % 360) as 0 | 90 | 180 | 270));
         } else if (selectedCompIds.length > 0) {
+          if (!guardMutation('rotate components')) {
+            e.preventDefault();
+            e.stopPropagation();
+            e.stopImmediatePropagation?.();
+            return;
+          }
           selectedCompIds.forEach((id) => onRotateComponent(id));
         } else if (selectedCompId) {
+          if (!guardMutation('rotate components')) {
+            e.preventDefault();
+            e.stopPropagation();
+            e.stopImmediatePropagation?.();
+            return;
+          }
           onRotateComponent(selectedCompId);
         }
       } else if ((e.ctrlKey || e.metaKey) && (e.key === 'd' || e.key === 'D')) {
         e.preventDefault();
+        if (!guardMutation('duplicate components')) {
+          e.stopPropagation();
+          e.stopImmediatePropagation?.();
+          return;
+        }
         if (selectedCompIds.length > 0) {
           const idSet = new Set(selectedCompIds);
           const dups: CircuitComponent[] = [];
@@ -798,6 +935,12 @@ export function SchematicEditorPanel({
         e.preventDefault();
         setWireWaypoints((prev) => (prev.length > 0 ? prev.slice(0, prev.length - 1) : []));
       } else if (e.key === 'Delete' || e.key === 'Backspace') {
+        e.preventDefault();
+        if (!guardMutation('delete items from the schematic')) {
+          e.stopPropagation();
+          e.stopImmediatePropagation?.();
+          return;
+        }
         if (selectedCompIds.length > 0) {
           selectedCompIds.forEach((id) => onDeleteComponent(id));
           updateSelectedCompIds([]);
@@ -906,6 +1049,7 @@ export function SchematicEditorPanel({
 
       // Placing mode: drop component at cursor
       if (currentPlacingComp) {
+        if (!guardMutation('place components on the schematic')) return;
         const placed: CircuitComponent = {
           ...currentPlacingComp,
           x: wCoord.x,
@@ -925,12 +1069,14 @@ export function SchematicEditorPanel({
 
       // Drawing Graphics (Rect, Line, Circle)
       if (['draw_rect', 'draw_line', 'draw_circle'].includes(tool)) {
+        if (!guardMutation('draw schematic annotations')) return;
         setDrawingShapeStart(wCoord);
         return;
       }
 
       // Text Note placement
       if (tool === 'text') {
+        if (!guardMutation('add text notes to the schematic')) return;
         const newNote: SchematicTextNote = {
           id: `text_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
           x: wCoord.x,
@@ -946,6 +1092,7 @@ export function SchematicEditorPanel({
 
       // Power / GND Port placement
       if (tool === 'power') {
+        if (!guardMutation('place power ports on the schematic')) return;
         const newPort: SchematicPowerPort = {
           id: `pwr_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
           x: wCoord.x,
@@ -959,6 +1106,7 @@ export function SchematicEditorPanel({
 
       // Sheet Port placement
       if (tool === 'sheetport') {
+        if (!guardMutation('place sheet ports on the schematic')) return;
         const newNl: SchematicNetLabel = {
           id: `port_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
           x: wCoord.x,
@@ -973,6 +1121,7 @@ export function SchematicEditorPanel({
 
       // Net Label placement on empty sheet
       if (tool === 'netlabel') {
+        if (!guardMutation('add net labels')) return;
         const newNl: SchematicNetLabel = {
           id: `nl_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
           x: wCoord.x,
@@ -987,6 +1136,7 @@ export function SchematicEditorPanel({
 
       // Wire waypoint locking when drawing wire (Wire, Bus, or Select mode with active wire)
       if ((tool === 'wire' || tool === 'bus' || tool === 'select') && activeWireStart) {
+        if (!guardMutation('route schematic wires')) return;
         const lastPt =
           wireWaypoints.length > 0 ? wireWaypoints[wireWaypoints.length - 1] : activeWireStart;
         const corner = wireElbowFlip
@@ -1034,12 +1184,16 @@ export function SchematicEditorPanel({
     } else if (marqueeBox) {
       setMarqueeBox((prev) => (prev ? { ...prev, x2: wCoord.x, y2: wCoord.y } : null));
     } else if (groupDragStartPos && selectedCompIds.length > 0) {
+      const dx = wCoord.x - groupDragStartPos.x;
+      const dy = wCoord.y - groupDragStartPos.y;
+      if ((dx !== 0 || dy !== 0) && !guardMutation('move components on the schematic')) {
+        setGroupDragStartPos(null);
+        return;
+      }
       if (!dragHistoryCapturedRef.current) {
         dragHistoryCapturedRef.current = true;
         onBeforeDragMove?.();
       }
-      const dx = wCoord.x - groupDragStartPos.x;
-      const dy = wCoord.y - groupDragStartPos.y;
       onUpdateComponents(
         components.map((c) => {
           const init = groupInitialPositions.get(c.id);
@@ -1063,25 +1217,40 @@ export function SchematicEditorPanel({
         true
       );
     } else if (draggingCompId) {
-      if (!dragHistoryCapturedRef.current) {
-        dragHistoryCapturedRef.current = true;
-        onBeforeDragMove?.();
-      }
       const newX = sheetConfig.snapToGrid
         ? Math.round((wCoord.x - compDragOffset.x) / sheetConfig.gridStep) * sheetConfig.gridStep
         : wCoord.x - compDragOffset.x;
       const newY = sheetConfig.snapToGrid
         ? Math.round((wCoord.y - compDragOffset.y) / sheetConfig.gridStep) * sheetConfig.gridStep
         : wCoord.y - compDragOffset.y;
-      onUpdateComponentPosition(draggingCompId, newX, newY);
-    } else if (draggingSegment) {
-      const targetWire = wires.find((w) => w.id === draggingSegment.wireId);
-      if (targetWire && draggingSegment.initialVertices && draggingSegment.initialVertices.length >= 2) {
+      const draggingComp = components.find((c) => c.id === draggingCompId);
+      if (draggingComp && (newX !== draggingComp.x || newY !== draggingComp.y)) {
+        if (!guardMutation('move components on the schematic')) {
+          setDraggingCompId(null);
+          return;
+        }
         if (!dragHistoryCapturedRef.current) {
           dragHistoryCapturedRef.current = true;
           onBeforeDragMove?.();
         }
+        onUpdateComponentPosition(draggingCompId, newX, newY);
+      }
+    } else if (draggingSegment) {
+      const targetWire = wires.find((w) => w.id === draggingSegment.wireId);
+      if (targetWire && draggingSegment.initialVertices && draggingSegment.initialVertices.length >= 2) {
+        const segOrigin = draggingSegment.initialVertices[draggingSegment.segmentIndex];
         const targetCoord = draggingSegment.isHorizontal ? wCoord.y : wCoord.x;
+        const segBase = draggingSegment.isHorizontal ? segOrigin?.y : segOrigin?.x;
+        if (segBase !== undefined && Math.abs(targetCoord - segBase) >= 1) {
+          if (!guardMutation('reroute schematic wires')) {
+            setDraggingSegment(null);
+            return;
+          }
+        }
+        if (!dragHistoryCapturedRef.current) {
+          dragHistoryCapturedRef.current = true;
+          onBeforeDragMove?.();
+        }
         const updatedWaypoints = slideWireSegment(
           draggingSegment.initialVertices,
           draggingSegment.segmentIndex,
@@ -1167,6 +1336,10 @@ export function SchematicEditorPanel({
     } else if (draggingItem) {
       const dx = wCoord.x - draggingItem.startX;
       const dy = wCoord.y - draggingItem.startY;
+      if ((dx !== 0 || dy !== 0) && !guardMutation('move schematic annotations')) {
+        setDraggingItem(null);
+        return;
+      }
       setDraggingItem({ ...draggingItem, startX: wCoord.x, startY: wCoord.y });
 
       if (draggingItem.type === 'text') {
@@ -1282,6 +1455,10 @@ export function SchematicEditorPanel({
 
     // Finalize shape drawing
     if (drawingShapeStart && ['draw_rect', 'draw_line', 'draw_circle'].includes(tool)) {
+      if (!guardMutation('draw schematic annotations')) {
+        setDrawingShapeStart(null);
+        return;
+      }
       const type = tool === 'draw_rect' ? 'rect' : tool === 'draw_line' ? 'line' : 'circle';
       const shape: SchematicGraphicShape = {
         id: `shape_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
@@ -1308,6 +1485,7 @@ export function SchematicEditorPanel({
 
   // Image Upload handler
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!guardMutation('attach schematic images')) return;
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -1369,6 +1547,7 @@ export function SchematicEditorPanel({
         onUndo={onUndo}
         onRedo={onRedo}
         onRotate={() => {
+          if (!guardMutation('rotate components')) return;
           if (selectedCompIds.length > 0) {
             selectedCompIds.forEach((id) => onRotateComponent(id));
           } else if (selectedCompId) {
@@ -1378,6 +1557,7 @@ export function SchematicEditorPanel({
         onRotateCcw={handleRotateCcw}
         onAutoAnnotate={handleAutoAnnotate}
         onMirrorH={() => {
+          if (!guardMutation('mirror components')) return;
           if (selectedCompIds.length > 0) {
             const idSet = new Set(selectedCompIds);
             onUpdateComponents(
@@ -1398,6 +1578,7 @@ export function SchematicEditorPanel({
           }
         }}
         onMirrorV={() => {
+          if (!guardMutation('mirror components')) return;
           if (selectedCompIds.length > 0) {
             const idSet = new Set(selectedCompIds);
             onUpdateComponents(
@@ -1414,6 +1595,7 @@ export function SchematicEditorPanel({
           }
         }}
         onDuplicate={() => {
+          if (!guardMutation('duplicate components')) return;
           if (selectedCompIds.length > 0) {
             const idSet = new Set(selectedCompIds);
             const dups: CircuitComponent[] = [];
@@ -1449,6 +1631,7 @@ export function SchematicEditorPanel({
           }
         }}
         onDelete={() => {
+          if (!guardMutation('delete items from the schematic')) return;
           if (selectedCompId) onDeleteComponent(selectedCompId);
           else if (selectedCompIds.length > 0) {
             selectedCompIds.forEach((id) => onDeleteComponent(id));
@@ -1481,6 +1664,7 @@ export function SchematicEditorPanel({
         }}
         sheetConfig={{ ...sheetConfig, showGrid }}
         onUpdateSheetConfig={(cfg) => {
+          if (!guardMutation('change schematic sheet settings')) return;
           if (cfg.showGrid !== undefined) setShowGrid(cfg.showGrid);
           setSheetConfig((prev) => ({ ...prev, ...cfg }));
         }}
@@ -1509,11 +1693,17 @@ export function SchematicEditorPanel({
         <SchematicLeftRail
           activeTool={tool}
           onSelectTool={(t) => {
+            if (t !== 'select' && t !== 'pan' && t !== 'ruler' && !guardMutation('use schematic editing tools')) {
+              return;
+            }
             setTool(t);
             setActiveWireStart(null);
             setWireWaypoints([]);
           }}
-          onAttachImageClick={() => fileInputRef.current?.click()}
+          onAttachImageClick={() => {
+            if (!guardMutation('attach schematic images')) return;
+            fileInputRef.current?.click();
+          }}
           onSelectPowerPortType={(pt) => setSelectedPowerPortType(pt)}
           selectedPowerPortType={selectedPowerPortType}
         />
@@ -1730,6 +1920,7 @@ export function SchematicEditorPanel({
                   onSelectWire(null);
                 }}
                 onDoubleClickItem={(item) => {
+                  if (!guardMutation('edit schematic annotations')) return;
                   if (item.type === 'text') setInlineEditorTarget({ type: 'text', textNote: item.data as SchematicTextNote });
                   else if (item.type === 'netlabel') setInlineEditorTarget({ type: 'netlabel', netLabel: item.data as SchematicNetLabel });
                 }}
@@ -1740,6 +1931,7 @@ export function SchematicEditorPanel({
                   }
                 }}
                 onImageHandleMouseDown={(e, imageId, handle) => {
+                  if (!guardMutation('resize schematic images')) return;
                   const wCoord = clientToWorld(e.clientX, e.clientY);
                   const targetImg = images.find((i) => i.id === imageId);
                   if (targetImg) {
@@ -1891,6 +2083,7 @@ export function SchematicEditorPanel({
                               className="cursor-move"
                               onMouseDown={(e) => {
                                 e.stopPropagation();
+                                if (!guardMutation('reroute schematic wires')) return;
                                 setDraggingWireCorner({
                                   wireId: rw.wireId,
                                   pointIndex: pIdx,
@@ -1923,6 +2116,7 @@ export function SchematicEditorPanel({
                               }
                               onMouseDown={(e) => {
                                 e.stopPropagation();
+                                if (!guardMutation('reroute schematic wires')) return;
                                 setDraggingSegment({
                                   wireId: rw.wireId,
                                   segmentIndex: sIdx,
@@ -2444,6 +2638,7 @@ export function SchematicEditorPanel({
                   onMouseDown={(e) => e.stopPropagation()}
                   onClick={(e) => {
                     e.stopPropagation();
+                    if (!guardMutation('rotate components')) return;
                     onRotateComponent(selectedCompId);
                   }}
                   className="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-cyan-300 rounded text-xs transition-colors cursor-pointer"
@@ -2457,6 +2652,7 @@ export function SchematicEditorPanel({
                   onMouseDown={(e) => e.stopPropagation()}
                   onClick={(e) => {
                     e.stopPropagation();
+                    if (!guardMutation('delete components from the schematic')) return;
                     onDeleteComponent(selectedCompId);
                     onSelectComponent(null);
                   }}
@@ -2504,6 +2700,7 @@ export function SchematicEditorPanel({
                   <button
                     data-testid="ctx-rotate"
                     onClick={() => {
+                      if (!guardMutation('rotate components')) return;
                       if (contextMenu.targetId) onRotateComponent(contextMenu.targetId);
                       setContextMenu(null);
                     }}
@@ -2515,6 +2712,7 @@ export function SchematicEditorPanel({
                   <button
                     data-testid="ctx-mirror"
                     onClick={() => {
+                      if (!guardMutation('mirror components')) return;
                       if (contextMenu.targetId) {
                         if (onMirrorComponent) onMirrorComponent(contextMenu.targetId);
                         else {
@@ -2537,6 +2735,7 @@ export function SchematicEditorPanel({
                   <button
                     data-testid="ctx-duplicate"
                     onClick={() => {
+                      if (!guardMutation('duplicate components')) return;
                       if (contextMenu.targetId) {
                         const comp = components.find((c) => c.id === contextMenu.targetId);
                         if (comp) {
@@ -2560,6 +2759,7 @@ export function SchematicEditorPanel({
                   <button
                     data-testid="ctx-delete"
                     onClick={() => {
+                      if (!guardMutation('delete components from the schematic')) return;
                       if (contextMenu.targetId) onDeleteComponent(contextMenu.targetId);
                       setContextMenu(null);
                     }}
@@ -2578,6 +2778,7 @@ export function SchematicEditorPanel({
                   <button
                     data-testid="ctx-add-junction"
                     onClick={() => {
+                      if (!guardMutation('place schematic junctions')) return;
                       const wCoord = clientToWorld(contextMenu.x, contextMenu.y);
                       setManualJunctions((prev) => [
                         ...prev,
@@ -2593,6 +2794,7 @@ export function SchematicEditorPanel({
                   <button
                     data-testid="ctx-add-label"
                     onClick={() => {
+                      if (!guardMutation('add net labels')) return;
                       const wCoord = clientToWorld(contextMenu.x, contextMenu.y);
                       const newNl: SchematicNetLabel = {
                         id: `nl_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
@@ -2614,6 +2816,7 @@ export function SchematicEditorPanel({
                   <button
                     data-testid="ctx-delete-wire"
                     onClick={() => {
+                      if (!guardMutation('delete schematic wires')) return;
                       if (contextMenu.targetId) onDeleteWire(contextMenu.targetId);
                       onSelectWire(null);
                       setContextMenu(null);
@@ -2696,15 +2899,19 @@ export function SchematicEditorPanel({
           target={inlineEditorTarget}
           onClose={() => setInlineEditorTarget(null)}
           onSaveComponent={(updated) => {
+            if (!guardMutation('edit schematic component properties')) return;
             onUpdateComponents(components.map((c) => (c.id === updated.id ? updated : c)));
           }}
           onSaveTextNote={(updated) => {
+            if (!guardMutation('edit schematic annotations')) return;
             setTextNotes((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
           }}
           onSaveNetLabel={(updated) => {
+            if (!guardMutation('edit net labels')) return;
             setNetLabels((prev) => prev.map((n) => (n.id === updated.id ? updated : n)));
           }}
           onSaveTitleBlock={(updated) => {
+            if (!guardMutation('edit schematic title block')) return;
             setTitleBlock(updated);
           }}
         />

@@ -58,6 +58,8 @@ export interface PcbViewProps {
   onUpdatePcb?: (updated: PcbLayout) => void;
   isSimulating?: boolean;
   simulationStates?: Pcb3dViewerProps['simulationStates'];
+  isAuthenticated?: boolean;
+  onRequireAuth?: (actionLabel?: string) => void;
 }
 
 export function PcbView({
@@ -73,6 +75,8 @@ export function PcbView({
   onUpdatePcb,
   isSimulating = false,
   simulationStates = {},
+  isAuthenticated = true,
+  onRequireAuth,
 }: PcbViewProps) {
   // 3D Visualizer Mode State
   const [solderMaskColor, setSolderMaskColor] = useState<string>('#0B4F28');
@@ -97,6 +101,8 @@ export function PcbView({
         onExportGerber={onExportGerber}
         onExportProject={onExportProject}
         onTriggerImport={onTriggerImport}
+        isAuthenticated={isAuthenticated}
+        onRequireAuth={onRequireAuth}
       />
     );
   }
@@ -358,6 +364,11 @@ export function PcbView({
               <button
                 type="button"
                 onClick={() => {
+                  if (!isAuthenticated) {
+                    setShowStackupModal(false);
+                    onRequireAuth?.('modify PCB stackup configuration');
+                    return;
+                  }
                   if (onUpdatePcb) {
                     onUpdatePcb({
                       ...pcb,

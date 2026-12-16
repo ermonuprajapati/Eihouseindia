@@ -49,6 +49,8 @@ interface PropertiesInspectorProps {
   onToggleOpen?: () => void;
   width?: number;
   onWidthChange?: (width: number) => void;
+  isAuthenticated?: boolean;
+  onRequireAuth?: (actionLabel?: string) => void;
 }
 
 export interface FootprintOption {
@@ -368,14 +370,14 @@ export function PropertiesInspector({
   selectedWire,
   components,
   wires,
-  onUpdateComponent,
-  onUpdateWire,
-  onRotateComponent,
-  onMirrorComponent,
-  onDeleteComponent,
-  onDeleteWire,
-  onDisconnectWire,
-  onDuplicateComponent,
+  onUpdateComponent: rawOnUpdateComponent,
+  onUpdateWire: rawOnUpdateWire,
+  onRotateComponent: rawOnRotateComponent,
+  onMirrorComponent: rawOnMirrorComponent,
+  onDeleteComponent: rawOnDeleteComponent,
+  onDeleteWire: rawOnDeleteWire,
+  onDisconnectWire: rawOnDisconnectWire,
+  onDuplicateComponent: rawOnDuplicateComponent,
   onClose,
   simState,
   wireCurrent,
@@ -383,7 +385,75 @@ export function PropertiesInspector({
   onToggleOpen,
   width = 320,
   onWidthChange,
+  isAuthenticated = true,
+  onRequireAuth,
 }: PropertiesInspectorProps) {
+  const onUpdateComponent = (updated: CircuitComponent) => {
+    if (!isAuthenticated) {
+      onRequireAuth?.('modify component parameters');
+      return;
+    }
+    rawOnUpdateComponent(updated);
+  };
+  const onUpdateWire = rawOnUpdateWire
+    ? (updated: CircuitWire) => {
+        if (!isAuthenticated) {
+          onRequireAuth?.('edit wire properties');
+          return;
+        }
+        rawOnUpdateWire(updated);
+      }
+    : undefined;
+  const onRotateComponent = (id: string) => {
+    if (!isAuthenticated) {
+      onRequireAuth?.('rotate components');
+      return;
+    }
+    rawOnRotateComponent(id);
+  };
+  const onMirrorComponent = rawOnMirrorComponent
+    ? (id: string) => {
+        if (!isAuthenticated) {
+          onRequireAuth?.('mirror components');
+          return;
+        }
+        rawOnMirrorComponent(id);
+      }
+    : undefined;
+  const onDeleteComponent = (id: string) => {
+    if (!isAuthenticated) {
+      onRequireAuth?.('delete components');
+      return;
+    }
+    rawOnDeleteComponent(id);
+  };
+  const onDeleteWire = rawOnDeleteWire
+    ? (wireId: string) => {
+        if (!isAuthenticated) {
+          onRequireAuth?.('delete wires');
+          return;
+        }
+        rawOnDeleteWire(wireId);
+      }
+    : undefined;
+  const onDisconnectWire = rawOnDisconnectWire
+    ? (wireId: string) => {
+        if (!isAuthenticated) {
+          onRequireAuth?.('disconnect wires');
+          return;
+        }
+        rawOnDisconnectWire(wireId);
+      }
+    : undefined;
+  const onDuplicateComponent = rawOnDuplicateComponent
+    ? (id: string) => {
+        if (!isAuthenticated) {
+          onRequireAuth?.('duplicate components');
+          return;
+        }
+        rawOnDuplicateComponent(id);
+      }
+    : undefined;
   const isResizingRef = useRef(false);
   const [pinFilterMode, setPinFilterMode] = useState<'all' | 'connected'>('all');
   const [datasheetModalOpen, setDatasheetModalOpen] = useState(false);

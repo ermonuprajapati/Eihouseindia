@@ -9,7 +9,8 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useAuth } from '@/modules/auth/auth-context';
+import { captureReturnUrl, useAuth } from '@/modules/auth/auth-context';
+import { buildAuthHref } from '@/lib/redirect';
 import { contactSchema } from '@/lib/validation';
 import { getAuthenticatedJsonHeaders } from '@/lib/client-auth';
 import { submitContactInquiry } from '@/modules/posts/post-service';
@@ -155,13 +156,19 @@ export function ContactForm() {
 
         <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
           <Button asChild size="default" className="w-full sm:w-auto bg-[#172D4D] hover:bg-[#0B1528] text-white">
-            <Link href={`/auth/login?redirect=${encodeURIComponent(returnUrl)}`}>
+            <Link
+              href={buildAuthHref('/auth/login', returnUrl)}
+              onClick={() => captureReturnUrl(returnUrl)}
+            >
               <span>Sign In to Continue</span>
               <ArrowRight className="h-4 w-4 ml-1.5" />
             </Link>
           </Button>
           <Button asChild variant="outline" size="default" className="w-full sm:w-auto">
-            <Link href={`/auth/register?redirect=${encodeURIComponent(returnUrl)}`}>
+            <Link
+              href={buildAuthHref('/auth/register', returnUrl)}
+              onClick={() => captureReturnUrl(returnUrl)}
+            >
               <span>Create Free Account</span>
             </Link>
           </Button>
