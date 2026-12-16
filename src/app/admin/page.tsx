@@ -1,41 +1,58 @@
 'use client';
 
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { format } from 'date-fns';
 import {
+  Award,
+  BarChart3,
+  BookOpen,
   CheckCircle2,
-  XCircle,
-  MessageSquareWarning,
-  Star,
-  Plus,
-  Trash2,
-  ShieldAlert,
-  ShoppingBag,
-  RefreshCw,
-  ArrowRight,
-  Mail,
-  MessageCircle,
-  Send,
-  Inbox,
   ChevronDown,
   ChevronUp,
-  Wrench,
-  BookOpen,
-  Search,
-  X,
-  User,
-  FolderOpen,
+  Clock,
+  Command,
+  CornerDownLeft,
   Cpu,
-  ExternalLink,
-  ShieldCheck,
-  FileText,
   Edit3,
-  Zap,
+  ExternalLink,
+  FileSpreadsheet,
+  FileText,
+  Files,
+  Flag,
+  FolderOpen,
+  FolderTree,
+  Image as ImageIcon,
+  Inbox,
+  LayoutDashboard,
+  Mail,
+  Menu,
+  MessageCircle,
+  MessageSquare,
+  MessageSquareWarning,
+  Plus,
+  RefreshCw,
+  Search,
+  Settings,
+  ShieldAlert,
+  ShieldCheck,
+  ShoppingBag,
+  Star,
+  Tag as TagIcon,
+  Trash2,
+  Truck,
   Upload,
+  User,
+  Users,
   Video,
+  Wrench,
+  X,
+  XCircle,
+  Zap,
+  ArrowRight,
+  Send,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import type { ComponentTemplate } from '@/modules/engineering-lab/circuit-engine/component-catalog';
@@ -342,6 +359,16 @@ export default function AdminPanelPage() {
   const [mailMetrics, setMailMetrics] = useState<DeliverabilityMetrics | null>(null);
   const [recentSecurityAudits, setRecentSecurityAudits] = useState<AdminAuditLogRecord[]>([]);
 
+  // Executive Navigation, Command Palette (Ctrl+K), Popular Articles & Audit Explorer UI state
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
+  const [commandQuery, setCommandQuery] = useState('');
+  const [commandSelectedIdx, setCommandSelectedIdx] = useState(0);
+  const [popularSearchQuery, setPopularSearchQuery] = useState('');
+  const [popularFilterMode, setPopularFilterMode] = useState<'ALL' | 'FEATURED' | 'STANDARD'>('ALL');
+  const [auditFilterCategory, setAuditFilterCategory] = useState<'ALL' | 'MAIL' | 'SUPPRESSIONS' | 'MODERATION_ROLES'>('ALL');
+  const [auditSearchQuery, setAuditSearchQuery] = useState('');
+
   const loadAllAdminData = useCallback(async (showSpinner = false) => {
     if (!firebaseUser || !isEditor) return;
     if (showSpinner) {
@@ -491,6 +518,242 @@ export default function AdminPanelPage() {
       void Promise.resolve().then(() => loadAllAdminData(false));
     }
   }, [firebaseUser, isEditor, loadAllAdminData]);
+
+  const pendingPosts = useMemo(() => posts.filter((p) => p.status === 'PENDING'), [posts]);
+  const publishedPosts = useMemo(() => posts.filter((p) => p.status === 'PUBLISHED'), [posts]);
+  const rejectedPosts = useMemo(() => posts.filter((p) => p.status === 'REJECTED'), [posts]);
+  const pendingInquiries = useMemo(() => inquiries.filter((i) => i.status === 'PENDING'), [inquiries]);
+  const repliedInquiries = useMemo(() => inquiries.filter((i) => i.status === 'REPLIED'), [inquiries]);
+
+  const filteredInquiries = useMemo(
+    () =>
+      inquiries.filter((i) => {
+        if (inquiryFilter === 'PENDING') return i.status === 'PENDING';
+        if (inquiryFilter === 'REPLIED') return i.status === 'REPLIED';
+        return true;
+      }),
+    [inquiries, inquiryFilter]
+  );
+
+  const filteredFeedbacks = useMemo(
+    () =>
+      feedbacks.filter((fb) => {
+        if (feedbackCategoryFilter === 'ALL') return true;
+        return fb.category === feedbackCategoryFilter;
+      }),
+    [feedbacks, feedbackCategoryFilter]
+  );
+
+  const navGroups = useMemo<
+    Array<{
+      groupLabel: string;
+      items: Array<{
+        id: AdminSection;
+        label: string;
+        icon: React.ElementType;
+        count?: number;
+        adminOnly?: boolean;
+        badgeTone?: 'amber' | 'red' | 'emerald' | 'neutral';
+      }>;
+    }>
+  >(
+    () => [
+      {
+        groupLabel: 'COMMAND & TELEMETRY',
+        items: [
+          { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+          { id: 'mail', label: 'Mail & Resend Inbox', icon: Mail },
+          { id: 'credentials', label: 'Digital Credentials', icon: Award, adminOnly: true },
+          { id: 'analytics', label: 'Traffic & Analytics', icon: BarChart3 },
+        ],
+      },
+      {
+        groupLabel: 'EDITORIAL ENGINE',
+        items: [
+          { id: 'all-articles', label: 'All Articles', icon: Files, count: posts.length },
+          { id: 'published', label: 'Published Articles', icon: CheckCircle2, count: publishedPosts.length, badgeTone: 'emerald' },
+          { id: 'pending', label: 'Pending Reviews', icon: Clock, count: pendingPosts.length, badgeTone: pendingPosts.length > 0 ? 'amber' : 'neutral' },
+          { id: 'rejected', label: 'Rejected Articles', icon: XCircle, count: rejectedPosts.length, badgeTone: rejectedPosts.length > 0 ? 'red' : 'neutral' },
+          { id: 'comments', label: 'Comments', icon: MessageSquare, count: comments.length },
+          { id: 'media', label: 'Media Library', icon: ImageIcon, count: media.length },
+          { id: 'categories', label: 'Categories', icon: FolderTree, adminOnly: true, count: categories.length },
+          { id: 'tags', label: 'Tags', icon: TagIcon, count: tags.length },
+        ],
+      },
+      {
+        groupLabel: 'ENGINEERING ECOSYSTEM',
+        items: [
+          { id: 'engineering-lab', label: 'Engineering Lab Ecosystem', icon: Cpu, count: labCatalog.length > 0 ? labCatalog.length : undefined },
+          { id: 'tools', label: 'Engineering Tools', icon: Wrench, count: toolsList.length },
+          { id: 'library', label: 'Engineering Library', icon: BookOpen, count: libraryList.length },
+          { id: 'datasheets', label: 'Datasheet Finder', icon: FileSpreadsheet, count: datasheetsList.length },
+          { id: 'products', label: 'Store Products (EI House)', icon: ShoppingBag, count: productsList.length },
+          { id: 'suppliers', label: 'Suppliers (Not in Store)', icon: Truck, count: suppliersList.length },
+        ],
+      },
+      {
+        groupLabel: 'GOVERNANCE & SYSTEM',
+        items: [
+          { id: 'users', label: 'Users Management', icon: Users, adminOnly: true, count: users.length > 0 ? users.length : undefined },
+          { id: 'inquiries', label: 'Inquiries', icon: Inbox, count: pendingInquiries.length, badgeTone: pendingInquiries.length > 0 ? 'amber' : 'neutral' },
+          { id: 'feedback', label: 'User Feedback', icon: MessageCircle, count: feedbacks.length },
+          { id: 'reports', label: 'Reports', icon: Flag, count: reports.length, badgeTone: reports.length > 0 ? 'red' : 'neutral' },
+          { id: 'settings', label: 'Website Settings', icon: Settings, adminOnly: true },
+        ],
+      },
+    ],
+    [
+      posts.length,
+      publishedPosts.length,
+      pendingPosts.length,
+      rejectedPosts.length,
+      comments.length,
+      media.length,
+      categories.length,
+      tags.length,
+      labCatalog.length,
+      toolsList.length,
+      libraryList.length,
+      datasheetsList.length,
+      productsList.length,
+      suppliersList.length,
+      users.length,
+      pendingInquiries.length,
+      feedbacks.length,
+      reports.length,
+    ]
+  );
+
+  const handleSelectNavSection = useCallback(
+    (targetId: AdminSection) => {
+      setMobileNavOpen(false);
+      if (targetId === 'mail') {
+        router.push('/admin/mail');
+        return;
+      }
+      if (targetId === 'credentials') {
+        router.push('/admin/credentials');
+        return;
+      }
+      setSection(targetId);
+    },
+    [router]
+  );
+
+  const commandActions = useMemo(() => {
+    const baseActions: Array<{
+      id: string;
+      label: string;
+      group: string;
+      hint: string;
+      icon: React.ElementType;
+      run: () => void;
+    }> = [
+      {
+        id: 'action:new-article',
+        label: 'Write & Publish Article',
+        group: 'QUICK ACTIONS',
+        hint: '/dashboard/editor',
+        icon: Edit3,
+        run: () => router.push('/dashboard/editor'),
+      },
+      {
+        id: 'action:mail-suite',
+        label: 'Open Mail Suite',
+        group: 'QUICK ACTIONS',
+        hint: '/admin/mail',
+        icon: Mail,
+        run: () => router.push('/admin/mail'),
+      },
+    ];
+    if (isAdmin) {
+      baseActions.push({
+        id: 'action:credentials',
+        label: 'Open Digital Credentials',
+        group: 'QUICK ACTIONS',
+        hint: '/admin/credentials',
+        icon: Award,
+        run: () => router.push('/admin/credentials'),
+      });
+    }
+
+    const sectionItems = navGroups.flatMap((group) =>
+      group.items
+        .filter((item) => !item.adminOnly || isAdmin)
+        .map((item) => ({
+          id: `sec:${item.id}`,
+          label: item.label,
+          group: group.groupLabel,
+          hint: item.id === 'mail' ? '/admin/mail' : item.id === 'credentials' ? '/admin/credentials' : `Tab · ${item.id}`,
+          icon: item.icon,
+          run: () => handleSelectNavSection(item.id),
+        }))
+    );
+
+    const all = [...baseActions, ...sectionItems];
+    const q = commandQuery.trim().toLowerCase();
+    if (!q) return all;
+    return all.filter(
+      (a) =>
+        a.label.toLowerCase().includes(q) ||
+        a.group.toLowerCase().includes(q) ||
+        a.hint.toLowerCase().includes(q)
+    );
+  }, [commandQuery, isAdmin, router, navGroups, handleSelectNavSection]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCommandPaletteOpen((prev) => !prev);
+        setCommandQuery('');
+        setCommandSelectedIdx(0);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const filteredPopularArticles = useMemo(() => {
+    const base = stats?.popularArticles?.length
+      ? stats.popularArticles
+      : publishedPosts.slice(0, 8);
+    const q = popularSearchQuery.trim().toLowerCase();
+    return base.filter((post) => {
+      if (popularFilterMode === 'FEATURED' && !post.featured) return false;
+      if (popularFilterMode === 'STANDARD' && post.featured) return false;
+      if (!q) return true;
+      return (
+        post.title.toLowerCase().includes(q) ||
+        (post.authorName || post.authorUsername || '').toLowerCase().includes(q) ||
+        (post.categoryName || '').toLowerCase().includes(q) ||
+        post.slug.toLowerCase().includes(q)
+      );
+    });
+  }, [stats?.popularArticles, publishedPosts, popularSearchQuery, popularFilterMode]);
+
+  const filteredSecurityAudits = useMemo(() => {
+    const q = auditSearchQuery.trim().toLowerCase();
+    return recentSecurityAudits.filter((audit) => {
+      const actionUpper = (audit.action || '').toUpperCase();
+      if (auditFilterCategory === 'MAIL' && !actionUpper.includes('MAIL')) return false;
+      if (auditFilterCategory === 'SUPPRESSIONS' && !actionUpper.includes('SUPPRESSION')) return false;
+      if (
+        auditFilterCategory === 'MODERATION_ROLES' &&
+        !actionUpper.includes('POST_') &&
+        !actionUpper.includes('ROLE') &&
+        !actionUpper.includes('CREDENTIAL')
+      ) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        actionUpper.toLowerCase().includes(q) ||
+        (audit.target || '').toLowerCase().includes(q) ||
+        (audit.actorEmail || audit.actorUid || '').toLowerCase().includes(q)
+      );
+    });
+  }, [recentSecurityAudits, auditFilterCategory, auditSearchQuery]);
 
   if (authLoading) {
     return (
@@ -1121,233 +1384,331 @@ export default function AdminPanelPage() {
     }
   };
 
-  const pendingPosts = posts.filter((p) => p.status === 'PENDING');
-  const publishedPosts = posts.filter((p) => p.status === 'PUBLISHED');
-  const rejectedPosts = posts.filter((p) => p.status === 'REJECTED');
-  const pendingInquiries = inquiries.filter((i) => i.status === 'PENDING');
-  const repliedInquiries = inquiries.filter((i) => i.status === 'REPLIED');
+  const renderSidebarNav = () => (
+    <div className="space-y-4">
+      {navGroups.map((group) => {
+        const visibleItems = group.items.filter((item) => !item.adminOnly || isAdmin);
+        if (visibleItems.length === 0) return null;
+        return (
+          <div key={group.groupLabel} className="space-y-1">
+            <p className="px-2.5 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">
+              {group.groupLabel}
+            </p>
+            <div className="space-y-0.5">
+              {visibleItems.map((item) => {
+                const Icon = item.icon;
+                const active = section === item.id;
+                const toneClasses =
+                  item.badgeTone === 'amber'
+                    ? 'bg-amber-100 text-amber-800'
+                    : item.badgeTone === 'red'
+                      ? 'bg-red-100 text-red-700'
+                      : item.badgeTone === 'emerald'
+                        ? 'bg-emerald-100 text-emerald-700'
+                        : 'bg-slate-100 text-slate-600';
 
-  const filteredInquiries = inquiries.filter((i) => {
-    if (inquiryFilter === 'PENDING') return i.status === 'PENDING';
-    if (inquiryFilter === 'REPLIED') return i.status === 'REPLIED';
-    return true;
-  });
-
-  const filteredFeedbacks = feedbacks.filter((fb) => {
-    if (feedbackCategoryFilter === 'ALL') return true;
-    return fb.category === feedbackCategoryFilter;
-  });
-
-  const navItems: Array<{ id: AdminSection; label: string; adminOnly?: boolean }> = [
-    { id: 'dashboard', label: 'Dashboard' },
-    { id: 'mail', label: 'Mail & Resend Inbox' },
-    { id: 'credentials', label: 'Digital Credentials', adminOnly: true },
-    { id: 'pending', label: `Pending Reviews (${pendingPosts.length})` },
-    { id: 'inquiries', label: `Inquiries (${pendingInquiries.length})` },
-    { id: 'feedback', label: `User Feedback (${feedbacks.length})` },
-    { id: 'products', label: `Store Products (EI House) (${productsList.length})` },
-    { id: 'tools', label: `Engineering Tools (${toolsList.length})` },
-    { id: 'library', label: `Engineering Library (${libraryList.length})` },
-    { id: 'datasheets', label: `Datasheet Finder (${datasheetsList.length})` },
-    { id: 'engineering-lab', label: labCatalog.length > 0 ? `Engineering Lab Ecosystem (${labCatalog.length})` : 'Engineering Lab Ecosystem' },
-    { id: 'suppliers', label: `Suppliers (Not in Store) (${suppliersList.length})` },
-    { id: 'all-articles', label: 'All Articles' },
-    { id: 'published', label: 'Published Articles' },
-    { id: 'rejected', label: 'Rejected Articles' },
-    { id: 'users', label: 'Users Management', adminOnly: true },
-    { id: 'categories', label: 'Categories', adminOnly: true },
-    { id: 'tags', label: 'Tags' },
-    { id: 'comments', label: 'Comments' },
-    { id: 'media', label: 'Media Library' },
-    { id: 'reports', label: 'Reports' },
-    { id: 'analytics', label: 'Traffic & Analytics' },
-    { id: 'settings', label: 'Website Settings', adminOnly: true },
-  ];
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleSelectNavSection(item.id)}
+                    className={`relative w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-[13px] font-medium transition-all cursor-pointer group ${
+                      active
+                        ? 'bg-[#0B1528] text-white shadow-sm'
+                        : 'text-slate-700 hover:bg-slate-100/90 hover:text-slate-900'
+                    }`}
+                  >
+                    {active && (
+                      <span className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-blue-500" />
+                    )}
+                    <span className="flex items-center gap-2.5 min-w-0">
+                      <Icon
+                        className={`h-4 w-4 shrink-0 ${
+                          active ? 'text-blue-400' : 'text-slate-400 group-hover:text-slate-600'
+                        }`}
+                      />
+                      <span className="truncate">{item.label}</span>
+                    </span>
+                    {typeof item.count === 'number' && (
+                      <span
+                        className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
+                          active ? 'bg-white/15 text-white' : toneClasses
+                        }`}
+                      >
+                        {item.count}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
 
   const renderPostsTable = (list: Post[]) => (
-    <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
-      <table className="w-full text-left text-sm">
-        <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+    <div className="overflow-x-auto rounded-xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+      <table className="w-full md:table-fixed text-left text-xs sm:text-sm">
+        <thead className="border-b border-slate-200 bg-slate-50/90 text-[11px] uppercase tracking-wider font-semibold text-slate-500">
           <tr>
-            <th className="px-4 py-3">Article</th>
-            <th className="px-4 py-3">Author</th>
-            <th className="px-4 py-3">Category</th>
-            <th className="px-4 py-3">Status</th>
-            <th className="px-4 py-3 text-right">Views</th>
-            <th className="px-4 py-3 text-right">Actions</th>
+            <th className="px-4 py-3 md:w-[37%]">Article</th>
+            <th className="px-3 py-3 md:w-[14%]">Author</th>
+            <th className="px-3 py-3 hidden md:table-cell md:w-[13%]">Category</th>
+            <th className="px-3 py-3 md:w-[11%]">Status</th>
+            <th className="px-3 py-3 text-right md:w-[7%]">Views</th>
+            <th className="px-4 py-3 text-right md:w-[18%]">Actions</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-200">
+        <tbody className="divide-y divide-slate-100">
           {list.length === 0 ? (
             <tr>
-              <td colSpan={6} className="px-4 py-8 text-center text-slate-500">
-                No articles in this queue.
+              <td colSpan={6} className="px-4 py-8 text-center text-slate-500 text-xs">
+                No articles match this queue or filter.
               </td>
             </tr>
           ) : (
-            list.map((post) => (
-              <tr key={post.id} className="hover:bg-slate-50/70">
-                <td className="px-4 py-3 max-w-xs">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="font-medium text-[#0B1528] truncate">{post.title}</p>
-                    <div className="flex items-center gap-1 shrink-0">
+            list.map((post) => {
+              const statusPill =
+                post.status === 'PUBLISHED'
+                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                  : post.status === 'PENDING'
+                    ? 'bg-amber-50 text-amber-800 border-amber-200'
+                    : post.status === 'REJECTED'
+                      ? 'bg-red-50 text-red-700 border-red-200'
+                      : 'bg-slate-100 text-slate-700 border-slate-200';
+              return (
+                <tr key={post.id} className="hover:bg-slate-50/70 transition-colors">
+                  <td className="px-4 py-3 min-w-0">
+                    <p className="font-semibold text-[#0B1528] truncate" title={post.title}>
+                      {post.title}
+                    </p>
+                    <p className="text-[11px] font-mono text-slate-400 truncate" title={`/${post.slug}`}>
+                      /{post.slug}
+                    </p>
+                    {post.rejectionReason && (
+                      <p className="mt-1 text-[11px] text-red-700 truncate" title={post.rejectionReason}>
+                        Note: {post.rejectionReason}
+                      </p>
+                    )}
+                  </td>
+                  <td className="px-3 py-3 min-w-0">
+                    <p className="text-xs text-slate-700 font-medium truncate" title={post.authorName || post.authorUsername}>
+                      {post.authorName || post.authorUsername}
+                    </p>
+                  </td>
+                  <td className="px-3 py-3 hidden md:table-cell min-w-0">
+                    <p className="text-xs text-slate-600 truncate" title={post.categoryName || post.categoryId}>
+                      {post.categoryName || post.categoryId}
+                    </p>
+                  </td>
+                  <td className="px-3 py-3 whitespace-nowrap">
+                    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${statusPill}`}>
+                      {post.status}
+                    </span>
+                  </td>
+                  <td className="px-3 py-3 text-right font-mono text-xs tabular-nums text-slate-600 whitespace-nowrap">
+                    {post.viewCount || 0}
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <div className="inline-flex flex-wrap items-center justify-end gap-1">
+                      {post.status !== 'PUBLISHED' && (
+                        <button
+                          type="button"
+                          onClick={() => void handleApprove(post)}
+                          title="Approve & Publish"
+                          className="inline-flex items-center gap-1 h-7 px-2 rounded-md text-[11px] font-semibold bg-emerald-600 hover:bg-emerald-700 text-white whitespace-nowrap cursor-pointer transition-colors"
+                        >
+                          <CheckCircle2 className="h-3 w-3" />
+                          <span>Approve</span>
+                        </button>
+                      )}
+                      {post.status === 'PENDING' && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setModModal({ post, decision: 'REQUEST_CHANGES' });
+                              setModReason('');
+                            }}
+                            title="Request Changes"
+                            className="inline-flex items-center gap-1 h-7 px-2 rounded-md text-[11px] font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 whitespace-nowrap cursor-pointer transition-colors"
+                          >
+                            <MessageSquareWarning className="h-3 w-3" />
+                            <span className="hidden xl:inline">Revise</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setModModal({ post, decision: 'REJECT' });
+                              setModReason('');
+                            }}
+                            title="Reject Article"
+                            className="inline-flex items-center gap-1 h-7 px-2 rounded-md text-[11px] font-semibold bg-red-600 hover:bg-red-700 text-white whitespace-nowrap cursor-pointer transition-colors"
+                          >
+                            <XCircle className="h-3 w-3" />
+                            <span className="hidden xl:inline">Reject</span>
+                          </button>
+                        </>
+                      )}
+                      {post.status === 'PUBLISHED' && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            togglePostFeatured(post, !post.featured, profile, effectiveRole).then(() => {
+                              toast.success(post.featured ? 'Unfeatured article.' : 'Marked as featured.');
+                              loadAllAdminData();
+                            })
+                          }
+                          title={post.featured ? 'Unfeature article' : 'Feature article'}
+                          className={`inline-flex items-center gap-1 h-7 px-2 rounded-md text-[11px] font-semibold border whitespace-nowrap cursor-pointer transition-colors ${
+                            post.featured
+                              ? 'bg-[#0B1528] text-amber-300 border-[#0B1528]'
+                              : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                          }`}
+                        >
+                          <Star className={`h-3 w-3 ${post.featured ? 'fill-amber-300 text-amber-300' : ''}`} />
+                          <span>{post.featured ? 'Featured' : 'Feature'}</span>
+                        </button>
+                      )}
                       <Link
                         href={`/dashboard/editor/${post.id}`}
-                        className="shrink-0 text-[10px] font-semibold text-blue-600 hover:underline bg-blue-50 border border-blue-200 px-1.5 py-0.5 rounded"
+                        title="Edit Article"
+                        className="inline-flex items-center h-7 px-2 rounded-md text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 whitespace-nowrap transition-colors"
                       >
                         Edit
                       </Link>
                       <button
                         type="button"
-                        onClick={() => setDeletePostTarget(post)}
-                        className="shrink-0 text-[10px] font-semibold text-red-600 hover:underline bg-red-50 border border-red-200 px-1.5 py-0.5 rounded cursor-pointer"
+                        onClick={() => {
+                          setDeletePostTarget(post);
+                          setDeleteReason('');
+                        }}
+                        title="Delete Article"
+                        className="inline-flex items-center justify-center h-7 w-7 rounded-md text-red-600 hover:text-red-700 hover:bg-red-50 border border-transparent hover:border-red-200 whitespace-nowrap cursor-pointer transition-colors"
                       >
-                        Delete
+                        <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
-                  </div>
-                  <p className="text-xs font-mono text-slate-400 truncate">/{post.slug}</p>
-                  {post.rejectionReason && (
-                    <p className="mt-1 text-xs text-red-700">Note: {post.rejectionReason}</p>
-                  )}
-                </td>
-                <td className="px-4 py-3 text-slate-600 whitespace-nowrap">
-                  {post.authorName || post.authorUsername}
-                </td>
-                <td className="px-4 py-3 text-slate-600 whitespace-nowrap">
-                  {post.categoryName || post.categoryId}
-                </td>
-                <td className="px-4 py-3 text-xs font-semibold whitespace-nowrap">
-                  {post.status}
-                </td>
-                <td className="px-4 py-3 text-right font-mono tabular-nums text-slate-600">
-                  {post.viewCount || 0}
-                </td>
-                <td className="px-4 py-3 text-right whitespace-nowrap space-x-2">
-                  {post.status !== 'PUBLISHED' && (
-                    <Button size="sm" variant="primary" onClick={() => handleApprove(post)}>
-                      <CheckCircle2 className="h-3.5 w-3.5" />
-                      <span>Approve</span>
-                    </Button>
-                  )}
-                  {post.status === 'PENDING' && (
-                    <>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => {
-                          setModModal({ post, decision: 'REQUEST_CHANGES' });
-                          setModReason('');
-                        }}
-                      >
-                        <MessageSquareWarning className="h-3.5 w-3.5" />
-                        <span>Request Changes</span>
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="destructive"
-                        onClick={() => {
-                          setModModal({ post, decision: 'REJECT' });
-                          setModReason('');
-                        }}
-                      >
-                        <XCircle className="h-3.5 w-3.5" />
-                        <span>Reject</span>
-                      </Button>
-                    </>
-                  )}
-                  {post.status === 'PUBLISHED' && (
-                    <Button
-                      size="sm"
-                      variant={post.featured ? 'default' : 'outline'}
-                      onClick={() =>
-                        togglePostFeatured(post, !post.featured, profile, effectiveRole).then(() => {
-                          toast.success(post.featured ? 'Unfeatured article.' : 'Marked as featured.');
-                          loadAllAdminData();
-                        })
-                      }
-                    >
-                      <Star className="h-3.5 w-3.5" />
-                      <span>{post.featured ? 'Featured' : 'Feature'}</span>
-                    </Button>
-                  )}
-                  <Button asChild size="sm" variant="ghost">
-                    <Link href={`/dashboard/editor/${post.id}`}>Edit</Link>
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="text-red-600 hover:text-red-700 hover:bg-red-50"
-                    onClick={() => {
-                      setDeletePostTarget(post);
-                      setDeleteReason('');
-                    }}
-                    title="Delete Article"
-                  >
-                    <Trash2 className="h-3.5 w-3.5 text-red-600" />
-                    <span>Delete</span>
-                  </Button>
-                </td>
-              </tr>
-            ))
+                  </td>
+                </tr>
+              );
+            })
           )}
         </tbody>
       </table>
     </div>
   );
 
+  const publishedRatio =
+    (stats?.totalArticles ?? posts.length) > 0
+      ? Math.round(
+          ((stats?.publishedArticles ?? publishedPosts.length) /
+            Math.max(1, stats?.totalArticles ?? posts.length)) *
+            1000
+        ) / 10
+      : 0;
+  const pendingCount = stats?.pendingArticles ?? pendingPosts.length;
+
   return (
-    <div className="flex-1 flex flex-col bg-[#F5F7FA]">
-      <div className="flex-1 mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-6 mb-8">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
-              {effectiveRole} Editorial Console
-            </p>
-            <h1 className="font-display text-3xl font-semibold text-[#0B1528]">
+    <div className="flex-1 flex flex-col bg-[#F5F7FA] min-w-0 overflow-x-hidden">
+      <div className="flex-1 mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 min-w-0">
+        {/* Executive Command Header */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200/90 pb-5 mb-6">
+          <div className="space-y-1.5 min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[11px] font-mono font-bold uppercase tracking-[0.14em] text-blue-700">
+                {effectiveRole} Editorial Console
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[10.5px] font-semibold text-emerald-700">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                Production Environment
+              </span>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-[10.5px] font-semibold text-blue-700">
+                <ShieldCheck className="h-3 w-3 text-blue-600" />
+                Firestore Rules Enforced
+              </span>
+            </div>
+            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0B1528]">
               EIHOUSE INDIA Administration
             </h1>
           </div>
-          <div className="flex items-center gap-3">
-            <Button variant="outline" size="sm" onClick={() => void loadAllAdminData()}>
-              <RefreshCw className="h-4 w-4" />
+
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen(true)}
+              className="lg:hidden inline-flex items-center gap-1.5 h-9 px-3 rounded-lg text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 shadow-xs cursor-pointer"
+            >
+              <Menu className="h-4 w-4 text-slate-600" />
+              <span>Sections</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setCommandPaletteOpen(true);
+                setCommandQuery('');
+                setCommandSelectedIdx(0);
+              }}
+              className="inline-flex items-center gap-2 h-9 px-3 rounded-lg text-xs font-medium text-slate-600 bg-white border border-slate-200 hover:border-slate-300 hover:text-slate-900 shadow-xs transition-colors cursor-pointer"
+            >
+              <Command className="h-3.5 w-3.5 text-slate-400" />
+              <span>Quick Jump</span>
+              <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono text-[10px] font-semibold text-slate-600">
+                Ctrl+K
+              </kbd>
+            </button>
+
+            <Button variant="outline" size="sm" onClick={() => void loadAllAdminData()} className="h-9 bg-white">
+              <RefreshCw className="h-3.5 w-3.5" />
               <span>Refresh</span>
             </Button>
-            <Button asChild variant="primary" size="sm">
-              <Link href="/dashboard/editor">Write & Publish Article</Link>
+            <Button asChild variant="primary" size="sm" className="h-9 bg-[#0B1528] hover:bg-[#172847]">
+              <Link href="/dashboard/editor">
+                <Plus className="h-3.5 w-3.5" />
+                <span>Write &amp; Publish Article</span>
+              </Link>
             </Button>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          {/* Sidebar */}
-          <aside className="lg:col-span-3">
-            <nav className="rounded-lg border border-slate-200 bg-white p-2 space-y-1">
-              {navItems
-                .filter((item) => !item.adminOnly || isAdmin)
-                .map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => {
-                      if (item.id === 'mail') { router.push('/admin/mail'); return; }
-                      if (item.id === 'credentials') { router.push('/admin/credentials'); return; }
-                      setSection(item.id);
-                    }}
-                    className={`w-full text-left px-3 py-2 rounded-md text-sm font-medium transition-colors cursor-pointer ${
-                      section === item.id
-                        ? 'bg-[#0B1528] text-white'
-                        : 'text-slate-700 hover:bg-slate-100'
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                ))}
+        {/* Mobile/Tablet Slide-Over Navigation Drawer */}
+        {mobileNavOpen && (
+          <div className="fixed inset-0 z-50 lg:hidden flex">
+            <div
+              className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs"
+              onClick={() => setMobileNavOpen(false)}
+            />
+            <div className="relative z-10 w-72 max-w-[85vw] bg-white h-full border-r border-slate-200 p-4 overflow-y-auto shadow-xl flex flex-col">
+              <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
+                <span className="font-mono text-xs font-bold uppercase tracking-wider text-slate-900">
+                  Admin Navigation
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setMobileNavOpen(false)}
+                  className="h-7 w-7 rounded-md flex items-center justify-center text-slate-500 hover:bg-slate-100 cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              {renderSidebarNav()}
+            </div>
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Sticky Categorized Executive Sidebar (Desktop) */}
+          <aside className="hidden lg:block lg:col-span-3 lg:sticky lg:top-16">
+            <nav className="rounded-2xl border border-slate-200/90 bg-white p-3 shadow-[0_1px_3px_rgba(15,23,42,0.03)] max-h-[calc(100vh-5.5rem)] overflow-y-auto">
+              {renderSidebarNav()}
             </nav>
           </aside>
 
           {/* Main Admin Viewport */}
-          <div className="lg:col-span-9 space-y-6">
+          <div className="lg:col-span-9 space-y-6 min-w-0">
             {loadingData && !stats && posts.length === 0 ? (
               <div className="space-y-4">
                 <Skeleton className="h-10 w-48" />
@@ -1356,67 +1717,192 @@ export default function AdminPanelPage() {
             ) : (
               <>
                 {section === 'dashboard' && (
-                  <div className="space-y-8">
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                      <div className="rounded-lg border border-slate-200 bg-white p-5">
-                        <p className="text-xs text-slate-500">Total Users</p>
-                        <p className="mt-1 font-mono text-2xl font-semibold tabular-nums">
-                          {stats?.totalUsers ?? 0}
-                        </p>
-                      </div>
-                      <div className="rounded-lg border border-slate-200 bg-white p-5">
-                        <p className="text-xs text-slate-500">Total Articles</p>
-                        <p className="mt-1 font-mono text-2xl font-semibold tabular-nums">
-                          {stats?.totalArticles ?? posts.length}
-                        </p>
-                      </div>
-                      <div className="rounded-lg border border-slate-200 bg-white p-5">
-                        <p className="text-xs text-slate-500">Published Articles</p>
-                        <p className="mt-1 font-mono text-2xl font-semibold text-emerald-700 tabular-nums">
-                          {stats?.publishedArticles ?? publishedPosts.length}
-                        </p>
-                      </div>
-                      <div className="rounded-lg border border-slate-200 bg-white p-5">
-                        <p className="text-xs text-slate-500">Pending Review</p>
-                        <p className="mt-1 font-mono text-2xl font-semibold text-amber-700 tabular-nums">
-                          {stats?.pendingArticles ?? pendingPosts.length}
-                        </p>
-                      </div>
-                      <div className="rounded-lg border border-slate-200 bg-white p-5">
-                        <p className="text-xs text-slate-500">Rejected Articles</p>
-                        <p className="mt-1 font-mono text-2xl font-semibold text-red-700 tabular-nums">
-                          {stats?.rejectedArticles ?? rejectedPosts.length}
-                        </p>
-                      </div>
-                      <div className="rounded-lg border border-slate-200 bg-white p-5">
-                        <p className="text-xs text-slate-500">Total Comments</p>
-                        <p className="mt-1 font-mono text-2xl font-semibold tabular-nums">
-                          {stats?.totalComments ?? comments.length}
-                        </p>
-                      </div>
-
-                      {/* Quick link to live analytics */}
+                  <div className="space-y-7">
+                    {/* Next-Gen Interactive KPI Telemetry Grid */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
                       <button
                         type="button"
-                        onClick={() => setSection('analytics')}
-                        className="rounded-lg border border-slate-200 bg-gradient-to-r from-slate-50 to-white p-5 text-left hover:border-slate-300 transition-all group col-span-2 sm:col-span-3 flex items-center justify-between"
+                        onClick={() => setSection(isAdmin ? 'users' : 'analytics')}
+                        className="group text-left rounded-xl border border-slate-200/90 border-t-2 border-t-slate-800 bg-white p-4 hover:border-slate-300 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all cursor-pointer"
                       >
-                        <div className="space-y-1">
-                          <div className="flex items-center gap-2 text-xs font-semibold text-[#172D4D]">
-                            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                            <span>Live User Traffic Telemetry</span>
-                          </div>
-                          <p className="font-display text-base font-bold text-[#0B1528]">
-                            View 24h, 30-Day &amp; 3-Month Visitor Analytics →
-                          </p>
-                          <p className="text-xs text-slate-500">
-                            See how many unique users are arriving, top pages viewed, and device distributions.
-                          </p>
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-semibold text-slate-500">Total Users</span>
+                          <span className="h-7 w-7 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
+                            <Users className="h-3.5 w-3.5" />
+                          </span>
                         </div>
-                        <div className="h-10 w-10 rounded-xl bg-[#172D4D] text-white flex items-center justify-center group-hover:scale-105 transition-transform shrink-0">
-                          <ArrowRight className="h-5 w-5" />
+                        <p className="mt-2 font-mono text-2xl font-bold text-slate-900 tabular-nums">
+                          {stats?.totalUsers ?? 0}
+                        </p>
+                        <div className="mt-2 flex items-center justify-between text-[11px]">
+                          <span className="text-slate-400">Active Directory</span>
+                          <span className="font-semibold text-blue-600 opacity-80 group-hover:opacity-100">
+                            Manage &rarr;
+                          </span>
                         </div>
                       </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setSection('all-articles')}
+                        className="group text-left rounded-xl border border-slate-200/90 border-t-2 border-t-blue-600 bg-white p-4 hover:border-blue-300 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all cursor-pointer"
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-semibold text-slate-500">Total Articles</span>
+                          <span className="h-7 w-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+                            <Files className="h-3.5 w-3.5" />
+                          </span>
+                        </div>
+                        <p className="mt-2 font-mono text-2xl font-bold text-slate-900 tabular-nums">
+                          {stats?.totalArticles ?? posts.length}
+                        </p>
+                        <div className="mt-2 flex items-center justify-between text-[11px]">
+                          <span className="text-slate-400">Editorial Corpus</span>
+                          <span className="font-semibold text-blue-600 opacity-80 group-hover:opacity-100">
+                            Browse All &rarr;
+                          </span>
+                        </div>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setSection('published')}
+                        className="group text-left rounded-xl border border-slate-200/90 border-t-2 border-t-emerald-500 bg-white p-4 hover:border-emerald-300 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all cursor-pointer"
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-semibold text-slate-500">Published Articles</span>
+                          <span className="h-7 w-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                          </span>
+                        </div>
+                        <p className="mt-2 font-mono text-2xl font-bold text-emerald-700 tabular-nums">
+                          {stats?.publishedArticles ?? publishedPosts.length}
+                        </p>
+                        <div className="mt-2 flex items-center justify-between text-[11px]">
+                          <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200">
+                            {publishedRatio}% Live Ratio
+                          </span>
+                          <span className="font-semibold text-emerald-700 opacity-80 group-hover:opacity-100">
+                            View Live &rarr;
+                          </span>
+                        </div>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setSection('pending')}
+                        className="group text-left rounded-xl border border-slate-200/90 border-t-2 border-t-amber-500 bg-white p-4 hover:border-amber-300 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all cursor-pointer"
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-semibold text-slate-500">Pending Review</span>
+                          <span className="h-7 w-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+                            <Clock className="h-3.5 w-3.5" />
+                          </span>
+                        </div>
+                        <p className="mt-2 font-mono text-2xl font-bold text-amber-700 tabular-nums">
+                          {pendingCount}
+                        </p>
+                        <div className="mt-2 flex items-center justify-between text-[11px]">
+                          <span
+                            className={`inline-flex items-center px-1.5 py-0.5 rounded font-semibold border ${
+                              pendingCount > 0
+                                ? 'bg-amber-50 text-amber-800 border-amber-200'
+                                : 'bg-slate-50 text-slate-500 border-slate-200'
+                            }`}
+                          >
+                            {pendingCount > 0 ? 'Action Needed' : 'Queue Clear'}
+                          </span>
+                          <span className="font-semibold text-amber-700 opacity-80 group-hover:opacity-100">
+                            Review &rarr;
+                          </span>
+                        </div>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setSection('rejected')}
+                        className="group text-left rounded-xl border border-slate-200/90 border-t-2 border-t-red-500 bg-white p-4 hover:border-red-300 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all cursor-pointer"
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-semibold text-slate-500">Rejected Articles</span>
+                          <span className="h-7 w-7 rounded-lg bg-red-50 text-red-600 flex items-center justify-center">
+                            <XCircle className="h-3.5 w-3.5" />
+                          </span>
+                        </div>
+                        <p className="mt-2 font-mono text-2xl font-bold text-red-700 tabular-nums">
+                          {stats?.rejectedArticles ?? rejectedPosts.length}
+                        </p>
+                        <div className="mt-2 flex items-center justify-between text-[11px]">
+                          <span className="text-slate-400">Needs Revision</span>
+                          <span className="font-semibold text-red-600 opacity-80 group-hover:opacity-100">
+                            Inspect &rarr;
+                          </span>
+                        </div>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setSection('comments')}
+                        className="group text-left rounded-xl border border-slate-200/90 border-t-2 border-t-indigo-500 bg-white p-4 hover:border-indigo-300 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all cursor-pointer"
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-semibold text-slate-500">Total Comments</span>
+                          <span className="h-7 w-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                            <MessageSquare className="h-3.5 w-3.5" />
+                          </span>
+                        </div>
+                        <p className="mt-2 font-mono text-2xl font-bold text-slate-900 tabular-nums">
+                          {stats?.totalComments ?? comments.length}
+                        </p>
+                        <div className="mt-2 flex items-center justify-between text-[11px]">
+                          <span className="text-slate-400">Community Discussion</span>
+                          <span className="font-semibold text-indigo-600 opacity-80 group-hover:opacity-100">
+                            Moderate &rarr;
+                          </span>
+                        </div>
+                      </button>
+
+                      {/* Sleek Dark-Accented Interactive Live User Traffic Telemetry Card */}
+                      <div className="sm:col-span-2 xl:col-span-3 rounded-2xl bg-[#090E1A] border border-slate-800 p-5 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+                        <div className="space-y-1.5 min-w-0">
+                          <div className="flex items-center gap-2 text-xs font-semibold text-emerald-400">
+                            <span className="relative flex h-2 w-2">
+                              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
+                            </span>
+                            <span className="uppercase tracking-wider font-mono text-[11px]">
+                              Live User Traffic Telemetry
+                            </span>
+                          </div>
+                          <p className="font-display text-lg font-bold text-white">
+                            Visitor Telemetry, Page Engagement &amp; Device Intelligence
+                          </p>
+                          <p className="text-xs text-slate-400">
+                            Jump directly into real-time traffic views across rolling time windows.
+                          </p>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2 shrink-0">
+                          {(['24H', '30D', '3M'] as const).map((windowLabel) => (
+                            <button
+                              key={windowLabel}
+                              type="button"
+                              onClick={() => setSection('analytics')}
+                              className="h-8 px-3 rounded-lg bg-slate-800/90 hover:bg-blue-600 text-xs font-mono font-bold text-slate-200 hover:text-white border border-slate-700 hover:border-blue-500 transition-colors cursor-pointer"
+                            >
+                              {windowLabel}
+                            </button>
+                          ))}
+                          <button
+                            type="button"
+                            onClick={() => setSection('analytics')}
+                            className="h-8 px-3.5 rounded-lg bg-white text-[#090E1A] hover:bg-slate-100 text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                          >
+                            <span>Open Analytics</span>
+                            <ArrowRight className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </div>
                     </div>
 
                     {/* Security & Mail Health Status Widget */}
@@ -1500,21 +1986,71 @@ export default function AdminPanelPage() {
                         </div>
 
                         {isAdmin && (
-                          <div className="pt-4 border-t border-slate-100">
-                            <div className="flex items-center justify-between mb-2.5">
-                              <p className="text-xs font-bold uppercase tracking-wider text-slate-600">
-                                Recent Admin Security Audit Logs
-                              </p>
-                              <span className="text-[10.5px] text-slate-400 font-mono bg-slate-100 px-2 py-0.5 rounded">
-                                firestore://adminAuditLogs
-                              </span>
+                          <div className="pt-4 border-t border-slate-100 space-y-3">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <div className="flex items-center gap-2">
+                                <p className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                                  Recent Admin Security Audit Logs
+                                </p>
+                                <span className="text-[10.5px] text-slate-400 font-mono bg-slate-100 px-2 py-0.5 rounded">
+                                  firestore://adminAuditLogs
+                                </span>
+                              </div>
+                              <div className="relative w-full sm:w-56">
+                                <Search className="absolute left-2.5 top-2 h-3.5 w-3.5 text-slate-400 pointer-events-none" />
+                                <input
+                                  type="text"
+                                  value={auditSearchQuery}
+                                  onChange={(e) => setAuditSearchQuery(e.target.value)}
+                                  placeholder="Search target or actor…"
+                                  className="w-full h-7 pl-8 pr-7 rounded-lg bg-slate-100 text-xs text-slate-800 placeholder-slate-400 outline-none focus:bg-white focus:ring-2 focus:ring-blue-500/20 border border-slate-200"
+                                />
+                                {auditSearchQuery && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setAuditSearchQuery('')}
+                                    className="absolute right-2 top-1.5 text-slate-400 hover:text-slate-700 cursor-pointer"
+                                  >
+                                    <X className="h-3.5 w-3.5" />
+                                  </button>
+                                )}
+                              </div>
                             </div>
-                            {recentSecurityAudits.length === 0 ? (
+
+                            {/* Interactive Audit Filter Chips */}
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              {([
+                                { id: 'ALL', label: 'All Events' },
+                                { id: 'MAIL', label: 'Mail Dispatch' },
+                                { id: 'SUPPRESSIONS', label: 'Suppressions' },
+                                { id: 'MODERATION_ROLES', label: 'Moderation & Roles' },
+                              ] as const).map((chip) => {
+                                const active = auditFilterCategory === chip.id;
+                                return (
+                                  <button
+                                    key={chip.id}
+                                    type="button"
+                                    onClick={() => setAuditFilterCategory(chip.id)}
+                                    className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
+                                      active
+                                        ? 'bg-[#0B1528] text-white border-[#0B1528]'
+                                        : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                                    }`}
+                                  >
+                                    {chip.label}
+                                  </button>
+                                );
+                              })}
+                            </div>
+
+                            {filteredSecurityAudits.length === 0 ? (
                               <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-4 py-4 text-xs text-slate-500">
-                                No security audit events recorded yet. Admin mail dispatches, suppression edits, role updates, and credential actions appear here automatically.
+                                {recentSecurityAudits.length === 0
+                                  ? 'No security audit events recorded yet. Admin mail dispatches, suppression edits, role updates, and credential actions appear here automatically.'
+                                  : 'No security audit logs match the selected filter or search query.'}
                               </div>
                             ) : (
-                              <div className="overflow-hidden rounded-xl border border-slate-200">
+                              <div className="overflow-x-auto rounded-xl border border-slate-200">
                                 <table className="w-full text-left text-xs">
                                   <thead className="bg-slate-50 text-[10.5px] uppercase tracking-wider text-slate-500 font-semibold border-b border-slate-200">
                                     <tr>
@@ -1525,7 +2061,7 @@ export default function AdminPanelPage() {
                                     </tr>
                                   </thead>
                                   <tbody className="divide-y divide-slate-100 bg-white">
-                                    {recentSecurityAudits.map((audit) => (
+                                    {filteredSecurityAudits.map((audit) => (
                                       <tr key={audit.id} className="hover:bg-slate-50/70">
                                         <td className="px-3.5 py-2.5 whitespace-nowrap">
                                           <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-900 text-white">
@@ -1553,17 +2089,69 @@ export default function AdminPanelPage() {
                     </div>
 
                     <div className="space-y-3">
-                      <h2 className="font-display text-xl font-semibold text-[#0B1528]">
-                        Recent Submissions Queue
-                      </h2>
+                      <div className="flex items-center justify-between gap-2">
+                        <h2 className="font-display text-xl font-semibold text-[#0B1528]">
+                          Recent Submissions Queue
+                        </h2>
+                        <button
+                          type="button"
+                          onClick={() => setSection('pending')}
+                          className="text-xs font-semibold text-blue-600 hover:underline cursor-pointer"
+                        >
+                          View All Pending &rarr;
+                        </button>
+                      </div>
                       {renderPostsTable(stats?.recentSubmissions || pendingPosts.slice(0, 5))}
                     </div>
 
                     <div className="space-y-3">
-                      <h2 className="font-display text-xl font-semibold text-[#0B1528]">
-                        Popular Published Articles
-                      </h2>
-                      {renderPostsTable(stats?.popularArticles || publishedPosts.slice(0, 5))}
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <h2 className="font-display text-xl font-semibold text-[#0B1528]">
+                          Popular Published Articles
+                        </h2>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <div className="relative w-full sm:w-56">
+                            <Search className="absolute left-2.5 top-2 h-3.5 w-3.5 text-slate-400 pointer-events-none" />
+                            <input
+                              type="text"
+                              value={popularSearchQuery}
+                              onChange={(e) => setPopularSearchQuery(e.target.value)}
+                              placeholder="Search title or author…"
+                              className="w-full h-8 pl-8 pr-7 rounded-lg bg-white text-xs text-slate-800 placeholder-slate-400 outline-none focus:ring-2 focus:ring-blue-500/20 border border-slate-200"
+                            />
+                            {popularSearchQuery && (
+                              <button
+                                type="button"
+                                onClick={() => setPopularSearchQuery('')}
+                                className="absolute right-2 top-2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                              >
+                                <X className="h-3.5 w-3.5" />
+                              </button>
+                            )}
+                          </div>
+                          <div className="inline-flex items-center gap-1 bg-white border border-slate-200 rounded-lg p-0.5">
+                            {([
+                              { id: 'ALL', label: 'All' },
+                              { id: 'FEATURED', label: 'Featured' },
+                              { id: 'STANDARD', label: 'Standard' },
+                            ] as const).map((chip) => (
+                              <button
+                                key={chip.id}
+                                type="button"
+                                onClick={() => setPopularFilterMode(chip.id)}
+                                className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
+                                  popularFilterMode === chip.id
+                                    ? 'bg-[#0B1528] text-white'
+                                    : 'text-slate-600 hover:bg-slate-100'
+                                }`}
+                              >
+                                {chip.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                      {renderPostsTable(filteredPopularArticles)}
                     </div>
                   </div>
                 )}
@@ -5321,6 +5909,101 @@ export default function AdminPanelPage() {
               </Button>
             </DialogFooter>
           </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Ctrl+K Quick-Jump Command Palette */}
+      <Dialog open={commandPaletteOpen} onOpenChange={setCommandPaletteOpen}>
+        <DialogContent className="max-w-lg p-0 gap-0 overflow-hidden rounded-2xl border border-slate-200 shadow-2xl">
+          <DialogHeader className="sr-only">
+            <DialogTitle>Admin Quick Jump Command Palette</DialogTitle>
+            <DialogDescription>
+              Search and jump instantly to any admin section or action.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex items-center gap-2.5 px-4 py-3 border-b border-slate-100 bg-white">
+            <Search className="h-4 w-4 text-slate-400 shrink-0" />
+            <input
+              autoFocus
+              type="text"
+              value={commandQuery}
+              onChange={(e) => {
+                setCommandQuery(e.target.value);
+                setCommandSelectedIdx(0);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'ArrowDown') {
+                  e.preventDefault();
+                  setCommandSelectedIdx((prev) =>
+                    commandActions.length > 0 ? (prev + 1) % commandActions.length : 0
+                  );
+                } else if (e.key === 'ArrowUp') {
+                  e.preventDefault();
+                  setCommandSelectedIdx((prev) =>
+                    commandActions.length > 0
+                      ? (prev - 1 + commandActions.length) % commandActions.length
+                      : 0
+                  );
+                } else if (e.key === 'Enter') {
+                  e.preventDefault();
+                  const selected = commandActions[commandSelectedIdx];
+                  if (selected) {
+                    setCommandPaletteOpen(false);
+                    selected.run();
+                  }
+                }
+              }}
+              placeholder="Jump to tab, Mail Suite, Credentials, or Write Article…"
+              className="flex-1 text-sm text-slate-900 placeholder-slate-400 outline-none bg-transparent"
+            />
+            <kbd className="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono text-[10px] text-slate-500">
+              ESC
+            </kbd>
+          </div>
+          <div className="max-h-80 overflow-y-auto p-2 space-y-1 bg-slate-50/50">
+            {commandActions.length === 0 ? (
+              <p className="py-8 text-center text-xs text-slate-500">
+                No matching admin commands or tabs.
+              </p>
+            ) : (
+              commandActions.map((item, idx) => {
+                const Icon = item.icon;
+                const active = idx === commandSelectedIdx;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onMouseEnter={() => setCommandSelectedIdx(idx)}
+                    onClick={() => {
+                      setCommandPaletteOpen(false);
+                      item.run();
+                    }}
+                    className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg text-left transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-[#0B1528] text-white'
+                        : 'text-slate-700 hover:bg-slate-100'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-blue-400' : 'text-slate-400'}`} />
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold truncate">{item.label}</p>
+                        <p className={`text-[10px] truncate ${active ? 'text-slate-300' : 'text-slate-400'}`}>
+                          {item.group}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className={`font-mono text-[10px] ${active ? 'text-slate-300' : 'text-slate-400'}`}>
+                        {item.hint}
+                      </span>
+                      {active && <CornerDownLeft className="h-3.5 w-3.5 text-blue-300" />}
+                    </div>
+                  </button>
+                );
+              })
+            )}
+          </div>
         </DialogContent>
       </Dialog>
     </div>
