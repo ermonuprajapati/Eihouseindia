@@ -90,7 +90,7 @@ export async function POST(request: Request) {
     const eventData = (payload.data || payload) as Record<string, unknown>;
     const resendEmailId = String(eventData.email_id || eventData.id || '').trim();
 
-    // Handle outbound email events (delivered, opened, bounced, complained, clicked, sent)
+    // Handle outbound email events (delivered, opened, bounced, complained, suppressed, clicked, sent)
     if (eventType !== 'email.received') {
       const deliveryStatus = eventType.replace('email.', '');
       const now = new Date().toISOString();
@@ -104,7 +104,11 @@ export async function POST(request: Request) {
         (typeof eventData.reason === 'string' && eventData.reason.trim()) ||
         (typeof bounceObj?.subType === 'string' && bounceObj.subType.trim()) ||
         '';
-      const bounceReason = rawBounceReason ? rawBounceReason.slice(0, 500) : undefined;
+      const bounceReason = rawBounceReason
+        ? rawBounceReason.slice(0, 500)
+        : eventType === 'email.suppressed'
+          ? 'Suppressed by Resend provider suppression list'
+          : undefined;
 
       if (resendEmailId) {
         try {
@@ -153,13 +157,23 @@ export async function POST(request: Request) {
         }
       }
 
-      if (eventType === 'email.bounced' || eventType === 'email.complained') {
-        const reason = eventType === 'email.bounced' ? 'bounced' : 'complained';
+      if (
+        eventType === 'email.bounced' ||
+        eventType === 'email.complained' ||
+        eventType === 'email.suppressed'
+      ) {
+        const suppressionType = eventType === 'email.complained' ? 'complained' : 'bounced';
+        const resolvedReason =
+          bounceReason ||
+          (eventType === 'email.suppressed'
+            ? 'Suppressed by Resend provider suppression list'
+            : 'Hard bounce');
         for (const recipient of discoveredRecipients) {
-          await recordEmailSuppression(recipient, reason, {
+          await recordEmailSuppression(recipient, suppressionType, {
+            reason: resolvedReason,
+            bounceMessage: resolvedReason,
             resendId: resendEmailId || undefined,
             eventType,
-            ...(bounceReason ? { bounceMessage: bounceReason } : {}),
             ...(bounceObj ? { bounce: bounceObj } : {}),
           });
         }

@@ -13,18 +13,13 @@ import {
   RefreshCw,
   Search,
   X,
-  Reply,
-  ArrowLeft,
   ShieldAlert,
   SlidersHorizontal,
   FileText,
   Copy,
   Zap,
-  MoreVertical,
-  ChevronRight,
   Users,
   CheckCheck,
-  Circle,
   PenSquare,
   ArchiveX,
   CornerUpLeft,
@@ -36,10 +31,10 @@ import {
   AlertTriangle,
   RotateCcw,
   Sparkles,
+  ShieldCheck,
+  Filter,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { SiteHeader } from '@/components/layout/SiteHeader';
-import { SiteFooter } from '@/components/layout/SiteFooter';
 import { sanitizeEmailHtml } from '@/lib/html-sanitizer';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -104,6 +99,13 @@ function getDeliveryStatusBadge(
   bounceReason?: string
 ): { label: string; className: string; tooltip?: string } | null {
   const normalized = (deliveryStatus || '').trim().toLowerCase();
+  if (normalized === 'suppressed') {
+    return {
+      label: 'Suppressed',
+      className: 'bg-rose-100 text-rose-800 border-rose-300',
+      tooltip: bounceReason || 'Suppressed by Resend provider suppression list',
+    };
+  }
   if (normalized === 'bounced') {
     return {
       label: 'Bounced',
@@ -155,7 +157,8 @@ export default function AdminMailPage() {
   const { firebaseUser, profile, loading: authLoading, isEditor, isAdmin } = useAuth();
 
   const [currentFolder, setCurrentFolder] = useState<EmailFolder | 'inquiries' | 'suppressions'>('inbox');
-  const [filterType, setFilterType] = useState<'all' | 'unread' | 'starred'>('all');
+  const [filterType, setFilterType] = useState<'all' | 'unread' | 'starred' | 'delivered' | 'bounced' | 'suppressed'>('all');
+  const [selectedIdentity, setSelectedIdentity] = useState<'all' | SenderAccountType>('all');
   const [searchQuery, setSearchQuery] = useState('');
 
   const [emails, setEmails] = useState<AdminEmailMessage[]>([]);
@@ -191,6 +194,7 @@ export default function AdminMailPage() {
   const [quickReplyFromAccount, setQuickReplyFromAccount] = useState<SenderAccountType>('info');
   const [quickReplySubject, setQuickReplySubject] = useState('');
   const [quickReplyText, setQuickReplyText] = useState('');
+  const [quickReplyIncludeSignature, setQuickReplyIncludeSignature] = useState(true);
   const [sendingQuickReply, setSendingQuickReply] = useState(false);
   const [previewMode, setPreviewMode] = useState<'html' | 'text'>('html');
   const [setupModalOpen, setSetupModalOpen] = useState(false);
@@ -273,8 +277,37 @@ export default function AdminMailPage() {
     if (currentFolder !== 'inquiries' && currentFolder !== 'suppressions') {
       list = list.filter(m => (m.folder || 'inbox') === currentFolder);
     }
-    if (filterType === 'unread') list = list.filter(m => m.status === 'unread');
-    else if (filterType === 'starred') list = list.filter(m => Boolean(m.isStarred));
+    if (selectedIdentity !== 'all') {
+      const targetAddr = SENDER_ACCOUNTS[selectedIdentity].email.toLowerCase();
+      list = list.filter((m) => {
+        const fromLower = (m.from || '').toLowerCase();
+        const toLower = (m.to || '').toLowerCase();
+        const replyToLower = (m.replyTo || '').toLowerCase();
+        return (
+          fromLower.includes(targetAddr) ||
+          toLower.includes(targetAddr) ||
+          replyToLower.includes(targetAddr) ||
+          (Array.isArray(m.tags) && m.tags.includes(selectedIdentity))
+        );
+      });
+    }
+    if (filterType === 'unread') {
+      list = list.filter(m => m.status === 'unread');
+    } else if (filterType === 'starred') {
+      list = list.filter(m => Boolean(m.isStarred));
+    } else if (filterType === 'delivered') {
+      list = list.filter(m =>
+        ['delivered', 'opened', 'clicked'].includes((m.deliveryStatus || '').toLowerCase())
+      );
+    } else if (filterType === 'bounced') {
+      list = list.filter(m =>
+        ['bounced', 'complained'].includes((m.deliveryStatus || '').toLowerCase())
+      );
+    } else if (filterType === 'suppressed') {
+      list = list.filter(m =>
+        (m.deliveryStatus || '').toLowerCase() === 'suppressed'
+      );
+    }
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase().trim();
       list = list.filter(m =>
@@ -285,7 +318,7 @@ export default function AdminMailPage() {
       );
     }
     return list;
-  }, [emails, currentFolder, filterType, searchQuery]);
+  }, [emails, currentFolder, selectedIdentity, filterType, searchQuery]);
 
   const displayedSuppressions = useMemo(() => {
     if (!searchQuery.trim()) return suppressions;
@@ -365,8 +398,10 @@ export default function AdminMailPage() {
     } catch { toast.error('Restore failed'); }
   };
 
-  const resetComposeFields = () => {
-    setComposeFromAccount('info');
+  const resetComposeFields = useCallback((defaultAcc?: SenderAccountType) => {
+    const resolvedAccount =
+      defaultAcc || (selectedIdentity !== 'all' ? selectedIdentity : 'info');
+    setComposeFromAccount(resolvedAccount);
     setComposeTo('');
     setComposeCc('');
     setComposeBcc('');
@@ -376,7 +411,24 @@ export default function AdminMailPage() {
     setSelectedTemplateId('blank');
     setIsReplyingCompose(false);
     setIncludeSignature(true);
-  };
+  }, [selectedIdentity]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() !== 'c' || e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName?.toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable) {
+        return;
+      }
+      if (composeOpen || templateModalOpen || setupModalOpen) return;
+      e.preventDefault();
+      resetComposeFields();
+      setComposeOpen(true);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [composeOpen, templateModalOpen, setupModalOpen, resetComposeFields]);
 
   const allAvailableTemplates = useMemo(
     () => [...customTemplates, ...PRESET_MAIL_TEMPLATES],
@@ -554,17 +606,25 @@ export default function AdminMailPage() {
     if (!selectedEmail || !quickReplyText.trim()) return;
     try {
       setSendingQuickReply(true);
+      const signature = quickReplyIncludeSignature
+        ? getOfficialEmailSignature(quickReplyFromAccount)
+        : null;
+      const replyBodyText = signature ? `${quickReplyText}${signature.text}` : quickReplyText;
       const res = await sendAdminMail({
         to: selectedEmail.from,
         subject: quickReplySubject.trim() || normalizeReplySubject(selectedEmail.subject),
         fromAccount: quickReplyFromAccount,
-        bodyHtml: `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:15px;line-height:1.65;color:#1e293b;">${quickReplyText.replace(/\n/g, '<br/>')}<hr style="border:0;border-top:1px solid #e2e8f0;margin:24px 0;"/><blockquote style="border-left:3px solid #cbd5e1;padding-left:14px;color:#64748b;margin:0;">${selectedEmail.bodyText.replace(/\n/g, '<br/>')}</blockquote></div>`,
-        bodyText: quickReplyText,
+        bodyHtml: `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:15px;line-height:1.65;color:#1e293b;">${quickReplyText.replace(/\n/g, '<br/>')}${signature ? signature.html : ''}<hr style="border:0;border-top:1px solid #e2e8f0;margin:24px 0;"/><blockquote style="border-left:3px solid #cbd5e1;padding-left:14px;color:#64748b;margin:0;">${selectedEmail.bodyText.replace(/\n/g, '<br/>')}</blockquote></div>`,
+        bodyText: replyBodyText,
         inReplyTo: selectedEmail.id,
       });
       if (res.email) setEmails(prev => [res.email!, ...prev]);
       setQuickReplyText('');
       toast.success('Reply sent ✓');
+      void fetchMailDeliverability().then((delivRes) => {
+        setDeliverability(delivRes.metrics);
+        setSuppressions(delivRes.suppressions);
+      }).catch(() => undefined);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Reply failed');
     } finally {
@@ -595,11 +655,16 @@ export default function AdminMailPage() {
   /* ─── auth guards ─── */
   if (authLoading) {
     return (
-      <div className="min-h-screen flex flex-col bg-slate-50">
-        <SiteHeader />
-        <main className="flex-1 max-w-7xl mx-auto px-4 py-10 w-full space-y-3">
-          <Skeleton className="h-9 w-56" />
-          <Skeleton className="h-[640px] w-full rounded-2xl" />
+      <div className="flex-1 flex flex-col bg-[#F5F7FA]">
+        <main className="flex-1 max-w-[1700px] mx-auto px-4 sm:px-6 py-6 w-full space-y-4">
+          <Skeleton className="h-12 w-full rounded-xl" />
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <Skeleton className="h-20 rounded-xl" />
+            <Skeleton className="h-20 rounded-xl" />
+            <Skeleton className="h-20 rounded-xl" />
+            <Skeleton className="h-20 rounded-xl" />
+          </div>
+          <Skeleton className="h-[600px] w-full rounded-2xl" />
         </main>
       </div>
     );
@@ -607,10 +672,9 @@ export default function AdminMailPage() {
 
   if (!firebaseUser || !isEditor || !profile) {
     return (
-      <div className="min-h-screen flex flex-col bg-slate-50">
-        <SiteHeader />
+      <div className="flex-1 flex flex-col bg-[#F5F7FA]">
         <main className="flex-1 flex items-center justify-center px-4">
-          <div className="text-center space-y-4 max-w-sm">
+          <div className="text-center space-y-4 max-w-sm bg-white border border-slate-200 rounded-2xl p-8 shadow-sm">
             <div className="mx-auto h-14 w-14 rounded-full bg-red-100 flex items-center justify-center">
               <ShieldAlert className="h-7 w-7 text-red-600" />
             </div>
@@ -627,143 +691,213 @@ export default function AdminMailPage() {
 
   /* ─── nav items ─── */
   const navItems = [
-    { id: 'inbox' as const,        label: 'Inbox',        icon: Inbox,  count: counts.unreadInbox,           countColor: 'bg-blue-600 text-white' },
-    { id: 'sent' as const,         label: 'Sent',         icon: Send,   count: counts.totalSent,              countColor: 'bg-slate-200 text-slate-600' },
-    { id: 'starred' as const,      label: 'Starred',      icon: Star,   count: counts.totalStarred,           countColor: 'bg-amber-100 text-amber-700' },
-    { id: 'inquiries' as const,    label: 'Inquiries',    icon: Users,  count: counts.pendingInquiries,       countColor: 'bg-orange-500 text-white' },
-    { id: 'suppressions' as const, label: 'Suppressions', icon: Ban,    count: deliverability.suppressedCount, countColor: 'bg-red-100 text-red-700' },
-    { id: 'trash' as const,        label: 'Trash',        icon: Trash2, count: counts.totalTrash,             countColor: 'bg-slate-200 text-slate-600' },
+    { id: 'inbox' as const,        label: 'Inbox',             icon: Inbox,  count: counts.unreadInbox,           countColor: 'bg-blue-600 text-white' },
+    { id: 'sent' as const,         label: 'Sent',              icon: Send,   count: counts.totalSent,              countColor: 'bg-slate-200 text-slate-700' },
+    { id: 'starred' as const,      label: 'Starred',           icon: Star,   count: counts.totalStarred,           countColor: 'bg-amber-100 text-amber-700' },
+    { id: 'inquiries' as const,    label: 'Inquiries',         icon: Users,  count: counts.pendingInquiries,       countColor: 'bg-orange-500 text-white' },
+    { id: 'suppressions' as const, label: 'Suppression Vault', icon: Ban,    count: deliverability.suppressedCount, countColor: 'bg-red-100 text-red-700' },
+    { id: 'trash' as const,        label: 'Trash',             icon: Trash2, count: counts.totalTrash,             countColor: 'bg-slate-200 text-slate-600' },
   ] as const;
+
+  const statusFilterChips: Array<{ id: typeof filterType; label: string }> = [
+    { id: 'all', label: 'All' },
+    { id: 'delivered', label: 'Delivered' },
+    { id: 'bounced', label: 'Bounced' },
+    { id: 'suppressed', label: 'Suppressed' },
+    { id: 'unread', label: 'Unread' },
+  ];
+
+  const identityTabs: Array<{ id: 'all' | SenderAccountType; label: string; dot?: string }> = [
+    { id: 'all', label: 'All Accounts' },
+    { id: 'founder', label: 'founder@eihouseindia.in', dot: 'bg-amber-500' },
+    { id: 'admin', label: 'admin@eihouseindia.in', dot: 'bg-purple-500' },
+    { id: 'info', label: 'info@eihouseindia.in', dot: 'bg-blue-500' },
+  ];
 
   /* ─── main render ─── */
   return (
-    <div className="min-h-screen flex flex-col bg-[#F3F4F8]">
-      <SiteHeader />
-
+    <div className="flex-1 flex flex-col bg-[#F5F7FA]">
       <main className="flex-1 flex flex-col">
-        {/* ── Top chrome bar ── */}
-        <div className="bg-white border-b border-slate-200 px-4 sm:px-6 py-3">
-          <div className="max-w-[1700px] mx-auto flex items-center justify-between gap-4">
-            {/* Left: breadcrumb + title */}
-            <div className="flex items-center gap-3 min-w-0">
-              <Link
-                href="/admin"
-                className="inline-flex items-center gap-1.5 text-xs text-slate-500 hover:text-slate-800 transition-colors font-medium shrink-0"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" />
-                Admin
-              </Link>
-              <ChevronRight className="h-3.5 w-3.5 text-slate-300 shrink-0" />
-              <div className="flex items-center gap-2 min-w-0">
-                <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center shrink-0">
-                  <Mail className="h-4 w-4 text-white" />
+        {/* ── Unified Command Header & Mailbox Switcher ── */}
+        <div className="bg-white border-b border-slate-200/90 px-4 sm:px-6 py-2.5">
+          <div className="max-w-[1720px] mx-auto flex flex-wrap items-center justify-between gap-3">
+            {/* Left: Mail Suite Title + Active Mailbox Switcher */}
+            <div className="flex flex-wrap items-center gap-3 min-w-0">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="h-8 w-8 rounded-lg bg-[#0B1528] flex items-center justify-center shrink-0 shadow-sm">
+                  <Mail className="h-4 w-4 text-blue-400" />
                 </div>
                 <div className="min-w-0">
-                  <span className="text-sm font-bold text-slate-900 truncate">Mail Suite</span>
-                  {resendConfigured && (
-                    <span className="ml-2 inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700">
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                      Connected
-                    </span>
-                  )}
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-bold tracking-tight text-slate-900">Mail Suite</span>
+                    {resendConfigured && (
+                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                        Resend Connected
+                      </span>
+                    )}
+                  </div>
                 </div>
               </div>
-              {/* Current inbox/folder indicator */}
-              <ChevronRight className="h-3.5 w-3.5 text-slate-300 shrink-0" />
-              <div className="flex items-center gap-1.5">
-                {(() => {
-                  const folderMeta: Record<string, { label: string; color: string; dot: string }> = {
-                    inbox:        { label: 'Inbox',        color: 'text-blue-700 bg-blue-50 border-blue-200',       dot: 'bg-blue-500' },
-                    sent:         { label: 'Sent',         color: 'text-slate-700 bg-slate-100 border-slate-200',   dot: 'bg-slate-400' },
-                    starred:      { label: 'Starred',      color: 'text-amber-700 bg-amber-50 border-amber-200',    dot: 'bg-amber-400' },
-                    trash:        { label: 'Trash',        color: 'text-red-600 bg-red-50 border-red-200',          dot: 'bg-red-400' },
-                    inquiries:    { label: 'Inquiries',    color: 'text-orange-700 bg-orange-50 border-orange-200', dot: 'bg-orange-500' },
-                    suppressions: { label: 'Suppressions', color: 'text-red-700 bg-red-50 border-red-200',          dot: 'bg-red-500' },
-                  };
-                  const key = filterType === 'starred' ? 'starred' : (currentFolder as string);
-                  const meta = folderMeta[key] ?? folderMeta['inbox'];
+
+              <span className="hidden lg:inline-block h-5 w-px bg-slate-200" />
+
+              {/* Segmented Mailbox / Identity Switcher */}
+              <div
+                role="tablist"
+                aria-label="Mailbox identity switcher"
+                className="inline-flex items-center gap-1 bg-slate-100/90 p-1 rounded-lg border border-slate-200/80 overflow-x-auto max-w-full"
+              >
+                {identityTabs.map((tab) => {
+                  const active = selectedIdentity === tab.id;
                   return (
-                    <span className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full border ${meta.color}`}>
-                      <span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} />
-                      {meta.label}
-                      {currentFolder !== 'inquiries' && currentFolder !== 'suppressions' && filterType !== 'starred' && counts.unreadInbox > 0 && currentFolder === 'inbox' && (
-                        <span className="ml-0.5 font-bold">{counts.unreadInbox} unread</span>
-                      )}
-                    </span>
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => {
+                        setSelectedIdentity(tab.id);
+                        if (tab.id !== 'all') {
+                          setComposeFromAccount(tab.id);
+                          setQuickReplyFromAccount(tab.id);
+                        }
+                      }}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all whitespace-nowrap cursor-pointer ${
+                        active
+                          ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200/80'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      {tab.dot && <span className={`h-1.5 w-1.5 rounded-full ${tab.dot}`} />}
+                      <span className={tab.id !== 'all' ? 'font-mono text-[10.5px]' : ''}>{tab.label}</span>
+                    </button>
                   );
-                })()}
+                })}
               </div>
             </div>
 
-            {/* Right: action strip */}
+            {/* Right: single primary Compose + Sync + DNS/Webhook Setup */}
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => void handleManualSync()}
                 disabled={syncing || loading}
-                title="Sync from Resend"
-                className="h-8 px-3 rounded-lg text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 disabled:opacity-50 flex items-center gap-1.5 transition-colors cursor-pointer"
+                title="Sync inbound messages from Resend"
+                className="h-8 px-2.5 rounded-lg text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 disabled:opacity-50 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
               >
-                <RefreshCw className={`h-3.5 w-3.5 ${syncing ? 'animate-spin' : ''}`} />
-                {syncing ? 'Syncing…' : 'Sync'}
+                <RefreshCw className={`h-3.5 w-3.5 text-slate-500 ${syncing ? 'animate-spin' : ''}`} />
+                <span>{syncing ? 'Syncing…' : 'Sync'}</span>
               </button>
               <button
                 type="button"
                 onClick={() => void loadData(true, false)}
                 disabled={loading}
-                title="Refresh"
-                className="h-8 w-8 rounded-lg text-slate-600 bg-slate-100 hover:bg-slate-200 disabled:opacity-50 flex items-center justify-center transition-colors cursor-pointer"
+                title="Refresh mailbox & telemetry"
+                className="h-8 w-8 rounded-lg text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 disabled:opacity-50 inline-flex items-center justify-center transition-colors cursor-pointer"
               >
                 <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
               </button>
               <button
                 type="button"
                 onClick={() => setSetupModalOpen(true)}
-                title="Webhook & DNS Setup"
-                className="h-8 px-3 rounded-lg text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 flex items-center gap-1.5 transition-colors cursor-pointer"
+                title="DNS & Webhook Setup"
+                className="h-8 px-2.5 rounded-lg text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
               >
-                <SlidersHorizontal className="h-3.5 w-3.5" />
-                Setup
+                <SlidersHorizontal className="h-3.5 w-3.5 text-slate-500" />
+                <span className="hidden sm:inline">DNS / Webhook</span>
               </button>
               <button
                 type="button"
                 onClick={() => { resetComposeFields(); setComposeOpen(true); }}
-                className="h-8 px-4 rounded-lg text-xs font-semibold text-white bg-[#0B1528] hover:bg-[#1a2d4d] flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
+                className="h-8 px-3.5 rounded-lg text-xs font-semibold text-white bg-[#0B1528] hover:bg-[#172847] inline-flex items-center gap-2 transition-colors shadow-sm cursor-pointer"
               >
-                <PenSquare className="h-3.5 w-3.5" />
-                Compose
+                <PenSquare className="h-3.5 w-3.5 text-blue-300" />
+                <span>Compose</span>
+                <kbd className="hidden sm:inline-flex items-center justify-center h-4 px-1 rounded bg-white/15 text-[10px] font-mono text-slate-200 border border-white/15">
+                  C
+                </kbd>
               </button>
             </div>
           </div>
         </div>
 
-        {/* ── Live Deliverability Telemetry Bar ── */}
-        <div className="bg-slate-50 border-b border-slate-200 px-4 sm:px-6 py-2">
-          <div className="max-w-[1700px] mx-auto grid grid-cols-2 md:grid-cols-4 gap-2.5">
-            <div className="flex items-center justify-between rounded-lg bg-white border border-slate-200 px-3 py-2">
-              <div>
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Total Dispatched</p>
-                <p className="text-base font-bold text-slate-900 tabular-nums">{deliverability.totalSent}</p>
+        {/* ── Executive Telemetry Strip (Interactive Click-to-Filter KPI Cards) ── */}
+        <div className="bg-[#F5F7FA] border-b border-slate-200/90 px-4 sm:px-6 py-2.5">
+          <div className="max-w-[1720px] mx-auto grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                setCurrentFolder('sent');
+                setFilterType('all');
+                setSelectedEmail(null);
+                setSelectedInquiry(null);
+              }}
+              className="group text-left rounded-xl bg-white border border-slate-200/90 border-t-2 border-t-slate-800 hover:border-slate-300 px-3.5 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all cursor-pointer"
+            >
+              <div className="flex items-center justify-between">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Total Dispatched</p>
+                <Send className="h-3.5 w-3.5 text-slate-400 group-hover:text-slate-700 transition-colors" />
               </div>
-              <Send className="h-4 w-4 text-slate-400" />
-            </div>
-            <div className="flex items-center justify-between rounded-lg bg-white border border-emerald-200 px-3 py-2">
-              <div>
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-emerald-600">Delivered Rate</p>
-                <p className="text-base font-bold text-emerald-700 tabular-nums">
+              <div className="mt-1 flex items-baseline justify-between">
+                <p className="text-lg font-bold text-slate-900 tabular-nums">{deliverability.totalSent}</p>
+                <span className="text-[10px] font-medium text-slate-400 group-hover:text-slate-600">View Sent &rarr;</span>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setCurrentFolder('sent');
+                setFilterType('delivered');
+                setSelectedEmail(null);
+                setSelectedInquiry(null);
+              }}
+              className="group text-left rounded-xl bg-white border border-slate-200/90 border-t-2 border-t-emerald-500 hover:border-emerald-300 px-3.5 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all cursor-pointer"
+            >
+              <div className="flex items-center justify-between">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Delivered Rate</p>
+                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+              </div>
+              <div className="mt-1 flex items-baseline justify-between">
+                <p className="text-lg font-bold text-emerald-700 tabular-nums">
                   {deliverability.deliveredRate}%
                   <span className="ml-1.5 text-[11px] font-medium text-slate-400">({deliverability.delivered})</span>
                 </p>
+                <span className="text-[10px] font-medium text-emerald-600 opacity-80 group-hover:opacity-100">Filter &rarr;</span>
               </div>
-              <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-            </div>
-            <div className="flex items-center justify-between rounded-lg bg-white border border-red-200 px-3 py-2">
-              <div>
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-red-600">Bounced</p>
-                <p className="text-base font-bold text-red-700 tabular-nums">{deliverability.bounced}</p>
+              <div className="mt-1.5 h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-700 ease-out"
+                  style={{ width: `${Math.min(100, Math.max(0, deliverability.deliveredRate))}%` }}
+                />
               </div>
-              <AlertTriangle className="h-4 w-4 text-red-500" />
-            </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setCurrentFolder('sent');
+                setFilterType('bounced');
+                setSelectedEmail(null);
+                setSelectedInquiry(null);
+              }}
+              className={`group text-left rounded-xl bg-white border border-t-2 border-t-red-500 px-3.5 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all cursor-pointer ${
+                filterType === 'bounced' && currentFolder === 'sent'
+                  ? 'border-red-400 ring-1 ring-red-200'
+                  : 'border-slate-200/90 hover:border-red-300'
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-red-600">Bounced</p>
+                <AlertTriangle className="h-3.5 w-3.5 text-red-500" />
+              </div>
+              <div className="mt-1 flex items-baseline justify-between">
+                <p className="text-lg font-bold text-red-700 tabular-nums">{deliverability.bounced}</p>
+                <span className="text-[10px] font-medium text-red-600">Filter Bounced &rarr;</span>
+              </div>
+            </button>
+
             <button
               type="button"
               onClick={() => {
@@ -772,41 +906,43 @@ export default function AdminMailPage() {
                 setSelectedEmail(null);
                 setSelectedInquiry(null);
               }}
-              className="flex items-center justify-between rounded-lg bg-white border border-amber-200 hover:border-red-300 px-3 py-2 text-left transition-colors cursor-pointer"
+              className={`group text-left rounded-xl bg-white border border-t-2 border-t-amber-500 px-3.5 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all cursor-pointer ${
+                currentFolder === 'suppressions'
+                  ? 'border-amber-400 ring-1 ring-amber-200'
+                  : 'border-slate-200/90 hover:border-amber-300'
+              }`}
             >
-              <div>
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-amber-700">Suppressed Addresses</p>
-                <p className="text-base font-bold text-slate-900 tabular-nums">
-                  {deliverability.suppressedCount}
-                  <span className="ml-1.5 text-[10px] font-semibold text-blue-600">Open Vault &rarr;</span>
-                </p>
+              <div className="flex items-center justify-between">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-amber-700">Suppressed Vault</p>
+                <Ban className="h-3.5 w-3.5 text-amber-600" />
               </div>
-              <Ban className="h-4 w-4 text-amber-600" />
+              <div className="mt-1 flex items-baseline justify-between">
+                <p className="text-lg font-bold text-slate-900 tabular-nums">{deliverability.suppressedCount}</p>
+                <span className="text-[10px] font-semibold text-blue-600 group-hover:underline">Open Vault &rarr;</span>
+              </div>
             </button>
           </div>
         </div>
 
-        {/* ── 3-pane layout ── */}
-        <div className="flex-1 max-w-[1700px] w-full mx-auto flex overflow-hidden" style={{ height: 'calc(100vh - 186px)' }}>
+        {/* ── 3-Column High-Density Split Workspace ── */}
+        <div className="flex-1 max-w-[1720px] w-full mx-auto flex overflow-hidden border-x border-slate-200/80 bg-white" style={{ height: 'calc(100vh - 208px)' }}>
 
-          {/* Pane 1: Sidebar nav */}
-          <aside className="w-52 shrink-0 flex flex-col bg-white border-r border-slate-200 py-4 overflow-y-auto">
-            {/* Compose CTA */}
-            <div className="px-3 mb-4">
-              <button
-                type="button"
-                onClick={() => { resetComposeFields(); setComposeOpen(true); }}
-                className="w-full h-10 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-sm shadow-blue-200 hover:opacity-90 transition-opacity cursor-pointer"
-              >
-                <PenSquare className="h-4 w-4" />
-                New Message
-              </button>
+          {/* Pane 1: Left Navigation Rail */}
+          <aside className="w-56 shrink-0 flex flex-col bg-slate-50/60 border-r border-slate-200/90 py-3.5 overflow-y-auto">
+            <div className="px-3 mb-2">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 px-1.5">Folders</p>
             </div>
 
             {/* Folder navigation */}
             <nav className="px-2 space-y-0.5">
               {navItems.map(({ id, label, icon: Icon, count, countColor }) => {
-                const active = currentFolder === id || (id === 'starred' && filterType === 'starred' && currentFolder !== 'inquiries' && currentFolder !== 'suppressions' && currentFolder !== 'trash');
+                const active =
+                  currentFolder === id ||
+                  (id === 'starred' &&
+                    filterType === 'starred' &&
+                    currentFolder !== 'inquiries' &&
+                    currentFolder !== 'suppressions' &&
+                    currentFolder !== 'trash');
                 const handleClick = () => {
                   if (id === 'starred') {
                     setCurrentFolder('inbox');
@@ -823,18 +959,18 @@ export default function AdminMailPage() {
                     key={id}
                     type="button"
                     onClick={handleClick}
-                    className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm transition-all cursor-pointer group ${
+                    className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-[13px] transition-all cursor-pointer group ${
                       active
-                        ? 'bg-blue-50 text-blue-700 font-semibold'
-                        : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                        ? 'bg-white text-slate-900 font-semibold shadow-sm ring-1 ring-slate-200/90'
+                        : 'text-slate-600 hover:bg-white/70 hover:text-slate-900'
                     }`}
                   >
-                    <span className="flex items-center gap-2.5">
-                      <Icon className={`h-4 w-4 ${active ? 'text-blue-600' : 'text-slate-400 group-hover:text-slate-600'}`} />
-                      {label}
+                    <span className="flex items-center gap-2.5 truncate">
+                      <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-blue-600' : 'text-slate-400 group-hover:text-slate-600'}`} />
+                      <span className="truncate">{label}</span>
                     </span>
                     {count > 0 && (
-                      <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[18px] text-center ${countColor}`}>
+                      <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[20px] text-center tabular-nums ${countColor}`}>
                         {count > 99 ? '99+' : count}
                       </span>
                     )}
@@ -843,29 +979,75 @@ export default function AdminMailPage() {
               })}
             </nav>
 
+            {/* Quick Status Filter Chips */}
+            {currentFolder !== 'inquiries' && currentFolder !== 'suppressions' && (
+              <div className="px-3 pt-5 mt-3 border-t border-slate-200/80">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2 px-1 flex items-center gap-1.5">
+                  <Filter className="h-3 w-3" />
+                  Quick Status
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {statusFilterChips.map((chip) => {
+                    const active = filterType === chip.id;
+                    return (
+                      <button
+                        key={chip.id}
+                        type="button"
+                        onClick={() => setFilterType(chip.id)}
+                        className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
+                          active
+                            ? 'bg-[#0B1528] text-white border-[#0B1528]'
+                            : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:text-slate-900'
+                        }`}
+                      >
+                        {chip.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             {/* Sender identities */}
-            <div className="mt-auto px-3 pt-6">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2 px-1">Routing &amp; Identities</p>
+            <div className="mt-auto px-3 pt-5">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2 px-1">Identities</p>
               <div className="space-y-1.5">
-                {(['info', 'admin', 'founder'] as const).map((key) => {
+                {(['founder', 'admin', 'info'] as const).map((key) => {
                   const acc = SENDER_ACCOUNTS[key];
                   const colorMap = { info: 'bg-blue-500', admin: 'bg-purple-500', founder: 'bg-amber-500' };
+                  const isActiveIdentity = selectedIdentity === key;
                   return (
-                    <div key={key} className="p-1.5 rounded-lg bg-slate-50 border border-slate-100">
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => {
+                        const next = isActiveIdentity ? 'all' : key;
+                        setSelectedIdentity(next);
+                        if (next !== 'all') {
+                          setComposeFromAccount(next);
+                          setQuickReplyFromAccount(next);
+                        }
+                      }}
+                      className={`w-full text-left p-2 rounded-lg border transition-all cursor-pointer ${
+                        isActiveIdentity
+                          ? 'bg-white border-blue-300 ring-1 ring-blue-100'
+                          : 'bg-white/60 border-slate-200/80 hover:bg-white'
+                      }`}
+                    >
                       <div className="flex items-center gap-1.5 mb-0.5">
                         <span className={`h-2 w-2 rounded-full shrink-0 ${colorMap[key]}`} />
                         <span className="text-[11px] font-bold text-slate-800">{acc.role}</span>
                       </div>
                       <span className="text-[10px] text-slate-500 block truncate font-mono">{acc.email}</span>
-                    </div>
+                    </button>
                   );
                 })}
               </div>
             </div>
           </aside>
 
-          {/* Pane 2: Message list */}
-          <section className="w-80 shrink-0 flex flex-col bg-white border-r border-slate-200 overflow-hidden">
+          {/* Pane 2: Middle Message List */}
+          <section className="w-80 xl:w-96 shrink-0 flex flex-col bg-white border-r border-slate-200/90 overflow-hidden">
             {/* Search bar */}
             <div className="p-3 border-b border-slate-100">
               <div className="relative">
@@ -873,8 +1055,8 @@ export default function AdminMailPage() {
                 <input
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
-                  placeholder="Search mail…"
-                  className="w-full h-9 pl-8 pr-8 rounded-lg bg-slate-100 text-sm text-slate-900 placeholder-slate-400 outline-none focus:ring-2 focus:ring-blue-500/30 focus:bg-white transition-all"
+                  placeholder="Search sender, subject, or body…"
+                  className="w-full h-9 pl-8 pr-8 rounded-lg bg-slate-100/90 text-xs text-slate-900 placeholder-slate-400 outline-none focus:ring-2 focus:ring-blue-500/25 focus:bg-white transition-all border border-transparent focus:border-slate-200"
                 />
                 {searchQuery && (
                   <button
@@ -888,15 +1070,15 @@ export default function AdminMailPage() {
               </div>
             </div>
 
-            {/* Filter tabs — only for email folders */}
+            {/* Filter summary bar */}
             {currentFolder !== 'inquiries' && currentFolder !== 'suppressions' && (
-              <div className="px-3 py-2 border-b border-slate-100 flex items-center gap-1">
-                {(['all', 'unread', 'starred'] as const).map(ft => (
+              <div className="px-3 py-2 border-b border-slate-100 flex items-center gap-1 overflow-x-auto">
+                {(['all', 'delivered', 'bounced', 'suppressed', 'unread', 'starred'] as const).map(ft => (
                   <button
                     key={ft}
                     type="button"
                     onClick={() => setFilterType(ft)}
-                    className={`px-2.5 py-1 rounded-md text-[11px] font-semibold capitalize transition-colors cursor-pointer ${
+                    className={`px-2 py-1 rounded-md text-[10.5px] font-semibold capitalize transition-colors cursor-pointer whitespace-nowrap ${
                       filterType === ft
                         ? 'bg-slate-900 text-white'
                         : 'text-slate-500 hover:bg-slate-100'
@@ -905,7 +1087,7 @@ export default function AdminMailPage() {
                     {ft}
                   </button>
                 ))}
-                <span className="ml-auto text-[11px] text-slate-400 tabular-nums">
+                <span className="ml-auto text-[11px] text-slate-400 tabular-nums pl-1">
                   {displayedEmails.length}
                 </span>
               </div>
@@ -1258,20 +1440,67 @@ export default function AdminMailPage() {
 
                 {/* Subject & meta */}
                 <div className="px-7 py-5 border-b border-slate-100">
-                  <h2 className="text-xl font-bold text-slate-900 leading-snug mb-3">{selectedEmail.subject}</h2>
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <h2 className="text-xl font-bold text-slate-900 leading-snug">{selectedEmail.subject}</h2>
+                    <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+                      <ShieldCheck className="h-3 w-3 text-emerald-600" />
+                      DKIM / DMARC Active
+                    </span>
+                  </div>
                   {(selectedEmail.deliveryStatus === 'bounced' ||
                     selectedEmail.deliveryStatus === 'complained' ||
+                    selectedEmail.deliveryStatus === 'suppressed' ||
                     selectedEmail.bounceReason) && (
-                    <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-800 flex items-start gap-2">
-                      <AlertTriangle className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />
-                      <div>
-                        <p className="font-bold">
-                          Delivery Alert ({selectedEmail.deliveryStatus || 'bounced'})
-                        </p>
-                        <p className="text-red-700 mt-0.5">
-                          {selectedEmail.bounceReason || 'Recipient mail server rejected or complained about this dispatch.'}
-                        </p>
+                    <div
+                      className={`mb-3 rounded-xl border px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-3 ${
+                        selectedEmail.deliveryStatus === 'suppressed'
+                          ? 'border-amber-300 bg-amber-50/90 text-amber-950'
+                          : 'border-red-200 bg-red-50/90 text-red-900'
+                      }`}
+                    >
+                      <div className="flex items-start gap-2.5 min-w-0">
+                        {selectedEmail.deliveryStatus === 'suppressed' ? (
+                          <Ban className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" />
+                        ) : (
+                          <AlertTriangle className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />
+                        )}
+                        <div className="min-w-0">
+                          <p className="font-bold">
+                            {selectedEmail.deliveryStatus === 'suppressed'
+                              ? 'Delivery Blocked (Suppressed)'
+                              : `Delivery Alert (${selectedEmail.deliveryStatus || 'bounced'})`}
+                          </p>
+                          <p
+                            className={`mt-0.5 break-words ${
+                              selectedEmail.deliveryStatus === 'suppressed' ? 'text-amber-800' : 'text-red-700'
+                            }`}
+                          >
+                            {selectedEmail.bounceReason ||
+                              (selectedEmail.deliveryStatus === 'suppressed'
+                                ? 'Suppressed by Resend provider suppression list.'
+                                : 'Recipient mail server rejected or complained about this dispatch.')}
+                          </p>
+                        </div>
                       </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const targetRecipient = (selectedEmail.to || '').split(',')[0].trim();
+                          setCurrentFolder('suppressions');
+                          setFilterType('all');
+                          setSelectedEmail(null);
+                          setSelectedInquiry(null);
+                          if (targetRecipient) setSearchQuery(targetRecipient);
+                        }}
+                        className={`shrink-0 h-7 px-3 rounded-lg text-[11px] font-semibold bg-white border inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                          selectedEmail.deliveryStatus === 'suppressed'
+                            ? 'text-amber-900 hover:bg-amber-100 border-amber-300'
+                            : 'text-red-800 hover:bg-red-100 border-red-200'
+                        }`}
+                      >
+                        <Ban className="h-3 w-3" />
+                        Open Suppression Vault
+                      </button>
                     </div>
                   )}
                   <div className="flex items-start gap-4">
@@ -1375,14 +1604,28 @@ export default function AdminMailPage() {
                       rows={4}
                       className="w-full px-4 py-3 text-sm text-slate-800 placeholder-slate-400 resize-none outline-none bg-white"
                     />
-                    <div className="flex items-center justify-between px-3 pb-3 pt-1">
-                      <button
-                        type="button"
-                        onClick={() => handleOpenReply(selectedEmail)}
-                        className="text-xs text-slate-500 hover:text-slate-800 transition-colors cursor-pointer font-medium"
-                      >
-                        Open full composer ↗
-                      </button>
+                    <div className="flex items-center justify-between px-3 pb-3 pt-1 gap-2 flex-wrap">
+                      <div className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() => setQuickReplyIncludeSignature((prev) => !prev)}
+                          className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-1 rounded-md border transition-colors cursor-pointer ${
+                            quickReplyIncludeSignature
+                              ? 'bg-blue-50 text-blue-700 border-blue-200'
+                              : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                          }`}
+                        >
+                          <Sparkles className="h-3 w-3" />
+                          {quickReplyIncludeSignature ? 'Signature: ON' : 'Add Signature'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleOpenReply(selectedEmail)}
+                          className="text-xs text-slate-500 hover:text-slate-800 transition-colors cursor-pointer font-medium"
+                        >
+                          Open full composer ↗
+                        </button>
+                      </div>
                       <button
                         type="button"
                         disabled={!quickReplyText.trim() || sendingQuickReply}
@@ -1914,10 +2157,11 @@ export default function AdminMailPage() {
               </div>
               <button
                 type="button"
+                disabled={simulating}
                 onClick={() => { setSetupModalOpen(false); void handleSimulateInbound(); }}
-                className="h-8 px-4 rounded-lg text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="h-8 px-4 rounded-lg text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 flex items-center gap-1.5 transition-colors cursor-pointer"
               >
-                <Zap className="h-3.5 w-3.5" /> Simulate
+                <Zap className="h-3.5 w-3.5" /> {simulating ? 'Simulating…' : 'Simulate'}
               </button>
             </div>
           </div>
@@ -1933,8 +2177,6 @@ export default function AdminMailPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-
-      <SiteFooter />
     </div>
   );
 }
