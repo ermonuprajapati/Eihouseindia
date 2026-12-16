@@ -40,6 +40,14 @@ vi.mock('@/config/firebase-admin', () => ({
 
 import { POST as postAdminWebinar } from '@/app/api/admin/webinar/route';
 import { GET as getPublicWebinar } from '@/app/api/webinar/route';
+import { GET as getPublicWebinars, POST as postAdminWebinars } from '@/app/api/webinars/route';
+import { POST as postWebinarRegister } from '@/app/api/webinars/register/route';
+import { WebinarSymposiumHub } from '@/components/webinar/WebinarSymposiumHub';
+import {
+  DEFAULT_SYMPOSIUM_EVENTS,
+  buildGoogleCalendarUrl,
+  buildIcsContent,
+} from '@/modules/webinar/symposium-catalog';
 
 describe('Webinar Google Form Config & Validator', () => {
   it('accepts only https://docs.google.com/forms/... URLs and rejects unsafe/non-Google URLs', () => {
@@ -338,5 +346,79 @@ describe('WebinarFormSection Component', () => {
     );
     expect(cardLink).toHaveAttribute('target', '_blank');
     expect(cardLink).toHaveAttribute('rel', 'noopener noreferrer');
+  });
+});
+
+describe('Engineering Symposium Catalog, API & Interactive Hub', () => {
+  it('generates valid RFC-5545 .ics and Google Calendar URLs for flagship PCB webinar', () => {
+    const flagship = DEFAULT_SYMPOSIUM_EVENTS[0];
+    expect(flagship.title).toContain('Live PCB Design & Simulation');
+    expect(flagship.featured).toBe(true);
+
+    const ics = buildIcsContent(flagship);
+    expect(ics).toContain('BEGIN:VCALENDAR');
+    expect(ics).toContain('BEGIN:VEVENT');
+    expect(ics).toContain('SUMMARY:Live PCB Design & Simulation');
+    expect(ics).toContain('END:VCALENDAR');
+
+    const gcalUrl = buildGoogleCalendarUrl(flagship);
+    expect(gcalUrl).toContain('https://calendar.google.com/calendar/render?');
+    expect(gcalUrl).toContain('action=TEMPLATE');
+  });
+
+  it('serves GET /api/webinars with Edge cache headers and blocks unauthenticated POST', async () => {
+    mockAdminDb.collection.mockImplementationOnce(() => ({
+      get: vi.fn().mockResolvedValue({ docs: [] }),
+    }) as never);
+
+    const getRes = await getPublicWebinars(new Request('https://eihouseindia.in/api/webinars'));
+    expect(getRes.status).toBe(200);
+    expect(getRes.headers.get('Cache-Control')).toContain('s-maxage=120');
+    const getData = await getRes.json();
+    expect(getData.ok).toBe(true);
+    expect(getData.events.length).toBeGreaterThanOrEqual(4);
+    expect(getData.flagship.featured).toBe(true);
+
+    const postUnauth = await postAdminWebinars(
+      new Request('https://eihouseindia.in/api/webinars', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'upsert', title: 'Unauthorized Workshop' }),
+      })
+    );
+    expect(postUnauth.status).toBe(401);
+  });
+
+  it('rejects malformed email on POST /api/webinars/register with 400', async () => {
+    const res = await postWebinarRegister(
+      new Request('https://eihouseindia.in/api/webinars/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-forwarded-for': '198.51.100.77' },
+        body: JSON.stringify({
+          webinarId: DEFAULT_SYMPOSIUM_EVENTS[0].id,
+          name: 'Test Engineer',
+          email: 'not-an-email',
+          organization: 'IIT Delhi',
+        }),
+      })
+    );
+    expect(res.status).toBe(400);
+  });
+
+  it('renders WebinarSymposiumHub flagship countdown stage, calendar links, and track tabs', () => {
+    const flagship = DEFAULT_SYMPOSIUM_EVENTS[0];
+    render(
+      <WebinarSymposiumHub
+        initialEvents={DEFAULT_SYMPOSIUM_EVENTS}
+        initialFlagship={flagship}
+      />
+    );
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: flagship.title })
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Google Calendar/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Cohort Courses & Bootcamps/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Innovation & R&D Colloquiums/i })).toBeInTheDocument();
   });
 });

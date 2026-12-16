@@ -415,4 +415,62 @@ export interface UserFeedbackItem {
   status?: 'NEW' | 'REVIEWED' | 'RESOLVED';
 }
 
+export type WebinarTrack =
+  | 'live-webinar'
+  | 'course-bootcamp'
+  | 'innovation-research'
+  | 'scheduled-roadmap';
+
+export type WebinarLevel = 'All Levels' | 'Intermediate' | 'Advanced R&D';
+
+export type WebinarStatus = 'upcoming' | 'live' | 'scheduled' | 'completed';
+
+export type WebinarRegistrationMode = 'native' | 'external';
+
+export interface WebinarAgendaItem {
+  time: string;
+  topic: string;
+}
+
+export interface WebinarEvent {
+  id: string;
+  title: string;
+  slug: string;
+  subtitle: string;
+  description: string;
+  track: WebinarTrack;
+  domain: string;
+  level: WebinarLevel;
+  status: WebinarStatus;
+  featured: boolean;
+  startDateISO: string;
+  durationMinutes: number;
+  speakerName: string;
+  speakerRole: string;
+  speakerOrg: string;
+  agenda: WebinarAgendaItem[];
+  outcomes: string[];
+  certificateEligible: boolean;
+  registrationMode: WebinarRegistrationMode;
+  externalRegistrationUrl?: string;
+  seatsTotal: number;
+  seatsRegistered: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface WebinarRegistrationRecord {
+  id: string;
+  webinarId: string;
+  webinarTitle?: string;
+  name: string;
+  email: string;
+  organization: string;
+  role?: string;
+  notes?: string;
+  type?: 'attendee' | 'speaker_proposal';
+  createdAt: string;
+}
+
+
 

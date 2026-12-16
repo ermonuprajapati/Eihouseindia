@@ -61,6 +61,10 @@ const UserTrafficAnalytics = dynamic(
   () => import('@/components/admin/UserTrafficAnalytics').then((m) => m.UserTrafficAnalytics),
   { ssr: false }
 );
+const AdminWebinarsManager = dynamic(
+  () => import('@/components/admin/AdminWebinarsManager').then((m) => m.AdminWebinarsManager),
+  { ssr: false }
+);
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -209,7 +213,8 @@ type AdminSection =
   | 'reports'
   | 'analytics'
   | 'settings'
-  | 'engineering-lab';
+  | 'engineering-lab'
+  | 'webinars';
 
 export default function AdminPanelPage() {
   const router = useRouter();
@@ -589,6 +594,7 @@ export default function AdminPanelPage() {
           { id: 'datasheets', label: 'Datasheet Finder', icon: FileSpreadsheet, count: datasheetsList.length },
           { id: 'products', label: 'Store Products (EI House)', icon: ShoppingBag, count: productsList.length },
           { id: 'suppliers', label: 'Suppliers (Not in Store)', icon: Truck, count: suppliersList.length },
+          { id: 'webinars', label: 'Webinars & Events', icon: Video },
         ],
       },
       {
@@ -3453,6 +3459,10 @@ export default function AdminPanelPage() {
                       </table>
                     </div>
                   </div>
+                )}
+
+                {section === 'webinars' && (
+                  <AdminWebinarsManager onOpenSettingsTab={() => setSection('settings')} />
                 )}
 
                 {section === 'mail' && (

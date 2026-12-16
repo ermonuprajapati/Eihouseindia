@@ -321,5 +321,29 @@ service cloud.firestore {
       allow read: if isAdmin();
       allow write: if false;
     }
+
+    // 16. Engineering Symposium Webinars & Registrations
+    match /webinars/{webinarId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin() && isValidId(webinarId);
+    }
+
+    match /webinarRegistrations/{regId} {
+      allow create: if isValidId(regId)
+        && incoming().webinarId is string
+        && incoming().webinarId.size() >= 2
+        && incoming().webinarId.size() <= 128
+        && incoming().name is string
+        && incoming().name.size() >= 2
+        && incoming().name.size() <= 120
+        && incoming().email is string
+        && incoming().email.size() >= 5
+        && incoming().email.size() <= 160
+        && incoming().organization is string
+        && incoming().organization.size() >= 1
+        && incoming().organization.size() <= 160
+        && incoming().createdAt is string;
+      allow read, update, delete: if isAdmin();
+    }
   }
 }
