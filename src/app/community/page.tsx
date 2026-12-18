@@ -265,11 +265,11 @@ export default async function CommunityPage() {
                   <Image
                     src="/images/ecosystem/integrated-ecosystem.jpg"
                     alt="EI House Integrated Pan-India Engineering Community and Hardware Makers Ecosystem"
-                    width={1200}
-                    height={750}
+                    width={1024}
+                    height={1024}
                     priority
                     sizes="(max-width: 1024px) 100vw, 42vw"
-                    className="aspect-[16/10] w-full object-cover"
+                    className="aspect-square max-h-[420px] mx-auto w-full object-cover"
                   />
                 </div>
               </div>

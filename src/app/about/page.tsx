@@ -32,9 +32,9 @@ export const metadata: Metadata = buildPageSocialMetadata({
   description:
     'Engineering Innovation House (EI House / EIHOUSE INDIA) is an engineering and technology organization founded by Monu Prajapati (Founder & Proprietor). Dedicated to engineering education, hardware prototyping, products, R&D services, and a collaborative technology community.',
   path: '/about',
-  image: '/images/about/about-hero.jpg',
-  imageWidth: 1200,
-  imageHeight: 675,
+  image: '/images/heroes/about-studio-hero.webp',
+  imageWidth: 1280,
+  imageHeight: 800,
   imageAlt: 'About Engineering Innovation House (EI House) — Where Ideas Become Things.',
   keywords: [
     'EI House',
