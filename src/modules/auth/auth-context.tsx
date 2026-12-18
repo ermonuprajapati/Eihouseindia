@@ -576,7 +576,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [beginPendingPhoneBinding]);
 
   useEffect(() => {
     let unsubscribeProfile: (() => void) | undefined;
@@ -1133,7 +1133,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         throw popupError;
       }
     },
-    []
+    [beginPendingPhoneBinding]
   );
 
   const logout = useCallback(async () => {

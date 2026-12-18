@@ -4833,8 +4833,14 @@ describe('Phase 3 & Phase 4: GAS Reminder Post-Webinar Cutoff, Dry-Run, Retry & 
           triggerCreateCalled = true;
           const builder = {
             timeBased: () => builder,
-            everyMinutes: (_m: number) => builder,
-            at: (_d: Date) => builder,
+            everyMinutes: (_m: number) => {
+              void _m;
+              return builder;
+            },
+            at: (_d: Date) => {
+              void _d;
+              return builder;
+            },
             forSpreadsheet: () => builder,
             onFormSubmit: () => builder,
             onEdit: () => builder,
@@ -5225,38 +5231,44 @@ describe('Phase 3 & Phase 4: GAS Reminder Post-Webinar Cutoff, Dry-Run, Retry & 
   });
 
   it('inspectOwnerReadiness reports triggers/sheets/WhatsApp invite and stage windows cleanly without creating triggers, leaking secrets, or emitting PII', () => {
-    const { ctx, sentPayloads, wasTriggerModified } = loadGasVm();
-    const doPost = ctx.doPost as (e: unknown) => { getContent: () => string };
-    const out = JSON.parse(
-      doPost({
-        postData: {
-          contents: JSON.stringify({
-            token: 'gas_secret_for_unit_test_123456',
-            action: 'inspectOwnerReadiness',
-          }),
-        },
-      }).getContent()
-    );
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-16T12:00:00Z'));
+    try {
+      const { ctx, sentPayloads, wasTriggerModified } = loadGasVm();
+      const doPost = ctx.doPost as (e: unknown) => { getContent: () => string };
+      const out = JSON.parse(
+        doPost({
+          postData: {
+            contents: JSON.stringify({
+              token: 'gas_secret_for_unit_test_123456',
+              action: 'inspectOwnerReadiness',
+            }),
+          },
+        }).getContent()
+      );
 
-    expect(out.success).toBe(true);
-    expect(out.readOnly).toBe(true);
-    expect(wasTriggerModified()).toBe(false);
-    expect(sentPayloads).toHaveLength(0);
-    expect(out.triggers.missingHandlers).toEqual([]);
-    expect(out.triggers.scheduleApiExposedByGas).toBe(false);
-    expect(out.triggers.installed.every((t: { triggerSource: string; matchesProductionSpreadsheet: boolean | null }) => t.triggerSource !== 'SPREADSHEETS' || t.matchesProductionSpreadsheet === true)).toBe(true);
-    expect(out.sheets.Registrations.headersOk).toBe(true);
-    expect(out.sheets.IssuanceAuditLog.headersOk).toBe(true);
-    expect(out.settingsSummary.certificateSystemStatus).toBe('DISABLED');
-    expect(out.settingsSummary.communityUrl.isWhatsAppChatInvite).toBe(true);
-    expect(out.scriptPropertiesPresence.RESEND_API_KEY).toBe(true);
-    expect(out.scriptPropertiesPresence.EIH_LEGACY_ELIGIBILITY_VERIFIED).toBe(false);
-    expect(out.reminderReadiness.stageWindows['3_DAYS'].code).toBe('BEFORE_STAGE_START');
+      expect(out.success).toBe(true);
+      expect(out.readOnly).toBe(true);
+      expect(wasTriggerModified()).toBe(false);
+      expect(sentPayloads).toHaveLength(0);
+      expect(out.triggers.missingHandlers).toEqual([]);
+      expect(out.triggers.scheduleApiExposedByGas).toBe(false);
+      expect(out.triggers.installed.every((t: { triggerSource: string; matchesProductionSpreadsheet: boolean | null }) => t.triggerSource !== 'SPREADSHEETS' || t.matchesProductionSpreadsheet === true)).toBe(true);
+      expect(out.sheets.Registrations.headersOk).toBe(true);
+      expect(out.sheets.IssuanceAuditLog.headersOk).toBe(true);
+      expect(out.settingsSummary.certificateSystemStatus).toBe('DISABLED');
+      expect(out.settingsSummary.communityUrl.isWhatsAppChatInvite).toBe(true);
+      expect(out.scriptPropertiesPresence.RESEND_API_KEY).toBe(true);
+      expect(out.scriptPropertiesPresence.EIH_LEGACY_ELIGIBILITY_VERIFIED).toBe(false);
+      expect(out.reminderReadiness.stageWindows['3_DAYS'].code).toBe('BEFORE_STAGE_START');
 
-    const serialized = JSON.stringify(out);
-    expect(serialized).not.toContain('re_test_secret_never_print');
-    expect(serialized).not.toContain('gas_secret_for_unit_test_123456');
-    expect(serialized).not.toContain('SECRETINVITETOKEN99');
-    expect(serialized).not.toContain('alice@example.com');
+      const serialized = JSON.stringify(out);
+      expect(serialized).not.toContain('re_test_secret_never_print');
+      expect(serialized).not.toContain('gas_secret_for_unit_test_123456');
+      expect(serialized).not.toContain('SECRETINVITETOKEN99');
+      expect(serialized).not.toContain('alice@example.com');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

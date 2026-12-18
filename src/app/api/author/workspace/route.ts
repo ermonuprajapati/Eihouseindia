@@ -71,7 +71,7 @@ export async function GET(request: Request) {
 
     // Link Pawan Prajapati's accounts strictly when email is verified
     const isPawan =
-      actor.emailVerified &&
+      actor.emailVerified === true &&
       (email === 'diplomawithbtech@gmail.com' ||
         email === 'pavnkumarprajapati2000@gmail.com');
 

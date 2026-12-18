@@ -27,9 +27,6 @@ vi.mock('@/config/firebase-admin', () => ({
 }));
 
 describe('Authentication & Access Control — Welcome + Feedback Email Suite', () => {
-  const originalMain = process.env.RESEND_API_MAIN;
-  const originalKey = process.env.RESEND_API_KEY;
-
   beforeEach(() => {
     resetRateLimitStore();
     process.env.RESEND_API_MAIN = 're_YOUR_RESEND_API_KEY';
@@ -472,7 +469,7 @@ describe('Authentication & Access Control — Welcome + Feedback Email Suite', (
         // Emulate user login flow completing first
         loginCompleted = true;
         // Non-blocking background dispatch
-        const dispatchPromise = global.fetch('/api/auth/welcome-feedback', { method: 'POST' }).catch((err) => {
+        const dispatchPromise = global.fetch('/api/auth/welcome-feedback', { method: 'POST' }).catch(() => {
           // Fault tolerant logging without throwing to user
           return { error: 'suppressed' };
         });

@@ -87,7 +87,7 @@ function ForgotPasswordPageContent() {
       }
 
       toast.error(data.error || 'Failed to send password reset email.');
-    } catch (err) {
+    } catch {
       try {
         await sendPasswordReset(targetEmail);
         setDoneMessage(`A secure password reset link has been dispatched to ${targetEmail}. Please check your inbox and spam folder.`);
