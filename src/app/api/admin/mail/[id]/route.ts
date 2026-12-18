@@ -4,6 +4,7 @@ import { getAdminDb } from '@/config/firebase-admin';
 import { db } from '@/config/firebase';
 import { doc, updateDoc, deleteDoc } from 'firebase/firestore';
 import { requireEditorOrAdmin } from '@/lib/access-control';
+import { checkDistributedRateLimit } from '@/lib/rate-limit';
 
 const patchMailSchema = z.object({
   status: z.enum(['read', 'unread']).optional(),
@@ -19,6 +20,17 @@ export async function PATCH(
   const authResult = await requireEditorOrAdmin(request);
   if (!authResult.success) {
     return authResult.response;
+  }
+  const rate = await checkDistributedRateLimit(
+    `admin-mail-patch:${authResult.actor.uid}`,
+    60,
+    10 * 60 * 1000
+  );
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: 'Too many email update requests. Please wait shortly.' },
+      { status: 429, headers: { 'Retry-After': String(rate.retryAfterSec) } }
+    );
   }
   try {
     const { id } = await params;
@@ -65,6 +77,17 @@ export async function DELETE(
   const authResult = await requireEditorOrAdmin(request);
   if (!authResult.success) {
     return authResult.response;
+  }
+  const rate = await checkDistributedRateLimit(
+    `admin-mail-del:${authResult.actor.uid}`,
+    60,
+    10 * 60 * 1000
+  );
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: 'Too many email delete requests. Please wait shortly.' },
+      { status: 429, headers: { 'Retry-After': String(rate.retryAfterSec) } }
+    );
   }
   try {
     const { id } = await params;

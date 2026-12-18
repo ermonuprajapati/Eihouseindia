@@ -171,22 +171,6 @@ function serializeTimestamp(val: unknown): string {
   return new Date().toISOString();
 }
 
-function getCachedProfile(uid: string): UserProfile | null {
-  if (typeof window === 'undefined') return null;
-  try {
-    const raw = localStorage.getItem(`eihouse_profile_${uid}`);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as UserProfile;
-    if (!parsed || !hasValidBoundPhone(parsed)) {
-      localStorage.removeItem(`eihouse_profile_${uid}`);
-      return null;
-    }
-    return parsed;
-  } catch {
-    return null;
-  }
-}
-
 function setCachedProfile(uid: string, profile: UserProfile): void {
   if (typeof window === 'undefined') return;
   try {
@@ -431,12 +415,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const authFlowInFlightRef = useRef(false);
   const pendingGoogleUserRef = useRef<User | null>(null);
   const pendingGoogleRegistrationRef = useRef<PendingGoogleRegistration | null>(null);
+  const pendingOriginPathRef = useRef<string | null>(null);
+  const cancelGoogleRegistrationRef = useRef<(() => Promise<void>) | null>(null);
   const applyAuthUserRef = useRef<((user: User | null) => void) | null>(null);
 
   const beginPendingPhoneBinding = useCallback((user: User, isLegacy: boolean) => {
     clearCachedProfile(user.uid);
     authFlowInFlightRef.current = true;
     pendingGoogleUserRef.current = user;
+    pendingOriginPathRef.current =
+      typeof window !== 'undefined' ? window.location.pathname : null;
     const pending: PendingGoogleRegistration = {
       email: user.email || '',
       displayName: user.displayName || '',
@@ -520,6 +508,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               if (active) {
                 beginPendingPhoneBinding(credential.user, true);
               } else {
+                clearCachedProfile(credential.user.uid);
+                const { auth, firebaseAuth } = await loadFirebaseDeps();
+                await firebaseAuth.signOut(auth).catch(() => undefined);
                 authFlowInFlightRef.current = false;
               }
               return;
@@ -552,6 +543,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               if (active) {
                 beginPendingPhoneBinding(credential.user, false);
               } else {
+                clearCachedProfile(credential.user.uid);
+                if (typeof credential.user.delete === 'function') {
+                  await credential.user.delete().catch(() => undefined);
+                }
+                const { auth, firebaseAuth } = await loadFirebaseDeps();
+                await firebaseAuth.signOut(auth).catch(() => undefined);
                 authFlowInFlightRef.current = false;
               }
               return;
@@ -646,17 +643,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             }
           };
 
-          const cached = getCachedProfile(user.uid);
-          if (cached) {
-            setFirebaseUser(user);
-            setProfile(cached);
-            profileSettled = true;
-            maybeFinishLoading();
-          } else {
-            // Do not expose an active session until Firestore confirms a valid bound mobile number
-            setFirebaseUser(null);
-            setProfile(null);
-          }
+          // Do not trust client-mutable localStorage or offline cache before server confirmation
+          setFirebaseUser(null);
+          setProfile(null);
 
           const verifyTokenRole = async () => {
             try {
@@ -710,24 +699,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
           void verifyTokenRole();
 
-          // Step 2: Background sync with Firestore (read-only: never auto-provision unverified accounts)
+          // Step 2: Background sync with Firestore (server-confirmed before exposing session)
           try {
             const userRef = firebaseFirestore.doc(db, 'users', user.uid);
             unsubscribeProfile = firebaseFirestore.onSnapshot(
               userRef,
               (snapshot) => {
+                if (snapshot.metadata?.fromCache) {
+                  return;
+                }
                 if (snapshot.exists()) {
                   const data = snapshot.data();
-                  if (!hasValidBoundPhone(data)) {
+                  const isSuspended = data?.status === 'SUSPENDED';
+                  if (isSuspended || !hasValidBoundPhone(data)) {
                     clearCachedProfile(user.uid);
                     if (!cancelled) {
                       setFirebaseUser(null);
                       setProfile(null);
                     }
                     if (
-                      !snapshot.metadata?.fromCache &&
-                      !authFlowInFlightRef.current &&
-                      !pendingGoogleUserRef.current
+                      isSuspended ||
+                      (!authFlowInFlightRef.current && !pendingGoogleUserRef.current)
                     ) {
                       firebaseAuth.signOut(auth).catch(() => undefined).finally(() => {
                         if (!cancelled) {
@@ -738,7 +730,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                           setLoading(false);
                         }
                       });
-                    } else if (!snapshot.metadata?.fromCache) {
+                    } else {
                       profileSettled = true;
                       maybeFinishLoading();
                     }
@@ -836,22 +828,44 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       };
     }
 
-    // First-time anonymous visitor on a public route: unblock UI immediately
-    // and only load Firebase Auth SDK upon user interaction.
-    setLoading(false);
+    // First-time anonymous visitor on a public route: check IndexedDB quietly and attach on user interaction.
+    let started = false;
+    const triggerStart = () => {
+      if (started || cancelled) return;
+      started = true;
+      events.forEach((ev) => window.removeEventListener(ev, triggerStart));
+      void startAuthListener();
+    };
 
     const events = ['pointerdown', 'keydown', 'touchstart'] as const;
-    const onFirstInteract = () => {
-      events.forEach((ev) => window.removeEventListener(ev, onFirstInteract));
-      startAuthListener();
-    };
     events.forEach((ev) =>
-      window.addEventListener(ev, onFirstInteract, { once: true, passive: true })
+      window.addEventListener(ev, triggerStart, { once: true, passive: true })
     );
+
+    if (
+      typeof indexedDB !== 'undefined' &&
+      typeof indexedDB.databases === 'function'
+    ) {
+      indexedDB
+        .databases()
+        .then((dbs) => {
+          if (cancelled) return;
+          if (dbs.some((entry) => /firebase/i.test(entry.name || ''))) {
+            triggerStart();
+          } else {
+            setLoading(false);
+          }
+        })
+        .catch(() => {
+          if (!cancelled) setLoading(false);
+        });
+    } else {
+      setLoading(false);
+    }
 
     return () => {
       cancelled = true;
-      events.forEach((ev) => window.removeEventListener(ev, onFirstInteract));
+      events.forEach((ev) => window.removeEventListener(ev, triggerStart));
       if (roleAbortController) roleAbortController.abort();
       if (unsubscribeAuth) unsubscribeAuth();
       if (unsubscribeProfile) unsubscribeProfile();
@@ -1028,6 +1042,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const wasLegacy = Boolean(pendingGoogleRegistrationRef.current?.isLegacy);
     authFlowInFlightRef.current = true;
     pendingGoogleRegistrationRef.current = null;
+    pendingOriginPathRef.current = null;
     setPendingGoogleRegistration(null);
     setFirebaseUser(null);
     setProfile(null);
@@ -1054,6 +1069,33 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       authFlowInFlightRef.current = false;
       applyAuthUserRef.current?.(null);
     }
+  }, []);
+
+  cancelGoogleRegistrationRef.current = cancelGoogleRegistration;
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handlePageHide = () => {
+      if (pendingGoogleRegistrationRef.current) {
+        clearCachedProfile(pendingGoogleUserRef.current?.uid);
+        void cancelGoogleRegistrationRef.current?.();
+      }
+    };
+    const handlePopState = () => {
+      if (
+        pendingGoogleRegistrationRef.current &&
+        pendingOriginPathRef.current &&
+        window.location.pathname !== pendingOriginPathRef.current
+      ) {
+        void cancelGoogleRegistrationRef.current?.();
+      }
+    };
+    window.addEventListener('pagehide', handlePageHide);
+    window.addEventListener('popstate', handlePopState);
+    return () => {
+      window.removeEventListener('pagehide', handlePageHide);
+      window.removeEventListener('popstate', handlePopState);
+    };
   }, []);
 
   const loginWithGoogle = useCallback(
@@ -1248,36 +1290,42 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!auth.currentUser) return;
     await auth.currentUser.reload();
     await auth.currentUser.getIdToken(true).catch(() => undefined);
-    const snap = await firebaseFirestore.getDoc(
-      firebaseFirestore.doc(db, 'users', auth.currentUser.uid)
-    );
-    if (snap.exists()) {
-      const data = snap.data();
-      if (!hasValidBoundPhone(data)) {
-        clearCachedProfile(auth.currentUser.uid);
-        await firebaseAuth.signOut(auth).catch(() => undefined);
-        applyAuthUserRef.current?.(null);
-        return;
-      }
-      applyAuthUserRef.current?.(auth.currentUser);
-      const updatedProfile: UserProfile = {
-        uid: data.uid,
-        email: data.email,
-        phone: data.phone || '',
-        phoneNormalized: data.phoneNormalized || '',
-        username: data.username,
-        displayName: data.displayName,
-        avatar: data.avatar || '',
-        bio: data.bio || '',
-        website: data.website || '',
-        role: data.role || 'USER',
-        status: data.status || 'ACTIVE',
-        createdAt: serializeTimestamp(data.createdAt),
-        updatedAt: serializeTimestamp(data.updatedAt),
-      };
-      setProfile(updatedProfile);
-      setCachedProfile(auth.currentUser.uid, updatedProfile);
+    const userDocRef = firebaseFirestore.doc(db, 'users', auth.currentUser.uid);
+    const snap =
+      typeof (firebaseFirestore as { getDocFromServer?: typeof firebaseFirestore.getDoc })
+        .getDocFromServer === 'function'
+        ? await (firebaseFirestore as { getDocFromServer: typeof firebaseFirestore.getDoc })
+            .getDocFromServer(userDocRef)
+            .catch(() => firebaseFirestore.getDoc(userDocRef))
+        : await firebaseFirestore.getDoc(userDocRef);
+    const data = snap.exists() ? snap.data() : null;
+    if (!data || data.status === 'SUSPENDED' || !hasValidBoundPhone(data)) {
+      clearCachedProfile(auth.currentUser.uid);
+      setFirebaseUser(null);
+      setProfile(null);
+      await firebaseAuth.signOut(auth).catch(() => undefined);
+      applyAuthUserRef.current?.(null);
+      return;
     }
+    applyAuthUserRef.current?.(auth.currentUser);
+    const updatedProfile: UserProfile = {
+      uid: data.uid,
+      email: data.email,
+      phone: data.phone || '',
+      phoneNormalized: data.phoneNormalized || '',
+      username: data.username,
+      displayName: data.displayName,
+      avatar: data.avatar || '',
+      bio: data.bio || '',
+      website: data.website || '',
+      role: data.role || 'USER',
+      status: data.status || 'ACTIVE',
+      createdAt: serializeTimestamp(data.createdAt),
+      updatedAt: serializeTimestamp(data.updatedAt),
+    };
+    setFirebaseUser(auth.currentUser);
+    setProfile(updatedProfile);
+    setCachedProfile(auth.currentUser.uid, updatedProfile);
   }, []);
 
   useEffect(() => {

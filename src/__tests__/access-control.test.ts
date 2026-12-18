@@ -329,6 +329,27 @@ describe('Access Control & Security Gates Suite', () => {
         expect(noPhoneRes.response.status).toBe(403);
         expect((await noPhoneRes.response.json()).code).toBe('PHONE_REQUIRED');
       }
+
+      mockVerifyIdToken.mockResolvedValueOnce({
+        uid: 'malformed_phone_uid',
+        email: 'badphone@example.com',
+        email_verified: true,
+      });
+      mockGetDoc.mockResolvedValueOnce({
+        exists: true,
+        data: () => ({ role: 'USER', status: 'ACTIVE', phone: 'not-a-phone', phoneNormalized: '123' }),
+      });
+
+      const malformedPhoneRes = await authorizeRequest(
+        new Request('http://localhost:3000/api/engineering-lab/projects', {
+          headers: { Authorization: 'Bearer badphone-token' },
+        })
+      );
+      expect(malformedPhoneRes.success).toBe(false);
+      if (!malformedPhoneRes.success) {
+        expect(malformedPhoneRes.response.status).toBe(403);
+        expect((await malformedPhoneRes.response.json()).code).toBe('PHONE_REQUIRED');
+      }
     });
   });
 

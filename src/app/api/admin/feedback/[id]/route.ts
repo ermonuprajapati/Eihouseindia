@@ -3,6 +3,7 @@ import { getAdminDb } from '@/config/firebase-admin';
 import { db } from '@/config/firebase';
 import { doc, deleteDoc } from 'firebase/firestore';
 import { requireEditorOrAdmin } from '@/lib/access-control';
+import { checkDistributedRateLimit } from '@/lib/rate-limit';
 
 export async function DELETE(
   request: Request,
@@ -11,6 +12,18 @@ export async function DELETE(
   const authResult = await requireEditorOrAdmin(request);
   if (!authResult.success) {
     return authResult.response;
+  }
+
+  const rate = await checkDistributedRateLimit(
+    `admin-feedback-del:${authResult.actor.uid}`,
+    40,
+    10 * 60 * 1000
+  );
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: 'Too many feedback delete requests. Please wait shortly.' },
+      { status: 429, headers: { 'Retry-After': String(rate.retryAfterSec) } }
+    );
   }
 
   try {

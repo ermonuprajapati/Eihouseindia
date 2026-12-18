@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { requireEditorOrAdmin } from '@/lib/access-control';
+import { checkDistributedRateLimit } from '@/lib/rate-limit';
 import { invalidateServerQueryCache } from '@/modules/posts/public-queries';
 
 const ALLOWED_PATHS = new Set([
@@ -26,6 +27,18 @@ export async function POST(request: Request) {
   const authResult = await requireEditorOrAdmin(request);
   if (!authResult.success) {
     return authResult.response;
+  }
+
+  const rate = await checkDistributedRateLimit(
+    `revalidate:${authResult.actor.uid}`,
+    40,
+    10 * 60 * 1000
+  );
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { revalidated: false, error: 'Too many revalidation requests. Please wait shortly.' },
+      { status: 429, headers: { 'Retry-After': String(rate.retryAfterSec) } }
+    );
   }
 
   try {

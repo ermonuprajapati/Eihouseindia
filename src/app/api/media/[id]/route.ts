@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getAdminDb } from '@/config/firebase-admin';
 import { cloudinary, isCloudinaryConfigured } from '@/config/cloudinary';
 import { requireAuth } from '@/lib/access-control';
+import { checkDistributedRateLimit, getClientIp } from '@/lib/rate-limit';
 
 const SAFE_RASTER_TYPES = new Set([
   'image/jpeg',
@@ -32,9 +33,16 @@ function isAllowedMediaRedirectUrl(rawUrl: unknown): rawUrl is string {
 }
 
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const rate = await checkDistributedRateLimit(`media-get:${getClientIp(request)}`, 180, 5 * 60 * 1000);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: 'Too many media requests. Please wait shortly.' },
+      { status: 429, headers: { 'Retry-After': String(rate.retryAfterSec) } }
+    );
+  }
   try {
     const { id } = await params;
     if (!id || !/^[a-zA-Z0-9_-]+$/.test(id)) {
@@ -103,6 +111,13 @@ export async function DELETE(
   }
 
   const { actor } = authResult;
+  const rate = await checkDistributedRateLimit(`media-delete:${actor.uid}`, 40, 10 * 60 * 1000);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: 'Too many delete requests. Please wait shortly.' },
+      { status: 429, headers: { 'Retry-After': String(rate.retryAfterSec) } }
+    );
+  }
   const isStaff = actor.role === 'ADMIN' || actor.role === 'EDITOR' || actor.isBootstrapAdmin;
 
   try {

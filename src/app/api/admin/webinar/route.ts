@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { FieldValue } from 'firebase-admin/firestore';
 import { authorizeRequest } from '@/lib/access-control';
 import { getAdminDb } from '@/config/firebase-admin';
+import { checkDistributedRateLimit } from '@/lib/rate-limit';
 import {
   DEFAULT_WEBINAR_CONFIG,
   normalizeWebinarConfig,
@@ -34,6 +35,18 @@ export async function POST(request: Request) {
   if (!authResult.success) {
     authResult.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
     return authResult.response;
+  }
+
+  const rate = await checkDistributedRateLimit(
+    `admin-webinar:${authResult.actor.uid}`,
+    30,
+    10 * 60 * 1000
+  );
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: 'Too many webinar configuration updates. Please wait shortly.' },
+      { status: 429, headers: { ...NOINDEX_HEADERS, 'Retry-After': String(rate.retryAfterSec) } }
+    );
   }
 
   let body: unknown;

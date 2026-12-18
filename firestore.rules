@@ -53,7 +53,11 @@ service cloud.firestore {
     function isActiveUser() {
       return isSignedIn() && (
         exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
-        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == 'ACTIVE'
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == 'ACTIVE' &&
+        (
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('phoneNormalized', '') != '' ||
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('phone', '') != ''
+        )
       );
     }
 
@@ -278,7 +282,11 @@ service cloud.firestore {
     match /mediaFiles/{mediaId} {
       allow read: if true;
       allow create: if isActiveUser() && isValidId(mediaId) && incoming().uploaderId == request.auth.uid;
-      allow update, delete: if isActiveUser() && isValidId(mediaId) && (existing().uploaderId == request.auth.uid || isAdmin());
+      allow update: if isActiveUser()
+        && isValidId(mediaId)
+        && (existing().uploaderId == request.auth.uid || isAdmin())
+        && incoming().uploaderId == existing().uploaderId;
+      allow delete: if isActiveUser() && isValidId(mediaId) && (existing().uploaderId == request.auth.uid || isAdmin());
     }
 
     // 9. Notifications

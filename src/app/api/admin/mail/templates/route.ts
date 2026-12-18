@@ -1,10 +1,22 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { getAdminDb } from '@/config/firebase-admin';
 import { db } from '@/config/firebase';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { requireEditorOrAdmin } from '@/lib/access-control';
 import { sanitizeEmailHtml } from '@/lib/html-sanitizer';
+import { checkDistributedRateLimit } from '@/lib/rate-limit';
 import type { MailTemplate, SenderAccountType } from '@/modules/admin/mail-service';
+
+const templateUpsertSchema = z.object({
+  id: z.string().trim().max(128).regex(/^[a-zA-Z0-9_-]+$/).optional(),
+  title: z.string().trim().min(1, 'Template title is required.').max(120),
+  subject: z.string().trim().max(240).optional().default(''),
+  bodyText: z.string().trim().min(1, 'Template message body is required.').max(20000),
+  bodyHtml: z.string().max(50000).optional(),
+  category: z.string().trim().max(60).optional().default('Custom'),
+  defaultAccount: z.enum(['info', 'admin', 'founder']).optional().default('info'),
+});
 
 const SETTINGS_COLLECTION = 'settings';
 const TEMPLATES_DOC_ID = 'adminMailTemplates';
@@ -73,6 +85,17 @@ export async function GET(request: Request) {
   if (!authResult.success) {
     return authResult.response;
   }
+  const rate = await checkDistributedRateLimit(
+    `admin-mail-templates-get:${authResult.actor.uid}`,
+    60,
+    10 * 60 * 1000
+  );
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { success: false, templates: [], error: 'Too many requests. Please wait shortly.' },
+      { status: 429, headers: { 'Retry-After': String(rate.retryAfterSec) } }
+    );
+  }
   try {
     const templates = await readTemplatesDoc();
     return NextResponse.json({ success: true, templates });
@@ -93,26 +116,34 @@ export async function POST(request: Request) {
   if (!authResult.success) {
     return authResult.response;
   }
+  const rate = await checkDistributedRateLimit(
+    `admin-mail-templates:${authResult.actor.uid}`,
+    40,
+    10 * 60 * 1000
+  );
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { success: false, error: 'Too many template updates. Please wait shortly.' },
+      { status: 429, headers: { 'Retry-After': String(rate.retryAfterSec) } }
+    );
+  }
   try {
-    const body = (await request.json()) as Record<string, unknown>;
-    const title = String(body.title || '').trim();
-    const subject = String(body.subject || '').trim();
-    const bodyText = String(body.bodyText || '').trim();
-    const category = String(body.category || 'Custom').trim() || 'Custom';
-    const rawAccount = String(body.defaultAccount || 'info') as SenderAccountType;
-    const defaultAccount: SenderAccountType =
-      rawAccount === 'admin' || rawAccount === 'founder' ? rawAccount : 'info';
-
-    if (!title || !bodyText) {
+    const rawBody = await request.json().catch(() => null);
+    const parsed = templateUpsertSchema.safeParse(rawBody);
+    if (!parsed.success) {
       return NextResponse.json(
-        { success: false, error: 'Template title and message body are required.' },
+        { success: false, error: parsed.error.issues[0]?.message || 'Invalid template payload.' },
         { status: 400 }
       );
     }
 
+    const { title, subject, bodyText, defaultAccount } = parsed.data;
+    const category = parsed.data.category || 'Custom';
+    const rawHtmlInput = parsed.data.bodyHtml?.trim() || '';
+
     const now = new Date().toISOString();
     const existing = await readTemplatesDoc();
-    const requestedId = body.id ? String(body.id).trim() : '';
+    const requestedId = parsed.data.id || '';
     const existingIndex = requestedId ? existing.findIndex((t) => t.id === requestedId) : -1;
 
     const templateRecord: StoredTemplateRecord = {
@@ -121,7 +152,7 @@ export async function POST(request: Request) {
       category,
       subject,
       bodyText,
-      bodyHtml: sanitizeEmailHtml(String(body.bodyHtml || '') || `<p>${bodyText.replace(/\n/g, '<br/>')}</p>`),
+      bodyHtml: sanitizeEmailHtml(rawHtmlInput || `<p>${bodyText.replace(/\n/g, '<br/>')}</p>`),
       defaultAccount,
       isCustom: true,
       createdAt: existingIndex >= 0 ? existing[existingIndex].createdAt : now,
@@ -156,15 +187,26 @@ export async function DELETE(request: Request) {
   if (!authResult.success) {
     return authResult.response;
   }
+  const rate = await checkDistributedRateLimit(
+    `admin-mail-templates-del:${authResult.actor.uid}`,
+    40,
+    10 * 60 * 1000
+  );
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { success: false, error: 'Too many template delete requests. Please wait shortly.' },
+      { status: 429, headers: { 'Retry-After': String(rate.retryAfterSec) } }
+    );
+  }
   try {
     const { searchParams } = new URL(request.url);
-    let id = searchParams.get('id') || '';
+    let id = (searchParams.get('id') || '').trim();
     if (!id) {
       const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
-      id = String(body.id || '');
+      id = typeof body.id === 'string' ? body.id.trim() : '';
     }
-    if (!id) {
-      return NextResponse.json({ success: false, error: 'Template id is required' }, { status: 400 });
+    if (!id || !/^[a-zA-Z0-9_-]{1,128}$/.test(id)) {
+      return NextResponse.json({ success: false, error: 'Valid template id is required' }, { status: 400 });
     }
 
     const existing = await readTemplatesDoc();

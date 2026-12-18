@@ -63,11 +63,17 @@ export function deriveSafeUsernameServer(raw: string, uid: string): string {
 }
 
 export function getIdentityToolkitApiKey(): string {
-  return (
+  const configuredKey = (
     process.env.FIREBASE_WEB_API_KEY ||
     process.env.NEXT_PUBLIC_FIREBASE_API_KEY ||
-    'AIzaSyC2lJt0ATzGnHhA8mPk1Y_sBs6Zob2EsNY'
+    ''
   ).trim();
+
+  if (!configuredKey && process.env.NODE_ENV === 'production') {
+    throw new Error('Firebase Web API key is not configured in production.');
+  }
+
+  return configuredKey || 'AIzaSyC2lJt0ATzGnHhA8mPk1Y_sBs6Zob2EsNY';
 }
 
 export function maskEmail(email: string): string {

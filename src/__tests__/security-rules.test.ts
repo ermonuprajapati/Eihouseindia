@@ -30,6 +30,9 @@ describe('Firestore & Storage Security Rules Static Invariants', () => {
     expect(firestoreRules).toContain('allow create: if isActiveUser()');
     expect(firestoreRules).toContain('incoming().keys().size() <= 10');
     expect(firestoreRules).toContain('incoming().message.size() <= 5000');
+    expect(firestoreRules).toContain("get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('phoneNormalized', '') != ''");
+    expect(firestoreRules).toContain("get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('phone', '') != ''");
+    expect(firestoreRules).toContain('incoming().uploaderId == existing().uploaderId');
   });
 
   it('enforces MIME type, 5MB limit, and UID-scoped paths in storage.rules', () => {

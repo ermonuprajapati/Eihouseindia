@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getAdminDb } from '@/config/firebase-admin';
 import { requireAuth } from '@/lib/access-control';
+import { checkDistributedRateLimit } from '@/lib/rate-limit';
 import type { NotificationItem, Post, PostStatus } from '@/types';
 
 function toIso(value: unknown): string {
@@ -55,6 +56,18 @@ export async function GET(request: Request) {
   const authResult = await requireAuth(request);
   if (!authResult.success) {
     return authResult.response;
+  }
+
+  const rate = await checkDistributedRateLimit(
+    `author-workspace:${authResult.actor.uid}`,
+    60,
+    10 * 60 * 1000
+  );
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: 'Too many workspace requests. Please wait shortly.' },
+      { status: 429, headers: { 'Retry-After': String(rate.retryAfterSec) } }
+    );
   }
 
   const adminDb = getAdminDb();

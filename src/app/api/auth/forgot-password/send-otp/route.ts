@@ -63,31 +63,35 @@ export async function POST(request: Request) {
 
     const docId = hashEmailKey(email);
     const otpRef = adminDb.collection('passwordResetOtps').doc(docId);
-    const existingSnap = await otpRef.get();
-
-    if (existingSnap.exists) {
-      const existingData = existingSnap.data();
-      const lastSentAt = typeof existingData?.createdAt === 'number' ? existingData.createdAt : 0;
-      const elapsed = Date.now() - lastSentAt;
-      if (elapsed < RESEND_COOLDOWN_MS) {
-        const waitSec = Math.ceil((RESEND_COOLDOWN_MS - elapsed) / 1000);
-        return NextResponse.json(
-          { error: `Please wait ${waitSec}s before requesting another OTP.` },
-          { status: 429 }
-        );
-      }
-    }
-
     const otpCode = crypto.randomInt(100000, 999999).toString();
     const now = Date.now();
 
-    await otpRef.set({
-      email,
-      otpHash: hashOtp(otpCode, email),
-      expiresAt: now + OTP_EXPIRY_MS,
-      attempts: 0,
-      createdAt: now,
+    const reserved = await adminDb.runTransaction(async (tx) => {
+      const existingSnap = await tx.get(otpRef);
+      if (existingSnap.exists) {
+        const existingData = existingSnap.data();
+        const lastSentAt = typeof existingData?.createdAt === 'number' ? existingData.createdAt : 0;
+        if (now - lastSentAt < RESEND_COOLDOWN_MS) {
+          return false;
+        }
+      }
+      tx.set(otpRef, {
+        email,
+        otpHash: hashOtp(otpCode, email),
+        expiresAt: now + OTP_EXPIRY_MS,
+        attempts: 0,
+        createdAt: now,
+      });
+      return true;
     });
+
+    if (!reserved) {
+      return NextResponse.json({
+        success: true,
+        message:
+          'If an account matches this mobile number or email, a 6-digit OTP has been sent to the registered email address.',
+      });
+    }
 
     const mailRes = await sendEditorialEmail({
       to: email,

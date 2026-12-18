@@ -141,7 +141,12 @@ export async function POST(request: Request) {
     );
   }
 
-  if (parsed.data.intent === 'google' && decoded.email_verified !== true) {
+  const signInProvider =
+    typeof (decoded as { firebase?: { sign_in_provider?: unknown } }).firebase?.sign_in_provider ===
+    'string'
+      ? (decoded as { firebase?: { sign_in_provider?: string } }).firebase?.sign_in_provider
+      : undefined;
+  if ((parsed.data.intent === 'google' || signInProvider === 'google.com') && decoded.email_verified !== true) {
     return NextResponse.json(
       {
         ok: false,
@@ -154,12 +159,35 @@ export async function POST(request: Request) {
   }
 
   const parsedPhone = normalizePhoneNumber(parsed.data.phone);
-  if (!parsedPhone.valid) {
+  if (!parsedPhone.valid || /^(\d)\1{9}$/.test(parsedPhone.normalized)) {
     const msg = parsedPhone.error || 'Please enter a valid 10-digit mobile number.';
     return NextResponse.json(
       { ok: false, code: 'PHONE_REQUIRED', message: msg, error: msg },
       { status: 400, headers: NO_STORE_HEADERS }
     );
+  }
+
+  if (process.env.REQUIRE_PHONE_OTP === 'true') {
+    const tokenPhone =
+      typeof (decoded as { phone_number?: unknown }).phone_number === 'string'
+        ? (decoded as { phone_number?: string }).phone_number!.trim()
+        : '';
+    let verifiedPhoneMatch = tokenPhone === parsedPhone.e164;
+    if (!verifiedPhoneMatch && typeof adminAuth.getUser === 'function') {
+      const authRecord = await adminAuth.getUser(uid).catch(() => null);
+      verifiedPhoneMatch = authRecord?.phoneNumber === parsedPhone.e164;
+    }
+    if (!verifiedPhoneMatch) {
+      return NextResponse.json(
+        {
+          ok: false,
+          code: 'PHONE_OTP_REQUIRED',
+          message: 'Mobile number ownership must be verified via OTP before binding.',
+          error: 'Mobile number ownership must be verified via OTP before binding.',
+        },
+        { status: 403, headers: NO_STORE_HEADERS }
+      );
+    }
   }
 
   const cleanPhone = parsedPhone.e164;

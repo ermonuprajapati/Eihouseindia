@@ -70,7 +70,7 @@ export async function POST(request: Request) {
           return {
             ok: false,
             status: 400,
-            error: 'OTP not found or already used. Please request a new OTP.',
+            error: 'Invalid or expired OTP. Please verify the code or request a new OTP.',
           };
         }
 

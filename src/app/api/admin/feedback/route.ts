@@ -3,12 +3,25 @@ import { getAdminDb } from '@/config/firebase-admin';
 import { db } from '@/config/firebase';
 import { collection, getDocs, query, orderBy, limit } from 'firebase/firestore';
 import { requireEditorOrAdmin } from '@/lib/access-control';
+import { checkDistributedRateLimit } from '@/lib/rate-limit';
 import type { UserFeedbackItem } from '@/types';
 
 export async function GET(request: Request) {
   const authResult = await requireEditorOrAdmin(request);
   if (!authResult.success) {
     return authResult.response;
+  }
+
+  const rate = await checkDistributedRateLimit(
+    `admin-feedback-get:${authResult.actor.uid}`,
+    60,
+    10 * 60 * 1000
+  );
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: 'Too many feedback requests. Please wait shortly.' },
+      { status: 429, headers: { 'Retry-After': String(rate.retryAfterSec) } }
+    );
   }
 
   try {

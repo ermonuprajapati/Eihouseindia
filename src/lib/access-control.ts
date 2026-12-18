@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import { NextResponse } from 'next/server';
 import { getAdminAuth, getAdminDb } from '@/config/firebase-admin';
+import { normalizePhoneNumber } from '@/lib/phone';
 import { getBootstrapAdminEmail } from '@/lib/server-secrets';
 import type { UserRole } from '@/types';
 
@@ -204,7 +205,10 @@ export async function authorizeRequest(
   const boundPhoneNorm =
     typeof docData?.phoneNormalized === 'string' ? docData.phoneNormalized.trim() : '';
   const boundPhoneRaw = typeof docData?.phone === 'string' ? docData.phone.trim() : '';
-  if (!boundPhoneNorm && !boundPhoneRaw) {
+  const hasValidPhone =
+    (boundPhoneNorm.length > 0 && normalizePhoneNumber(boundPhoneNorm).valid) ||
+    (boundPhoneRaw.length > 0 && normalizePhoneNumber(boundPhoneRaw).valid);
+  if (!hasValidPhone) {
     return {
       success: false,
       response: NextResponse.json(

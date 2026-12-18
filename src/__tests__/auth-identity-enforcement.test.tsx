@@ -898,6 +898,8 @@ describe('Zero-Leakage Unified Identity & Strict Registration Enforcement', () =
     expect(rules).toContain(
       "affectedKeys().hasOnly(['displayName', 'username', 'avatar', 'bio', 'website', 'updatedAt'])"
     );
+    expect(rules).toContain("get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('phoneNormalized', '') != ''");
+    expect(rules).toContain('incoming().uploaderId == existing().uploaderId');
     expect(rules).toContain('incoming().uploaderId == request.auth.uid');
     expect(rules).toContain("incoming().viewCount == existing().get('viewCount', 0) + 1");
     expect(rules).toContain("affectedKeys().hasOnly(['content', 'updatedAt'])");
@@ -1371,5 +1373,262 @@ describe('Zero-Leakage Unified Identity & Strict Registration Enforcement', () =
       expect(screen.getByTestId('dismiss-session')).toHaveTextContent('signed-out');
     });
     expect(mockDismissPopupUser.delete).not.toHaveBeenCalled();
+    cleanup();
+  });
+
+  it('never exposes session from tampered localStorage or offline cache before server confirmation, and keeps OTP errors uniform', async () => {
+    const cacheTestUid = 'tamper_cache_uid';
+    const cacheTestEmail = 'tamper@eihouse.in';
+    const canTestLocalStorage = typeof window.localStorage?.setItem === 'function';
+    if (canTestLocalStorage) {
+      window.localStorage.setItem(
+        `eihouse_profile_${cacheTestUid}`,
+        JSON.stringify({
+          uid: cacheTestUid,
+          email: cacheTestEmail,
+          phoneNormalized: '9876543210',
+          role: 'ADMIN',
+          status: 'ACTIVE',
+        })
+      );
+    }
+
+    const mockCacheFbUser = {
+      uid: cacheTestUid,
+      email: cacheTestEmail,
+      displayName: 'Cache Tester',
+      emailVerified: true,
+      getIdToken: vi.fn().mockResolvedValue('cache-jwt'),
+      getIdTokenResult: vi.fn().mockResolvedValue({
+        token: 'cache-jwt',
+        claims: { email_verified: true },
+      }),
+    };
+
+    const { AuthProvider, AuthContext } = authContextModule;
+    const CacheConsumer = () => {
+      const ctx = React.useContext(AuthContext)!;
+      return (
+        <div data-testid="tamper-cache-state">
+          {ctx.firebaseUser ? `signed-in:${ctx.firebaseUser.uid}` : 'blocked'}
+        </div>
+      );
+    };
+
+    render(
+      <AuthProvider>
+        <CacheConsumer />
+      </AuthProvider>
+    );
+    await waitFor(() => expect(mockAuthStateCallback).toBeTruthy());
+    (globalThis.fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ role: 'USER', isBootstrapAdmin: false }),
+    });
+    mockAuthStateCallback!(mockCacheFbUser);
+    await waitFor(() => expect(mockOnSnapshotCallback).toBeTruthy());
+
+    // Even with tampered localStorage + offline cached snapshot, session MUST stay blocked until server confirms
+    mockOnSnapshotCallback!({
+      exists: () => true,
+      metadata: { fromCache: true },
+      data: () => ({
+        uid: cacheTestUid,
+        email: cacheTestEmail,
+        status: 'ACTIVE',
+        phoneNormalized: '9876543210',
+      }),
+    });
+    expect(screen.getByTestId('tamper-cache-state')).toHaveTextContent('blocked');
+
+    // Server confirms phoneNormalized is actually empty -> clears cache & signs out cleanly
+    mockClientSignOut.mockClear();
+    mockOnSnapshotCallback!({
+      exists: () => true,
+      metadata: { fromCache: false },
+      data: () => ({
+        uid: cacheTestUid,
+        email: cacheTestEmail,
+        status: 'ACTIVE',
+        phoneNormalized: '',
+      }),
+    });
+    await waitFor(() => {
+      expect(mockClientSignOut).toHaveBeenCalled();
+      expect(screen.getByTestId('tamper-cache-state')).toHaveTextContent('blocked');
+    });
+    cleanup();
+
+    // Uniform OTP verification error between non-existent user and user without active OTP
+    const missingUserOtpRes = await postForgotVerifyOtp(
+      new Request('http://localhost:3000/api/auth/forgot-password/verify-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          identifier: 'missing.verify@eihouse.in',
+          otp: '123456',
+          newPassword: 'StrongPassword#123',
+        }),
+      })
+    );
+    const knownNoOtpEmail = 'known.nootp@eihouse.in';
+    mockStore[`emailIndex/${hashEmailKey(knownNoOtpEmail)}`] = { uid: 'known_nootp_uid', email: knownNoOtpEmail };
+    mockStore['users/known_nootp_uid'] = { uid: 'known_nootp_uid', email: knownNoOtpEmail, displayName: 'Known User' };
+    const knownNoOtpRes = await postForgotVerifyOtp(
+      new Request('http://localhost:3000/api/auth/forgot-password/verify-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          identifier: knownNoOtpEmail,
+          otp: '123456',
+          newPassword: 'StrongPassword#123',
+        }),
+      })
+    );
+    expect(missingUserOtpRes.status).toBe(400);
+    expect(knownNoOtpRes.status).toBe(400);
+    expect(await missingUserOtpRes.json()).toEqual(await knownNoOtpRes.json());
+
+    // register-profile rejects dummy all-same-digit numbers and unverified google provider tokens even with intent: 'email'
+    mockVerifyIdToken.mockResolvedValueOnce({
+      uid: 'unverified_google_uid',
+      email: 'unverified@gmail.com',
+      email_verified: false,
+      firebase: { sign_in_provider: 'google.com' },
+    });
+    const unverifiedProviderRes = await postRegisterProfile(
+      new Request('http://localhost:3000/api/auth/register-profile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer g-unverified' },
+        body: JSON.stringify({ phone: '9844455566', intent: 'email' }),
+      })
+    );
+    expect(unverifiedProviderRes.status).toBe(403);
+    expect((await unverifiedProviderRes.json()).code).toBe('EMAIL_NOT_VERIFIED');
+
+    mockVerifyIdToken.mockResolvedValueOnce({
+      uid: 'dummy_phone_uid',
+      email: 'dummy@eihouse.in',
+      email_verified: true,
+    });
+    const dummyPhoneRes = await postRegisterProfile(
+      new Request('http://localhost:3000/api/auth/register-profile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer valid-jwt' },
+        body: JSON.stringify({ phone: '8888888888', intent: 'email' }),
+      })
+    );
+    expect(dummyPhoneRes.status).toBe(400);
+    expect((await dummyPhoneRes.json()).code).toBe('PHONE_REQUIRED');
+  });
+
+  it('cleans up pendingGoogleRegistration on unmount, RegisterPage 409 conflict navigation, and pagehide', async () => {
+    // 1. RegisterPage 409 conflict button awaits cancelGoogleRegistration before router.push
+    window.history.replaceState({}, '', '/auth/register?redirect=%2Fstore');
+    mockAuthFns.pendingGoogleRegistration = {
+      email: 'legacy.conflict@eihouse.in',
+      displayName: 'Conflict User',
+      isLegacy: true,
+    };
+    const conflictErr = Object.assign(
+      new Error('This mobile number is already registered with another account.'),
+      { code: 'auth/phone-already-in-use' }
+    );
+    mockAuthFns.completeGoogleRegistration.mockRejectedValueOnce(conflictErr);
+    mockAuthFns.cancelGoogleRegistration.mockResolvedValue(undefined);
+
+    render(<RegisterPage />);
+    fireEvent.change(screen.getByLabelText('Mobile Number'), {
+      target: { value: '9855566677' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Complete Account Creation/i }));
+    await waitFor(() => {
+      expect(screen.getByText('Account Already Exists')).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Sign In to Existing Account/i }));
+    await waitFor(() => {
+      expect(mockAuthFns.cancelGoogleRegistration).toHaveBeenCalled();
+      expect(mockRouterPush).toHaveBeenCalledWith(
+        '/auth/login?identifier=9855566677&redirect=%2Fstore'
+      );
+    });
+    cleanup();
+
+    // 2. LoginPage unmount during active pendingGoogleRegistration cancels pending auth
+    mockAuthFns.cancelGoogleRegistration.mockClear();
+    mockAuthFns.pendingGoogleRegistration = {
+      email: 'abandoned@eihouse.in',
+      displayName: 'Abandoned User',
+      isLegacy: true,
+    };
+    const { unmount } = render(<LoginPage />);
+    unmount();
+    expect(mockAuthFns.cancelGoogleRegistration).toHaveBeenCalledTimes(1);
+    mockAuthFns.pendingGoogleRegistration = null;
+
+    // 3. Real AuthProvider pagehide triggers signOut when pendingGoogleRegistration is active
+    window.history.replaceState({}, '', '/auth/login');
+    const pageHideUid = 'pagehide_legacy_uid';
+    const pageHideEmail = 'pagehide.legacy@gmail.com';
+    mockStore[`emailIndex/${hashEmailKey(pageHideEmail)}`] = {
+      uid: pageHideUid,
+      email: pageHideEmail,
+    };
+    mockStore[`users/${pageHideUid}`] = {
+      uid: pageHideUid,
+      email: pageHideEmail,
+      role: 'USER',
+      status: 'ACTIVE',
+      phone: '',
+      phoneNormalized: '',
+    };
+    mockSignInWithPopup.mockResolvedValueOnce({
+      user: {
+        uid: pageHideUid,
+        email: pageHideEmail,
+        displayName: 'PageHide User',
+        emailVerified: true,
+        getIdToken: vi.fn().mockResolvedValue('pagehide-jwt'),
+        getIdTokenResult: vi.fn().mockResolvedValue({
+          token: 'pagehide-jwt',
+          claims: { email_verified: true },
+        }),
+      },
+    });
+    mockVerifyIdToken.mockResolvedValue({
+      uid: pageHideUid,
+      email: pageHideEmail,
+      email_verified: true,
+    });
+    (globalThis.fetch as ReturnType<typeof vi.fn>).mockImplementation(
+      async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = typeof input === 'string' ? input : input.toString();
+        if (url === '/api/auth/check-google-account') {
+          return postCheckGoogle(new Request(`http://localhost:3000${url}`, init));
+        }
+        return new Response(JSON.stringify({ ok: true }), { status: 200 });
+      }
+    );
+
+    const { AuthProvider, AuthContext } = authContextModule;
+    let ctxRef: React.ContextType<typeof AuthContext> | null = null;
+    const PageHideConsumer = () => {
+      ctxRef = React.useContext(AuthContext)!;
+      return <div data-testid="ph-state">{ctxRef.firebaseUser ? 'in' : 'out'}</div>;
+    };
+    render(
+      <AuthProvider>
+        <PageHideConsumer />
+      </AuthProvider>
+    );
+    await waitFor(() => expect(ctxRef).toBeTruthy());
+    await ctxRef!.loginWithGoogle({ mode: 'popup', intent: 'login' });
+
+    mockClientSignOut.mockClear();
+    window.dispatchEvent(new Event('pagehide'));
+    await waitFor(() => {
+      expect(mockClientSignOut).toHaveBeenCalled();
+      expect(ctxRef!.pendingGoogleRegistration).toBeNull();
+    });
   });
 });

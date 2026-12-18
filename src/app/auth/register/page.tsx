@@ -69,6 +69,19 @@ function RegisterPageContent() {
   const resolvedTargetRef = useRef<string | null>(
     hasUnsafeExplicitQuery ? '/' : linkReturnPath || null
   );
+  const pendingBindingActiveRef = useRef(false);
+  const cancelGoogleRef = useRef(cancelGoogleRegistration);
+
+  pendingBindingActiveRef.current = Boolean(pendingGoogleRegistration);
+  cancelGoogleRef.current = cancelGoogleRegistration;
+
+  useEffect(() => {
+    return () => {
+      if (pendingBindingActiveRef.current && !hasRedirectedRef.current) {
+        void cancelGoogleRef.current?.();
+      }
+    };
+  }, []);
 
   const resolveFinalDestination = useCallback(() => {
     if (hasUnsafeExplicitQuery) return '/';
@@ -507,8 +520,11 @@ function RegisterPageContent() {
               type="button"
               variant="primary"
               className="w-full h-10 font-semibold"
-              onClick={() => {
+              onClick={async () => {
                 setExistingDialog((prev) => ({ ...prev, open: false }));
+                if (pendingGoogleRegistration) {
+                  await cancelGoogleRegistration?.();
+                }
                 const target = `/auth/login?identifier=${encodeURIComponent(existingDialog.identifier)}${
                   linkReturnPath ? `&redirect=${encodeURIComponent(linkReturnPath)}` : ''
                 }`;
@@ -521,8 +537,11 @@ function RegisterPageContent() {
               type="button"
               variant="outline"
               className="w-full h-10"
-              onClick={() => {
+              onClick={async () => {
                 setExistingDialog((prev) => ({ ...prev, open: false }));
+                if (pendingGoogleRegistration) {
+                  await cancelGoogleRegistration?.();
+                }
                 router.push(
                   `/auth/forgot-password?identifier=${encodeURIComponent(existingDialog.identifier)}${
                     linkReturnPath ? `&redirect=${encodeURIComponent(linkReturnPath)}` : ''

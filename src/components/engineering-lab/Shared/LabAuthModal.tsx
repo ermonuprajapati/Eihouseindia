@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   AlertCircle,
@@ -60,6 +60,7 @@ export function LabAuthModal({
     message: string;
     identifier: string;
   } | null>(null);
+  const dismissingRef = useRef(false);
 
   useEffect(() => {
     if (!auth?.redirectError) return;
@@ -306,6 +307,8 @@ export function LabAuthModal({
   }, [open, auth]);
 
   const handleDismiss = async () => {
+    if (dismissingRef.current) return;
+    dismissingRef.current = true;
     setGoogleError(null);
     setGooglePasswordConflict(false);
     setGoogleUnregistered(false);
@@ -313,23 +316,28 @@ export function LabAuthModal({
     setGooglePhone('');
     setPassword('');
     setRegisterConflict(null);
-    setSubmitting(false);
-    if (typeof window !== 'undefined') {
-      try {
-        window.localStorage?.removeItem?.('eihouse_has_auth');
-        if (auth?.pendingGoogleRegistration || !auth?.firebaseUser) {
-          Object.keys(window.localStorage || {}).forEach((k) => {
-            if (k.startsWith('eihouse_profile_')) window.localStorage.removeItem(k);
-          });
+    setSubmitting(true);
+    try {
+      if (typeof window !== 'undefined') {
+        try {
+          window.localStorage?.removeItem?.('eihouse_has_auth');
+          if (auth?.pendingGoogleRegistration || !auth?.firebaseUser) {
+            Object.keys(window.localStorage || {}).forEach((k) => {
+              if (k.startsWith('eihouse_profile_')) window.localStorage.removeItem(k);
+            });
+          }
+        } catch {
+          // Ignore storage errors
         }
-      } catch {
-        // Ignore storage errors
       }
+      if (auth?.pendingGoogleRegistration) {
+        await auth.cancelGoogleRegistration?.();
+      }
+      onClose();
+    } finally {
+      setSubmitting(false);
+      dismissingRef.current = false;
     }
-    if (auth?.pendingGoogleRegistration) {
-      await auth.cancelGoogleRegistration?.();
-    }
-    onClose();
   };
 
   return (
