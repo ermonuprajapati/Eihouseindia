@@ -416,10 +416,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const pendingGoogleUserRef = useRef<User | null>(null);
   const pendingGoogleRegistrationRef = useRef<PendingGoogleRegistration | null>(null);
   const pendingOriginPathRef = useRef<string | null>(null);
+  const verifiedSessionUidRef = useRef<string | null>(null);
   const cancelGoogleRegistrationRef = useRef<(() => Promise<void>) | null>(null);
-  const applyAuthUserRef = useRef<((user: User | null) => void) | null>(null);
+  const applyAuthUserRef = useRef<((user: User | null, options?: { serverVerified?: boolean }) => void) | null>(null);
 
   const beginPendingPhoneBinding = useCallback((user: User, isLegacy: boolean) => {
+    verifiedSessionUidRef.current = null;
     clearCachedProfile(user.uid);
     authFlowInFlightRef.current = true;
     pendingGoogleUserRef.current = user;
@@ -501,7 +503,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 pendingGoogleRegistrationRef.current = null;
                 setPendingGoogleRegistration(null);
                 authFlowInFlightRef.current = false;
-                applyAuthUserRef.current?.(credential.user);
+                applyAuthUserRef.current?.(credential.user, { serverVerified: true });
                 triggerWelcomeFeedbackDispatch(credential.user, 'google');
                 return;
               }
@@ -520,7 +522,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               pendingGoogleRegistrationRef.current = null;
               setPendingGoogleRegistration(null);
               authFlowInFlightRef.current = false;
-              applyAuthUserRef.current?.(credential.user);
+              applyAuthUserRef.current?.(credential.user, { serverVerified: true });
               triggerWelcomeFeedbackDispatch(credential.user, 'google');
               return;
             }
@@ -535,7 +537,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 pendingGoogleRegistrationRef.current = null;
                 setPendingGoogleRegistration(null);
                 authFlowInFlightRef.current = false;
-                applyAuthUserRef.current?.(credential.user);
+                applyAuthUserRef.current?.(credential.user, { serverVerified: true });
                 triggerWelcomeFeedbackDispatch(credential.user, 'google');
                 return;
               }
@@ -616,7 +618,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const { auth, db, firebaseAuth, firebaseFirestore } = await loadFirebaseDeps();
         if (cancelled) return;
 
-        const applyAuthUser = (user: User | null) => {
+        const applyAuthUser = (
+          user: User | null,
+          options?: { serverVerified?: boolean }
+        ) => {
           if (unsubscribeProfile) {
             unsubscribeProfile();
             unsubscribeProfile = undefined;
@@ -627,6 +632,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           }
 
           if (!user) {
+            verifiedSessionUidRef.current = null;
             setFirebaseUser(null);
             setProfile(null);
             setServerAdminVerified(false);
@@ -643,9 +649,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             }
           };
 
-          // Do not trust client-mutable localStorage or offline cache before server confirmation
-          setFirebaseUser(null);
-          setProfile(null);
+          const isAlreadyServerVerified =
+            Boolean(options?.serverVerified) || verifiedSessionUidRef.current === user.uid;
+
+          if (
+            pendingGoogleRegistrationRef.current ||
+            authFlowInFlightRef.current ||
+            !isAlreadyServerVerified
+          ) {
+            // Do not trust client-mutable localStorage or expose unconfirmed sessions while phone binding is pending
+            setFirebaseUser(null);
+            setProfile(null);
+          } else {
+            if (options?.serverVerified) {
+              verifiedSessionUidRef.current = user.uid;
+            }
+            if (!cancelled) {
+              setFirebaseUser(user);
+              setLoading(false);
+            }
+          }
 
           const verifyTokenRole = async () => {
             try {
@@ -706,12 +729,49 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               userRef,
               (snapshot) => {
                 if (snapshot.metadata?.fromCache) {
+                  if (!snapshot.exists()) {
+                    return;
+                  }
+                  const cachedData = snapshot.data();
+                  const cachedSuspended = cachedData?.status === 'SUSPENDED';
+                  if (cachedSuspended || !hasValidBoundPhone(cachedData)) {
+                    verifiedSessionUidRef.current = null;
+                    clearCachedProfile(user.uid);
+                    if (!cancelled) {
+                      setFirebaseUser(null);
+                      setProfile(null);
+                    }
+                    return;
+                  }
+                  const cachedProfile: UserProfile = {
+                    uid: cachedData.uid,
+                    email: cachedData.email,
+                    phone: cachedData.phone || '',
+                    phoneNormalized: cachedData.phoneNormalized || '',
+                    username: cachedData.username,
+                    displayName: cachedData.displayName,
+                    avatar: cachedData.avatar || '',
+                    bio: cachedData.bio || '',
+                    website: cachedData.website || '',
+                    role: cachedData.role || 'USER',
+                    status: cachedData.status || 'ACTIVE',
+                    createdAt: serializeTimestamp(cachedData.createdAt),
+                    updatedAt: serializeTimestamp(cachedData.updatedAt),
+                  };
+                  if (!cancelled) {
+                    setFirebaseUser(user);
+                    setProfile(cachedProfile);
+                    setLoading(false);
+                  }
+                  profileSettled = true;
+                  maybeFinishLoading();
                   return;
                 }
                 if (snapshot.exists()) {
                   const data = snapshot.data();
                   const isSuspended = data?.status === 'SUSPENDED';
                   if (isSuspended || !hasValidBoundPhone(data)) {
+                    verifiedSessionUidRef.current = null;
                     clearCachedProfile(user.uid);
                     if (!cancelled) {
                       setFirebaseUser(null);
@@ -736,6 +796,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                     }
                     return;
                   }
+                  verifiedSessionUidRef.current = user.uid;
                   const updatedProfile: UserProfile = {
                     uid: data.uid,
                     email: data.email,
@@ -763,6 +824,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                   !authFlowInFlightRef.current &&
                   !pendingGoogleUserRef.current
                 ) {
+                  verifiedSessionUidRef.current = null;
                   // Ghost/unprovisioned Auth session (no users/{uid} document): sign out and clean up immediately
                   clearCachedProfile(user.uid);
                   const createdRecently =
@@ -919,7 +981,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
 
         authFlowInFlightRef.current = false;
-        applyAuthUserRef.current?.(credential.user);
+        applyAuthUserRef.current?.(credential.user, { serverVerified: true });
         triggerWelcomeFeedbackDispatch(credential.user, 'login');
         return 'signed_in';
       } catch (err) {
@@ -984,7 +1046,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
 
         authFlowInFlightRef.current = false;
-        applyAuthUserRef.current?.(credential.user);
+        applyAuthUserRef.current?.(credential.user, { serverVerified: true });
         await firebaseAuth.sendEmailVerification(credential.user).catch(() => undefined);
         triggerWelcomeFeedbackDispatch(credential.user, 'register');
       } finally {
@@ -1021,7 +1083,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       pendingGoogleRegistrationRef.current = null;
       setPendingGoogleRegistration(null);
       authFlowInFlightRef.current = false;
-      applyAuthUserRef.current?.(pendingUser);
+      applyAuthUserRef.current?.(pendingUser, { serverVerified: true });
       triggerWelcomeFeedbackDispatch(pendingUser, isLegacy ? 'login' : 'google');
     } catch (err) {
       if (!isLegacy) {
@@ -1041,6 +1103,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const pendingUser = pendingGoogleUserRef.current;
     const wasLegacy = Boolean(pendingGoogleRegistrationRef.current?.isLegacy);
     authFlowInFlightRef.current = true;
+    verifiedSessionUidRef.current = null;
     pendingGoogleRegistrationRef.current = null;
     pendingOriginPathRef.current = null;
     setPendingGoogleRegistration(null);
@@ -1172,7 +1235,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               pendingGoogleRegistrationRef.current = null;
               setPendingGoogleRegistration(null);
               authFlowInFlightRef.current = false;
-              applyAuthUserRef.current?.(credential.user);
+              applyAuthUserRef.current?.(credential.user, { serverVerified: true });
               triggerWelcomeFeedbackDispatch(credential.user, 'google');
               return 'signed_in';
             }
@@ -1187,7 +1250,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             pendingGoogleRegistrationRef.current = null;
             setPendingGoogleRegistration(null);
             authFlowInFlightRef.current = false;
-            applyAuthUserRef.current?.(credential.user);
+            applyAuthUserRef.current?.(credential.user, { serverVerified: true });
             triggerWelcomeFeedbackDispatch(credential.user, 'google');
             return 'signed_in';
           }
@@ -1203,7 +1266,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               pendingGoogleRegistrationRef.current = null;
               setPendingGoogleRegistration(null);
               authFlowInFlightRef.current = false;
-              applyAuthUserRef.current?.(credential.user);
+              applyAuthUserRef.current?.(credential.user, { serverVerified: true });
               triggerWelcomeFeedbackDispatch(credential.user, 'google');
               return 'signed_in';
             }
@@ -1246,6 +1309,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = useCallback(async () => {
     const { auth, firebaseAuth } = await loadFirebaseDeps();
+    verifiedSessionUidRef.current = null;
     pendingGoogleUserRef.current = null;
     pendingGoogleRegistrationRef.current = null;
     setPendingGoogleRegistration(null);
@@ -1300,6 +1364,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         : await firebaseFirestore.getDoc(userDocRef);
     const data = snap.exists() ? snap.data() : null;
     if (!data || data.status === 'SUSPENDED' || !hasValidBoundPhone(data)) {
+      verifiedSessionUidRef.current = null;
       clearCachedProfile(auth.currentUser.uid);
       setFirebaseUser(null);
       setProfile(null);
@@ -1307,7 +1372,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       applyAuthUserRef.current?.(null);
       return;
     }
-    applyAuthUserRef.current?.(auth.currentUser);
+    applyAuthUserRef.current?.(auth.currentUser, { serverVerified: true });
     const updatedProfile: UserProfile = {
       uid: data.uid,
       email: data.email,

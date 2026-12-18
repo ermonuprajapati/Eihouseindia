@@ -90,35 +90,55 @@ export async function POST(request: Request) {
       }
 
       const phoneKey = hashPhoneKey(phone.normalized);
-      const phoneIdxSnap = await adminDb.collection('phoneIndex').doc(phoneKey).get();
+      let phoneIdxSnap = await adminDb.collection('phoneIndex').doc(phoneKey).get();
+
+      if (!phoneIdxSnap.exists && phone.e164 !== phone.normalized) {
+        phoneIdxSnap = await adminDb.collection('phoneIndex').doc(hashPhoneKey(phone.e164)).get();
+      }
 
       if (phoneIdxSnap.exists) {
         const idxData = phoneIdxSnap.data();
-        resolvedUid = typeof idxData?.uid === 'string' ? idxData.uid : '';
+        const idxUid = typeof idxData?.uid === 'string' ? idxData.uid : '';
         resolvedEmail = typeof idxData?.email === 'string' ? idxData.email.trim().toLowerCase() : '';
-        if (resolvedUid) {
-          const userSnap = await adminDb.collection('users').doc(resolvedUid).get();
-          if (!userSnap.exists) {
-            return invalidCredentialsResponse();
-          }
-          const userData = userSnap.data() as Record<string, unknown> | undefined;
-          userStatus = String(userData?.status || 'ACTIVE');
-          hasPhoneBound = hasBoundPhone(userData);
-          if (!resolvedEmail && typeof userData?.email === 'string') {
-            resolvedEmail = String(userData.email).trim().toLowerCase();
+        if (idxUid) {
+          const userSnap = await adminDb.collection('users').doc(idxUid).get();
+          if (userSnap.exists) {
+            resolvedUid = idxUid;
+            const userData = userSnap.data() as Record<string, unknown> | undefined;
+            userStatus = String(userData?.status || 'ACTIVE');
+            hasPhoneBound = hasBoundPhone(userData);
+            if (!resolvedEmail && typeof userData?.email === 'string') {
+              resolvedEmail = String(userData.email).trim().toLowerCase();
+            }
           }
         }
-      } else {
-        // Legacy fallback lookup for users registered before phoneIndex existed
+      }
+
+      if (!resolvedUid) {
+        // Legacy fallback lookup for users registered before phoneIndex existed or with stale index
         let userQuerySnap = await adminDb
           .collection('users')
           .where('phoneNormalized', '==', phone.normalized)
           .limit(1)
           .get();
+        if (userQuerySnap.empty && phone.e164 !== phone.normalized) {
+          userQuerySnap = await adminDb
+            .collection('users')
+            .where('phoneNormalized', '==', phone.e164)
+            .limit(1)
+            .get();
+        }
         if (userQuerySnap.empty) {
           userQuerySnap = await adminDb
             .collection('users')
             .where('phone', '==', phone.e164)
+            .limit(1)
+            .get();
+        }
+        if (userQuerySnap.empty) {
+          userQuerySnap = await adminDb
+            .collection('users')
+            .where('phone', '==', phone.normalized)
             .limit(1)
             .get();
         }

@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { getAdminDb } from '@/config/firebase-admin';
 import { cloudinary, isCloudinaryConfigured } from '@/config/cloudinary';
 import { requireAuth } from '@/lib/access-control';
-import { checkDistributedRateLimit, getClientIp } from '@/lib/rate-limit';
+import { checkDistributedRateLimit } from '@/lib/rate-limit';
 
 const SAFE_RASTER_TYPES = new Set([
   'image/jpeg',
@@ -15,6 +15,7 @@ const SAFE_RASTER_TYPES = new Set([
 const ALLOWED_REDIRECT_HOSTS = new Set([
   'res.cloudinary.com',
   'firebasestorage.googleapis.com',
+  'storage.googleapis.com',
   'eihouseindia.firebasestorage.app',
   'lh3.googleusercontent.com',
 ]);
@@ -33,16 +34,9 @@ function isAllowedMediaRedirectUrl(rawUrl: unknown): rawUrl is string {
 }
 
 export async function GET(
-  request: Request,
+  _request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const rate = await checkDistributedRateLimit(`media-get:${getClientIp(request)}`, 180, 5 * 60 * 1000);
-  if (!rate.allowed) {
-    return NextResponse.json(
-      { error: 'Too many media requests. Please wait shortly.' },
-      { status: 429, headers: { 'Retry-After': String(rate.retryAfterSec) } }
-    );
-  }
   try {
     const { id } = await params;
     if (!id || !/^[a-zA-Z0-9_-]+$/.test(id)) {
@@ -69,10 +63,13 @@ export async function GET(
         };
         if (!SAFE_RASTER_TYPES.has(mimeType)) {
           headers['Content-Security-Policy'] = "sandbox; default-src 'none'";
-          headers['Content-Disposition'] =
-            mimeType === 'image/svg+xml'
-              ? `attachment; filename="${id}.svg"`
-              : `attachment; filename="${id}"`;
+          if (mimeType === 'image/svg+xml') {
+            headers['Content-Disposition'] = `attachment; filename="${id}.svg"`;
+          } else if (mimeType === 'application/pdf') {
+            headers['Content-Disposition'] = `inline; filename="${id}.pdf"`;
+          } else {
+            headers['Content-Disposition'] = `attachment; filename="${id}"`;
+          }
         }
 
         return new Response(buffer, {

@@ -250,6 +250,7 @@ import { POST as postForgotSendOtp } from '@/app/api/auth/forgot-password/send-o
 import { POST as postForgotVerifyOtp } from '@/app/api/auth/forgot-password/verify-otp/route';
 import { POST as postForgotSendResetLink } from '@/app/api/auth/forgot-password/send-reset-link/route';
 import { hashEmailKey, hashOtp, hashPhoneKey } from '@/lib/auth-server';
+import { normalizePhoneNumber } from '@/lib/phone';
 import { resetRateLimitStore } from '@/lib/rate-limit';
 import { clearStoredRedirectTarget } from '@/lib/redirect';
 import LoginPage from '@/app/auth/login/page';
@@ -1428,7 +1429,22 @@ describe('Zero-Leakage Unified Identity & Strict Registration Enforcement', () =
     mockAuthStateCallback!(mockCacheFbUser);
     await waitFor(() => expect(mockOnSnapshotCallback).toBeTruthy());
 
-    // Even with tampered localStorage + offline cached snapshot, session MUST stay blocked until server confirms
+    // Tampered localStorage alone before Firestore snapshot MUST stay blocked
+    expect(screen.getByTestId('tamper-cache-state')).toHaveTextContent('blocked');
+
+    // Offline cached snapshot (fromCache: true) with empty phone stays blocked; valid non-suspended cached snapshot hydrates immediately
+    mockOnSnapshotCallback!({
+      exists: () => true,
+      metadata: { fromCache: true },
+      data: () => ({
+        uid: cacheTestUid,
+        email: cacheTestEmail,
+        status: 'ACTIVE',
+        phoneNormalized: '',
+      }),
+    });
+    expect(screen.getByTestId('tamper-cache-state')).toHaveTextContent('blocked');
+
     mockOnSnapshotCallback!({
       exists: () => true,
       metadata: { fromCache: true },
@@ -1439,7 +1455,9 @@ describe('Zero-Leakage Unified Identity & Strict Registration Enforcement', () =
         phoneNormalized: '9876543210',
       }),
     });
-    expect(screen.getByTestId('tamper-cache-state')).toHaveTextContent('blocked');
+    await waitFor(() => {
+      expect(screen.getByTestId('tamper-cache-state')).toHaveTextContent(`signed-in:${cacheTestUid}`);
+    });
 
     // Server confirms phoneNormalized is actually empty -> clears cache & signs out cleanly
     mockClientSignOut.mockClear();
@@ -1630,5 +1648,70 @@ describe('Zero-Leakage Unified Identity & Strict Registration Enforcement', () =
       expect(mockClientSignOut).toHaveBeenCalled();
       expect(ctxRef!.pendingGoogleRegistration).toBeNull();
     });
+
+    // Reject dummy all-same-digit numbers and verify global E.164 error message
+    for (const dummy of ['0000000000', '1111111111', '9999999999', '+919999999999']) {
+      const res = normalizePhoneNumber(dummy);
+      expect(res.valid).toBe(false);
+      expect(res.error).toBe(
+        'Please enter a valid mobile number (10-digit Indian number or international format with + country code, e.g. +14155552671).'
+      );
+    }
+    expect(normalizePhoneNumber('+14155552671')).toEqual({
+      valid: true,
+      normalized: '14155552671',
+      e164: '+14155552671',
+    });
+
+    // Legacy login-identifier fallback: phoneIndex keyed by hashPhoneKey(e164) and users.phoneNormalized == e164
+    const origEnv = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
+    process.env.NEXT_PUBLIC_FIREBASE_API_KEY = 'test-key';
+    const e164LegacyEmail = 'e164.idx@eihouse.in';
+    mockStore[`phoneIndex/${hashPhoneKey('+919866677788')}`] = {
+      uid: 'e164_idx_uid',
+      email: e164LegacyEmail,
+    };
+    mockStore['users/e164_idx_uid'] = {
+      uid: 'e164_idx_uid',
+      email: e164LegacyEmail,
+      phone: '+919866677788',
+      phoneNormalized: '9866677788',
+      status: 'ACTIVE',
+    };
+    mockGetUser.mockResolvedValue({ uid: 'e164_idx_uid', disabled: false, emailVerified: true });
+    (globalThis.fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ localId: 'e164_idx_uid', email: e164LegacyEmail }),
+    });
+    const e164IdxLoginRes = await postLoginIdentifier(
+      new Request('http://localhost:3000/api/auth/login-identifier', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifier: '9866677788', password: 'Password@123' }),
+      })
+    );
+    expect(e164IdxLoginRes.status).toBe(200);
+
+    const e164UsersEmail = 'e164.users@eihouse.in';
+    mockStore['users/e164_users_uid'] = {
+      uid: 'e164_users_uid',
+      email: e164UsersEmail,
+      phoneNormalized: '+919866677799',
+      status: 'ACTIVE',
+    };
+    mockGetUser.mockResolvedValue({ uid: 'e164_users_uid', disabled: false, emailVerified: true });
+    (globalThis.fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ localId: 'e164_users_uid', email: e164UsersEmail }),
+    });
+    const e164UsersLoginRes = await postLoginIdentifier(
+      new Request('http://localhost:3000/api/auth/login-identifier', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifier: '9866677799', password: 'Password@123' }),
+      })
+    );
+    expect(e164UsersLoginRes.status).toBe(200);
+    process.env.NEXT_PUBLIC_FIREBASE_API_KEY = origEnv;
   });
 });
