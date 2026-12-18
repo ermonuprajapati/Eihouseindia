@@ -26,6 +26,7 @@ import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { Button } from '@/components/ui/button';
 import { buildPageSocialMetadata, buildWebPageJsonLd } from '@/lib/seo';
+import { buildAuthHref } from '@/lib/redirect';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { CommunityNetworkAnimation } from '@/components/animations/CommunityNetworkAnimation';
 import { sanitizeGoogleFormUrl } from '@/modules/webinar/webinar-config';
@@ -238,7 +239,7 @@ export default async function CommunityPage() {
           </Link>
         </Button>
         <Button asChild variant="outline" size="lg" className="border-slate-300 hover:bg-slate-50">
-          <Link href="/auth/register?redirect=%2Fcommunity" rel="nofollow">Create Free Developer Profile</Link>
+          <Link href={buildAuthHref('/auth/register', '/community')} rel="nofollow">Create Free Developer Profile</Link>
         </Button>
         <Button asChild variant="ghost" size="lg" className="text-slate-700 hover:text-[#0B1528]">
           <a href="#discussions">Browse Active Discussions →</a>

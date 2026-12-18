@@ -3,6 +3,7 @@ import { getAdminDb } from '@/config/firebase-admin';
 import { db } from '@/config/firebase';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { requireEditorOrAdmin } from '@/lib/access-control';
+import { sanitizeEmailHtml } from '@/lib/html-sanitizer';
 import type { MailTemplate, SenderAccountType } from '@/modules/admin/mail-service';
 
 const SETTINGS_COLLECTION = 'settings';
@@ -24,7 +25,8 @@ function sanitizeTemplatesList(raw: unknown): StoredTemplateRecord[] {
         ? (item.defaultAccount as SenderAccountType)
         : 'info';
       const bodyText = String(item.bodyText || '');
-      const bodyHtml = String(item.bodyHtml || '') || `<p>${bodyText.replace(/\n/g, '<br/>')}</p>`;
+      const rawHtml = String(item.bodyHtml || '') || `<p>${bodyText.replace(/\n/g, '<br/>')}</p>`;
+      const bodyHtml = sanitizeEmailHtml(rawHtml);
       return {
         id: String(item.id || `custom_${Date.now()}`),
         title: String(item.title || 'Untitled Template').trim(),
@@ -119,7 +121,7 @@ export async function POST(request: Request) {
       category,
       subject,
       bodyText,
-      bodyHtml: String(body.bodyHtml || '') || `<p>${bodyText.replace(/\n/g, '<br/>')}</p>`,
+      bodyHtml: sanitizeEmailHtml(String(body.bodyHtml || '') || `<p>${bodyText.replace(/\n/g, '<br/>')}</p>`),
       defaultAccount,
       isCustom: true,
       createdAt: existingIndex >= 0 ? existing[existingIndex].createdAt : now,

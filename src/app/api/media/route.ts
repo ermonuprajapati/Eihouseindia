@@ -4,7 +4,7 @@ import { FieldValue } from 'firebase-admin/firestore';
 import { getAdminDb } from '@/config/firebase-admin';
 import { cloudinary, isCloudinaryConfigured } from '@/config/cloudinary';
 import { requireAuth } from '@/lib/access-control';
-import { checkRateLimit } from '@/lib/rate-limit';
+import { checkDistributedRateLimit } from '@/lib/rate-limit';
 import type { MediaItem } from '@/types';
 
 const uploadSchema = z.object({
@@ -69,7 +69,7 @@ export async function POST(request: Request) {
   }
 
   const { actor } = authResult;
-  const rate = checkRateLimit(`media-upload:${actor.uid}`, 30, 10 * 60 * 1000);
+  const rate = await checkDistributedRateLimit(`media-upload:${actor.uid}`, 30, 10 * 60 * 1000);
   if (!rate.allowed) {
     return NextResponse.json(
       { error: 'Upload rate limit exceeded. Please wait before uploading more files.' },

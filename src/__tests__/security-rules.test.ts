@@ -24,9 +24,12 @@ describe('Firestore & Storage Security Rules Static Invariants', () => {
     expect(firestoreRules).toContain("existing().status == 'PUBLISHED'");
   });
 
-  it('makes moderationLogs immutable', () => {
+  it('makes moderationLogs immutable and requires isActiveUser + size bounds on public creates', () => {
     expect(firestoreRules).toContain('match /moderationLogs/{logId}');
     expect(firestoreRules).toContain('allow update, delete: if false;');
+    expect(firestoreRules).toContain('allow create: if isActiveUser()');
+    expect(firestoreRules).toContain('incoming().keys().size() <= 10');
+    expect(firestoreRules).toContain('incoming().message.size() <= 5000');
   });
 
   it('enforces MIME type, 5MB limit, and UID-scoped paths in storage.rules', () => {

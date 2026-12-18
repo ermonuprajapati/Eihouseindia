@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { getAdminDb } from '@/config/firebase-admin';
+import { getAdminAuth, getAdminDb } from '@/config/firebase-admin';
 import { db } from '@/config/firebase';
 import { collection, doc, getDocs, limit, orderBy, query, setDoc } from 'firebase/firestore';
-import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
+import { checkDistributedRateLimit, getClientIp } from '@/lib/rate-limit';
 import type { FeedbackCategory, UserFeedbackItem } from '@/types';
 
 const BASELINE_REVIEWS: UserFeedbackItem[] = [
@@ -107,7 +107,9 @@ export async function GET() {
     });
 
     const sanitized = sorted.map((item) => {
-      const { userEmail: _userEmail, userId: _userId, ...publicFields } = item;
+      const publicFields: Partial<UserFeedbackItem> = { ...item };
+      delete publicFields.userEmail;
+      delete publicFields.userId;
       return publicFields;
     });
 
@@ -152,7 +154,7 @@ const feedbackSchema = z.object({
 });
 
 export async function POST(request: Request) {
-  const rate = checkRateLimit(`feedback:${getClientIp(request)}`, 10, 10 * 60 * 1000);
+  const rate = await checkDistributedRateLimit(`feedback:${getClientIp(request)}`, 10, 10 * 60 * 1000);
   if (!rate.allowed) {
     return NextResponse.json(
       { error: 'Too many feedback submissions. Please try again later.' },
@@ -169,7 +171,26 @@ export async function POST(request: Request) {
       );
     }
 
-    const { category, rating, message, userEmail, userName, userId, pageUrl } = parsed.data;
+    const { category, rating, message, userName, pageUrl } = parsed.data;
+
+    let verifiedUid: string | undefined;
+    let verifiedEmail: string | undefined;
+    const authHeader = request.headers.get('authorization') || '';
+    const bearerToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+    if (bearerToken) {
+      try {
+        const adminAuth = getAdminAuth();
+        if (adminAuth) {
+          const decoded = await adminAuth.verifyIdToken(bearerToken, true);
+          verifiedUid = decoded.uid;
+          if (typeof decoded.email === 'string' && decoded.email.trim()) {
+            verifiedEmail = decoded.email.trim().toLowerCase();
+          }
+        }
+      } catch {
+        // Invalid/revoked optional Bearer token: downgrade cleanly to anonymous guest feedback
+      }
+    }
 
     const id = `fb_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
     const now = new Date().toISOString();
@@ -184,9 +205,9 @@ export async function POST(request: Request) {
       category: category as FeedbackCategory,
       rating,
       message: message.trim(),
-      ...(userEmail?.trim() ? { userEmail: userEmail.trim().toLowerCase() } : {}),
+      ...(verifiedEmail ? { userEmail: verifiedEmail } : {}),
       ...(userName?.trim() ? { userName: userName.trim() } : {}),
-      ...(userId?.trim() ? { userId: userId.trim() } : {}),
+      ...(verifiedUid ? { userId: verifiedUid } : {}),
       pageUrl: sanitizedPageUrl,
       createdAt: now,
       status: 'NEW',

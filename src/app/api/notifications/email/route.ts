@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { sendEditorialEmail } from '@/modules/email/email-service';
 import { getBootstrapAdminEmail } from '@/lib/server-secrets';
 import { requireAuth } from '@/lib/access-control';
-import { checkRateLimit } from '@/lib/rate-limit';
+import { checkDistributedRateLimit } from '@/lib/rate-limit';
 
 const emailRequestSchema = z.object({
   to: z.string().email().optional(),
@@ -100,7 +100,7 @@ export async function POST(request: Request) {
   const { actor } = authResult;
   const isStaff = actor.role === 'ADMIN' || actor.role === 'EDITOR' || actor.isBootstrapAdmin;
 
-  const rate = checkRateLimit(`email:${actor.uid}`, 20, 10 * 60 * 1000);
+  const rate = await checkDistributedRateLimit(`email:${actor.uid}`, 20, 10 * 60 * 1000);
   if (!rate.allowed) {
     return NextResponse.json(
       { error: 'Too many email notification requests. Please try again later.' },

@@ -160,7 +160,7 @@ service cloud.firestore {
       allow list: if resource.data.status == 'PUBLISHED'
         || (isSignedIn() && resource.data.authorId == request.auth.uid)
         || isEditor();
-      allow create: if isSignedIn()
+      allow create: if isActiveUser()
         && isValidId(postId)
         && incoming().id == postId
         && incoming().authorId == request.auth.uid
@@ -175,7 +175,7 @@ service cloud.firestore {
         ) ||
         // Allow full edit by author (drafts/pending) or editor/admin
         (
-          isSignedIn()
+          isActiveUser()
           && incoming().id == existing().id
           && (
             isEditor() ||
@@ -187,7 +187,7 @@ service cloud.firestore {
           )
         )
       );
-      allow delete: if isSignedIn()
+      allow delete: if isActiveUser()
         && isValidId(postId)
         && (isAdmin() || (existing().authorId == request.auth.uid && existing().status in ['DRAFT', 'PENDING']));
     }
@@ -226,7 +226,7 @@ service cloud.firestore {
     // 6. Tags
     match /tags/{tagId} {
       allow get, list: if true;
-      allow create: if isSignedIn()
+      allow create: if isActiveUser()
         && isValidId(tagId)
         && incoming().keys().size() <= 6
         && incoming().id == tagId
@@ -242,11 +242,11 @@ service cloud.firestore {
     // 7. Comments
     match /comments/{commentId} {
       allow get, list: if true;
-      allow create: if isSignedIn()
+      allow create: if isActiveUser()
         && isValidId(commentId)
         && incoming().id == commentId
         && incoming().authorId == request.auth.uid;
-      allow update: if isSignedIn()
+      allow update: if isActiveUser()
         && isValidId(commentId)
         && (
           isEditor() ||
@@ -257,7 +257,7 @@ service cloud.firestore {
             incoming().diff(existing()).affectedKeys().hasOnly(['content', 'updatedAt'])
           )
         );
-      allow delete: if isSignedIn()
+      allow delete: if isActiveUser()
         && isValidId(commentId)
         && (isAdmin() || existing().authorId == request.auth.uid);
     }
@@ -265,29 +265,29 @@ service cloud.firestore {
     // 8. Media Library & Uploads
     match /media/{mediaId} {
       allow get, list: if isSignedIn();
-      allow create: if isSignedIn()
+      allow create: if isActiveUser()
         && isValidId(mediaId)
         && incoming().uploaderId == request.auth.uid;
-      allow update: if isSignedIn()
+      allow update: if isActiveUser()
         && isValidId(mediaId)
         && (existing().uploaderId == request.auth.uid || isAdmin())
         && incoming().uploaderId == existing().uploaderId;
-      allow delete: if isSignedIn() && (isAdmin() || existing().uploaderId == request.auth.uid);
+      allow delete: if isActiveUser() && (isAdmin() || existing().uploaderId == request.auth.uid);
     }
 
     match /mediaFiles/{mediaId} {
       allow read: if true;
-      allow create: if isSignedIn() && isValidId(mediaId) && incoming().uploaderId == request.auth.uid;
-      allow update, delete: if isSignedIn() && isValidId(mediaId) && (existing().uploaderId == request.auth.uid || isAdmin());
+      allow create: if isActiveUser() && isValidId(mediaId) && incoming().uploaderId == request.auth.uid;
+      allow update, delete: if isActiveUser() && isValidId(mediaId) && (existing().uploaderId == request.auth.uid || isAdmin());
     }
 
     // 9. Notifications
     match /notifications/{notificationId} {
       allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
       allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
-      allow create: if isSignedIn() && isValidId(notificationId) && (isEditor() || incoming().userId == request.auth.uid);
-      allow update: if isSignedIn() && resource.data.userId == request.auth.uid;
-      allow delete: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isActiveUser() && isValidId(notificationId) && (isEditor() || incoming().userId == request.auth.uid);
+      allow update: if isActiveUser() && resource.data.userId == request.auth.uid;
+      allow delete: if isActiveUser() && (resource.data.userId == request.auth.uid || isAdmin());
     }
 
     // 10. Site Settings & Reports
@@ -328,7 +328,7 @@ service cloud.firestore {
 
     match /reports/{reportId} {
       allow read: if isEditor();
-      allow create: if isSignedIn()
+      allow create: if isActiveUser()
         && isValidId(reportId)
         && incoming().keys().size() <= 12
         && incoming().reporterId == request.auth.uid
@@ -340,12 +340,23 @@ service cloud.firestore {
 
     // 11. Public Engagement (Newsletter & Contact Inquiries)
     match /newsletterSubscribers/{subId} {
-      allow create: if isValidId(subId) && incoming().email is string;
+      allow create: if isValidId(subId)
+        && incoming().keys().size() <= 6
+        && incoming().email is string
+        && incoming().email.size() >= 3
+        && incoming().email.size() <= 160;
       allow read, update, delete: if isAdmin();
     }
 
     match /contactMessages/{msgId} {
-      allow create: if isValidId(msgId) && incoming().email is string && incoming().message is string;
+      allow create: if isValidId(msgId)
+        && incoming().keys().size() <= 10
+        && incoming().email is string
+        && incoming().email.size() >= 3
+        && incoming().email.size() <= 160
+        && incoming().message is string
+        && incoming().message.size() >= 1
+        && incoming().message.size() <= 5000;
       allow read, update, delete: if isEditor();
     }
 

@@ -61,9 +61,10 @@ export async function GET(
         };
         if (!SAFE_RASTER_TYPES.has(mimeType)) {
           headers['Content-Security-Policy'] = "sandbox; default-src 'none'";
-          if (mimeType === 'image/svg+xml') {
-            headers['Content-Disposition'] = `attachment; filename="${id}.svg"`;
-          }
+          headers['Content-Disposition'] =
+            mimeType === 'image/svg+xml'
+              ? `attachment; filename="${id}.svg"`
+              : `attachment; filename="${id}"`;
         }
 
         return new Response(buffer, {

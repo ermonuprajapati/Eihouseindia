@@ -22,6 +22,9 @@ export async function PATCH(
   }
   try {
     const { id } = await params;
+    if (!id || !/^[a-zA-Z0-9_-]{1,128}$/.test(id)) {
+      return NextResponse.json({ error: 'Invalid email ID' }, { status: 400 });
+    }
     const rawUpdates = await request.json().catch(() => null);
     const parsed = patchMailSchema.safeParse(rawUpdates);
     if (!parsed.success) {
@@ -65,6 +68,9 @@ export async function DELETE(
   }
   try {
     const { id } = await params;
+    if (!id || !/^[a-zA-Z0-9_-]{1,128}$/.test(id)) {
+      return NextResponse.json({ error: 'Invalid email ID' }, { status: 400 });
+    }
     const adminDb = getAdminDb();
     if (adminDb) {
       await adminDb.collection('adminEmails').doc(id).delete();

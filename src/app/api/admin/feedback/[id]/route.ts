@@ -15,8 +15,8 @@ export async function DELETE(
 
   try {
     const { id } = await params;
-    if (!id) {
-      return NextResponse.json({ error: 'Missing feedback ID' }, { status: 400 });
+    if (!id || !/^[a-zA-Z0-9_-]{1,128}$/.test(id)) {
+      return NextResponse.json({ error: 'Invalid or missing feedback ID' }, { status: 400 });
     }
 
     const adminDb = getAdminDb();

@@ -16,9 +16,11 @@ describe('Validation, Sanitization & Publishing Workflow', () => {
     );
   });
 
-  it('blocks dangerous javascript: and data: URLs', () => {
+  it('blocks dangerous javascript:, data:, and protocol-relative URLs', () => {
     expect(sanitizeUrl('javascript:alert(1)')).toBeNull();
     expect(sanitizeUrl('data:text/html,<script>alert(1)</script>')).toBeNull();
+    expect(sanitizeUrl('//evil.com')).toBeNull();
+    expect(sanitizeUrl('/\\evil.com')).toBeNull();
     expect(sanitizeUrl('https://eihouseindia.in/articles')).toBe('https://eihouseindia.in/articles');
     expect(sanitizeUrl('/images/hero-semiconductor.jpg')).toBe('/images/hero-semiconductor.jpg');
   });

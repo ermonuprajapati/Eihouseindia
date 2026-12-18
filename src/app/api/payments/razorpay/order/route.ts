@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getAdminDb } from '@/config/firebase-admin';
 import { requireAuth } from '@/lib/access-control';
-import { checkRateLimit } from '@/lib/rate-limit';
+import { checkDistributedRateLimit } from '@/lib/rate-limit';
 import { formatPaiseToInr } from '@/modules/payments/razorpay-shared';
 import {
   createRazorpayOrder,
@@ -44,7 +44,7 @@ export async function POST(request: Request) {
   }
 
   const { actor } = authResult;
-  const rate = checkRateLimit(`rzp-order:${actor.uid}`, 15, 60 * 1000);
+  const rate = await checkDistributedRateLimit(`rzp-order:${actor.uid}`, 15, 60 * 1000);
   if (!rate.allowed) {
     return NextResponse.json(
       { error: 'Too many order requests. Please wait a moment and try again.' },

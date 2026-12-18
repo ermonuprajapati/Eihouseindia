@@ -137,16 +137,21 @@ export function DraggableFeedbackWidget() {
 
     setSubmitting(true);
     try {
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (firebaseUser) {
+        const token = await firebaseUser.getIdToken().catch(() => null);
+        if (token) {
+          headers.Authorization = `Bearer ${token}`;
+        }
+      }
       const res = await fetch('/api/feedback', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
           category,
           rating,
           message: message.trim(),
-          userEmail: email.trim() || undefined,
           userName: name.trim() || undefined,
-          userId: firebaseUser?.uid || undefined,
           pageUrl: pathname?.startsWith('/credentials') ? '/credentials/[redacted]' : pathname || '/',
         }),
       });

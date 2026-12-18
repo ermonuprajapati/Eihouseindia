@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getAdminDb } from '@/config/firebase-admin';
 import { requireAuth } from '@/lib/access-control';
-import { checkRateLimit } from '@/lib/rate-limit';
+import { checkDistributedRateLimit } from '@/lib/rate-limit';
 import { formatPaiseToInr } from '@/modules/payments/razorpay-shared';
 import {
   isRazorpayCheckoutConfigured,
@@ -41,7 +41,7 @@ export async function POST(request: Request) {
   }
 
   const { actor } = authResult;
-  const rate = checkRateLimit(`rzp-verify:${actor.uid}`, 20, 60 * 1000);
+  const rate = await checkDistributedRateLimit(`rzp-verify:${actor.uid}`, 20, 60 * 1000);
   if (!rate.allowed) {
     return NextResponse.json(
       { error: 'Too many verification requests. Please wait a moment.' },

@@ -106,7 +106,7 @@ export async function POST(request: Request) {
 
   let decoded;
   try {
-    decoded = await adminAuth.verifyIdToken(bearerToken);
+    decoded = await adminAuth.verifyIdToken(bearerToken, true);
   } catch {
     return NextResponse.json(
       {

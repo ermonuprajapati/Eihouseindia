@@ -20,6 +20,9 @@ export function sanitizeUrl(rawUrl: string): string | null {
   const trimmed = rawUrl.trim();
   if (!trimmed) return null;
   if (trimmed.startsWith('/')) {
+    if (trimmed.startsWith('//') || trimmed.startsWith('/\\') || trimmed.includes('\\')) {
+      return null;
+    }
     return trimmed;
   }
   try {
