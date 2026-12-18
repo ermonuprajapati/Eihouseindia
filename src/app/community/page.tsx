@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import dynamic from 'next/dynamic';
+import Image from 'next/image';
 import Link from 'next/link';
 import {
   MessageSquare,
@@ -29,13 +29,6 @@ import { buildPageSocialMetadata, buildWebPageJsonLd } from '@/lib/seo';
 import { buildAuthHref } from '@/lib/redirect';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { CommunityNetworkAnimation } from '@/components/animations/CommunityNetworkAnimation';
-import { sanitizeGoogleFormUrl } from '@/modules/webinar/webinar-config';
-import { getPublicWebinarConfig } from '@/modules/webinar/webinar-server';
-
-const WebinarFormSection = dynamic(
-  () => import('@/components/webinar/WebinarFormSection').then((m) => m.WebinarFormSection),
-  { loading: () => <div className="h-44 w-full rounded-2xl bg-slate-100 animate-pulse" /> }
-);
 
 export const revalidate = 300;
 
@@ -55,10 +48,6 @@ export const metadata: Metadata = buildPageSocialMetadata({
 });
 
 export default async function CommunityPage() {
-  const webinarConfig = await getPublicWebinarConfig();
-  const hasActiveWebinar = Boolean(
-    webinarConfig.isActive && sanitizeGoogleFormUrl(webinarConfig.formUrl)
-  );
   const stats = [
     { label: 'Active Hardware Engineers', value: '4,850+', change: 'Pan-India Network' },
     { label: 'College Maker Chapters', value: '28+', change: 'Across 14 States' },
@@ -266,22 +255,25 @@ export default async function CommunityPage() {
         <section className="relative overflow-hidden border-b border-slate-200 bg-white py-14 sm:py-20">
           <CommunityNetworkAnimation />
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
-            {hasActiveWebinar ? (
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-                <div className="lg:col-span-7 space-y-6">
-                  {heroContent}
-                </div>
-
-                {/* Top Hero Right Space: Admin-Controlled Prominent Webinar Highlight Card */}
-                <div className="lg:col-span-5">
-                  <WebinarFormSection initialConfig={webinarConfig} variant="hero-card" />
-                </div>
-              </div>
-            ) : (
-              <div className="max-w-3xl space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+              <div className="lg:col-span-7 space-y-6">
                 {heroContent}
               </div>
-            )}
+
+              <div className="lg:col-span-5">
+                <div className="overflow-hidden rounded-2xl border border-slate-200 shadow-xl bg-slate-900">
+                  <Image
+                    src="/images/ecosystem/integrated-ecosystem.jpg"
+                    alt="EI House Integrated Pan-India Engineering Community and Hardware Makers Ecosystem"
+                    width={1200}
+                    height={750}
+                    priority
+                    sizes="(max-width: 1024px) 100vw, 42vw"
+                    className="aspect-[16/10] w-full object-cover"
+                  />
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 

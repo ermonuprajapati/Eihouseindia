@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useEffect } from 'react';
 import dynamic from 'next/dynamic';
+import Image from 'next/image';
 import Link from 'next/link';
 import {
   Search,
@@ -273,100 +274,118 @@ export function DatasheetsPortalClient({
             </ol>
           </nav>
 
-          <div className="max-w-3xl space-y-4">
-            <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50/80 px-3 py-1 text-xs font-semibold text-blue-800">
-              <Cpu className="h-3.5 w-3.5 text-blue-600" />
-              <span>Official Electronics Component Reference</span>
-            </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div className="lg:col-span-7 space-y-6">
+              <div className="space-y-4">
+                <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50/80 px-3 py-1 text-xs font-semibold text-blue-800">
+                  <Cpu className="h-3.5 w-3.5 text-blue-600" />
+                  <span>Official Electronics Component Reference</span>
+                </div>
 
-            <h1 className="font-display text-3xl font-extrabold tracking-tight text-[#0B1528] sm:text-4xl md:text-5xl">
-              Find Electronic Component Datasheets
-            </h1>
+                <h1 className="font-display text-3xl font-extrabold tracking-tight text-[#0B1528] sm:text-4xl md:text-5xl">
+                  Find Electronic Component Datasheets
+                </h1>
 
-            <p className="text-sm sm:text-base leading-relaxed text-slate-600 font-normal">
-              Search electronic components by part number, manufacturer or component name. Access
-              technical datasheets, specifications and engineering documentation from verified manufacturer archives
-              and official AllDataSheet indexing.
-            </p>
+                <p className="text-sm sm:text-base leading-relaxed text-slate-600 font-normal">
+                  Search electronic components by part number, manufacturer or component name. Access
+                  technical datasheets, specifications and engineering documentation from verified manufacturer archives
+                  and official AllDataSheet indexing.
+                </p>
 
-            {isEditor && (
-              <div className="pt-1">
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={() => setAdminModalState({ open: true, item: null, isNew: true })}
-                  className="bg-[#172D4D] hover:bg-[#0B1528] text-white text-xs font-semibold gap-1.5 h-8.5 shadow-2xs"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  <span>Add Component Datasheet</span>
-                </Button>
-              </div>
-            )}
-          </div>
-
-          {/* Search Box Card */}
-          <div className="mt-8 max-w-3xl rounded-2xl border border-slate-200 bg-white p-3 shadow-md sm:p-4">
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-              }}
-              className="relative flex items-center gap-2"
-            >
-              <div className="relative flex-1">
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
-                <Input
-                  type="text"
-                  placeholder="Enter part number or manufacturer (e.g. LM358, ESP32, NE555, IRFZ44N)..."
-                  value={searchQuery}
-                  onChange={(e) => {
-                    setSearchQuery(e.target.value);
-                    setCatalogPage(1);
-                  }}
-                  className="h-11 sm:h-12 pl-10 pr-9 text-sm font-medium border-slate-200 focus-visible:ring-[#172D4D]"
-                  aria-label="Component Part Number Search"
-                />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery('')}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 rounded cursor-pointer"
-                    aria-label="Clear search"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
+                {isEditor && (
+                  <div className="pt-1">
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => setAdminModalState({ open: true, item: null, isNew: true })}
+                      className="bg-[#172D4D] hover:bg-[#0B1528] text-white text-xs font-semibold gap-1.5 h-8.5 shadow-2xs"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      <span>Add Component Datasheet</span>
+                    </Button>
+                  </div>
                 )}
               </div>
 
-              <Button
-                type="submit"
-                className="h-11 sm:h-12 bg-[#172D4D] hover:bg-[#0B1528] text-white px-5 text-sm font-semibold shadow-xs"
-              >
-                Search
-              </Button>
-            </form>
-
-            {/* Popular Search Chips */}
-            <div className="mt-3 flex items-center gap-1.5 flex-wrap pt-2 border-t border-slate-100 text-xs">
-              <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mr-1">
-                Popular:
-              </span>
-              {POPULAR_SEARCH_CHIPS.map((chip) => (
-                <button
-                  key={chip}
-                  type="button"
-                  onClick={() => {
-                    setSearchQuery(chip);
-                    setCatalogPage(1);
+              {/* Search Box Card */}
+              <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-md sm:p-4">
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
                   }}
-                  className={`rounded-md px-2 py-0.5 text-xs font-mono font-medium transition cursor-pointer ${
-                    searchQuery.trim().toUpperCase() === chip.toUpperCase()
-                      ? 'bg-[#172D4D] text-white shadow-2xs'
-                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                  }`}
+                  className="relative flex items-center gap-2"
                 >
-                  {chip}
-                </button>
-              ))}
+                  <div className="relative flex-1">
+                    <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
+                    <Input
+                      type="text"
+                      placeholder="Enter part number or manufacturer (e.g. LM358, ESP32, NE555, IRFZ44N)..."
+                      value={searchQuery}
+                      onChange={(e) => {
+                        setSearchQuery(e.target.value);
+                        setCatalogPage(1);
+                      }}
+                      className="h-11 sm:h-12 pl-10 pr-9 text-sm font-medium border-slate-200 focus-visible:ring-[#172D4D]"
+                      aria-label="Component Part Number Search"
+                    />
+                    {searchQuery && (
+                      <button
+                        type="button"
+                        onClick={() => setSearchQuery('')}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 rounded cursor-pointer"
+                        aria-label="Clear search"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    )}
+                  </div>
+
+                  <Button
+                    type="submit"
+                    className="h-11 sm:h-12 bg-[#172D4D] hover:bg-[#0B1528] text-white px-5 text-sm font-semibold shadow-xs"
+                  >
+                    Search
+                  </Button>
+                </form>
+
+                {/* Popular Search Chips */}
+                <div className="mt-3 flex items-center gap-1.5 flex-wrap pt-2 border-t border-slate-100 text-xs">
+                  <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mr-1">
+                    Popular:
+                  </span>
+                  {POPULAR_SEARCH_CHIPS.map((chip) => (
+                    <button
+                      key={chip}
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery(chip);
+                        setCatalogPage(1);
+                      }}
+                      className={`rounded-md px-2 py-0.5 text-xs font-mono font-medium transition cursor-pointer ${
+                        searchQuery.trim().toUpperCase() === chip.toUpperCase()
+                          ? 'bg-[#172D4D] text-white shadow-2xs'
+                          : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                      }`}
+                    >
+                      {chip}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5">
+              <div className="overflow-hidden rounded-2xl border border-slate-200 shadow-xl bg-slate-900">
+                <Image
+                  src="/images/heroes/datasheets-ic-hero.webp"
+                  alt="Precision Semiconductor IC Packages Microcontrollers MOSFETs and Pinout Reference Hardware"
+                  width={1280}
+                  height={800}
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 42vw"
+                  className="aspect-[16/10] w-full object-cover"
+                />
+              </div>
             </div>
           </div>
         </div>

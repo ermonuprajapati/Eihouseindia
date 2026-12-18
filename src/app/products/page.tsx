@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -111,39 +112,55 @@ export default function ProductsPage() {
         <section className="relative overflow-hidden border-b border-slate-200 bg-white py-14 sm:py-20">
           <ProductsHardwareAnimation />
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
-            <div className="max-w-3xl space-y-6">
-              <div className="inline-flex items-center gap-2 rounded-full bg-[#172D4D]/10 px-3.5 py-1 text-xs font-semibold text-[#172D4D] border border-blue-500/20 backdrop-blur-xs">
-                <Sparkles className="h-3.5 w-3.5 text-[#F59E0B]" />
-                <span>EI House Hardware &amp; Silicon Supply Chain</span>
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              </div>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+              <div className="lg:col-span-7 space-y-6">
+                <div className="inline-flex items-center gap-2 rounded-full bg-[#172D4D]/10 px-3.5 py-1 text-xs font-semibold text-[#172D4D] border border-blue-500/20 backdrop-blur-xs">
+                  <Sparkles className="h-3.5 w-3.5 text-[#F59E0B]" />
+                  <span>EI House Hardware &amp; Silicon Supply Chain</span>
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                </div>
 
-              <div className="space-y-3">
-                <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold text-[#0B1528] tracking-tight leading-[1.08] text-balance">
-                  Quality Silicon, Tested Tools &amp; Prototyping Hardware.
-                </h1>
-                <p className="text-xl sm:text-2xl font-semibold text-[#172D4D]">
-                  Curated for Builders, Student Innovators &amp; Engineering Labs.
+                <div className="space-y-3">
+                  <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold text-[#0B1528] tracking-tight leading-[1.08] text-balance">
+                    Quality Silicon, Tested Tools &amp; Prototyping Hardware.
+                  </h1>
+                  <p className="text-xl sm:text-2xl font-semibold text-[#172D4D]">
+                    Curated for Builders, Student Innovators &amp; Engineering Labs.
+                  </p>
+                </div>
+
+                <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
+                  Hand-picked and verified engineering supplies. Buy directly from EI House lab or compare and order via our verified partner suppliers (Robu, Amazon, Quartz, DigiKey &amp; Mouser).
                 </p>
+
+                <div className="flex flex-wrap items-center gap-3 pt-2">
+                  <Button asChild size="lg" className="bg-[#172D4D] hover:bg-[#0B1528] text-white shadow-md">
+                    <a href="#products-catalog">
+                      <span>Browse Hardware Catalog</span>
+                      <ArrowRight className="h-4 w-4 ml-1.5" />
+                    </a>
+                  </Button>
+                  <Button asChild variant="outline" size="lg" className="border-slate-300 hover:bg-slate-50">
+                    <Link href="/contact?subject=Bulk%20Component%20Procurement">Bulk &amp; College Lab Orders</Link>
+                  </Button>
+                  <Button asChild variant="ghost" size="lg" className="text-slate-700 hover:text-[#0B1528]">
+                    <a href="#lab-advantages">Why EI House Lab? →</a>
+                  </Button>
+                </div>
               </div>
 
-              <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
-                Hand-picked and verified engineering supplies. Buy directly from EI House lab or compare and order via our verified partner suppliers (Robu, Amazon, Quartz, DigiKey &amp; Mouser).
-              </p>
-
-              <div className="flex flex-wrap items-center gap-3 pt-2">
-                <Button asChild size="lg" className="bg-[#172D4D] hover:bg-[#0B1528] text-white shadow-md">
-                  <a href="#products-catalog">
-                    <span>Browse Hardware Catalog</span>
-                    <ArrowRight className="h-4 w-4 ml-1.5" />
-                  </a>
-                </Button>
-                <Button asChild variant="outline" size="lg" className="border-slate-300 hover:bg-slate-50">
-                  <Link href="/contact?subject=Bulk%20Component%20Procurement">Bulk &amp; College Lab Orders</Link>
-                </Button>
-                <Button asChild variant="ghost" size="lg" className="text-slate-700 hover:text-[#0B1528]">
-                  <a href="#lab-advantages">Why EI House Lab? →</a>
-                </Button>
+              <div className="lg:col-span-5">
+                <div className="overflow-hidden rounded-2xl border border-slate-200 shadow-xl bg-slate-900">
+                  <Image
+                    src="/images/heroes/store-hardware-hero.webp"
+                    alt="EI House Store Curated Development Boards Sensor Modules Servo Actuators and Hardware Kits"
+                    width={1280}
+                    height={800}
+                    priority
+                    sizes="(max-width: 1024px) 100vw, 42vw"
+                    className="aspect-[16/10] w-full object-cover"
+                  />
+                </div>
               </div>
             </div>
           </div>

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -113,28 +114,44 @@ export default function ProjectsPage() {
         <section className="relative overflow-hidden border-b border-slate-200 bg-white py-14 sm:py-20">
           <ProjectsLaserMeshAnimation />
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
-            <div className="max-w-3xl space-y-5">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">
-                EI House Practical Engineering Repository
-              </span>
-              <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold text-[#0B1528] tracking-tight leading-[1.1]">
-                Engineering Projects & Prototypes
-              </h1>
-              <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
-                Step-by-step schematics, source code repositories, Bill of Materials, and comprehensive
-                project reports. Designed to guide students through final-year submissions and empower engineers
-                building functional hardware.
-              </p>
-              <div className="flex flex-wrap gap-3 pt-2">
-                <Button asChild size="lg" className="bg-[#172D4D] hover:bg-[#0B1528] text-white">
-                  <a href="#projects-list">
-                    <span>Explore Project Library</span>
-                    <ArrowRight className="h-4 w-4 ml-1.5" />
-                  </a>
-                </Button>
-                <Button asChild variant="outline" size="lg">
-                  <Link href="/contact?subject=Custom%20Project%20Enquiry">Request Custom Project Guidance</Link>
-                </Button>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+              <div className="lg:col-span-7 space-y-5">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">
+                  EI House Practical Engineering Repository
+                </span>
+                <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold text-[#0B1528] tracking-tight leading-[1.1]">
+                  Engineering Projects & Prototypes
+                </h1>
+                <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
+                  Step-by-step schematics, source code repositories, Bill of Materials, and comprehensive
+                  project reports. Designed to guide students through final-year submissions and empower engineers
+                  building functional hardware.
+                </p>
+                <div className="flex flex-wrap gap-3 pt-2">
+                  <Button asChild size="lg" className="bg-[#172D4D] hover:bg-[#0B1528] text-white">
+                    <a href="#projects-list">
+                      <span>Explore Project Library</span>
+                      <ArrowRight className="h-4 w-4 ml-1.5" />
+                    </a>
+                  </Button>
+                  <Button asChild variant="outline" size="lg">
+                    <Link href="/contact?subject=Custom%20Project%20Enquiry">Request Custom Project Guidance</Link>
+                  </Button>
+                </div>
+              </div>
+
+              <div className="lg:col-span-5">
+                <div className="overflow-hidden rounded-2xl border border-slate-200 shadow-xl bg-slate-900">
+                  <Image
+                    src="/images/heroes/projects-prototypes-hero.webp"
+                    alt="EI House Microcontroller Sensor Nodes and Robotics Hardware Prototypes on Engineering Workbench"
+                    width={1280}
+                    height={800}
+                    priority
+                    sizes="(max-width: 1024px) 100vw, 42vw"
+                    className="aspect-[16/10] w-full object-cover"
+                  />
+                </div>
               </div>
             </div>
           </div>

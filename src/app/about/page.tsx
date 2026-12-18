@@ -153,12 +153,13 @@ export default function AboutPage() {
               <div className="lg:col-span-5">
                 <div className="overflow-hidden rounded-2xl border border-slate-200 shadow-xl bg-slate-900">
                   <Image
-                    src="/images/about/about-hero.jpg"
-                    alt="About Engineering Innovation House (EI House) Hero"
-                    width={1200}
-                    height={675}
+                    src="/images/heroes/about-studio-hero.webp"
+                    alt="Engineering Innovation House R&D Studio and Hardware Prototyping Workbench"
+                    width={1280}
+                    height={800}
                     priority
-                    className="aspect-[16/9] w-full object-cover hover:scale-105 transition-transform duration-500"
+                    sizes="(max-width: 1024px) 100vw, 42vw"
+                    className="aspect-[16/10] w-full object-cover hover:scale-105 transition-transform duration-500"
                   />
                   <div className="p-4 bg-[#172D4D] text-white flex items-center justify-between text-xs">
                     <span className="font-medium text-[#F59E0B]">Engineering Innovation House</span>

@@ -235,12 +235,14 @@ export function ToolsCatalogClient({ initialTools }: ToolsCatalogClientProps) {
               {/* Hero Blueprint Visual Card */}
               <div className="lg:col-span-5">
                 <div className="relative rounded-2xl overflow-hidden border border-white/15 bg-white/5 backdrop-blur-md p-5 space-y-4 shadow-2xl">
-                  <div className="relative h-44 w-full rounded-xl overflow-hidden bg-[#070D18] border border-white/10">
+                  <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-[#070D18] border border-white/10">
                     <Image
-                      src="/images/about/about-hero.jpg"
-                      alt="EI House Engineering Directory"
+                      src="/images/heroes/tools-workstation-hero.webp"
+                      alt="EI House CAD EDA Workstation Multi-Layer PCB Layout and Oscilloscope Waveforms"
                       fill
-                      className="object-cover opacity-85 hover:scale-105 transition-transform duration-500"
+                      priority
+                      sizes="(max-width: 1024px) 100vw, 42vw"
+                      className="aspect-[16/10] object-cover opacity-85 hover:scale-105 transition-transform duration-500"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#0B1528] via-transparent to-transparent" />
                     <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-xs font-mono text-[#F59E0B]">
