@@ -41,10 +41,21 @@ export async function generateMetadata({
     description: authorDescription,
     alternates: {
       canonical: authorCanonical,
+      languages: {
+        en: authorCanonical,
+        'x-default': authorCanonical,
+      },
     },
     robots: {
       index: posts.length > 0,
       follow: true,
+      googleBot: {
+        index: posts.length > 0,
+        follow: true,
+        'max-video-preview': -1,
+        'max-image-preview': 'large',
+        'max-snippet': -1,
+      },
     },
     openGraph: {
       type: 'profile',

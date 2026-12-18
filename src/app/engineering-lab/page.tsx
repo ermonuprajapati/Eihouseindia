@@ -71,7 +71,8 @@ export async function generateMetadata({
 
   const tabMeta = normalizedTab ? LAB_TAB_META[normalizedTab] : undefined;
   if (tabMeta) {
-    return buildPageSocialMetadata({
+    const canonicalLabUrl = `${getCanonicalBaseUrl()}/engineering-lab`;
+    const meta = buildPageSocialMetadata({
       title: tabMeta.title,
       ogTitle: tabMeta.ogTitle,
       description: tabMeta.description,
@@ -80,6 +81,16 @@ export async function generateMetadata({
       imageAlt: tabMeta.alt,
       keywords: LAB_KEYWORDS,
     });
+    return {
+      ...meta,
+      alternates: {
+        canonical: canonicalLabUrl,
+        languages: {
+          en: canonicalLabUrl,
+          'x-default': canonicalLabUrl,
+        },
+      },
+    };
   }
 
   return buildPageSocialMetadata({

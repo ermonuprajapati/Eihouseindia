@@ -5,6 +5,9 @@ import { SiteFooter } from '@/components/layout/SiteFooter';
 import { CatalogDatasheetView } from '@/components/datasheets/CatalogDatasheetView';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { findCatalogEntryByDatasheetSlug } from '@/modules/engineering-lab/circuit-engine/component-catalog';
+import { getCategory25ForComponent } from '@/modules/engineering-lab/circuit-engine/component-categories-25';
+import { resolveCatalogDatasheetLinks } from '@/modules/datasheets/catalog-datasheet-resolver';
+import { getCatalogDatasheetPage } from '@/modules/datasheets/catalog-index';
 import { DEFAULT_DATASHEETS } from '@/modules/datasheets/datasheet-service';
 import { SITE_CONFIG } from '@/config/site';
 import { buildDatasheetDetailJsonLd, getCanonicalBaseUrl } from '@/lib/seo';
@@ -17,7 +20,12 @@ interface PageProps {
 
 function resolveEntryFromSlug(slug: string[]) {
   const catalogMatch = findCatalogEntryByDatasheetSlug(slug);
-  if (catalogMatch) return catalogMatch;
+  if (catalogMatch) {
+    return {
+      entry: catalogMatch,
+      canonicalPath: resolveCatalogDatasheetLinks(catalogMatch).localDatasheetUrl,
+    };
+  }
 
   // Fallback check against curated DEFAULT_DATASHEETS
   const last = decodeURIComponent(slug[slug.length - 1] || '').replace(/\.(pdf|html|json)$/i, '');
@@ -27,35 +35,38 @@ function resolveEntryFromSlug(slug: string[]) {
   );
   if (curated) {
     return {
-      type: curated.partNumber,
-      name: curated.partNumber,
-      designatorPrefix: 'U',
-      category: 'active' as const,
-      familyType: curated.category,
-      subType: curated.category,
-      subSubType: curated.partNumber,
-      series: curated.partNumber,
-      manufacturer: curated.manufacturer,
-      partNumber: curated.partNumber,
-      manufacturerPartNumber: curated.partNumber,
-      datasheetUrl: curated.datasheetUrl,
-      defaultValue: curated.partNumber,
-      defaultParams: {},
-      datasheetRatings: curated.specs || {},
-      pins: Array.from({ length: curated.pinCount || 2 }, (_, idx) => ({
-        id: String(idx + 1),
-        name: `Pin ${idx + 1}`,
-        x: 0,
-        y: idx * 10,
-        pinType: 'passive' as const,
-      })),
-      footprint: curated.package || 'Standard',
-      packageType: (curated.mountingType === 'SMD' ? 'SMD' : curated.mountingType === 'Chassis' ? 'Chassis' : 'THT') as 'SMD' | 'Chassis' | 'THT',
-      mountingType: (curated.mountingType === 'SMD' ? 'SMD' : curated.mountingType === 'Chassis' ? 'Chassis' : 'THT') as 'SMD' | 'Chassis' | 'THT',
-      width: 60,
-      height: 40,
-      symbolSvg: 'ic',
-      description: curated.description,
+      canonicalPath: `/datasheets/${encodeURIComponent(curated.id)}`,
+      entry: {
+        type: curated.partNumber,
+        name: curated.partNumber,
+        designatorPrefix: 'U',
+        category: 'active' as const,
+        familyType: curated.category,
+        subType: curated.category,
+        subSubType: curated.partNumber,
+        series: curated.partNumber,
+        manufacturer: curated.manufacturer,
+        partNumber: curated.partNumber,
+        manufacturerPartNumber: curated.partNumber,
+        datasheetUrl: curated.datasheetUrl,
+        defaultValue: curated.partNumber,
+        defaultParams: {},
+        datasheetRatings: curated.specs || {},
+        pins: Array.from({ length: curated.pinCount || 2 }, (_, idx) => ({
+          id: String(idx + 1),
+          name: `Pin ${idx + 1}`,
+          x: 0,
+          y: idx * 10,
+          pinType: 'passive' as const,
+        })),
+        footprint: curated.package || 'Standard',
+        packageType: (curated.mountingType === 'SMD' ? 'SMD' : curated.mountingType === 'Chassis' ? 'Chassis' : 'THT') as 'SMD' | 'Chassis' | 'THT',
+        mountingType: (curated.mountingType === 'SMD' ? 'SMD' : curated.mountingType === 'Chassis' ? 'Chassis' : 'THT') as 'SMD' | 'Chassis' | 'THT',
+        width: 60,
+        height: 40,
+        symbolSvg: 'ic',
+        description: curated.description,
+      },
     };
   }
   return undefined;
@@ -63,22 +74,34 @@ function resolveEntryFromSlug(slug: string[]) {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const entry = resolveEntryFromSlug(slug);
-  if (!entry) {
+  const resolved = resolveEntryFromSlug(slug);
+  if (!resolved) {
     return {
       title: 'Datasheet Not Found | EI House',
       robots: { index: false, follow: false },
     };
   }
+  const { entry, canonicalPath } = resolved;
+  const requestedPath = `/datasheets/${slug.map((s) => encodeURIComponent(decodeURIComponent(s))).join('/')}`;
+  const isCanonicalSlug = requestedPath === canonicalPath;
+
   const part = entry.manufacturerPartNumber || entry.partNumber || entry.name;
   const manufacturer = entry.manufacturer || 'EI House';
   const familyType = entry.familyType || 'Electronic Components';
   const subType = entry.subType || 'General';
   const subSubType = entry.subSubType || part;
   const footprint = entry.footprint || 'Standard';
-  const title = `${part} Datasheet, Pinout & Technical Specs (${manufacturer}) | EI House`;
-  const description = `${entry.description} Package: ${footprint}. Taxonomy: ${familyType} > ${subType} > ${subSubType}.`;
-  const canonical = `${getCanonicalBaseUrl()}/datasheets/${slug.join('/')}`;
+  const variantHint =
+    entry.name && !entry.name.toLowerCase().includes(part.toLowerCase())
+      ? ` — ${entry.name}`
+      : footprint && footprint !== 'Standard'
+      ? ` (${footprint})`
+      : '';
+  const title = `${part}${variantHint} Datasheet, Pinout & Specs (${manufacturer}) | EI House`;
+  const mountInfo = entry.mountingType || entry.packageType || 'THT';
+  const pinCount = entry.pins?.length || 0;
+  const description = `${entry.description} Part: ${part}. Package: ${footprint} (${mountInfo}${pinCount > 0 ? `, ${pinCount}-pin` : ''}). Category: ${familyType} > ${subType} > ${subSubType}.`;
+  const canonical = `${getCanonicalBaseUrl()}${canonicalPath}`;
   return {
     title,
     description,
@@ -93,10 +116,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       footprint,
     ].filter((k): k is string => Boolean(k)),
     robots: {
-      index: true,
+      index: isCanonicalSlug,
       follow: true,
       googleBot: {
-        index: true,
+        index: isCanonicalSlug,
         follow: true,
         'max-video-preview': -1,
         'max-image-preview': 'large',
@@ -138,10 +161,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function CatalogDatasheetDetailPage({ params }: PageProps) {
   const { slug } = await params;
-  const entry = resolveEntryFromSlug(slug);
-  if (!entry) {
+  const resolved = resolveEntryFromSlug(slug);
+  if (!resolved) {
     notFound();
   }
+  const { entry, canonicalPath } = resolved;
 
   const part = entry.manufacturerPartNumber || entry.partNumber || entry.name;
   const manufacturer = entry.manufacturer || 'EI House';
@@ -149,11 +173,34 @@ export default async function CatalogDatasheetDetailPage({ params }: PageProps) 
   const subType = entry.subType || 'General';
   const subSubType = entry.subSubType || part;
   const footprint = entry.footprint || 'Standard';
+  const cat25 = getCategory25ForComponent(entry);
+  const categoryHref = `/datasheets?category=${encodeURIComponent(cat25.id)}`;
+
+  const relatedByFamily = getCatalogDatasheetPage({
+    cat25: cat25.id,
+    family: entry.familyType,
+    limit: 12,
+  }).items;
+  const relatedPool =
+    relatedByFamily.length > 1
+      ? relatedByFamily
+      : getCatalogDatasheetPage({ cat25: cat25.id, limit: 12 }).items;
+  const relatedComponents = relatedPool
+    .filter((item) => item.localDatasheetUrl !== canonicalPath)
+    .slice(0, 8)
+    .map((item) => ({
+      id: item.id,
+      partNumber: item.partNumber,
+      manufacturer: item.manufacturer,
+      footprint: item.footprint,
+      localDatasheetUrl: item.localDatasheetUrl,
+    }));
+
   const jsonLd = buildDatasheetDetailJsonLd({
     partNumber: part,
     manufacturer,
     description: `${entry.description} Package: ${footprint}. Taxonomy: ${familyType} > ${subType} > ${subSubType}.`,
-    path: `/datasheets/${slug.join('/')}`,
+    path: canonicalPath,
     familyType,
     subType,
     subSubType,
@@ -167,7 +214,11 @@ export default async function CatalogDatasheetDetailPage({ params }: PageProps) 
     <>
       <JsonLd data={jsonLd} />
       <SiteHeader />
-      <CatalogDatasheetView entry={entry} />
+      <CatalogDatasheetView
+        entry={entry}
+        relatedComponents={relatedComponents}
+        categoryHref={categoryHref}
+      />
       <SiteFooter />
     </>
   );

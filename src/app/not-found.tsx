@@ -1,9 +1,18 @@
 import React from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { Button } from '@/components/ui/button';
 import { Compass, Cpu, BookOpen, ShoppingBag, FileText, ArrowRight } from 'lucide-react';
+
+export const metadata: Metadata = {
+  title: '404 — Page Not Found',
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 export default function NotFoundPage() {
   const helpfulLinks = [

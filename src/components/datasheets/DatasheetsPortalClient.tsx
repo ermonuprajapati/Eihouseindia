@@ -58,15 +58,23 @@ const POPULAR_SEARCH_CHIPS = [
 
 export function DatasheetsPortalClient({
   initialCatalogData,
+  initialCategory = 'all',
+  initialQuery = '',
 }: {
   initialCatalogData?: CatalogDatasheetPageResult;
+  initialCategory?: string;
+  initialQuery?: string;
 } = {}) {
   const auth = useOptionalAuth();
   const isEditor = Boolean(auth?.isEditor);
 
+  const resolvedInitialCategory = initialCategory || 'all';
+  const resolvedInitialPage = initialCatalogData?.page || 1;
+  const resolvedInitialQuery = initialQuery || '';
+
   const [portalMode, setPortalMode] = useState<'catalog' | 'curated'>('catalog');
   const [datasheets, setDatasheets] = useState<ComponentDatasheet[]>(DEFAULT_DATASHEETS);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(resolvedInitialQuery);
   const [selectedCategory, setSelectedCategory] = useState<string>('All Categories');
   const [adminModalState, setAdminModalState] = useState<{
     open: boolean;
@@ -75,11 +83,11 @@ export function DatasheetsPortalClient({
   }>({ open: false, item: null, isNew: false });
 
   // Full 8,880 Engineering Catalog Explorer State
-  const [catalogCat25, setCatalogCat25] = useState<string>('all');
+  const [catalogCat25, setCatalogCat25] = useState<string>(resolvedInitialCategory);
   const [catalogFamily, setCatalogFamily] = useState<string>('all');
   const [catalogSubType, setCatalogSubType] = useState<string>('all');
   const [catalogSubSubType, setCatalogSubSubType] = useState<string>('all');
-  const [catalogPage, setCatalogPage] = useState<number>(1);
+  const [catalogPage, setCatalogPage] = useState<number>(resolvedInitialPage);
   const [catalogLoading, setCatalogLoading] = useState<boolean>(false);
   const [catalogData, setCatalogData] = useState<{
     total: number;
@@ -111,12 +119,12 @@ export function DatasheetsPortalClient({
     if (portalMode !== 'catalog') return;
     if (
       hasInitialHydratedRef.current &&
-      !searchQuery.trim() &&
-      catalogCat25 === 'all' &&
+      searchQuery.trim() === resolvedInitialQuery.trim() &&
+      catalogCat25 === resolvedInitialCategory &&
       catalogFamily === 'all' &&
       catalogSubType === 'all' &&
       catalogSubSubType === 'all' &&
-      catalogPage === 1
+      catalogPage === resolvedInitialPage
     ) {
       hasInitialHydratedRef.current = false;
       return;
@@ -163,7 +171,18 @@ export function DatasheetsPortalClient({
     return () => {
       cancelled = true;
     };
-  }, [portalMode, searchQuery, catalogCat25, catalogFamily, catalogSubType, catalogSubSubType, catalogPage]);
+  }, [
+    portalMode,
+    searchQuery,
+    catalogCat25,
+    catalogFamily,
+    catalogSubType,
+    catalogSubSubType,
+    catalogPage,
+    resolvedInitialCategory,
+    resolvedInitialPage,
+    resolvedInitialQuery,
+  ]);
 
   const reloadDatasheets = () => {
     fetchDatasheets().then((data) => {
@@ -569,35 +588,135 @@ export function DatasheetsPortalClient({
                   })}
                 </div>
 
-                {/* Pagination */}
+                {/* Crawlable Pagination */}
                 {catalogData.totalPages > 1 && (
-                  <div className="flex items-center justify-center gap-3 pt-2">
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      disabled={catalogData.page <= 1}
-                      onClick={() => setCatalogPage((p) => Math.max(1, p - 1))}
-                      className="gap-1 text-xs"
-                    >
-                      <ChevronLeft className="h-3.5 w-3.5" />
-                      <span>Previous</span>
-                    </Button>
-                    <span className="text-xs font-mono text-slate-600">
-                      Page {catalogData.page} / {catalogData.totalPages}
-                    </span>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      disabled={catalogData.page >= catalogData.totalPages}
-                      onClick={() => setCatalogPage((p) => Math.min(catalogData.totalPages, p + 1))}
-                      className="gap-1 text-xs"
-                    >
-                      <span>Next</span>
-                      <ChevronRight className="h-3.5 w-3.5" />
-                    </Button>
-                  </div>
+                  <nav
+                    aria-label="Datasheet Catalog Pagination"
+                    className="flex flex-wrap items-center justify-center gap-2 pt-2"
+                  >
+                    {catalogData.page > 1 ? (
+                      <Button asChild size="sm" variant="outline" className="gap-1 text-xs">
+                        <Link
+                          href={(() => {
+                            const p = new URLSearchParams();
+                            if (catalogCat25 !== 'all') p.set('category', catalogCat25);
+                            if (catalogData.page - 1 > 1) p.set('page', String(catalogData.page - 1));
+                            const qs = p.toString();
+                            return qs ? `/datasheets?${qs}` : '/datasheets';
+                          })()}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            setCatalogPage((p) => Math.max(1, p - 1));
+                          }}
+                        >
+                          <ChevronLeft className="h-3.5 w-3.5" />
+                          <span>Previous</span>
+                        </Link>
+                      </Button>
+                    ) : (
+                      <Button type="button" size="sm" variant="outline" disabled className="gap-1 text-xs">
+                        <ChevronLeft className="h-3.5 w-3.5" />
+                        <span>Previous</span>
+                      </Button>
+                    )}
+
+                    {Array.from(
+                      new Set([
+                        1,
+                        Math.max(1, catalogData.page - 1),
+                        catalogData.page,
+                        Math.min(catalogData.totalPages, catalogData.page + 1),
+                        catalogData.totalPages,
+                      ])
+                    )
+                      .sort((a, b) => a - b)
+                      .map((pageNum) => {
+                        const p = new URLSearchParams();
+                        if (catalogCat25 !== 'all') p.set('category', catalogCat25);
+                        if (pageNum > 1) p.set('page', String(pageNum));
+                        const qs = p.toString();
+                        const href = qs ? `/datasheets?${qs}` : '/datasheets';
+                        const active = pageNum === catalogData.page;
+                        return (
+                          <Link
+                            key={pageNum}
+                            href={href}
+                            aria-current={active ? 'page' : undefined}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              setCatalogPage(pageNum);
+                            }}
+                            className={`h-8 min-w-8 px-2.5 inline-flex items-center justify-center rounded-md border text-xs font-mono transition-colors ${
+                              active
+                                ? 'bg-[#172D4D] text-white border-[#172D4D] font-bold'
+                                : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                            }`}
+                          >
+                            {pageNum}
+                          </Link>
+                        );
+                      })}
+
+                    {catalogData.page < catalogData.totalPages ? (
+                      <Button asChild size="sm" variant="outline" className="gap-1 text-xs">
+                        <Link
+                          href={(() => {
+                            const p = new URLSearchParams();
+                            if (catalogCat25 !== 'all') p.set('category', catalogCat25);
+                            p.set('page', String(catalogData.page + 1));
+                            return `/datasheets?${p.toString()}`;
+                          })()}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            setCatalogPage((p) => Math.min(catalogData.totalPages, p + 1));
+                          }}
+                        >
+                          <span>Next</span>
+                          <ChevronRight className="h-3.5 w-3.5" />
+                        </Link>
+                      </Button>
+                    ) : (
+                      <Button type="button" size="sm" variant="outline" disabled className="gap-1 text-xs">
+                        <span>Next</span>
+                        <ChevronRight className="h-3.5 w-3.5" />
+                      </Button>
+                    )}
+                  </nav>
+                )}
+
+                {/* Crawlable Category Index Strip */}
+                {catalogData.categories.length > 0 && (
+                  <nav
+                    aria-label="Component Datasheet Categories"
+                    className="rounded-xl border border-slate-200 bg-white p-4 space-y-2"
+                  >
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                      Browse Datasheets by Engineering Category
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {catalogData.categories.map((cat) => (
+                        <Link
+                          key={cat.id}
+                          href={`/datasheets?category=${encodeURIComponent(cat.id)}`}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            setCatalogCat25(cat.id);
+                            setCatalogFamily('all');
+                            setCatalogSubType('all');
+                            setCatalogSubSubType('all');
+                            setCatalogPage(1);
+                          }}
+                          className={`rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                            catalogCat25 === cat.id
+                              ? 'bg-[#172D4D] text-white border-[#172D4D]'
+                              : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                          }`}
+                        >
+                          {cat.number}. {cat.name} ({cat.count})
+                        </Link>
+                      ))}
+                    </div>
+                  </nav>
                 )}
               </>
             ) : (

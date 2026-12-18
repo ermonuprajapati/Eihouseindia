@@ -508,20 +508,11 @@ export function buildDatasheetDetailJsonLd({
         },
       },
       {
-        '@type': 'Product',
+        '@type': 'Thing',
         '@id': `${pageUrl}#component`,
         name: `${partNumber} Electronic Component`,
-        mpn: partNumber,
+        identifier: partNumber,
         description,
-        category: `${familyType} > ${subType}`,
-        brand: {
-          '@type': 'Brand',
-          name: manufacturer,
-        },
-        manufacturer: {
-          '@type': 'Organization',
-          name: manufacturer,
-        },
         url: pageUrl,
         additionalProperty,
       },
@@ -659,6 +650,12 @@ export function buildCourseListJsonLd(
               '@type': 'Organization',
               name: SITE_CONFIG.name,
               sameAs: baseUrl,
+            },
+            offers: {
+              '@type': 'Offer',
+              category: 'Paid',
+              availability: 'https://schema.org/OnlineOnly',
+              url: `${pageUrl}#${course.id}`,
             },
             hasCourseInstance: {
               '@type': 'CourseInstance',

@@ -20,9 +20,19 @@ import type { PadSpec } from '@/modules/engineering-lab/types';
 import { getCategory25ForComponent } from '@/modules/engineering-lab/circuit-engine/component-categories-25';
 import { resolveCatalogDatasheetLinks } from '@/modules/datasheets/catalog-datasheet-resolver';
 
+export interface RelatedDatasheetLinkItem {
+  id: string;
+  partNumber: string;
+  manufacturer: string;
+  footprint: string;
+  localDatasheetUrl: string;
+}
+
 interface CatalogDatasheetViewProps {
   entry: ComponentTemplate;
   isModal?: boolean;
+  relatedComponents?: RelatedDatasheetLinkItem[];
+  categoryHref?: string;
 }
 
 function formatKeyLabel(key: string): string {
@@ -96,7 +106,12 @@ function getWorkingPrincipleSummary(entry: ComponentTemplate, categoryName: stri
   return { principle, pinSummary, simNote };
 }
 
-export function CatalogDatasheetView({ entry, isModal = false }: CatalogDatasheetViewProps) {
+export function CatalogDatasheetView({
+  entry,
+  isModal = false,
+  relatedComponents = [],
+  categoryHref,
+}: CatalogDatasheetViewProps) {
   const cat25 = getCategory25ForComponent(entry);
   const links = resolveCatalogDatasheetLinks(entry);
   const spec = entry.physicalSpec;
@@ -508,6 +523,41 @@ export function CatalogDatasheetView({ entry, isModal = false }: CatalogDatashee
                 </table>
               </div>
             </section>
+
+            {!isModal && relatedComponents.length > 0 && (
+              <section className="space-y-3 border-t border-slate-200 pt-6">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    Related {entry.familyType || cat25.name} Datasheets
+                  </h2>
+                  <Link
+                    href={categoryHref || '/datasheets'}
+                    className="text-xs font-semibold text-[#1D4ED8] hover:underline"
+                  >
+                    Browse All {cat25.name} Datasheets
+                  </Link>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  {relatedComponents.map((rel) => (
+                    <Link
+                      key={rel.id}
+                      href={rel.localDatasheetUrl}
+                      className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 hover:border-[#172D4D]/40 hover:bg-white transition-colors block"
+                    >
+                      <span className="font-mono text-xs font-bold text-[#0B1528] block truncate">
+                        {rel.partNumber}
+                      </span>
+                      <span className="text-[11px] text-slate-600 block truncate">
+                        {rel.manufacturer}
+                      </span>
+                      <span className="text-[10px] font-mono text-slate-500 block truncate mt-0.5">
+                        {rel.footprint}
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            )}
           </div>
         </article>
       </div>

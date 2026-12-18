@@ -57,7 +57,11 @@ vi.mock('@/components/engineering-lab/EngineeringLabClientWrapper', () => ({
 }));
 
 import sitemap from '@/app/sitemap';
-import EngineeringLabPage from '@/app/engineering-lab/page';
+import EngineeringLabPage, {
+  generateMetadata as generateLabMetadata,
+} from '@/app/engineering-lab/page';
+import { generateMetadata as generateDatasheetDetailMetadata } from '@/app/datasheets/[...slug]/page';
+import { generateMetadata as generateDatasheetsListMetadata } from '@/app/datasheets/page';
 
 describe('SEO Structured Data Builders', () => {
   const samplePost: Post = {
@@ -276,7 +280,7 @@ describe('SEO Structured Data Builders', () => {
     expect(dsDetail['@graph']).toHaveLength(4);
     expect(dsDetail['@graph'][0]['@type']).toBe('WebPage');
     expect(dsDetail['@graph'][1]['@type']).toBe('TechArticle');
-    expect(dsDetail['@graph'][2]['@type']).toBe('Product');
+    expect(dsDetail['@graph'][2]['@type']).toBe('Thing');
     expect(dsDetail['@graph'][3]['@type']).toBe('BreadcrumbList');
 
     const webinarEvent = buildWebinarEventJsonLd({
@@ -296,6 +300,10 @@ describe('SEO Structured Data Builders', () => {
       { id: 'embedded', title: 'Embedded Systems', description: 'STM32 & FreeRTOS', duration: '45 Days' },
     ]);
     expect(courses['@graph'][0]['@type']).toBe('ItemList');
+    expect(courses['@graph'][0].itemListElement[0].item.offers).toMatchObject({
+      '@type': 'Offer',
+      availability: 'https://schema.org/OnlineOnly',
+    });
 
     const collection = buildCollectionPageJsonLd({
       name: 'Articles',
@@ -454,5 +462,42 @@ describe('JsonLd Security & Regression Suite (SEC-09)', () => {
     expect(parsed['@context']).toBe('https://schema.org');
     const types = parsed['@graph'].map((node) => node['@type']);
     expect(types).toEqual(['WebApplication', 'BreadcrumbList', 'FAQPage']);
+  });
+
+  it('GSC indexing invariants: consolidates ?tab= canonical on Engineering Lab, stabilizes datasheet canonical + noindex aliases, and noindexes ?q= datasheet search', async () => {
+    const labTabMeta = await generateLabMetadata({
+      searchParams: Promise.resolve({ tab: 'pcb' }),
+    });
+    expect(labTabMeta.alternates?.canonical).toBe('https://eihouseindia.in/engineering-lab');
+    expect(labTabMeta.alternates?.languages).toEqual({
+      en: 'https://eihouseindia.in/engineering-lab',
+      'x-default': 'https://eihouseindia.in/engineering-lab',
+    });
+
+    const canonicalDsMeta = await generateDatasheetDetailMetadata({
+      params: Promise.resolve({ slug: ['ds-lm358'] }),
+    });
+    expect(canonicalDsMeta.alternates?.canonical).toBe('https://eihouseindia.in/datasheets/ds-lm358');
+    expect(canonicalDsMeta.robots).toMatchObject({ index: true, follow: true });
+
+    const aliasDsMeta = await generateDatasheetDetailMetadata({
+      params: Promise.resolve({ slug: ['magnetics', 'ind_ww_axial_al0307_1u.pdf'] }),
+    });
+    expect(aliasDsMeta.alternates?.canonical).toBe(
+      'https://eihouseindia.in/datasheets/ind_ww_axial_al0307_1u'
+    );
+    expect(aliasDsMeta.robots).toMatchObject({ index: false, follow: true });
+
+    const searchDsMeta = await generateDatasheetsListMetadata({
+      searchParams: Promise.resolve({ q: 'lm358' }),
+    });
+    expect(searchDsMeta.alternates?.canonical).toBe('https://eihouseindia.in/datasheets');
+    expect(searchDsMeta.robots).toMatchObject({ index: false, follow: true });
+
+    const page2DsMeta = await generateDatasheetsListMetadata({
+      searchParams: Promise.resolve({ page: '2' }),
+    });
+    expect(page2DsMeta.alternates?.canonical).toBe('https://eihouseindia.in/datasheets?page=2');
+    expect(page2DsMeta.robots).toMatchObject({ index: true, follow: true });
   });
 });

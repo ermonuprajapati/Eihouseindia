@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { MetadataRoute } from 'next';
-import { getCanonicalBaseUrl } from '@/lib/seo';
+import { getCanonicalBaseUrl, normalizeCanonicalUrl } from '@/lib/seo';
 import { getPublicCategories, getPublishedPosts } from '@/modules/posts/public-queries';
 
 let cachedDatasheetPaths: string[] | null = null;
@@ -22,7 +22,7 @@ function getCatalogDatasheetPaths(): string[] {
 
 export const revalidate = 3600; // Revalidate at most every hour
 
-const STATIC_LAST_MODIFIED = new Date('2026-12-06T00:00:00.000Z');
+const STATIC_LAST_MODIFIED = new Date('2026-12-18T00:00:00.000Z');
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = getCanonicalBaseUrl();
@@ -236,10 +236,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })
     .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
 
-  // 4. Article Routes: Strictly include ONLY published posts with actual dates and image URLs
+  // 4. Article Routes: Strictly include ONLY published canonical posts with actual dates and image URLs
   const articleRoutes: MetadataRoute.Sitemap = publishedPosts
     .filter((post) => post.status === 'PUBLISHED' && Boolean(post.slug))
     .map((post) => {
+      const canonicalUrl = normalizeCanonicalUrl(post.canonicalUrl, `/blog/${post.slug}`);
+      if (!canonicalUrl.startsWith(baseUrl)) {
+        return null;
+      }
       const images: string[] = [];
       if (post.coverImage) {
         if (post.coverImage.startsWith('http')) {
@@ -250,13 +254,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }
 
       return {
-        url: `${baseUrl}/blog/${post.slug}`,
+        url: canonicalUrl,
         lastModified: new Date(post.updatedAt || post.publishedAt || post.createdAt),
-        changeFrequency: 'weekly',
+        changeFrequency: 'weekly' as const,
         priority: 0.85,
         ...(images.length > 0 ? { images } : {}),
       };
-    });
+    })
+    .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
 
   // 5. Author Profile Routes for active contributors with published articles
   const authorMap = new Map<string, Date>();

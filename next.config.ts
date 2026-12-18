@@ -92,6 +92,11 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
+        source: '/blog',
+        destination: '/articles',
+        permanent: true,
+      },
+      {
         source: '/article',
         destination: '/articles',
         permanent: true,

@@ -48,6 +48,9 @@ export default function robots(): MetadataRoute.Robots {
           '/api/articles',
           '/api/datasheets',
           '/api/datasheets/*',
+          '/api/webinar',
+          '/api/webinars',
+          '/api/webinars/*',
         ],
       },
       {
@@ -92,6 +95,9 @@ export default function robots(): MetadataRoute.Robots {
           '/api/articles',
           '/api/datasheets',
           '/api/datasheets/*',
+          '/api/webinar',
+          '/api/webinars',
+          '/api/webinars/*',
         ],
       },
       {
@@ -110,6 +116,8 @@ export default function robots(): MetadataRoute.Robots {
         disallow: [
           '/admin/*',
           '/dashboard/*',
+          '/auth/*',
+          '/login$',
           '/api/admin/*',
           '/api/auth/*',
           '/api/author/*',
