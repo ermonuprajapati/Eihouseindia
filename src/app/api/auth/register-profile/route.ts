@@ -39,7 +39,7 @@ function resolveDisplayName(rawName: string | undefined, email: string): string 
 
 function hasBoundPhone(data: Record<string, unknown> | undefined): boolean {
   const norm = typeof data?.phoneNormalized === 'string' ? data.phoneNormalized.trim() : '';
-  return norm.length > 0;
+  return norm.length > 0 && normalizePhoneNumber(norm).valid;
 }
 
 export async function POST(request: Request) {

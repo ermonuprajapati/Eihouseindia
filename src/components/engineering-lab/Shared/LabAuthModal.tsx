@@ -299,7 +299,13 @@ export function LabAuthModal({
     }
   };
 
-  const handleDismiss = () => {
+  useEffect(() => {
+    if (!open && auth?.pendingGoogleRegistration) {
+      void auth.cancelGoogleRegistration?.();
+    }
+  }, [open, auth]);
+
+  const handleDismiss = async () => {
     setGoogleError(null);
     setGooglePasswordConflict(false);
     setGoogleUnregistered(false);
@@ -308,14 +314,26 @@ export function LabAuthModal({
     setPassword('');
     setRegisterConflict(null);
     setSubmitting(false);
+    if (typeof window !== 'undefined') {
+      try {
+        window.localStorage?.removeItem?.('eihouse_has_auth');
+        if (auth?.pendingGoogleRegistration || !auth?.firebaseUser) {
+          Object.keys(window.localStorage || {}).forEach((k) => {
+            if (k.startsWith('eihouse_profile_')) window.localStorage.removeItem(k);
+          });
+        }
+      } catch {
+        // Ignore storage errors
+      }
+    }
     if (auth?.pendingGoogleRegistration) {
-      void auth.cancelGoogleRegistration?.();
+      await auth.cancelGoogleRegistration?.();
     }
     onClose();
   };
 
   return (
-    <Dialog open={open} onOpenChange={(nextOpen) => (!nextOpen ? handleDismiss() : undefined)}>
+    <Dialog open={open} onOpenChange={(nextOpen) => (!nextOpen ? void handleDismiss() : undefined)}>
       <DialogContent className="max-w-md border-slate-700/80 bg-[#0B1528] text-slate-100 shadow-2xl p-6 sm:p-7">
         <DialogHeader className="space-y-2 text-left">
           <div className="inline-flex w-fit items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#172D4D] text-[#60A5FA] border border-blue-500/30">
@@ -332,48 +350,50 @@ export function LabAuthModal({
         </DialogHeader>
 
         {/* Mode Switcher */}
-        <div
-          role="tablist"
-          aria-label="Engineering Lab authentication mode"
-          className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-slate-900/90 border border-slate-800"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === 'login'}
-            onClick={() => {
-              setMode('login');
-              setGoogleError(null);
-              setGoogleUnregistered(false);
-              setRegisterConflict(null);
-            }}
-            className={`py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer ${
-              mode === 'login'
-                ? 'bg-[#1D4ED8] text-white shadow-sm'
-                : 'text-slate-400 hover:text-white'
-            }`}
+        {!auth?.pendingGoogleRegistration && (
+          <div
+            role="tablist"
+            aria-label="Engineering Lab authentication mode"
+            className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-slate-900/90 border border-slate-800"
           >
-            Sign In
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === 'register'}
-            onClick={() => {
-              setMode('register');
-              setGoogleError(null);
-              setGoogleUnregistered(false);
-              setRegisterConflict(null);
-            }}
-            className={`py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer ${
-              mode === 'register'
-                ? 'bg-[#1D4ED8] text-white shadow-sm'
-                : 'text-slate-400 hover:text-white'
-            }`}
-          >
-            Create Free Account
-          </button>
-        </div>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'login'}
+              onClick={() => {
+                setMode('login');
+                setGoogleError(null);
+                setGoogleUnregistered(false);
+                setRegisterConflict(null);
+              }}
+              className={`py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer ${
+                mode === 'login'
+                  ? 'bg-[#1D4ED8] text-white shadow-sm'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              Sign In
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'register'}
+              onClick={() => {
+                setMode('register');
+                setGoogleError(null);
+                setGoogleUnregistered(false);
+                setRegisterConflict(null);
+              }}
+              className={`py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer ${
+                mode === 'register'
+                  ? 'bg-[#1D4ED8] text-white shadow-sm'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              Create Free Account
+            </button>
+          </div>
+        )}
 
         {auth?.pendingGoogleRegistration ? (
           <form onSubmit={handleCompleteGooglePhone} className="space-y-3">
@@ -416,7 +436,18 @@ export function LabAuthModal({
             </Button>
             <button
               type="button"
-              onClick={() => void auth.cancelGoogleRegistration?.()}
+              disabled={submitting}
+              onClick={async () => {
+                setGooglePhone('');
+                setGoogleError(null);
+                setRegisterConflict(null);
+                setSubmitting(true);
+                try {
+                  await auth.cancelGoogleRegistration?.();
+                } finally {
+                  setSubmitting(false);
+                }
+              }}
               className="w-full text-center text-[11px] text-slate-400 hover:text-slate-200 cursor-pointer"
             >
               Cancel &amp; go back
@@ -662,7 +693,7 @@ export function LabAuthModal({
 
         <button
           type="button"
-          onClick={handleDismiss}
+          onClick={() => void handleDismiss()}
           className="w-full text-center text-[11px] text-slate-400 hover:text-slate-200 transition-colors cursor-pointer"
         >
           Continue exploring in Read-Only Mode

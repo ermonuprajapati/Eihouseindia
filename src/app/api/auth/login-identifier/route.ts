@@ -21,8 +21,9 @@ const loginIdentifierSchema = z.object({
 
 function hasBoundPhone(data: Record<string, unknown> | undefined): boolean {
   const norm = typeof data?.phoneNormalized === 'string' ? data.phoneNormalized.trim() : '';
+  if (norm.length > 0 && normalizePhoneNumber(norm).valid) return true;
   const phone = typeof data?.phone === 'string' ? data.phone.trim() : '';
-  return norm.length > 0 || phone.length > 0;
+  return phone.length > 0 && normalizePhoneNumber(phone).valid;
 }
 
 function invalidCredentialsResponse() {

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { FieldValue } from 'firebase-admin/firestore';
 import { getAdminAuth, getAdminDb } from '@/config/firebase-admin';
 import { hashEmailKey, hashPhoneKey } from '@/lib/auth-server';
+import { normalizePhoneNumber } from '@/lib/phone';
 import { checkDistributedRateLimit, getClientIp } from '@/lib/rate-limit';
 
 export const dynamic = 'force-dynamic';
@@ -13,8 +14,25 @@ const NO_STORE_HEADERS = {
 
 function hasBoundPhone(userData: Record<string, unknown> | undefined): boolean {
   const norm = typeof userData?.phoneNormalized === 'string' ? userData.phoneNormalized.trim() : '';
+  if (norm.length > 0 && normalizePhoneNumber(norm).valid) return true;
   const phone = typeof userData?.phone === 'string' ? userData.phone.trim() : '';
-  return norm.length > 0 || phone.length > 0;
+  return phone.length > 0 && normalizePhoneNumber(phone).valid;
+}
+
+function phoneRequiredResponse(uid: string) {
+  const msg = 'Please link a valid 10-digit mobile number to continue.';
+  return NextResponse.json(
+    {
+      ok: false,
+      registered: true,
+      needsPhoneBinding: true,
+      code: 'PHONE_REQUIRED',
+      uid,
+      message: msg,
+      error: msg,
+    },
+    { status: 403, headers: NO_STORE_HEADERS }
+  );
 }
 
 async function backfillIdentityIndexes(
@@ -163,9 +181,11 @@ export async function POST(request: Request) {
       }
 
       await backfillIdentityIndexes(adminDb, uid, cleanEmail, userData);
-      const needsPhoneBinding = !hasBoundPhone(userData);
+      if (!hasBoundPhone(userData)) {
+        return phoneRequiredResponse(uid);
+      }
       return NextResponse.json(
-        { ok: true, registered: true, ...(needsPhoneBinding ? { needsPhoneBinding: true } : {}), uid },
+        { ok: true, registered: true, uid },
         { status: 200, headers: NO_STORE_HEADERS }
       );
     }
@@ -192,9 +212,11 @@ export async function POST(request: Request) {
               );
             }
             await backfillIdentityIndexes(adminDb, uid, cleanEmail, matchedData);
-            const needsPhoneBinding = !hasBoundPhone(matchedData);
+            if (!hasBoundPhone(matchedData)) {
+              return phoneRequiredResponse(uid);
+            }
             return NextResponse.json(
-              { ok: true, registered: true, ...(needsPhoneBinding ? { needsPhoneBinding: true } : {}), uid },
+              { ok: true, registered: true, uid },
               { status: 200, headers: NO_STORE_HEADERS }
             );
           }
@@ -238,9 +260,11 @@ export async function POST(request: Request) {
             );
           }
           await backfillIdentityIndexes(adminDb, uid, cleanEmail, legacyData);
-          const needsPhoneBinding = !hasBoundPhone(legacyData);
+          if (!hasBoundPhone(legacyData)) {
+            return phoneRequiredResponse(uid);
+          }
           return NextResponse.json(
-            { ok: true, registered: true, ...(needsPhoneBinding ? { needsPhoneBinding: true } : {}), uid },
+            { ok: true, registered: true, uid },
             { status: 200, headers: NO_STORE_HEADERS }
           );
         } else {
@@ -265,10 +289,7 @@ export async function POST(request: Request) {
     // Check admin marker doc for pre-existing bootstrap admin (requires phone binding if users/{uid} lacks phone)
     const adminSnap = await adminDb.collection('admins').doc(uid).get();
     if (adminSnap.exists) {
-      return NextResponse.json(
-        { ok: true, registered: true, needsPhoneBinding: true, uid },
-        { status: 200, headers: NO_STORE_HEADERS }
-      );
+      return phoneRequiredResponse(uid);
     }
 
     if (intent === 'register') {

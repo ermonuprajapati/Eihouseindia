@@ -17,6 +17,8 @@ vi.mock('@/config/firebase', () => ({
   db: {},
 }));
 
+const mockSignInWithPopup = vi.fn();
+
 vi.mock('firebase/auth', () => ({
   onAuthStateChanged: vi.fn((_auth: unknown, cb: (user: unknown) => void) => {
     mockAuthStateCallback = cb;
@@ -25,7 +27,7 @@ vi.mock('firebase/auth', () => ({
   signOut: (...args: unknown[]) => mockClientSignOut(...args),
   signInWithCustomToken: vi.fn(),
   createUserWithEmailAndPassword: vi.fn(),
-  signInWithPopup: vi.fn(),
+  signInWithPopup: (...args: unknown[]) => mockSignInWithPopup(...args),
   signInWithRedirect: vi.fn(),
   getRedirectResult: vi.fn().mockResolvedValue(null),
   GoogleAuthProvider: vi.fn(() => ({ setCustomParameters: vi.fn() })),
@@ -502,6 +504,8 @@ describe('Zero-Leakage Unified Identity & Strict Registration Enforcement', () =
     mockStore['users/google_active_uid'] = {
       uid: 'google_active_uid',
       email: 'active@gmail.com',
+      phone: '+919876543210',
+      phoneNormalized: '9876543210',
       status: 'ACTIVE',
       role: 'USER',
     };
@@ -831,10 +835,9 @@ describe('Zero-Leakage Unified Identity & Strict Registration Enforcement', () =
       }),
     };
 
-    const { AuthProvider, useAuth: realUseAuth } = authContextModule;
-    // Render real AuthProvider + small observer reading real context via AuthProvider
+    const { AuthProvider, AuthContext } = authContextModule;
     const Consumer = () => {
-      const ctx = realUseAuth();
+      const ctx = React.useContext(AuthContext)!;
       return (
         <div data-testid="real-auth-state">
           {ctx.firebaseUser ? `signed-in:${ctx.firebaseUser.uid}` : 'signed-out'}
@@ -914,7 +917,7 @@ describe('Zero-Leakage Unified Identity & Strict Registration Enforcement', () =
       phoneNormalized: '',
     };
 
-    // 1. Google Sign-In flags needsPhoneBinding: true
+    // 1. Google Sign-In fails closed with 403 PHONE_REQUIRED + needsPhoneBinding: true
     mockVerifyIdToken.mockResolvedValueOnce({
       uid: 'legacy_uid_1',
       email: legacyEmail,
@@ -930,12 +933,15 @@ describe('Zero-Leakage Unified Identity & Strict Registration Enforcement', () =
         body: JSON.stringify({ intent: 'login' }),
       })
     );
-    expect(googleLegacyRes.status).toBe(200);
+    expect(googleLegacyRes.status).toBe(403);
     expect(await googleLegacyRes.json()).toEqual({
-      ok: true,
+      ok: false,
       registered: true,
       needsPhoneBinding: true,
+      code: 'PHONE_REQUIRED',
       uid: 'legacy_uid_1',
+      message: 'Please link a valid 10-digit mobile number to continue.',
+      error: 'Please link a valid 10-digit mobile number to continue.',
     });
 
     // 2. Email/Password login flags needsPhoneBinding: true
@@ -1023,9 +1029,9 @@ describe('Zero-Leakage Unified Identity & Strict Registration Enforcement', () =
         claims: { email_verified: true },
       }),
     };
-    const { AuthProvider, useAuth: realUseAuth } = authContextModule;
+    const { AuthProvider, AuthContext } = authContextModule;
     const SnapConsumer = () => {
-      const ctx = realUseAuth();
+      const ctx = React.useContext(AuthContext)!;
       return (
         <div data-testid="snap-legacy-state">
           {ctx.firebaseUser ? `signed-in:${ctx.firebaseUser.uid}` : 'blocked'}
@@ -1148,5 +1154,222 @@ describe('Zero-Leakage Unified Identity & Strict Registration Enforcement', () =
     });
     expect(mockRevokeRefreshTokens).toHaveBeenCalledWith('otp_uid_1');
     expect(mockStore[`passwordResetOtps/${docId}`]).toBeUndefined();
+  });
+
+  it('enforces 403 PHONE_REQUIRED on check-google-account and blocks AuthProvider Google login until a unique mobile is bound', async () => {
+    const legacyUid = 'legacy_google_uid_e2e';
+    const legacyEmail = 'legacy.google.e2e@gmail.com';
+    mockStore[`emailIndex/${hashEmailKey(legacyEmail)}`] = {
+      uid: legacyUid,
+      email: legacyEmail,
+    };
+    mockStore[`users/${legacyUid}`] = {
+      uid: legacyUid,
+      email: legacyEmail,
+      displayName: 'Legacy Google Engineer',
+      username: 'legacy_eng',
+      avatar: '',
+      bio: '',
+      website: '',
+      role: 'USER',
+      status: 'ACTIVE',
+      phone: '',
+      phoneNormalized: '',
+    };
+
+    const mockPopupUser = {
+      uid: legacyUid,
+      email: legacyEmail,
+      displayName: 'Legacy Google Engineer',
+      emailVerified: true,
+      getIdToken: vi.fn().mockResolvedValue('legacy-e2e-jwt'),
+      getIdTokenResult: vi.fn().mockResolvedValue({
+        token: 'legacy-e2e-jwt',
+        claims: { email_verified: true },
+      }),
+    };
+    mockSignInWithPopup.mockResolvedValueOnce({ user: mockPopupUser });
+
+    // Seed stale cached profile (if storage supports setItem) and ensure AuthProvider mounts on /auth/login
+    window.history.replaceState({}, '', '/auth/login');
+    const canTestLocalStorage = typeof window.localStorage?.setItem === 'function';
+    if (canTestLocalStorage) {
+      window.localStorage.setItem(
+        `eihouse_profile_${legacyUid}`,
+        JSON.stringify({ uid: legacyUid, email: legacyEmail, phoneNormalized: '' })
+      );
+    }
+
+    const { AuthProvider, AuthContext } = authContextModule;
+    let latestCtx: React.ContextType<typeof AuthContext> | null = null;
+    const GoogleE2EConsumer = () => {
+      const ctx = React.useContext(AuthContext)!;
+      latestCtx = ctx;
+      return (
+        <div>
+          <span data-testid="e2e-session">
+            {ctx.firebaseUser ? `signed-in:${ctx.firebaseUser.uid}` : 'blocked'}
+          </span>
+          <span data-testid="e2e-pending">
+            {ctx.pendingGoogleRegistration
+              ? `${ctx.pendingGoogleRegistration.email}:${Boolean(ctx.pendingGoogleRegistration.isLegacy)}`
+              : 'none'}
+          </span>
+        </div>
+      );
+    };
+
+    render(
+      <AuthProvider>
+        <GoogleE2EConsumer />
+      </AuthProvider>
+    );
+
+    await waitFor(() => expect(latestCtx).toBeTruthy());
+
+    // Route fetch('/api/auth/check-google-account') & fetch('/api/auth/register-profile') to real Next.js handlers
+    mockVerifyIdToken.mockResolvedValue({
+      uid: legacyUid,
+      email: legacyEmail,
+      email_verified: true,
+    });
+    (globalThis.fetch as ReturnType<typeof vi.fn>).mockImplementation(
+      async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = typeof input === 'string' ? input : input.toString();
+        if (url === '/api/auth/check-google-account') {
+          return postCheckGoogle(new Request(`http://localhost:3000${url}`, init));
+        }
+        if (url === '/api/auth/register-profile') {
+          return postRegisterProfile(new Request(`http://localhost:3000${url}`, init));
+        }
+        if (url === '/api/auth/role') {
+          return new Response(JSON.stringify({ role: 'USER', isBootstrapAdmin: false }), {
+            status: 200,
+          });
+        }
+        return new Response(JSON.stringify({ sent: true }), { status: 200 });
+      }
+    );
+
+    const loginOutcome = await latestCtx!.loginWithGoogle({ mode: 'popup', intent: 'login' });
+    expect(loginOutcome).toBe('needs_phone');
+    await waitFor(() => {
+      expect(screen.getByTestId('e2e-session')).toHaveTextContent('blocked');
+      expect(screen.getByTestId('e2e-pending')).toHaveTextContent(`${legacyEmail}:true`);
+    });
+    if (canTestLocalStorage) {
+      expect(window.localStorage.getItem(`eihouse_profile_${legacyUid}`)).toBeNull();
+    }
+
+    // Bind valid unused 10-digit mobile via POST /api/auth/register-profile
+    await latestCtx!.completeGoogleRegistration!('9833344455');
+    expect(mockStore[`users/${legacyUid}`]?.phoneNormalized).toBe('9833344455');
+
+    // Emit server snapshot containing the newly bound phone -> session activates
+    await waitFor(() => expect(mockOnSnapshotCallback).toBeTruthy());
+    mockOnSnapshotCallback!({
+      exists: () => true,
+      metadata: { fromCache: false },
+      data: () => mockStore[`users/${legacyUid}`],
+    });
+    await waitFor(() => {
+      expect(screen.getByTestId('e2e-session')).toHaveTextContent(`signed-in:${legacyUid}`);
+      expect(screen.getByTestId('e2e-pending')).toHaveTextContent('none');
+    });
+    cleanup();
+  });
+
+  it('closes/cancels pending mobile-binding modal cleanly via X or Read-Only Mode without leaving any active signed-in session', async () => {
+    const legacyUid = 'legacy_dismiss_uid';
+    const legacyEmail = 'legacy.dismiss@gmail.com';
+    mockStore[`emailIndex/${hashEmailKey(legacyEmail)}`] = { uid: legacyUid, email: legacyEmail };
+    mockStore[`users/${legacyUid}`] = {
+      uid: legacyUid,
+      email: legacyEmail,
+      role: 'USER',
+      status: 'ACTIVE',
+      phone: '',
+      phoneNormalized: '',
+    };
+
+    // 1. LabAuthModal X close button invokes cancelGoogleRegistration before closing and never invokes onAuthSuccess
+    const onCloseMock = vi.fn();
+    const onAuthSuccessMock = vi.fn();
+    mockAuthFns.pendingGoogleRegistration = {
+      email: legacyEmail,
+      displayName: 'Dismiss Tester',
+      isLegacy: true,
+    };
+    mockAuthFns.cancelGoogleRegistration.mockResolvedValueOnce(undefined);
+    render(<LabAuthModal open onClose={onCloseMock} onAuthSuccess={onAuthSuccessMock} />);
+    expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    await waitFor(() => {
+      expect(mockAuthFns.cancelGoogleRegistration).toHaveBeenCalledTimes(1);
+      expect(onCloseMock).toHaveBeenCalledTimes(1);
+    });
+    expect(onAuthSuccessMock).not.toHaveBeenCalled();
+    cleanup();
+    mockAuthFns.pendingGoogleRegistration = null;
+
+    // 2. Real AuthProvider cancelGoogleRegistration deletes nothing on legacy user, signs out cleanly, and keeps firebaseUser null
+    window.history.replaceState({}, '', '/auth/login');
+    const mockDismissPopupUser = {
+      uid: legacyUid,
+      email: legacyEmail,
+      displayName: 'Dismiss Tester',
+      emailVerified: true,
+      delete: vi.fn().mockResolvedValue(undefined),
+      getIdToken: vi.fn().mockResolvedValue('legacy-dismiss-jwt'),
+      getIdTokenResult: vi.fn().mockResolvedValue({
+        token: 'legacy-dismiss-jwt',
+        claims: { email_verified: true },
+      }),
+    };
+    mockSignInWithPopup.mockResolvedValueOnce({ user: mockDismissPopupUser });
+    mockVerifyIdToken.mockResolvedValue({
+      uid: legacyUid,
+      email: legacyEmail,
+      email_verified: true,
+    });
+    (globalThis.fetch as ReturnType<typeof vi.fn>).mockImplementation(
+      async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = typeof input === 'string' ? input : input.toString();
+        if (url === '/api/auth/check-google-account') {
+          return postCheckGoogle(new Request(`http://localhost:3000${url}`, init));
+        }
+        return new Response(JSON.stringify({ ok: true }), { status: 200 });
+      }
+    );
+
+    const { AuthProvider, AuthContext } = authContextModule;
+    let realCtx: React.ContextType<typeof AuthContext> | null = null;
+    const DismissConsumer = () => {
+      const ctx = React.useContext(AuthContext)!;
+      realCtx = ctx;
+      return (
+        <div data-testid="dismiss-session">
+          {ctx.firebaseUser ? `signed-in:${ctx.firebaseUser.uid}` : 'signed-out'}
+        </div>
+      );
+    };
+
+    render(
+      <AuthProvider>
+        <DismissConsumer />
+      </AuthProvider>
+    );
+    await waitFor(() => expect(realCtx).toBeTruthy());
+    const outcome = await realCtx!.loginWithGoogle({ mode: 'popup', intent: 'login' });
+    expect(outcome).toBe('needs_phone');
+
+    mockClientSignOut.mockClear();
+    await realCtx!.cancelGoogleRegistration!();
+    await waitFor(() => {
+      expect(mockClientSignOut).toHaveBeenCalled();
+      expect(realCtx!.pendingGoogleRegistration).toBeNull();
+      expect(screen.getByTestId('dismiss-session')).toHaveTextContent('signed-out');
+    });
+    expect(mockDismissPopupUser.delete).not.toHaveBeenCalled();
   });
 });

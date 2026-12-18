@@ -122,10 +122,10 @@ function LoginPageContent() {
   }, [redirectError, redirectErrorCode, redirectErrorEmail, clearRedirectError]);
 
   useEffect(() => {
-    if (firebaseUser) {
+    if (firebaseUser && !pendingGoogleRegistration) {
       commitPostAuthRedirect('replace');
     }
-  }, [firebaseUser, commitPostAuthRedirect]);
+  }, [firebaseUser, pendingGoogleRegistration, commitPostAuthRedirect]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -299,10 +299,15 @@ function LoginPageContent() {
                 variant="outline"
                 className="w-full h-9 text-xs"
                 disabled={submitting}
-                onClick={() => {
+                onClick={async () => {
                   setPhoneBindError(null);
                   setBindingPhone('');
-                  void cancelGoogleRegistration?.();
+                  setSubmitting(true);
+                  try {
+                    await cancelGoogleRegistration?.();
+                  } finally {
+                    setSubmitting(false);
+                  }
                 }}
               >
                 Cancel &amp; Use a Different Account
