@@ -1,19 +1,23 @@
+import crypto from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { FieldValue } from 'firebase-admin/firestore';
-import { getAdminAuth, getAdminDb } from '@/config/firebase-admin';
+import { getAdminDb } from '@/config/firebase-admin';
+import { requireEditorOrAdmin } from '@/lib/access-control';
 import { logAdminAudit } from '@/lib/email-guard';
 import { checkDistributedRateLimit } from '@/lib/rate-limit';
-import { getBootstrapAdminEmail } from '@/lib/server-secrets';
 import { moderationDecisionSchema } from '@/lib/validation';
 import { sendEditorialEmail } from '@/modules/email/email-service';
 import { invalidateServerQueryCache } from '@/modules/posts/public-queries';
 
 export async function POST(request: Request) {
-  const adminAuth = getAdminAuth();
-  const adminDb = getAdminDb();
+  const authResult = await requireEditorOrAdmin(request);
+  if (!authResult.success) {
+    return authResult.response;
+  }
 
-  if (!adminAuth || !adminDb) {
+  const adminDb = getAdminDb();
+  if (!adminDb) {
     return NextResponse.json(
       {
         error:
@@ -23,28 +27,10 @@ export async function POST(request: Request) {
     );
   }
 
-  const authHeader = request.headers.get('authorization');
-  if (!authHeader?.startsWith('Bearer ')) {
-    return NextResponse.json({ error: 'Missing Bearer token' }, { status: 401 });
-  }
-
   try {
-    const token = authHeader.slice(7);
-    const decoded = await adminAuth.verifyIdToken(token);
-
-    // Verify ADMIN or EDITOR role strictly on the server
-    const userDoc = await adminDb.collection('users').doc(decoded.uid).get();
-    const role = userDoc.exists ? userDoc.data()?.role : 'USER';
-    const isBootstrapAdmin =
-      decoded.email_verified === true &&
-      (decoded.email || '').trim().toLowerCase() === getBootstrapAdminEmail();
-
-    if (!isBootstrapAdmin && role !== 'ADMIN' && role !== 'EDITOR') {
-      return NextResponse.json({ error: 'Forbidden: Editor or Admin role required' }, { status: 403 });
-    }
-
+    const { actor } = authResult;
     const rate = await checkDistributedRateLimit(
-      `admin-moderate:${decoded.uid}`,
+      `admin-moderate:${actor.uid}`,
       60,
       10 * 60 * 1000
     );
@@ -77,7 +63,7 @@ export async function POST(request: Request) {
     if (decision === 'APPROVE') {
       batch.update(postRef, {
         status: 'PUBLISHED',
-        reviewerId: decoded.uid,
+        reviewerId: actor.uid,
         rejectionReason: null,
         publishedAt: FieldValue.serverTimestamp(),
         updatedAt: FieldValue.serverTimestamp(),
@@ -85,7 +71,7 @@ export async function POST(request: Request) {
     } else if (decision === 'REJECT') {
       batch.update(postRef, {
         status: 'REJECTED',
-        reviewerId: decoded.uid,
+        reviewerId: actor.uid,
         rejectionReason: reason || 'Rejected by editorial board.',
         publishedAt: null,
         updatedAt: FieldValue.serverTimestamp(),
@@ -93,24 +79,24 @@ export async function POST(request: Request) {
     } else if (decision === 'REQUEST_CHANGES') {
       batch.update(postRef, {
         status: 'DRAFT',
-        reviewerId: decoded.uid,
+        reviewerId: actor.uid,
         rejectionReason: reason || 'Please revise and resubmit.',
         updatedAt: FieldValue.serverTimestamp(),
       });
     } else {
       batch.update(postRef, {
         status: 'ARCHIVED',
-        reviewerId: decoded.uid,
+        reviewerId: actor.uid,
         updatedAt: FieldValue.serverTimestamp(),
       });
     }
 
-    const logId = `log_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    const logId = `log_${Date.now()}_${crypto.randomUUID().slice(0, 8)}`;
     batch.set(adminDb.collection('moderationLogs').doc(logId), {
       id: logId,
-      actorId: decoded.uid,
-      actorEmail: decoded.email || '',
-      actorRole: isBootstrapAdmin ? 'ADMIN' : role,
+      actorId: actor.uid,
+      actorEmail: actor.email,
+      actorRole: actor.isBootstrapAdmin ? 'ADMIN' : actor.role,
       action:
         decision === 'APPROVE'
           ? 'APPROVE_POST'
@@ -126,7 +112,7 @@ export async function POST(request: Request) {
     });
 
     // In-app notification for author
-    const notifId = `notif_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    const notifId = `notif_${Date.now()}_${crypto.randomUUID().slice(0, 8)}`;
     const notifTitle =
       decision === 'APPROVE'
         ? 'Article Approved & Published 🎉'
@@ -158,8 +144,8 @@ export async function POST(request: Request) {
     await batch.commit();
 
     await logAdminAudit({
-      actorUid: decoded.uid,
-      actorEmail: decoded.email || '',
+      actorUid: actor.uid,
+      actorEmail: actor.email,
       action: `POST_${decision}`,
       target: postId,
       metadata: { reason: reason || null, authorId: postData.authorId || null },

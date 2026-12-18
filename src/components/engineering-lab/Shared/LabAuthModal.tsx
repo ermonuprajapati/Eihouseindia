@@ -102,7 +102,11 @@ export function LabAuthModal({
     }
     setSubmitting(true);
     try {
-      await auth.loginWithEmail(identifier, password);
+      const outcome = await auth.loginWithEmail(identifier, password);
+      if (outcome === 'needs_phone') {
+        toast.info('Please link a 10-digit mobile number to continue inside Engineering Lab.');
+        return;
+      }
       toast.success('Signed in! Continuing inside Engineering Lab.');
       (onAuthSuccess || onClose)();
     } catch (error) {
@@ -260,9 +264,14 @@ export function LabAuthModal({
 
     setSubmitting(true);
     setGoogleError(null);
+    const wasLegacy = Boolean(auth.pendingGoogleRegistration?.isLegacy);
     try {
       await auth.completeGoogleRegistration(parsedPhone.e164);
-      toast.success('Account created! Continuing inside Engineering Lab.');
+      toast.success(
+        wasLegacy
+          ? 'Mobile number linked! Continuing inside Engineering Lab.'
+          : 'Account created! Continuing inside Engineering Lab.'
+      );
       (onAuthSuccess || onClose)();
     } catch (error) {
       const code = (error as { code?: string })?.code || '';

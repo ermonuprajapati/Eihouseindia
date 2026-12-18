@@ -14,7 +14,8 @@ export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const category = searchParams.get('category');
-    const limitCount = Math.min(parseInt(searchParams.get('limit') || '100', 10), 300);
+    const parsedLimit = parseInt(searchParams.get('limit') || '100', 10);
+    const limitCount = Math.min(Math.max(1, Number.isFinite(parsedLimit) ? parsedLimit : 100), 300);
 
     const feedbacks: UserFeedbackItem[] = [];
     const adminDb = getAdminDb();

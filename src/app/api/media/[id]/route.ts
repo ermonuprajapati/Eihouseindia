@@ -11,6 +11,26 @@ const SAFE_RASTER_TYPES = new Set([
   'image/gif',
 ]);
 
+const ALLOWED_REDIRECT_HOSTS = new Set([
+  'res.cloudinary.com',
+  'firebasestorage.googleapis.com',
+  'eihouseindia.firebasestorage.app',
+  'lh3.googleusercontent.com',
+]);
+
+function isAllowedMediaRedirectUrl(rawUrl: unknown): rawUrl is string {
+  if (typeof rawUrl !== 'string') return false;
+  try {
+    const parsed = new URL(rawUrl);
+    return (
+      parsed.protocol === 'https:' &&
+      ALLOWED_REDIRECT_HOSTS.has(parsed.hostname.toLowerCase())
+    );
+  } catch {
+    return false;
+  }
+}
+
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -53,11 +73,11 @@ export async function GET(
       }
     }
 
-    // 2. Check media metadata collection to redirect to Cloudinary if available
+    // 2. Check media metadata collection to redirect to trusted CDN if available
     const metaSnap = await db.collection('media').doc(id).get();
     if (metaSnap.exists) {
       const metaData = metaSnap.data();
-      if (metaData?.url && typeof metaData.url === 'string' && metaData.url.startsWith('https://')) {
+      if (isAllowedMediaRedirectUrl(metaData?.url)) {
         return NextResponse.redirect(metaData.url, { status: 307 });
       }
     }

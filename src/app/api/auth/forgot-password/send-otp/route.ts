@@ -1,15 +1,19 @@
 import crypto from 'crypto';
 import { NextResponse } from 'next/server';
 import { getAdminAuth, getAdminDb } from '@/config/firebase-admin';
-import { hashEmailKey, hashOtp, maskEmail, resolveEmailFromIdentifier } from '@/lib/auth-server';
-import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
+import { hashEmailKey, hashOtp, resolveEmailFromIdentifier } from '@/lib/auth-server';
+import { checkDistributedRateLimit, getClientIp } from '@/lib/rate-limit';
 import { sendEditorialEmail } from '@/modules/email/email-service';
 
 const OTP_EXPIRY_MS = 10 * 60 * 1000; // 10 minutes
 const RESEND_COOLDOWN_MS = 30 * 1000; // 30 seconds
 
 export async function POST(request: Request) {
-  const rate = checkRateLimit(`send-otp:${getClientIp(request)}`, 8, 10 * 60 * 1000);
+  const rate = await checkDistributedRateLimit(
+    `send-otp:${getClientIp(request)}`,
+    8,
+    10 * 60 * 1000
+  );
   if (!rate.allowed) {
     return NextResponse.json(
       { error: 'Too many OTP requests. Please wait a few minutes and try again.' },
@@ -34,6 +38,13 @@ export async function POST(request: Request) {
 
     const resolved = await resolveEmailFromIdentifier(adminDb, identifier);
     if ('error' in resolved) {
+      if (resolved.status === 404) {
+        return NextResponse.json({
+          success: true,
+          message:
+            'If an account matches this mobile number or email, a 6-digit OTP has been sent to the registered email address.',
+        });
+      }
       return NextResponse.json({ error: resolved.error }, { status: resolved.status });
     }
 
@@ -43,10 +54,11 @@ export async function POST(request: Request) {
     try {
       await adminAuth.getUserByEmail(email);
     } catch {
-      return NextResponse.json(
-        { error: 'No account found with this email or mobile number.' },
-        { status: 404 }
-      );
+      return NextResponse.json({
+        success: true,
+        message:
+          'If an account matches this mobile number or email, a 6-digit OTP has been sent to the registered email address.',
+      });
     }
 
     const docId = hashEmailKey(email);
@@ -94,8 +106,8 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       success: true,
-      maskedEmail: maskEmail(email),
-      message: `6-digit OTP sent to ${maskEmail(email)}`,
+      message:
+        'If an account matches this mobile number or email, a 6-digit OTP has been sent to the registered email address.',
     });
   } catch (error) {
     console.error('Send password reset OTP error:', error);

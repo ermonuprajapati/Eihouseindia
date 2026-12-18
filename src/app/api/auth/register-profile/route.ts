@@ -37,6 +37,11 @@ function resolveDisplayName(rawName: string | undefined, email: string): string 
   return name.slice(0, 80);
 }
 
+function hasBoundPhone(data: Record<string, unknown> | undefined): boolean {
+  const norm = typeof data?.phoneNormalized === 'string' ? data.phoneNormalized.trim() : '';
+  return norm.length > 0;
+}
+
 export async function POST(request: Request) {
   const rate = await checkDistributedRateLimit(
     `register-profile:${getClientIp(request)}`,
@@ -166,7 +171,7 @@ export async function POST(request: Request) {
   const hasExistingProfile = existingUserSnap.exists;
 
   if (hasExistingProfile) {
-    const existingData = existingUserSnap.data();
+    const existingData = existingUserSnap.data() as Record<string, unknown> | undefined;
     if (existingData?.status === 'SUSPENDED') {
       return NextResponse.json(
         {
@@ -179,10 +184,145 @@ export async function POST(request: Request) {
       );
     }
 
-    return NextResponse.json(
-      { ok: true, uid, alreadyRegistered: true },
-      { status: 200, headers: NO_STORE_HEADERS }
-    );
+    if (hasBoundPhone(existingData)) {
+      return NextResponse.json(
+        { ok: true, uid, alreadyRegistered: true },
+        { status: 200, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    try {
+      let alreadyBound = false;
+
+      await adminDb.runTransaction(async (tx) => {
+        const phoneIndexRef = adminDb.collection('phoneIndex').doc(phoneKey);
+        const emailIndexRef = adminDb.collection('emailIndex').doc(emailKey);
+        const userRef = adminDb.collection('users').doc(uid);
+        const legacyPhoneQuery = adminDb
+          .collection('users')
+          .where('phoneNormalized', '==', cleanNormalized)
+          .limit(1);
+        const legacyEmailQuery = adminDb
+          .collection('users')
+          .where('email', '==', cleanEmail)
+          .limit(1);
+
+        const [phoneIdxSnap, emailIdxSnap, userSnap, legacyPhoneSnap, legacyEmailSnap] =
+          await Promise.all([
+            tx.get(phoneIndexRef),
+            tx.get(emailIndexRef),
+            tx.get(userRef),
+            tx.get(legacyPhoneQuery),
+            tx.get(legacyEmailQuery),
+          ]);
+
+        const currentData = (userSnap.exists ? userSnap.data() : existingData) as
+          | Record<string, unknown>
+          | undefined;
+        if (currentData?.status === 'SUSPENDED') {
+          throw new Error('ACCOUNT_SUSPENDED');
+        }
+        if (hasBoundPhone(currentData)) {
+          alreadyBound = true;
+          return;
+        }
+
+        if (
+          (phoneIdxSnap.exists && phoneIdxSnap.data()?.uid !== uid) ||
+          (!legacyPhoneSnap.empty && legacyPhoneSnap.docs[0].id !== uid)
+        ) {
+          throw new RegistrationConflictError(
+            'PHONE_ALREADY_EXISTS',
+            'This mobile number is already registered with another account.'
+          );
+        }
+
+        if (
+          (emailIdxSnap.exists && emailIdxSnap.data()?.uid !== uid) ||
+          (!legacyEmailSnap.empty && legacyEmailSnap.docs[0].id !== uid)
+        ) {
+          throw new RegistrationConflictError(
+            'EMAIL_ALREADY_EXISTS',
+            'This email address is already registered.'
+          );
+        }
+
+        tx.set(
+          phoneIndexRef,
+          {
+            uid,
+            email: cleanEmail,
+            phone: cleanPhone,
+            phoneNormalized: cleanNormalized,
+            createdAt: FieldValue.serverTimestamp(),
+            updatedAt: FieldValue.serverTimestamp(),
+          },
+          { merge: true }
+        );
+
+        tx.set(
+          emailIndexRef,
+          {
+            uid,
+            email: cleanEmail,
+            createdAt: FieldValue.serverTimestamp(),
+            updatedAt: FieldValue.serverTimestamp(),
+          },
+          { merge: true }
+        );
+
+        tx.set(
+          userRef,
+          {
+            ...(currentData || {}),
+            uid,
+            email: cleanEmail,
+            phone: cleanPhone,
+            phoneNormalized: cleanNormalized,
+            updatedAt: FieldValue.serverTimestamp(),
+          },
+          { merge: true }
+        );
+      });
+
+      return NextResponse.json(
+        { ok: true, uid, alreadyRegistered: alreadyBound, phoneBound: true },
+        { status: 200, headers: NO_STORE_HEADERS }
+      );
+    } catch (err) {
+      if (err instanceof RegistrationConflictError) {
+        return NextResponse.json(
+          {
+            ok: false,
+            code: err.code,
+            message: err.message,
+            error: err.message,
+          },
+          { status: 409, headers: NO_STORE_HEADERS }
+        );
+      }
+      if (err instanceof Error && err.message === 'ACCOUNT_SUSPENDED') {
+        return NextResponse.json(
+          {
+            ok: false,
+            code: 'ACCOUNT_SUSPENDED',
+            message: 'Your account has been suspended.',
+            error: 'Your account has been suspended.',
+          },
+          { status: 403, headers: NO_STORE_HEADERS }
+        );
+      }
+      console.error('[AUTH] Legacy phone binding transaction error:', err);
+      return NextResponse.json(
+        {
+          ok: false,
+          code: 'INTERNAL_ERROR',
+          message: 'Failed to bind mobile number. Please try again.',
+          error: 'Failed to bind mobile number. Please try again.',
+        },
+        { status: 500, headers: NO_STORE_HEADERS }
+      );
+    }
   }
 
   const displayName = resolveDisplayName(

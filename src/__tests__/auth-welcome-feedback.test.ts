@@ -8,10 +8,21 @@ const mockVerifyIdToken = vi.fn();
 const mockAdminAuth = {
   verifyIdToken: mockVerifyIdToken,
 };
+const mockGetDoc = vi.fn().mockResolvedValue({
+  exists: true,
+  data: () => ({ role: 'USER', status: 'ACTIVE', phoneNormalized: '9876543210' }),
+});
+const mockAdminDb = {
+  collection: vi.fn(() => ({
+    doc: vi.fn(() => ({
+      get: mockGetDoc,
+    })),
+  })),
+};
 
 vi.mock('@/config/firebase-admin', () => ({
   getAdminAuth: vi.fn(() => mockAdminAuth),
-  getAdminDb: vi.fn(() => null),
+  getAdminDb: vi.fn(() => mockAdminDb),
   isFirebaseAdminConfigured: vi.fn(() => true),
 }));
 
@@ -344,7 +355,7 @@ describe('Authentication & Access Control — Welcome + Feedback Email Suite', (
       expect(data2.provider).toBe('cache');
       expect(data2.message).toContain('Cooldown active');
 
-      // Third call with force: true bypasses cooldown
+      // Third call: non-staff force: true is ignored and respects cooldown
       const req3 = new Request('http://localhost:3000/api/auth/welcome-feedback', {
         method: 'POST',
         headers: {
@@ -362,7 +373,33 @@ describe('Authentication & Access Control — Welcome + Feedback Email Suite', (
       const res3 = await welcomeFeedbackHandler(req3);
       expect(res3.status).toBe(200);
       const data3 = await res3.json();
-      expect(data3.provider).toBe('resend');
+      expect(data3.provider).toBe('cache');
+
+      // Fourth call: staff ADMIN with verified email and force: true bypasses cooldown
+      mockVerifyIdToken.mockResolvedValueOnce({
+        uid: 'staff_admin_1',
+        email: 'staff@eihouseindia.in',
+        email_verified: true,
+        role: 'ADMIN',
+      });
+      const req4 = new Request('http://localhost:3000/api/auth/welcome-feedback', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer staff-admin-token',
+        },
+        body: JSON.stringify({
+          email,
+          displayName: 'Cooldown Tester',
+          uid,
+          trigger: 'login',
+          force: true,
+        }),
+      });
+      const res4 = await welcomeFeedbackHandler(req4);
+      expect(res4.status).toBe(200);
+      const data4 = await res4.json();
+      expect(data4.provider).toBe('resend');
     });
   });
 

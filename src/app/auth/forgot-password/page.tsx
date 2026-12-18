@@ -134,10 +134,10 @@ function ForgotPasswordPageContent() {
         return;
       }
 
-      setMaskedEmail(data.maskedEmail || cleanId);
+      setMaskedEmail(data.maskedEmail || 'your registered email address');
       setStep('verify');
       setCooldown(30);
-      toast.success(data.message || '6-digit OTP sent to your email.');
+      toast.success(data.message || '6-digit OTP sent to your registered email.');
     } catch {
       if (cleanId.includes('@')) {
         toast.info('Network unreachable for OTP service. Attempting direct email reset link...');

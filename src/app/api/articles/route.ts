@@ -6,8 +6,10 @@ export const dynamic = 'force-dynamic';
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
-    const offset = Math.max(0, parseInt(searchParams.get('offset') || '0', 10));
-    const limit = Math.min(50, Math.max(1, parseInt(searchParams.get('limit') || '9', 10)));
+    const rawOffset = parseInt(searchParams.get('offset') || '0', 10);
+    const rawLimit = parseInt(searchParams.get('limit') || '9', 10);
+    const offset = Math.max(0, Number.isFinite(rawOffset) ? rawOffset : 0);
+    const limit = Math.min(50, Math.max(1, Number.isFinite(rawLimit) ? rawLimit : 9));
     const categoryId = searchParams.get('categoryId') || undefined;
 
     const feed = await getPublishedPostsFeed({

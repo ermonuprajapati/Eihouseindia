@@ -90,7 +90,7 @@ describe('Access Control & Security Gates Suite', () => {
       });
       mockGetDoc.mockResolvedValueOnce({
         exists: true,
-        data: () => ({ role: 'USER' }),
+        data: () => ({ role: 'USER', phoneNormalized: '9876543210' }),
       });
 
       const req = new Request('http://localhost:3000/api/admin/settings', {
@@ -114,7 +114,7 @@ describe('Access Control & Security Gates Suite', () => {
       });
       mockGetDoc.mockResolvedValueOnce({
         exists: true,
-        data: () => ({ role: 'EDITOR' }),
+        data: () => ({ role: 'EDITOR', phoneNormalized: '9876543210' }),
       });
 
       const req = new Request('http://localhost:3000/api/admin/moderate', {
@@ -137,7 +137,7 @@ describe('Access Control & Security Gates Suite', () => {
       });
       mockGetDoc.mockResolvedValueOnce({
         exists: true,
-        data: () => ({ role: 'ADMIN' }),
+        data: () => ({ role: 'ADMIN', phoneNormalized: '9876543210' }),
       });
 
       const req = new Request('http://localhost:3000/api/admin/users/role', {
@@ -152,11 +152,15 @@ describe('Access Control & Security Gates Suite', () => {
       }
     });
 
-    it('authorizes bootstrap admin email unconditionally as ADMIN', async () => {
+    it('authorizes bootstrap admin email as ADMIN when active profile with phone exists', async () => {
       mockVerifyIdToken.mockResolvedValueOnce({
         uid: 'bootstrap_superadmin',
         email: 'er.monuprajapati.2024@gmail.com',
         email_verified: true,
+      });
+      mockGetDoc.mockResolvedValueOnce({
+        exists: true,
+        data: () => ({ role: 'ADMIN', status: 'ACTIVE', phoneNormalized: '9876543210' }),
       });
 
       const req = new Request('http://localhost:3000/api/admin/secure', {
@@ -169,6 +173,7 @@ describe('Access Control & Security Gates Suite', () => {
         expect(res.actor.isBootstrapAdmin).toBe(true);
         expect(res.actor.role).toBe('ADMIN');
       }
+      expect(mockVerifyIdToken).toHaveBeenCalledWith('valid-bootstrap-token', true);
     });
 
     it('rejects hardcoded dev secret on requireEditorOrAdmin and allows explicit allowInternalSecret only when INTERNAL_TEST_SECRET is configured', async () => {
@@ -257,6 +262,72 @@ describe('Access Control & Security Gates Suite', () => {
         expect(res.response.status).toBe(403);
         const body = await res.response.json();
         expect(body.error).toContain('Email verification is required');
+      }
+    });
+
+    it('rejects SUSPENDED accounts even when token carries ADMIN claim (403)', async () => {
+      mockVerifyIdToken.mockResolvedValueOnce({
+        uid: 'suspended_admin_uid',
+        email: 'admin@eihouseindia.in',
+        email_verified: true,
+        role: 'ADMIN',
+      });
+      mockGetDoc.mockResolvedValueOnce({
+        exists: true,
+        data: () => ({ role: 'ADMIN', status: 'SUSPENDED', phoneNormalized: '9876543210' }),
+      });
+
+      const req = new Request('http://localhost:3000/api/admin/credentials', {
+        headers: { Authorization: 'Bearer suspended-admin-token' },
+      });
+
+      const res = await requireAdmin(req);
+      expect(res.success).toBe(false);
+      if (!res.success) {
+        expect(res.response.status).toBe(403);
+        const body = await res.response.json();
+        expect(body.error).toContain('suspended');
+      }
+    });
+
+    it('rejects users with missing profile (PROFILE_NOT_FOUND) and empty phone (PHONE_REQUIRED)', async () => {
+      mockVerifyIdToken.mockResolvedValueOnce({
+        uid: 'ghost_api_uid',
+        email: 'ghost@example.com',
+        email_verified: true,
+      });
+      mockGetDoc.mockResolvedValueOnce({ exists: false });
+
+      const missingRes = await authorizeRequest(
+        new Request('http://localhost:3000/api/engineering-lab/projects', {
+          headers: { Authorization: 'Bearer ghost-token' },
+        })
+      );
+      expect(missingRes.success).toBe(false);
+      if (!missingRes.success) {
+        expect(missingRes.response.status).toBe(403);
+        expect((await missingRes.response.json()).code).toBe('PROFILE_NOT_FOUND');
+      }
+
+      mockVerifyIdToken.mockResolvedValueOnce({
+        uid: 'legacy_no_phone_uid',
+        email: 'legacy@example.com',
+        email_verified: true,
+      });
+      mockGetDoc.mockResolvedValueOnce({
+        exists: true,
+        data: () => ({ role: 'USER', status: 'ACTIVE', phoneNormalized: '' }),
+      });
+
+      const noPhoneRes = await authorizeRequest(
+        new Request('http://localhost:3000/api/engineering-lab/projects', {
+          headers: { Authorization: 'Bearer legacy-token' },
+        })
+      );
+      expect(noPhoneRes.success).toBe(false);
+      if (!noPhoneRes.success) {
+        expect(noPhoneRes.response.status).toBe(403);
+        expect((await noPhoneRes.response.json()).code).toBe('PHONE_REQUIRED');
       }
     });
   });

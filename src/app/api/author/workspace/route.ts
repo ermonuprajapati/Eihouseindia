@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { getAdminAuth, getAdminDb } from '@/config/firebase-admin';
+import { getAdminDb } from '@/config/firebase-admin';
+import { requireAuth } from '@/lib/access-control';
 import type { NotificationItem, Post, PostStatus } from '@/types';
 
 function toIso(value: unknown): string {
@@ -51,34 +52,32 @@ function mapDocToPost(id: string, data: Record<string, unknown>): Post {
 }
 
 export async function GET(request: Request) {
-  const adminAuth = getAdminAuth();
-  const adminDb = getAdminDb();
+  const authResult = await requireAuth(request);
+  if (!authResult.success) {
+    return authResult.response;
+  }
 
-  if (!adminAuth || !adminDb) {
+  const adminDb = getAdminDb();
+  if (!adminDb) {
     return NextResponse.json(
       { error: 'Firebase Admin SDK is not configured on the server.' },
       { status: 503 }
     );
   }
 
-  const authHeader = request.headers.get('authorization');
-  if (!authHeader?.startsWith('Bearer ')) {
-    return NextResponse.json({ error: 'Missing Bearer token' }, { status: 401 });
-  }
-
   try {
-    const token = authHeader.slice(7);
-    const decoded = await adminAuth.verifyIdToken(token);
-    const email = (decoded.email || '').toLowerCase().trim();
+    const { actor } = authResult;
+    const email = actor.email;
 
-    // Link Pawan Prajapati's accounts so articles are visible under both logins
+    // Link Pawan Prajapati's accounts strictly when email is verified
     const isPawan =
-      email === 'diplomawithbtech@gmail.com' ||
-      email === 'pavnkumarprajapati2000@gmail.com';
+      actor.emailVerified &&
+      (email === 'diplomawithbtech@gmail.com' ||
+        email === 'pavnkumarprajapati2000@gmail.com');
 
     const authorIds = isPawan
-      ? ['mat5qVV4pdOeYOs3RDRApQuHLfL2', 'NibyHXBy1iUtMNBxxbkpb69TFE32', decoded.uid]
-      : [decoded.uid];
+      ? ['mat5qVV4pdOeYOs3RDRApQuHLfL2', 'NibyHXBy1iUtMNBxxbkpb69TFE32', actor.uid]
+      : [actor.uid];
 
     // Fetch posts for target author UIDs
     const postMap = new Map<string, Post>();

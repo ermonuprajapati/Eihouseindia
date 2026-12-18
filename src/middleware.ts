@@ -20,10 +20,21 @@ export function middleware(request: NextRequest) {
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   response.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   response.headers.set('X-DNS-Prefetch-Control', 'on');
-  response.headers.set('X-XSS-Protection', '1; mode=block');
   response.headers.set(
     'Content-Security-Policy',
-    "frame-ancestors 'self'; object-src 'none'; base-uri 'self';"
+    [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://pagead2.googlesyndication.com https://checkout.razorpay.com https://apis.google.com https://*.firebaseapp.com https://cdn.jsdelivr.net https://*.adtrafficquality.google",
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+      "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net",
+      "img-src 'self' data: blob: https://res.cloudinary.com https://firebasestorage.googleapis.com https://eihouseindia.firebasestorage.app https://lh3.googleusercontent.com https://*.googleusercontent.com https://avatars.githubusercontent.com https://pagead2.googlesyndication.com https://www.googletagmanager.com https://*.google.com https://*.adtrafficquality.google",
+      "connect-src 'self' blob: https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://api.razorpay.com https://lumberjack.razorpay.com https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com https://res.cloudinary.com https://cdn.jsdelivr.net https://pagead2.googlesyndication.com https://*.adtrafficquality.google",
+      "frame-src 'self' https://eihouseindia.firebaseapp.com https://*.firebaseapp.com https://accounts.google.com https://docs.google.com https://api.razorpay.com https://checkout.razorpay.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://*.adtrafficquality.google",
+      "form-action 'self'",
+      "frame-ancestors 'self'",
+      "object-src 'none'",
+      "base-uri 'self'",
+    ].join('; ') + ';'
   );
   if (request.nextUrl.protocol === 'https:' || process.env.NODE_ENV === 'production') {
     response.headers.set(

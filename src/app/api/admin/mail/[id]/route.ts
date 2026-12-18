@@ -1,8 +1,16 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { getAdminDb } from '@/config/firebase-admin';
 import { db } from '@/config/firebase';
 import { doc, updateDoc, deleteDoc } from 'firebase/firestore';
 import { requireEditorOrAdmin } from '@/lib/access-control';
+
+const patchMailSchema = z.object({
+  status: z.enum(['read', 'unread']).optional(),
+  isStarred: z.boolean().optional(),
+  folder: z.enum(['inbox', 'sent', 'trash']).optional(),
+  tags: z.array(z.string().trim().min(1).max(60)).max(20).optional(),
+});
 
 export async function PATCH(
   request: Request,
@@ -14,16 +22,20 @@ export async function PATCH(
   }
   try {
     const { id } = await params;
-    const updates = await request.json();
-
-    const allowedFields = ['status', 'isStarred', 'folder', 'tags'];
-    const sanitized: Record<string, unknown> = {};
-
-    for (const key of allowedFields) {
-      if (key in updates) {
-        sanitized[key] = updates[key];
-      }
+    const rawUpdates = await request.json().catch(() => null);
+    const parsed = patchMailSchema.safeParse(rawUpdates);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0]?.message || 'Invalid email update payload' },
+        { status: 400 }
+      );
     }
+
+    const sanitized: Record<string, unknown> = {};
+    if (parsed.data.status !== undefined) sanitized.status = parsed.data.status;
+    if (parsed.data.isStarred !== undefined) sanitized.isStarred = parsed.data.isStarred;
+    if (parsed.data.folder !== undefined) sanitized.folder = parsed.data.folder;
+    if (parsed.data.tags !== undefined) sanitized.tags = parsed.data.tags;
 
     sanitized.updatedAt = new Date().toISOString();
 

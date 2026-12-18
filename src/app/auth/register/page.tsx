@@ -314,7 +314,9 @@ function RegisterPageContent() {
             <form onSubmit={handleCompleteGooglePhone} className="space-y-4">
               <div className="rounded-lg border border-blue-200 bg-blue-50/70 p-3 text-xs text-slate-700 space-y-1">
                 <p className="font-semibold text-[#0B1528]">
-                  Complete your registration for {pendingGoogleRegistration.email}
+                  {pendingGoogleRegistration.isLegacy
+                    ? `Link a mobile number for ${pendingGoogleRegistration.email}`
+                    : `Complete your registration for ${pendingGoogleRegistration.email}`}
                 </p>
                 <p>
                   A verified 10-digit mobile number is required so you can sign in seamlessly with either email or mobile.

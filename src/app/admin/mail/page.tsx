@@ -1531,9 +1531,11 @@ export default function AdminMailPage() {
                 {/* Body */}
                 <div className="flex-1 overflow-y-auto px-7 py-6">
                   {previewMode === 'html' && selectedEmail.bodyHtml ? (
-                    <div
-                      className="prose prose-sm max-w-none text-slate-800 leading-relaxed"
-                      dangerouslySetInnerHTML={{ __html: sanitizeEmailHtml(selectedEmail.bodyHtml) }}
+                    <iframe
+                      title="Email message preview"
+                      sandbox=""
+                      srcDoc={sanitizeEmailHtml(selectedEmail.bodyHtml)}
+                      className="w-full min-h-[420px] rounded-lg border border-slate-200 bg-white"
                     />
                   ) : (
                     <div className="whitespace-pre-wrap text-sm text-slate-700 leading-relaxed font-sans">

@@ -131,7 +131,21 @@ function getEmailCopy(input: SendEditorialEmailInput): { subject: string; html: 
       const articlesUrl = `${siteUrl}/articles`;
       const labUrl = `${siteUrl}/engineering-lab`;
       const newPostUrl = `${siteUrl}/dashboard/editor`;
-      const feedbackUrl = input.feedbackUrl || `${siteUrl}/contact?subject=Platform+Feedback`;
+      let resolvedFeedbackUrl = `${siteUrl}/contact?subject=Platform+Feedback`;
+      if (input.feedbackUrl) {
+        try {
+          const parsedUrl = new URL(input.feedbackUrl);
+          if (
+            parsedUrl.protocol === 'https:' &&
+            (parsedUrl.hostname === 'eihouseindia.in' || parsedUrl.hostname === 'www.eihouseindia.in')
+          ) {
+            resolvedFeedbackUrl = parsedUrl.toString();
+          }
+        } catch {
+          // Fallback to default contact URL
+        }
+      }
+      const feedbackUrl = resolvedFeedbackUrl;
       const safeName = escapeHtml(input.recipientName || 'Engineer');
 
       const content = `
@@ -385,7 +399,9 @@ ${siteUrl}
 
     case 'ADMIN_POST_SUBMITTED': {
       const adminUrl = `${siteUrl}/admin`;
-      const postPreviewUrl = input.articleSlug ? `${siteUrl}/blog/${input.articleSlug}` : adminUrl;
+      const postPreviewUrl = input.articleSlug
+        ? `${siteUrl}/blog/${encodeURIComponent(input.articleSlug)}`
+        : adminUrl;
       const content = `
         <div style="background-color: #FEF3C7; border: 1px solid #F59E0B; border-radius: 8px; padding: 12px 16px; margin-bottom: 20px;">
           <span style="font-size: 13px; font-weight: 700; color: #92400E; text-transform: uppercase; letter-spacing: 0.5px;">

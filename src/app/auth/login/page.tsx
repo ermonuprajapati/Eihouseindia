@@ -4,7 +4,7 @@ import React, { Suspense, useCallback, useState, useEffect, useRef } from 'react
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Eye, EyeOff, Lock, UserCheck, AlertCircle } from 'lucide-react';
+import { Eye, EyeOff, Lock, Phone, UserCheck, AlertCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
@@ -18,6 +18,7 @@ import {
   useAuth,
 } from '@/modules/auth/auth-context';
 import { mapAuthError } from '@/lib/auth-errors';
+import { normalizePhoneNumber } from '@/lib/phone';
 import { buildAuthHref, getSafeReferrerReturnUrl, sanitizeReturnUrl } from '@/lib/redirect';
 import { GoogleIcon } from '@/components/icons/GoogleIcon';
 
@@ -30,6 +31,9 @@ function LoginPageContent() {
     redirectErrorCode,
     redirectErrorEmail,
     clearRedirectError,
+    pendingGoogleRegistration,
+    completeGoogleRegistration,
+    cancelGoogleRegistration,
     loginWithEmail,
     loginWithGoogle,
   } = useAuth();
@@ -44,6 +48,8 @@ function LoginPageContent() {
 
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
+  const [bindingPhone, setBindingPhone] = useState('');
+  const [phoneBindError, setPhoneBindError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [googleAuthError, setGoogleAuthError] = useState<string | null>(null);
@@ -128,8 +134,13 @@ function LoginPageContent() {
       return;
     }
     setSubmitting(true);
+    setPhoneBindError(null);
     try {
-      await loginWithEmail(identifier, password);
+      const outcome = await loginWithEmail(identifier, password);
+      if (outcome === 'needs_phone') {
+        toast.info('Please link a 10-digit mobile number to complete sign-in.');
+        return;
+      }
       toast.success('Signed in to EIHOUSE INDIA.');
       commitPostAuthRedirect('push');
     } catch (error) {
@@ -151,6 +162,10 @@ function LoginPageContent() {
       if (outcome === 'redirecting') {
         return;
       }
+      if (outcome === 'needs_phone') {
+        toast.info('Please link a 10-digit mobile number to complete sign-in.');
+        return;
+      }
       toast.success('Signed in with Google.');
       commitPostAuthRedirect('push');
     } catch (error) {
@@ -169,6 +184,35 @@ function LoginPageContent() {
         setIdentifier(codedErr.email);
       }
       setGoogleAuthError(msg);
+      toast.error(msg);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleCompletePhoneBinding = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const parsedPhone = normalizePhoneNumber(bindingPhone);
+    if (!parsedPhone.valid) {
+      const errMsg = parsedPhone.error || 'Please enter a valid 10-digit mobile number.';
+      setPhoneBindError(errMsg);
+      toast.error(errMsg);
+      return;
+    }
+    if (!completeGoogleRegistration) {
+      toast.error('Mobile verification helper is unavailable.');
+      return;
+    }
+
+    setSubmitting(true);
+    setPhoneBindError(null);
+    try {
+      await completeGoogleRegistration(parsedPhone.e164);
+      toast.success('Mobile number linked! Signed in to EIHOUSE INDIA.');
+      commitPostAuthRedirect('push');
+    } catch (error) {
+      const msg = mapAuthError(error);
+      setPhoneBindError(msg);
       toast.error(msg);
     } finally {
       setSubmitting(false);
@@ -206,7 +250,67 @@ function LoginPageContent() {
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          {pendingGoogleRegistration ? (
+            <form onSubmit={handleCompletePhoneBinding} className="space-y-4">
+              <div className="rounded-lg border border-blue-200 bg-blue-50/70 p-3 text-xs text-slate-700 space-y-1">
+                <p className="font-semibold text-[#0B1528]">
+                  Link a mobile number for {pendingGoogleRegistration.email}
+                </p>
+                <p>
+                  All EIHOUSE INDIA accounts require a unique 10-digit mobile number for security and unified sign-in.
+                </p>
+              </div>
+              {phoneBindError && (
+                <div
+                  role="alert"
+                  className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-800 flex items-start gap-2"
+                >
+                  <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-red-600" />
+                  <span>{phoneBindError}</span>
+                </div>
+              )}
+              <div className="space-y-1.5">
+                <Label htmlFor="login-bind-phone" className="text-slate-700 font-medium">
+                  Mobile Number
+                </Label>
+                <div className="relative flex items-center">
+                  <span className="absolute left-3 flex items-center gap-1 text-xs font-semibold text-slate-500 select-none">
+                    <Phone className="h-3.5 w-3.5 text-slate-400" />
+                    +91
+                  </span>
+                  <Input
+                    id="login-bind-phone"
+                    type="tel"
+                    inputMode="numeric"
+                    value={bindingPhone}
+                    onChange={(e) => setBindingPhone(e.target.value)}
+                    placeholder="9876543210"
+                    className="pl-14"
+                    autoComplete="tel"
+                    required
+                  />
+                </div>
+              </div>
+              <Button type="submit" variant="primary" className="w-full h-10 font-semibold" disabled={submitting}>
+                {submitting ? 'Linking mobile number...' : 'Verify Mobile & Sign In'}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full h-9 text-xs"
+                disabled={submitting}
+                onClick={() => {
+                  setPhoneBindError(null);
+                  setBindingPhone('');
+                  void cancelGoogleRegistration?.();
+                }}
+              >
+                Cancel &amp; Use a Different Account
+              </Button>
+            </form>
+          ) : (
+            <>
+              <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5">
               <Label htmlFor="login-identifier" className="text-slate-700 font-medium">
                 Mobile Number or Email
@@ -334,6 +438,8 @@ function LoginPageContent() {
               Popup blocked or did not complete? Sign in with Google redirect
             </button>
           </div>
+            </>
+          )}
 
           <p className="text-center text-sm text-slate-600">
             New here?{' '}

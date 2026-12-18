@@ -1,11 +1,15 @@
 import { NextResponse } from 'next/server';
 import { getAdminAuth, getAdminDb } from '@/config/firebase-admin';
-import { maskEmail, resolveEmailFromIdentifier } from '@/lib/auth-server';
-import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
+import { resolveEmailFromIdentifier } from '@/lib/auth-server';
+import { checkDistributedRateLimit, getClientIp } from '@/lib/rate-limit';
 import { sendEditorialEmail } from '@/modules/email/email-service';
 
 export async function POST(request: Request) {
-  const rate = checkRateLimit(`send-reset-link:${getClientIp(request)}`, 8, 10 * 60 * 1000);
+  const rate = await checkDistributedRateLimit(
+    `send-reset-link:${getClientIp(request)}`,
+    8,
+    10 * 60 * 1000
+  );
   if (!rate.allowed) {
     return NextResponse.json(
       { error: 'Too many password reset requests. Please wait a few minutes and try again.' },
@@ -54,14 +58,22 @@ export async function POST(request: Request) {
         const userRecord = await adminAuth.getUserByEmail(targetEmail);
         displayName = userRecord.displayName || targetEmail.split('@')[0];
       } catch {
-        return NextResponse.json(
-          { error: 'No account found with this email address.' },
-          { status: 404 }
-        );
+        return NextResponse.json({
+          success: true,
+          message:
+            'If an account matches that identifier, a password reset link has been sent to the registered email address.',
+        });
       }
     } else {
       const resolved = await resolveEmailFromIdentifier(adminDb, identifier);
       if ('error' in resolved) {
+        if (resolved.status === 404) {
+          return NextResponse.json({
+            success: true,
+            message:
+              'If an account matches that identifier, a password reset link has been sent to the registered email address.',
+          });
+        }
         return NextResponse.json({ error: resolved.error }, { status: resolved.status });
       }
       targetEmail = resolved.email;
@@ -87,11 +99,10 @@ export async function POST(request: Request) {
       );
     }
 
-    const masked = maskEmail(targetEmail);
     return NextResponse.json({
       success: true,
-      message: `Branded password reset link dispatched to ${masked} from info@eihouseindia.in`,
-      maskedEmail: masked,
+      message:
+        'If an account matches that identifier, a password reset link has been sent to the registered email address.',
     });
   } catch (error) {
     console.error('Password reset link generation error:', error);

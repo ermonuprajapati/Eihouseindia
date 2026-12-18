@@ -4,9 +4,9 @@ import {
   CURATED_COMMUNITY_PROJECTS,
   CommunityProject,
 } from '@/modules/engineering-lab/community/community-projects';
-import { isFirebaseAdminConfigured } from '@/config/firebase-admin';
-import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
-import { getFirestore } from 'firebase-admin/firestore';
+import { getAdminDb } from '@/config/firebase-admin';
+import { requireAuth } from '@/lib/access-control';
+import { checkDistributedRateLimit } from '@/lib/rate-limit';
 
 const MAX_CACHED_PROJECTS = 200;
 
@@ -54,9 +54,9 @@ export async function GET(request: NextRequest) {
       }
 
       // Check Firestore if configured
-      if (isFirebaseAdminConfigured()) {
+      const firestore = getAdminDb();
+      if (firestore) {
         try {
-          const firestore = getFirestore();
           const docRef = firestore.collection('lab_community_projects').doc(projectId);
           const snap = await docRef.get();
           if (snap.exists) {
@@ -84,9 +84,9 @@ export async function GET(request: NextRequest) {
     // 2. Project List Query
     let allProjects: CommunityProject[] = Array.from(inMemoryCommunityProjects.values());
 
-    if (isFirebaseAdminConfigured()) {
+    const firestore = getAdminDb();
+    if (firestore) {
       try {
-        const firestore = getFirestore();
         const snap = await firestore
           .collection('lab_community_projects')
           .orderBy('createdAt', 'desc')
@@ -144,7 +144,16 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const rate = checkRateLimit(`lab-projects:${getClientIp(request)}`, 10, 10 * 60 * 1000);
+  const authResult = await requireAuth(request);
+  if (!authResult.success) {
+    return authResult.response;
+  }
+
+  const rate = await checkDistributedRateLimit(
+    `lab-projects:${authResult.actor.uid}`,
+    10,
+    10 * 60 * 1000
+  );
   if (!rate.allowed) {
     return NextResponse.json(
       { success: false, error: 'Too many project publish attempts. Please wait a few minutes.' },
@@ -223,10 +232,13 @@ export async function POST(request: NextRequest) {
     inMemoryCommunityProjects.set(uniqueId, newProject);
 
     // Save to Firestore if configured
-    if (isFirebaseAdminConfigured()) {
+    const firestore = getAdminDb();
+    if (firestore) {
       try {
-        const firestore = getFirestore();
-        await firestore.collection('lab_community_projects').doc(uniqueId).set(newProject);
+        await firestore.collection('lab_community_projects').doc(uniqueId).set({
+          ...newProject,
+          authorUid: authResult.actor.uid,
+        });
       } catch (dbErr) {
         console.warn('[API] Firestore project write fallback:', dbErr);
       }

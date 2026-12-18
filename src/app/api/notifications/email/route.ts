@@ -41,9 +41,37 @@ const emailRequestSchema = z.object({
   currency: z.string().max(10).optional(),
   planName: z.string().max(120).optional(),
   courseName: z.string().max(160).optional(),
-  invoiceUrl: z.string().url().optional(),
+  invoiceUrl: z
+    .string()
+    .url()
+    .refine((val) => {
+      try {
+        const parsed = new URL(val);
+        return (
+          parsed.protocol === 'https:' &&
+          (parsed.hostname === 'eihouseindia.in' || parsed.hostname === 'www.eihouseindia.in')
+        );
+      } catch {
+        return false;
+      }
+    }, 'URL must use https:// on eihouseindia.in')
+    .optional(),
   fromAccount: z.enum(['info', 'admin', 'founder']).optional(),
-  feedbackUrl: z.string().url().optional(),
+  feedbackUrl: z
+    .string()
+    .url()
+    .refine((val) => {
+      try {
+        const parsed = new URL(val);
+        return (
+          parsed.protocol === 'https:' &&
+          (parsed.hostname === 'eihouseindia.in' || parsed.hostname === 'www.eihouseindia.in')
+        );
+      } catch {
+        return false;
+      }
+    }, 'URL must use https:// on eihouseindia.in')
+    .optional(),
   isLocalhostTest: z.boolean().optional(),
 });
 

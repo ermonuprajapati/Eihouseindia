@@ -19,6 +19,12 @@ const loginIdentifierSchema = z.object({
   password: z.string().min(1).max(200),
 });
 
+function hasBoundPhone(data: Record<string, unknown> | undefined): boolean {
+  const norm = typeof data?.phoneNormalized === 'string' ? data.phoneNormalized.trim() : '';
+  const phone = typeof data?.phone === 'string' ? data.phone.trim() : '';
+  return norm.length > 0 || phone.length > 0;
+}
+
 function invalidCredentialsResponse() {
   const msg = 'Invalid mobile number, email, or password.';
   return NextResponse.json(
@@ -74,6 +80,7 @@ export async function POST(request: Request) {
     let resolvedUid = '';
     let resolvedEmail = '';
     let userStatus = 'ACTIVE';
+    let hasPhoneBound = false;
 
     if (isPhoneIdentifier(identifier)) {
       const phone = normalizePhoneNumber(identifier);
@@ -93,9 +100,11 @@ export async function POST(request: Request) {
           if (!userSnap.exists) {
             return invalidCredentialsResponse();
           }
-          userStatus = String(userSnap.data()?.status || 'ACTIVE');
-          if (!resolvedEmail && typeof userSnap.data()?.email === 'string') {
-            resolvedEmail = String(userSnap.data()?.email).trim().toLowerCase();
+          const userData = userSnap.data() as Record<string, unknown> | undefined;
+          userStatus = String(userData?.status || 'ACTIVE');
+          hasPhoneBound = hasBoundPhone(userData);
+          if (!resolvedEmail && typeof userData?.email === 'string') {
+            resolvedEmail = String(userData.email).trim().toLowerCase();
           }
         }
       } else {
@@ -116,10 +125,11 @@ export async function POST(request: Request) {
           return invalidCredentialsResponse();
         }
         const docSnap = userQuerySnap.docs[0];
-        const data = docSnap.data();
+        const data = docSnap.data() as Record<string, unknown>;
         resolvedUid = docSnap.id;
         resolvedEmail = typeof data?.email === 'string' ? data.email.trim().toLowerCase() : '';
         userStatus = String(data?.status || 'ACTIVE');
+        hasPhoneBound = hasBoundPhone(data);
 
         if (resolvedUid && resolvedEmail) {
           await adminDb
@@ -154,7 +164,9 @@ export async function POST(request: Request) {
           if (!userSnap.exists) {
             return invalidCredentialsResponse();
           }
-          userStatus = String(userSnap.data()?.status || 'ACTIVE');
+          const userData = userSnap.data() as Record<string, unknown> | undefined;
+          userStatus = String(userData?.status || 'ACTIVE');
+          hasPhoneBound = hasBoundPhone(userData);
         }
       } else {
         const userQuerySnap = await adminDb
@@ -165,9 +177,11 @@ export async function POST(request: Request) {
 
         if (!userQuerySnap.empty) {
           const docSnap = userQuerySnap.docs[0];
+          const userData = docSnap.data() as Record<string, unknown>;
           resolvedUid = docSnap.id;
           resolvedEmail = cleanEmail;
-          userStatus = String(docSnap.data()?.status || 'ACTIVE');
+          userStatus = String(userData?.status || 'ACTIVE');
+          hasPhoneBound = hasBoundPhone(userData);
 
           await adminDb
             .collection('emailIndex')
@@ -186,6 +200,12 @@ export async function POST(request: Request) {
             const bootstrapRecord = await adminAuth.getUserByEmail(cleanEmail);
             resolvedUid = bootstrapRecord.uid;
             resolvedEmail = cleanEmail;
+            const bootstrapUserSnap = await adminDb.collection('users').doc(resolvedUid).get().catch(() => null);
+            if (bootstrapUserSnap?.exists) {
+              const userData = bootstrapUserSnap.data() as Record<string, unknown> | undefined;
+              userStatus = String(userData?.status || 'ACTIVE');
+              hasPhoneBound = hasBoundPhone(userData);
+            }
           } catch {
             return invalidCredentialsResponse();
           }
@@ -242,7 +262,9 @@ export async function POST(request: Request) {
       email_verified: Boolean(userRecord.emailVerified),
     });
     return NextResponse.json(
-      { ok: true, customToken },
+      hasPhoneBound
+        ? { ok: true, customToken }
+        : { ok: true, customToken, needsPhoneBinding: true },
       { status: 200, headers: NO_STORE_HEADERS }
     );
   } catch (err) {

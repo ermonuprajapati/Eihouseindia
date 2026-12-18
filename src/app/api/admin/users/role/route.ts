@@ -1,10 +1,11 @@
+import crypto from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { FieldValue } from 'firebase-admin/firestore';
 import { getAdminAuth, getAdminDb } from '@/config/firebase-admin';
+import { requireAdmin } from '@/lib/access-control';
 import { logAdminAudit } from '@/lib/email-guard';
 import { checkDistributedRateLimit } from '@/lib/rate-limit';
-import { getBootstrapAdminEmail } from '@/lib/server-secrets';
 
 const updateRoleSchema = z.object({
   targetUid: z.string().min(1).max(128),
@@ -13,6 +14,11 @@ const updateRoleSchema = z.object({
 });
 
 export async function POST(request: Request) {
+  const authResult = await requireAdmin(request);
+  if (!authResult.success) {
+    return authResult.response;
+  }
+
   const adminAuth = getAdminAuth();
   const adminDb = getAdminDb();
 
@@ -23,25 +29,10 @@ export async function POST(request: Request) {
     );
   }
 
-  const authHeader = request.headers.get('authorization');
-  if (!authHeader?.startsWith('Bearer ')) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
-
   try {
-    const decoded = await adminAuth.verifyIdToken(authHeader.slice(7));
-    const actorDoc = await adminDb.collection('users').doc(decoded.uid).get();
-    const isBootstrapAdmin =
-      decoded.email_verified === true &&
-      (decoded.email || '').trim().toLowerCase() === getBootstrapAdminEmail();
-    const isAdmin = isBootstrapAdmin || (actorDoc.exists && actorDoc.data()?.role === 'ADMIN');
-
-    if (!isAdmin) {
-      return NextResponse.json({ error: 'Forbidden: Admin role required' }, { status: 403 });
-    }
-
+    const { actor } = authResult;
     const rate = await checkDistributedRateLimit(
-      `admin-user-role:${decoded.uid}`,
+      `admin-user-role:${actor.uid}`,
       30,
       10 * 60 * 1000
     );
@@ -60,6 +51,7 @@ export async function POST(request: Request) {
 
     const { targetUid, role, status } = parsed.data;
     await adminAuth.setCustomUserClaims(targetUid, { role, suspended: status === 'SUSPENDED' });
+    await adminAuth.revokeRefreshTokens(targetUid).catch(() => undefined);
 
     const batch = adminDb.batch();
     batch.update(adminDb.collection('users').doc(targetUid), {
@@ -76,14 +68,14 @@ export async function POST(request: Request) {
     if (role === 'ADMIN') {
       batch.set(adminDb.collection('admins').doc(targetUid), {
         uid: targetUid,
-        grantedBy: decoded.uid,
+        grantedBy: actor.uid,
         grantedAt: FieldValue.serverTimestamp(),
       });
       batch.delete(adminDb.collection('editors').doc(targetUid));
     } else if (role === 'EDITOR') {
       batch.set(adminDb.collection('editors').doc(targetUid), {
         uid: targetUid,
-        grantedBy: decoded.uid,
+        grantedBy: actor.uid,
         grantedAt: FieldValue.serverTimestamp(),
       });
       batch.delete(adminDb.collection('admins').doc(targetUid));
@@ -92,11 +84,11 @@ export async function POST(request: Request) {
       batch.delete(adminDb.collection('editors').doc(targetUid));
     }
 
-    const logId = `log_${Date.now()}_role`;
+    const logId = `log_${Date.now()}_${crypto.randomUUID().slice(0, 8)}`;
     batch.set(adminDb.collection('moderationLogs').doc(logId), {
       id: logId,
-      actorId: decoded.uid,
-      actorEmail: decoded.email || '',
+      actorId: actor.uid,
+      actorEmail: actor.email,
       actorRole: 'ADMIN',
       action: 'ASSIGN_ROLE',
       targetType: 'USER',
@@ -107,8 +99,8 @@ export async function POST(request: Request) {
 
     await batch.commit();
     await logAdminAudit({
-      actorUid: decoded.uid,
-      actorEmail: decoded.email || '',
+      actorUid: actor.uid,
+      actorEmail: actor.email,
       action: 'ASSIGN_USER_ROLE',
       target: targetUid,
       metadata: { role, status },

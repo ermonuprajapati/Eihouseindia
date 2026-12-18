@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { FieldValue } from 'firebase-admin/firestore';
@@ -92,7 +93,7 @@ export async function POST(request: Request) {
       updatedAt: FieldValue.serverTimestamp(),
     });
 
-    const logId = `log_${Date.now()}_webinar`;
+    const logId = `log_${Date.now()}_${crypto.randomUUID().slice(0, 8)}`;
     batch.set(adminDb.collection('moderationLogs').doc(logId), {
       id: logId,
       actorId: authResult.actor.uid,

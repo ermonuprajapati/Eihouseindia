@@ -68,7 +68,7 @@ describe('Phase 1 Security & Anti-Hack Hardening Suite', () => {
     expect(unauthRes.status).toBe(401);
 
     mockVerifyIdToken.mockResolvedValueOnce({ uid: 'user_1', email: 'user@example.com' });
-    mockGetDoc.mockResolvedValueOnce({ exists: true, data: () => ({ role: 'USER' }) });
+    mockGetDoc.mockResolvedValueOnce({ exists: true, data: () => ({ role: 'USER', phoneNormalized: '9876543210' }) });
 
     const userRes = await postRevalidate(
       new Request('http://localhost:3000/api/revalidate', {
@@ -100,7 +100,7 @@ describe('Phase 1 Security & Anti-Hack Hardening Suite', () => {
     expect(unauthUpload.status).toBe(401);
 
     mockVerifyIdToken.mockResolvedValueOnce({ uid: 'user_1', email: 'user@example.com' });
-    mockGetDoc.mockResolvedValueOnce({ exists: true, data: () => ({ role: 'USER' }) });
+    mockGetDoc.mockResolvedValueOnce({ exists: true, data: () => ({ role: 'USER', phoneNormalized: '9876543210' }) });
 
     const svgRes = await postMedia(
       new Request('http://localhost:3000/api/media', {
@@ -123,9 +123,8 @@ describe('Phase 1 Security & Anti-Hack Hardening Suite', () => {
     // Owner check on DELETE /api/media/:id
     mockVerifyIdToken.mockResolvedValueOnce({ uid: 'user_attacker', email: 'attacker@example.com' });
     mockGetDoc
-      .mockResolvedValueOnce({ exists: true, data: () => ({ role: 'USER' }) }) // users role lookup
-      .mockResolvedValueOnce({ exists: true, data: () => ({ uploaderId: 'user_victim' }) }) // media doc
-      .mockResolvedValueOnce({ exists: false }); // mediaFiles doc
+      .mockResolvedValueOnce({ exists: true, data: () => ({ role: 'USER', phoneNormalized: '9876543210' }) }) // users role lookup
+      .mockResolvedValueOnce({ exists: true, data: () => ({ uploaderId: 'user_victim' }) }); // media doc
 
     const delRes = await deleteMediaById(
       new Request('http://localhost:3000/api/media/med_123', {
@@ -136,6 +135,52 @@ describe('Phase 1 Security & Anti-Hack Hardening Suite', () => {
     );
     expect(delRes.status).toBe(403);
     expect(mockDeleteDoc).not.toHaveBeenCalled();
+
+    // Rejects spoofed PNG magic bytes
+    mockVerifyIdToken.mockResolvedValueOnce({ uid: 'user_1', email: 'user@example.com' });
+    mockGetDoc.mockResolvedValueOnce({ exists: true, data: () => ({ role: 'USER', phoneNormalized: '9876543210' }) });
+    const fakePngRes = await postMedia(
+      new Request('http://localhost:3000/api/media', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer valid-user-token',
+        },
+        body: JSON.stringify({
+          mediaId: 'med_fake_png',
+          fileName: 'fake.png',
+          mimeType: 'image/png',
+          sizeBytes: 32,
+          base64: Buffer.from('<script>alert(1)</script>').toString('base64'),
+        }),
+      })
+    );
+    expect(fakePngRes.status).toBe(400);
+
+    // Rejects overwriting an existing mediaId owned by another user
+    mockVerifyIdToken.mockResolvedValueOnce({ uid: 'user_attacker', email: 'attacker@example.com' });
+    mockGetDoc
+      .mockResolvedValueOnce({ exists: true, data: () => ({ role: 'USER', phoneNormalized: '9876543210' }) })
+      .mockResolvedValueOnce({ exists: true, data: () => ({ uploaderId: 'user_victim' }) })
+      .mockResolvedValueOnce({ exists: false });
+    const validPngBase64 = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00]).toString('base64');
+    const overwriteRes = await postMedia(
+      new Request('http://localhost:3000/api/media', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer attacker-token',
+        },
+        body: JSON.stringify({
+          mediaId: 'med_victim_owned',
+          fileName: 'avatar.png',
+          mimeType: 'image/png',
+          sizeBytes: 9,
+          base64: validPngBase64,
+        }),
+      })
+    );
+    expect(overwriteRes.status).toBe(403);
   });
 
   it('serves legacy SVG media with sandbox CSP, nosniff, and attachment disposition', async () => {
@@ -182,7 +227,7 @@ describe('Phase 1 Security & Anti-Hack Hardening Suite', () => {
 
   it('prevents non-staff users from sending admin receipt emails or spoofing recipient via /api/notifications/email', async () => {
     mockVerifyIdToken.mockResolvedValueOnce({ uid: 'user_1', email: 'student@example.com' });
-    mockGetDoc.mockResolvedValueOnce({ exists: true, data: () => ({ role: 'USER' }) });
+    mockGetDoc.mockResolvedValueOnce({ exists: true, data: () => ({ role: 'USER', phoneNormalized: '9876543210' }) });
 
     const receiptRes = await postNotificationsEmail(
       new Request('http://localhost:3000/api/notifications/email', {
@@ -201,7 +246,7 @@ describe('Phase 1 Security & Anti-Hack Hardening Suite', () => {
     expect(receiptRes.status).toBe(403);
 
     mockVerifyIdToken.mockResolvedValueOnce({ uid: 'user_1', email: 'student@example.com' });
-    mockGetDoc.mockResolvedValueOnce({ exists: true, data: () => ({ role: 'USER' }) });
+    mockGetDoc.mockResolvedValueOnce({ exists: true, data: () => ({ role: 'USER', phoneNormalized: '9876543210' }) });
 
     const spoofRes = await postNotificationsEmail(
       new Request('http://localhost:3000/api/notifications/email', {
@@ -220,14 +265,17 @@ describe('Phase 1 Security & Anti-Hack Hardening Suite', () => {
     expect(spoofRes.status).toBe(403);
   });
 
-  it('sanitizes XSS vectors from inbound email HTML without stripping safe formatting', () => {
+  it('sanitizes XSS vectors including slash-tag, interactive media, and entity-encoded URIs', () => {
     const dirty =
-      '<p>Hello <strong>Engineer</strong></p><script>alert(1)</script><img src=x onerror="fetch(\'https://evil.com\')" /><a href="javascript:alert(2)">Click</a><iframe src="https://evil.com"></iframe>';
+      '<p>Hello <strong>Engineer</strong></p><script>alert(1)</script><img src=x onerror="fetch(\'https://evil.com\')" /><img/onerror="alert(1)" src=x><details open ontoggle="alert(1)">x</details><video><source onerror="alert(1)"></video><a href="javascript:alert(2)">Click</a><a href="&#106;&#97;&#118;&#97;&#115;&#99;&#114;&#105;&#112;&#116;&#58;alert(3)">Hex</a><iframe src="https://evil.com"></iframe>';
     const clean = sanitizeEmailHtml(dirty);
     expect(clean).toContain('<p>Hello <strong>Engineer</strong></p>');
     expect(clean).not.toContain('<script');
     expect(clean).not.toContain('<iframe');
+    expect(clean).not.toContain('<details');
+    expect(clean).not.toContain('<video');
     expect(clean).not.toContain('onerror');
+    expect(clean).not.toContain('ontoggle');
     expect(clean).not.toContain('javascript:');
   });
 
@@ -246,23 +294,49 @@ describe('Phase 1 Security & Anti-Hack Hardening Suite', () => {
     expect(json.resendConfigured).toBeUndefined();
   });
 
-  it('validates and rate-limits POST /api/engineering-lab/projects without breaking valid guest lab publishes', async () => {
-    const invalidRes = await postLabProjects(
-      new NextRequest('http://localhost:3000/api/engineering-lab/projects', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title: 'x' }),
-      })
-    );
-    expect(invalidRes.status).toBe(400);
-
-    const validRes = await postLabProjects(
+  it('requires auth and validates/rate-limits POST /api/engineering-lab/projects', async () => {
+    const unauthRes = await postLabProjects(
       new NextRequest('http://localhost:3000/api/engineering-lab/projects', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           title: 'LED Blinker Test Circuit',
           author: 'Guest Student',
+          category: 'mcu',
+          projectData: { components: [{ id: 'c1' }], wires: [] },
+        }),
+      })
+    );
+    expect(unauthRes.status).toBe(401);
+
+    mockVerifyIdToken.mockResolvedValueOnce({ uid: 'lab_user_1', email: 'maker@example.com' });
+    mockGetDoc.mockResolvedValueOnce({ exists: true, data: () => ({ role: 'USER', status: 'ACTIVE', phoneNormalized: '9876543210' }) });
+
+    const invalidRes = await postLabProjects(
+      new NextRequest('http://localhost:3000/api/engineering-lab/projects', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer valid-lab-token',
+        },
+        body: JSON.stringify({ title: 'x' }),
+      })
+    );
+    expect(invalidRes.status).toBe(400);
+
+    mockVerifyIdToken.mockResolvedValueOnce({ uid: 'lab_user_1', email: 'maker@example.com' });
+    mockGetDoc.mockResolvedValueOnce({ exists: true, data: () => ({ role: 'USER', status: 'ACTIVE', phoneNormalized: '9876543210' }) });
+
+    const validRes = await postLabProjects(
+      new NextRequest('http://localhost:3000/api/engineering-lab/projects', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer valid-lab-token',
+        },
+        body: JSON.stringify({
+          title: 'LED Blinker Test Circuit',
+          author: 'Maker Student',
           category: 'mcu',
           projectData: { components: [{ id: 'c1' }], wires: [] },
         }),

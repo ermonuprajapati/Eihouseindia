@@ -81,6 +81,7 @@ export async function POST(request: Request) {
     }
 
     let tokenVerified = false;
+    let isStaffCaller = isInternalSecretValid;
 
     if (bearerToken) {
       if (!adminAuth) {
@@ -121,8 +122,10 @@ export async function POST(request: Request) {
         }
       }
 
-      if (!isStaff) {
-        if (tokenEmail && tokenEmail !== cleanEmail) {
+      if (isStaff) {
+        isStaffCaller = true;
+      } else {
+        if (!tokenEmail || tokenEmail !== cleanEmail) {
           return NextResponse.json(
             { error: 'Authenticated token email does not match requested email.' },
             { status: 403 }
@@ -162,7 +165,7 @@ export async function POST(request: Request) {
     const isDev = process.env.NODE_ENV === 'development' || isServerLocalhost;
     const activeCooldown = isDev ? DEV_COOLDOWN_MS : COOLDOWN_MS;
 
-    if (!force && lastSent && now - lastSent < activeCooldown) {
+    if (!(force && isStaffCaller) && lastSent && now - lastSent < activeCooldown) {
       const waitRemainingSec = Math.ceil((activeCooldown - (now - lastSent)) / 1000);
       return NextResponse.json({
         sent: true,
@@ -171,13 +174,28 @@ export async function POST(request: Request) {
       }, { status: 200 });
     }
 
+    let safeFeedbackUrl: string | undefined;
+    if (feedbackUrl) {
+      try {
+        const parsedUrl = new URL(feedbackUrl);
+        if (
+          parsedUrl.protocol === 'https:' &&
+          (parsedUrl.hostname === 'eihouseindia.in' || parsedUrl.hostname === 'www.eihouseindia.in')
+        ) {
+          safeFeedbackUrl = parsedUrl.toString();
+        }
+      } catch {
+        safeFeedbackUrl = undefined;
+      }
+    }
+
     // 3. Dispatch Welcome + Feedback Email from info@eihouseindia.in
     const result = await sendEditorialEmail({
       to: cleanEmail,
       event: 'WELCOME_FEEDBACK',
       recipientName: cleanName,
       fromAccount: 'info',
-      feedbackUrl,
+      feedbackUrl: safeFeedbackUrl,
       isLocalhostTest: Boolean(isServerLocalhost || isDev),
     });
 

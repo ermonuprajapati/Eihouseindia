@@ -52,7 +52,7 @@ service cloud.firestore {
 
     function isActiveUser() {
       return isSignedIn() && (
-        !exists(/databases/$(database)/documents/users/$(request.auth.uid)) ||
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == 'ACTIVE'
       );
     }
@@ -166,11 +166,12 @@ service cloud.firestore {
         && incoming().authorId == request.auth.uid
         && (incoming().status in ['DRAFT', 'PENDING'] || isEditor());
       allow update: if isValidId(postId) && (
-        // Allow public view count increment on published posts
+        // Allow public view count increment on published posts strictly by +1
         (
           existing().status == 'PUBLISHED' &&
           incoming().diff(existing()).affectedKeys().hasOnly(['viewCount']) &&
-          incoming().viewCount is number
+          incoming().viewCount is number &&
+          incoming().viewCount == existing().get('viewCount', 0) + 1
         ) ||
         // Allow full edit by author (drafts/pending) or editor/admin
         (
@@ -193,13 +194,26 @@ service cloud.firestore {
 
     // 4a. Post View Telemetry
     match /postViews/{viewId} {
-      allow create: if isValidId(viewId);
+      allow create: if isValidId(viewId)
+        && incoming().keys().hasAll(['postId'])
+        && incoming().keys().size() <= 8
+        && incoming().postId is string
+        && incoming().postId.size() >= 1
+        && incoming().postId.size() <= 128;
       allow read, delete: if isAdmin();
     }
 
     // 4b. Site Visits & Visitor Traffic Telemetry
     match /siteVisits/{visitId} {
-      allow create: if isValidId(visitId);
+      allow create: if isValidId(visitId)
+        && incoming().keys().hasAll(['path', 'visitorId'])
+        && incoming().keys().size() <= 12
+        && incoming().path is string
+        && incoming().path.size() >= 1
+        && incoming().path.size() <= 500
+        && incoming().visitorId is string
+        && incoming().visitorId.size() >= 1
+        && incoming().visitorId.size() <= 128;
       allow read, delete: if isAdmin();
     }
 
@@ -212,7 +226,16 @@ service cloud.firestore {
     // 6. Tags
     match /tags/{tagId} {
       allow get, list: if true;
-      allow create: if isSignedIn() && isValidId(tagId);
+      allow create: if isSignedIn()
+        && isValidId(tagId)
+        && incoming().keys().size() <= 6
+        && incoming().id == tagId
+        && incoming().name is string
+        && incoming().name.size() >= 1
+        && incoming().name.size() <= 60
+        && incoming().slug is string
+        && incoming().slug.size() >= 1
+        && incoming().slug.size() <= 60;
       allow update, delete: if isEditor() && isValidId(tagId);
     }
 
@@ -225,7 +248,15 @@ service cloud.firestore {
         && incoming().authorId == request.auth.uid;
       allow update: if isSignedIn()
         && isValidId(commentId)
-        && (isEditor() || (existing().authorId == request.auth.uid));
+        && (
+          isEditor() ||
+          (
+            existing().authorId == request.auth.uid &&
+            incoming().authorId == existing().authorId &&
+            incoming().postId == existing().postId &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['content', 'updatedAt'])
+          )
+        );
       allow delete: if isSignedIn()
         && isValidId(commentId)
         && (isAdmin() || existing().authorId == request.auth.uid);
@@ -234,7 +265,13 @@ service cloud.firestore {
     // 8. Media Library & Uploads
     match /media/{mediaId} {
       allow get, list: if isSignedIn();
-      allow create, update: if isSignedIn() && isValidId(mediaId);
+      allow create: if isSignedIn()
+        && isValidId(mediaId)
+        && incoming().uploaderId == request.auth.uid;
+      allow update: if isSignedIn()
+        && isValidId(mediaId)
+        && (existing().uploaderId == request.auth.uid || isAdmin())
+        && incoming().uploaderId == existing().uploaderId;
       allow delete: if isSignedIn() && (isAdmin() || existing().uploaderId == request.auth.uid);
     }
 
@@ -291,7 +328,13 @@ service cloud.firestore {
 
     match /reports/{reportId} {
       allow read: if isEditor();
-      allow create: if isSignedIn() && isValidId(reportId);
+      allow create: if isSignedIn()
+        && isValidId(reportId)
+        && incoming().keys().size() <= 12
+        && incoming().reporterId == request.auth.uid
+        && incoming().reason is string
+        && incoming().reason.size() >= 5
+        && incoming().reason.size() <= 1000;
       allow update, delete: if isEditor();
     }
 

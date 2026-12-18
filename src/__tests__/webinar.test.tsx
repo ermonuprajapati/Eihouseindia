@@ -135,8 +135,8 @@ describe('Webinar API Security & Persistence (/api/admin/webinar & /api/webinar)
   });
 
   it('rejects non-ADMIN (USER and EDITOR) tokens with 403 Forbidden', async () => {
-    mockVerifyIdToken.mockResolvedValueOnce({ uid: 'user_1', email: 'student@example.com' });
-    mockGetDoc.mockResolvedValueOnce({ exists: true, data: () => ({ role: 'USER' }) });
+    mockVerifyIdToken.mockResolvedValueOnce({ uid: 'user_1', email: 'student@example.com', email_verified: true });
+    mockGetDoc.mockResolvedValueOnce({ exists: true, data: () => ({ role: 'USER', phoneNormalized: '9876543210' }) });
 
     const userRes = await postAdminWebinar(
       new Request('http://localhost:3000/api/admin/webinar', {
@@ -154,7 +154,7 @@ describe('Webinar API Security & Persistence (/api/admin/webinar & /api/webinar)
     expect(userRes.status).toBe(403);
 
     mockVerifyIdToken.mockResolvedValueOnce({ uid: 'editor_1', email: 'editor@example.com', email_verified: true });
-    mockGetDoc.mockResolvedValueOnce({ exists: true, data: () => ({ role: 'EDITOR' }) });
+    mockGetDoc.mockResolvedValueOnce({ exists: true, data: () => ({ role: 'EDITOR', phoneNormalized: '9876543210' }) });
 
     const editorRes = await postAdminWebinar(
       new Request('http://localhost:3000/api/admin/webinar', {
@@ -174,7 +174,7 @@ describe('Webinar API Security & Persistence (/api/admin/webinar & /api/webinar)
 
   it('rejects invalid non-docs.google.com URLs from ADMIN with 400 Bad Request', async () => {
     mockVerifyIdToken.mockResolvedValueOnce({ uid: 'admin_1', email: 'admin@eihouseindia.in', email_verified: true });
-    mockGetDoc.mockResolvedValueOnce({ exists: true, data: () => ({ role: 'ADMIN' }) });
+    mockGetDoc.mockResolvedValueOnce({ exists: true, data: () => ({ role: 'ADMIN', phoneNormalized: '9876543210' }) });
 
     const res = await postAdminWebinar(
       new Request('http://localhost:3000/api/admin/webinar', {
@@ -195,7 +195,7 @@ describe('Webinar API Security & Persistence (/api/admin/webinar & /api/webinar)
 
   it('allows verified ADMIN to save and clear webinar form config', async () => {
     mockVerifyIdToken.mockResolvedValueOnce({ uid: 'admin_1', email: 'admin@eihouseindia.in', email_verified: true });
-    mockGetDoc.mockResolvedValueOnce({ exists: true, data: () => ({ role: 'ADMIN' }) });
+    mockGetDoc.mockResolvedValueOnce({ exists: true, data: () => ({ role: 'ADMIN', phoneNormalized: '9876543210' }) });
 
     const saveRes = await postAdminWebinar(
       new Request('http://localhost:3000/api/admin/webinar', {
@@ -225,7 +225,7 @@ describe('Webinar API Security & Persistence (/api/admin/webinar & /api/webinar)
     expect(mockBatchCommit).toHaveBeenCalledTimes(1);
 
     mockVerifyIdToken.mockResolvedValueOnce({ uid: 'admin_1', email: 'admin@eihouseindia.in', email_verified: true });
-    mockGetDoc.mockResolvedValueOnce({ exists: true, data: () => ({ role: 'ADMIN' }) });
+    mockGetDoc.mockResolvedValueOnce({ exists: true, data: () => ({ role: 'ADMIN', phoneNormalized: '9876543210' }) });
 
     const clearRes = await postAdminWebinar(
       new Request('http://localhost:3000/api/admin/webinar', {

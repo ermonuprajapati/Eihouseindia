@@ -59,10 +59,21 @@ function persistSafeRedirectTarget(): void {
 }
 
 export type GoogleLoginOutcome = 'signed_in' | 'redirecting' | 'needs_phone';
+export type EmailLoginOutcome = 'signed_in' | 'needs_phone';
 
 export interface PendingGoogleRegistration {
   email: string;
   displayName: string;
+  isLegacy?: boolean;
+}
+
+function hasValidBoundPhone(
+  data: { phoneNormalized?: unknown; phone?: unknown } | null | undefined
+): boolean {
+  const norm = typeof data?.phoneNormalized === 'string' ? data.phoneNormalized.trim() : '';
+  if (norm.length > 0) return true;
+  const rawPhone = typeof data?.phone === 'string' ? data.phone.trim() : '';
+  return rawPhone.length > 0 && normalizePhoneNumber(rawPhone).valid;
 }
 
 interface AuthContextValue {
@@ -79,7 +90,7 @@ interface AuthContextValue {
   pendingGoogleRegistration?: PendingGoogleRegistration | null;
   completeGoogleRegistration?: (phone: string) => Promise<void>;
   cancelGoogleRegistration?: () => Promise<void>;
-  loginWithEmail: (identifier: string, password: string) => Promise<void>;
+  loginWithEmail: (identifier: string, password: string) => Promise<EmailLoginOutcome | void>;
   registerWithEmail: (params: {
     email: string;
     password: string;
@@ -165,7 +176,12 @@ function getCachedProfile(uid: string): UserProfile | null {
   try {
     const raw = localStorage.getItem(`eihouse_profile_${uid}`);
     if (!raw) return null;
-    return JSON.parse(raw);
+    const parsed = JSON.parse(raw) as UserProfile;
+    if (!parsed || !hasValidBoundPhone(parsed)) {
+      localStorage.removeItem(`eihouse_profile_${uid}`);
+      return null;
+    }
+    return parsed;
   } catch {
     return null;
   }
@@ -344,7 +360,11 @@ async function submitServerProfileRegistration(
 async function checkGoogleAccountOnServer(
   user: User,
   intent: 'login' | 'register'
-): Promise<{ registered: boolean; needsProfileCompletion: boolean }> {
+): Promise<{
+  registered: boolean;
+  needsProfileCompletion: boolean;
+  needsPhoneBinding: boolean;
+}> {
   const idToken = await user.getIdToken();
   const res = await fetch('/api/auth/check-google-account', {
     method: 'POST',
@@ -383,6 +403,7 @@ async function checkGoogleAccountOnServer(
   return {
     registered: Boolean(data?.registered),
     needsProfileCompletion: Boolean(data?.needsProfileCompletion),
+    needsPhoneBinding: Boolean(data?.needsPhoneBinding),
   };
 }
 
@@ -399,7 +420,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
   const authFlowInFlightRef = useRef(false);
   const pendingGoogleUserRef = useRef<User | null>(null);
+  const pendingGoogleRegistrationRef = useRef<PendingGoogleRegistration | null>(null);
   const applyAuthUserRef = useRef<((user: User | null) => void) | null>(null);
+
+  const beginPendingPhoneBinding = useCallback((user: User, isLegacy: boolean) => {
+    authFlowInFlightRef.current = true;
+    pendingGoogleUserRef.current = user;
+    const pending: PendingGoogleRegistration = {
+      email: user.email || '',
+      displayName: user.displayName || '',
+      ...(isLegacy ? { isLegacy: true } : {}),
+    };
+    pendingGoogleRegistrationRef.current = pending;
+    setPendingGoogleRegistration(pending);
+    setFirebaseUser(null);
+    setProfile(null);
+    setServerAdminVerified(false);
+    setTokenEmailVerified(false);
+    setLoading(false);
+  }, []);
 
   const clearRedirectError = useCallback(() => {
     setRedirectError(null);
@@ -451,22 +490,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (credential?.user) {
           try {
             const check = await checkGoogleAccountOnServer(credential.user, storedIntent);
-            if (check.registered) {
+            if (check.registered && !check.needsPhoneBinding) {
               pendingGoogleUserRef.current = null;
+              pendingGoogleRegistrationRef.current = null;
               setPendingGoogleRegistration(null);
               authFlowInFlightRef.current = false;
               applyAuthUserRef.current?.(credential.user);
               triggerWelcomeFeedbackDispatch(credential.user, 'google');
               return;
             }
-            if (storedIntent === 'register' && check.needsProfileCompletion) {
+            if (
+              (check.registered && check.needsPhoneBinding) ||
+              (storedIntent === 'register' && check.needsProfileCompletion)
+            ) {
+              const isLegacy = Boolean(check.registered && check.needsPhoneBinding);
               if (storedPhone) {
                 await submitServerProfileRegistration(credential.user, {
                   phone: storedPhone,
                   displayName: credential.user.displayName || undefined,
-                  intent: 'google',
+                  intent: isLegacy ? 'email' : 'google',
                 });
                 pendingGoogleUserRef.current = null;
+                pendingGoogleRegistrationRef.current = null;
                 setPendingGoogleRegistration(null);
                 authFlowInFlightRef.current = false;
                 applyAuthUserRef.current?.(credential.user);
@@ -474,12 +519,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 return;
               }
 
-              pendingGoogleUserRef.current = credential.user;
               if (active) {
-                setPendingGoogleRegistration({
-                  email: credential.user.email || '',
-                  displayName: credential.user.displayName || '',
-                });
+                beginPendingPhoneBinding(credential.user, isLegacy);
+              } else {
+                authFlowInFlightRef.current = false;
               }
               return;
             }
@@ -492,6 +535,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             const { auth, firebaseAuth } = await loadFirebaseDeps();
             await firebaseAuth.signOut(auth).catch(() => undefined);
             pendingGoogleUserRef.current = null;
+            pendingGoogleRegistrationRef.current = null;
             setPendingGoogleRegistration(null);
             authFlowInFlightRef.current = false;
             applyAuthUserRef.current?.(null);
@@ -647,6 +691,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               (snapshot) => {
                 if (snapshot.exists()) {
                   const data = snapshot.data();
+                  if (!hasValidBoundPhone(data)) {
+                    if (
+                      !snapshot.metadata?.fromCache &&
+                      !authFlowInFlightRef.current &&
+                      !pendingGoogleUserRef.current
+                    ) {
+                      clearCachedProfile(user.uid);
+                      firebaseAuth.signOut(auth).catch(() => undefined).finally(() => {
+                        if (!cancelled) {
+                          setFirebaseUser(null);
+                          setProfile(null);
+                          setServerAdminVerified(false);
+                          setTokenEmailVerified(false);
+                          setLoading(false);
+                        }
+                      });
+                    } else if (!snapshot.metadata?.fromCache) {
+                      profileSettled = true;
+                      maybeFinishLoading();
+                    }
+                    return;
+                  }
                   const updatedProfile: UserProfile = {
                     uid: data.uid,
                     email: data.email,
@@ -768,32 +834,55 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const isAdmin = effectiveRole === 'ADMIN';
   const isEditor = effectiveRole === 'ADMIN' || effectiveRole === 'EDITOR';
 
-  const loginWithEmail = useCallback(async (identifier: string, password: string) => {
-    const rawIdentifier = identifier.trim();
-    if (!rawIdentifier) {
-      throw createAuthCodedError('auth/invalid-credential', 'Please enter your mobile number or email.');
-    }
+  const loginWithEmail = useCallback(
+    async (identifier: string, password: string): Promise<EmailLoginOutcome> => {
+      const rawIdentifier = identifier.trim();
+      if (!rawIdentifier) {
+        throw createAuthCodedError('auth/invalid-credential', 'Please enter your mobile number or email.');
+      }
 
-    const res = await fetch('/api/auth/login-identifier', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ identifier: rawIdentifier, password }),
-    });
-    const data = await res.json().catch(() => ({}));
+      const res = await fetch('/api/auth/login-identifier', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifier: rawIdentifier, password }),
+      });
+      const data = await res.json().catch(() => ({}));
 
-    if (!res.ok || !data?.customToken) {
-      throw createAuthCodedError(
-        data?.code || 'auth/invalid-credential',
-        data?.message || data?.error || 'Invalid mobile number, email, or password.'
-      );
-    }
+      if (!res.ok || !data?.customToken) {
+        throw createAuthCodedError(
+          data?.code || 'auth/invalid-credential',
+          data?.message || data?.error || 'Invalid mobile number, email, or password.'
+        );
+      }
 
-    const { auth, firebaseAuth } = await loadFirebaseDeps();
-    const credential = await firebaseAuth.signInWithCustomToken(auth, data.customToken);
-    await credential.user.getIdToken(true).catch(() => undefined);
-    applyAuthUserRef.current?.(credential.user);
-    triggerWelcomeFeedbackDispatch(credential.user, 'login');
-  }, []);
+      const { auth, firebaseAuth } = await loadFirebaseDeps();
+      const needsPhoneBinding = Boolean(data?.needsPhoneBinding);
+      if (needsPhoneBinding) {
+        authFlowInFlightRef.current = true;
+      }
+
+      try {
+        const credential = await firebaseAuth.signInWithCustomToken(auth, data.customToken);
+        await credential.user.getIdToken(true).catch(() => undefined);
+
+        if (needsPhoneBinding) {
+          beginPendingPhoneBinding(credential.user, true);
+          return 'needs_phone';
+        }
+
+        authFlowInFlightRef.current = false;
+        applyAuthUserRef.current?.(credential.user);
+        triggerWelcomeFeedbackDispatch(credential.user, 'login');
+        return 'signed_in';
+      } catch (err) {
+        if (!pendingGoogleUserRef.current) {
+          authFlowInFlightRef.current = false;
+        }
+        throw err;
+      }
+    },
+    [beginPendingPhoneBinding]
+  );
 
   const registerWithEmail = useCallback(
     async ({
@@ -860,7 +949,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const completeGoogleRegistration = useCallback(async (phone: string) => {
     const pendingUser = pendingGoogleUserRef.current;
     if (!pendingUser) {
-      throw new Error('Google registration session expired. Please continue with Google again.');
+      throw new Error('Authentication session expired. Please sign in again.');
     }
     const parsedPhone = normalizePhoneNumber(phone || '');
     if (!parsedPhone.valid) {
@@ -870,38 +959,46 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       );
     }
 
+    const isLegacy = Boolean(pendingGoogleRegistrationRef.current?.isLegacy);
     const { auth, firebaseAuth } = await loadFirebaseDeps();
     authFlowInFlightRef.current = true;
     try {
       await submitServerProfileRegistration(pendingUser, {
         phone: parsedPhone.e164,
         displayName: pendingUser.displayName || undefined,
-        intent: 'google',
+        intent: isLegacy ? 'email' : 'google',
       });
+      await pendingUser.getIdToken(true).catch(() => undefined);
       pendingGoogleUserRef.current = null;
+      pendingGoogleRegistrationRef.current = null;
       setPendingGoogleRegistration(null);
       authFlowInFlightRef.current = false;
       applyAuthUserRef.current?.(pendingUser);
-      triggerWelcomeFeedbackDispatch(pendingUser, 'google');
+      triggerWelcomeFeedbackDispatch(pendingUser, isLegacy ? 'login' : 'google');
     } catch (err) {
-      await pendingUser.delete().catch(() => undefined);
-      await firebaseAuth.signOut(auth).catch(() => undefined);
-      pendingGoogleUserRef.current = null;
-      setPendingGoogleRegistration(null);
-      authFlowInFlightRef.current = false;
-      applyAuthUserRef.current?.(null);
+      if (!isLegacy) {
+        await pendingUser.delete().catch(() => undefined);
+        await firebaseAuth.signOut(auth).catch(() => undefined);
+        pendingGoogleUserRef.current = null;
+        pendingGoogleRegistrationRef.current = null;
+        setPendingGoogleRegistration(null);
+        authFlowInFlightRef.current = false;
+        applyAuthUserRef.current?.(null);
+      }
       throw err;
     }
   }, []);
 
   const cancelGoogleRegistration = useCallback(async () => {
     const pendingUser = pendingGoogleUserRef.current;
+    const isLegacy = Boolean(pendingGoogleRegistrationRef.current?.isLegacy);
     pendingGoogleUserRef.current = null;
+    pendingGoogleRegistrationRef.current = null;
     setPendingGoogleRegistration(null);
     authFlowInFlightRef.current = false;
     try {
       const { auth, firebaseAuth } = await loadFirebaseDeps();
-      if (pendingUser) {
+      if (pendingUser && !isLegacy) {
         await pendingUser.delete().catch(() => undefined);
       }
       await firebaseAuth.signOut(auth).catch(() => undefined);
@@ -973,8 +1070,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         try {
           const check = await checkGoogleAccountOnServer(credential.user, intent);
 
-          if (check.registered) {
+          if (check.registered && !check.needsPhoneBinding) {
             pendingGoogleUserRef.current = null;
+            pendingGoogleRegistrationRef.current = null;
             setPendingGoogleRegistration(null);
             authFlowInFlightRef.current = false;
             applyAuthUserRef.current?.(credential.user);
@@ -982,14 +1080,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             return 'signed_in';
           }
 
-          if (intent === 'register' && check.needsProfileCompletion) {
+          if (
+            (check.registered && check.needsPhoneBinding) ||
+            (intent === 'register' && check.needsProfileCompletion)
+          ) {
+            const isLegacy = Boolean(check.registered && check.needsPhoneBinding);
             if (validatedPhone) {
               await submitServerProfileRegistration(credential.user, {
                 phone: validatedPhone,
                 displayName: credential.user.displayName || undefined,
-                intent: 'google',
+                intent: isLegacy ? 'email' : 'google',
               });
               pendingGoogleUserRef.current = null;
+              pendingGoogleRegistrationRef.current = null;
               setPendingGoogleRegistration(null);
               authFlowInFlightRef.current = false;
               applyAuthUserRef.current?.(credential.user);
@@ -997,12 +1100,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               return 'signed_in';
             }
 
-            // Hold pending Google user while keeping firebaseUser=null until mandatory mobile is submitted
-            pendingGoogleUserRef.current = credential.user;
-            setPendingGoogleRegistration({
-              email: credential.user.email || '',
-              displayName: credential.user.displayName || '',
-            });
+            // Hold pending user while keeping firebaseUser=null until mandatory mobile is submitted
+            beginPendingPhoneBinding(credential.user, isLegacy);
             return 'needs_phone';
           }
 
@@ -1015,6 +1114,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           // Server endpoints safely delete unprovisioned Auth users; client signs out cleanly without risking existing users on 500/403
           await firebaseAuth.signOut(auth).catch(() => undefined);
           pendingGoogleUserRef.current = null;
+          pendingGoogleRegistrationRef.current = null;
           setPendingGoogleRegistration(null);
           authFlowInFlightRef.current = false;
           applyAuthUserRef.current?.(null);
@@ -1039,6 +1139,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logout = useCallback(async () => {
     const { auth, firebaseAuth } = await loadFirebaseDeps();
     pendingGoogleUserRef.current = null;
+    pendingGoogleRegistrationRef.current = null;
     setPendingGoogleRegistration(null);
     authFlowInFlightRef.current = false;
     try {
@@ -1077,16 +1178,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [firebaseUser]);
 
   const refreshProfile = useCallback(async () => {
-    const { auth, db, firebaseFirestore } = await loadFirebaseDeps();
+    const { auth, db, firebaseAuth, firebaseFirestore } = await loadFirebaseDeps();
     if (!auth.currentUser) return;
     await auth.currentUser.reload();
     await auth.currentUser.getIdToken(true).catch(() => undefined);
-    applyAuthUserRef.current?.(auth.currentUser);
     const snap = await firebaseFirestore.getDoc(
       firebaseFirestore.doc(db, 'users', auth.currentUser.uid)
     );
     if (snap.exists()) {
       const data = snap.data();
+      if (!hasValidBoundPhone(data)) {
+        clearCachedProfile(auth.currentUser.uid);
+        await firebaseAuth.signOut(auth).catch(() => undefined);
+        applyAuthUserRef.current?.(null);
+        return;
+      }
+      applyAuthUserRef.current?.(auth.currentUser);
       const updatedProfile: UserProfile = {
         uid: data.uid,
         email: data.email,

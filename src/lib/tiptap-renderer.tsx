@@ -51,6 +51,15 @@ function decodeCommonEntities(str: string): string {
   });
 }
 
+function escapeMathFallback(raw: string): string {
+  return raw
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
 function renderMathToHtml(formula: string, displayMode: boolean): string {
   try {
     return katex.renderToString(formula.trim(), {
@@ -59,7 +68,7 @@ function renderMathToHtml(formula: string, displayMode: boolean): string {
       output: 'htmlAndMathml',
     });
   } catch {
-    return formula;
+    return escapeMathFallback(formula);
   }
 }
 

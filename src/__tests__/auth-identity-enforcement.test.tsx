@@ -55,6 +55,9 @@ const mockCreateUser = vi.fn();
 const mockDeleteUser = vi.fn().mockResolvedValue(undefined);
 const mockGetUser = vi.fn();
 const mockCreateCustomToken = vi.fn().mockResolvedValue('mock-custom-token');
+const mockUpdateUser = vi.fn().mockResolvedValue(undefined);
+const mockRevokeRefreshTokens = vi.fn().mockResolvedValue(undefined);
+const mockGeneratePasswordResetLink = vi.fn().mockResolvedValue('https://eihouseindia.in/__/auth/action?oobCode=mock');
 
 const mockAdminAuth = {
   verifyIdToken: mockVerifyIdToken,
@@ -63,6 +66,9 @@ const mockAdminAuth = {
   deleteUser: mockDeleteUser,
   getUser: mockGetUser,
   createCustomToken: mockCreateCustomToken,
+  updateUser: mockUpdateUser,
+  revokeRefreshTokens: mockRevokeRefreshTokens,
+  generatePasswordResetLink: mockGeneratePasswordResetLink,
 };
 
 type DocDataMap = Record<string, Record<string, unknown> | undefined>;
@@ -85,6 +91,12 @@ function makeDocRef(collectionName: string, docId: string) {
     }),
     set: vi.fn(async (payload: Record<string, unknown>, options?: { merge?: boolean }) => {
       mockStore[key] = options?.merge ? { ...(mockStore[key] || {}), ...payload } : payload;
+    }),
+    update: vi.fn(async (payload: Record<string, unknown>) => {
+      mockStore[key] = { ...(mockStore[key] || {}), ...payload };
+    }),
+    delete: vi.fn(async () => {
+      delete mockStore[key];
     }),
   };
 }
@@ -110,18 +122,24 @@ const mockAdminDb = {
       })),
     })),
   })),
-  runTransaction: vi.fn(async (callback: (tx: unknown) => Promise<void>) => {
+  runTransaction: vi.fn(async (callback: (tx: unknown) => Promise<unknown>) => {
     const tx = {
       get: vi.fn(async (ref: { get: () => Promise<unknown> }) => {
         mockTxGetCalls.push(ref);
         return ref.get();
       }),
-      set: vi.fn((ref: { path: string }, data: Record<string, unknown>) => {
+      set: vi.fn((ref: { path: string }, data: Record<string, unknown>, options?: { merge?: boolean }) => {
         mockTxSet(ref.path, data);
-        mockStore[ref.path] = data;
+        mockStore[ref.path] = options?.merge ? { ...(mockStore[ref.path] || {}), ...data } : data;
+      }),
+      update: vi.fn((ref: { path: string }, data: Record<string, unknown>) => {
+        mockStore[ref.path] = { ...(mockStore[ref.path] || {}), ...data };
+      }),
+      delete: vi.fn((ref: { path: string }) => {
+        delete mockStore[ref.path];
       }),
     };
-    await callback(tx);
+    return await callback(tx);
   }),
 };
 
@@ -197,7 +215,7 @@ const mockAuthFns = {
   redirectErrorCode: null as string | null,
   redirectErrorEmail: null as string | null,
   clearRedirectError: vi.fn(),
-  pendingGoogleRegistration: null as { email: string; displayName: string } | null,
+  pendingGoogleRegistration: null as { email: string; displayName: string; isLegacy?: boolean } | null,
   completeGoogleRegistration: vi.fn(),
   cancelGoogleRegistration: vi.fn(),
   loginWithEmail: vi.fn(),
@@ -216,13 +234,20 @@ vi.mock('@/modules/auth/auth-context', async () => {
   };
 });
 
+vi.mock('@/modules/email/email-service', () => ({
+  sendEditorialEmail: vi.fn().mockResolvedValue({ sent: true, id: 'mock-mail-1' }),
+}));
+
 import * as authContextModule from '@/modules/auth/auth-context';
 import { POST as postRegisterProfile } from '@/app/api/auth/register-profile/route';
 import { POST as postCheckGoogle } from '@/app/api/auth/check-google-account/route';
 import { POST as postLoginIdentifier } from '@/app/api/auth/login-identifier/route';
 import { POST as postResolveLegacy } from '@/app/api/auth/resolve-identifier/route';
 import { POST as postCheckPhoneLegacy } from '@/app/api/auth/check-phone/route';
-import { hashEmailKey, hashPhoneKey } from '@/lib/auth-server';
+import { POST as postForgotSendOtp } from '@/app/api/auth/forgot-password/send-otp/route';
+import { POST as postForgotVerifyOtp } from '@/app/api/auth/forgot-password/verify-otp/route';
+import { POST as postForgotSendResetLink } from '@/app/api/auth/forgot-password/send-reset-link/route';
+import { hashEmailKey, hashOtp, hashPhoneKey } from '@/lib/auth-server';
 import { resetRateLimitStore } from '@/lib/rate-limit';
 import { clearStoredRedirectTarget } from '@/lib/redirect';
 import LoginPage from '@/app/auth/login/page';
@@ -870,5 +895,258 @@ describe('Zero-Leakage Unified Identity & Strict Registration Enforcement', () =
     expect(rules).toContain(
       "affectedKeys().hasOnly(['displayName', 'username', 'avatar', 'bio', 'website', 'updatedAt'])"
     );
+    expect(rules).toContain('incoming().uploaderId == request.auth.uid');
+    expect(rules).toContain("incoming().viewCount == existing().get('viewCount', 0) + 1");
+    expect(rules).toContain("affectedKeys().hasOnly(['content', 'updatedAt'])");
+  });
+
+  it('intercepts legacy empty-phone accounts across Google, Email, onSnapshot, binds atomically without deleting Auth on 409, and returns to exact originating URL', async () => {
+    const legacyEmail = 'legacy.nophone@eihouse.in';
+    const legacyEmailKey = hashEmailKey(legacyEmail);
+    mockStore[`emailIndex/${legacyEmailKey}`] = { uid: 'legacy_uid_1', email: legacyEmail };
+    mockStore['users/legacy_uid_1'] = {
+      uid: 'legacy_uid_1',
+      email: legacyEmail,
+      displayName: 'Legacy Engineer',
+      role: 'USER',
+      status: 'ACTIVE',
+      phone: '',
+      phoneNormalized: '',
+    };
+
+    // 1. Google Sign-In flags needsPhoneBinding: true
+    mockVerifyIdToken.mockResolvedValueOnce({
+      uid: 'legacy_uid_1',
+      email: legacyEmail,
+      email_verified: true,
+    });
+    const googleLegacyRes = await postCheckGoogle(
+      new Request('http://localhost:3000/api/auth/check-google-account', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer legacy-google-jwt',
+        },
+        body: JSON.stringify({ intent: 'login' }),
+      })
+    );
+    expect(googleLegacyRes.status).toBe(200);
+    expect(await googleLegacyRes.json()).toEqual({
+      ok: true,
+      registered: true,
+      needsPhoneBinding: true,
+      uid: 'legacy_uid_1',
+    });
+
+    // 2. Email/Password login flags needsPhoneBinding: true
+    mockGetUser.mockResolvedValueOnce({
+      uid: 'legacy_uid_1',
+      disabled: false,
+      emailVerified: true,
+    });
+    (globalThis.fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ localId: 'legacy_uid_1' }),
+    });
+    const emailLegacyRes = await postLoginIdentifier(
+      new Request('http://localhost:3000/api/auth/login-identifier', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifier: legacyEmail, password: 'correct-password' }),
+      })
+    );
+    expect(emailLegacyRes.status).toBe(200);
+    expect(await emailLegacyRes.json()).toEqual({
+      ok: true,
+      customToken: 'mock-custom-token',
+      needsPhoneBinding: true,
+    });
+
+    // 3. Duplicate phone conflict returns 409 WITHOUT deleting legacy Auth user
+    const takenPhoneKey = hashPhoneKey('9811122233');
+    mockStore[`phoneIndex/${takenPhoneKey}`] = {
+      uid: 'other_user_uid',
+      email: 'other@eihouse.in',
+      phoneNormalized: '9811122233',
+    };
+    mockVerifyIdToken.mockResolvedValueOnce({
+      uid: 'legacy_uid_1',
+      email: legacyEmail,
+      email_verified: true,
+    });
+    mockDeleteUser.mockClear();
+    const conflictBindRes = await postRegisterProfile(
+      new Request('http://localhost:3000/api/auth/register-profile', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer legacy-jwt',
+        },
+        body: JSON.stringify({ phone: '9811122233', intent: 'email' }),
+      })
+    );
+    expect(conflictBindRes.status).toBe(409);
+    expect((await conflictBindRes.json()).code).toBe('PHONE_ALREADY_EXISTS');
+    expect(mockDeleteUser).not.toHaveBeenCalled();
+
+    // 4. Binding an unused mobile number succeeds atomically and updates users/{uid} + phoneIndex
+    mockVerifyIdToken.mockResolvedValueOnce({
+      uid: 'legacy_uid_1',
+      email: legacyEmail,
+      email_verified: true,
+    });
+    const successBindRes = await postRegisterProfile(
+      new Request('http://localhost:3000/api/auth/register-profile', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer legacy-jwt',
+        },
+        body: JSON.stringify({ phone: '9822233344', intent: 'email' }),
+      })
+    );
+    expect(successBindRes.status).toBe(200);
+    expect((await successBindRes.json()).alreadyRegistered).toBe(false);
+    expect(mockStore['users/legacy_uid_1']?.phoneNormalized).toBe('9822233344');
+    expect(mockStore[`phoneIndex/${hashPhoneKey('9822233344')}`]?.uid).toBe('legacy_uid_1');
+
+    // 5. Real AuthProvider onSnapshot keeps firebaseUser null when existing profile lacks phone
+    const mockLegacyFbUser = {
+      uid: 'legacy_snap_uid',
+      email: 'snap@eihouse.in',
+      displayName: 'Snap Legacy',
+      emailVerified: true,
+      delete: vi.fn().mockResolvedValue(undefined),
+      getIdToken: vi.fn().mockResolvedValue('snap-jwt'),
+      getIdTokenResult: vi.fn().mockResolvedValue({
+        token: 'snap-jwt',
+        claims: { email_verified: true },
+      }),
+    };
+    const { AuthProvider, useAuth: realUseAuth } = authContextModule;
+    const SnapConsumer = () => {
+      const ctx = realUseAuth();
+      return (
+        <div data-testid="snap-legacy-state">
+          {ctx.firebaseUser ? `signed-in:${ctx.firebaseUser.uid}` : 'blocked'}
+        </div>
+      );
+    };
+    render(
+      <AuthProvider>
+        <SnapConsumer />
+      </AuthProvider>
+    );
+    await waitFor(() => expect(mockAuthStateCallback).toBeTruthy());
+    (globalThis.fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ role: 'USER', isBootstrapAdmin: false }),
+    });
+    mockAuthStateCallback!(mockLegacyFbUser);
+    await waitFor(() => expect(mockOnSnapshotCallback).toBeTruthy());
+    mockOnSnapshotCallback!({
+      exists: () => true,
+      metadata: { fromCache: false },
+      data: () => ({
+        uid: 'legacy_snap_uid',
+        email: 'snap@eihouse.in',
+        status: 'ACTIVE',
+        phoneNormalized: '',
+      }),
+    });
+    await waitFor(() => {
+      expect(mockClientSignOut).toHaveBeenCalled();
+      expect(screen.getByTestId('snap-legacy-state')).toHaveTextContent('blocked');
+    });
+    cleanup();
+
+    // 6. LoginPage in-place mobile binding completes and returns user to exact ?redirect= URL
+    window.history.replaceState({}, '', '/auth/login?redirect=%2Fstore%3Faction%3Dorder');
+    mockAuthFns.pendingGoogleRegistration = {
+      email: legacyEmail,
+      displayName: 'Legacy Engineer',
+      isLegacy: true,
+    };
+    mockAuthFns.completeGoogleRegistration.mockResolvedValueOnce(undefined);
+    render(<LoginPage />);
+    const phoneInput = screen.getByLabelText('Mobile Number');
+    fireEvent.change(phoneInput, {
+      target: { value: '9822233344' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Verify Mobile & Sign In/i }));
+    await waitFor(() => {
+      expect(mockAuthFns.completeGoogleRegistration).toHaveBeenCalledWith('+919822233344');
+      expect(mockRouterPush).toHaveBeenCalledWith('/store?action=order');
+    });
+  });
+
+  it('returns uniform non-enumerating responses across forgot-password routes and enforces transactional OTP lockout', async () => {
+    const unknownSendOtp = await postForgotSendOtp(
+      new Request('http://localhost:3000/api/auth/forgot-password/send-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifier: '9999977777' }),
+      })
+    );
+    expect(unknownSendOtp.status).toBe(200);
+    const unknownOtpJson = await unknownSendOtp.json();
+    expect(unknownOtpJson.maskedEmail).toBeUndefined();
+
+    const unknownResetLink = await postForgotSendResetLink(
+      new Request('http://localhost:3000/api/auth/forgot-password/send-reset-link', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: 'missing.user@eihouse.in' }),
+      })
+    );
+    expect(unknownResetLink.status).toBe(200);
+    expect((await unknownResetLink.json()).maskedEmail).toBeUndefined();
+
+    // Known email with pending OTP in passwordResetOtps triggers attempt increment -> lockout -> refresh token revocation on valid OTP
+    const userEmail = 'otp.user@eihouse.in';
+    const docId = hashEmailKey(userEmail);
+    mockStore[`emailIndex/${docId}`] = { uid: 'otp_uid_1', email: userEmail };
+    mockStore['users/otp_uid_1'] = { uid: 'otp_uid_1', email: userEmail, displayName: 'OTP User' };
+    mockStore[`passwordResetOtps/${docId}`] = {
+      email: userEmail,
+      otpHash: hashOtp('123456', userEmail),
+      expiresAt: Date.now() + 300_000,
+      attempts: 0,
+      createdAt: Date.now(),
+    };
+
+    const badOtpRes = await postForgotVerifyOtp(
+      new Request('http://localhost:3000/api/auth/forgot-password/verify-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          identifier: userEmail,
+          otp: '000000',
+          newPassword: 'NewStrongPassword#123',
+        }),
+      })
+    );
+    expect(badOtpRes.status).toBe(400);
+    expect(mockStore[`passwordResetOtps/${docId}`]?.attempts).toBe(1);
+
+    // Valid OTP updates password, revokes refresh tokens, and deletes OTP doc atomically
+    mockGetUserByEmail.mockResolvedValueOnce({ uid: 'otp_uid_1', email: userEmail });
+    const goodOtpRes = await postForgotVerifyOtp(
+      new Request('http://localhost:3000/api/auth/forgot-password/verify-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          identifier: userEmail,
+          otp: '123456',
+          newPassword: 'NewStrongPassword#123',
+        }),
+      })
+    );
+    expect(goodOtpRes.status).toBe(200);
+    expect(mockUpdateUser).toHaveBeenCalledWith('otp_uid_1', {
+      password: 'NewStrongPassword#123',
+    });
+    expect(mockRevokeRefreshTokens).toHaveBeenCalledWith('otp_uid_1');
+    expect(mockStore[`passwordResetOtps/${docId}`]).toBeUndefined();
   });
 });

@@ -21,12 +21,18 @@ export function hashOtp(otp: string, email: string): string {
 }
 
 function getCanonicalIndexSecret(): string {
-  return (
+  const configuredSecret =
     process.env.AUTH_INDEX_HMAC_SECRET ||
     process.env.OTP_HMAC_SECRET ||
+    process.env.FIREBASE_PRIVATE_KEY ||
     process.env.INTERNAL_TEST_SECRET ||
-    'eihouseindia-canonical-identity-index-v1'
-  ).trim();
+    '';
+
+  if (!configuredSecret && process.env.NODE_ENV === 'production') {
+    throw new Error('Canonical identity index HMAC secret is not configured in production.');
+  }
+
+  return (configuredSecret || 'eihouseindia-canonical-identity-index-v1').trim();
 }
 
 export function hashEmailKey(email: string): string {

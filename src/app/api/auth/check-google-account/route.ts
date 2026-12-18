@@ -11,6 +11,12 @@ const NO_STORE_HEADERS = {
   'X-Robots-Tag': 'noindex, nofollow',
 };
 
+function hasBoundPhone(userData: Record<string, unknown> | undefined): boolean {
+  const norm = typeof userData?.phoneNormalized === 'string' ? userData.phoneNormalized.trim() : '';
+  const phone = typeof userData?.phone === 'string' ? userData.phone.trim() : '';
+  return norm.length > 0 || phone.length > 0;
+}
+
 async function backfillIdentityIndexes(
   adminDb: FirebaseFirestore.Firestore,
   uid: string,
@@ -157,8 +163,9 @@ export async function POST(request: Request) {
       }
 
       await backfillIdentityIndexes(adminDb, uid, cleanEmail, userData);
+      const needsPhoneBinding = !hasBoundPhone(userData);
       return NextResponse.json(
-        { ok: true, registered: true, uid },
+        { ok: true, registered: true, ...(needsPhoneBinding ? { needsPhoneBinding: true } : {}), uid },
         { status: 200, headers: NO_STORE_HEADERS }
       );
     }
@@ -171,7 +178,8 @@ export async function POST(request: Request) {
         if (indexedUid === uid) {
           const matchedUser = await adminDb.collection('users').doc(uid).get();
           if (matchedUser.exists) {
-            if (matchedUser.data()?.status === 'SUSPENDED') {
+            const matchedData = matchedUser.data() as Record<string, unknown> | undefined;
+            if (matchedData?.status === 'SUSPENDED') {
               return NextResponse.json(
                 {
                   ok: false,
@@ -183,8 +191,10 @@ export async function POST(request: Request) {
                 { status: 403, headers: NO_STORE_HEADERS }
               );
             }
+            await backfillIdentityIndexes(adminDb, uid, cleanEmail, matchedData);
+            const needsPhoneBinding = !hasBoundPhone(matchedData);
             return NextResponse.json(
-              { ok: true, registered: true, uid },
+              { ok: true, registered: true, ...(needsPhoneBinding ? { needsPhoneBinding: true } : {}), uid },
               { status: 200, headers: NO_STORE_HEADERS }
             );
           }
@@ -228,8 +238,9 @@ export async function POST(request: Request) {
             );
           }
           await backfillIdentityIndexes(adminDb, uid, cleanEmail, legacyData);
+          const needsPhoneBinding = !hasBoundPhone(legacyData);
           return NextResponse.json(
-            { ok: true, registered: true, uid },
+            { ok: true, registered: true, ...(needsPhoneBinding ? { needsPhoneBinding: true } : {}), uid },
             { status: 200, headers: NO_STORE_HEADERS }
           );
         } else {
@@ -251,11 +262,11 @@ export async function POST(request: Request) {
       }
     }
 
-    // Check admin marker doc for pre-existing bootstrap admin
+    // Check admin marker doc for pre-existing bootstrap admin (requires phone binding if users/{uid} lacks phone)
     const adminSnap = await adminDb.collection('admins').doc(uid).get();
     if (adminSnap.exists) {
       return NextResponse.json(
-        { ok: true, registered: true, uid },
+        { ok: true, registered: true, needsPhoneBinding: true, uid },
         { status: 200, headers: NO_STORE_HEADERS }
       );
     }
