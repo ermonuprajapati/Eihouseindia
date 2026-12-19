@@ -318,6 +318,15 @@ export default async function LearnPage() {
 
         {/* Enrollment & Inquiries CTA */}
         <section className="relative overflow-hidden py-16 sm:py-20 bg-[#0B1528] text-white border-y border-white/10">
+          <Image
+            src="/images/learn/learn-hero.jpg"
+            alt=""
+            aria-hidden="true"
+            fill
+            sizes="100vw"
+            className="object-cover object-center opacity-20 pointer-events-none"
+          />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B1528] via-[#0B1528]/85 to-[#0B1528]/75" />
           <HeroBlueprintGrid variant="dark" className="opacity-40" />
           <ScrollReveal className="mx-auto max-w-4xl px-4 text-center space-y-6 relative z-10">
             <span className="text-xs font-mono uppercase tracking-widest text-[#F59E0B]">

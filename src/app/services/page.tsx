@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import Image from 'next/image';
 import { FullBleedHero } from '@/components/ui/FullBleedHero';
 import {
   Layers,
@@ -19,6 +20,7 @@ import { ScrollReveal } from '@/components/ui/ScrollReveal';
 import { buildPageSocialMetadata, buildWebPageJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { HeroBlueprintGrid } from '@/components/animations/HeroBlueprintGrid';
+import { HardwarePipelineDiagram, SpecIndexBadge } from '@/components/ui/EngineeringVisuals';
 
 export const revalidate = 600;
 
@@ -156,9 +158,12 @@ export default function ServicesPage() {
                   >
                     <div className="space-y-4">
                       <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-bold text-[#F59E0B] uppercase tracking-wider">
-                          {s.badge}
-                        </span>
+                        <div className="flex items-center gap-2">
+                          <SpecIndexBadge index={idx + 1} />
+                          <span className="text-[11px] font-bold text-[#F59E0B] uppercase tracking-wider">
+                            {s.badge}
+                          </span>
+                        </div>
                         <div className="h-9 w-9 rounded-lg bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
                           <IconComponent className="h-4 w-4" />
                         </div>
@@ -197,11 +202,24 @@ export default function ServicesPage() {
                 );
               })}
             </div>
+
+            <div className="pt-4">
+              <HardwarePipelineDiagram />
+            </div>
           </ScrollReveal>
         </section>
 
         {/* Workflow & Guarantee */}
         <section className="relative overflow-hidden py-16 bg-[#0B1528] text-white border-y border-white/10">
+          <Image
+            src="/images/pcb-workbench.jpg"
+            alt=""
+            aria-hidden="true"
+            fill
+            sizes="100vw"
+            className="object-cover object-center opacity-20 pointer-events-none"
+          />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B1528] via-[#0B1528]/85 to-[#0B1528]/75" />
           <HeroBlueprintGrid variant="dark" className="opacity-40" />
           <ScrollReveal className="mx-auto max-w-5xl px-4 text-center space-y-8 relative z-10">
             <div className="space-y-3">

@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import Image from 'next/image';
 import { FullBleedHero } from '@/components/ui/FullBleedHero';
 import { ScrollReveal } from '@/components/ui/ScrollReveal';
 import { HeroBlueprintGrid } from '@/components/animations/HeroBlueprintGrid';
+import { SpecIndexBadge, SupplyChainGridStrip } from '@/components/ui/EngineeringVisuals';
 import {
   ArrowRight,
   ShieldCheck,
@@ -176,6 +178,11 @@ export default function ProductsPage() {
         {/* 03. Dynamic Hardware Catalog with Direct Buy, Multi-Image Gallery & External Supplier Sourcing */}
         <ProductsCatalogClient />
 
+        {/* Verified Supply Chain Architecture Strip */}
+        <ScrollReveal>
+          <SupplyChainGridStrip />
+        </ScrollReveal>
+
         {/* 04. Engineering Quality Assurance (Why Buy from EI House Lab) */}
         <section id="lab-advantages" className="py-16 sm:py-20 border-b border-slate-200 bg-white ei-grid-surface">
           <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
@@ -200,8 +207,11 @@ export default function ProductsPage() {
                     key={idx}
                     className="rounded-2xl border border-slate-200/80 bg-white p-6 space-y-4 ei-card-interactive group"
                   >
-                    <div className="h-12 w-12 rounded-xl bg-[#172D4D]/10 text-[#172D4D] group-hover:bg-[#172D4D] group-hover:text-white transition-colors flex items-center justify-center">
-                      <Icon className="h-6 w-6" />
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="h-12 w-12 rounded-xl bg-[#172D4D]/10 text-[#172D4D] group-hover:bg-[#172D4D] group-hover:text-white transition-colors flex items-center justify-center">
+                        <Icon className="h-6 w-6" />
+                      </div>
+                      <SpecIndexBadge index={idx + 1} />
                     </div>
                     <div className="space-y-1.5">
                       <h3 className="font-display text-lg font-bold text-[#0B1528]">{adv.title}</h3>
@@ -216,6 +226,15 @@ export default function ProductsPage() {
 
         {/* 05. Bulk Ordering & Institutional Hardware Bundles */}
         <section className="relative overflow-hidden py-16 sm:py-20 bg-[#0B1528] text-white border-y border-white/10">
+          <Image
+            src="/images/hero-semiconductor.jpg"
+            alt=""
+            aria-hidden="true"
+            fill
+            sizes="100vw"
+            className="object-cover object-right opacity-25 pointer-events-none"
+          />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0B1528] via-[#0B1528]/90 to-[#0B1528]/45" />
           <HeroBlueprintGrid variant="dark" className="opacity-40" />
           <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">

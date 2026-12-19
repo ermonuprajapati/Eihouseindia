@@ -448,7 +448,7 @@ export default function AboutPage() {
             </div>
 
             {/* What We Do Visual Banner */}
-            <div className="overflow-hidden rounded-2xl border border-slate-200 shadow-md max-w-4xl mx-auto">
+            <div className="overflow-hidden rounded-2xl border border-slate-200/80 shadow-[0_20px_50px_-15px_rgba(11,21,40,0.14)] ring-1 ring-[#0B1528]/5 max-w-4xl mx-auto">
               <Image
                 src="/images/about/what-we-do.jpg"
                 alt="What We Do — Engineering Innovation House Ecosystem"
@@ -459,7 +459,7 @@ export default function AboutPage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-3 hover:shadow-md transition-shadow">
+              <div className="rounded-2xl border border-slate-200/80 bg-white p-6 space-y-3 ei-card-interactive">
                 <div className="h-10 w-10 rounded-lg bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
                   <GraduationCap className="h-5 w-5" />
                 </div>
@@ -472,7 +472,7 @@ export default function AboutPage() {
                 </Link>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-3 hover:shadow-md transition-shadow">
+              <div className="rounded-2xl border border-slate-200/80 bg-white p-6 space-y-3 ei-card-interactive">
                 <div className="h-10 w-10 rounded-lg bg-[#F59E0B]/10 flex items-center justify-center text-[#F59E0B]">
                   <Wrench className="h-5 w-5" />
                 </div>
@@ -485,7 +485,7 @@ export default function AboutPage() {
                 </Link>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-3 hover:shadow-md transition-shadow">
+              <div className="rounded-2xl border border-slate-200/80 bg-white p-6 space-y-3 ei-card-interactive">
                 <div className="h-10 w-10 rounded-lg bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
                   <Cpu className="h-5 w-5" />
                 </div>
@@ -498,7 +498,7 @@ export default function AboutPage() {
                 </Link>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-3 hover:shadow-md transition-shadow">
+              <div className="rounded-2xl border border-slate-200/80 bg-white p-6 space-y-3 ei-card-interactive">
                 <div className="h-10 w-10 rounded-lg bg-[#F59E0B]/10 flex items-center justify-center text-[#F59E0B]">
                   <Lightbulb className="h-5 w-5" />
                 </div>
@@ -511,7 +511,7 @@ export default function AboutPage() {
                 </Link>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-3 hover:shadow-md transition-shadow">
+              <div className="rounded-2xl border border-slate-200/80 bg-white p-6 space-y-3 ei-card-interactive">
                 <div className="h-10 w-10 rounded-lg bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
                   <BookOpen className="h-5 w-5" />
                 </div>
@@ -524,7 +524,7 @@ export default function AboutPage() {
                 </Link>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-3 hover:shadow-md transition-shadow">
+              <div className="rounded-2xl border border-slate-200/80 bg-white p-6 space-y-3 ei-card-interactive">
                 <div className="h-10 w-10 rounded-lg bg-[#F59E0B]/10 flex items-center justify-center text-[#F59E0B]">
                   <Users className="h-5 w-5" />
                 </div>
@@ -537,7 +537,7 @@ export default function AboutPage() {
                 </Link>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-3 hover:shadow-md transition-shadow md:col-span-2 lg:col-span-3">
+              <div className="rounded-2xl border border-slate-200/80 bg-white p-6 space-y-3 ei-card-interactive md:col-span-2 lg:col-span-3">
                 <div className="flex items-center gap-3">
                   <div className="h-10 w-10 rounded-lg bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
                     <Building2 className="h-5 w-5" />
@@ -568,7 +568,7 @@ export default function AboutPage() {
             </div>
 
             {/* Vision Mission Values Image */}
-            <div className="overflow-hidden rounded-2xl border border-slate-200 shadow-lg max-w-4xl mx-auto">
+            <div className="overflow-hidden rounded-2xl border border-slate-200/80 shadow-[0_20px_50px_-15px_rgba(11,21,40,0.14)] ring-1 ring-[#0B1528]/5 max-w-4xl mx-auto">
               <Image
                 src="/images/about/vision-mission-values.jpg"
                 alt="EI House Vision, Mission and Core Values"
@@ -644,7 +644,7 @@ export default function AboutPage() {
             </div>
 
             {/* Technology Domains Visual Banner */}
-            <div className="overflow-hidden rounded-2xl border border-slate-200 shadow-md max-w-4xl mx-auto">
+            <div className="overflow-hidden rounded-2xl border border-slate-200/80 shadow-[0_20px_50px_-15px_rgba(11,21,40,0.14)] ring-1 ring-[#0B1528]/5 max-w-4xl mx-auto">
               <Image
                 src="/images/about/technology-domains.jpg"
                 alt="Technology Domains at Engineering Innovation House"
@@ -679,7 +679,7 @@ export default function AboutPage() {
             </div>
 
             {/* Our Approach Image Visual */}
-            <div className="overflow-hidden rounded-2xl border border-slate-700 shadow-xl max-w-4xl mx-auto bg-slate-800">
+            <div className="overflow-hidden rounded-2xl border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.45)] ring-1 ring-white/10 max-w-4xl mx-auto bg-[#070D18]">
               <Image
                 src="/images/about/our-approach.jpg"
                 alt="Our Engineering Approach — Learn, Explore, Design, Develop, Test, Improve, Innovate"

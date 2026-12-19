@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import Image from 'next/image';
 import { FullBleedHero } from '@/components/ui/FullBleedHero';
 import { ScrollReveal } from '@/components/ui/ScrollReveal';
 import { HeroBlueprintGrid } from '@/components/animations/HeroBlueprintGrid';
@@ -469,6 +470,15 @@ export default function PartnershipsPage() {
 
         {/* 07. Executive Consultation Scheduling Banner */}
         <section className="relative overflow-hidden py-16 sm:py-20 bg-[#0B1528] text-white border-y border-white/10">
+          <Image
+            src="/images/heroes/partnerships-lab-hero.webp"
+            alt=""
+            aria-hidden="true"
+            fill
+            sizes="100vw"
+            className="object-cover object-center opacity-20 pointer-events-none"
+          />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B1528] via-[#0B1528]/85 to-[#0B1528]/75" />
           <HeroBlueprintGrid variant="dark" className="opacity-40" />
           <ScrollReveal className="mx-auto max-w-4xl px-4 text-center space-y-6 relative z-10">
             <span className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-[#F59E0B] bg-white/10 px-3.5 py-1 rounded-full">

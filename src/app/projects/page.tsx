@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import Image from 'next/image';
 import { FullBleedHero } from '@/components/ui/FullBleedHero';
 import {
   ArrowRight,
@@ -236,6 +237,15 @@ export default function ProjectsPage() {
 
         {/* Academic Final-Year Project Support Banner */}
         <section className="relative overflow-hidden py-16 bg-[#0B1528] text-white border-y border-white/10">
+          <Image
+            src="/images/robotics-actuator.jpg"
+            alt=""
+            aria-hidden="true"
+            fill
+            sizes="100vw"
+            className="object-cover object-right opacity-25 pointer-events-none"
+          />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0B1528] via-[#0B1528]/90 to-[#0B1528]/45" />
           <HeroBlueprintGrid variant="dark" className="opacity-40" />
           <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">

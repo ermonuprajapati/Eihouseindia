@@ -27,6 +27,7 @@ import { SiteFooter } from '@/components/layout/SiteFooter';
 import { ArticleCard } from '@/components/articles/ArticleCard';
 import { Button } from '@/components/ui/button';
 import { ScrollReveal } from '@/components/ui/ScrollReveal';
+import { HardwarePipelineDiagram, SpecIndexBadge } from '@/components/ui/EngineeringVisuals';
 import { SITE_CONFIG } from '@/config/site';
 import { getPublishedPosts } from '@/modules/posts/public-queries';
 import {
@@ -318,10 +319,22 @@ export default async function HomePage() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5">
               {/* Row 1: Two Flagship Wide Bento Cards (6 + 6) */}
               <div className="lg:col-span-6 relative overflow-hidden rounded-2xl border border-white/10 bg-[#0B1528] text-white p-7 sm:p-8 bento-card-dark flex flex-col justify-between shadow-lg group">
+                <Image
+                  src="/images/learn/learn-hero.jpg"
+                  alt=""
+                  aria-hidden="true"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover object-right opacity-25 transition-transform duration-700 ease-out group-hover:scale-[1.03] pointer-events-none"
+                />
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0B1528] via-[#0B1528]/90 to-[#0B1528]/45" />
                 <HeroBlueprintGrid variant="dark" className="opacity-35" />
                 <div className="relative z-10 space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-[#F59E0B] uppercase tracking-wider">Education</span>
+                    <div className="flex items-center gap-2">
+                      <SpecIndexBadge index={1} variant="dark" />
+                      <span className="text-xs font-bold text-[#F59E0B] uppercase tracking-wider">Education</span>
+                    </div>
                     <div className="h-10 w-10 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-[#F59E0B]">
                       <GraduationCap className="h-5 w-5" />
                     </div>
@@ -339,10 +352,22 @@ export default async function HomePage() {
               </div>
 
               <div className="lg:col-span-6 relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-7 sm:p-8 ei-card-interactive flex flex-col justify-between shadow-xs ring-1 ring-slate-900/5 group">
+                <Image
+                  src="/images/pcb-workbench.jpg"
+                  alt=""
+                  aria-hidden="true"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover object-right opacity-[0.14] transition-transform duration-700 ease-out group-hover:scale-[1.03] pointer-events-none"
+                />
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-r from-white via-white/95 to-white/60" />
                 <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-[#172D4D] via-[#1D4ED8] to-[#F59E0B]" />
-                <div className="space-y-3">
+                <div className="relative z-10 space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-[#B45309] uppercase tracking-wider">Hardware</span>
+                    <div className="flex items-center gap-2">
+                      <SpecIndexBadge index={2} />
+                      <span className="text-xs font-bold text-[#B45309] uppercase tracking-wider">Hardware</span>
+                    </div>
                     <div className="h-10 w-10 rounded-xl bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
                       <Wrench className="h-5 w-5" />
                     </div>
@@ -353,7 +378,7 @@ export default async function HomePage() {
                     Verified schematics, source code repositories, and complete documentation for academic final-year major projects and DIY open-source builds.
                   </p>
                 </div>
-                <Link href="/projects" prefetch={false} className="mt-6 inline-flex items-center text-xs font-bold text-[#172D4D] hover:text-[#1D4ED8] py-1.5">
+                <Link href="/projects" prefetch={false} className="relative z-10 mt-6 inline-flex items-center text-xs font-bold text-[#172D4D] hover:text-[#1D4ED8] py-1.5">
                   <span>Explore Projects</span>
                   <ArrowRight className="h-3.5 w-3.5 ml-1.5 transition-transform duration-200 group-hover:translate-x-1" />
                 </Link>
@@ -363,7 +388,10 @@ export default async function HomePage() {
               <div className="lg:col-span-4 rounded-2xl border border-slate-200/80 bg-white p-7 space-y-4 ei-card-interactive flex flex-col justify-between group">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-[#B45309] uppercase tracking-wider">Commerce</span>
+                    <div className="flex items-center gap-2">
+                      <SpecIndexBadge index={3} />
+                      <span className="text-xs font-bold text-[#B45309] uppercase tracking-wider">Commerce</span>
+                    </div>
                     <div className="h-10 w-10 rounded-xl bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
                       <ShoppingBag className="h-5 w-5" />
                     </div>
@@ -383,7 +411,10 @@ export default async function HomePage() {
               <div className="lg:col-span-4 rounded-2xl border border-slate-200/80 bg-white p-7 space-y-4 ei-card-interactive flex flex-col justify-between group">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-[#B45309] uppercase tracking-wider">Software</span>
+                    <div className="flex items-center gap-2">
+                      <SpecIndexBadge index={4} />
+                      <span className="text-xs font-bold text-[#B45309] uppercase tracking-wider">Software</span>
+                    </div>
                     <div className="h-10 w-10 rounded-xl bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
                       <Cpu className="h-5 w-5" />
                     </div>
@@ -403,7 +434,10 @@ export default async function HomePage() {
               <div className="lg:col-span-4 rounded-2xl border border-slate-200/80 bg-white p-7 space-y-4 ei-card-interactive flex flex-col justify-between group">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-[#B45309] uppercase tracking-wider">Resources</span>
+                    <div className="flex items-center gap-2">
+                      <SpecIndexBadge index={5} />
+                      <span className="text-xs font-bold text-[#B45309] uppercase tracking-wider">Resources</span>
+                    </div>
                     <div className="h-10 w-10 rounded-xl bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
                       <BookOpen className="h-5 w-5" />
                     </div>
@@ -424,7 +458,10 @@ export default async function HomePage() {
               <div className="lg:col-span-4 rounded-2xl border border-slate-200/80 bg-white p-7 space-y-4 ei-card-interactive flex flex-col justify-between group">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-[#B45309] uppercase tracking-wider">Solutions</span>
+                    <div className="flex items-center gap-2">
+                      <SpecIndexBadge index={6} />
+                      <span className="text-xs font-bold text-[#B45309] uppercase tracking-wider">Solutions</span>
+                    </div>
                     <div className="h-10 w-10 rounded-xl bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
                       <Lightbulb className="h-5 w-5" />
                     </div>
@@ -444,7 +481,10 @@ export default async function HomePage() {
               <div className="lg:col-span-4 rounded-2xl border border-slate-200/80 bg-white p-7 space-y-4 ei-card-interactive flex flex-col justify-between group">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-[#B45309] uppercase tracking-wider">Community</span>
+                    <div className="flex items-center gap-2">
+                      <SpecIndexBadge index={7} />
+                      <span className="text-xs font-bold text-[#B45309] uppercase tracking-wider">Community</span>
+                    </div>
                     <div className="h-10 w-10 rounded-xl bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
                       <Users className="h-5 w-5" />
                     </div>
@@ -464,7 +504,10 @@ export default async function HomePage() {
               <div className="lg:col-span-4 rounded-2xl border border-slate-200/80 bg-white p-7 space-y-4 ei-card-interactive flex flex-col justify-between group">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-[#B45309] uppercase tracking-wider">Institutions</span>
+                    <div className="flex items-center gap-2">
+                      <SpecIndexBadge index={8} />
+                      <span className="text-xs font-bold text-[#B45309] uppercase tracking-wider">Institutions</span>
+                    </div>
                     <div className="h-10 w-10 rounded-xl bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
                       <Building2 className="h-5 w-5" />
                     </div>
@@ -481,6 +524,13 @@ export default async function HomePage() {
                 </Link>
               </div>
             </div>
+          </ScrollReveal>
+        </section>
+
+        {/* Hardware Engineering Architecture Pipeline */}
+        <section className="py-12 border-b border-slate-200 bg-slate-50/70 ei-grid-surface">
+          <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <HardwarePipelineDiagram />
           </ScrollReveal>
         </section>
 
@@ -694,55 +744,97 @@ export default async function HomePage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="rounded-2xl border border-slate-200/80 bg-white p-7 space-y-4 ei-card-interactive relative overflow-hidden">
-                <div className="h-10 w-10 rounded-xl bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
-                  <Cpu className="h-5 w-5" />
+              <div className="rounded-2xl border border-slate-200/80 bg-white ei-card-interactive relative overflow-hidden flex flex-col group">
+                <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#0B1528] border-b border-slate-200/70">
+                  <Image
+                    src="/images/learn/embedded-systems-dev.jpg"
+                    alt="Advanced Embedded Systems & STM32 Hardware Workbench"
+                    fill
+                    sizes="(max-width: 768px) 100vw, 33vw"
+                    className="object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                  <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B1528]/45 via-transparent to-transparent" />
                 </div>
-                <div>
-                  <span className="text-[10px] font-bold text-[#B45309] uppercase">Flagship Program</span>
-                  <h3 className="font-display text-lg font-bold text-[#0B1528]">Advanced Embedded Systems & STM32</h3>
-                  <p className="text-xs text-slate-500 mt-0.5">45 Days · Bare-Metal C & FreeRTOS</p>
+                <div className="p-6 sm:p-7 space-y-4 flex-1 flex flex-col justify-between">
+                  <div className="space-y-4">
+                    <div className="h-10 w-10 rounded-xl bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
+                      <Cpu className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <span className="text-[10px] font-bold text-[#B45309] uppercase">Flagship Program</span>
+                      <h3 className="font-display text-lg font-bold text-[#0B1528]">Advanced Embedded Systems & STM32</h3>
+                      <p className="text-xs text-slate-500 mt-0.5">45 Days · Bare-Metal C & FreeRTOS</p>
+                    </div>
+                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                      Learn ARM Cortex-M architecture, peripheral HAL drivers, interrupt controllers, and FreeRTOS multi-threading.
+                    </p>
+                  </div>
+                  <Link href="/learn" prefetch={false} className="inline-flex items-center text-xs font-bold text-[#172D4D] hover:underline py-1.5">
+                    View Syllabus & Hardware Included →
+                  </Link>
                 </div>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  Learn ARM Cortex-M architecture, peripheral HAL drivers, interrupt controllers, and FreeRTOS multi-threading.
-                </p>
-                <Link href="/learn" prefetch={false} className="inline-flex items-center text-xs font-bold text-[#172D4D] hover:underline py-1.5">
-                  View Syllabus & Hardware Included →
-                </Link>
               </div>
 
-              <div className="rounded-2xl border border-slate-200/80 bg-white p-7 space-y-4 ei-card-interactive relative overflow-hidden">
-                <div className="h-10 w-10 rounded-xl bg-[#F59E0B]/10 flex items-center justify-center text-[#B45309]">
-                  <Zap className="h-5 w-5" />
+              <div className="rounded-2xl border border-slate-200/80 bg-white ei-card-interactive relative overflow-hidden flex flex-col group">
+                <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#0B1528] border-b border-slate-200/70">
+                  <Image
+                    src="/images/embedded-sensors.jpg"
+                    alt="Industrial IoT & Cloud Telemetry Edge Nodes"
+                    fill
+                    sizes="(max-width: 768px) 100vw, 33vw"
+                    className="object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                  <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B1528]/45 via-transparent to-transparent" />
                 </div>
-                <div>
-                  <span className="text-[10px] font-bold text-[#B45309] uppercase">Industry Ready</span>
-                  <h3 className="font-display text-lg font-bold text-[#0B1528]">Industrial IoT & Cloud Telemetry</h3>
-                  <p className="text-xs text-slate-500 mt-0.5">45 Days · ESP32, LoRa & MQTT</p>
+                <div className="p-6 sm:p-7 space-y-4 flex-1 flex flex-col justify-between">
+                  <div className="space-y-4">
+                    <div className="h-10 w-10 rounded-xl bg-[#F59E0B]/10 flex items-center justify-center text-[#B45309]">
+                      <Zap className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <span className="text-[10px] font-bold text-[#B45309] uppercase">Industry Ready</span>
+                      <h3 className="font-display text-lg font-bold text-[#0B1528]">Industrial IoT & Cloud Telemetry</h3>
+                      <p className="text-xs text-slate-500 mt-0.5">45 Days · ESP32, LoRa & MQTT</p>
+                    </div>
+                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                      Design end-to-end edge sensor nodes, secure MQTT communication, TLS authentication, and real-time cloud dashboards.
+                    </p>
+                  </div>
+                  <Link href="/learn" prefetch={false} className="inline-flex items-center text-xs font-bold text-[#172D4D] hover:underline py-1.5">
+                    View Syllabus & Hardware Included →
+                  </Link>
                 </div>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  Design end-to-end edge sensor nodes, secure MQTT communication, TLS authentication, and real-time cloud dashboards.
-                </p>
-                <Link href="/learn" prefetch={false} className="inline-flex items-center text-xs font-bold text-[#172D4D] hover:underline py-1.5">
-                  View Syllabus & Hardware Included →
-                </Link>
               </div>
 
-              <div className="rounded-2xl border border-slate-200/80 bg-white p-7 space-y-4 ei-card-interactive relative overflow-hidden">
-                <div className="h-10 w-10 rounded-xl bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
-                  <Bot className="h-5 w-5" />
+              <div className="rounded-2xl border border-slate-200/80 bg-white ei-card-interactive relative overflow-hidden flex flex-col group">
+                <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#0B1528] border-b border-slate-200/70">
+                  <Image
+                    src="/images/robotics-actuator.jpg"
+                    alt="Robotics Engineering & Autonomous Systems"
+                    fill
+                    sizes="(max-width: 768px) 100vw, 33vw"
+                    className="object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                  <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B1528]/45 via-transparent to-transparent" />
                 </div>
-                <div>
-                  <span className="text-[10px] font-bold text-[#B45309] uppercase">Robotics</span>
-                  <h3 className="font-display text-lg font-bold text-[#0B1528]">Robotics Engineering & Autonomous Systems</h3>
-                  <p className="text-xs text-slate-500 mt-0.5">45 Days · ROS 2, Encoders & LiDAR</p>
+                <div className="p-6 sm:p-7 space-y-4 flex-1 flex flex-col justify-between">
+                  <div className="space-y-4">
+                    <div className="h-10 w-10 rounded-xl bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
+                      <Bot className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <span className="text-[10px] font-bold text-[#B45309] uppercase">Robotics</span>
+                      <h3 className="font-display text-lg font-bold text-[#0B1528]">Robotics Engineering & Autonomous Systems</h3>
+                      <p className="text-xs text-slate-500 mt-0.5">45 Days · ROS 2, Encoders & LiDAR</p>
+                    </div>
+                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                      Assemble mobile rovers and multi-axis arms with PID control, encoder feedback, 2D SLAM mapping, and ROS 2 nodes.
+                    </p>
+                  </div>
+                  <Link href="/learn" prefetch={false} className="inline-flex items-center text-xs font-bold text-[#172D4D] hover:underline py-1.5">
+                    View Syllabus & Hardware Included →
+                  </Link>
                 </div>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  Assemble mobile rovers and multi-axis arms with PID control, encoder feedback, 2D SLAM mapping, and ROS 2 nodes.
-                </p>
-                <Link href="/learn" prefetch={false} className="inline-flex items-center text-xs font-bold text-[#172D4D] hover:underline py-1.5">
-                  View Syllabus & Hardware Included →
-                </Link>
               </div>
             </div>
           </ScrollReveal>
@@ -799,6 +891,15 @@ export default async function HomePage() {
 
         {/* 05. College Labs & Franchise Banner */}
         <section className="relative overflow-hidden py-16 sm:py-20 bg-[#0B1528] text-white border-y border-white/10">
+          <Image
+            src="/images/heroes/partnerships-lab-hero.webp"
+            alt=""
+            aria-hidden="true"
+            fill
+            sizes="100vw"
+            className="object-cover object-right opacity-30 pointer-events-none"
+          />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0B1528] via-[#0B1528]/90 to-[#0B1528]/40" />
           <HeroBlueprintGrid variant="dark" className="opacity-40" />
           <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
