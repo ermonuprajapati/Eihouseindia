@@ -159,7 +159,7 @@ export default async function LearnPage() {
               real-world technology.
             </p>
             <div className="flex flex-wrap gap-3 pt-1">
-              <Button asChild size="lg" className="bg-white text-[#0B1528] hover:bg-slate-100 font-semibold shadow-md">
+              <Button asChild size="lg" className="bg-white text-[#0B1528] hover:bg-slate-100 font-semibold ei-btn-glow">
                 <a href="#courses">
                   <span>View Courses</span>
                   <ArrowRight className="h-4 w-4 ml-1.5" />
@@ -176,10 +176,10 @@ export default async function LearnPage() {
         <WebinarFormSection initialConfig={webinarConfig} variant="strip" />
 
         {/* The 45-Day Training Model Features */}
-        <section className="py-12 border-b border-slate-200 bg-slate-50">
+        <section className="py-12 border-b border-slate-200 bg-slate-50 ei-grid-surface">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="flex items-start gap-4 p-4 rounded-xl bg-white border border-slate-200">
+              <div className="flex items-start gap-4 p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs ei-card-interactive">
                 <div className="h-10 w-10 rounded-lg bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D] shrink-0">
                   <Clock className="h-5 w-5" />
                 </div>
@@ -191,7 +191,7 @@ export default async function LearnPage() {
 
               <a
                 href="#verify-certificate"
-                className="flex items-start gap-4 p-4 rounded-xl bg-white border border-slate-200 hover:border-amber-300 hover:shadow-xs transition-all group"
+                className="flex items-start gap-4 p-5 rounded-2xl bg-white border border-slate-200/80 hover:border-amber-300 shadow-2xs ei-card-interactive group"
               >
                 <div className="h-10 w-10 rounded-lg bg-[#F59E0B]/10 flex items-center justify-center text-[#F59E0B] shrink-0">
                   <Award className="h-5 w-5" />
@@ -206,7 +206,7 @@ export default async function LearnPage() {
                 </div>
               </a>
 
-              <div className="flex items-start gap-4 p-4 rounded-xl bg-white border border-slate-200">
+              <div className="flex items-start gap-4 p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs ei-card-interactive">
                 <div className="h-10 w-10 rounded-lg bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D] shrink-0">
                   <Cpu className="h-5 w-5" />
                 </div>
@@ -240,7 +240,7 @@ export default async function LearnPage() {
                 return (
                   <div
                     key={course.id}
-                    className="rounded-2xl border border-slate-200 bg-slate-50/50 p-6 sm:p-8 flex flex-col justify-between space-y-6 hover:shadow-lg transition-shadow"
+                    className="rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-8 flex flex-col justify-between space-y-6 ei-card-interactive"
                   >
                     <div className="space-y-4">
                       <div className="flex items-center justify-between gap-3">

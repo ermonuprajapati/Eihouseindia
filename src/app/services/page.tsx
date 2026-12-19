@@ -17,6 +17,7 @@ import { SiteFooter } from '@/components/layout/SiteFooter';
 import { Button } from '@/components/ui/button';
 import { buildPageSocialMetadata, buildWebPageJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/JsonLd';
+import { HeroBlueprintGrid } from '@/components/animations/HeroBlueprintGrid';
 
 export const revalidate = 600;
 
@@ -116,7 +117,7 @@ export default function ServicesPage() {
               engineering solutions.
             </p>
             <div className="flex flex-wrap gap-3 pt-1">
-              <Button asChild size="lg" className="bg-white text-[#0B1528] hover:bg-slate-100 font-semibold shadow-md">
+              <Button asChild size="lg" className="bg-white text-[#0B1528] hover:bg-slate-100 font-semibold ei-btn-glow">
                 <a href="#services-list">
                   <span>Explore Our Services</span>
                   <ArrowRight className="h-4 w-4 ml-1.5" />
@@ -130,7 +131,7 @@ export default function ServicesPage() {
         </FullBleedHero>
 
         {/* Services Listing */}
-        <section id="services-list" className="py-16 sm:py-20 border-b border-slate-200 bg-white">
+        <section id="services-list" className="py-16 sm:py-20 border-b border-slate-200 bg-white ei-grid-surface">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
             <div className="text-center max-w-2xl mx-auto space-y-3">
               <span className="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">
@@ -150,7 +151,7 @@ export default function ServicesPage() {
                 return (
                   <div
                     key={idx}
-                    className="rounded-2xl border border-slate-200 bg-slate-50/50 p-6 sm:p-7 flex flex-col justify-between space-y-6 hover:shadow-lg transition-all"
+                    className="rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-7 flex flex-col justify-between space-y-6 ei-card-interactive"
                   >
                     <div className="space-y-4">
                       <div className="flex items-center justify-between">
@@ -199,8 +200,9 @@ export default function ServicesPage() {
         </section>
 
         {/* Workflow & Guarantee */}
-        <section className="py-16 bg-[#172D4D] text-white">
-          <div className="mx-auto max-w-5xl px-4 text-center space-y-8">
+        <section className="relative overflow-hidden py-16 bg-[#0B1528] text-white border-y border-white/10">
+          <HeroBlueprintGrid variant="dark" className="opacity-40" />
+          <div className="mx-auto max-w-5xl px-4 text-center space-y-8 relative z-10">
             <div className="space-y-3">
               <span className="text-xs font-mono uppercase tracking-widest text-[#F59E0B]">
                 How We Deliver
@@ -214,25 +216,25 @@ export default function ServicesPage() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 text-left">
-              <div className="p-5 rounded-xl bg-slate-800/80 border border-slate-700 space-y-2">
+              <div className="p-5 rounded-xl bg-white/[0.06] border border-white/10 space-y-2 backdrop-blur-xs">
                 <span className="text-xs font-mono text-[#F59E0B] font-bold">01. SCOPING</span>
                 <p className="text-sm font-bold text-white">Feasibility & Architecture</p>
-                <p className="text-xs text-slate-400">Review specs, select silicon, and define pinout & power budgets.</p>
+                <p className="text-xs text-slate-300">Review specs, select silicon, and define pinout & power budgets.</p>
               </div>
-              <div className="p-5 rounded-xl bg-slate-800/80 border border-slate-700 space-y-2">
+              <div className="p-5 rounded-xl bg-white/[0.06] border border-white/10 space-y-2 backdrop-blur-xs">
                 <span className="text-xs font-mono text-[#F59E0B] font-bold">02. DESIGN</span>
                 <p className="text-sm font-bold text-white">Schematic & CAD Routing</p>
-                <p className="text-xs text-slate-400">Detailed schematic drafting, multi-layer routing, and 3D enclosure check.</p>
+                <p className="text-xs text-slate-300">Detailed schematic drafting, multi-layer routing, and 3D enclosure check.</p>
               </div>
-              <div className="p-5 rounded-xl bg-slate-800/80 border border-slate-700 space-y-2">
+              <div className="p-5 rounded-xl bg-white/[0.06] border border-white/10 space-y-2 backdrop-blur-xs">
                 <span className="text-xs font-mono text-[#F59E0B] font-bold">03. PROTOTYPE</span>
                 <p className="text-sm font-bold text-white">Fabrication & Assembly</p>
-                <p className="text-xs text-slate-400">Physical PCB assembly, component soldering, and test bench bring-up.</p>
+                <p className="text-xs text-slate-300">Physical PCB assembly, component soldering, and test bench bring-up.</p>
               </div>
-              <div className="p-5 rounded-xl bg-slate-800/80 border border-slate-700 space-y-2">
+              <div className="p-5 rounded-xl bg-white/[0.06] border border-white/10 space-y-2 backdrop-blur-xs">
                 <span className="text-xs font-mono text-[#F59E0B] font-bold">04. VALIDATE</span>
                 <p className="text-sm font-bold text-white">Testing & Delivery</p>
-                <p className="text-xs text-slate-400">Firmware flashing, thermal & logic analysis, and complete source handover.</p>
+                <p className="text-xs text-slate-300">Firmware flashing, thermal & logic analysis, and complete source handover.</p>
               </div>
             </div>
 

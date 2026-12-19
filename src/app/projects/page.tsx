@@ -10,6 +10,7 @@ import { SiteFooter } from '@/components/layout/SiteFooter';
 import { Button } from '@/components/ui/button';
 import { buildPageSocialMetadata, buildWebPageJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/JsonLd';
+import { HeroBlueprintGrid } from '@/components/animations/HeroBlueprintGrid';
 
 export const metadata: Metadata = buildPageSocialMetadata({
   title: 'Engineering Projects Hub — Practical Hardware & Research',
@@ -127,7 +128,7 @@ export default function ProjectsPage() {
               building functional hardware.
             </p>
             <div className="flex flex-wrap gap-3 pt-1">
-              <Button asChild size="lg" className="bg-white text-[#0B1528] hover:bg-slate-100 font-semibold shadow-md">
+              <Button asChild size="lg" className="bg-white text-[#0B1528] hover:bg-slate-100 font-semibold ei-btn-glow">
                 <a href="#projects-list">
                   <span>Explore Project Library</span>
                   <ArrowRight className="h-4 w-4 ml-1.5" />
@@ -162,7 +163,7 @@ export default function ProjectsPage() {
         </section>
 
         {/* Projects Grid */}
-        <section id="projects-list" className="py-16 sm:py-20 border-b border-slate-200 bg-white">
+        <section id="projects-list" className="py-16 sm:py-20 border-b border-slate-200 bg-white ei-grid-surface">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
@@ -182,7 +183,7 @@ export default function ProjectsPage() {
               {featuredProjects.map((p, idx) => (
                 <div
                   key={idx}
-                  className="rounded-2xl border border-slate-200 bg-slate-50/50 p-6 flex flex-col justify-between space-y-5 hover:shadow-md transition-shadow"
+                  className="rounded-2xl border border-slate-200/80 bg-white p-6 flex flex-col justify-between space-y-5 ei-card-interactive"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2">
@@ -233,8 +234,9 @@ export default function ProjectsPage() {
         </section>
 
         {/* Academic Final-Year Project Support Banner */}
-        <section className="py-16 bg-[#172D4D] text-white">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <section className="relative overflow-hidden py-16 bg-[#0B1528] text-white border-y border-white/10">
+          <HeroBlueprintGrid variant="dark" className="opacity-40" />
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
               <div className="lg:col-span-8 space-y-3">
                 <span className="text-xs font-mono uppercase tracking-widest text-[#F59E0B]">

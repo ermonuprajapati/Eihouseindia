@@ -1,8 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import Link from 'next/link';
-import { Star, ChevronDown, ChevronUp, CheckCircle2, MessageSquareQuote, Sparkles } from 'lucide-react';
+import { Star, ChevronDown, ChevronUp, CheckCircle2, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { UserFeedbackItem } from '@/types';
 
@@ -42,7 +41,6 @@ const INITIAL_FALLBACK_REVIEWS: UserFeedbackItem[] = [
 export function EngineersFeedbackShowcase() {
   const [reviews, setReviews] = useState<UserFeedbackItem[]>(INITIAL_FALLBACK_REVIEWS);
   const [expanded, setExpanded] = useState(false);
-  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     let mounted = true;
@@ -57,8 +55,6 @@ export function EngineersFeedbackShowcase() {
         }
       } catch {
         // Keep fallback reviews on offline/local development
-      } finally {
-        if (mounted) setLoading(false);
       }
     }
     loadReviews();
@@ -111,7 +107,7 @@ export function EngineersFeedbackShowcase() {
           {visibleReviews.map((rev) => (
             <div
               key={rev.id}
-              className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-6 shadow-2xs hover:shadow-md transition-shadow relative overflow-hidden group"
+              className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs ei-card-interactive relative overflow-hidden group"
             >
               <div className="space-y-4">
                 <div className="flex items-center justify-between gap-2">

@@ -139,7 +139,7 @@ export default function AboutPage() {
               </p>
             </div>
             <div className="pt-1 flex flex-wrap gap-3">
-              <Button asChild size="lg" className="bg-white text-[#0B1528] hover:bg-slate-100 font-semibold shadow-md">
+              <Button asChild size="lg" className="bg-white text-[#0B1528] hover:bg-slate-100 font-semibold ei-btn-glow">
                 <Link href="/learn">
                   <span>Explore Learning Programs</span>
                   <ArrowRight className="h-4 w-4 ml-1.5" />
@@ -153,7 +153,7 @@ export default function AboutPage() {
         </FullBleedHero>
 
         {/* 02. Who We Are & Central Business Model with Who We Are Image */}
-        <section className="py-16 sm:py-20 border-b border-slate-200 bg-white">
+        <section className="py-16 sm:py-20 border-b border-slate-200 bg-white ei-grid-surface">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
               <div className="lg:col-span-6 space-y-6">
@@ -182,7 +182,7 @@ export default function AboutPage() {
                   </p>
                 </div>
 
-                <div className="p-5 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+                <div className="p-5 rounded-2xl border border-slate-200/80 bg-white ei-card-interactive space-y-2">
                   <p className="font-semibold text-[#0B1528] text-sm flex items-center gap-2">
                     <Compass className="h-4 w-4 text-[#172D4D]" />
                     <span>The EI House Philosophy</span>

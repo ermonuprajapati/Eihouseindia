@@ -16,7 +16,7 @@ export function ArticleCard({ post }: { post: Post }) {
   const dateLabel = formatUtcDisplayDate(post.publishedAt || post.createdAt, 'short');
 
   return (
-    <article className="group flex flex-col justify-between border-b border-slate-200 pb-6 sm:border sm:rounded-lg sm:bg-white sm:p-5 sm:hover:border-slate-300 transition-colors">
+    <article className="group flex flex-col justify-between border-b border-slate-200 pb-6 sm:border sm:border-slate-200/80 sm:rounded-2xl sm:bg-white sm:p-5 sm:shadow-2xs sm:ei-card-interactive">
       <div>
         <Link
           href={`/blog/${post.slug}`}

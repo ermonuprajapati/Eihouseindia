@@ -133,7 +133,7 @@ export default function ProductsPage() {
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Button asChild size="lg" className="bg-white text-[#0B1528] hover:bg-slate-100 font-semibold shadow-md">
+              <Button asChild size="lg" className="bg-white text-[#0B1528] hover:bg-slate-100 font-semibold ei-btn-glow">
                 <a href="#products-catalog">
                   <span>Browse Hardware Catalog</span>
                   <ArrowRight className="h-4 w-4 ml-1.5" />
@@ -175,7 +175,7 @@ export default function ProductsPage() {
         <ProductsCatalogClient />
 
         {/* 04. Engineering Quality Assurance (Why Buy from EI House Lab) */}
-        <section id="lab-advantages" className="py-16 sm:py-20 border-b border-slate-200 bg-white">
+        <section id="lab-advantages" className="py-16 sm:py-20 border-b border-slate-200 bg-white ei-grid-surface">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
             <div className="text-center max-w-3xl mx-auto space-y-3">
               <span className="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">
@@ -196,7 +196,7 @@ export default function ProductsPage() {
                 return (
                   <div
                     key={idx}
-                    className="rounded-2xl border border-slate-200 bg-[#FAFBFD] p-6 space-y-4 hover:border-blue-400 hover:shadow-md transition-all group"
+                    className="rounded-2xl border border-slate-200/80 bg-white p-6 space-y-4 ei-card-interactive group"
                   >
                     <div className="h-12 w-12 rounded-xl bg-[#172D4D]/10 text-[#172D4D] group-hover:bg-[#172D4D] group-hover:text-white transition-colors flex items-center justify-center">
                       <Icon className="h-6 w-6" />

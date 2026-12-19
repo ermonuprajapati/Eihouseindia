@@ -35,6 +35,7 @@ import {
   getToolHeroImageUrl,
 } from '@/modules/tools/tool-service';
 import { SiliconCircuitMatrixAnimation } from '@/components/animations/SiliconCircuitMatrixAnimation';
+import { HeroBlueprintGrid } from '@/components/animations/HeroBlueprintGrid';
 import { CoreEcosystemHub } from '@/components/home/CoreEcosystemHub';
 import { HeroVisualFrame } from '@/components/ui/HeroVisualFrame';
 
@@ -171,7 +172,7 @@ export default async function HomePage() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
-                  <Button asChild size="lg" className="bg-white text-[#0B1528] hover:bg-slate-100 font-semibold shadow-md w-full sm:w-auto">
+                  <Button asChild size="lg" className="bg-white text-[#0B1528] hover:bg-slate-100 font-semibold ei-btn-glow w-full sm:w-auto">
                     <Link href="/learn" prefetch={false}>
                       <span>Explore Courses</span>
                       <ArrowRight className="h-4 w-4 ml-1.5" />
@@ -296,7 +297,7 @@ export default async function HomePage() {
         </section>
 
         {/* 02. Explore EI House — The Eight Pillars Grid */}
-        <section className="py-16 sm:py-20 border-b border-slate-200 bg-white">
+        <section className="py-16 sm:py-20 border-b border-slate-200 bg-white ei-grid-surface">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
             <div className="text-center max-w-2xl mx-auto space-y-3">
               <span className="text-xs font-bold uppercase tracking-wider text-[#B45309]">
@@ -313,52 +314,56 @@ export default async function HomePage() {
             {/* Ecosystem Showcase Visual Infographic: Interactive Core Hub */}
             <CoreEcosystemHub />
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              <div className="rounded-2xl border border-slate-200 bg-slate-50/50 p-7 space-y-4 hover:shadow-xl hover:-translate-y-1.5 hover:border-slate-300 duration-300 transition-all flex flex-col justify-between">
-                <div className="space-y-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5">
+              {/* Row 1: Two Flagship Wide Bento Cards (6 + 6) */}
+              <div className="lg:col-span-6 relative overflow-hidden rounded-2xl border border-white/10 bg-[#0B1528] text-white p-7 sm:p-8 bento-card-dark flex flex-col justify-between shadow-lg group">
+                <HeroBlueprintGrid variant="dark" className="opacity-35" />
+                <div className="relative z-10 space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-[#B45309] uppercase tracking-wider">Education</span>
-                    <div className="h-10 w-10 rounded-lg bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
+                    <span className="text-xs font-bold text-[#F59E0B] uppercase tracking-wider">Education</span>
+                    <div className="h-10 w-10 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-[#F59E0B]">
                       <GraduationCap className="h-5 w-5" />
                     </div>
                   </div>
-                  <h3 className="font-display text-xl font-bold text-[#0B1528]">LEARN</h3>
-                  <p className="text-xs font-semibold text-[#172D4D]">Engineering &amp; STEM Education</p>
-                  <p className="text-sm text-slate-600 leading-relaxed">
+                  <h3 className="font-display text-2xl font-bold text-white">LEARN</h3>
+                  <p className="text-xs font-semibold text-sky-200">Engineering &amp; STEM Education</p>
+                  <p className="text-sm text-slate-300 leading-relaxed max-w-xl">
                     Structured 45-day practical training programs, hands-on offline laboratory sessions, and verified certifications in Embedded Systems, IoT, Robotics, and PCB Design.
                   </p>
                 </div>
-                <Link href="/learn" prefetch={false} className="inline-flex items-center text-xs font-bold text-[#172D4D] hover:underline py-1.5">
+                <Link href="/learn" prefetch={false} className="relative z-10 mt-6 inline-flex items-center text-xs font-bold text-[#F59E0B] hover:text-amber-300 py-1.5">
                   <span>Browse Programs</span>
-                  <ArrowRight className="h-3.5 w-3.5 ml-1" />
+                  <ArrowRight className="h-3.5 w-3.5 ml-1.5 transition-transform duration-200 group-hover:translate-x-1" />
                 </Link>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-slate-50/50 p-7 space-y-4 hover:shadow-xl hover:-translate-y-1.5 hover:border-slate-300 duration-300 transition-all flex flex-col justify-between">
+              <div className="lg:col-span-6 relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-7 sm:p-8 ei-card-interactive flex flex-col justify-between shadow-xs ring-1 ring-slate-900/5 group">
+                <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-[#172D4D] via-[#1D4ED8] to-[#F59E0B]" />
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-[#B45309] uppercase tracking-wider">Hardware</span>
-                    <div className="h-10 w-10 rounded-lg bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
+                    <div className="h-10 w-10 rounded-xl bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
                       <Wrench className="h-5 w-5" />
                     </div>
                   </div>
-                  <h3 className="font-display text-xl font-bold text-[#0B1528]">BUILD</h3>
+                  <h3 className="font-display text-2xl font-bold text-[#0B1528]">BUILD</h3>
                   <p className="text-xs font-semibold text-[#172D4D]">Projects &amp; Prototyping Hub</p>
-                  <p className="text-sm text-slate-600 leading-relaxed">
+                  <p className="text-sm text-slate-600 leading-relaxed max-w-xl">
                     Verified schematics, source code repositories, and complete documentation for academic final-year major projects and DIY open-source builds.
                   </p>
                 </div>
-                <Link href="/projects" prefetch={false} className="inline-flex items-center text-xs font-bold text-[#172D4D] hover:underline py-1.5">
+                <Link href="/projects" prefetch={false} className="mt-6 inline-flex items-center text-xs font-bold text-[#172D4D] hover:text-[#1D4ED8] py-1.5">
                   <span>Explore Projects</span>
-                  <ArrowRight className="h-3.5 w-3.5 ml-1" />
+                  <ArrowRight className="h-3.5 w-3.5 ml-1.5 transition-transform duration-200 group-hover:translate-x-1" />
                 </Link>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-slate-50/50 p-7 space-y-4 hover:shadow-xl hover:-translate-y-1.5 hover:border-slate-300 duration-300 transition-all flex flex-col justify-between">
+              {/* Row 2: Three Resource & Commerce Bento Cards (4 + 4 + 4) */}
+              <div className="lg:col-span-4 rounded-2xl border border-slate-200/80 bg-white p-7 space-y-4 ei-card-interactive flex flex-col justify-between group">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-[#B45309] uppercase tracking-wider">Commerce</span>
-                    <div className="h-10 w-10 rounded-lg bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
+                    <div className="h-10 w-10 rounded-xl bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
                       <ShoppingBag className="h-5 w-5" />
                     </div>
                   </div>
@@ -368,17 +373,17 @@ export default async function HomePage() {
                     Authentic development boards, microcontroller modules, sensors, robotics kits, and high-strength 3D printing filaments bench-tested for reliability.
                   </p>
                 </div>
-                <Link href="/products" prefetch={false} className="inline-flex items-center text-xs font-bold text-[#172D4D] hover:underline py-1.5">
+                <Link href="/products" prefetch={false} className="inline-flex items-center text-xs font-bold text-[#172D4D] hover:text-[#1D4ED8] py-1.5">
                   <span>Shop Hardware</span>
-                  <ArrowRight className="h-3.5 w-3.5 ml-1" />
+                  <ArrowRight className="h-3.5 w-3.5 ml-1 transition-transform duration-200 group-hover:translate-x-1" />
                 </Link>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-slate-50/50 p-7 space-y-4 hover:shadow-xl hover:-translate-y-1.5 hover:border-slate-300 duration-300 transition-all flex flex-col justify-between">
+              <div className="lg:col-span-4 rounded-2xl border border-slate-200/80 bg-white p-7 space-y-4 ei-card-interactive flex flex-col justify-between group">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-[#B45309] uppercase tracking-wider">Software</span>
-                    <div className="h-10 w-10 rounded-lg bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
+                    <div className="h-10 w-10 rounded-xl bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
                       <Cpu className="h-5 w-5" />
                     </div>
                   </div>
@@ -388,17 +393,17 @@ export default async function HomePage() {
                     Curated directory of 35+ essential tools across Electronics, Mechanical CAD, 3D Printing, Programming, Simulation &amp; Solvers.
                   </p>
                 </div>
-                <Link href="/tools" prefetch={false} className="inline-flex items-center text-xs font-bold text-[#172D4D] hover:underline py-1.5">
+                <Link href="/tools" prefetch={false} className="inline-flex items-center text-xs font-bold text-[#172D4D] hover:text-[#1D4ED8] py-1.5">
                   <span>Explore Tools Directory</span>
-                  <ArrowRight className="h-3.5 w-3.5 ml-1" />
+                  <ArrowRight className="h-3.5 w-3.5 ml-1 transition-transform duration-200 group-hover:translate-x-1" />
                 </Link>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-slate-50/50 p-7 space-y-4 hover:shadow-xl hover:-translate-y-1.5 hover:border-slate-300 duration-300 transition-all flex flex-col justify-between">
+              <div className="lg:col-span-4 rounded-2xl border border-slate-200/80 bg-white p-7 space-y-4 ei-card-interactive flex flex-col justify-between group">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-[#B45309] uppercase tracking-wider">Resources</span>
-                    <div className="h-10 w-10 rounded-lg bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
+                    <div className="h-10 w-10 rounded-xl bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
                       <BookOpen className="h-5 w-5" />
                     </div>
                   </div>
@@ -408,17 +413,18 @@ export default async function HomePage() {
                     Engineering reference repository featuring microcontroller pinouts, component datasheets, and ready-to-flash code libraries.
                   </p>
                 </div>
-                <Link href="/library" prefetch={false} className="inline-flex items-center text-xs font-bold text-[#172D4D] hover:underline py-1.5">
+                <Link href="/library" prefetch={false} className="inline-flex items-center text-xs font-bold text-[#172D4D] hover:text-[#1D4ED8] py-1.5">
                   <span>Open Engineering Library</span>
-                  <ArrowRight className="h-3.5 w-3.5 ml-1" />
+                  <ArrowRight className="h-3.5 w-3.5 ml-1 transition-transform duration-200 group-hover:translate-x-1" />
                 </Link>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-slate-50/50 p-7 space-y-4 hover:shadow-xl hover:-translate-y-1.5 hover:border-slate-300 duration-300 transition-all flex flex-col justify-between">
+              {/* Row 3: Three Solutions, Community & Institutional Bento Cards (4 + 4 + 4) */}
+              <div className="lg:col-span-4 rounded-2xl border border-slate-200/80 bg-white p-7 space-y-4 ei-card-interactive flex flex-col justify-between group">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-[#B45309] uppercase tracking-wider">Solutions</span>
-                    <div className="h-10 w-10 rounded-lg bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
+                    <div className="h-10 w-10 rounded-xl bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
                       <Lightbulb className="h-5 w-5" />
                     </div>
                   </div>
@@ -428,17 +434,17 @@ export default async function HomePage() {
                     Turnkey multi-layer PCB design, embedded firmware development, functional 3D enclosures, and custom IoT hardware prototyping for businesses and innovators.
                   </p>
                 </div>
-                <Link href="/services" prefetch={false} className="inline-flex items-center text-xs font-bold text-[#172D4D] hover:underline py-1.5">
+                <Link href="/services" prefetch={false} className="inline-flex items-center text-xs font-bold text-[#172D4D] hover:text-[#1D4ED8] py-1.5">
                   <span>Request Service Quote</span>
-                  <ArrowRight className="h-3.5 w-3.5 ml-1" />
+                  <ArrowRight className="h-3.5 w-3.5 ml-1 transition-transform duration-200 group-hover:translate-x-1" />
                 </Link>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-slate-50/50 p-7 space-y-4 hover:shadow-xl hover:-translate-y-1.5 hover:border-slate-300 duration-300 transition-all flex flex-col justify-between">
+              <div className="lg:col-span-4 rounded-2xl border border-slate-200/80 bg-white p-7 space-y-4 ei-card-interactive flex flex-col justify-between group">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-[#B45309] uppercase tracking-wider">Community</span>
-                    <div className="h-10 w-10 rounded-lg bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
+                    <div className="h-10 w-10 rounded-xl bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
                       <Users className="h-5 w-5" />
                     </div>
                   </div>
@@ -448,17 +454,17 @@ export default async function HomePage() {
                     A collaborative platform to discuss bench problems, ask technical questions, review code, share project builds, and network with fellow engineers.
                   </p>
                 </div>
-                <Link href="/community" prefetch={false} className="inline-flex items-center text-xs font-bold text-[#172D4D] hover:underline py-1.5">
+                <Link href="/community" prefetch={false} className="inline-flex items-center text-xs font-bold text-[#172D4D] hover:text-[#1D4ED8] py-1.5">
                   <span>Join Community</span>
-                  <ArrowRight className="h-3.5 w-3.5 ml-1" />
+                  <ArrowRight className="h-3.5 w-3.5 ml-1 transition-transform duration-200 group-hover:translate-x-1" />
                 </Link>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-slate-50/50 p-7 space-y-4 hover:shadow-xl hover:-translate-y-1.5 hover:border-slate-300 duration-300 transition-all flex flex-col justify-between">
+              <div className="lg:col-span-4 rounded-2xl border border-slate-200/80 bg-white p-7 space-y-4 ei-card-interactive flex flex-col justify-between group">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-[#B45309] uppercase tracking-wider">Institutions</span>
-                    <div className="h-10 w-10 rounded-lg bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
+                    <div className="h-10 w-10 rounded-xl bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
                       <Building2 className="h-5 w-5" />
                     </div>
                   </div>
@@ -468,9 +474,9 @@ export default async function HomePage() {
                     Partnering with universities, polytechnics, and schools to establish cutting-edge Robotics &amp; STEM Innovation Centers with equipment and curriculum.
                   </p>
                 </div>
-                <Link href="/partnerships" prefetch={false} className="inline-flex items-center text-xs font-bold text-[#172D4D] hover:underline py-1.5">
+                <Link href="/partnerships" prefetch={false} className="inline-flex items-center text-xs font-bold text-[#172D4D] hover:text-[#1D4ED8] py-1.5">
                   <span>Partner With Us</span>
-                  <ArrowRight className="h-3.5 w-3.5 ml-1" />
+                  <ArrowRight className="h-3.5 w-3.5 ml-1 transition-transform duration-200 group-hover:translate-x-1" />
                 </Link>
               </div>
             </div>
@@ -486,7 +492,7 @@ export default async function HomePage() {
                   <Sparkles className="h-3.5 w-3.5" />
                   <span>Curated Engineering Ecosystem</span>
                 </div>
-                <h2 className="font-display text-2xl sm:text-4xl font-extrabold tracking-tight text-[#0B1528]">
+                <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-[#0B1528]">
                   Recommended Engineering Software &amp; Tools
                 </h2>
                 <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
@@ -518,7 +524,7 @@ export default async function HomePage() {
                 return (
                   <div
                     key={tool.id || tool.slug}
-                    className="rounded-2xl border border-slate-200/90 bg-white shadow-xs hover:shadow-xl hover:border-slate-300 transition-all flex flex-col justify-between overflow-hidden group hover:-translate-y-1 duration-300"
+                    className="rounded-2xl border border-slate-200/80 bg-white shadow-xs ei-card-interactive flex flex-col justify-between overflow-hidden group"
                   >
                     {/* Hero Image Header with Tool Name and Real Logo ON TOP */}
                     <div className="relative h-32 w-full overflow-hidden bg-gradient-to-br from-[#0B1528] via-[#12233D] to-[#172D4D]">
@@ -667,7 +673,7 @@ export default async function HomePage() {
         </section>
 
         {/* 03. Featured Courses Preview */}
-        <section className="py-16 sm:py-20 border-b border-slate-200 bg-slate-50">
+        <section className="py-16 sm:py-20 border-b border-slate-200 bg-slate-50 ei-grid-surface">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
@@ -687,8 +693,8 @@ export default async function HomePage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-4 hover:shadow-md transition-shadow">
-                <div className="h-10 w-10 rounded-lg bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
+              <div className="rounded-2xl border border-slate-200/80 bg-white p-7 space-y-4 ei-card-interactive relative overflow-hidden">
+                <div className="h-10 w-10 rounded-xl bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
                   <Cpu className="h-5 w-5" />
                 </div>
                 <div>
@@ -704,8 +710,8 @@ export default async function HomePage() {
                 </Link>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-4 hover:shadow-md transition-shadow">
-                <div className="h-10 w-10 rounded-lg bg-[#F59E0B]/10 flex items-center justify-center text-[#B45309]">
+              <div className="rounded-2xl border border-slate-200/80 bg-white p-7 space-y-4 ei-card-interactive relative overflow-hidden">
+                <div className="h-10 w-10 rounded-xl bg-[#F59E0B]/10 flex items-center justify-center text-[#B45309]">
                   <Zap className="h-5 w-5" />
                 </div>
                 <div>
@@ -721,8 +727,8 @@ export default async function HomePage() {
                 </Link>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-4 hover:shadow-md transition-shadow">
-                <div className="h-10 w-10 rounded-lg bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
+              <div className="rounded-2xl border border-slate-200/80 bg-white p-7 space-y-4 ei-card-interactive relative overflow-hidden">
+                <div className="h-10 w-10 rounded-xl bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
                   <Bot className="h-5 w-5" />
                 </div>
                 <div>
@@ -791,8 +797,9 @@ export default async function HomePage() {
         </section>
 
         {/* 05. College Labs & Franchise Banner */}
-        <section className="py-16 sm:py-20 bg-slate-900 text-white">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <section className="relative overflow-hidden py-16 sm:py-20 bg-[#0B1528] text-white border-y border-white/10">
+          <HeroBlueprintGrid variant="dark" className="opacity-40" />
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
               <div className="lg:col-span-8 space-y-4">
                 <span className="text-xs font-mono uppercase tracking-widest text-[#F59E0B]">

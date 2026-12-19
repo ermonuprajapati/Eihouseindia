@@ -219,7 +219,7 @@ export default function PartnershipsPage() {
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Button asChild size="lg" className="bg-white text-[#0B1528] hover:bg-slate-100 font-semibold shadow-md">
+              <Button asChild size="lg" className="bg-white text-[#0B1528] hover:bg-slate-100 font-semibold ei-btn-glow">
                 <a href="#models">
                   <span>Explore Partnership Models</span>
                   <ArrowRight className="h-4 w-4 ml-1.5" />
@@ -236,11 +236,11 @@ export default function PartnershipsPage() {
         </FullBleedHero>
 
         {/* 02. Institutional Stats & Impact Bar */}
-        <section className="py-8 border-b border-slate-200 bg-slate-50/80">
+        <section className="py-8 border-b border-slate-200 bg-slate-50/80 ei-grid-surface">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
               {stats.map((item, idx) => (
-                <div key={idx} className="p-4 rounded-xl bg-white border border-slate-200 shadow-2xs space-y-1">
+                <div key={idx} className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs ei-card-interactive space-y-1">
                   <span className="text-2xl sm:text-3xl font-extrabold text-[#0B1528] block">{item.value}</span>
                   <p className="text-xs font-semibold text-slate-700">{item.label}</p>
                   <p className="text-[11px] text-[#F59E0B] font-mono font-medium">{item.desc}</p>
@@ -271,10 +271,10 @@ export default function PartnershipsPage() {
                 return (
                   <div
                     key={idx}
-                    className={`rounded-2xl border p-7 flex flex-col justify-between space-y-6 transition-all duration-300 relative ${
+                    className={`rounded-2xl border p-7 flex flex-col justify-between space-y-6 ei-card-interactive relative ${
                       m.popular
                         ? 'border-blue-500 bg-gradient-to-b from-blue-50/30 via-white to-white shadow-lg ring-2 ring-blue-500/20'
-                        : 'border-slate-200 bg-white hover:border-slate-300 hover:shadow-md'
+                        : 'border-slate-200/80 bg-white'
                     }`}
                   >
                     {m.popular && (
