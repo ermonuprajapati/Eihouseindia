@@ -270,6 +270,8 @@ export function ToolsCatalogClient({ initialTools }: ToolsCatalogClientProps) {
               </div>
             </div>
           </div>
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[#070D18]/45 to-transparent" />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#F59E0B]/40 to-transparent" />
         </section>
 
         {/* ========================================================= */}

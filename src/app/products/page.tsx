@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { FullBleedHero } from '@/components/ui/FullBleedHero';
+import { ScrollReveal } from '@/components/ui/ScrollReveal';
+import { HeroBlueprintGrid } from '@/components/animations/HeroBlueprintGrid';
 import {
   ArrowRight,
   ShieldCheck,
@@ -176,7 +178,7 @@ export default function ProductsPage() {
 
         {/* 04. Engineering Quality Assurance (Why Buy from EI House Lab) */}
         <section id="lab-advantages" className="py-16 sm:py-20 border-b border-slate-200 bg-white ei-grid-surface">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
+          <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
             <div className="text-center max-w-3xl mx-auto space-y-3">
               <span className="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">
                 The Engineering Standard
@@ -209,12 +211,13 @@ export default function ProductsPage() {
                 );
               })}
             </div>
-          </div>
+          </ScrollReveal>
         </section>
 
         {/* 05. Bulk Ordering & Institutional Hardware Bundles */}
-        <section className="py-16 sm:py-20 bg-gradient-to-br from-[#172D4D] via-[#0B1528] to-[#172D4D] text-white">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <section className="relative overflow-hidden py-16 sm:py-20 bg-[#0B1528] text-white border-y border-white/10">
+          <HeroBlueprintGrid variant="dark" className="opacity-40" />
+          <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
               <div className="lg:col-span-8 space-y-4">
                 <span className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-[#F59E0B] bg-white/10 px-3 py-1 rounded-full">
@@ -245,7 +248,7 @@ export default function ProductsPage() {
               </div>
 
               <div className="lg:col-span-4 flex flex-col gap-3">
-                <Button asChild size="lg" className="bg-[#F59E0B] hover:bg-[#D97706] text-[#0B1528] font-bold shadow-lg">
+                <Button asChild size="lg" className="bg-[#F59E0B] hover:bg-[#D97706] text-[#0B1528] font-bold shadow-lg ei-btn-glow">
                   <Link href="/contact?subject=Institutional%20Bulk%20Order%20Quote">
                     <span>Request Institutional Quote</span>
                     <ArrowRight className="h-4 w-4 ml-1.5" />
@@ -256,7 +259,7 @@ export default function ProductsPage() {
                 </Button>
               </div>
             </div>
-          </div>
+          </ScrollReveal>
         </section>
       </main>
 

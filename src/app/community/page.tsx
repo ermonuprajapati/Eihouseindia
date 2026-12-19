@@ -28,6 +28,8 @@ import { Button } from '@/components/ui/button';
 import { buildPageSocialMetadata, buildWebPageJsonLd } from '@/lib/seo';
 import { buildAuthHref } from '@/lib/redirect';
 import { JsonLd } from '@/components/seo/JsonLd';
+import { HeroBlueprintGrid } from '@/components/animations/HeroBlueprintGrid';
+import { ScrollReveal } from '@/components/ui/ScrollReveal';
 
 export const revalidate = 300;
 
@@ -220,7 +222,7 @@ export default async function CommunityPage() {
       </p>
 
       <div className="flex flex-wrap items-center gap-3 pt-1">
-        <Button asChild size="lg" className="bg-white text-[#0B1528] hover:bg-slate-100 font-semibold shadow-md">
+        <Button asChild size="lg" className="bg-white text-[#0B1528] hover:bg-slate-100 font-semibold shadow-md ei-btn-glow">
           <Link href="/dashboard/editor" rel="nofollow">
             <PenLine className="h-4 w-4 mr-2" />
             <span>Write An Article</span>
@@ -259,11 +261,11 @@ export default async function CommunityPage() {
         </FullBleedHero>
 
         {/* 02. Live Network Telemetry Bar */}
-        <section className="py-8 border-b border-slate-200 bg-slate-50/80">
+        <section className="py-8 border-b border-slate-200 bg-slate-50/80 ei-grid-surface">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
               {stats.map((s, idx) => (
-                <div key={idx} className="p-4 rounded-xl bg-white border border-slate-200 shadow-2xs space-y-1">
+                <div key={idx} className="p-4 rounded-2xl bg-white border border-slate-200/80 ei-card-interactive space-y-1">
                   <span className="text-2xl sm:text-3xl font-extrabold text-[#0B1528] block">{s.value}</span>
                   <p className="text-xs font-semibold text-slate-700">{s.label}</p>
                   <p className="text-[11px] text-[#F59E0B] font-mono font-medium">{s.change}</p>
@@ -275,7 +277,7 @@ export default async function CommunityPage() {
 
         {/* 03. Focused Engineering Domain Channels */}
         <section className="py-16 sm:py-20 border-b border-slate-200 bg-white">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
+          <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div className="space-y-2">
                 <span className="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">
@@ -299,7 +301,7 @@ export default async function CommunityPage() {
                 return (
                   <div
                     key={idx}
-                    className="p-6 rounded-2xl border border-slate-200 bg-white flex flex-col justify-between space-y-4 hover:border-blue-400 hover:shadow-md transition-all group"
+                    className="p-6 rounded-2xl border border-slate-200/80 bg-white flex flex-col justify-between space-y-4 ei-card-interactive group"
                   >
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
@@ -335,12 +337,12 @@ export default async function CommunityPage() {
                 );
               })}
             </div>
-          </div>
+          </ScrollReveal>
         </section>
 
         {/* 04. Main Feed: Trending Discussions + Expert Sidebar */}
-        <section id="discussions" className="py-16 sm:py-20 border-b border-slate-200 bg-[#FAFBFD]">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <section id="discussions" className="py-16 sm:py-20 border-b border-slate-200 bg-[#FAFBFD] ei-grid-surface">
+          <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
               {/* Left Column: Trending Discussions */}
               <div className="lg:col-span-8 space-y-6">
@@ -360,7 +362,7 @@ export default async function CommunityPage() {
                   {recentDiscussions.map((d, idx) => (
                     <div
                       key={idx}
-                      className="p-5 rounded-2xl border border-slate-200 bg-white hover:border-slate-300 hover:shadow-sm transition-all space-y-3"
+                      className="p-5 rounded-2xl border border-slate-200/80 bg-white ei-card-interactive space-y-3"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
@@ -444,7 +446,7 @@ export default async function CommunityPage() {
                 </div>
 
                 {/* Become An Author / Contributor */}
-                <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4 shadow-2xs">
+                <div className="rounded-2xl border border-slate-200/80 bg-white p-6 space-y-4 ei-card-interactive">
                   <h3 className="font-display text-base font-bold text-[#0B1528] flex items-center gap-2">
                     <Sparkles className="h-4 w-4 text-[#F59E0B]" />
                     <span>Publish An Engineering Guide</span>
@@ -465,7 +467,7 @@ export default async function CommunityPage() {
                 </div>
 
                 {/* Upcoming Tech Meetups & Hackathons */}
-                <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4 shadow-2xs">
+                <div className="rounded-2xl border border-slate-200/80 bg-white p-6 space-y-4 ei-card-interactive">
                   <h3 className="font-display text-base font-bold text-[#0B1528] flex items-center gap-2">
                     <Calendar className="h-4 w-4 text-[#172D4D]" />
                     <span>Upcoming Engineering Meetups</span>
@@ -484,7 +486,7 @@ export default async function CommunityPage() {
                 </div>
 
                 {/* Top Community Contributors */}
-                <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4 shadow-2xs">
+                <div className="rounded-2xl border border-slate-200/80 bg-white p-6 space-y-4 ei-card-interactive">
                   <h3 className="font-display text-base font-bold text-[#0B1528] flex items-center gap-2">
                     <Award className="h-4 w-4 text-[#F59E0B]" />
                     <span>Top Hardware Contributors</span>
@@ -505,12 +507,13 @@ export default async function CommunityPage() {
                 </div>
               </div>
             </div>
-          </div>
+          </ScrollReveal>
         </section>
 
         {/* 05. National Hardware Showcase Call to Action */}
-        <section className="py-16 sm:py-20 bg-[#172D4D] text-white">
-          <div className="mx-auto max-w-4xl px-4 text-center space-y-6">
+        <section className="relative overflow-hidden py-16 sm:py-20 bg-[#0B1528] text-white border-y border-white/10">
+          <HeroBlueprintGrid variant="dark" className="opacity-40" />
+          <ScrollReveal className="mx-auto max-w-4xl px-4 text-center space-y-6 relative z-10">
             <span className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-[#F59E0B] bg-white/10 px-3.5 py-1 rounded-full">
               <Code className="h-3.5 w-3.5" />
               Open Hardware Innovation In India
@@ -523,7 +526,7 @@ export default async function CommunityPage() {
               Get featured nationally, receive mentor feedback, and showcase your engineering talent to hiring teams.
             </p>
             <div className="pt-2 flex flex-wrap justify-center gap-4">
-              <Button asChild size="lg" className="bg-[#F59E0B] hover:bg-[#D97706] text-[#0B1528] font-bold shadow-lg">
+              <Button asChild size="lg" className="bg-[#F59E0B] hover:bg-[#D97706] text-[#0B1528] font-bold shadow-lg ei-btn-glow">
                 <Link href="/dashboard/editor" rel="nofollow">
                   <span>Submit Project Teardown</span>
                   <ArrowRight className="h-4 w-4 ml-1.5" />
@@ -533,7 +536,7 @@ export default async function CommunityPage() {
                 <Link href="/projects">Explore Projects Repository</Link>
               </Button>
             </div>
-          </div>
+          </ScrollReveal>
         </section>
       </main>
 

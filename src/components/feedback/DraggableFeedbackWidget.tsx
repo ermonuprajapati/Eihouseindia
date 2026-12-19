@@ -66,7 +66,8 @@ export function DraggableFeedbackWidget() {
   // Initialize position and auto-select category based on pathname
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const initialX = Math.max(16, window.innerWidth - POPUP_WIDTH - 24);
+      const effectiveWidth = Math.min(POPUP_WIDTH, window.innerWidth - 16);
+      const initialX = Math.max(8, window.innerWidth - effectiveWidth - 24);
       const initialY = Math.max(16, window.innerHeight - POPUP_HEIGHT - 32);
       setPos({ x: initialX, y: initialY });
     }
@@ -108,8 +109,10 @@ export function DraggableFeedbackWidget() {
       let newY = dragStartRef.current.posY + dy;
 
       // Clamping within viewport
-      const maxX = Math.max(0, (typeof window !== 'undefined' ? window.innerWidth : 800) - POPUP_WIDTH - 8);
-      const maxY = Math.max(0, (typeof window !== 'undefined' ? window.innerHeight : 600) - POPUP_HEIGHT - 8);
+      const viewportW = typeof window !== 'undefined' ? window.innerWidth : 800;
+      const effectiveWidth = Math.min(POPUP_WIDTH, viewportW - 16);
+      const maxX = Math.max(8, viewportW - effectiveWidth - 8);
+      const maxY = Math.max(8, (typeof window !== 'undefined' ? window.innerHeight : 600) - POPUP_HEIGHT - 8);
 
       newX = Math.min(Math.max(8, newX), maxX);
       newY = Math.min(Math.max(8, newY), maxY);
@@ -199,7 +202,7 @@ export function DraggableFeedbackWidget() {
             position: 'fixed',
             left: `${pos.x}px`,
             top: `${pos.y}px`,
-            width: `${POPUP_WIDTH}px`,
+            width: 'min(340px, calc(100vw - 1rem))',
             zIndex: 60,
           }}
           className="rounded-2xl border border-slate-700/60 bg-[#0B1528]/95 text-slate-200 shadow-2xl backdrop-blur-md overflow-hidden select-none animate-in fade-in zoom-in-95 duration-150"

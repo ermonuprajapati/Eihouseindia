@@ -6,6 +6,7 @@ import { FUTURE_COMPONENT_CATEGORIES } from '@/config/site';
 import { buildPageSocialMetadata, buildWebPageJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { HeroBlueprintGrid } from '@/components/animations/HeroBlueprintGrid';
+import { ScrollReveal } from '@/components/ui/ScrollReveal';
 
 export const metadata: Metadata = buildPageSocialMetadata({
   title: 'Electronics Component Directory & Parametric Taxonomy — EI House',
@@ -58,15 +59,17 @@ export default function ComponentsRoadmapPage() {
               </p>
             </header>
           </div>
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[#070D18]/45 to-transparent" />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#F59E0B]/40 to-transparent" />
         </section>
 
-        <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8 space-y-10">
+        <ScrollReveal className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8 space-y-10">
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {FUTURE_COMPONENT_CATEGORIES.map((item) => (
             <div
               key={item.slug}
-              className="rounded-lg border border-slate-200 bg-white p-6 space-y-3"
+              className="rounded-2xl border border-slate-200/80 bg-white p-6 space-y-3 ei-card-interactive"
             >
               <div className="flex items-center justify-between">
                 <h2 className="font-display text-xl font-semibold text-[#0B1528]">{item.name}</h2>
@@ -107,7 +110,7 @@ export default function ComponentsRoadmapPage() {
             Read Electronics Components Articles
           </Link>
         </div>
-        </div>
+        </ScrollReveal>
       </main>
       <SiteFooter />
     </div>

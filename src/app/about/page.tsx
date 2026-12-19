@@ -26,6 +26,8 @@ import { JsonLd } from '@/components/seo/JsonLd';
 import { buildAboutPageJsonLd, buildFounderJsonLd, buildPageSocialMetadata } from '@/lib/seo';
 import { SITE_CONFIG } from '@/config/site';
 import { FullBleedHero } from '@/components/ui/FullBleedHero';
+import { ScrollReveal } from '@/components/ui/ScrollReveal';
+import { HeroBlueprintGrid } from '@/components/animations/HeroBlueprintGrid';
 
 export const metadata: Metadata = buildPageSocialMetadata({
   title: `About EI House | Founded by Monu Prajapati — Engineering Innovation House`,
@@ -240,7 +242,7 @@ export default function AboutPage() {
 
         {/* Founder & Leadership Section */}
         <section id="founder" className="py-16 sm:py-24 border-b border-slate-200 bg-gradient-to-b from-white to-slate-50/70">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
+          <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
             <div className="max-w-3xl space-y-3">
               <div className="inline-flex items-center gap-2 rounded-full bg-[#172D4D]/10 px-3.5 py-1 text-xs font-semibold text-[#172D4D]">
                 <UserCheck className="h-3.5 w-3.5 text-[#F59E0B]" />
@@ -427,12 +429,12 @@ export default function AboutPage() {
                 </div>
               </div>
             </div>
-          </div>
+          </ScrollReveal>
         </section>
 
         {/* 03. What We Do — The 7 Pillars with What We Do Image */}
         <section className="py-16 sm:py-20 border-b border-slate-200 bg-[#FAFBFD]">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
+          <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
             <div className="text-center max-w-3xl mx-auto space-y-3">
               <span className="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">
                 The EI House Ecosystem
@@ -553,12 +555,12 @@ export default function AboutPage() {
                 </Link>
               </div>
             </div>
-          </div>
+          </ScrollReveal>
         </section>
 
         {/* 04. Vision & Mission with Vision, Mission & Values Image */}
         <section className="py-16 sm:py-20 border-b border-slate-200 bg-white">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
+          <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
             <div className="text-center max-w-2xl mx-auto space-y-3">
               <span className="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">Strategic Direction</span>
               <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#0B1528]">Vision, Mission & Values</h2>
@@ -606,12 +608,12 @@ export default function AboutPage() {
                 </ul>
               </div>
             </div>
-          </div>
+          </ScrollReveal>
         </section>
 
         {/* 05. Core Values */}
-        <section className="py-16 sm:py-20 border-b border-slate-200 bg-[#FAFBFD]">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
+        <section className="py-16 sm:py-20 border-b border-slate-200 bg-[#FAFBFD] ei-grid-surface">
+          <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
             <div className="text-center max-w-2xl mx-auto space-y-3">
               <span className="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">Guiding Principles</span>
               <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#0B1528]">Our Core Values</h2>
@@ -620,7 +622,7 @@ export default function AboutPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {values.map((v, i) => (
-                <div key={i} className="rounded-xl border border-slate-200 bg-white p-6 space-y-2">
+                <div key={i} className="rounded-2xl border border-slate-200/80 bg-white p-6 space-y-2 ei-card-interactive">
                   <h3 className="font-display text-base font-bold text-[#0B1528] flex items-center gap-2">
                     <span className="h-2 w-2 rounded-full bg-[#F59E0B]" />
                     <span>{v.title}</span>
@@ -629,12 +631,12 @@ export default function AboutPage() {
                 </div>
               ))}
             </div>
-          </div>
+          </ScrollReveal>
         </section>
 
         {/* 06. Technology Domains with Technology Domains Image */}
         <section className="py-16 sm:py-20 border-b border-slate-200 bg-white">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
+          <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
             <div className="text-center max-w-2xl mx-auto space-y-3">
               <span className="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">Engineering Disciplines</span>
               <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#0B1528]">Our Technology Domains</h2>
@@ -654,19 +656,20 @@ export default function AboutPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
               {domains.map((d, i) => (
-                <div key={i} className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 space-y-1.5">
+                <div key={i} className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 space-y-1.5 ei-card-interactive">
                   <p className="text-xs font-mono text-[#F59E0B] font-semibold">{String(i + 1).padStart(2, '0')}</p>
                   <h4 className="text-sm font-bold text-[#0B1528] leading-tight">{d.title}</h4>
                   <p className="text-xs text-slate-600 leading-relaxed">{d.desc}</p>
                 </div>
               ))}
             </div>
-          </div>
+          </ScrollReveal>
         </section>
 
         {/* 07. The Approach Process with Our Approach Image */}
-        <section className="py-16 sm:py-20 border-b border-slate-200 bg-[#172D4D] text-white">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10 text-center">
+        <section className="relative overflow-hidden py-16 sm:py-20 border-y border-white/10 bg-[#0B1528] text-white">
+          <HeroBlueprintGrid variant="dark" className="opacity-40" />
+          <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10 text-center relative z-10">
             <div className="space-y-3 max-w-2xl mx-auto">
               <span className="text-xs font-mono uppercase tracking-widest text-[#F59E0B]">Engineering Methodology</span>
               <h2 className="font-display text-3xl sm:text-4xl font-bold">The Continuous Innovation Cycle</h2>
@@ -694,12 +697,12 @@ export default function AboutPage() {
                 </div>
               ))}
             </div>
-          </div>
+          </ScrollReveal>
         </section>
 
         {/* 08. Be Part of EI House CTA with Join EI House Image */}
         <section className="py-16 sm:py-20 bg-white">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="rounded-3xl border border-slate-200 bg-gradient-to-r from-slate-50 to-white p-8 sm:p-12 space-y-8">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                 <div className="lg:col-span-7 space-y-3">
@@ -725,7 +728,7 @@ export default function AboutPage() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
+                <div className="rounded-2xl border border-slate-200/80 bg-white p-5 space-y-3 ei-card-interactive">
                   <p className="font-bold text-[#0B1528] text-sm">Students & Beginners</p>
                   <p className="text-xs text-slate-600">Join 45-day practical batches, learn electronics and build real hardware.</p>
                   <Button asChild size="sm" variant="outline" className="w-full text-xs">
@@ -733,7 +736,7 @@ export default function AboutPage() {
                   </Button>
                 </div>
 
-                <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
+                <div className="rounded-2xl border border-slate-200/80 bg-white p-5 space-y-3 ei-card-interactive">
                   <p className="font-bold text-[#0B1528] text-sm">Engineers & Authors</p>
                   <p className="text-xs text-slate-600">Publish articles, share schematics, and earn recognition in our community.</p>
                   <Button asChild size="sm" variant="outline" className="w-full text-xs">
@@ -741,7 +744,7 @@ export default function AboutPage() {
                   </Button>
                 </div>
 
-                <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
+                <div className="rounded-2xl border border-slate-200/80 bg-white p-5 space-y-3 ei-card-interactive">
                   <p className="font-bold text-[#0B1528] text-sm">Colleges & Schools</p>
                   <p className="text-xs text-slate-600">Set up an official Robotics & STEM Innovation Center with equipment and curriculum.</p>
                   <Button asChild size="sm" variant="outline" className="w-full text-xs">
@@ -749,7 +752,7 @@ export default function AboutPage() {
                   </Button>
                 </div>
 
-                <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
+                <div className="rounded-2xl border border-slate-200/80 bg-white p-5 space-y-3 ei-card-interactive">
                   <p className="font-bold text-[#0B1528] text-sm">Businesses & Clients</p>
                   <p className="text-xs text-slate-600">Get PCB design, 3D printing, and rapid hardware development prototypes.</p>
                   <Button asChild size="sm" variant="outline" className="w-full text-xs">
@@ -767,7 +770,7 @@ export default function AboutPage() {
                 </p>
               </div>
             </div>
-          </div>
+          </ScrollReveal>
         </section>
       </main>
 

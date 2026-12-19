@@ -60,6 +60,8 @@ export default async function ArticlesPage() {
               Curated engineering articles, hardware deep dives, and component analyses reviewed by the EIHOUSE INDIA editorial board.
             </p>
           </div>
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[#070D18]/45 to-transparent" />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#F59E0B]/40 to-transparent" />
         </section>
 
         <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">

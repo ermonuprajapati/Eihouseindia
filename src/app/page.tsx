@@ -26,6 +26,7 @@ import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { ArticleCard } from '@/components/articles/ArticleCard';
 import { Button } from '@/components/ui/button';
+import { ScrollReveal } from '@/components/ui/ScrollReveal';
 import { SITE_CONFIG } from '@/config/site';
 import { getPublishedPosts } from '@/modules/posts/public-queries';
 import {
@@ -298,7 +299,7 @@ export default async function HomePage() {
 
         {/* 02. Explore EI House — The Eight Pillars Grid */}
         <section className="py-16 sm:py-20 border-b border-slate-200 bg-white ei-grid-surface">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
+          <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
             <div className="text-center max-w-2xl mx-auto space-y-3">
               <span className="text-xs font-bold uppercase tracking-wider text-[#B45309]">
                 Core Ecosystem
@@ -480,12 +481,12 @@ export default async function HomePage() {
                 </Link>
               </div>
             </div>
-          </div>
+          </ScrollReveal>
         </section>
 
         {/* 03. Recommended Engineering Software & Tools (Top 12 Featured Directory) */}
         <section className="py-16 sm:py-20 border-b border-slate-200 bg-gradient-to-b from-white via-slate-50/60 to-white">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
+          <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
               <div className="max-w-3xl space-y-2">
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#F59E0B]/15 text-[#B45309] border border-[#F59E0B]/30">
@@ -669,12 +670,12 @@ export default async function HomePage() {
                 </Link>
               </div>
             </div>
-          </div>
+          </ScrollReveal>
         </section>
 
         {/* 03. Featured Courses Preview */}
         <section className="py-16 sm:py-20 border-b border-slate-200 bg-slate-50 ei-grid-surface">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
+          <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <span className="text-xs font-bold uppercase tracking-wider text-[#B45309]">
@@ -744,12 +745,12 @@ export default async function HomePage() {
                 </Link>
               </div>
             </div>
-          </div>
+          </ScrollReveal>
         </section>
 
         {/* 04. Technical Blog & Latest Publications (Real Firestore Data) */}
         <section className="py-16 sm:py-20 border-b border-slate-200 bg-white">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
+          <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <span className="text-xs font-bold uppercase tracking-wider text-[#B45309]">
@@ -793,13 +794,13 @@ export default async function HomePage() {
                 </Button>
               </div>
             )}
-          </div>
+          </ScrollReveal>
         </section>
 
         {/* 05. College Labs & Franchise Banner */}
         <section className="relative overflow-hidden py-16 sm:py-20 bg-[#0B1528] text-white border-y border-white/10">
           <HeroBlueprintGrid variant="dark" className="opacity-40" />
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
+          <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
               <div className="lg:col-span-8 space-y-4">
                 <span className="text-xs font-mono uppercase tracking-widest text-[#F59E0B]">
@@ -839,7 +840,7 @@ export default async function HomePage() {
                 </Button>
               </div>
             </div>
-          </div>
+          </ScrollReveal>
         </section>
 
         {/* 06. Verified Engineers & Teams Reviews */}
@@ -847,7 +848,7 @@ export default async function HomePage() {
 
         {/* 07. Newsletter & Community Signup */}
         <section className="py-16 sm:py-20 border-b border-slate-200 bg-white">
-          <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center space-y-6">
+          <ScrollReveal className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center space-y-6">
             <span className="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">
               Stay Connected
             </span>
@@ -861,7 +862,7 @@ export default async function HomePage() {
             <div className="max-w-md mx-auto pt-2">
               <NewsletterForm />
             </div>
-          </div>
+          </ScrollReveal>
         </section>
       </main>
 

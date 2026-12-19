@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { buildPageSocialMetadata, buildWebPageJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { HeroBlueprintGrid } from '@/components/animations/HeroBlueprintGrid';
+import { ScrollReveal } from '@/components/ui/ScrollReveal';
 
 export const metadata: Metadata = buildPageSocialMetadata({
   title: 'Engineering Projects Hub — Practical Hardware & Research',
@@ -164,7 +165,7 @@ export default function ProjectsPage() {
 
         {/* Projects Grid */}
         <section id="projects-list" className="py-16 sm:py-20 border-b border-slate-200 bg-white ei-grid-surface">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
+          <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1528]">
@@ -230,13 +231,13 @@ export default function ProjectsPage() {
                 </div>
               ))}
             </div>
-          </div>
+          </ScrollReveal>
         </section>
 
         {/* Academic Final-Year Project Support Banner */}
         <section className="relative overflow-hidden py-16 bg-[#0B1528] text-white border-y border-white/10">
           <HeroBlueprintGrid variant="dark" className="opacity-40" />
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
+          <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
               <div className="lg:col-span-8 space-y-3">
                 <span className="text-xs font-mono uppercase tracking-widest text-[#F59E0B]">
@@ -261,7 +262,7 @@ export default function ProjectsPage() {
                 </Button>
               </div>
             </div>
-          </div>
+          </ScrollReveal>
         </section>
       </main>
 

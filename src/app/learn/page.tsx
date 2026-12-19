@@ -20,6 +20,8 @@ import { Button } from '@/components/ui/button';
 import { buildCourseListJsonLd, buildPageSocialMetadata, buildWebPageJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { FullBleedHero } from '@/components/ui/FullBleedHero';
+import { ScrollReveal } from '@/components/ui/ScrollReveal';
+import { HeroBlueprintGrid } from '@/components/animations/HeroBlueprintGrid';
 import { getPublicWebinarConfig } from '@/modules/webinar/webinar-server';
 
 const WebinarFormSection = dynamic(
@@ -177,7 +179,7 @@ export default async function LearnPage() {
 
         {/* The 45-Day Training Model Features */}
         <section className="py-12 border-b border-slate-200 bg-slate-50 ei-grid-surface">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="flex items-start gap-4 p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs ei-card-interactive">
                 <div className="h-10 w-10 rounded-lg bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D] shrink-0">
@@ -216,12 +218,12 @@ export default async function LearnPage() {
                 </div>
               </div>
             </div>
-          </div>
+          </ScrollReveal>
         </section>
 
         {/* Courses Listing */}
         <section id="courses" className="py-16 sm:py-20 border-b border-slate-200 bg-white">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
+          <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
             <div className="text-center max-w-2xl mx-auto space-y-3">
               <span className="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">
                 Curriculum
@@ -306,7 +308,7 @@ export default async function LearnPage() {
                 );
               })}
             </div>
-          </div>
+          </ScrollReveal>
         </section>
 
         {/* Universal Digital Credential Verification */}
@@ -315,8 +317,9 @@ export default async function LearnPage() {
         </Suspense>
 
         {/* Enrollment & Inquiries CTA */}
-        <section className="py-16 sm:py-20 bg-slate-900 text-white">
-          <div className="mx-auto max-w-4xl px-4 text-center space-y-6">
+        <section className="relative overflow-hidden py-16 sm:py-20 bg-[#0B1528] text-white border-y border-white/10">
+          <HeroBlueprintGrid variant="dark" className="opacity-40" />
+          <ScrollReveal className="mx-auto max-w-4xl px-4 text-center space-y-6 relative z-10">
             <span className="text-xs font-mono uppercase tracking-widest text-[#F59E0B]">
               Ready to level up your engineering skills?
             </span>
@@ -328,7 +331,7 @@ export default async function LearnPage() {
               Speak with our training coordinator to review syllabus details and hardware kit options.
             </p>
             <div className="pt-2 flex flex-wrap justify-center gap-4">
-              <Button asChild size="lg" className="bg-[#F59E0B] hover:bg-[#D97706] text-[#0B1528] font-bold">
+              <Button asChild size="lg" className="bg-[#F59E0B] hover:bg-[#D97706] text-[#0B1528] font-bold ei-btn-glow">
                 <Link href="/contact?subject=Institutional%20Batch%20Training%20Proposal">
                   <span>Institutional Batch &amp; Training Inquiry</span>
                   <Send className="h-4 w-4 ml-1.5" />
@@ -338,7 +341,7 @@ export default async function LearnPage() {
                 <Link href="/about">Learn About EI House</Link>
               </Button>
             </div>
-          </div>
+          </ScrollReveal>
         </section>
       </main>
 

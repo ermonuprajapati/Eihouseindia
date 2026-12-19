@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { FullBleedHero } from '@/components/ui/FullBleedHero';
+import { ScrollReveal } from '@/components/ui/ScrollReveal';
+import { HeroBlueprintGrid } from '@/components/animations/HeroBlueprintGrid';
 import {
   Building2,
   GraduationCap,
@@ -252,7 +254,7 @@ export default function PartnershipsPage() {
 
         {/* 03. Partnership Models (3 Tiered Packages) */}
         <section id="models" className="py-16 sm:py-20 border-b border-slate-200 bg-white">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
+          <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
             <div className="text-center max-w-3xl mx-auto space-y-3">
               <span className="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">
                 Institutional Collaboration Paths
@@ -351,12 +353,12 @@ export default function PartnershipsPage() {
                 );
               })}
             </div>
-          </div>
+          </ScrollReveal>
         </section>
 
         {/* 04. Turnkey 4-Step Deployment Roadmap */}
-        <section className="py-16 sm:py-20 border-b border-slate-200 bg-[#FAFBFD]">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
+        <section className="py-16 sm:py-20 border-b border-slate-200 bg-[#FAFBFD] ei-grid-surface">
+          <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
             <div className="text-center max-w-3xl mx-auto space-y-3">
               <span className="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">
                 Seamless Execution
@@ -375,7 +377,7 @@ export default function PartnershipsPage() {
                 return (
                   <div
                     key={idx}
-                    className="p-6 rounded-2xl border border-slate-200 bg-white space-y-4 hover:border-blue-400 hover:shadow-md transition-all relative overflow-hidden"
+                    className="p-6 rounded-2xl border border-slate-200/80 bg-white space-y-4 ei-card-interactive relative overflow-hidden"
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-display text-3xl font-extrabold text-slate-200">{step.step}</span>
@@ -391,12 +393,12 @@ export default function PartnershipsPage() {
                 );
               })}
             </div>
-          </div>
+          </ScrollReveal>
         </section>
 
         {/* 05. Standard Lab Workstation Equipment Inventory */}
         <section id="workstations" className="py-16 sm:py-20 border-b border-slate-200 bg-white">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
+          <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div className="space-y-2">
                 <span className="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">
@@ -420,7 +422,7 @@ export default function PartnershipsPage() {
                 return (
                   <div
                     key={idx}
-                    className="p-6 rounded-2xl border border-slate-200 bg-[#FAFBFD] space-y-3 hover:border-slate-300 transition-all"
+                    className="p-6 rounded-2xl border border-slate-200/80 bg-[#FAFBFD] space-y-3 ei-card-interactive"
                   >
                     <div className="flex items-center gap-3">
                       <div className="h-10 w-10 rounded-xl bg-[#172D4D] text-white flex items-center justify-center shrink-0 shadow-xs">
@@ -433,12 +435,12 @@ export default function PartnershipsPage() {
                 );
               })}
             </div>
-          </div>
+          </ScrollReveal>
         </section>
 
         {/* 06. Institutional FAQ Accordion */}
         <section className="py-16 sm:py-20 border-b border-slate-200 bg-[#FAFBFD]">
-          <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 space-y-10">
+          <ScrollReveal className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 space-y-10">
             <div className="text-center space-y-3">
               <span className="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">
                 Frequently Asked Questions
@@ -453,7 +455,7 @@ export default function PartnershipsPage() {
 
             <div className="space-y-4">
               {faqs.map((f, idx) => (
-                <div key={idx} className="p-6 rounded-2xl border border-slate-200 bg-white space-y-2 shadow-2xs">
+                <div key={idx} className="p-6 rounded-2xl border border-slate-200/80 bg-white space-y-2 shadow-2xs ei-card-interactive">
                   <h4 className="text-base font-bold text-[#0B1528] flex items-center gap-2">
                     <HelpCircle className="h-4 w-4 text-[#F59E0B] shrink-0" />
                     <span>{f.q}</span>
@@ -462,12 +464,13 @@ export default function PartnershipsPage() {
                 </div>
               ))}
             </div>
-          </div>
+          </ScrollReveal>
         </section>
 
         {/* 07. Executive Consultation Scheduling Banner */}
-        <section className="py-16 sm:py-20 bg-gradient-to-br from-[#172D4D] via-[#0B1528] to-[#172D4D] text-white">
-          <div className="mx-auto max-w-4xl px-4 text-center space-y-6">
+        <section className="relative overflow-hidden py-16 sm:py-20 bg-[#0B1528] text-white border-y border-white/10">
+          <HeroBlueprintGrid variant="dark" className="opacity-40" />
+          <ScrollReveal className="mx-auto max-w-4xl px-4 text-center space-y-6 relative z-10">
             <span className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-[#F59E0B] bg-white/10 px-3.5 py-1 rounded-full">
               <Award className="h-3.5 w-3.5" />
               Direct Leadership Engagement
@@ -480,7 +483,7 @@ export default function PartnershipsPage() {
               syllabus mapping, and budgetary breakdowns for academic council &amp; management approval.
             </p>
             <div className="pt-2 flex flex-wrap justify-center gap-4">
-              <Button asChild size="lg" className="bg-[#F59E0B] hover:bg-[#D97706] text-[#0B1528] font-bold shadow-lg">
+              <Button asChild size="lg" className="bg-[#F59E0B] hover:bg-[#D97706] text-[#0B1528] font-bold shadow-lg ei-btn-glow">
                 <Link href="/contact?subject=Institutional%20Director%20Meeting">
                   <span>Schedule Lab Consultation</span>
                   <Send className="h-4 w-4 ml-1.5" />
@@ -490,7 +493,7 @@ export default function PartnershipsPage() {
                 <Link href="/about">About EI House Leadership →</Link>
               </Button>
             </div>
-          </div>
+          </ScrollReveal>
         </section>
       </main>
 

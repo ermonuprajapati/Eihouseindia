@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { Cpu } from 'lucide-react';
 
@@ -46,6 +46,10 @@ export function ArticleCoverMedia({
 }) {
   const [failed, setFailed] = useState(false);
   const resolvedSrc = src && src.trim().length > 0 ? src : DEFAULT_FALLBACK_IMAGES[0];
+
+  useEffect(() => {
+    setFailed(false);
+  }, [resolvedSrc]);
 
   if (failed) {
     return (

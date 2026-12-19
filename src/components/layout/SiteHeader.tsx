@@ -274,6 +274,7 @@ export function SiteHeader() {
   const [mobileToolsOpen, setMobileToolsOpen] = useState(false);
   const [mobileEcosystemOpen, setMobileEcosystemOpen] = useState(false);
   const [activeMenu, setActiveMenu] = useState<'tools' | 'ecosystem' | null>(null);
+  const [isScrolled, setIsScrolled] = useState(false);
 
   const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const headerRef = useRef<HTMLElement | null>(null);
@@ -360,12 +361,26 @@ export function SiteHeader() {
     };
   }, []);
 
+  // Track vertical scroll for subtle sticky header depth elevation
+  useEffect(() => {
+    const onScroll = () => {
+      setIsScrolled(window.scrollY > 12);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   return (
     <>
       {/* BULLETPROOF FIXED TOP HEADER (Exact 64px height, z-50, solid white contrast) */}
       <header
         ref={headerRef}
-        className="fixed top-0 left-0 right-0 z-50 h-16 w-full border-b border-slate-200/80 bg-white/85 backdrop-blur-xl shadow-[0_1px_0_rgba(11,21,40,0.04)] transition-colors"
+        className={`fixed top-0 left-0 right-0 z-50 h-16 w-full border-b backdrop-blur-xl transition-all duration-200 ${
+          isScrolled
+            ? 'border-slate-200/95 bg-white/95 shadow-[0_8px_28px_-14px_rgba(11,21,40,0.14)]'
+            : 'border-slate-200/80 bg-white/85 shadow-[0_1px_0_rgba(11,21,40,0.04)]'
+        }`}
       >
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           {/* Zone 1: Brand Wordmark with Logo */}
@@ -699,6 +714,7 @@ export function SiteHeader() {
               onClick={() => setMobileOpen((prev) => !prev)}
               className="xl:hidden inline-flex h-9 w-9 min-h-[36px] min-w-[36px] items-center justify-center rounded-lg text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
               aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileOpen}
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -708,8 +724,18 @@ export function SiteHeader() {
 
       {/* SLIDE-OVER DRAWER FOR ALL SCREENS < 1280px (Full-height, z-[60], zero-overlap guarantee) */}
       {mobileOpen && (
-        <div className="xl:hidden fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="fixed inset-y-0 right-0 w-full max-w-sm sm:max-w-md bg-white h-[100dvh] shadow-2xl flex flex-col border-l border-slate-200 animate-in slide-in-from-right duration-200">
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setMobileOpen(false);
+          }}
+          className="xl:hidden fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150"
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile navigation"
+            className="fixed inset-y-0 right-0 w-full max-w-sm sm:max-w-md bg-white h-[100dvh] shadow-2xl flex flex-col border-l border-slate-200 animate-in slide-in-from-right duration-200"
+          >
             {/* Drawer Header with Clean Logo & Close Button */}
             <div className="h-16 flex items-center justify-between px-5 border-b border-slate-200 shrink-0 bg-white">
               <Link

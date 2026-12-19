@@ -16,6 +16,7 @@ import { JsonLd } from '@/components/seo/JsonLd';
 import { buildContactPageJsonLd, buildOrganizationJsonLd, buildPageSocialMetadata } from '@/lib/seo';
 import { SITE_CONFIG } from '@/config/site';
 import { ContactRadarAnimation } from '@/components/animations/ContactRadarAnimation';
+import { ScrollReveal } from '@/components/ui/ScrollReveal';
 
 const ContactForm = dynamic(
   () => import('@/components/contact/ContactForm').then((m) => m.ContactForm),
@@ -69,16 +70,18 @@ export default function ContactPage() {
               </p>
             </div>
           </div>
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[#070D18]/45 to-transparent" />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#F59E0B]/40 to-transparent" />
         </section>
 
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 space-y-12">
+        <ScrollReveal className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 space-y-12">
 
           {/* 2-Column Content Layout */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             {/* Left Column: Leadership, Legal Entity & Channels */}
             <div className="lg:col-span-5 space-y-6">
               {/* Central Inquiries & Support Desk Card */}
-              <div id="inquiries-desk" className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 shadow-sm space-y-5 relative overflow-hidden">
+              <div id="inquiries-desk" className="rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-7 shadow-sm space-y-5 relative overflow-hidden ei-card-interactive">
                 <div className="flex items-center gap-4">
                   <div className="relative shrink-0 overflow-hidden rounded-xl border border-blue-500/30 shadow-md bg-[#172D4D] text-white h-14 w-14 flex items-center justify-center">
                     <Building2 className="h-7 w-7 text-[#60A5FA]" />
@@ -133,7 +136,7 @@ export default function ContactPage() {
               </div>
 
               {/* Legal Entity & Registration Card */}
-              <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
+              <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm space-y-4 ei-card-interactive">
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0B1528]">
                   <Building2 className="h-4 w-4 text-[#172D4D]" />
                   <span>Legal Entity &amp; Registration</span>
@@ -175,7 +178,7 @@ export default function ContactPage() {
               </div>
 
               {/* Working Hours & Channels */}
-              <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
+              <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm space-y-4 ei-card-interactive">
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0B1528]">
                   <Clock className="h-4 w-4 text-[#F59E0B]" />
                   <span>Support Hours &amp; Operations</span>
@@ -219,7 +222,7 @@ export default function ContactPage() {
 
             {/* Right Column: Interactive Inquiry Form */}
             <div className="lg:col-span-7 space-y-6">
-              <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm space-y-5">
+              <div className="rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-sm space-y-5">
                 <div className="space-y-1.5 border-b border-slate-100 pb-4">
                   <h2 className="font-display text-2xl font-bold text-[#0B1528]">
                     Send an Official Inquiry
@@ -256,7 +259,7 @@ export default function ContactPage() {
               </div>
             </div>
           </div>
-        </div>
+        </ScrollReveal>
       </main>
 
       <SiteFooter />

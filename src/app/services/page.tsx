@@ -15,6 +15,7 @@ import {
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { Button } from '@/components/ui/button';
+import { ScrollReveal } from '@/components/ui/ScrollReveal';
 import { buildPageSocialMetadata, buildWebPageJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { HeroBlueprintGrid } from '@/components/animations/HeroBlueprintGrid';
@@ -132,7 +133,7 @@ export default function ServicesPage() {
 
         {/* Services Listing */}
         <section id="services-list" className="py-16 sm:py-20 border-b border-slate-200 bg-white ei-grid-surface">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
+          <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
             <div className="text-center max-w-2xl mx-auto space-y-3">
               <span className="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">
                 Core Competencies
@@ -196,13 +197,13 @@ export default function ServicesPage() {
                 );
               })}
             </div>
-          </div>
+          </ScrollReveal>
         </section>
 
         {/* Workflow & Guarantee */}
         <section className="relative overflow-hidden py-16 bg-[#0B1528] text-white border-y border-white/10">
           <HeroBlueprintGrid variant="dark" className="opacity-40" />
-          <div className="mx-auto max-w-5xl px-4 text-center space-y-8 relative z-10">
+          <ScrollReveal className="mx-auto max-w-5xl px-4 text-center space-y-8 relative z-10">
             <div className="space-y-3">
               <span className="text-xs font-mono uppercase tracking-widest text-[#F59E0B]">
                 How We Deliver
@@ -246,7 +247,7 @@ export default function ServicesPage() {
                 </Link>
               </Button>
             </div>
-          </div>
+          </ScrollReveal>
         </section>
       </main>
 
