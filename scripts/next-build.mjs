@@ -1,6 +1,9 @@
 import fs from 'node:fs';
 import { spawnSync } from 'node:child_process';
+import { createRequire } from 'node:module';
 import path from 'node:path';
+
+const require = createRequire(import.meta.url);
 
 /**
  * Guard against Next.js 15.5.x `@next/font/google` loader crash when Google Fonts
@@ -8,20 +11,25 @@ import path from 'node:path';
  * `TypeError: Cannot read properties of null (reading '1')` at `google/loader.js:122:78`.
  */
 function ensureSafeGoogleFontLoader() {
-  const loaderPath = path.resolve(
+  let loaderPath = path.resolve(
     process.cwd(),
     'node_modules/next/dist/compiled/@next/font/dist/google/loader.js'
   );
+  try {
+    loaderPath = require.resolve('next/dist/compiled/@next/font/dist/google/loader.js');
+  } catch {
+    // Fallback to CWD-relative path above
+  }
   if (!fs.existsSync(loaderPath)) return;
 
   const source = fs.readFileSync(loaderPath, 'utf8');
   const unguardedPattern =
-    /const\s+ext\s*=\s*\/\\\.\(woff\|woff2\|eot\|ttf\|otf\)\/\.exec\(([A-Za-z_$][A-Za-z0-9_$]*)\)\[1\];/;
+    /const\s+ext\s*=\s*\/\\\.\(woff\|woff2\|eot\|ttf\|otf\)\$?\/[a-z]*\.exec\(([A-Za-z_$][A-Za-z0-9_$]*)\)\[1\];?/;
   if (!unguardedPattern.test(source)) return;
 
   const patched = source.replace(
     unguardedPattern,
-    "const extMatch = /\\.(woff|woff2|eot|ttf|otf)/.exec($1);\n            const ext = extMatch ? extMatch[1] : 'woff2';"
+    "const extMatch = /\\.(woff|woff2|eot|ttf|otf)(?:$|[?#])/.exec($1);\n            const ext = extMatch ? extMatch[1] : 'woff2';"
   );
   fs.writeFileSync(loaderPath, patched, 'utf8');
   console.log('[next-build] Applied null-safe Google Font extension guard in @next/font loader.');
