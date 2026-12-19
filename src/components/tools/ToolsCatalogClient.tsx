@@ -204,15 +204,17 @@ export function ToolsCatalogClient({ initialTools }: ToolsCatalogClientProps) {
                 </p>
 
                 {/* Instant Search Bar */}
-                <div className="relative max-w-lg pt-2">
-                  <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                  <Input
-                    type="search"
-                    placeholder="Search software (e.g. KiCad, Fusion, FreeCAD, EI House Lab, Ansys, Docker)..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="h-11 bg-white/10 border-white/20 text-white placeholder:text-slate-400 pl-10 pr-4 text-sm focus:bg-white focus:text-[#0B1528] transition-colors"
-                  />
+                <div className="max-w-lg pt-2">
+                  <div className="relative">
+                    <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                    <Input
+                      type="search"
+                      placeholder="Search software (e.g. KiCad, Fusion, FreeCAD, EI House Lab, Ansys, Docker)..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className="h-11 bg-white/10 border-white/20 text-white placeholder:text-slate-400 pl-10 pr-4 text-sm focus:bg-white focus:text-[#0B1528] transition-colors"
+                    />
+                  </div>
                 </div>
 
                 {/* Quick Directory Metrics */}
@@ -236,13 +238,14 @@ export function ToolsCatalogClient({ initialTools }: ToolsCatalogClientProps) {
               <div className="lg:col-span-5">
                 <HeroVisualFrame
                   theme="dark"
+                  aspectClass="aspect-[16/10]"
                   src="/images/heroes/tools-workstation-hero.webp"
                   alt="EI House CAD EDA Workstation Multi-Layer PCB Layout and Oscilloscope Waveforms"
                   width={1280}
                   height={800}
                   sizes="(max-width: 1024px) 100vw, 42vw"
                 >
-                  <div className="pt-3.5 px-1.5 space-y-3">
+                  <div className="space-y-3">
                     <div className="flex items-center justify-between text-xs font-mono text-[#F59E0B]">
                       <span>EI-HOUSE // DIRECTORY</span>
                       <span className="bg-[#F59E0B]/20 px-2 py-0.5 rounded border border-[#F59E0B]/40 text-amber-200">

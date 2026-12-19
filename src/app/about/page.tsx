@@ -154,13 +154,15 @@ export default function AboutPage() {
               <div className="lg:col-span-6">
                 <HeroVisualFrame
                   theme="light"
+                  aspectClass="aspect-[4/3]"
+                  footerClassName="bg-[#172D4D]"
                   src="/images/heroes/about-studio-hero.webp"
                   alt="Engineering Innovation House R&D Studio and Hardware Prototyping Workbench"
                   width={1280}
                   height={800}
                   sizes="(max-width: 1024px) 100vw, 48vw"
                 >
-                  <div className="mt-2.5 rounded-2xl p-3.5 bg-[#172D4D] text-white flex items-center justify-between text-xs">
+                  <div className="flex items-center justify-between text-xs">
                     <span className="font-medium text-[#F59E0B]">Engineering Innovation House</span>
                     <span className="text-slate-300">Where Ideas Become Things.</span>
                   </div>

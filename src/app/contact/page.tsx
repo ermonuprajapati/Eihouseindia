@@ -52,7 +52,7 @@ export default function ContactPage() {
       <main className="flex-1 py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
           {/* Header Banner with Radar Telemetry Animation */}
-          <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-8 sm:p-10 shadow-xs space-y-4">
+          <div className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-gradient-to-b from-white via-slate-50/40 to-white p-8 sm:p-10 shadow-[0_16px_40px_rgba(15,23,42,0.06)] ring-1 ring-slate-900/5 space-y-4">
             <ContactRadarAnimation />
             <div className="relative z-10 max-w-3xl space-y-4">
               <div className="inline-flex items-center gap-2 rounded-full bg-[#172D4D]/10 px-3.5 py-1 text-xs font-semibold text-[#172D4D]">

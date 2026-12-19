@@ -143,6 +143,7 @@ export default function ProjectsPage() {
               <div className="lg:col-span-6">
                 <HeroVisualFrame
                   theme="light"
+                  aspectClass="aspect-[4/3]"
                   src="/images/heroes/projects-prototypes-hero.webp"
                   alt="EI House Microcontroller Sensor Nodes and Robotics Hardware Prototypes on Engineering Workbench"
                   width={1280}

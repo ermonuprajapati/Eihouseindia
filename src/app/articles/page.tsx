@@ -50,7 +50,7 @@ export default async function ArticlesPage() {
       />
       <SiteHeader />
       <main className="flex-1 mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-[#172D4D] to-slate-900 p-8 sm:p-10 text-white mb-8 shadow-md">
+        <div className="relative overflow-hidden rounded-3xl border border-slate-800/80 bg-gradient-to-br from-[#0B1528] via-[#172D4D] to-[#0B1528] p-8 sm:p-10 text-white mb-8 shadow-[0_20px_50px_rgba(11,21,40,0.18)] ring-1 ring-white/10">
           <BlogWaveformAnimation />
           <div className="relative z-10 space-y-2">
             <h1 className="font-display text-3xl sm:text-4xl font-bold">

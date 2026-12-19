@@ -104,15 +104,17 @@ export function LibraryCatalogClient({ initialItems }: LibraryCatalogClientProps
                 </p>
 
                 {/* Search Bar */}
-                <div className="relative max-w-lg pt-2">
-                  <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                  <Input
-                    type="search"
-                    placeholder="Search datasheets, pinouts, KiCad, ESP32, FreeRTOS, NEMA..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="h-11 bg-white/10 border-white/20 text-white placeholder:text-slate-400 pl-10 pr-4 text-sm focus:bg-white focus:text-[#0B1528] transition-colors"
-                  />
+                <div className="max-w-lg pt-2">
+                  <div className="relative">
+                    <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                    <Input
+                      type="search"
+                      placeholder="Search datasheets, pinouts, KiCad, ESP32, FreeRTOS, NEMA..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className="h-11 bg-white/10 border-white/20 text-white placeholder:text-slate-400 pl-10 pr-4 text-sm focus:bg-white focus:text-[#0B1528] transition-colors"
+                    />
+                  </div>
                 </div>
               </div>
 
@@ -120,13 +122,14 @@ export function LibraryCatalogClient({ initialItems }: LibraryCatalogClientProps
               <div className="lg:col-span-5">
                 <HeroVisualFrame
                   theme="dark"
+                  aspectClass="aspect-[16/10]"
                   src="/images/heroes/library-archive-hero.webp"
                   alt="EI House Engineering Library Schematics Blueprints and Technical Documentation Archive"
                   width={1280}
                   height={800}
                   sizes="(max-width: 1024px) 100vw, 42vw"
                 >
-                  <div className="pt-3.5 px-1.5 space-y-3">
+                  <div className="space-y-3">
                     <div className="flex items-center justify-between text-xs font-mono text-[#F59E0B]">
                       <span className="flex items-center gap-1.5">
                         <BookOpen className="h-3.5 w-3.5" />

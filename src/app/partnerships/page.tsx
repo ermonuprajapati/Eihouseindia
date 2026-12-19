@@ -238,6 +238,7 @@ export default function PartnershipsPage() {
               <div className="lg:col-span-6">
                 <HeroVisualFrame
                   theme="light"
+                  aspectClass="aspect-[4/3]"
                   src="/images/heroes/partnerships-lab-hero.webp"
                   alt="EI House Institutional Robotics IoT and Embedded Systems Innovation Lab"
                   width={1280}

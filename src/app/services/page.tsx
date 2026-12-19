@@ -132,6 +132,7 @@ export default function ServicesPage() {
               <div className="lg:col-span-6">
                 <HeroVisualFrame
                   theme="light"
+                  aspectClass="aspect-[4/3]"
                   src="/images/heroes/services-rnd-hero.webp"
                   alt="EI House Multi-Layer PCB Assembly Soldering Station and 3D-Printed Enclosure R&D Prototyping"
                   width={1280}

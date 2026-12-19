@@ -152,12 +152,22 @@ export default function ProductsPage() {
               <div className="lg:col-span-6">
                 <HeroVisualFrame
                   theme="light"
+                  aspectClass="aspect-[4/3]"
                   src="/images/heroes/store-hardware-hero.webp"
                   alt="EI House Store Curated Development Boards Sensor Modules Servo Actuators and Hardware Kits"
                   width={1280}
                   height={800}
                   sizes="(max-width: 1024px) 100vw, 48vw"
-                />
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="font-mono font-semibold text-[#F59E0B]">
+                      Robu · Amazon · Quartz · DigiKey · Mouser
+                    </span>
+                    <span className="rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-slate-200">
+                      Development Boards &amp; Sensors
+                    </span>
+                  </div>
+                </HeroVisualFrame>
               </div>
             </div>
           </div>

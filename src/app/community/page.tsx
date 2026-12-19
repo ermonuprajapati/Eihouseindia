@@ -269,7 +269,7 @@ export default async function CommunityPage() {
                   width={1024}
                   height={1024}
                   sizes="(max-width: 1024px) 100vw, 42vw"
-                  className="max-w-[420px] lg:ml-auto"
+                  className="max-w-[440px] lg:ml-auto"
                 />
               </div>
             </div>

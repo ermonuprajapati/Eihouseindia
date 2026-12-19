@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { HeroBlueprintGrid } from '@/components/animations/HeroBlueprintGrid';
 import { useOptionalAuth } from '@/modules/auth/auth-context';
 const DatasheetAdminModal = dynamic(
   () => import('@/components/datasheets/DatasheetAdminModal').then((m) => m.DatasheetAdminModal),
@@ -252,7 +253,8 @@ export function DatasheetsPortalClient({
     <div className="min-h-screen bg-[#F8FAFC]">
       {/* Hero & Search Header */}
       <section className="relative overflow-hidden border-b border-slate-200/80 bg-white py-12 md:py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <HeroBlueprintGrid variant="light" />
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
           {/* Breadcrumb Navigation */}
           <nav aria-label="Breadcrumb" className="mb-4">
             <ol className="flex items-center space-x-2 text-xs text-slate-500 font-medium">
