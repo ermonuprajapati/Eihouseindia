@@ -367,22 +367,22 @@ export function InteractiveHardwareStage() {
 
       {/* Bottom monospace telemetry readout strip */}
       <div className="relative z-10 border-t border-white/10 bg-[#070B14]/95 px-3.5 sm:px-4 py-3">
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-left">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-left">
           <div className="min-w-0">
             <span className="block font-mono text-[9px] tracking-widest uppercase text-slate-500">Layer</span>
-            <span className="block font-mono text-[11px] text-slate-200 truncate">{activeSpec.layer}</span>
+            <span className="block font-mono text-[10px] leading-snug text-slate-200 mt-0.5">{activeSpec.layer}</span>
           </div>
           <div className="min-w-0">
             <span className="block font-mono text-[9px] tracking-widest uppercase text-slate-500">Interface</span>
-            <span className="block font-mono text-[11px] text-sky-300 truncate">{activeSpec.interface}</span>
+            <span className="block font-mono text-[10px] leading-snug text-sky-300 mt-0.5">{activeSpec.interface}</span>
           </div>
           <div className="min-w-0">
             <span className="block font-mono text-[9px] tracking-widest uppercase text-slate-500">Architecture</span>
-            <span className="block font-mono text-[11px] text-slate-200 truncate">{activeSpec.architecture}</span>
+            <span className="block font-mono text-[10px] leading-snug text-slate-200 mt-0.5">{activeSpec.architecture}</span>
           </div>
           <div className="min-w-0">
             <span className="block font-mono text-[9px] tracking-widest uppercase text-slate-500">Status</span>
-            <span className="block font-mono text-[11px] text-[#F59E0B] truncate">{activeSpec.status}</span>
+            <span className="block font-mono text-[10px] leading-snug text-[#F59E0B] mt-0.5">{activeSpec.status}</span>
           </div>
         </div>
       </div>

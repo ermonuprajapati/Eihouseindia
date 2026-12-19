@@ -119,7 +119,7 @@ export default async function HomePage() {
 
       <main className="flex-1">
         {/* 01. Flagship Obsidian Hardware Hero */}
-        <section className="relative overflow-hidden border-b border-white/10 bg-[#05080F] text-white py-10 sm:py-14 lg:py-16">
+        <section className="relative overflow-hidden border-b border-white/10 bg-[#05080F] text-white py-7 sm:py-8 lg:py-10">
           {/* Controlled studio illumination & razor-thin blueprint grid */}
           <div
             aria-hidden="true"
@@ -127,24 +127,24 @@ export default async function HomePage() {
           />
           <SiliconCircuitMatrixAnimation />
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-              <div className="lg:col-span-6 space-y-4 min-w-0">
-                <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1 text-xs font-semibold text-amber-300 border border-white/15 backdrop-blur-xs">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-9 items-center">
+              <div className="lg:col-span-6 space-y-3 min-w-0">
+                <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-amber-300 border border-white/15 backdrop-blur-xs">
                   <Sparkles className="relative h-3.5 w-3.5 text-[#F59E0B]" />
                   <span>Engineering Innovation House · India</span>
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
                 </div>
 
-                <div className="space-y-2.5">
-                  <h1 className="font-display text-[clamp(2.5rem,5.2vw,4.75rem)] font-bold tracking-[-0.04em] text-white leading-[0.98] text-balance">
+                <div className="space-y-1.5">
+                  <h1 className="font-display text-[clamp(2.25rem,4.3vw,3.9rem)] font-bold tracking-[-0.035em] text-white leading-[1.0] text-balance">
                     Where Ideas Become Things.
                   </h1>
-                  <p className="text-base sm:text-xl font-semibold text-sky-200">
+                  <p className="text-base sm:text-lg font-semibold text-sky-200">
                     Engineering Intelligence. Research-Driven Innovation. Industry-Ready Solutions.
                   </p>
                 </div>
 
-                <div className="space-y-2.5 text-sm sm:text-[15px] text-slate-300 leading-relaxed max-w-2xl">
+                <div className="space-y-2 text-xs sm:text-sm text-slate-300 leading-relaxed max-w-2xl">
                   <p>
                     Engineering Innovation House (EI House) is an integrated, multidisciplinary engineering and
                     technology enterprise advancing engineering education, research and development, virtual
@@ -162,7 +162,7 @@ export default async function HomePage() {
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-0.5">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 pt-0.5">
                   <Button asChild size="lg" className="bg-white text-[#05080F] hover:bg-slate-100 font-semibold ei-btn-glow w-full sm:w-auto">
                     <Link href="/learn" prefetch={false}>
                       <span>Explore Courses</span>
@@ -172,7 +172,7 @@ export default async function HomePage() {
                   <Button asChild variant="outline" size="lg" className="border-white/25 bg-white/5 text-white hover:bg-white/10 hover:text-white w-full sm:w-auto">
                     <Link href="/projects" prefetch={false}>Discover Projects</Link>
                   </Button>
-                  <div className="flex items-center gap-2 w-full sm:w-auto pt-1 sm:pt-0">
+                  <div className="flex items-center gap-1.5 w-full sm:w-auto pt-1 sm:pt-0">
                     <Button asChild variant="ghost" size="sm" className="text-slate-200 hover:text-white hover:bg-white/10 flex-1 sm:flex-initial">
                       <Link href="/tools" prefetch={false}>Tools →</Link>
                     </Button>
@@ -183,7 +183,7 @@ export default async function HomePage() {
                 </div>
 
                 {/* Quick Search Command Bar */}
-                <div className="pt-1.5 max-w-lg">
+                <div className="pt-1 max-w-lg">
                   <form
                     action="/search"
                     method="GET"
@@ -285,13 +285,15 @@ export default async function HomePage() {
                     Structured 45-day practical training programs, hands-on offline laboratory sessions, and verified certifications in Embedded Systems, IoT, Robotics, and PCB Design.
                   </p>
                 </div>
-                <Link href="/learn" prefetch={false} className="relative z-10 mt-6 inline-flex items-center text-xs font-bold text-[#F59E0B] hover:text-amber-300 py-1.5">
-                  <span>Browse Programs</span>
-                  <ArrowRight className="h-3.5 w-3.5 ml-1.5 transition-transform duration-200 group-hover:translate-x-1" />
-                </Link>
+                <div className="relative z-10 mt-6 pt-3.5 border-t border-white/10">
+                  <Link href="/learn" prefetch={false} className="inline-flex items-center text-xs font-bold text-[#F59E0B] hover:text-amber-300 py-1">
+                    <span>Browse Programs</span>
+                    <ArrowRight className="h-3.5 w-3.5 ml-1.5 transition-transform duration-200 group-hover:translate-x-1" />
+                  </Link>
+                </div>
               </div>
 
-              <div className="lg:col-span-6 relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-7 sm:p-8 ei-card-interactive flex flex-col justify-between shadow-xs ring-1 ring-slate-900/5 group">
+              <div className="lg:col-span-6 relative overflow-hidden rounded-2xl border border-slate-200 hover:border-[#1D4ED8]/40 bg-white p-7 sm:p-8 ei-card-interactive flex flex-col justify-between shadow-[0_2px_12px_-4px_rgba(11,21,40,0.06)] ring-1 ring-slate-900/5 group">
                 <Image
                   src="/images/pcb-workbench.jpg"
                   alt=""
@@ -308,7 +310,7 @@ export default async function HomePage() {
                       <SpecIndexBadge index={2} />
                       <span className="text-xs font-bold text-[#B45309] uppercase tracking-wider">Hardware</span>
                     </div>
-                    <div className="h-10 w-10 rounded-xl bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
+                    <div className="h-10 w-10 rounded-xl bg-[#0B1528]/5 border border-[#0B1528]/10 flex items-center justify-center text-[#0B1528] group-hover:bg-[#0B1528] group-hover:text-white transition-colors">
                       <Wrench className="h-5 w-5" />
                     </div>
                   </div>
@@ -318,21 +320,23 @@ export default async function HomePage() {
                     Verified schematics, source code repositories, and complete documentation for academic final-year major projects and DIY open-source builds.
                   </p>
                 </div>
-                <Link href="/projects" prefetch={false} className="relative z-10 mt-6 inline-flex items-center text-xs font-bold text-[#172D4D] hover:text-[#1D4ED8] py-1.5">
-                  <span>Explore Projects</span>
-                  <ArrowRight className="h-3.5 w-3.5 ml-1.5 transition-transform duration-200 group-hover:translate-x-1" />
-                </Link>
+                <div className="relative z-10 mt-6 pt-3.5 border-t border-slate-100">
+                  <Link href="/projects" prefetch={false} className="inline-flex items-center text-xs font-bold text-[#0B1528] hover:text-[#1D4ED8] py-1">
+                    <span>Explore Projects</span>
+                    <ArrowRight className="h-3.5 w-3.5 ml-1.5 transition-transform duration-200 group-hover:translate-x-1" />
+                  </Link>
+                </div>
               </div>
 
               {/* Row 2: Three Resource & Commerce Bento Cards (4 + 4 + 4) */}
-              <div className="lg:col-span-4 rounded-2xl border border-slate-200/80 bg-white p-7 space-y-4 ei-card-interactive flex flex-col justify-between group">
+              <div className="lg:col-span-4 rounded-2xl border border-slate-200 hover:border-[#1D4ED8]/40 bg-white p-7 space-y-4 ei-card-interactive flex flex-col justify-between shadow-[0_2px_12px_-4px_rgba(11,21,40,0.06)] group">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <SpecIndexBadge index={3} />
                       <span className="text-xs font-bold text-[#B45309] uppercase tracking-wider">Commerce</span>
                     </div>
-                    <div className="h-10 w-10 rounded-xl bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
+                    <div className="h-10 w-10 rounded-xl bg-[#0B1528]/5 border border-[#0B1528]/10 flex items-center justify-center text-[#0B1528] group-hover:bg-[#0B1528] group-hover:text-white transition-colors">
                       <ShoppingBag className="h-5 w-5" />
                     </div>
                   </div>
@@ -342,20 +346,22 @@ export default async function HomePage() {
                     Authentic development boards, microcontroller modules, sensors, robotics kits, and high-strength 3D printing filaments bench-tested for reliability.
                   </p>
                 </div>
-                <Link href="/products" prefetch={false} className="inline-flex items-center text-xs font-bold text-[#172D4D] hover:text-[#1D4ED8] py-1.5">
-                  <span>Shop Hardware</span>
-                  <ArrowRight className="h-3.5 w-3.5 ml-1 transition-transform duration-200 group-hover:translate-x-1" />
-                </Link>
+                <div className="pt-3.5 border-t border-slate-100">
+                  <Link href="/products" prefetch={false} className="inline-flex items-center text-xs font-bold text-[#0B1528] hover:text-[#1D4ED8] py-1">
+                    <span>Shop Hardware</span>
+                    <ArrowRight className="h-3.5 w-3.5 ml-1 transition-transform duration-200 group-hover:translate-x-1" />
+                  </Link>
+                </div>
               </div>
 
-              <div className="lg:col-span-4 rounded-2xl border border-slate-200/80 bg-white p-7 space-y-4 ei-card-interactive flex flex-col justify-between group">
+              <div className="lg:col-span-4 rounded-2xl border border-slate-200 hover:border-[#1D4ED8]/40 bg-white p-7 space-y-4 ei-card-interactive flex flex-col justify-between shadow-[0_2px_12px_-4px_rgba(11,21,40,0.06)] group">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <SpecIndexBadge index={4} />
                       <span className="text-xs font-bold text-[#B45309] uppercase tracking-wider">Software</span>
                     </div>
-                    <div className="h-10 w-10 rounded-xl bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
+                    <div className="h-10 w-10 rounded-xl bg-[#0B1528]/5 border border-[#0B1528]/10 flex items-center justify-center text-[#0B1528] group-hover:bg-[#0B1528] group-hover:text-white transition-colors">
                       <Cpu className="h-5 w-5" />
                     </div>
                   </div>
@@ -365,20 +371,22 @@ export default async function HomePage() {
                     Curated directory of 35+ essential tools across Electronics, Mechanical CAD, 3D Printing, Programming, Simulation &amp; Solvers.
                   </p>
                 </div>
-                <Link href="/tools" prefetch={false} className="inline-flex items-center text-xs font-bold text-[#172D4D] hover:text-[#1D4ED8] py-1.5">
-                  <span>Explore Tools Directory</span>
-                  <ArrowRight className="h-3.5 w-3.5 ml-1 transition-transform duration-200 group-hover:translate-x-1" />
-                </Link>
+                <div className="pt-3.5 border-t border-slate-100">
+                  <Link href="/tools" prefetch={false} className="inline-flex items-center text-xs font-bold text-[#0B1528] hover:text-[#1D4ED8] py-1">
+                    <span>Explore Tools Directory</span>
+                    <ArrowRight className="h-3.5 w-3.5 ml-1 transition-transform duration-200 group-hover:translate-x-1" />
+                  </Link>
+                </div>
               </div>
 
-              <div className="lg:col-span-4 rounded-2xl border border-slate-200/80 bg-white p-7 space-y-4 ei-card-interactive flex flex-col justify-between group">
+              <div className="lg:col-span-4 rounded-2xl border border-slate-200 hover:border-[#1D4ED8]/40 bg-white p-7 space-y-4 ei-card-interactive flex flex-col justify-between shadow-[0_2px_12px_-4px_rgba(11,21,40,0.06)] group">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <SpecIndexBadge index={5} />
                       <span className="text-xs font-bold text-[#B45309] uppercase tracking-wider">Resources</span>
                     </div>
-                    <div className="h-10 w-10 rounded-xl bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
+                    <div className="h-10 w-10 rounded-xl bg-[#0B1528]/5 border border-[#0B1528]/10 flex items-center justify-center text-[#0B1528] group-hover:bg-[#0B1528] group-hover:text-white transition-colors">
                       <BookOpen className="h-5 w-5" />
                     </div>
                   </div>
@@ -388,21 +396,23 @@ export default async function HomePage() {
                     Engineering reference repository featuring microcontroller pinouts, component datasheets, and ready-to-flash code libraries.
                   </p>
                 </div>
-                <Link href="/library" prefetch={false} className="inline-flex items-center text-xs font-bold text-[#172D4D] hover:text-[#1D4ED8] py-1.5">
-                  <span>Open Engineering Library</span>
-                  <ArrowRight className="h-3.5 w-3.5 ml-1 transition-transform duration-200 group-hover:translate-x-1" />
-                </Link>
+                <div className="pt-3.5 border-t border-slate-100">
+                  <Link href="/library" prefetch={false} className="inline-flex items-center text-xs font-bold text-[#0B1528] hover:text-[#1D4ED8] py-1">
+                    <span>Open Engineering Library</span>
+                    <ArrowRight className="h-3.5 w-3.5 ml-1 transition-transform duration-200 group-hover:translate-x-1" />
+                  </Link>
+                </div>
               </div>
 
               {/* Row 3: Three Solutions, Community & Institutional Bento Cards (4 + 4 + 4) */}
-              <div className="lg:col-span-4 rounded-2xl border border-slate-200/80 bg-white p-7 space-y-4 ei-card-interactive flex flex-col justify-between group">
+              <div className="lg:col-span-4 rounded-2xl border border-slate-200 hover:border-[#1D4ED8]/40 bg-white p-7 space-y-4 ei-card-interactive flex flex-col justify-between shadow-[0_2px_12px_-4px_rgba(11,21,40,0.06)] group">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <SpecIndexBadge index={6} />
                       <span className="text-xs font-bold text-[#B45309] uppercase tracking-wider">Solutions</span>
                     </div>
-                    <div className="h-10 w-10 rounded-xl bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
+                    <div className="h-10 w-10 rounded-xl bg-[#0B1528]/5 border border-[#0B1528]/10 flex items-center justify-center text-[#0B1528] group-hover:bg-[#0B1528] group-hover:text-white transition-colors">
                       <Lightbulb className="h-5 w-5" />
                     </div>
                   </div>
@@ -412,20 +422,22 @@ export default async function HomePage() {
                     Turnkey multi-layer PCB design, embedded firmware development, functional 3D enclosures, and custom IoT hardware prototyping for businesses and innovators.
                   </p>
                 </div>
-                <Link href="/services" prefetch={false} className="inline-flex items-center text-xs font-bold text-[#172D4D] hover:text-[#1D4ED8] py-1.5">
-                  <span>Request Service Quote</span>
-                  <ArrowRight className="h-3.5 w-3.5 ml-1 transition-transform duration-200 group-hover:translate-x-1" />
-                </Link>
+                <div className="pt-3.5 border-t border-slate-100">
+                  <Link href="/services" prefetch={false} className="inline-flex items-center text-xs font-bold text-[#0B1528] hover:text-[#1D4ED8] py-1">
+                    <span>Request Service Quote</span>
+                    <ArrowRight className="h-3.5 w-3.5 ml-1 transition-transform duration-200 group-hover:translate-x-1" />
+                  </Link>
+                </div>
               </div>
 
-              <div className="lg:col-span-4 rounded-2xl border border-slate-200/80 bg-white p-7 space-y-4 ei-card-interactive flex flex-col justify-between group">
+              <div className="lg:col-span-4 rounded-2xl border border-slate-200 hover:border-[#1D4ED8]/40 bg-white p-7 space-y-4 ei-card-interactive flex flex-col justify-between shadow-[0_2px_12px_-4px_rgba(11,21,40,0.06)] group">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <SpecIndexBadge index={7} />
                       <span className="text-xs font-bold text-[#B45309] uppercase tracking-wider">Community</span>
                     </div>
-                    <div className="h-10 w-10 rounded-xl bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
+                    <div className="h-10 w-10 rounded-xl bg-[#0B1528]/5 border border-[#0B1528]/10 flex items-center justify-center text-[#0B1528] group-hover:bg-[#0B1528] group-hover:text-white transition-colors">
                       <Users className="h-5 w-5" />
                     </div>
                   </div>
@@ -435,20 +447,22 @@ export default async function HomePage() {
                     A collaborative platform to discuss bench problems, ask technical questions, review code, share project builds, and network with fellow engineers.
                   </p>
                 </div>
-                <Link href="/community" prefetch={false} className="inline-flex items-center text-xs font-bold text-[#172D4D] hover:text-[#1D4ED8] py-1.5">
-                  <span>Join Community</span>
-                  <ArrowRight className="h-3.5 w-3.5 ml-1 transition-transform duration-200 group-hover:translate-x-1" />
-                </Link>
+                <div className="pt-3.5 border-t border-slate-100">
+                  <Link href="/community" prefetch={false} className="inline-flex items-center text-xs font-bold text-[#0B1528] hover:text-[#1D4ED8] py-1">
+                    <span>Join Community</span>
+                    <ArrowRight className="h-3.5 w-3.5 ml-1 transition-transform duration-200 group-hover:translate-x-1" />
+                  </Link>
+                </div>
               </div>
 
-              <div className="lg:col-span-4 rounded-2xl border border-slate-200/80 bg-white p-7 space-y-4 ei-card-interactive flex flex-col justify-between group">
+              <div className="lg:col-span-4 rounded-2xl border border-slate-200 hover:border-[#1D4ED8]/40 bg-white p-7 space-y-4 ei-card-interactive flex flex-col justify-between shadow-[0_2px_12px_-4px_rgba(11,21,40,0.06)] group">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <SpecIndexBadge index={8} />
                       <span className="text-xs font-bold text-[#B45309] uppercase tracking-wider">Institutions</span>
                     </div>
-                    <div className="h-10 w-10 rounded-xl bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
+                    <div className="h-10 w-10 rounded-xl bg-[#0B1528]/5 border border-[#0B1528]/10 flex items-center justify-center text-[#0B1528] group-hover:bg-[#0B1528] group-hover:text-white transition-colors">
                       <Building2 className="h-5 w-5" />
                     </div>
                   </div>
@@ -458,10 +472,12 @@ export default async function HomePage() {
                     Partnering with universities, polytechnics, and schools to establish cutting-edge Robotics &amp; STEM Innovation Centers with equipment and curriculum.
                   </p>
                 </div>
-                <Link href="/partnerships" prefetch={false} className="inline-flex items-center text-xs font-bold text-[#172D4D] hover:text-[#1D4ED8] py-1.5">
-                  <span>Partner With Us</span>
-                  <ArrowRight className="h-3.5 w-3.5 ml-1 transition-transform duration-200 group-hover:translate-x-1" />
-                </Link>
+                <div className="pt-3.5 border-t border-slate-100">
+                  <Link href="/partnerships" prefetch={false} className="inline-flex items-center text-xs font-bold text-[#0B1528] hover:text-[#1D4ED8] py-1">
+                    <span>Partner With Us</span>
+                    <ArrowRight className="h-3.5 w-3.5 ml-1 transition-transform duration-200 group-hover:translate-x-1" />
+                  </Link>
+                </div>
               </div>
             </div>
           </ScrollReveal>
