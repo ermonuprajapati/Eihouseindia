@@ -36,7 +36,6 @@ import {
   getToolLogoUrl,
   getToolHeroImageUrl,
 } from '@/modules/tools/tool-service';
-import { SiliconCircuitMatrixAnimation } from '@/components/animations/SiliconCircuitMatrixAnimation';
 import { HeroBlueprintGrid } from '@/components/animations/HeroBlueprintGrid';
 import { CoreEcosystemHub } from '@/components/home/CoreEcosystemHub';
 
@@ -73,6 +72,28 @@ export const metadata: Metadata = buildPageSocialMetadata({
     'Embedded Systems, Robotics & IoT Prototyping',
   ],
 });
+
+const TECH_TICKER_ITEMS = [
+  { icon: '⚡', iconColor: 'text-amber-400', name: 'STM32 ARM Cortex' },
+  { icon: '🚀', iconColor: 'text-emerald-400', name: 'ESP32-S3 Dual-Core' },
+  { icon: '📐', iconColor: 'text-blue-400', name: 'KiCad 8 EDA Suite' },
+  { icon: '⚙️', iconColor: 'text-orange-400', name: 'Autodesk Fusion 360' },
+  { icon: '🔬', iconColor: 'text-cyan-400', name: 'EI House Lab Simulator' },
+  { icon: '🧊', iconColor: 'text-red-400', name: 'FreeCAD Parametric' },
+  { icon: '💻', iconColor: 'text-indigo-400', name: 'Visual Studio Code' },
+  { icon: '🌐', iconColor: 'text-amber-400', name: 'Cisco Packet Tracer' },
+  { icon: '📦', iconColor: 'text-sky-400', name: 'Docker & DevOps' },
+  { icon: '🖨️', iconColor: 'text-purple-400', name: 'Bambu Studio 3D' },
+  { icon: '🐍', iconColor: 'text-emerald-400', name: 'Python Automation' },
+  { icon: '📈', iconColor: 'text-rose-400', name: 'Ansys Simulation' },
+] as const;
+
+const INNOVATION_LOOP_STEPS = [
+  { index: '01', title: '1. Learn', desc: '45-day practical programs' },
+  { index: '02', title: '2. Build', desc: 'Real verified hardware' },
+  { index: '03', title: '3. Innovate', desc: 'Products & turnkey R&D' },
+  { index: '04', title: '4. Connect', desc: 'Vibrant peer network' },
+] as const;
 
 export default async function HomePage() {
   const [latestPosts, allTools] = await Promise.all([
@@ -127,18 +148,18 @@ export default async function HomePage() {
             priority
             fetchPriority="high"
             sizes="100vw"
-            className="object-cover object-right lg:object-[75%_center] pointer-events-none"
+            className="object-cover object-[70%_center] lg:object-[75%_center] pointer-events-none"
           />
-          {/* Smooth left-to-right obsidian fade scrim for crisp typography & unobstructed lab visuals */}
+          {/* Smooth responsive obsidian fade scrim for mobile text legibility & unobstructed desktop lab visuals */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#05080F] via-[#05080F]/82 to-transparent"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#05080F]/95 via-[#05080F]/85 to-[#05080F]/60 lg:from-[#05080F] lg:via-[#05080F]/82 lg:to-transparent"
           />
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#05080F] via-transparent to-[#05080F]/30"
           />
-          <SiliconCircuitMatrixAnimation />
+          <HeroBlueprintGrid variant="dark" className="opacity-25" />
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
             <div className="max-w-2xl space-y-3 min-w-0">
                 <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-amber-300 border border-white/15 backdrop-blur-xs">
@@ -207,7 +228,7 @@ export default async function HomePage() {
                       name="q"
                       placeholder="Search courses, projects, STM32, IoT, PCB, or guides..."
                       aria-label="Universal Search"
-                      className="h-10 w-full rounded-lg bg-white pl-10 pr-24 text-sm text-[#05080F] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-400"
+                      className="h-10 w-full rounded-lg bg-white pl-10 pr-20 sm:pr-24 text-xs sm:text-sm text-[#05080F] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-400"
                     />
                     <button
                       type="submit"
@@ -222,23 +243,43 @@ export default async function HomePage() {
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#F59E0B]/40 to-transparent" />
         </section>
 
-        {/* Monospace Technical Discipline Strip */}
-        <section className="font-mono text-[11px] tracking-[0.2em] uppercase border-y border-white/10 bg-[#070B14] text-slate-400 py-3 px-4">
-          <div className="mx-auto max-w-7xl flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-center">
-            <span>PCB DESIGN</span>
-            <span aria-hidden="true" className="text-slate-600">·</span>
-            <span>EMBEDDED FIRMWARE</span>
-            <span aria-hidden="true" className="text-slate-600">·</span>
-            <span>VIRTUAL LAB</span>
-            <span aria-hidden="true" className="text-slate-600">·</span>
-            <span>3D CAD</span>
-            <span aria-hidden="true" className="text-slate-600">·</span>
-            <span>ROBOTICS</span>
-            <span aria-hidden="true" className="text-slate-600">·</span>
-            <span>SILICON</span>
-            <span aria-hidden="true" className="text-slate-600">·</span>
-            <span>PROTOTYPING</span>
+        {/* Animated Engineering Technologies Marquee */}
+        <section
+          aria-label="Featured engineering technologies"
+          className="border-y border-white/10 bg-[#070B14] text-slate-300 py-3 overflow-hidden select-none"
+        >
+          <div className="flex animate-marquee-slow hover:[animation-play-state:paused] whitespace-nowrap gap-8 text-xs font-mono font-medium tracking-wide text-slate-300">
+            {[...TECH_TICKER_ITEMS, ...TECH_TICKER_ITEMS].map((item, idx) => (
+              <React.Fragment key={idx}>
+                <span className="flex items-center gap-2 shrink-0">
+                  <span aria-hidden="true" className={item.iconColor}>{item.icon}</span>
+                  <span>{item.name}</span>
+                </span>
+                <span aria-hidden="true" className="text-slate-600">/</span>
+              </React.Fragment>
+            ))}
           </div>
+        </section>
+
+        {/* Architectural 4-Pillar Innovation Loop Strip */}
+        <section
+          aria-label="The Innovation Loop"
+          className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-slate-200/80 border-b border-slate-200/80"
+        >
+          {INNOVATION_LOOP_STEPS.map((step) => (
+            <div
+              key={step.index}
+              className="bg-white hover:bg-slate-50/80 transition-colors px-4 sm:px-6 py-5 min-w-0 space-y-1"
+            >
+              <span className="block font-mono text-[11px] font-semibold tracking-widest text-[#B45309]">
+                {step.index}
+              </span>
+              <p className="font-display text-sm sm:text-base font-bold text-[#0B1528]">
+                {step.title}
+              </p>
+              <p className="text-xs text-slate-600 leading-snug">{step.desc}</p>
+            </div>
+          ))}
         </section>
 
         {/* 02. Explore EI House — The Eight Pillars Grid */}
