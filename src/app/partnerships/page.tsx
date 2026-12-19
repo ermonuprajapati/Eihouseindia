@@ -246,7 +246,7 @@ export default function PartnershipsPage() {
                 <div key={idx} className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs ei-card-interactive space-y-1">
                   <span className="text-2xl sm:text-3xl font-extrabold text-[#0B1528] block">{item.value}</span>
                   <p className="text-xs font-semibold text-slate-700">{item.label}</p>
-                  <p className="text-[11px] text-[#F59E0B] font-mono font-medium">{item.desc}</p>
+                  <p className="text-[11px] text-[#B45309] font-mono font-medium">{item.desc}</p>
                 </div>
               ))}
             </div>
@@ -257,7 +257,7 @@ export default function PartnershipsPage() {
         <section id="models" className="py-16 sm:py-20 border-b border-slate-200 bg-white">
           <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
             <div className="text-center max-w-3xl mx-auto space-y-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#B45309]">
                 Institutional Collaboration Paths
               </span>
               <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-[#0B1528]">
@@ -288,7 +288,7 @@ export default function PartnershipsPage() {
 
                     <div className="space-y-5">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-[#F59E0B] uppercase tracking-wider">
+                        <span className="text-xs font-bold text-[#B45309] uppercase tracking-wider">
                           {m.badge}
                         </span>
                         <div className="h-11 w-11 rounded-xl bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
@@ -361,7 +361,7 @@ export default function PartnershipsPage() {
         <section className="py-16 sm:py-20 border-b border-slate-200 bg-[#FAFBFD] ei-grid-surface">
           <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
             <div className="text-center max-w-3xl mx-auto space-y-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#B45309]">
                 Seamless Execution
               </span>
               <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-[#0B1528]">
@@ -402,7 +402,7 @@ export default function PartnershipsPage() {
           <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div className="space-y-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#B45309]">
                   Laboratory Hardware Matrix
                 </span>
                 <h2 className="font-display text-3xl font-extrabold text-[#0B1528]">
@@ -443,7 +443,7 @@ export default function PartnershipsPage() {
         <section className="py-16 sm:py-20 border-b border-slate-200 bg-[#FAFBFD]">
           <ScrollReveal className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 space-y-10">
             <div className="text-center space-y-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#B45309]">
                 Frequently Asked Questions
               </span>
               <h2 className="font-display text-3xl font-extrabold text-[#0B1528]">

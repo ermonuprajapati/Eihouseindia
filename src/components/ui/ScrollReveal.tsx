@@ -32,27 +32,50 @@ export function ScrollReveal({ children, className, delay = 0 }: ScrollRevealPro
       return;
     }
 
-    const rect = el.getBoundingClientRect();
-    if (rect.top < window.innerHeight * 0.96) {
+    const checkInView = () => {
+      const rect = el.getBoundingClientRect();
+      return rect.top <= window.innerHeight + 60;
+    };
+
+    if (checkInView()) {
       setVisible(true);
       return;
     }
 
+    let cleanedUp = false;
+    const reveal = () => {
+      if (cleanedUp) return;
+      cleanedUp = true;
+      setVisible(true);
+      observer.disconnect();
+      window.removeEventListener('scroll', onScroll);
+    };
+
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setVisible(true);
-            observer.disconnect();
+          if (entry.isIntersecting || entry.boundingClientRect.top <= window.innerHeight + 60) {
+            reveal();
             break;
           }
         }
       },
-      { threshold: 0.08, rootMargin: '0px 0px -40px 0px' }
+      { threshold: 0.01, rootMargin: '0px 0px 60px 0px' }
     );
 
+    const onScroll = () => {
+      if (checkInView()) {
+        reveal();
+      }
+    };
+
     observer.observe(el);
-    return () => observer.disconnect();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      cleanedUp = true;
+      observer.disconnect();
+      window.removeEventListener('scroll', onScroll);
+    };
   }, []);
 
   return (

@@ -160,7 +160,7 @@ export default function AboutPage() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
               <div className="lg:col-span-6 space-y-6">
                 <div className="space-y-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#B45309]">
                     Identity & Purpose
                   </span>
                   <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#0B1528]">
@@ -254,7 +254,7 @@ export default function AboutPage() {
               <p className="text-lg font-semibold text-[#172D4D]">
                 {SITE_CONFIG.founder.designation} · {SITE_CONFIG.founder.organization}
               </p>
-              <p className="text-xs sm:text-sm font-mono text-[#F59E0B] uppercase tracking-wider">
+              <p className="text-xs sm:text-sm font-mono text-[#B45309] uppercase tracking-wider">
                 {SITE_CONFIG.founder.professionalIdentity}
               </p>
             </div>
@@ -436,7 +436,7 @@ export default function AboutPage() {
         <section className="py-16 sm:py-20 border-b border-slate-200 bg-[#FAFBFD]">
           <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
             <div className="text-center max-w-3xl mx-auto space-y-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#B45309]">
                 The EI House Ecosystem
               </span>
               <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#0B1528]">
@@ -544,7 +544,7 @@ export default function AboutPage() {
                   </div>
                   <div>
                     <h3 className="font-display text-lg font-bold text-[#0B1528]">07. Institutional Labs &amp; Strategic Partnerships</h3>
-                    <p className="text-xs text-[#F59E0B] font-semibold uppercase">Colleges · Schools · Training Centers</p>
+                    <p className="text-xs text-[#B45309] font-semibold uppercase">Colleges · Schools · Training Centers</p>
                   </div>
                 </div>
                 <p className="text-sm text-slate-600 leading-relaxed">
@@ -562,7 +562,7 @@ export default function AboutPage() {
         <section className="py-16 sm:py-20 border-b border-slate-200 bg-white">
           <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
             <div className="text-center max-w-2xl mx-auto space-y-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">Strategic Direction</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-[#B45309]">Strategic Direction</span>
               <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#0B1528]">Vision, Mission & Values</h2>
               <p className="text-base text-slate-600">Guiding our technology initiatives, courses, and engineering solutions.</p>
             </div>
@@ -580,7 +580,7 @@ export default function AboutPage() {
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-8 space-y-4">
-                <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#F59E0B]">
+                <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#B45309]">
                   <Compass className="h-4 w-4" />
                   <span>Our Vision</span>
                 </div>
@@ -615,7 +615,7 @@ export default function AboutPage() {
         <section className="py-16 sm:py-20 border-b border-slate-200 bg-[#FAFBFD] ei-grid-surface">
           <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
             <div className="text-center max-w-2xl mx-auto space-y-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">Guiding Principles</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-[#B45309]">Guiding Principles</span>
               <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#0B1528]">Our Core Values</h2>
               <p className="text-base text-slate-600">The standards that drive every product, course, and technical resource we create.</p>
             </div>
@@ -638,7 +638,7 @@ export default function AboutPage() {
         <section className="py-16 sm:py-20 border-b border-slate-200 bg-white">
           <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
             <div className="text-center max-w-2xl mx-auto space-y-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">Engineering Disciplines</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-[#B45309]">Engineering Disciplines</span>
               <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#0B1528]">Our Technology Domains</h2>
               <p className="text-base text-slate-600">Cross-disciplinary capabilities combining hardware, software, and mechanical design.</p>
             </div>
@@ -657,7 +657,7 @@ export default function AboutPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
               {domains.map((d, i) => (
                 <div key={i} className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 space-y-1.5 ei-card-interactive">
-                  <p className="text-xs font-mono text-[#F59E0B] font-semibold">{String(i + 1).padStart(2, '0')}</p>
+                  <p className="text-xs font-mono text-[#B45309] font-semibold">{String(i + 1).padStart(2, '0')}</p>
                   <h4 className="text-sm font-bold text-[#0B1528] leading-tight">{d.title}</h4>
                   <p className="text-xs text-slate-600 leading-relaxed">{d.desc}</p>
                 </div>
@@ -706,7 +706,7 @@ export default function AboutPage() {
             <div className="rounded-3xl border border-slate-200 bg-gradient-to-r from-slate-50 to-white p-8 sm:p-12 space-y-8">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                 <div className="lg:col-span-7 space-y-3">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">Join the Movement</span>
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#B45309]">Join the Movement</span>
                   <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#0B1528]">
                     Be Part of the Innovation Ecosystem
                   </h2>

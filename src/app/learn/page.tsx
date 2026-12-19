@@ -225,7 +225,7 @@ export default async function LearnPage() {
         <section id="courses" className="py-16 sm:py-20 border-b border-slate-200 bg-white">
           <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
             <div className="text-center max-w-2xl mx-auto space-y-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#B45309]">
                 Curriculum
               </span>
               <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#0B1528]">
@@ -270,7 +270,7 @@ export default async function LearnPage() {
                         </div>
                         <div>
                           <h3 className="font-display text-xl font-bold text-[#0B1528]">{course.title}</h3>
-                          <p className="text-xs text-[#F59E0B] font-semibold mt-0.5">Level: {course.level}</p>
+                          <p className="text-xs text-[#B45309] font-semibold mt-0.5">Level: {course.level}</p>
                         </div>
                       </div>
 

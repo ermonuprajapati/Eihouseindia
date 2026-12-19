@@ -137,7 +137,7 @@ export default function ServicesPage() {
         <section id="services-list" className="py-16 sm:py-20 border-b border-slate-200 bg-white ei-grid-surface">
           <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
             <div className="text-center max-w-2xl mx-auto space-y-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#B45309]">
                 Core Competencies
               </span>
               <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#0B1528]">
@@ -160,7 +160,7 @@ export default function ServicesPage() {
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <SpecIndexBadge index={idx + 1} />
-                          <span className="text-[11px] font-bold text-[#F59E0B] uppercase tracking-wider">
+                          <span className="text-[11px] font-bold text-[#B45309] uppercase tracking-wider">
                             {s.badge}
                           </span>
                         </div>

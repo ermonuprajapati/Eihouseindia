@@ -269,7 +269,7 @@ export default async function CommunityPage() {
                 <div key={idx} className="p-4 rounded-2xl bg-white border border-slate-200/80 ei-card-interactive space-y-1">
                   <span className="text-2xl sm:text-3xl font-extrabold text-[#0B1528] block">{s.value}</span>
                   <p className="text-xs font-semibold text-slate-700">{s.label}</p>
-                  <p className="text-[11px] text-[#F59E0B] font-mono font-medium">{s.change}</p>
+                  <p className="text-[11px] text-[#B45309] font-mono font-medium">{s.change}</p>
                 </div>
               ))}
             </div>
@@ -281,7 +281,7 @@ export default async function CommunityPage() {
           <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div className="space-y-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#B45309]">
                   Domain Working Groups
                 </span>
                 <h2 className="font-display text-3xl font-extrabold text-[#0B1528]">
@@ -309,7 +309,7 @@ export default async function CommunityPage() {
                         <div className={`h-11 w-11 rounded-xl flex items-center justify-center border ${g.accent}`}>
                           <Icon className="h-5 w-5" />
                         </div>
-                        <span className="text-xs font-bold text-[#F59E0B] bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">
+                        <span className="text-xs font-bold text-[#B45309] bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">
                           {g.members}
                         </span>
                       </div>
@@ -476,7 +476,7 @@ export default async function CommunityPage() {
                   <div className="space-y-3">
                     {upcomingEvents.map((evt, idx) => (
                       <div key={idx} className="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-                        <span className="text-[10px] font-mono font-bold uppercase text-[#F59E0B]">
+                        <span className="text-[10px] font-mono font-bold uppercase text-[#B45309]">
                           {evt.type}
                         </span>
                         <h5 className="font-bold text-xs text-[#0B1528] leading-snug">{evt.title}</h5>

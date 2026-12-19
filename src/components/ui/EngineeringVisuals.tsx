@@ -27,7 +27,7 @@ export function SpecIndexBadge({
         'inline-flex items-center gap-1.5 font-mono text-[11px] tracking-widest uppercase px-2 py-0.5 rounded',
         variant === 'dark'
           ? 'text-[#F59E0B] bg-white/10 border border-white/15'
-          : 'text-[#F59E0B] bg-[#0B1528]/5 border border-[#0B1528]/10',
+          : 'text-[#B45309] bg-[#0B1528]/5 border border-[#0B1528]/10',
         className
       )}
     >
@@ -68,7 +68,7 @@ export function HardwarePipelineDiagram({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        'relative rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-7 shadow-[0_12px_36px_-18px_rgba(11,21,40,0.12)]',
+        'relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-7 shadow-[0_12px_36px_-18px_rgba(11,21,40,0.12)]',
         className
       )}
     >
@@ -190,9 +190,9 @@ export function SupplyChainGridStrip({ className }: { className?: string }) {
       )}
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/10 rounded-xl border border-white/10 bg-white/[0.03]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-white/10 rounded-xl overflow-hidden border border-white/10">
           {SUPPLY_TIERS.map((item) => (
-            <div key={item.code} className="p-4 sm:p-5 space-y-1.5">
+            <div key={item.code} className="bg-[#0E1930] p-4 sm:p-5 space-y-1.5">
               <div className="flex items-center justify-between gap-2">
                 <SpecIndexBadge index={item.code} variant="dark" />
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />

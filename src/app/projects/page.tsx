@@ -189,7 +189,7 @@ export default function ProjectsPage() {
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-bold text-[#F59E0B] uppercase tracking-wider">
+                      <span className="text-[11px] font-bold text-[#B45309] uppercase tracking-wider">
                         {p.category}
                       </span>
                       <span className="text-[10px] font-semibold bg-white border border-slate-200 px-2 py-0.5 rounded text-slate-600">

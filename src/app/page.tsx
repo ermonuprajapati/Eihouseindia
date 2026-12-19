@@ -950,7 +950,7 @@ export default async function HomePage() {
         {/* 07. Newsletter & Community Signup */}
         <section className="py-16 sm:py-20 border-b border-slate-200 bg-white">
           <ScrollReveal className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center space-y-6">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#B45309]">
               Stay Connected
             </span>
             <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#0B1528]">

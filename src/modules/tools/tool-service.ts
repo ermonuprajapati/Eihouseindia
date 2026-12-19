@@ -66,7 +66,7 @@ export const TOOL_OFFICIAL_LOGOS: Record<string, string> = {
   kicad: 'https://cdn.simpleicons.org/kicad/314CB0',
   'autodesk-fusion': 'https://www.google.com/s2/favicons?domain=autodesk.com&sz=128',
   fusion360: 'https://www.google.com/s2/favicons?domain=autodesk.com&sz=128',
-  'eihouse-virtual-lab': '/logo.png',
+  'eihouse-virtual-lab': '/images/logo.png',
   freecad: 'https://cdn.simpleicons.org/freecad/CB333B',
   ansys: 'https://cdn.simpleicons.org/ansys/FFB71B',
   vscode: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vscode/vscode-original.svg',
