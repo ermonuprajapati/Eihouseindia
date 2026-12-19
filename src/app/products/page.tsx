@@ -113,8 +113,9 @@ export default function ProductsPage() {
       <main className="flex-1">
         {/* 01. Full-Bleed Hero */}
         <FullBleedHero
-          imageSrc="/images/heroes/store-hardware-hero.webp"
-          imageAlt="EI House Store Curated Development Boards Sensor Modules Servo Actuators and Hardware Kits"
+          imageSrc="/images/heroes/products-flagship-hero.webp"
+          imageAlt="EI House Hardware Store — Curated Silicon, Development Boards, Sensor Modules, and Prototyping Instruments"
+          imageClassName="opacity-55 object-center lg:object-[72%_center]"
         >
           <div className="space-y-5">
             <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1 text-xs font-semibold text-amber-300 border border-white/15 backdrop-blur-xs">

@@ -145,8 +145,9 @@ export default async function LearnPage() {
       <main className="flex-1">
         {/* Full-Bleed Hero */}
         <FullBleedHero
-          imageSrc="/images/learn/learn-hero.jpg"
-          imageAlt="Learn — Complete education platform at EI House"
+          imageSrc="/images/heroes/learn-flagship-hero.webp"
+          imageAlt="EI House Engineering Education and 45-Day Practical Hardware Training Workbench"
+          imageClassName="opacity-55 object-center lg:object-[72%_center]"
         >
           <div className="space-y-5">
             <span className="inline-block text-xs font-bold uppercase tracking-wider text-[#F59E0B]">

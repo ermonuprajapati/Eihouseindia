@@ -255,8 +255,9 @@ export default async function CommunityPage() {
       <main className="flex-1">
         {/* 01. Full-Bleed Hero */}
         <FullBleedHero
-          imageSrc="/images/ecosystem/integrated-ecosystem.jpg"
-          imageAlt="EI House Integrated Pan-India Engineering Community and Hardware Makers Ecosystem"
+          imageSrc="/images/heroes/community-flagship-hero.webp"
+          imageAlt="EI House Engineering Community and Pan-India Hardware Builders Peer Network"
+          imageClassName="opacity-55 object-center lg:object-[72%_center]"
         >
           <div className="space-y-5">{heroContent}</div>
         </FullBleedHero>

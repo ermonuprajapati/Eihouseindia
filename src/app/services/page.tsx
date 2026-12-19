@@ -104,8 +104,9 @@ export default function ServicesPage() {
       <main className="flex-1">
         {/* Full-Bleed Hero */}
         <FullBleedHero
-          imageSrc="/images/heroes/services-rnd-hero.webp"
-          imageAlt="EI House Multi-Layer PCB Assembly Soldering Station and 3D-Printed Enclosure R&D Prototyping"
+          imageSrc="/images/heroes/services-flagship-hero.webp"
+          imageAlt="EI House Engineering Services and Turnkey R&D Studio — Multi-Layer PCB Assembly, Embedded Firmware, and Hardware Prototyping"
+          imageClassName="opacity-55 object-center lg:object-[72%_center]"
         >
           <div className="space-y-5">
             <span className="inline-block text-xs font-bold uppercase tracking-wider text-[#F59E0B]">

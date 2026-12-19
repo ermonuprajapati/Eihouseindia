@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { PaginatedArticlesList } from '@/components/articles/PaginatedArticlesList';
@@ -51,6 +52,18 @@ export default async function ArticlesPage() {
       <SiteHeader />
       <main className="flex-1">
         <section className="relative overflow-hidden border-b border-white/10 bg-gradient-to-b from-[#0B1528] via-[#12233D] to-[#0B1528] py-10 sm:py-14 text-white">
+          <Image
+            src="/images/heroes/articles-flagship-hero.webp"
+            alt="EI House Technical Articles, Hardware Teardowns, and Engineering R&D Notes"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-center lg:object-[72%_center] opacity-65 pointer-events-none"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#05080F] via-[#0B1528]/85 to-[#0B1528]/20"
+          />
           <BlogWaveformAnimation />
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10 space-y-2.5">
             <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-[-0.025em]">

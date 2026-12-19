@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
@@ -43,6 +44,18 @@ export default function ComponentsRoadmapPage() {
       <SiteHeader />
       <main className="flex-1">
         <section className="relative overflow-hidden border-b border-white/10 bg-[#0B1528] text-white py-10 sm:py-14">
+          <Image
+            src="/images/heroes/components-flagship-hero.webp"
+            alt="EI House Electronic Components Catalog — Passives, Discrete Semiconductors, ICs, MCUs, and Sensors"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-center lg:object-[72%_center] opacity-65 pointer-events-none"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#05080F] via-[#0B1528]/85 to-[#0B1528]/20"
+          />
           <HeroBlueprintGrid variant="dark" className="opacity-55" />
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
             <header className="space-y-3 max-w-3xl">

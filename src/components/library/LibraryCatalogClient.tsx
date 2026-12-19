@@ -122,11 +122,11 @@ export function LibraryCatalogClient({ initialItems }: LibraryCatalogClientProps
               <div className="lg:col-span-5">
                 <HeroVisualFrame
                   theme="dark"
-                  aspectClass="aspect-[16/10]"
-                  src="/images/heroes/library-archive-hero.webp"
-                  alt="EI House Engineering Library Schematics Blueprints and Technical Documentation Archive"
-                  width={1280}
-                  height={800}
+                  aspectClass="aspect-[16/9]"
+                  src="/images/heroes/library-flagship-hero.webp"
+                  alt="EI House Engineering Reference Library, Hardware Pinouts, Schematics, and Technical Standards Archive"
+                  width={1600}
+                  height={900}
                   sizes="(max-width: 1024px) 100vw, 42vw"
                 >
                   <div className="space-y-3">

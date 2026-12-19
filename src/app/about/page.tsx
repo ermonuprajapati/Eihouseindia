@@ -113,8 +113,9 @@ export default function AboutPage() {
       <main className="flex-1">
         {/* 01. Full-Bleed Hero Section */}
         <FullBleedHero
-          imageSrc="/images/heroes/about-studio-hero.webp"
-          imageAlt="Engineering Innovation House R&D Studio and Hardware Prototyping Workbench"
+          imageSrc="/images/heroes/about-flagship-hero.webp"
+          imageAlt="EI House multidisciplinary R&D ecosystem featuring robotics, quadcopter drone, 3D printing, CAD and PCB engineering workstations, and oscilloscope testing"
+          imageClassName="opacity-55 object-center lg:object-[72%_center]"
           contentClassName="max-w-3xl"
         >
           <div className="space-y-5">

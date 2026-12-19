@@ -114,8 +114,9 @@ export default function ProjectsPage() {
       <main className="flex-1">
         {/* Full-Bleed Hero */}
         <FullBleedHero
-          imageSrc="/images/heroes/projects-prototypes-hero.webp"
-          imageAlt="EI House Microcontroller Sensor Nodes and Robotics Hardware Prototypes on Engineering Workbench"
+          imageSrc="/images/heroes/projects-flagship-hero.webp"
+          imageAlt="EI House Engineering Projects and Prototyping Hub — Microcontrollers, Schematics, Robotics, and Benchtop Validation"
+          imageClassName="opacity-55 object-center lg:object-[72%_center]"
         >
           <div className="space-y-5">
             <span className="inline-block text-xs font-bold uppercase tracking-wider text-[#F59E0B]">

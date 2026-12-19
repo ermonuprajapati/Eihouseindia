@@ -198,8 +198,9 @@ export default function PartnershipsPage() {
       <main className="flex-1">
         {/* 01. Full-Bleed Hero */}
         <FullBleedHero
-          imageSrc="/images/heroes/partnerships-lab-hero.webp"
-          imageAlt="EI House Institutional Robotics IoT and Embedded Systems Innovation Lab"
+          imageSrc="/images/heroes/partnerships-flagship-hero.webp"
+          imageAlt="EI House Institutional Innovation Labs and Turnkey College Robotics, IoT, and Embedded Centers of Excellence"
+          imageClassName="opacity-55 object-center lg:object-[72%_center]"
         >
           <div className="space-y-5">
             <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1 text-xs font-semibold text-amber-300 border border-white/15 backdrop-blur-xs">

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -312,6 +313,18 @@ export function WebinarSymposiumHub({
     <div className="flex-1 bg-[#FAFBFD]">
       {/* 1. FLAGSHIP HERO STAGE */}
       <section className="relative overflow-hidden border-b border-slate-800 bg-[#060D1A] text-white">
+        <Image
+          src="/images/heroes/webinar-flagship-hero.webp"
+          alt="EI House Live Engineering Webinars and Technical Symposium Studio"
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-center lg:object-[72%_center] opacity-40 pointer-events-none"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#060D1A] via-[#060D1A]/85 to-[#060D1A]/40"
+        />
         {/* Technical blueprint grid backdrop */}
         <div
           aria-hidden="true"

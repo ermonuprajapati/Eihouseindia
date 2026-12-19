@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import dynamic from 'next/dynamic';
+import Image from 'next/image';
 import Link from 'next/link';
 import {
   Building2,
@@ -53,6 +54,18 @@ export default function ContactPage() {
       <main className="flex-1">
         {/* Full-Bleed Header Banner with Radar Telemetry Animation */}
         <section className="relative overflow-hidden border-b border-white/10 bg-[#0B1528] text-white py-10 sm:py-14">
+          <Image
+            src="/images/heroes/contact-flagship-hero.webp"
+            alt="EI House Engineering Consultation Desk and Technical Support Workbench"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-center lg:object-[72%_center] opacity-65 pointer-events-none"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#05080F] via-[#0B1528]/85 to-[#0B1528]/20"
+          />
           <ContactRadarAnimation />
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
             <div className="max-w-3xl space-y-4">

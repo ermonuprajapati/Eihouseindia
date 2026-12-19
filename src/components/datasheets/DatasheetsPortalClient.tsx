@@ -253,8 +253,9 @@ export function DatasheetsPortalClient({
     <div className="min-h-screen bg-[#F8FAFC]">
       {/* Full-Bleed Hero & Search Header */}
       <FullBleedHero
-        imageSrc="/images/heroes/datasheets-ic-hero.webp"
-        imageAlt="Precision Semiconductor IC Packages Microcontrollers MOSFETs and Pinout Reference Hardware"
+        imageSrc="/images/heroes/datasheets-flagship-hero.webp"
+        imageAlt="EI House Technical Datasheets and Semiconductor Component Specifications Portal"
+        imageClassName="opacity-55 object-center lg:object-[72%_center]"
         contentClassName="max-w-3xl"
       >
         <div className="space-y-5">
