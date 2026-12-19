@@ -39,7 +39,6 @@ import {
 import { SiliconCircuitMatrixAnimation } from '@/components/animations/SiliconCircuitMatrixAnimation';
 import { HeroBlueprintGrid } from '@/components/animations/HeroBlueprintGrid';
 import { CoreEcosystemHub } from '@/components/home/CoreEcosystemHub';
-import { InteractiveHardwareStage } from '@/components/home/InteractiveHardwareStage';
 
 const NewsletterForm = dynamic(
   () => import('@/components/articles/NewsletterForm').then((m) => m.NewsletterForm),
@@ -120,15 +119,28 @@ export default async function HomePage() {
       <main className="flex-1">
         {/* 01. Flagship Obsidian Hardware Hero */}
         <section className="relative overflow-hidden border-b border-white/10 bg-[#05080F] text-white py-7 sm:py-8 lg:py-10">
-          {/* Controlled studio illumination & razor-thin blueprint grid */}
+          {/* Full-bleed Flagship R&D Lab Backdrop */}
+          <Image
+            src="/images/heroes/home-flagship-hero.webp"
+            alt="EI House Hardware R&D Lab — PCB Design, 3D CAD, Robotics and Oscilloscope Testing"
+            fill
+            priority
+            fetchPriority="high"
+            sizes="100vw"
+            className="object-cover object-right lg:object-[75%_center] pointer-events-none"
+          />
+          {/* Smooth left-to-right obsidian fade scrim for crisp typography & unobstructed lab visuals */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(59,130,246,0.14),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(245,158,11,0.08),transparent_50%)]"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#05080F] via-[#05080F]/82 to-transparent"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#05080F] via-transparent to-[#05080F]/30"
           />
           <SiliconCircuitMatrixAnimation />
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-9 items-center">
-              <div className="lg:col-span-6 space-y-3 min-w-0">
+            <div className="max-w-2xl space-y-3 min-w-0">
                 <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-amber-300 border border-white/15 backdrop-blur-xs">
                   <Sparkles className="relative h-3.5 w-3.5 text-[#F59E0B]" />
                   <span>Engineering Innovation House · India</span>
@@ -205,12 +217,6 @@ export default async function HomePage() {
                     </button>
                   </form>
                 </div>
-              </div>
-
-              {/* Interactive Principal Hardware Architecture Console */}
-              <div className="lg:col-span-6 min-w-0">
-                <InteractiveHardwareStage />
-              </div>
             </div>
           </div>
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#F59E0B]/40 to-transparent" />
