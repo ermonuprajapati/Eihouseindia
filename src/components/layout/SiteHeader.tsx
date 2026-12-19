@@ -365,7 +365,7 @@ export function SiteHeader() {
       {/* BULLETPROOF FIXED TOP HEADER (Exact 64px height, z-50, solid white contrast) */}
       <header
         ref={headerRef}
-        className="fixed top-0 left-0 right-0 z-50 h-16 w-full border-b border-slate-200 bg-white/95 backdrop-blur-md transition-colors"
+        className="fixed top-0 left-0 right-0 z-50 h-16 w-full border-b border-slate-200/80 bg-white/85 backdrop-blur-xl shadow-[0_1px_0_rgba(11,21,40,0.04)] transition-colors"
       >
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           {/* Zone 1: Brand Wordmark with Logo */}
@@ -385,7 +385,7 @@ export function SiteHeader() {
               />
             </div>
             <div className="flex flex-col">
-              <span className="leading-tight font-extrabold text-[#0B1528] group-hover:text-blue-700 transition-colors">
+              <span className="leading-tight font-bold text-[#0B1528] group-hover:text-blue-700 transition-colors">
                 EI HOUSE
               </span>
               <span className="text-[10px] tracking-wider font-semibold text-[#B45309] uppercase leading-none hidden sm:inline">

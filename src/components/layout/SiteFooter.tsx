@@ -7,7 +7,7 @@ export function SiteFooter() {
   const primaryCategories = INITIAL_CATEGORIES.slice(0, 6);
 
   return (
-    <footer className="border-t border-slate-200 bg-[#0B1528] text-slate-300">
+    <footer className="border-t border-white/10 bg-[#0B1528] text-slate-300">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-5">
           <div className="lg:col-span-2 space-y-4">
@@ -44,7 +44,7 @@ export function SiteFooter() {
               <li>
                 <Link href="/engineering-lab" prefetch={false} className="inline-flex items-center gap-1.5 py-1 text-[#F59E0B] font-semibold hover:text-white transition-colors">
                   <span>EI HOUSE Engineering Lab</span>
-                  <span className="text-[10px] bg-blue-600/40 text-blue-200 border border-blue-400/40 px-1.5 py-0.2 rounded font-mono">Online EDA</span>
+                  <span className="text-[10px] bg-blue-600/40 text-blue-200 border border-blue-400/40 px-1.5 py-0.5 rounded font-mono">Online EDA</span>
                 </Link>
               </li>
               <li>
@@ -73,27 +73,27 @@ export function SiteFooter() {
                 </Link>
               </li>
               <li>
-                <Link href="/library" prefetch={false} className="inline-block py-1 text-slate-400 hover:text-white transition-colors">
+                <Link href="/library" prefetch={false} className="inline-block py-1 text-slate-300 hover:text-white transition-colors">
                   Engineering Library & Specs
                 </Link>
               </li>
               <li>
-                <Link href="/datasheets" prefetch={false} className="inline-block py-1 text-slate-400 hover:text-white transition-colors">
+                <Link href="/datasheets" prefetch={false} className="inline-block py-1 text-slate-300 hover:text-white transition-colors">
                   Component Datasheets Finder
                 </Link>
               </li>
               <li>
-                <Link href="/services" prefetch={false} className="inline-block py-1 text-slate-400 hover:text-white transition-colors">
+                <Link href="/services" prefetch={false} className="inline-block py-1 text-slate-300 hover:text-white transition-colors">
                   R&D & Engineering Services
                 </Link>
               </li>
               <li>
-                <Link href="/community" prefetch={false} className="inline-block py-1 text-slate-400 hover:text-white transition-colors">
+                <Link href="/community" prefetch={false} className="inline-block py-1 text-slate-300 hover:text-white transition-colors">
                   Community & Network
                 </Link>
               </li>
               <li>
-                <Link href="/partnerships" prefetch={false} className="inline-block py-1 text-slate-400 hover:text-white transition-colors">
+                <Link href="/partnerships" prefetch={false} className="inline-block py-1 text-slate-300 hover:text-white transition-colors">
                   College Innovation Labs
                 </Link>
               </li>
@@ -104,7 +104,7 @@ export function SiteFooter() {
             <h3 className="text-sm font-semibold text-white mb-4 tracking-wider uppercase">Knowledge</h3>
             <ul className="space-y-1.5 text-sm">
               <li>
-                <Link href="/articles" prefetch={false} className="inline-block py-1 text-slate-400 hover:text-white transition-colors">
+                <Link href="/articles" prefetch={false} className="inline-block py-1 text-slate-300 hover:text-white transition-colors">
                   Technical Blog
                 </Link>
               </li>
@@ -113,7 +113,7 @@ export function SiteFooter() {
                   <Link
                     href={`/category/${cat.slug}`}
                     prefetch={false}
-                    className="inline-block py-1 text-slate-400 hover:text-white transition-colors"
+                    className="inline-block py-1 text-slate-300 hover:text-white transition-colors"
                   >
                     {cat.name}
                   </Link>

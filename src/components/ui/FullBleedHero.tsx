@@ -42,21 +42,27 @@ export function FullBleedHero({
         priority
         fetchPriority="high"
         sizes={sizes}
-        className={cn('object-cover object-center lg:object-right opacity-45', imageClassName)}
+        className={cn('object-cover object-center lg:object-right opacity-65', imageClassName)}
       />
 
       {/* Multi-Layer Directional Fade Scrim */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0B1528] via-[#0B1528]/90 to-[#0B1528]/25"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0B1528] via-[#0B1528]/85 to-[#0B1528]/15"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B1528] via-transparent to-[#0B1528]/45"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B1528] via-transparent to-[#0B1528]/35"
       />
 
       {/* Subtle Engineering Grid Overlay */}
       <HeroBlueprintGrid variant="dark" className="opacity-45" />
+
+      {/* Bottom hairline highlight */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-sky-400/25 to-transparent"
+      />
 
       {/* Crisp Foreground Content */}
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

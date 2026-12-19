@@ -3,14 +3,17 @@
 
 @theme {
   --font-sans: var(--font-plus-jakarta), system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-display: var(--font-fraunces), Georgia, Cambria, serif;
+  --font-display: var(--font-space-grotesk), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --color-navy-950: #070D18;
+  --color-navy-900: #0B1528;
+  --color-navy-800: #172D4D;
+  --color-accent-amber: #F59E0B;
+  --color-accent-blue: #1D4ED8;
+  --color-canvas: #FAFBFD;
 }
 
 :root {
-  --font-fraunces: 'Fraunces';
-  --font-plus-jakarta: 'Plus Jakarta Sans';
-  --font-jetbrains-mono: 'JetBrains Mono';
   --bg-canvas: #fafbfd;
   --bg-surface: #ffffff;
   --ink-primary: #0b1528;
@@ -60,6 +63,7 @@ body {
 
 .font-display {
   font-family: var(--font-display);
+  letter-spacing: -0.02em;
 }
 
 .font-mono {
