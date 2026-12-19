@@ -26,6 +26,7 @@ import { JsonLd } from '@/components/seo/JsonLd';
 import { buildAboutPageJsonLd, buildFounderJsonLd, buildPageSocialMetadata } from '@/lib/seo';
 import { SITE_CONFIG } from '@/config/site';
 import { AboutOrbitAnimation } from '@/components/animations/AboutOrbitAnimation';
+import { HeroVisualFrame } from '@/components/ui/HeroVisualFrame';
 
 export const metadata: Metadata = buildPageSocialMetadata({
   title: `About EI House | Founded by Monu Prajapati — Engineering Innovation House`,
@@ -113,8 +114,8 @@ export default function AboutPage() {
         <section className="relative overflow-hidden border-b border-slate-200 bg-gradient-to-b from-white via-slate-50/50 to-white py-16 sm:py-20">
           <AboutOrbitAnimation />
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-              <div className="lg:col-span-7 space-y-5">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+              <div className="lg:col-span-6 space-y-5">
                 <div className="inline-flex items-center gap-2 rounded-full bg-[#172D4D]/10 px-3.5 py-1 text-xs font-semibold text-[#172D4D]">
                   <Sparkles className="h-3.5 w-3.5 text-[#F59E0B]" />
                   <span>{SITE_CONFIG.name}</span>
@@ -150,22 +151,20 @@ export default function AboutPage() {
                 </div>
               </div>
 
-              <div className="lg:col-span-5">
-                <div className="overflow-hidden rounded-2xl border border-slate-200 shadow-xl bg-slate-900">
-                  <Image
-                    src="/images/heroes/about-studio-hero.webp"
-                    alt="Engineering Innovation House R&D Studio and Hardware Prototyping Workbench"
-                    width={1280}
-                    height={800}
-                    priority
-                    sizes="(max-width: 1024px) 100vw, 42vw"
-                    className="aspect-[16/10] w-full object-cover hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className="p-4 bg-[#172D4D] text-white flex items-center justify-between text-xs">
+              <div className="lg:col-span-6">
+                <HeroVisualFrame
+                  theme="light"
+                  src="/images/heroes/about-studio-hero.webp"
+                  alt="Engineering Innovation House R&D Studio and Hardware Prototyping Workbench"
+                  width={1280}
+                  height={800}
+                  sizes="(max-width: 1024px) 100vw, 48vw"
+                >
+                  <div className="mt-2.5 rounded-2xl p-3.5 bg-[#172D4D] text-white flex items-center justify-between text-xs">
                     <span className="font-medium text-[#F59E0B]">Engineering Innovation House</span>
                     <span className="text-slate-300">Where Ideas Become Things.</span>
                   </div>
-                </div>
+                </HeroVisualFrame>
               </div>
             </div>
           </div>

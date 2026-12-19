@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import Link from 'next/link';
+import { HeroVisualFrame } from '@/components/ui/HeroVisualFrame';
 import {
   MessageSquare,
   Sparkles,
@@ -255,23 +255,22 @@ export default async function CommunityPage() {
         <section className="relative overflow-hidden border-b border-slate-200 bg-white py-14 sm:py-20">
           <CommunityNetworkAnimation />
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
               <div className="lg:col-span-7 space-y-6">
                 {heroContent}
               </div>
 
               <div className="lg:col-span-5">
-                <div className="overflow-hidden rounded-2xl border border-slate-200 shadow-xl bg-slate-900">
-                  <Image
-                    src="/images/ecosystem/integrated-ecosystem.jpg"
-                    alt="EI House Integrated Pan-India Engineering Community and Hardware Makers Ecosystem"
-                    width={1024}
-                    height={1024}
-                    priority
-                    sizes="(max-width: 1024px) 100vw, 42vw"
-                    className="aspect-square max-h-[420px] mx-auto w-full object-cover"
-                  />
-                </div>
+                <HeroVisualFrame
+                  theme="light"
+                  aspectClass="aspect-square"
+                  src="/images/ecosystem/integrated-ecosystem.jpg"
+                  alt="EI House Integrated Pan-India Engineering Community and Hardware Makers Ecosystem"
+                  width={1024}
+                  height={1024}
+                  sizes="(max-width: 1024px) 100vw, 42vw"
+                  className="max-w-[420px] lg:ml-auto"
+                />
               </div>
             </div>
           </div>

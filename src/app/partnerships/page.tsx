@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import Link from 'next/link';
+import { HeroVisualFrame } from '@/components/ui/HeroVisualFrame';
 import {
   Building2,
   GraduationCap,
@@ -198,8 +198,8 @@ export default function PartnershipsPage() {
         <section className="relative overflow-hidden border-b border-slate-200 bg-white py-14 sm:py-20">
           <FranchiseLabAnimation />
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-              <div className="lg:col-span-7 space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+              <div className="lg:col-span-6 space-y-6">
                 <div className="inline-flex items-center gap-2 rounded-full bg-[#172D4D]/10 px-3.5 py-1 text-xs font-semibold text-[#172D4D] border border-amber-500/20 backdrop-blur-xs">
                   <Sparkles className="h-3.5 w-3.5 text-[#F59E0B]" />
                   <span>EI House Institutional Ecosystem &amp; Centers of Excellence</span>
@@ -235,18 +235,15 @@ export default function PartnershipsPage() {
                 </div>
               </div>
 
-              <div className="lg:col-span-5">
-                <div className="overflow-hidden rounded-2xl border border-slate-200 shadow-xl bg-slate-900">
-                  <Image
-                    src="/images/heroes/partnerships-lab-hero.webp"
-                    alt="EI House Institutional Robotics IoT and Embedded Systems Innovation Lab"
-                    width={1280}
-                    height={800}
-                    priority
-                    sizes="(max-width: 1024px) 100vw, 42vw"
-                    className="aspect-[16/10] w-full object-cover"
-                  />
-                </div>
+              <div className="lg:col-span-6">
+                <HeroVisualFrame
+                  theme="light"
+                  src="/images/heroes/partnerships-lab-hero.webp"
+                  alt="EI House Institutional Robotics IoT and Embedded Systems Innovation Lab"
+                  width={1280}
+                  height={800}
+                  sizes="(max-width: 1024px) 100vw, 48vw"
+                />
               </div>
             </div>
           </div>

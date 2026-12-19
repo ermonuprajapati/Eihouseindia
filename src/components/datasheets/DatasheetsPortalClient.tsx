@@ -2,8 +2,8 @@
 
 import React, { useState, useMemo, useEffect } from 'react';
 import dynamic from 'next/dynamic';
-import Image from 'next/image';
 import Link from 'next/link';
+import { HeroVisualFrame } from '@/components/ui/HeroVisualFrame';
 import {
   Search,
   FileText,
@@ -251,7 +251,7 @@ export function DatasheetsPortalClient({
   return (
     <div className="min-h-screen bg-[#F8FAFC]">
       {/* Hero & Search Header */}
-      <section className="relative border-b border-slate-200/80 bg-white py-12 md:py-16">
+      <section className="relative overflow-hidden border-b border-slate-200/80 bg-white py-12 md:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           {/* Breadcrumb Navigation */}
           <nav aria-label="Breadcrumb" className="mb-4">
@@ -274,7 +274,7 @@ export function DatasheetsPortalClient({
             </ol>
           </nav>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             <div className="lg:col-span-7 space-y-6">
               <div className="space-y-4">
                 <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50/80 px-3 py-1 text-xs font-semibold text-blue-800">
@@ -375,17 +375,15 @@ export function DatasheetsPortalClient({
             </div>
 
             <div className="lg:col-span-5">
-              <div className="overflow-hidden rounded-2xl border border-slate-200 shadow-xl bg-slate-900">
-                <Image
-                  src="/images/heroes/datasheets-ic-hero.webp"
-                  alt="Precision Semiconductor IC Packages Microcontrollers MOSFETs and Pinout Reference Hardware"
-                  width={1280}
-                  height={800}
-                  priority
-                  sizes="(max-width: 1024px) 100vw, 42vw"
-                  className="aspect-[16/10] w-full object-cover"
-                />
-              </div>
+              <HeroVisualFrame
+                theme="light"
+                aspectClass="aspect-[4/3]"
+                src="/images/heroes/datasheets-ic-hero.webp"
+                alt="Precision Semiconductor IC Packages Microcontrollers MOSFETs and Pinout Reference Hardware"
+                width={1280}
+                height={800}
+                sizes="(max-width: 1024px) 100vw, 42vw"
+              />
             </div>
           </div>
         </div>

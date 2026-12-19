@@ -2,8 +2,8 @@
 
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import dynamic from 'next/dynamic';
-import Image from 'next/image';
 import Link from 'next/link';
+import { HeroVisualFrame } from '@/components/ui/HeroVisualFrame';
 import {
   BookOpen,
   Search,
@@ -88,7 +88,7 @@ export function LibraryCatalogClient({ initialItems }: LibraryCatalogClientProps
         <section className="relative overflow-hidden bg-gradient-to-b from-[#0B1528] via-[#172D4D] to-[#0B1528] text-white py-16 sm:py-24">
           <LibrarySiliconAnimation />
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
               <div className="lg:col-span-7 space-y-5">
                 <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1 text-xs font-semibold text-[#F59E0B] border border-[#F59E0B]/30">
                   <Sparkles className="h-3.5 w-3.5" />
@@ -118,18 +118,16 @@ export function LibraryCatalogClient({ initialItems }: LibraryCatalogClientProps
 
               {/* Hero Blueprint Visual */}
               <div className="lg:col-span-5">
-                <div className="relative rounded-2xl overflow-hidden border border-white/15 bg-white/5 backdrop-blur-md p-6 space-y-4 shadow-2xl">
-                  <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-[#070D18] border border-white/10">
-                    <Image
-                      src="/images/heroes/library-archive-hero.webp"
-                      alt="EI House Engineering Library Schematics Blueprints and Technical Documentation Archive"
-                      fill
-                      priority
-                      sizes="(max-width: 1024px) 100vw, 42vw"
-                      className="aspect-[16/10] object-cover opacity-85 hover:scale-105 transition-transform duration-500"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0B1528] via-transparent to-transparent" />
-                    <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-xs font-mono text-[#F59E0B]">
+                <HeroVisualFrame
+                  theme="dark"
+                  src="/images/heroes/library-archive-hero.webp"
+                  alt="EI House Engineering Library Schematics Blueprints and Technical Documentation Archive"
+                  width={1280}
+                  height={800}
+                  sizes="(max-width: 1024px) 100vw, 42vw"
+                >
+                  <div className="pt-3.5 px-1.5 space-y-3">
+                    <div className="flex items-center justify-between text-xs font-mono text-[#F59E0B]">
                       <span className="flex items-center gap-1.5">
                         <BookOpen className="h-3.5 w-3.5" />
                         <span>Verified Engineering Schematics</span>
@@ -138,23 +136,23 @@ export function LibraryCatalogClient({ initialItems }: LibraryCatalogClientProps
                         {items.length} Resources Available
                       </span>
                     </div>
-                  </div>
 
-                  <div className="grid grid-cols-3 gap-2 text-center text-xs">
-                    <div className="rounded-lg bg-white/5 p-2 border border-white/10">
-                      <p className="font-bold text-white text-base">Pinouts</p>
-                      <p className="text-slate-400 text-[10px]">Verified</p>
-                    </div>
-                    <div className="rounded-lg bg-white/5 p-2 border border-white/10">
-                      <p className="font-bold text-emerald-400 text-base">Direct</p>
-                      <p className="text-slate-400 text-[10px]">Downloads</p>
-                    </div>
-                    <div className="rounded-lg bg-white/5 p-2 border border-white/10">
-                      <p className="font-bold text-[#F59E0B] text-base">Open</p>
-                      <p className="text-slate-400 text-[10px]">Standards</p>
+                    <div className="grid grid-cols-3 gap-2 text-center text-xs">
+                      <div className="rounded-lg bg-white/5 p-2 border border-white/10">
+                        <p className="font-bold text-white text-base">Pinouts</p>
+                        <p className="text-slate-400 text-[10px]">Verified</p>
+                      </div>
+                      <div className="rounded-lg bg-white/5 p-2 border border-white/10">
+                        <p className="font-bold text-emerald-400 text-base">Direct</p>
+                        <p className="text-slate-400 text-[10px]">Downloads</p>
+                      </div>
+                      <div className="rounded-lg bg-white/5 p-2 border border-white/10">
+                        <p className="font-bold text-[#F59E0B] text-base">Open</p>
+                        <p className="text-slate-400 text-[10px]">Standards</p>
+                      </div>
                     </div>
                   </div>
-                </div>
+                </HeroVisualFrame>
               </div>
             </div>
           </div>

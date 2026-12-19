@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import Link from 'next/link';
+import { HeroVisualFrame } from '@/components/ui/HeroVisualFrame';
 import {
   ArrowRight,
   FileText,
@@ -114,8 +114,8 @@ export default function ProjectsPage() {
         <section className="relative overflow-hidden border-b border-slate-200 bg-white py-14 sm:py-20">
           <ProjectsLaserMeshAnimation />
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-              <div className="lg:col-span-7 space-y-5">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+              <div className="lg:col-span-6 space-y-5">
                 <span className="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">
                   EI House Practical Engineering Repository
                 </span>
@@ -140,18 +140,15 @@ export default function ProjectsPage() {
                 </div>
               </div>
 
-              <div className="lg:col-span-5">
-                <div className="overflow-hidden rounded-2xl border border-slate-200 shadow-xl bg-slate-900">
-                  <Image
-                    src="/images/heroes/projects-prototypes-hero.webp"
-                    alt="EI House Microcontroller Sensor Nodes and Robotics Hardware Prototypes on Engineering Workbench"
-                    width={1280}
-                    height={800}
-                    priority
-                    sizes="(max-width: 1024px) 100vw, 42vw"
-                    className="aspect-[16/10] w-full object-cover"
-                  />
-                </div>
+              <div className="lg:col-span-6">
+                <HeroVisualFrame
+                  theme="light"
+                  src="/images/heroes/projects-prototypes-hero.webp"
+                  alt="EI House Microcontroller Sensor Nodes and Robotics Hardware Prototypes on Engineering Workbench"
+                  width={1280}
+                  height={800}
+                  sizes="(max-width: 1024px) 100vw, 48vw"
+                />
               </div>
             </div>
           </div>

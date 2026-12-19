@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import Link from 'next/link';
+import { HeroVisualFrame } from '@/components/ui/HeroVisualFrame';
 import {
   ArrowRight,
   ShieldCheck,
@@ -112,8 +112,8 @@ export default function ProductsPage() {
         <section className="relative overflow-hidden border-b border-slate-200 bg-white py-14 sm:py-20">
           <ProductsHardwareAnimation />
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-              <div className="lg:col-span-7 space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+              <div className="lg:col-span-6 space-y-6">
                 <div className="inline-flex items-center gap-2 rounded-full bg-[#172D4D]/10 px-3.5 py-1 text-xs font-semibold text-[#172D4D] border border-blue-500/20 backdrop-blur-xs">
                   <Sparkles className="h-3.5 w-3.5 text-[#F59E0B]" />
                   <span>EI House Hardware &amp; Silicon Supply Chain</span>
@@ -149,18 +149,15 @@ export default function ProductsPage() {
                 </div>
               </div>
 
-              <div className="lg:col-span-5">
-                <div className="overflow-hidden rounded-2xl border border-slate-200 shadow-xl bg-slate-900">
-                  <Image
-                    src="/images/heroes/store-hardware-hero.webp"
-                    alt="EI House Store Curated Development Boards Sensor Modules Servo Actuators and Hardware Kits"
-                    width={1280}
-                    height={800}
-                    priority
-                    sizes="(max-width: 1024px) 100vw, 42vw"
-                    className="aspect-[16/10] w-full object-cover"
-                  />
-                </div>
+              <div className="lg:col-span-6">
+                <HeroVisualFrame
+                  theme="light"
+                  src="/images/heroes/store-hardware-hero.webp"
+                  alt="EI House Store Curated Development Boards Sensor Modules Servo Actuators and Hardware Kits"
+                  width={1280}
+                  height={800}
+                  sizes="(max-width: 1024px) 100vw, 48vw"
+                />
               </div>
             </div>
           </div>

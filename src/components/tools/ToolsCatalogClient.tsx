@@ -2,8 +2,8 @@
 
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import dynamic from 'next/dynamic';
-import Image from 'next/image';
 import Link from 'next/link';
+import { HeroVisualFrame } from '@/components/ui/HeroVisualFrame';
 import {
   Search,
   Sparkles,
@@ -187,7 +187,7 @@ export function ToolsCatalogClient({ initialTools }: ToolsCatalogClientProps) {
         <section className="relative overflow-hidden bg-gradient-to-b from-[#0B1528] via-[#12233D] to-[#0B1528] text-white py-14 sm:py-20 border-b border-white/10">
           <ToolsBlueprintAnimation />
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
               <div className="lg:col-span-7 space-y-4">
                 <div className="inline-flex items-center gap-2 rounded-full bg-[#F59E0B]/15 px-3.5 py-1 text-xs font-semibold text-[#F59E0B] border border-[#F59E0B]/30">
                   <Sparkles className="h-3.5 w-3.5" />
@@ -234,38 +234,36 @@ export function ToolsCatalogClient({ initialTools }: ToolsCatalogClientProps) {
 
               {/* Hero Blueprint Visual Card */}
               <div className="lg:col-span-5">
-                <div className="relative rounded-2xl overflow-hidden border border-white/15 bg-white/5 backdrop-blur-md p-5 space-y-4 shadow-2xl">
-                  <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-[#070D18] border border-white/10">
-                    <Image
-                      src="/images/heroes/tools-workstation-hero.webp"
-                      alt="EI House CAD EDA Workstation Multi-Layer PCB Layout and Oscilloscope Waveforms"
-                      fill
-                      priority
-                      sizes="(max-width: 1024px) 100vw, 42vw"
-                      className="aspect-[16/10] object-cover opacity-85 hover:scale-105 transition-transform duration-500"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0B1528] via-transparent to-transparent" />
-                    <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-xs font-mono text-[#F59E0B]">
+                <HeroVisualFrame
+                  theme="dark"
+                  src="/images/heroes/tools-workstation-hero.webp"
+                  alt="EI House CAD EDA Workstation Multi-Layer PCB Layout and Oscilloscope Waveforms"
+                  width={1280}
+                  height={800}
+                  sizes="(max-width: 1024px) 100vw, 42vw"
+                >
+                  <div className="pt-3.5 px-1.5 space-y-3">
+                    <div className="flex items-center justify-between text-xs font-mono text-[#F59E0B]">
                       <span>EI-HOUSE // DIRECTORY</span>
                       <span className="bg-[#F59E0B]/20 px-2 py-0.5 rounded border border-[#F59E0B]/40 text-amber-200">
                         Top 12 Featured
                       </span>
                     </div>
-                  </div>
 
-                  <div className="space-y-1.5">
-                    <p className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
-                      Directory Disciplines
-                    </p>
-                    <div className="flex flex-wrap gap-1.5 text-[11px] text-slate-200">
-                      <span className="px-2 py-0.5 rounded bg-white/10">Electronics &amp; PCB</span>
-                      <span className="px-2 py-0.5 rounded bg-white/10">Mechanical &amp; CAD</span>
-                      <span className="px-2 py-0.5 rounded bg-white/10">3D Printing Slicers</span>
-                      <span className="px-2 py-0.5 rounded bg-white/10">Simulation &amp; FEA/CFD</span>
-                      <span className="px-2 py-0.5 rounded bg-white/10">Networking &amp; DevOps</span>
+                    <div className="space-y-1.5">
+                      <p className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
+                        Directory Disciplines
+                      </p>
+                      <div className="flex flex-wrap gap-1.5 text-[11px] text-slate-200">
+                        <span className="px-2 py-0.5 rounded bg-white/10">Electronics &amp; PCB</span>
+                        <span className="px-2 py-0.5 rounded bg-white/10">Mechanical &amp; CAD</span>
+                        <span className="px-2 py-0.5 rounded bg-white/10">3D Printing Slicers</span>
+                        <span className="px-2 py-0.5 rounded bg-white/10">Simulation &amp; FEA/CFD</span>
+                        <span className="px-2 py-0.5 rounded bg-white/10">Networking &amp; DevOps</span>
+                      </div>
                     </div>
                   </div>
-                </div>
+                </HeroVisualFrame>
               </div>
             </div>
           </div>
