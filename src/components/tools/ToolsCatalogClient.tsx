@@ -2,8 +2,8 @@
 
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import dynamic from 'next/dynamic';
+import Image from 'next/image';
 import Link from 'next/link';
-import { HeroVisualFrame } from '@/components/ui/HeroVisualFrame';
 import {
   Search,
   Sparkles,
@@ -184,7 +184,19 @@ export function ToolsCatalogClient({ initialTools }: ToolsCatalogClientProps) {
         {/* ========================================================= */}
         {/* 01. HERO SECTION */}
         {/* ========================================================= */}
-        <section className="relative overflow-hidden bg-gradient-to-b from-[#0B1528] via-[#12233D] to-[#0B1528] text-white py-10 sm:py-14 border-b border-white/10">
+        <section className="relative overflow-hidden bg-[#05080F] text-white py-10 sm:py-14 border-b border-white/10">
+          <Image
+            src="/images/heroes/tools-flagship-hero.webp"
+            alt="EI House Engineering Software, CAD/EDA Workstations, Circuit Simulators, and Tools Directory"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-center lg:object-[72%_center] opacity-65 pointer-events-none"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#05080F] via-[#0B1528]/85 to-[#0B1528]/20"
+          />
           <ToolsBlueprintAnimation />
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
@@ -234,17 +246,9 @@ export function ToolsCatalogClient({ initialTools }: ToolsCatalogClientProps) {
                 </div>
               </div>
 
-              {/* Hero Blueprint Visual Card */}
+              {/* Hero Directory Card */}
               <div className="lg:col-span-5">
-                <HeroVisualFrame
-                  theme="dark"
-                  aspectClass="aspect-[16/10]"
-                  src="/images/heroes/tools-workstation-hero.webp"
-                  alt="EI House CAD EDA Workstation Multi-Layer PCB Layout and Oscilloscope Waveforms"
-                  width={1280}
-                  height={800}
-                  sizes="(max-width: 1024px) 100vw, 42vw"
-                >
+                <div className="rounded-2xl border border-white/15 bg-[#070D18]/80 p-5 shadow-2xl backdrop-blur-md ring-1 ring-white/10">
                   <div className="space-y-3">
                     <div className="flex items-center justify-between text-xs font-mono text-[#F59E0B]">
                       <span>EI-HOUSE // DIRECTORY</span>
@@ -266,7 +270,7 @@ export function ToolsCatalogClient({ initialTools }: ToolsCatalogClientProps) {
                       </div>
                     </div>
                   </div>
-                </HeroVisualFrame>
+                </div>
               </div>
             </div>
           </div>

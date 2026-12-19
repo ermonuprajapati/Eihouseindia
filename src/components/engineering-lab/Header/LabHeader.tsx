@@ -160,6 +160,14 @@ export function LabHeader({
       <div className="shrink-0 flex items-center gap-1.5 sm:gap-2 min-w-0">
         <Link
           href="/"
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+            e.preventDefault();
+            if (typeof document !== 'undefined' && document.fullscreenElement && document.exitFullscreen) {
+              void document.exitFullscreen().catch(() => {});
+            }
+            window.location.assign('/');
+          }}
           className="flex items-center gap-1.5 group text-slate-300 hover:text-white transition-colors pr-1.5 sm:pr-2 border-r border-slate-700/60 shrink-0 cursor-pointer"
           title="Back to EI House Home"
         >
