@@ -39,7 +39,7 @@ import {
 import { SiliconCircuitMatrixAnimation } from '@/components/animations/SiliconCircuitMatrixAnimation';
 import { HeroBlueprintGrid } from '@/components/animations/HeroBlueprintGrid';
 import { CoreEcosystemHub } from '@/components/home/CoreEcosystemHub';
-import { HeroVisualFrame } from '@/components/ui/HeroVisualFrame';
+import { InteractiveHardwareStage } from '@/components/home/InteractiveHardwareStage';
 
 const NewsletterForm = dynamic(
   () => import('@/components/articles/NewsletterForm').then((m) => m.NewsletterForm),
@@ -48,7 +48,7 @@ const NewsletterForm = dynamic(
 
 const EngineersFeedbackShowcase = dynamic(
   () => import('@/components/home/EngineersFeedbackShowcase').then((m) => m.EngineersFeedbackShowcase),
-  { loading: () => <div className="h-64 w-full bg-slate-50/70 animate-pulse" /> }
+  { loading: () => <div className="min-h-[460px] w-full border-b border-slate-200 bg-[#FAFBFD] animate-pulse" /> }
 );
 
 import { buildCollectionPageJsonLd, buildPageSocialMetadata, buildWebPageJsonLd } from '@/lib/seo';
@@ -74,21 +74,6 @@ export const metadata: Metadata = buildPageSocialMetadata({
     'Embedded Systems, Robotics & IoT Prototyping',
   ],
 });
-
-const TECH_TICKER_ITEMS = [
-  { icon: '⚡', iconColor: 'text-amber-400', name: 'STM32 ARM Cortex' },
-  { icon: '🚀', iconColor: 'text-emerald-400', name: 'ESP32-S3 Dual-Core' },
-  { icon: '📐', iconColor: 'text-blue-400', name: 'KiCad 8 EDA Suite' },
-  { icon: '⚙️', iconColor: 'text-orange-400', name: 'Autodesk Fusion 360' },
-  { icon: '🔬', iconColor: 'text-cyan-400', name: 'EI House Lab Simulator' },
-  { icon: '🧊', iconColor: 'text-red-400', name: 'FreeCAD Parametric' },
-  { icon: '💻', iconColor: 'text-indigo-400', name: 'Visual Studio Code' },
-  { icon: '🌐', iconColor: 'text-amber-400', name: 'Cisco Packet Tracer' },
-  { icon: '📦', iconColor: 'text-sky-400', name: 'Docker & DevOps' },
-  { icon: '🖨️', iconColor: 'text-purple-400', name: 'Bambu Studio 3D' },
-  { icon: '🐍', iconColor: 'text-emerald-400', name: 'Python Automation' },
-  { icon: '📈', iconColor: 'text-rose-400', name: 'Ansys Simulation' },
-];
 
 export default async function HomePage() {
   const [latestPosts, allTools] = await Promise.all([
@@ -133,29 +118,33 @@ export default async function HomePage() {
       <SiteHeader />
 
       <main className="flex-1">
-        {/* 01. Full-Bleed Dark-Navy Hero Section */}
-        <section className="relative overflow-hidden border-b border-white/10 bg-[#0B1528] text-white py-10 sm:py-14 lg:py-16">
-          {/* Subtle Background Blueprint Grid (Pure CSS z-0 layer) */}
+        {/* 01. Flagship Obsidian Hardware Hero */}
+        <section className="relative overflow-hidden border-b border-white/10 bg-[#05080F] text-white py-10 sm:py-14 lg:py-16">
+          {/* Controlled studio illumination & razor-thin blueprint grid */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(59,130,246,0.14),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(245,158,11,0.08),transparent_50%)]"
+          />
           <SiliconCircuitMatrixAnimation />
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-              <div className="lg:col-span-7 space-y-5">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+              <div className="lg:col-span-6 space-y-4 min-w-0">
                 <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1 text-xs font-semibold text-amber-300 border border-white/15 backdrop-blur-xs">
                   <Sparkles className="relative h-3.5 w-3.5 text-[#F59E0B]" />
                   <span>Engineering Innovation House · India</span>
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
                 </div>
 
-                <div className="space-y-2">
-                  <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-bold tracking-[-0.025em] text-white leading-[1.08] text-balance">
+                <div className="space-y-2.5">
+                  <h1 className="font-display text-[clamp(2.5rem,5.2vw,4.75rem)] font-bold tracking-[-0.04em] text-white leading-[0.98] text-balance">
                     Where Ideas Become Things.
                   </h1>
-                  <p className="text-lg sm:text-xl font-semibold text-sky-200">
+                  <p className="text-base sm:text-xl font-semibold text-sky-200">
                     Engineering Intelligence. Research-Driven Innovation. Industry-Ready Solutions.
                   </p>
                 </div>
 
-                <div className="space-y-3 text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
+                <div className="space-y-2.5 text-sm sm:text-[15px] text-slate-300 leading-relaxed max-w-2xl">
                   <p>
                     Engineering Innovation House (EI House) is an integrated, multidisciplinary engineering and
                     technology enterprise advancing engineering education, research and development, virtual
@@ -173,8 +162,8 @@ export default async function HomePage() {
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
-                  <Button asChild size="lg" className="bg-white text-[#0B1528] hover:bg-slate-100 font-semibold ei-btn-glow w-full sm:w-auto">
+                <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-0.5">
+                  <Button asChild size="lg" className="bg-white text-[#05080F] hover:bg-slate-100 font-semibold ei-btn-glow w-full sm:w-auto">
                     <Link href="/learn" prefetch={false}>
                       <span>Explore Courses</span>
                       <ArrowRight className="h-4 w-4 ml-1.5" />
@@ -193,20 +182,24 @@ export default async function HomePage() {
                   </div>
                 </div>
 
-                {/* Quick Search Band */}
-                <div className="pt-2 max-w-lg">
-                  <form action="/search" method="GET" className="relative flex items-center">
-                    <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+                {/* Quick Search Command Bar */}
+                <div className="pt-1.5 max-w-lg">
+                  <form
+                    action="/search"
+                    method="GET"
+                    className="relative flex items-center rounded-xl border border-white/15 bg-white/[0.06] p-1 backdrop-blur-md shadow-[0_16px_40px_-14px_rgba(0,0,0,0.5)]"
+                  >
+                    <Search className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500 z-10" />
                     <input
                       type="search"
                       name="q"
                       placeholder="Search courses, projects, STM32, IoT, PCB, or guides..."
                       aria-label="Universal Search"
-                      className="h-11 w-full rounded-lg border border-white/20 bg-white pl-10 pr-24 text-sm text-[#0B1528] placeholder:text-slate-500 shadow-lg focus:outline-none focus:ring-2 focus:ring-sky-400"
+                      className="h-10 w-full rounded-lg bg-white pl-10 pr-24 text-sm text-[#05080F] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-400"
                     />
                     <button
                       type="submit"
-                      className="absolute right-1.5 h-8 px-3 rounded-md bg-[#172D4D] text-xs font-semibold text-white hover:bg-[#0B1528] cursor-pointer"
+                      className="absolute right-2 h-8 px-3.5 rounded-md bg-[#05080F] text-xs font-semibold text-white hover:bg-[#172D4D] transition-colors cursor-pointer"
                     >
                       Search
                     </button>
@@ -214,87 +207,31 @@ export default async function HomePage() {
                 </div>
               </div>
 
-              {/* Hero Visual Card */}
-              <div className="lg:col-span-5">
-                <HeroVisualFrame
-                  theme="dark"
-                  aspectClass="aspect-[16/9]"
-                  src="/images/about/about-hero.jpg"
-                  alt="Engineering Innovation House (EI House) Ecosystem"
-                  width={1200}
-                  height={675}
-                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 600px"
-                  footerClassName="p-6 sm:p-7 bg-gradient-to-br from-[#172D4D] to-[#0B1528] space-y-5"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-mono text-[#F59E0B] font-bold uppercase tracking-wider">
-                      EI House Ecosystem
-                    </span>
-                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse" />
-                  </div>
-                  <div className="space-y-1">
-                    <h2 className="font-display text-2xl font-bold">The Innovation Loop</h2>
-                    <p className="text-xs text-slate-300">Six integrated pillars designed to take you from student to hardware innovator.</p>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2.5 pt-2 text-xs">
-                    <div className="p-3 rounded-lg border border-white/10 bg-white/[0.08] backdrop-blur-sm space-y-1">
-                      <GraduationCap className="h-4 w-4 text-[#F59E0B]" />
-                      <p className="font-bold">1. Learn</p>
-                      <p className="text-[11px] text-slate-300">45-day practical programs</p>
-                    </div>
-                    <div className="p-3 rounded-lg border border-white/10 bg-white/[0.08] backdrop-blur-sm space-y-1">
-                      <Wrench className="h-4 w-4 text-[#F59E0B]" />
-                      <p className="font-bold">2. Build</p>
-                      <p className="text-[11px] text-slate-300">Real verified hardware</p>
-                    </div>
-                    <div className="p-3 rounded-lg border border-white/10 bg-white/[0.08] backdrop-blur-sm space-y-1">
-                      <Lightbulb className="h-4 w-4 text-[#F59E0B]" />
-                      <p className="font-bold">3. Innovate</p>
-                      <p className="text-[11px] text-slate-300">Products & turnkey R&D</p>
-                    </div>
-                    <div className="p-3 rounded-lg border border-white/10 bg-white/[0.08] backdrop-blur-sm space-y-1">
-                      <Users className="h-4 w-4 text-[#F59E0B]" />
-                      <p className="font-bold">4. Connect</p>
-                      <p className="text-[11px] text-slate-300">Vibrant peer network</p>
-                    </div>
-                  </div>
-
-                  <div className="pt-2 border-t border-slate-700/60 flex items-center justify-between text-xs text-slate-300">
-                    <div className="flex items-center gap-2">
-                      <div className="h-6 w-6 rounded-full overflow-hidden border border-amber-400/60 shrink-0 bg-slate-800">
-                        <Image
-                          src={SITE_CONFIG.founder.avatarImage}
-                          alt="Er. Monu Prajapati — Founder"
-                          width={24}
-                          height={24}
-                          className="h-full w-full object-cover object-top"
-                        />
-                      </div>
-                      <span>Founded by <strong>{SITE_CONFIG.founder.fullNameWithPrefix}</strong></span>
-                    </div>
-                    <Link href="/about#founder" className="text-[#F59E0B] font-semibold hover:underline">
-                      Founder Profile →
-                    </Link>
-                  </div>
-                </HeroVisualFrame>
+              {/* Interactive Principal Hardware Architecture Console */}
+              <div className="lg:col-span-6 min-w-0">
+                <InteractiveHardwareStage />
               </div>
             </div>
           </div>
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#F59E0B]/40 to-transparent" />
         </section>
 
-        {/* Animated Engineering Technologies Ticker */}
-        <section className="bg-[#0B1528] border-y border-white/10 text-white py-3 overflow-hidden select-none">
-          <div className="flex animate-marquee-slow whitespace-nowrap gap-8 text-xs font-mono font-medium tracking-wide text-slate-300">
-            {[...TECH_TICKER_ITEMS, ...TECH_TICKER_ITEMS].map((item, idx) => (
-              <React.Fragment key={idx}>
-                <span className="flex items-center gap-2">
-                  <span className={item.iconColor}>{item.icon}</span>
-                  <span>{item.name}</span>
-                </span>
-                <span className="text-slate-600">/</span>
-              </React.Fragment>
-            ))}
+        {/* Monospace Technical Discipline Strip */}
+        <section className="font-mono text-[11px] tracking-[0.2em] uppercase border-y border-white/10 bg-[#070B14] text-slate-400 py-3 px-4">
+          <div className="mx-auto max-w-7xl flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-center">
+            <span>PCB DESIGN</span>
+            <span aria-hidden="true" className="text-slate-600">·</span>
+            <span>EMBEDDED FIRMWARE</span>
+            <span aria-hidden="true" className="text-slate-600">·</span>
+            <span>VIRTUAL LAB</span>
+            <span aria-hidden="true" className="text-slate-600">·</span>
+            <span>3D CAD</span>
+            <span aria-hidden="true" className="text-slate-600">·</span>
+            <span>ROBOTICS</span>
+            <span aria-hidden="true" className="text-slate-600">·</span>
+            <span>SILICON</span>
+            <span aria-hidden="true" className="text-slate-600">·</span>
+            <span>PROTOTYPING</span>
           </div>
         </section>
 
@@ -302,9 +239,12 @@ export default async function HomePage() {
         <section className="py-16 sm:py-20 border-b border-slate-200 bg-white ei-grid-surface">
           <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
             <div className="text-center max-w-2xl mx-auto space-y-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#B45309]">
-                Core Ecosystem
-              </span>
+              <div className="inline-flex items-center gap-2">
+                <SpecIndexBadge index={1} />
+                <span className="text-xs font-bold uppercase tracking-wider text-[#B45309]">
+                  Core Ecosystem
+                </span>
+              </div>
               <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#0B1528]">
                 Explore Engineering Innovation House
               </h2>
@@ -318,7 +258,7 @@ export default async function HomePage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5">
               {/* Row 1: Two Flagship Wide Bento Cards (6 + 6) */}
-              <div className="lg:col-span-6 relative overflow-hidden rounded-2xl border border-white/10 bg-[#0B1528] text-white p-7 sm:p-8 bento-card-dark flex flex-col justify-between shadow-lg group">
+              <div className="lg:col-span-6 relative overflow-hidden rounded-2xl border border-white/10 bg-[#05080F] text-white p-7 sm:p-8 bento-card-dark flex flex-col justify-between shadow-lg group">
                 <Image
                   src="/images/learn/learn-hero.jpg"
                   alt=""
@@ -527,21 +467,25 @@ export default async function HomePage() {
           </ScrollReveal>
         </section>
 
-        {/* Hardware Engineering Architecture Pipeline */}
-        <section className="py-12 border-b border-slate-200 bg-slate-50/70 ei-grid-surface">
-          <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {/* Hardware Engineering Architecture Pipeline (Obsidian Contrast Rhythm) */}
+        <section className="relative overflow-hidden py-14 sm:py-16 border-y border-white/10 bg-[#05080F]">
+          <HeroBlueprintGrid variant="dark" className="opacity-30" />
+          <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
             <HardwarePipelineDiagram />
           </ScrollReveal>
         </section>
 
         {/* 03. Recommended Engineering Software & Tools (Top 12 Featured Directory) */}
-        <section className="py-16 sm:py-20 border-b border-slate-200 bg-gradient-to-b from-white via-slate-50/60 to-white">
+        <section className="py-16 sm:py-20 border-b border-slate-200 bg-white">
           <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
               <div className="max-w-3xl space-y-2">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#F59E0B]/15 text-[#B45309] border border-[#F59E0B]/30">
-                  <Sparkles className="h-3.5 w-3.5" />
-                  <span>Curated Engineering Ecosystem</span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <SpecIndexBadge index={2} />
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#F59E0B]/15 text-[#B45309] border border-[#F59E0B]/30">
+                    <Sparkles className="h-3.5 w-3.5" />
+                    <span>Curated Engineering Ecosystem</span>
+                  </div>
                 </div>
                 <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-[#0B1528]">
                   Recommended Engineering Software &amp; Tools
@@ -728,9 +672,12 @@ export default async function HomePage() {
           <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-[#B45309]">
-                  Practical Education
-                </span>
+                <div className="inline-flex items-center gap-2 mb-1.5">
+                  <SpecIndexBadge index={3} />
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#B45309]">
+                    Practical Education
+                  </span>
+                </div>
                 <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1528]">
                   Featured Hands-on Courses
                 </h2>
@@ -757,8 +704,11 @@ export default async function HomePage() {
                 </div>
                 <div className="p-6 sm:p-7 space-y-4 flex-1 flex flex-col justify-between">
                   <div className="space-y-4">
-                    <div className="h-10 w-10 rounded-xl bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
-                      <Cpu className="h-5 w-5" />
+                    <div className="flex items-center justify-between">
+                      <div className="h-10 w-10 rounded-xl bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
+                        <Cpu className="h-5 w-5" />
+                      </div>
+                      <SpecIndexBadge index={1} />
                     </div>
                     <div>
                       <span className="text-[10px] font-bold text-[#B45309] uppercase">Flagship Program</span>
@@ -788,8 +738,11 @@ export default async function HomePage() {
                 </div>
                 <div className="p-6 sm:p-7 space-y-4 flex-1 flex flex-col justify-between">
                   <div className="space-y-4">
-                    <div className="h-10 w-10 rounded-xl bg-[#F59E0B]/10 flex items-center justify-center text-[#B45309]">
-                      <Zap className="h-5 w-5" />
+                    <div className="flex items-center justify-between">
+                      <div className="h-10 w-10 rounded-xl bg-[#F59E0B]/10 flex items-center justify-center text-[#B45309]">
+                        <Zap className="h-5 w-5" />
+                      </div>
+                      <SpecIndexBadge index={2} />
                     </div>
                     <div>
                       <span className="text-[10px] font-bold text-[#B45309] uppercase">Industry Ready</span>
@@ -819,8 +772,11 @@ export default async function HomePage() {
                 </div>
                 <div className="p-6 sm:p-7 space-y-4 flex-1 flex flex-col justify-between">
                   <div className="space-y-4">
-                    <div className="h-10 w-10 rounded-xl bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
-                      <Bot className="h-5 w-5" />
+                    <div className="flex items-center justify-between">
+                      <div className="h-10 w-10 rounded-xl bg-[#172D4D]/10 flex items-center justify-center text-[#172D4D]">
+                        <Bot className="h-5 w-5" />
+                      </div>
+                      <SpecIndexBadge index={3} />
                     </div>
                     <div>
                       <span className="text-[10px] font-bold text-[#B45309] uppercase">Robotics</span>
@@ -845,9 +801,12 @@ export default async function HomePage() {
           <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-[#B45309]">
-                  Technical Publication
-                </span>
+                <div className="inline-flex items-center gap-2 mb-1.5">
+                  <SpecIndexBadge index={4} />
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#B45309]">
+                    Technical Publication
+                  </span>
+                </div>
                 <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1528]">
                   Latest Engineering Articles & Guides
                 </h2>
@@ -890,23 +849,26 @@ export default async function HomePage() {
         </section>
 
         {/* 05. College Labs & Franchise Banner */}
-        <section className="relative overflow-hidden py-16 sm:py-20 bg-[#0B1528] text-white border-y border-white/10">
+        <section className="relative overflow-hidden py-16 sm:py-20 bg-[#05080F] text-white border-y border-white/10">
           <Image
             src="/images/heroes/partnerships-lab-hero.webp"
             alt=""
             aria-hidden="true"
             fill
             sizes="100vw"
-            className="object-cover object-right opacity-30 pointer-events-none"
+            className="object-cover object-right opacity-25 pointer-events-none"
           />
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0B1528] via-[#0B1528]/90 to-[#0B1528]/40" />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#05080F] via-[#05080F]/90 to-[#05080F]/40" />
           <HeroBlueprintGrid variant="dark" className="opacity-40" />
           <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
               <div className="lg:col-span-8 space-y-4">
-                <span className="text-xs font-mono uppercase tracking-widest text-[#F59E0B]">
-                  Institutional Collaboration
-                </span>
+                <div className="inline-flex items-center gap-2">
+                  <SpecIndexBadge index={5} variant="dark" />
+                  <span className="text-xs font-mono uppercase tracking-widest text-[#F59E0B]">
+                    Institutional Collaboration
+                  </span>
+                </div>
                 <h2 className="font-display text-3xl sm:text-4xl font-bold">
                   Setup An Official Robotics & IoT Innovation Lab In Your Institution
                 </h2>
@@ -930,7 +892,7 @@ export default async function HomePage() {
                 </div>
               </div>
               <div className="lg:col-span-4 flex flex-col gap-3">
-                <Button asChild size="lg" className="bg-[#F59E0B] hover:bg-[#D97706] text-[#0B1528] font-bold">
+                <Button asChild size="lg" className="bg-[#F59E0B] hover:bg-[#D97706] text-[#0B1528] font-bold shadow-lg ei-btn-glow">
                   <Link href="/partnerships">
                     <span>Explore Lab Partnerships</span>
                     <ArrowRight className="h-4 w-4 ml-1.5" />
@@ -948,11 +910,14 @@ export default async function HomePage() {
         <EngineersFeedbackShowcase />
 
         {/* 07. Newsletter & Community Signup */}
-        <section className="py-16 sm:py-20 border-b border-slate-200 bg-white">
+        <section className="py-16 sm:py-20 border-b border-slate-200 bg-white ei-grid-surface">
           <ScrollReveal className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center space-y-6">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#B45309]">
-              Stay Connected
-            </span>
+            <div className="inline-flex items-center gap-2">
+              <SpecIndexBadge index={7} />
+              <span className="text-xs font-bold uppercase tracking-wider text-[#B45309]">
+                Stay Connected
+              </span>
+            </div>
             <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#0B1528]">
               Join The EI House Engineering Movement
             </h2>

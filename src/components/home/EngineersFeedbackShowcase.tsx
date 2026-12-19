@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { Star, ChevronDown, ChevronUp, CheckCircle2, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { SpecIndexBadge } from '@/components/ui/EngineeringVisuals';
 import type { UserFeedbackItem } from '@/types';
 
 const INITIAL_FALLBACK_REVIEWS: UserFeedbackItem[] = [
@@ -86,13 +87,16 @@ export function EngineersFeedbackShowcase() {
   };
 
   return (
-    <section className="py-16 sm:py-20 border-b border-slate-200 bg-[#FAFBFD]">
+    <section className="py-16 sm:py-20 border-b border-slate-200 bg-[#FAFBFD] ei-grid-surface">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="flex flex-col items-center text-center max-w-2xl mx-auto space-y-3 mb-10">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-xs font-semibold text-[#1D4ED8]">
-            <Sparkles className="h-3.5 w-3.5 text-amber-500 fill-amber-400" />
-            <span>Verified Engineer Feedback</span>
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <SpecIndexBadge index={6} />
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-xs font-semibold text-[#1D4ED8]">
+              <Sparkles className="h-3.5 w-3.5 text-amber-500 fill-amber-400" />
+              <span>Verified Engineer Feedback</span>
+            </div>
           </div>
           <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-[#0B1528] tracking-tight">
             What Engineers &amp; Teams Say
