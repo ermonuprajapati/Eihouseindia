@@ -89,10 +89,10 @@ const TECH_TICKER_ITEMS = [
 ] as const;
 
 const INNOVATION_LOOP_STEPS = [
-  { index: '01', title: '1. Learn', desc: '45-day practical programs' },
-  { index: '02', title: '2. Build', desc: 'Real verified hardware' },
-  { index: '03', title: '3. Innovate', desc: 'Products & turnkey R&D' },
-  { index: '04', title: '4. Connect', desc: 'Vibrant peer network' },
+  { index: '01', title: 'Learn', desc: '45-day practical programs' },
+  { index: '02', title: 'Build', desc: 'Real verified hardware' },
+  { index: '03', title: 'Innovate', desc: 'Products & turnkey R&D' },
+  { index: '04', title: 'Connect', desc: 'Vibrant peer network' },
 ] as const;
 
 export default async function HomePage() {
@@ -269,9 +269,9 @@ export default async function HomePage() {
           {INNOVATION_LOOP_STEPS.map((step) => (
             <div
               key={step.index}
-              className="bg-white hover:bg-slate-50/80 transition-colors px-4 sm:px-6 py-5 min-w-0 space-y-1"
+              className="bg-white hover:bg-slate-50/80 border-t-2 border-t-transparent hover:border-t-[#1D4ED8] transition-all duration-200 px-4 sm:px-6 py-5 min-w-0 space-y-1"
             >
-              <span className="block font-mono text-[11px] font-semibold tracking-widest text-[#B45309]">
+              <span className="block font-mono text-[11px] font-semibold tracking-[0.18em] text-[#D97706]">
                 {step.index}
               </span>
               <p className="font-display text-sm sm:text-base font-bold text-[#0B1528]">
