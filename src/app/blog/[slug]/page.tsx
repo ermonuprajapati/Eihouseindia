@@ -149,7 +149,7 @@ export default async function BlogArticlePage({
           </nav>
 
           {/* Header */}
-          <header className="space-y-4 border-b border-slate-200 pb-8">
+          <header className="space-y-4 border-b border-slate-200/80 pb-8">
             <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
               <Link
                 href={`/category/${post.categorySlug || post.categoryId}`}
@@ -165,7 +165,7 @@ export default async function BlogArticlePage({
               <span className="tabular-nums">{post.wordCount} words</span>
             </div>
 
-            <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold tracking-tight text-[#0B1528] leading-[1.15] text-balance">
+            <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-tight text-[#0B1528] leading-[1.15] text-balance">
               {post.title}
             </h1>
 
@@ -238,7 +238,7 @@ export default async function BlogArticlePage({
           )}
 
           {/* Author Bio Box */}
-          <aside className="mt-10 rounded-lg border border-slate-200 bg-white p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <aside className="mt-10 rounded-2xl border border-slate-200/80 bg-white p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xs">
             <div>
               <p className="text-xs uppercase tracking-wider text-slate-500 font-semibold">
                 About the Author

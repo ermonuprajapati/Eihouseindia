@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
+import { PolicyPageHeader } from '@/components/layout/PolicyPageHeader';
 import { SITE_CONFIG } from '@/config/site';
 import { buildPageSocialMetadata, buildWebPageJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/JsonLd';
@@ -35,13 +36,9 @@ export default function PrivacyPolicyPage() {
         })}
       />
       <SiteHeader />
-      <main className="flex-1 mx-auto w-full max-w-4xl px-4 py-14 sm:px-6 lg:px-8 space-y-6 text-slate-700 leading-relaxed">
-        <header className="space-y-2 border-b border-slate-200 pb-6">
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#0B1528]">
-            Privacy Policy
-          </h1>
-          <p className="text-sm text-slate-500">Last updated: November 2026</p>
-        </header>
+      <main className="flex-1">
+        <PolicyPageHeader title="Privacy Policy" subtitle="Last updated: November 2026" />
+        <div className="mx-auto w-full max-w-4xl px-4 py-12 sm:px-6 lg:px-8 space-y-6 text-slate-700 leading-relaxed">
 
         <p>
           {SITE_CONFIG.name} ({SITE_CONFIG.domain}) respects your privacy. This policy outlines what
@@ -94,6 +91,7 @@ export default function PrivacyPolicyPage() {
           </a>
           .
         </p>
+        </div>
       </main>
       <SiteFooter />
     </div>

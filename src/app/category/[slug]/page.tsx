@@ -108,11 +108,11 @@ export default async function CategoryPage({
       <SiteHeader />
 
       <main className="flex-1 mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="mb-8 space-y-2 border-b border-slate-200 pb-6">
+        <div className="mb-8 space-y-2 border-b border-slate-200/80 pb-6">
           <p className="text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
             Editorial Desk
           </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#0B1528]">
+          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0B1528]">
             {category.name}
           </h1>
           <p className="text-base text-slate-600 max-w-2xl">{category.description}</p>

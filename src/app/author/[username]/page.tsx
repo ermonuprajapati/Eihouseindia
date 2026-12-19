@@ -93,7 +93,7 @@ export default async function AuthorProfilePage({
       <SiteHeader />
 
       <main className="flex-1 mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <section className="rounded-lg border border-slate-200 bg-white p-8 mb-10 flex flex-col sm:flex-row sm:items-center gap-6">
+        <section className="rounded-2xl border border-slate-200/80 bg-white p-8 mb-10 flex flex-col sm:flex-row sm:items-center gap-6 shadow-2xs">
           <div className="h-20 w-20 shrink-0 rounded-full bg-[#0B1528] text-white flex items-center justify-center font-display text-3xl font-semibold overflow-hidden">
             {author.avatar ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -118,7 +118,7 @@ export default async function AuthorProfilePage({
               <span aria-hidden="true">·</span>
               <span className="tabular-nums">{posts.length} published articles</span>
             </div>
-            <h1 className="font-display text-3xl font-semibold text-[#0B1528]">
+            <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0B1528]">
               {author.displayName}
             </h1>
             <p className="text-sm text-slate-600 max-w-2xl leading-relaxed">
@@ -139,11 +139,11 @@ export default async function AuthorProfilePage({
         </section>
 
         <section>
-          <h2 className="font-display text-2xl font-semibold text-[#0B1528] mb-6">
+          <h2 className="font-display text-2xl font-bold tracking-tight text-[#0B1528] mb-6">
             Published Articles
           </h2>
           {posts.length === 0 ? (
-            <div className="rounded-lg border border-slate-200 bg-white p-8 text-sm text-slate-600">
+            <div className="rounded-2xl border border-slate-200/80 bg-white p-8 text-sm text-slate-600">
               No published articles from this contributor yet.
             </div>
           ) : (

@@ -50,10 +50,10 @@ export default async function ArticlesPage() {
       />
       <SiteHeader />
       <main className="flex-1">
-        <section className="relative overflow-hidden border-b border-white/10 bg-gradient-to-b from-[#0B1528] via-[#12233D] to-[#0B1528] py-12 sm:py-16 text-white">
+        <section className="relative overflow-hidden border-b border-white/10 bg-gradient-to-b from-[#0B1528] via-[#12233D] to-[#0B1528] py-10 sm:py-14 text-white">
           <BlogWaveformAnimation />
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10 space-y-2.5">
-            <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">
+            <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-[-0.025em]">
               Technical Articles &amp; Dispatches
             </h1>
             <p className="text-base sm:text-lg text-slate-300 max-w-2xl leading-relaxed">

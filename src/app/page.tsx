@@ -130,33 +130,29 @@ export default async function HomePage() {
       <SiteHeader />
 
       <main className="flex-1">
-        {/* 01. Hero Section with Logo-Themed Space Animation */}
-        <section className="relative overflow-hidden border-b border-slate-200 bg-gradient-to-b from-white via-slate-50/70 to-white py-16 sm:py-24">
-          {/* Subtle Background Circuit Animation (Pure background z-0 layer) */}
+        {/* 01. Full-Bleed Dark-Navy Hero Section */}
+        <section className="relative overflow-hidden border-b border-white/10 bg-[#0B1528] text-white py-10 sm:py-14 lg:py-16">
+          {/* Subtle Background Blueprint Grid (Pure CSS z-0 layer) */}
           <SiliconCircuitMatrixAnimation />
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-              <div className="lg:col-span-7 space-y-6">
-                <div className="inline-flex items-center gap-2 rounded-full bg-[#172D4D]/10 px-3.5 py-1 text-xs font-semibold text-[#172D4D] border border-blue-500/20 backdrop-blur-xs">
-                  {/* Glowing Logo Icon Aura */}
-                  <div className="relative flex items-center justify-center">
-                    <span className="absolute -inset-1 rounded-full bg-gradient-to-r from-[#0090FF] to-[#FF8C00] opacity-80 blur-xs animate-ping" style={{ animationDuration: '3s' }} />
-                    <Sparkles className="relative h-3.5 w-3.5 text-[#F59E0B]" />
-                  </div>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+              <div className="lg:col-span-7 space-y-5">
+                <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1 text-xs font-semibold text-amber-300 border border-white/15 backdrop-blur-xs">
+                  <Sparkles className="relative h-3.5 w-3.5 text-[#F59E0B]" />
                   <span>Engineering Innovation House · India</span>
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#0090FF] animate-pulse" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
                 </div>
 
                 <div className="space-y-2">
-                  <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl xl:text-[4rem] font-extrabold tracking-tight text-[#0B1528] leading-[1.1] text-balance">
+                  <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-bold tracking-[-0.025em] text-white leading-[1.08] text-balance">
                     Where Ideas Become Things.
                   </h1>
-                  <p className="text-lg sm:text-2xl font-semibold text-[#172D4D]">
+                  <p className="text-lg sm:text-xl font-semibold text-sky-200">
                     Engineering Intelligence. Research-Driven Innovation. Industry-Ready Solutions.
                   </p>
                 </div>
 
-                <div className="space-y-3 text-sm sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
+                <div className="space-y-3 text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
                   <p>
                     Engineering Innovation House (EI House) is an integrated, multidisciplinary engineering and
                     technology enterprise advancing engineering education, research and development, virtual
@@ -169,33 +165,33 @@ export default async function HomePage() {
                     institutional lab development&mdash;delivering practical engineering solutions for students,
                     colleges, researchers, startups, and industries.
                   </p>
-                  <p className="font-medium text-[#172D4D]">
+                  <p className="font-medium text-amber-300">
                     Headquartered in India. Innovating for a global future.
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-2">
-                  <Button asChild size="lg" className="bg-[#172D4D] hover:bg-[#0B1528] text-white w-full sm:w-auto">
+                <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
+                  <Button asChild size="lg" className="bg-white text-[#0B1528] hover:bg-slate-100 font-semibold shadow-md w-full sm:w-auto">
                     <Link href="/learn" prefetch={false}>
                       <span>Explore Courses</span>
                       <ArrowRight className="h-4 w-4 ml-1.5" />
                     </Link>
                   </Button>
-                  <Button asChild variant="outline" size="lg" className="w-full sm:w-auto">
+                  <Button asChild variant="outline" size="lg" className="border-white/25 bg-white/5 text-white hover:bg-white/10 hover:text-white w-full sm:w-auto">
                     <Link href="/projects" prefetch={false}>Discover Projects</Link>
                   </Button>
                   <div className="flex items-center gap-2 w-full sm:w-auto pt-1 sm:pt-0">
-                    <Button asChild variant="ghost" size="sm" className="text-slate-700 hover:text-[#0B1528] flex-1 sm:flex-initial">
+                    <Button asChild variant="ghost" size="sm" className="text-slate-200 hover:text-white hover:bg-white/10 flex-1 sm:flex-initial">
                       <Link href="/tools" prefetch={false}>Tools →</Link>
                     </Button>
-                    <Button asChild variant="ghost" size="sm" className="text-slate-700 hover:text-[#0B1528] flex-1 sm:flex-initial">
+                    <Button asChild variant="ghost" size="sm" className="text-slate-200 hover:text-white hover:bg-white/10 flex-1 sm:flex-initial">
                       <Link href="/products" prefetch={false}>Store →</Link>
                     </Button>
                   </div>
                 </div>
 
                 {/* Quick Search Band */}
-                <div className="pt-4 max-w-lg">
+                <div className="pt-2 max-w-lg">
                   <form action="/search" method="GET" className="relative flex items-center">
                     <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
                     <input
@@ -203,11 +199,11 @@ export default async function HomePage() {
                       name="q"
                       placeholder="Search courses, projects, STM32, IoT, PCB, or guides..."
                       aria-label="Universal Search"
-                      className="h-11 w-full rounded-lg border border-slate-200 bg-white pl-10 pr-24 text-sm text-[#0B1528] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#172D4D]"
+                      className="h-11 w-full rounded-lg border border-white/20 bg-white pl-10 pr-24 text-sm text-[#0B1528] placeholder:text-slate-500 shadow-lg focus:outline-none focus:ring-2 focus:ring-sky-400"
                     />
                     <button
                       type="submit"
-                      className="absolute right-1.5 h-8 px-3 rounded-md bg-[#172D4D] text-xs font-semibold text-white hover:bg-[#0B1528]"
+                      className="absolute right-1.5 h-8 px-3 rounded-md bg-[#172D4D] text-xs font-semibold text-white hover:bg-[#0B1528] cursor-pointer"
                     >
                       Search
                     </button>
@@ -218,7 +214,7 @@ export default async function HomePage() {
               {/* Hero Visual Card */}
               <div className="lg:col-span-5">
                 <HeroVisualFrame
-                  theme="light"
+                  theme="dark"
                   aspectClass="aspect-[16/9]"
                   src="/images/about/about-hero.jpg"
                   alt="Engineering Innovation House (EI House) Ecosystem"
@@ -577,7 +573,7 @@ export default async function HomePage() {
                             {tool.name}
                           </h3>
                           {tool.badge && (
-                            <span className="text-[9px] font-semibold text-amber-200 bg-amber-400/20 border border-amber-300/30 px-1.5 py-0.2 rounded inline-block">
+                            <span className="text-[9px] font-semibold text-amber-200 bg-amber-400/20 border border-amber-300/30 px-1.5 py-0.5 rounded inline-block">
                               {tool.badge}
                             </span>
                           )}

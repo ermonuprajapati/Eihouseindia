@@ -95,7 +95,7 @@ export function LibraryCatalogClient({ initialItems }: LibraryCatalogClientProps
                   <span>Technical Documentation &amp; Reference Repository</span>
                 </div>
 
-                <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+                <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.025em] leading-tight">
                   Engineering Library
                 </h1>
 

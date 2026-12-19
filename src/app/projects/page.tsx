@@ -118,7 +118,7 @@ export default function ProjectsPage() {
             <span className="inline-block text-xs font-bold uppercase tracking-wider text-[#F59E0B]">
               EI House Practical Engineering Repository
             </span>
-            <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-white tracking-tight leading-[1.08] text-balance">
+            <h1 className="font-display text-4xl sm:text-5xl font-bold text-white tracking-[-0.025em] leading-[1.08] text-balance">
               Engineering Projects &amp; Prototypes
             </h1>
             <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">

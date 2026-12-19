@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
+import { PolicyPageHeader } from '@/components/layout/PolicyPageHeader';
 import { buildPageSocialMetadata, buildWebPageJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/JsonLd';
 
@@ -35,15 +36,12 @@ export default function CommunityGuidelinesPage() {
         })}
       />
       <SiteHeader />
-      <main className="flex-1 mx-auto w-full max-w-4xl px-4 py-14 sm:px-6 lg:px-8 space-y-8 text-slate-700 leading-relaxed">
-        <header className="space-y-3 border-b border-slate-200 pb-6">
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#0B1528]">
-            Community & Editorial Guidelines
-          </h1>
-          <p className="text-base text-slate-600">
-            Maintaining engineering rigor across every published article and technical thread.
-          </p>
-        </header>
+      <main className="flex-1">
+        <PolicyPageHeader
+          title="Community & Editorial Guidelines"
+          subtitle="Maintaining engineering rigor across every published article and technical thread."
+        />
+        <div className="mx-auto w-full max-w-4xl px-4 py-12 sm:px-6 lg:px-8 space-y-8 text-slate-700 leading-relaxed">
 
         <section className="space-y-3">
           <h2 className="font-display text-xl font-semibold text-[#0B1528]">01. Technical Accuracy & Reproducibility</h2>
@@ -79,6 +77,7 @@ export default function CommunityGuidelinesPage() {
             suspension.
           </p>
         </section>
+        </div>
       </main>
       <SiteFooter />
     </div>

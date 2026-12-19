@@ -19,7 +19,7 @@ import { SiteFooter } from '@/components/layout/SiteFooter';
 import { Button } from '@/components/ui/button';
 import { buildCourseListJsonLd, buildPageSocialMetadata, buildWebPageJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/JsonLd';
-import { LearnKnowledgeAnimation } from '@/components/animations/LearnKnowledgeAnimation';
+import { FullBleedHero } from '@/components/ui/FullBleedHero';
 import { getPublicWebinarConfig } from '@/modules/webinar/webinar-server';
 
 const WebinarFormSection = dynamic(
@@ -141,55 +141,36 @@ export default async function LearnPage() {
       <SiteHeader />
 
       <main className="flex-1">
-        {/* Hero */}
-        <section className="relative overflow-hidden border-b border-slate-200 bg-white py-14 sm:py-20">
-          <LearnKnowledgeAnimation />
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-              <div className="lg:col-span-7 space-y-5">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">
-                  EI House Education & STEM Platform
-                </span>
-                <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold text-[#0B1528] tracking-tight leading-[1.1]">
-                  Master Real Engineering On The Bench.
-                </h1>
-                <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
-                  We believe engineering cannot be learned through slides alone. Our structured practical training,
-                  hardware kits, and offline lab environments give you the skills needed to design, build, and debug
-                  real-world technology.
-                </p>
-                <div className="flex flex-wrap gap-3 pt-2">
-                  <Button asChild size="lg" className="bg-[#172D4D] hover:bg-[#0B1528] text-white">
-                    <a href="#courses">
-                      <span>View Courses</span>
-                      <ArrowRight className="h-4 w-4 ml-1.5" />
-                    </a>
-                  </Button>
-                  <Button asChild variant="outline" size="lg">
-                    <Link href="/contact?subject=Institutional%20Training%20&%20College%20Lab%20Proposal">Institutional &amp; College Inquiries</Link>
-                  </Button>
-                </div>
-              </div>
-
-              <div className="lg:col-span-5">
-                <div className="overflow-hidden rounded-2xl border border-slate-200 shadow-xl bg-slate-900">
-                  <Image
-                    src="/images/learn/learn-hero.jpg"
-                    alt="Learn — Complete education platform at EI House"
-                    width={1536}
-                    height={1024}
-                    priority
-                    className="aspect-[4/3] w-full object-cover hover:scale-103 transition-transform duration-500"
-                  />
-                  <div className="p-3.5 bg-[#172D4D] text-white flex items-center justify-between text-xs">
-                    <span className="font-semibold text-[#F59E0B]">EI House Learning Platform</span>
-                    <span className="text-slate-300">Hands-on Laboratory</span>
-                  </div>
-                </div>
-              </div>
+        {/* Full-Bleed Hero */}
+        <FullBleedHero
+          imageSrc="/images/learn/learn-hero.jpg"
+          imageAlt="Learn — Complete education platform at EI House"
+        >
+          <div className="space-y-5">
+            <span className="inline-block text-xs font-bold uppercase tracking-wider text-[#F59E0B]">
+              EI House Education &amp; STEM Platform
+            </span>
+            <h1 className="font-display text-4xl sm:text-5xl font-bold text-white tracking-[-0.025em] leading-[1.08] text-balance">
+              Master Real Engineering On The Bench.
+            </h1>
+            <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
+              We believe engineering cannot be learned through slides alone. Our structured practical training,
+              hardware kits, and offline lab environments give you the skills needed to design, build, and debug
+              real-world technology.
+            </p>
+            <div className="flex flex-wrap gap-3 pt-1">
+              <Button asChild size="lg" className="bg-white text-[#0B1528] hover:bg-slate-100 font-semibold shadow-md">
+                <a href="#courses">
+                  <span>View Courses</span>
+                  <ArrowRight className="h-4 w-4 ml-1.5" />
+                </a>
+              </Button>
+              <Button asChild variant="outline" size="lg" className="border-white/25 bg-white/5 text-white hover:bg-white/10 hover:text-white">
+                <Link href="/contact?subject=Institutional%20Training%20&%20College%20Lab%20Proposal">Institutional &amp; College Inquiries</Link>
+              </Button>
             </div>
           </div>
-        </section>
+        </FullBleedHero>
 
         {/* Admin-Controlled Thin Highlighted Webinar Registration Strip */}
         <WebinarFormSection initialConfig={webinarConfig} variant="strip" />
@@ -276,7 +257,7 @@ export default async function LearnPage() {
                             alt={course.title}
                             width={690}
                             height={517}
-                            className="aspect-[16/9] w-full object-cover hover:scale-103 transition-transform duration-300"
+                            className="aspect-[16/9] w-full object-cover hover:scale-[1.03] transition-transform duration-300"
                           />
                         </div>
                       )}

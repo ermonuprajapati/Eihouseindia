@@ -200,7 +200,7 @@ export default async function BrandedCredentialPage({
               <div className="mx-auto h-14 w-14 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600">
                 <AlertTriangle className="h-7 w-7" />
               </div>
-              <h1 className="font-display text-2xl font-bold text-[#0B1528]">
+              <h1 className="font-display text-2xl font-bold tracking-tight text-[#0B1528]">
                 Verification Service Temporarily Unavailable
               </h1>
               <p className="text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
@@ -218,7 +218,7 @@ export default async function BrandedCredentialPage({
               <div className="inline-flex items-center gap-1.5 rounded-full bg-rose-100 border border-rose-200 px-3 py-1 text-xs font-bold text-rose-800 uppercase tracking-wider">
                 <span>Invalid Credential</span>
               </div>
-              <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1528]">
+              <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0B1528]">
                 Credential Could Not Be Verified
               </h1>
               <p className="text-sm text-slate-600 max-w-lg mx-auto leading-relaxed">
@@ -241,7 +241,7 @@ export default async function BrandedCredentialPage({
                     <p className="text-xs font-bold uppercase tracking-wider text-amber-300">
                       Credential Revoked
                     </p>
-                    <h1 className="font-display text-xl sm:text-2xl font-bold text-white">
+                    <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-white">
                       {outcome.data.credentialTitle || outcome.data.webinarTitle || 'EI House Credential'}
                     </h1>
                   </div>
@@ -300,7 +300,7 @@ export default async function BrandedCredentialPage({
           ) : (
             <>
               {/* Branded Verified Credential Card */}
-              <section className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-lg">
+              <section className="rounded-2xl border border-slate-200/80 bg-white overflow-hidden shadow-lg">
                 <div className="bg-gradient-to-r from-[#0B1528] via-[#172D4D] to-[#0B1528] text-white px-6 py-6 sm:px-8 sm:py-7 border-b-4 border-[#F59E0B]">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="flex items-center gap-3.5">
@@ -342,7 +342,7 @@ export default async function BrandedCredentialPage({
                           : 'Verified Credential'}
                       </span>
                     </div>
-                    <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#0B1528] leading-tight">
+                    <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0B1528] leading-tight">
                       {outcome.data.credentialTitle ||
                         outcome.data.webinarTitle ||
                         'EI House Verified Credential'}

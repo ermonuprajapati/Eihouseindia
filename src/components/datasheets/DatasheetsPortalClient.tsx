@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { Select } from '@/components/ui/select';
 import { useOptionalAuth } from '@/modules/auth/auth-context';
 const DatasheetAdminModal = dynamic(
   () => import('@/components/datasheets/DatasheetAdminModal').then((m) => m.DatasheetAdminModal),
@@ -284,7 +285,7 @@ export function DatasheetsPortalClient({
               <span>Official Electronics Component Reference</span>
             </div>
 
-            <h1 className="font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl leading-[1.08]">
+            <h1 className="font-display text-3xl font-bold tracking-[-0.025em] text-white sm:text-4xl lg:text-5xl leading-[1.08]">
               Find Electronic Component Datasheets
             </h1>
 
@@ -422,7 +423,7 @@ export function DatasheetsPortalClient({
                 <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
                   1. Category (17+ Master Categories)
                 </label>
-                <select
+                <Select
                   value={catalogCat25}
                   onChange={(e) => {
                     setCatalogCat25(e.target.value);
@@ -431,7 +432,7 @@ export function DatasheetsPortalClient({
                     setCatalogSubSubType('all');
                     setCatalogPage(1);
                   }}
-                  className="w-full h-9 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-medium text-slate-800"
+                  className="h-9 rounded-lg bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-800"
                 >
                   <option value="all">All Categories ({catalogData.total.toLocaleString('en-US')})</option>
                   {catalogData.categories.map((cat) => (
@@ -439,14 +440,14 @@ export function DatasheetsPortalClient({
                       {cat.label} ({cat.count})
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
 
               <div>
                 <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
                   2. Family Type
                 </label>
-                <select
+                <Select
                   value={catalogFamily}
                   onChange={(e) => {
                     setCatalogFamily(e.target.value);
@@ -454,7 +455,7 @@ export function DatasheetsPortalClient({
                     setCatalogSubSubType('all');
                     setCatalogPage(1);
                   }}
-                  className="w-full h-9 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-medium text-slate-800"
+                  className="h-9 rounded-lg bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-800"
                 >
                   <option value="all">All Family Types ({catalogData.familyTypes.length})</option>
                   {catalogData.familyTypes.map((fam) => (
@@ -462,21 +463,21 @@ export function DatasheetsPortalClient({
                       {fam}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
 
               <div>
                 <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
                   3. Subtype
                 </label>
-                <select
+                <Select
                   value={catalogSubType}
                   onChange={(e) => {
                     setCatalogSubType(e.target.value);
                     setCatalogSubSubType('all');
                     setCatalogPage(1);
                   }}
-                  className="w-full h-9 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-medium text-slate-800"
+                  className="h-9 rounded-lg bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-800"
                 >
                   <option value="all">All Subtypes ({catalogData.subTypes.length})</option>
                   {catalogData.subTypes.map((sub) => (
@@ -484,20 +485,20 @@ export function DatasheetsPortalClient({
                       {sub}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
 
               <div>
                 <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
                   4. Sub-Subtype / Variant
                 </label>
-                <select
+                <Select
                   value={catalogSubSubType}
                   onChange={(e) => {
                     setCatalogSubSubType(e.target.value);
                     setCatalogPage(1);
                   }}
-                  className="w-full h-9 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-medium text-slate-800"
+                  className="h-9 rounded-lg bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-800"
                 >
                   <option value="all">All Sub-Subtypes ({catalogData.subSubTypes.length})</option>
                   {catalogData.subSubTypes.map((subSub) => (
@@ -505,7 +506,7 @@ export function DatasheetsPortalClient({
                       {subSub}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
             </div>
 
@@ -777,7 +778,7 @@ export function DatasheetsPortalClient({
                 >
                   <span>{cat.name}</span>
                   <span
-                    className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
+                    className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono ${
                       isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
                     }`}
                   >
@@ -874,7 +875,7 @@ export function DatasheetsPortalClient({
                         </span>
                         {item.verified && (
                           <span
-                            className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-1.5 py-0.2 rounded"
+                            className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded"
                             title="Verified by EI House Technical Team"
                           >
                             <ShieldCheck className="h-3 w-3 text-emerald-600" />

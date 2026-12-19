@@ -51,20 +51,20 @@ export default function ContactPage() {
 
       <main className="flex-1">
         {/* Full-Bleed Header Banner with Radar Telemetry Animation */}
-        <section className="relative overflow-hidden border-b border-slate-200 bg-gradient-to-b from-white via-slate-50/50 to-white py-12 sm:py-16">
+        <section className="relative overflow-hidden border-b border-white/10 bg-[#0B1528] text-white py-10 sm:py-14">
           <ContactRadarAnimation />
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
             <div className="max-w-3xl space-y-4">
-              <div className="inline-flex items-center gap-2 rounded-full bg-[#172D4D]/10 px-3.5 py-1 text-xs font-semibold text-[#172D4D]">
+              <div className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3.5 py-1 text-xs font-semibold text-amber-300 backdrop-blur-xs">
                 <Sparkles className="h-3.5 w-3.5 text-[#F59E0B]" />
                 <span>Executive &amp; Technical Directory</span>
               </div>
-              <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#0B1528] tracking-tight">
+              <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-[-0.025em]">
                 Contact EI House
               </h1>
-              <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
-                Connect with <strong>Engineering Innovation House (EI House)</strong> and Founder &amp; Proprietor{' '}
-                <strong>{SITE_CONFIG.founder.fullNameWithPrefix}</strong> for educational programs, hardware prototyping,
+              <p className="text-base sm:text-lg text-slate-300 leading-relaxed">
+                Connect with <strong className="text-white">Engineering Innovation House (EI House)</strong> and Founder &amp; Proprietor{' '}
+                <strong className="text-white">{SITE_CONFIG.founder.fullNameWithPrefix}</strong> for educational programs, hardware prototyping,
                 industrial R&amp;D services, and institutional collaborations.
               </p>
             </div>

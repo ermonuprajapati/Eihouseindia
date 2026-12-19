@@ -583,7 +583,7 @@ export function WebinarSymposiumHub({
                 <Icon className={`h-3.5 w-3.5 ${active ? 'text-amber-400' : 'text-slate-400'}`} />
                 <span>{tab.label}</span>
                 <span
-                  className={`rounded-full px-1.5 py-0.2 text-[10px] font-mono font-bold tabular-nums ${
+                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-mono font-bold tabular-nums ${
                     active ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-600'
                   }`}
                 >

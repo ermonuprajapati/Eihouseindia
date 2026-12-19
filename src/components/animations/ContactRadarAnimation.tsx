@@ -6,5 +6,5 @@ import { HeroBlueprintGrid } from './HeroBlueprintGrid';
  * Ultra-fast, zero-overhead background grid for Contact page.
  */
 export function ContactRadarAnimation() {
-  return <HeroBlueprintGrid variant="light" />;
+  return <HeroBlueprintGrid variant="dark" className="opacity-55" />;
 }

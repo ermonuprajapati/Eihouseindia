@@ -202,9 +202,9 @@ export function CatalogDatasheetView({
         )}
 
         {/* Main Technical Datasheet Sheet */}
-        <article className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden print:border-none print:shadow-none">
+        <article className="rounded-2xl border border-slate-200/80 bg-white shadow-sm overflow-hidden print:border-none print:shadow-none">
           {/* Header Banner */}
-          <header className="border-b border-slate-200 bg-gradient-to-r from-[#0B1528] via-[#132542] to-[#172D4D] text-white p-6 sm:p-8">
+          <header className="border-b border-slate-200/80 bg-gradient-to-r from-[#0B1528] via-[#132542] to-[#172D4D] text-white p-6 sm:p-8">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="space-y-2 max-w-2xl">
                 <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
@@ -220,7 +220,7 @@ export function CatalogDatasheetView({
                   </span>
                 </div>
 
-                <h1 className="font-mono text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                <h1 className="font-mono text-2xl sm:text-3xl font-bold tracking-tight text-white">
                   {links.partNumber}
                 </h1>
                 <p className="text-sm sm:text-base font-medium text-sky-200">

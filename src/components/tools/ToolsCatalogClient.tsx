@@ -151,17 +151,17 @@ export function ToolsCatalogClient({ initialTools }: ToolsCatalogClientProps) {
   const getLicenseBadgeStyle = (lic?: string) => {
     switch (lic) {
       case 'Open Source':
-        return 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300';
+        return 'bg-emerald-50 text-emerald-700 border-emerald-200';
       case 'Free':
-        return 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-300';
+        return 'bg-blue-50 text-blue-700 border-blue-200';
       case 'Freemium':
-        return 'bg-cyan-50 text-cyan-700 border-cyan-200 dark:bg-cyan-950/40 dark:text-cyan-300';
+        return 'bg-cyan-50 text-cyan-700 border-cyan-200';
       case 'Commercial / Paid':
-        return 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300';
+        return 'bg-amber-50 text-amber-800 border-amber-200';
       case 'Student License':
-        return 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/40 dark:text-purple-300';
+        return 'bg-purple-50 text-purple-700 border-purple-200';
       default:
-        return 'bg-slate-50 text-slate-700 border-slate-200 dark:bg-slate-900/50 dark:text-slate-300';
+        return 'bg-slate-50 text-slate-700 border-slate-200';
     }
   };
 
@@ -194,7 +194,7 @@ export function ToolsCatalogClient({ initialTools }: ToolsCatalogClientProps) {
                   <span>EI House Recommended Engineering Directory</span>
                 </div>
 
-                <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+                <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.025em] leading-tight">
                   Engineering Software &amp; Tools Directory
                 </h1>
 
@@ -628,7 +628,7 @@ export function ToolsCatalogClient({ initialTools }: ToolsCatalogClientProps) {
                             </div>
                             <span>{tool.name}</span>
                             {tool.badge && (
-                              <span className="text-[10px] bg-amber-50 text-amber-800 border border-amber-200 font-semibold px-1.5 py-0.2 rounded">
+                              <span className="text-[10px] bg-amber-50 text-amber-800 border border-amber-200 font-semibold px-1.5 py-0.5 rounded">
                                 {tool.badge}
                               </span>
                             )}
@@ -798,7 +798,7 @@ export function ToolsCatalogClient({ initialTools }: ToolsCatalogClientProps) {
                                   )}
                                 </div>
                                 {tool.badge && (
-                                  <span className="text-[10px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.2 rounded inline-block mt-0.5">
+                                  <span className="text-[10px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded inline-block mt-0.5">
                                     {tool.badge}
                                   </span>
                                 )}

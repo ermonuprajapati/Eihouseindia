@@ -120,7 +120,7 @@ export default function AboutPage() {
               <Sparkles className="h-3.5 w-3.5 text-[#F59E0B]" />
               <span>{SITE_CONFIG.name}</span>
             </div>
-            <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.08]">
+            <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-[-0.025em] text-white leading-[1.08]">
               Where Ideas Become Things.
             </h1>
             <p className="text-lg sm:text-xl font-medium text-slate-200">

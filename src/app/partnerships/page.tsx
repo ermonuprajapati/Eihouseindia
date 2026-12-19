@@ -206,7 +206,7 @@ export default function PartnershipsPage() {
             </div>
 
             <div className="space-y-2.5">
-              <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-white tracking-tight leading-[1.08] text-balance">
+              <h1 className="font-display text-4xl sm:text-5xl font-bold text-white tracking-[-0.025em] leading-[1.08] text-balance">
                 Empower Your Institution With A World-Class Innovation Lab.
               </h1>
               <p className="text-lg sm:text-xl font-semibold text-slate-200">

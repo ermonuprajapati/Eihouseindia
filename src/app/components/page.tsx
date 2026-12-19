@@ -41,17 +41,17 @@ export default function ComponentsRoadmapPage() {
       />
       <SiteHeader />
       <main className="flex-1">
-        <section className="relative overflow-hidden border-b border-slate-200 bg-gradient-to-b from-white via-slate-50/50 to-white py-12 sm:py-16">
-          <HeroBlueprintGrid variant="light" />
+        <section className="relative overflow-hidden border-b border-white/10 bg-[#0B1528] text-white py-10 sm:py-14">
+          <HeroBlueprintGrid variant="dark" className="opacity-55" />
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
             <header className="space-y-3 max-w-3xl">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
+              <p className="text-xs font-semibold uppercase tracking-wider text-sky-400">
                 Architecture Blueprint
               </p>
-              <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#0B1528] tracking-tight">
+              <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-[-0.025em]">
                 Electronics Component Directory
               </h1>
-              <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
+              <p className="text-base sm:text-lg text-slate-300 leading-relaxed">
                 This structured taxonomy prepares EIHOUSE INDIA for a full parametric datasheet and
                 manufacturer directory in the next phase, linking published engineering articles directly
                 to component specifications.

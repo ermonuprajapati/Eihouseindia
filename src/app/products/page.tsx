@@ -120,7 +120,7 @@ export default function ProductsPage() {
             </div>
 
             <div className="space-y-2.5">
-              <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-white tracking-tight leading-[1.08] text-balance">
+              <h1 className="font-display text-4xl sm:text-5xl font-bold text-white tracking-[-0.025em] leading-[1.08] text-balance">
                 Quality Silicon, Tested Tools &amp; Prototyping Hardware.
               </h1>
               <p className="text-lg sm:text-xl font-semibold text-slate-200">

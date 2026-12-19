@@ -419,7 +419,7 @@ export function ProductsCatalogClient() {
                 >
                   <span>{c}</span>
                   <span
-                    className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
+                    className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono ${
                       selectedCategory === c ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
                     }`}
                   >
@@ -500,7 +500,7 @@ export function ProductsCatalogClient() {
                         <Link
                           href={`/admin?section=products&editProduct=${encodeURIComponent(item.id)}`}
                           onClick={(e) => e.stopPropagation()}
-                          className="inline-flex items-center gap-1 rounded border border-slate-200 bg-slate-50 hover:bg-[#0B1528] hover:text-white px-1.5 py-0.2 text-[10px] font-semibold text-slate-700 transition-colors shrink-0"
+                          className="inline-flex items-center gap-1 rounded border border-slate-200 bg-slate-50 hover:bg-[#0B1528] hover:text-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-700 transition-colors shrink-0"
                           title={`Edit ${item.name}`}
                         >
                           <Edit3 className="h-2.5 w-2.5" />
