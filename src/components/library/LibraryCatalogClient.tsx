@@ -85,7 +85,7 @@ export function LibraryCatalogClient({ initialItems }: LibraryCatalogClientProps
 
       <main className="flex-1">
         {/* 01. Hero Section */}
-        <section className="relative overflow-hidden bg-gradient-to-b from-[#0B1528] via-[#172D4D] to-[#0B1528] text-white py-16 sm:py-24">
+        <section className="relative overflow-hidden bg-gradient-to-b from-[#0B1528] via-[#172D4D] to-[#0B1528] text-white py-10 sm:py-14">
           <LibrarySiliconAnimation />
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">

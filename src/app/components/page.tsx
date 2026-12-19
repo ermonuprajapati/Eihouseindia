@@ -5,6 +5,7 @@ import { SiteFooter } from '@/components/layout/SiteFooter';
 import { FUTURE_COMPONENT_CATEGORIES } from '@/config/site';
 import { buildPageSocialMetadata, buildWebPageJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/JsonLd';
+import { HeroBlueprintGrid } from '@/components/animations/HeroBlueprintGrid';
 
 export const metadata: Metadata = buildPageSocialMetadata({
   title: 'Electronics Component Directory & Parametric Taxonomy — EI House',
@@ -39,20 +40,27 @@ export default function ComponentsRoadmapPage() {
         })}
       />
       <SiteHeader />
-      <main className="flex-1 mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8 space-y-10">
-        <header className="space-y-3 border-b border-slate-200 pb-6 max-w-3xl">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
-            Architecture Blueprint
-          </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#0B1528]">
-            Electronics Component Directory
-          </h1>
-          <p className="text-base text-slate-600 leading-relaxed">
-            This structured taxonomy prepares EIHOUSE INDIA for a full parametric datasheet and
-            manufacturer directory in the next phase, linking published engineering articles directly
-            to component specifications.
-          </p>
-        </header>
+      <main className="flex-1">
+        <section className="relative overflow-hidden border-b border-slate-200 bg-gradient-to-b from-white via-slate-50/50 to-white py-12 sm:py-16">
+          <HeroBlueprintGrid variant="light" />
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
+            <header className="space-y-3 max-w-3xl">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
+                Architecture Blueprint
+              </p>
+              <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#0B1528] tracking-tight">
+                Electronics Component Directory
+              </h1>
+              <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
+                This structured taxonomy prepares EIHOUSE INDIA for a full parametric datasheet and
+                manufacturer directory in the next phase, linking published engineering articles directly
+                to component specifications.
+              </p>
+            </header>
+          </div>
+        </section>
+
+        <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8 space-y-10">
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {FUTURE_COMPONENT_CATEGORIES.map((item) => (
@@ -98,6 +106,7 @@ export default function ComponentsRoadmapPage() {
           >
             Read Electronics Components Articles
           </Link>
+        </div>
         </div>
       </main>
       <SiteFooter />

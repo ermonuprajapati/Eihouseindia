@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { HeroVisualFrame } from '@/components/ui/HeroVisualFrame';
+import { FullBleedHero } from '@/components/ui/FullBleedHero';
 import {
   ArrowRight,
   FileText,
@@ -10,7 +10,6 @@ import { SiteFooter } from '@/components/layout/SiteFooter';
 import { Button } from '@/components/ui/button';
 import { buildPageSocialMetadata, buildWebPageJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/JsonLd';
-import { ProjectsLaserMeshAnimation } from '@/components/animations/ProjectsLaserMeshAnimation';
 
 export const metadata: Metadata = buildPageSocialMetadata({
   title: 'Engineering Projects Hub — Practical Hardware & Research',
@@ -110,50 +109,36 @@ export default function ProjectsPage() {
       <SiteHeader />
 
       <main className="flex-1">
-        {/* Hero */}
-        <section className="relative overflow-hidden border-b border-slate-200 bg-white py-14 sm:py-20">
-          <ProjectsLaserMeshAnimation />
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-              <div className="lg:col-span-6 space-y-5">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">
-                  EI House Practical Engineering Repository
-                </span>
-                <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold text-[#0B1528] tracking-tight leading-[1.1]">
-                  Engineering Projects & Prototypes
-                </h1>
-                <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
-                  Step-by-step schematics, source code repositories, Bill of Materials, and comprehensive
-                  project reports. Designed to guide students through final-year submissions and empower engineers
-                  building functional hardware.
-                </p>
-                <div className="flex flex-wrap gap-3 pt-2">
-                  <Button asChild size="lg" className="bg-[#172D4D] hover:bg-[#0B1528] text-white">
-                    <a href="#projects-list">
-                      <span>Explore Project Library</span>
-                      <ArrowRight className="h-4 w-4 ml-1.5" />
-                    </a>
-                  </Button>
-                  <Button asChild variant="outline" size="lg">
-                    <Link href="/contact?subject=Custom%20Project%20Enquiry">Request Custom Project Guidance</Link>
-                  </Button>
-                </div>
-              </div>
-
-              <div className="lg:col-span-6">
-                <HeroVisualFrame
-                  theme="light"
-                  aspectClass="aspect-[4/3]"
-                  src="/images/heroes/projects-prototypes-hero.webp"
-                  alt="EI House Microcontroller Sensor Nodes and Robotics Hardware Prototypes on Engineering Workbench"
-                  width={1280}
-                  height={800}
-                  sizes="(max-width: 1024px) 100vw, 48vw"
-                />
-              </div>
+        {/* Full-Bleed Hero */}
+        <FullBleedHero
+          imageSrc="/images/heroes/projects-prototypes-hero.webp"
+          imageAlt="EI House Microcontroller Sensor Nodes and Robotics Hardware Prototypes on Engineering Workbench"
+        >
+          <div className="space-y-5">
+            <span className="inline-block text-xs font-bold uppercase tracking-wider text-[#F59E0B]">
+              EI House Practical Engineering Repository
+            </span>
+            <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-white tracking-tight leading-[1.08] text-balance">
+              Engineering Projects &amp; Prototypes
+            </h1>
+            <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
+              Step-by-step schematics, source code repositories, Bill of Materials, and comprehensive
+              project reports. Designed to guide students through final-year submissions and empower engineers
+              building functional hardware.
+            </p>
+            <div className="flex flex-wrap gap-3 pt-1">
+              <Button asChild size="lg" className="bg-white text-[#0B1528] hover:bg-slate-100 font-semibold shadow-md">
+                <a href="#projects-list">
+                  <span>Explore Project Library</span>
+                  <ArrowRight className="h-4 w-4 ml-1.5" />
+                </a>
+              </Button>
+              <Button asChild variant="outline" size="lg" className="border-white/25 bg-white/5 text-white hover:bg-white/10 hover:text-white">
+                <Link href="/contact?subject=Custom%20Project%20Enquiry">Request Custom Project Guidance</Link>
+              </Button>
             </div>
           </div>
-        </section>
+        </FullBleedHero>
 
         {/* Categories Bar */}
         <section className="border-b border-slate-200 bg-slate-50 py-4">

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { HeroVisualFrame } from '@/components/ui/HeroVisualFrame';
+import { FullBleedHero } from '@/components/ui/FullBleedHero';
 import {
   MessageSquare,
   Sparkles,
@@ -28,7 +28,6 @@ import { Button } from '@/components/ui/button';
 import { buildPageSocialMetadata, buildWebPageJsonLd } from '@/lib/seo';
 import { buildAuthHref } from '@/lib/redirect';
 import { JsonLd } from '@/components/seo/JsonLd';
-import { CommunityNetworkAnimation } from '@/components/animations/CommunityNetworkAnimation';
 
 export const revalidate = 300;
 
@@ -199,38 +198,38 @@ export default async function CommunityPage() {
 
   const heroContent = (
     <>
-      <div className="inline-flex items-center gap-2 rounded-full bg-[#172D4D]/10 px-3.5 py-1 text-xs font-semibold text-[#172D4D] border border-emerald-500/20 backdrop-blur-xs">
-        <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+      <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1 text-xs font-semibold text-white border border-emerald-400/30 backdrop-blur-xs">
+        <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
         <span>Pan-India Hardware &amp; Maker Ecosystem</span>
         <span className="text-slate-400">·</span>
         <span className="text-[#F59E0B] font-bold">4,850+ Active Members</span>
       </div>
 
-      <div className="space-y-3">
-        <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold text-[#0B1528] tracking-tight leading-[1.08] text-balance">
+      <div className="space-y-2.5">
+        <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-white tracking-tight leading-[1.08] text-balance">
           Where Engineers Connect, Collaborate &amp; Build Real Hardware.
         </h1>
-        <p className="text-xl sm:text-2xl font-semibold text-[#172D4D]">
+        <p className="text-lg sm:text-xl font-semibold text-slate-200">
           Solve bench bugs, publish verified guides, and bring prototypes to life.
         </p>
       </div>
 
-      <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
+      <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
         Connect with passionate builders, students, mentors, and industry practitioners across India.
         Share your hardware builds, review KiCad schematics, debug stubborn firmware issues, and collaborate on national projects.
       </p>
 
-      <div className="flex flex-wrap items-center gap-3 pt-2">
-        <Button asChild size="lg" className="bg-[#172D4D] hover:bg-[#0B1528] text-white shadow-md">
+      <div className="flex flex-wrap items-center gap-3 pt-1">
+        <Button asChild size="lg" className="bg-white text-[#0B1528] hover:bg-slate-100 font-semibold shadow-md">
           <Link href="/dashboard/editor" rel="nofollow">
             <PenLine className="h-4 w-4 mr-2" />
             <span>Write An Article</span>
           </Link>
         </Button>
-        <Button asChild variant="outline" size="lg" className="border-slate-300 hover:bg-slate-50">
+        <Button asChild variant="outline" size="lg" className="border-white/25 bg-white/5 text-white hover:bg-white/10 hover:text-white">
           <Link href={buildAuthHref('/auth/register', '/community')} rel="nofollow">Create Free Developer Profile</Link>
         </Button>
-        <Button asChild variant="ghost" size="lg" className="text-slate-700 hover:text-[#0B1528]">
+        <Button asChild variant="ghost" size="lg" className="text-slate-200 hover:text-white hover:bg-white/10">
           <a href="#discussions">Browse Active Discussions →</a>
         </Button>
       </div>
@@ -251,30 +250,13 @@ export default async function CommunityPage() {
       <SiteHeader />
 
       <main className="flex-1">
-        {/* 01. Hero with Hardware Network Animation */}
-        <section className="relative overflow-hidden border-b border-slate-200 bg-white py-14 sm:py-20">
-          <CommunityNetworkAnimation />
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-              <div className="lg:col-span-7 space-y-6">
-                {heroContent}
-              </div>
-
-              <div className="lg:col-span-5">
-                <HeroVisualFrame
-                  theme="light"
-                  aspectClass="aspect-square"
-                  src="/images/ecosystem/integrated-ecosystem.jpg"
-                  alt="EI House Integrated Pan-India Engineering Community and Hardware Makers Ecosystem"
-                  width={1024}
-                  height={1024}
-                  sizes="(max-width: 1024px) 100vw, 42vw"
-                  className="max-w-[440px] lg:ml-auto"
-                />
-              </div>
-            </div>
-          </div>
-        </section>
+        {/* 01. Full-Bleed Hero */}
+        <FullBleedHero
+          imageSrc="/images/ecosystem/integrated-ecosystem.jpg"
+          imageAlt="EI House Integrated Pan-India Engineering Community and Hardware Makers Ecosystem"
+        >
+          <div className="space-y-5">{heroContent}</div>
+        </FullBleedHero>
 
         {/* 02. Live Network Telemetry Bar */}
         <section className="py-8 border-b border-slate-200 bg-slate-50/80">

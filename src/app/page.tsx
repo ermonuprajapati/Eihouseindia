@@ -36,6 +36,7 @@ import {
 } from '@/modules/tools/tool-service';
 import { SiliconCircuitMatrixAnimation } from '@/components/animations/SiliconCircuitMatrixAnimation';
 import { CoreEcosystemHub } from '@/components/home/CoreEcosystemHub';
+import { HeroVisualFrame } from '@/components/ui/HeroVisualFrame';
 
 const NewsletterForm = dynamic(
   () => import('@/components/articles/NewsletterForm').then((m) => m.NewsletterForm),
@@ -216,71 +217,68 @@ export default async function HomePage() {
 
               {/* Hero Visual Card */}
               <div className="lg:col-span-5">
-                <div className="overflow-hidden rounded-2xl border border-slate-200 bg-[#0B1528] shadow-2xl text-white">
-                  <Image
-                    src="/images/about/about-hero.jpg"
-                    alt="Engineering Innovation House (EI House) Ecosystem"
-                    width={1200}
-                    height={675}
-                    priority
-                    fetchPriority="high"
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 600px"
-                    className="aspect-[16/9] w-full object-cover"
-                  />
-                  <div className="p-7 space-y-5 bg-gradient-to-br from-[#172D4D] to-[#0B1528]">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-mono text-[#F59E0B] font-bold uppercase tracking-wider">
-                        EI House Ecosystem
-                      </span>
-                      <span className="h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse" />
-                    </div>
-                    <div className="space-y-1">
-                      <h2 className="font-display text-2xl font-bold">The Innovation Loop</h2>
-                      <p className="text-xs text-slate-300">Six integrated pillars designed to take you from student to hardware innovator.</p>
-                    </div>
+                <HeroVisualFrame
+                  theme="light"
+                  aspectClass="aspect-[16/9]"
+                  src="/images/about/about-hero.jpg"
+                  alt="Engineering Innovation House (EI House) Ecosystem"
+                  width={1200}
+                  height={675}
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 600px"
+                  footerClassName="p-6 sm:p-7 bg-gradient-to-br from-[#172D4D] to-[#0B1528] space-y-5"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-mono text-[#F59E0B] font-bold uppercase tracking-wider">
+                      EI House Ecosystem
+                    </span>
+                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse" />
+                  </div>
+                  <div className="space-y-1">
+                    <h2 className="font-display text-2xl font-bold">The Innovation Loop</h2>
+                    <p className="text-xs text-slate-300">Six integrated pillars designed to take you from student to hardware innovator.</p>
+                  </div>
 
-                    <div className="grid grid-cols-2 gap-2.5 pt-2 text-xs">
-                      <div className="p-3 rounded-lg bg-white/10 backdrop-blur-sm space-y-1">
-                        <GraduationCap className="h-4 w-4 text-[#F59E0B]" />
-                        <p className="font-bold">1. Learn</p>
-                        <p className="text-[11px] text-slate-300">45-day practical programs</p>
-                      </div>
-                      <div className="p-3 rounded-lg bg-white/10 backdrop-blur-sm space-y-1">
-                        <Wrench className="h-4 w-4 text-[#F59E0B]" />
-                        <p className="font-bold">2. Build</p>
-                        <p className="text-[11px] text-slate-300">Real verified hardware</p>
-                      </div>
-                      <div className="p-3 rounded-lg bg-white/10 backdrop-blur-sm space-y-1">
-                        <Lightbulb className="h-4 w-4 text-[#F59E0B]" />
-                        <p className="font-bold">3. Innovate</p>
-                        <p className="text-[11px] text-slate-300">Products & turnkey R&D</p>
-                      </div>
-                      <div className="p-3 rounded-lg bg-white/10 backdrop-blur-sm space-y-1">
-                        <Users className="h-4 w-4 text-[#F59E0B]" />
-                        <p className="font-bold">4. Connect</p>
-                        <p className="text-[11px] text-slate-300">Vibrant peer network</p>
-                      </div>
+                  <div className="grid grid-cols-2 gap-2.5 pt-2 text-xs">
+                    <div className="p-3 rounded-lg border border-white/10 bg-white/[0.08] backdrop-blur-sm space-y-1">
+                      <GraduationCap className="h-4 w-4 text-[#F59E0B]" />
+                      <p className="font-bold">1. Learn</p>
+                      <p className="text-[11px] text-slate-300">45-day practical programs</p>
                     </div>
-
-                    <div className="pt-2 border-t border-slate-700/60 flex items-center justify-between text-xs text-slate-300">
-                      <div className="flex items-center gap-2">
-                        <div className="h-6 w-6 rounded-full overflow-hidden border border-amber-400/60 shrink-0 bg-slate-800">
-                          <Image
-                            src={SITE_CONFIG.founder.avatarImage}
-                            alt="Er. Monu Prajapati — Founder"
-                            width={24}
-                            height={24}
-                            className="h-full w-full object-cover object-top"
-                          />
-                        </div>
-                        <span>Founded by <strong>{SITE_CONFIG.founder.fullNameWithPrefix}</strong></span>
-                      </div>
-                      <Link href="/about#founder" className="text-[#F59E0B] font-semibold hover:underline">
-                        Founder Profile →
-                      </Link>
+                    <div className="p-3 rounded-lg border border-white/10 bg-white/[0.08] backdrop-blur-sm space-y-1">
+                      <Wrench className="h-4 w-4 text-[#F59E0B]" />
+                      <p className="font-bold">2. Build</p>
+                      <p className="text-[11px] text-slate-300">Real verified hardware</p>
+                    </div>
+                    <div className="p-3 rounded-lg border border-white/10 bg-white/[0.08] backdrop-blur-sm space-y-1">
+                      <Lightbulb className="h-4 w-4 text-[#F59E0B]" />
+                      <p className="font-bold">3. Innovate</p>
+                      <p className="text-[11px] text-slate-300">Products & turnkey R&D</p>
+                    </div>
+                    <div className="p-3 rounded-lg border border-white/10 bg-white/[0.08] backdrop-blur-sm space-y-1">
+                      <Users className="h-4 w-4 text-[#F59E0B]" />
+                      <p className="font-bold">4. Connect</p>
+                      <p className="text-[11px] text-slate-300">Vibrant peer network</p>
                     </div>
                   </div>
-                </div>
+
+                  <div className="pt-2 border-t border-slate-700/60 flex items-center justify-between text-xs text-slate-300">
+                    <div className="flex items-center gap-2">
+                      <div className="h-6 w-6 rounded-full overflow-hidden border border-amber-400/60 shrink-0 bg-slate-800">
+                        <Image
+                          src={SITE_CONFIG.founder.avatarImage}
+                          alt="Er. Monu Prajapati — Founder"
+                          width={24}
+                          height={24}
+                          className="h-full w-full object-cover object-top"
+                        />
+                      </div>
+                      <span>Founded by <strong>{SITE_CONFIG.founder.fullNameWithPrefix}</strong></span>
+                    </div>
+                    <Link href="/about#founder" className="text-[#F59E0B] font-semibold hover:underline">
+                      Founder Profile →
+                    </Link>
+                  </div>
+                </HeroVisualFrame>
               </div>
             </div>
           </div>

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { HeroVisualFrame } from '@/components/ui/HeroVisualFrame';
+import { FullBleedHero } from '@/components/ui/FullBleedHero';
 import {
   Building2,
   GraduationCap,
@@ -23,7 +23,6 @@ import { SiteFooter } from '@/components/layout/SiteFooter';
 import { Button } from '@/components/ui/button';
 import { buildPageSocialMetadata, buildWebPageJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/JsonLd';
-import { FranchiseLabAnimation } from '@/components/animations/FranchiseLabAnimation';
 
 export const metadata: Metadata = buildPageSocialMetadata({
   title: 'Institutional Partnerships & Franchise Innovation Labs — EI House',
@@ -194,61 +193,47 @@ export default function PartnershipsPage() {
       <SiteHeader />
 
       <main className="flex-1">
-        {/* 01. Hero with Innovation Lab Animation */}
-        <section className="relative overflow-hidden border-b border-slate-200 bg-white py-14 sm:py-20">
-          <FranchiseLabAnimation />
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-              <div className="lg:col-span-6 space-y-6">
-                <div className="inline-flex items-center gap-2 rounded-full bg-[#172D4D]/10 px-3.5 py-1 text-xs font-semibold text-[#172D4D] border border-amber-500/20 backdrop-blur-xs">
-                  <Sparkles className="h-3.5 w-3.5 text-[#F59E0B]" />
-                  <span>EI House Institutional Ecosystem &amp; Centers of Excellence</span>
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                </div>
+        {/* 01. Full-Bleed Hero */}
+        <FullBleedHero
+          imageSrc="/images/heroes/partnerships-lab-hero.webp"
+          imageAlt="EI House Institutional Robotics IoT and Embedded Systems Innovation Lab"
+        >
+          <div className="space-y-5">
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1 text-xs font-semibold text-amber-300 border border-white/15 backdrop-blur-xs">
+              <Sparkles className="h-3.5 w-3.5 text-[#F59E0B]" />
+              <span>EI House Institutional Ecosystem &amp; Centers of Excellence</span>
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            </div>
 
-                <div className="space-y-3">
-                  <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold text-[#0B1528] tracking-tight leading-[1.08] text-balance">
-                    Empower Your Institution With A World-Class Innovation Lab.
-                  </h1>
-                  <p className="text-xl sm:text-2xl font-semibold text-[#172D4D]">
-                    Transform Traditional Classrooms Into Active Hardware Development Hubs.
-                  </p>
-                </div>
+            <div className="space-y-2.5">
+              <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-white tracking-tight leading-[1.08] text-balance">
+                Empower Your Institution With A World-Class Innovation Lab.
+              </h1>
+              <p className="text-lg sm:text-xl font-semibold text-slate-200">
+                Transform Traditional Classrooms Into Active Hardware Development Hubs.
+              </p>
+            </div>
 
-                <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
-                  We partner with engineering colleges, universities, polytechnics, and schools to establish turnkey Robotics, IoT, and Embedded Innovation Labs. Equip your students with the practical hardware skills demanded by top engineering companies.
-                </p>
+            <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
+              We partner with engineering colleges, universities, polytechnics, and schools to establish turnkey Robotics, IoT, and Embedded Innovation Labs. Equip your students with the practical hardware skills demanded by top engineering companies.
+            </p>
 
-                <div className="flex flex-wrap items-center gap-3 pt-2">
-                  <Button asChild size="lg" className="bg-[#172D4D] hover:bg-[#0B1528] text-white shadow-md">
-                    <a href="#models">
-                      <span>Explore Partnership Models</span>
-                      <ArrowRight className="h-4 w-4 ml-1.5" />
-                    </a>
-                  </Button>
-                  <Button asChild variant="outline" size="lg" className="border-slate-300 hover:bg-slate-50">
-                    <Link href="/contact?subject=College%20Lab%20Partnership%20Proposal">Request Institutional Proposal &amp; BOQ</Link>
-                  </Button>
-                  <Button asChild variant="ghost" size="lg" className="text-slate-700 hover:text-[#0B1528]">
-                    <a href="#workstations">View Lab Inventory →</a>
-                  </Button>
-                </div>
-              </div>
-
-              <div className="lg:col-span-6">
-                <HeroVisualFrame
-                  theme="light"
-                  aspectClass="aspect-[4/3]"
-                  src="/images/heroes/partnerships-lab-hero.webp"
-                  alt="EI House Institutional Robotics IoT and Embedded Systems Innovation Lab"
-                  width={1280}
-                  height={800}
-                  sizes="(max-width: 1024px) 100vw, 48vw"
-                />
-              </div>
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <Button asChild size="lg" className="bg-white text-[#0B1528] hover:bg-slate-100 font-semibold shadow-md">
+                <a href="#models">
+                  <span>Explore Partnership Models</span>
+                  <ArrowRight className="h-4 w-4 ml-1.5" />
+                </a>
+              </Button>
+              <Button asChild variant="outline" size="lg" className="border-white/25 bg-white/5 text-white hover:bg-white/10 hover:text-white">
+                <Link href="/contact?subject=College%20Lab%20Partnership%20Proposal">Request Institutional Proposal &amp; BOQ</Link>
+              </Button>
+              <Button asChild variant="ghost" size="lg" className="text-slate-200 hover:text-white hover:bg-white/10">
+                <a href="#workstations">View Lab Inventory →</a>
+              </Button>
             </div>
           </div>
-        </section>
+        </FullBleedHero>
 
         {/* 02. Institutional Stats & Impact Bar */}
         <section className="py-8 border-b border-slate-200 bg-slate-50/80">

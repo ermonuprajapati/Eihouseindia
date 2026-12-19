@@ -184,7 +184,7 @@ export function ToolsCatalogClient({ initialTools }: ToolsCatalogClientProps) {
         {/* ========================================================= */}
         {/* 01. HERO SECTION */}
         {/* ========================================================= */}
-        <section className="relative overflow-hidden bg-gradient-to-b from-[#0B1528] via-[#12233D] to-[#0B1528] text-white py-14 sm:py-20 border-b border-white/10">
+        <section className="relative overflow-hidden bg-gradient-to-b from-[#0B1528] via-[#12233D] to-[#0B1528] text-white py-10 sm:py-14 border-b border-white/10">
           <ToolsBlueprintAnimation />
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">

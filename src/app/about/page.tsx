@@ -25,8 +25,7 @@ import { Button } from '@/components/ui/button';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { buildAboutPageJsonLd, buildFounderJsonLd, buildPageSocialMetadata } from '@/lib/seo';
 import { SITE_CONFIG } from '@/config/site';
-import { AboutOrbitAnimation } from '@/components/animations/AboutOrbitAnimation';
-import { HeroVisualFrame } from '@/components/ui/HeroVisualFrame';
+import { FullBleedHero } from '@/components/ui/FullBleedHero';
 
 export const metadata: Metadata = buildPageSocialMetadata({
   title: `About EI House | Founded by Monu Prajapati — Engineering Innovation House`,
@@ -110,67 +109,48 @@ export default function AboutPage() {
       <SiteHeader />
 
       <main className="flex-1">
-        {/* 01. Hero Section with Hero Image */}
-        <section className="relative overflow-hidden border-b border-slate-200 bg-gradient-to-b from-white via-slate-50/50 to-white py-16 sm:py-20">
-          <AboutOrbitAnimation />
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-              <div className="lg:col-span-6 space-y-5">
-                <div className="inline-flex items-center gap-2 rounded-full bg-[#172D4D]/10 px-3.5 py-1 text-xs font-semibold text-[#172D4D]">
-                  <Sparkles className="h-3.5 w-3.5 text-[#F59E0B]" />
-                  <span>{SITE_CONFIG.name}</span>
-                </div>
-                <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[#0B1528] leading-[1.1]">
-                  Where Ideas Become Things.
-                </h1>
-                <p className="text-xl font-medium text-[#172D4D]">
-                  Advancing Engineering Through Education, Research, Innovation &amp; Technology.
-                </p>
-                <div className="space-y-3 text-base sm:text-lg text-slate-600 leading-relaxed">
-                  <p>
-                    <strong>Engineering Innovation House (EI House)</strong> is a multidisciplinary engineering and
-                    technology ecosystem integrating engineering education, applied research, product development,
-                    industrial R&amp;D, technical services, and collaborative innovation.
-                  </p>
-                  <p>
-                    We empower students, engineers, researchers, academic institutions, startups, and industries with
-                    the knowledge, digital tools, virtual laboratories, engineering resources, and technical capabilities
-                    to design, develop, experiment, and transform ideas into practical, industry-relevant solutions.
-                  </p>
-                </div>
-                <div className="pt-2 flex flex-wrap gap-3">
-                  <Button asChild size="lg" className="bg-[#172D4D] hover:bg-[#0B1528] text-white">
-                    <Link href="/learn">
-                      <span>Explore Learning Programs</span>
-                      <ArrowRight className="h-4 w-4 ml-1.5" />
-                    </Link>
-                  </Button>
-                  <Button asChild variant="outline" size="lg">
-                    <Link href="/projects">Discover Projects</Link>
-                  </Button>
-                </div>
-              </div>
-
-              <div className="lg:col-span-6">
-                <HeroVisualFrame
-                  theme="light"
-                  aspectClass="aspect-[4/3]"
-                  footerClassName="bg-[#172D4D]"
-                  src="/images/heroes/about-studio-hero.webp"
-                  alt="Engineering Innovation House R&D Studio and Hardware Prototyping Workbench"
-                  width={1280}
-                  height={800}
-                  sizes="(max-width: 1024px) 100vw, 48vw"
-                >
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-[#F59E0B]">Engineering Innovation House</span>
-                    <span className="text-slate-300">Where Ideas Become Things.</span>
-                  </div>
-                </HeroVisualFrame>
-              </div>
+        {/* 01. Full-Bleed Hero Section */}
+        <FullBleedHero
+          imageSrc="/images/heroes/about-studio-hero.webp"
+          imageAlt="Engineering Innovation House R&D Studio and Hardware Prototyping Workbench"
+          contentClassName="max-w-3xl"
+        >
+          <div className="space-y-5">
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1 text-xs font-semibold text-amber-300 border border-white/15 backdrop-blur-xs">
+              <Sparkles className="h-3.5 w-3.5 text-[#F59E0B]" />
+              <span>{SITE_CONFIG.name}</span>
+            </div>
+            <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.08]">
+              Where Ideas Become Things.
+            </h1>
+            <p className="text-lg sm:text-xl font-medium text-slate-200">
+              Advancing Engineering Through Education, Research, Innovation &amp; Technology.
+            </p>
+            <div className="space-y-3 text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
+              <p>
+                <strong className="text-white">Engineering Innovation House (EI House)</strong> is a multidisciplinary engineering and
+                technology ecosystem integrating engineering education, applied research, product development,
+                industrial R&amp;D, technical services, and collaborative innovation.
+              </p>
+              <p>
+                We empower students, engineers, researchers, academic institutions, startups, and industries with
+                the knowledge, digital tools, virtual laboratories, engineering resources, and technical capabilities
+                to design, develop, experiment, and transform ideas into practical, industry-relevant solutions.
+              </p>
+            </div>
+            <div className="pt-1 flex flex-wrap gap-3">
+              <Button asChild size="lg" className="bg-white text-[#0B1528] hover:bg-slate-100 font-semibold shadow-md">
+                <Link href="/learn">
+                  <span>Explore Learning Programs</span>
+                  <ArrowRight className="h-4 w-4 ml-1.5" />
+                </Link>
+              </Button>
+              <Button asChild variant="outline" size="lg" className="border-white/25 bg-white/5 text-white hover:bg-white/10 hover:text-white">
+                <Link href="/projects">Discover Projects</Link>
+              </Button>
             </div>
           </div>
-        </section>
+        </FullBleedHero>
 
         {/* 02. Who We Are & Central Business Model with Who We Are Image */}
         <section className="py-16 sm:py-20 border-b border-slate-200 bg-white">

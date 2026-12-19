@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { HeroVisualFrame } from '@/components/ui/HeroVisualFrame';
+import { FullBleedHero } from '@/components/ui/FullBleedHero';
 import {
   Layers,
   Cpu,
@@ -17,7 +17,6 @@ import { SiteFooter } from '@/components/layout/SiteFooter';
 import { Button } from '@/components/ui/button';
 import { buildPageSocialMetadata, buildWebPageJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/JsonLd';
-import { ServicesPcbRoutingAnimation } from '@/components/animations/ServicesPcbRoutingAnimation';
 
 export const revalidate = 600;
 
@@ -99,50 +98,36 @@ export default function ServicesPage() {
       <SiteHeader />
 
       <main className="flex-1">
-        {/* Hero */}
-        <section className="relative overflow-hidden border-b border-slate-200 bg-white py-14 sm:py-20">
-          <ServicesPcbRoutingAnimation />
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-              <div className="lg:col-span-6 space-y-5">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">
-                  EI House Engineering & Turnkey R&D
-                </span>
-                <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold text-[#0B1528] tracking-tight leading-[1.1]">
-                  From Concept Ideation To Working Hardware.
-                </h1>
-                <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
-                  Whether you need a custom multi-layer PCB, embedded firmware for high-reliability controllers,
-                  functional 3D printed enclosures, or a complete college robotics lab, EI House delivers dependable
-                  engineering solutions.
-                </p>
-                <div className="flex flex-wrap gap-3 pt-2">
-                  <Button asChild size="lg" className="bg-[#172D4D] hover:bg-[#0B1528] text-white">
-                    <a href="#services-list">
-                      <span>Explore Our Services</span>
-                      <ArrowRight className="h-4 w-4 ml-1.5" />
-                    </a>
-                  </Button>
-                  <Button asChild variant="outline" size="lg">
-                    <Link href="/contact?subject=Engineering%20Service%20Quote">Request a Project Quote</Link>
-                  </Button>
-                </div>
-              </div>
-
-              <div className="lg:col-span-6">
-                <HeroVisualFrame
-                  theme="light"
-                  aspectClass="aspect-[4/3]"
-                  src="/images/heroes/services-rnd-hero.webp"
-                  alt="EI House Multi-Layer PCB Assembly Soldering Station and 3D-Printed Enclosure R&D Prototyping"
-                  width={1280}
-                  height={800}
-                  sizes="(max-width: 1024px) 100vw, 48vw"
-                />
-              </div>
+        {/* Full-Bleed Hero */}
+        <FullBleedHero
+          imageSrc="/images/heroes/services-rnd-hero.webp"
+          imageAlt="EI House Multi-Layer PCB Assembly Soldering Station and 3D-Printed Enclosure R&D Prototyping"
+        >
+          <div className="space-y-5">
+            <span className="inline-block text-xs font-bold uppercase tracking-wider text-[#F59E0B]">
+              EI House Engineering &amp; Turnkey R&amp;D
+            </span>
+            <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-white tracking-tight leading-[1.08] text-balance">
+              From Concept Ideation To Working Hardware.
+            </h1>
+            <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
+              Whether you need a custom multi-layer PCB, embedded firmware for high-reliability controllers,
+              functional 3D printed enclosures, or a complete college robotics lab, EI House delivers dependable
+              engineering solutions.
+            </p>
+            <div className="flex flex-wrap gap-3 pt-1">
+              <Button asChild size="lg" className="bg-white text-[#0B1528] hover:bg-slate-100 font-semibold shadow-md">
+                <a href="#services-list">
+                  <span>Explore Our Services</span>
+                  <ArrowRight className="h-4 w-4 ml-1.5" />
+                </a>
+              </Button>
+              <Button asChild variant="outline" size="lg" className="border-white/25 bg-white/5 text-white hover:bg-white/10 hover:text-white">
+                <Link href="/contact?subject=Engineering%20Service%20Quote">Request a Project Quote</Link>
+              </Button>
             </div>
           </div>
-        </section>
+        </FullBleedHero>
 
         {/* Services Listing */}
         <section id="services-list" className="py-16 sm:py-20 border-b border-slate-200 bg-white">
