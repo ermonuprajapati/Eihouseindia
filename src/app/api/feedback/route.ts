@@ -1,8 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getAdminAuth, getAdminDb } from '@/config/firebase-admin';
-import { db } from '@/config/firebase';
-import { collection, doc, getDocs, limit, orderBy, query, setDoc } from 'firebase/firestore';
 import { checkDistributedRateLimit, getClientIp } from '@/lib/rate-limit';
 import type { FeedbackCategory, UserFeedbackItem } from '@/types';
 
@@ -71,13 +69,6 @@ export async function GET() {
         .limit(50)
         .get();
       liveFeedbacks = snap.docs.map((d) => d.data() as UserFeedbackItem);
-    } else {
-      const snap = await getDocs(
-        query(collection(db, 'userFeedbacks'), orderBy('createdAt', 'desc'), limit(50))
-      ).catch(() => null);
-      if (snap) {
-        liveFeedbacks = snap.docs.map((d) => ({ id: d.id, ...d.data() } as UserFeedbackItem));
-      }
     }
 
     // Combine live feedbacks with baseline reviews (deduped by ID)
@@ -214,11 +205,13 @@ export async function POST(request: Request) {
     };
 
     const adminDb = getAdminDb();
-    if (adminDb) {
-      await adminDb.collection('userFeedbacks').doc(id).set(feedbackItem);
-    } else {
-      await setDoc(doc(db, 'userFeedbacks', id), feedbackItem);
+    if (!adminDb) {
+      return NextResponse.json(
+        { error: 'Feedback service is temporarily unavailable on this server.' },
+        { status: 503 }
+      );
     }
+    await adminDb.collection('userFeedbacks').doc(id).set(feedbackItem);
 
     return NextResponse.json({
       success: true,

@@ -226,11 +226,26 @@ export async function getPublishedPosts(options?: {
       if (options?.featuredOnly) {
         ref = ref.where('featured', '==', true);
       }
-      const snap = await ref.select(...POST_LIST_FIELDS).get();
-      const posts = snap.docs.map((d: QueryDocumentSnapshot) => mapDocToPost(d.id, d.data(), false));
-      const sorted = sortPostsDescending(posts).slice(offset, offset + limitCount);
-      setInQueryCache(cacheKey, sorted, 60_000);
-      return sorted;
+      try {
+        const snap = await ref
+          .orderBy('publishedAt', 'desc')
+          .limit(offset + limitCount)
+          .select(...POST_LIST_FIELDS)
+          .get();
+        const posts = snap.docs.map((d: QueryDocumentSnapshot) => mapDocToPost(d.id, d.data(), false));
+        const sliced = posts.slice(offset, offset + limitCount);
+        setInQueryCache(cacheKey, sliced, 60_000);
+        return sliced;
+      } catch {
+        const snap = await ref
+          .limit(Math.max(500, offset + limitCount))
+          .select(...POST_LIST_FIELDS)
+          .get();
+        const posts = snap.docs.map((d: QueryDocumentSnapshot) => mapDocToPost(d.id, d.data(), false));
+        const sorted = sortPostsDescending(posts).slice(offset, offset + limitCount);
+        setInQueryCache(cacheKey, sorted, 60_000);
+        return sorted;
+      }
     }
 
     // Client SDK fallback

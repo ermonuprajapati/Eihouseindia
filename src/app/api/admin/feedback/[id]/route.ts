@@ -1,7 +1,5 @@
 import { NextResponse } from 'next/server';
 import { getAdminDb } from '@/config/firebase-admin';
-import { db } from '@/config/firebase';
-import { doc, deleteDoc } from 'firebase/firestore';
 import { requireEditorOrAdmin } from '@/lib/access-control';
 import { checkDistributedRateLimit } from '@/lib/rate-limit';
 
@@ -33,11 +31,13 @@ export async function DELETE(
     }
 
     const adminDb = getAdminDb();
-    if (adminDb) {
-      await adminDb.collection('userFeedbacks').doc(id).delete();
-    } else {
-      await deleteDoc(doc(db, 'userFeedbacks', id));
+    if (!adminDb) {
+      return NextResponse.json(
+        { error: 'Service Unavailable: Admin database is not configured.' },
+        { status: 503 }
+      );
     }
+    await adminDb.collection('userFeedbacks').doc(id).delete();
 
     return NextResponse.json({
       success: true,

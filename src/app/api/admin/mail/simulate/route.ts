@@ -1,7 +1,5 @@
 import { NextResponse } from 'next/server';
 import { getAdminDb } from '@/config/firebase-admin';
-import { db } from '@/config/firebase';
-import { doc, setDoc } from 'firebase/firestore';
 import { requireEditorOrAdmin } from '@/lib/access-control';
 import { escapeHtml, sanitizeHeaderValue } from '@/lib/email-guard';
 import { checkDistributedRateLimit } from '@/lib/rate-limit';
@@ -85,11 +83,13 @@ IIT Delhi`;
     const docData = stripUndefined(newRecord as unknown as Record<string, unknown>);
 
     const adminDb = getAdminDb();
-    if (adminDb) {
-      await adminDb.collection('adminEmails').doc(emailId).set(docData);
-    } else {
-      await setDoc(doc(db, 'adminEmails', emailId), docData);
+    if (!adminDb) {
+      return NextResponse.json(
+        { error: 'Service Unavailable: Admin database is not configured.' },
+        { status: 503 }
+      );
     }
+    await adminDb.collection('adminEmails').doc(emailId).set(docData);
 
     return NextResponse.json({
       success: true,

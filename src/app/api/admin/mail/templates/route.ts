@@ -1,8 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getAdminDb } from '@/config/firebase-admin';
-import { db } from '@/config/firebase';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { requireEditorOrAdmin } from '@/lib/access-control';
 import { sanitizeEmailHtml } from '@/lib/html-sanitizer';
 import { checkDistributedRateLimit } from '@/lib/rate-limit';
@@ -57,13 +55,11 @@ function sanitizeTemplatesList(raw: unknown): StoredTemplateRecord[] {
 
 async function readTemplatesDoc(): Promise<StoredTemplateRecord[]> {
   const adminDb = getAdminDb();
-  if (adminDb) {
-    const snap = await adminDb.collection(SETTINGS_COLLECTION).doc(TEMPLATES_DOC_ID).get();
-    if (!snap.exists) return [];
-    return sanitizeTemplatesList(snap.data()?.templates);
+  if (!adminDb) {
+    throw new Error('Service Unavailable: Admin database is not configured.');
   }
-  const snap = await getDoc(doc(db, SETTINGS_COLLECTION, TEMPLATES_DOC_ID));
-  if (!snap.exists()) return [];
+  const snap = await adminDb.collection(SETTINGS_COLLECTION).doc(TEMPLATES_DOC_ID).get();
+  if (!snap.exists) return [];
   return sanitizeTemplatesList(snap.data()?.templates);
 }
 
@@ -73,11 +69,10 @@ async function writeTemplatesDoc(templates: StoredTemplateRecord[]): Promise<voi
     updatedAt: new Date().toISOString(),
   };
   const adminDb = getAdminDb();
-  if (adminDb) {
-    await adminDb.collection(SETTINGS_COLLECTION).doc(TEMPLATES_DOC_ID).set(payload, { merge: true });
-    return;
+  if (!adminDb) {
+    throw new Error('Service Unavailable: Admin database is not configured.');
   }
-  await setDoc(doc(db, SETTINGS_COLLECTION, TEMPLATES_DOC_ID), payload, { merge: true });
+  await adminDb.collection(SETTINGS_COLLECTION).doc(TEMPLATES_DOC_ID).set(payload, { merge: true });
 }
 
 export async function GET(request: Request) {
@@ -94,6 +89,12 @@ export async function GET(request: Request) {
     return NextResponse.json(
       { success: false, templates: [], error: 'Too many requests. Please wait shortly.' },
       { status: 429, headers: { 'Retry-After': String(rate.retryAfterSec) } }
+    );
+  }
+  if (!getAdminDb()) {
+    return NextResponse.json(
+      { success: false, templates: [], error: 'Service temporarily unavailable' },
+      { status: 503 }
     );
   }
   try {
@@ -125,6 +126,12 @@ export async function POST(request: Request) {
     return NextResponse.json(
       { success: false, error: 'Too many template updates. Please wait shortly.' },
       { status: 429, headers: { 'Retry-After': String(rate.retryAfterSec) } }
+    );
+  }
+  if (!getAdminDb()) {
+    return NextResponse.json(
+      { success: false, error: 'Service temporarily unavailable' },
+      { status: 503 }
     );
   }
   try {
@@ -196,6 +203,12 @@ export async function DELETE(request: Request) {
     return NextResponse.json(
       { success: false, error: 'Too many template delete requests. Please wait shortly.' },
       { status: 429, headers: { 'Retry-After': String(rate.retryAfterSec) } }
+    );
+  }
+  if (!getAdminDb()) {
+    return NextResponse.json(
+      { success: false, error: 'Service temporarily unavailable' },
+      { status: 503 }
     );
   }
   try {

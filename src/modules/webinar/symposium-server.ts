@@ -26,7 +26,7 @@ export async function getPublicSymposiumEvents(): Promise<{
   try {
     const adminDb = getAdminDb();
     if (adminDb) {
-      const snap = await adminDb.collection(WEBINARS_COLLECTION).get();
+      const snap = await adminDb.collection(WEBINARS_COLLECTION).limit(50).get();
       for (const docSnap of snap.docs) {
         const normalized = normalizeWebinarEvent(docSnap.data(), docSnap.id);
         mergedMap.set(normalized.id, normalized);

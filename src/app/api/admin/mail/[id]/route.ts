@@ -1,8 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getAdminDb } from '@/config/firebase-admin';
-import { db } from '@/config/firebase';
-import { doc, updateDoc, deleteDoc } from 'firebase/firestore';
 import { requireEditorOrAdmin } from '@/lib/access-control';
 import { checkDistributedRateLimit } from '@/lib/rate-limit';
 
@@ -55,11 +53,13 @@ export async function PATCH(
     sanitized.updatedAt = new Date().toISOString();
 
     const adminDb = getAdminDb();
-    if (adminDb) {
-      await adminDb.collection('adminEmails').doc(id).update(sanitized);
-    } else {
-      await updateDoc(doc(db, 'adminEmails', id), sanitized);
+    if (!adminDb) {
+      return NextResponse.json(
+        { error: 'Service Unavailable: Admin database is not configured.' },
+        { status: 503 }
+      );
     }
+    await adminDb.collection('adminEmails').doc(id).update(sanitized);
 
     return NextResponse.json({ success: true, id, updates: sanitized });
   } catch (error) {
@@ -95,11 +95,13 @@ export async function DELETE(
       return NextResponse.json({ error: 'Invalid email ID' }, { status: 400 });
     }
     const adminDb = getAdminDb();
-    if (adminDb) {
-      await adminDb.collection('adminEmails').doc(id).delete();
-    } else {
-      await deleteDoc(doc(db, 'adminEmails', id));
+    if (!adminDb) {
+      return NextResponse.json(
+        { error: 'Service Unavailable: Admin database is not configured.' },
+        { status: 503 }
+      );
     }
+    await adminDb.collection('adminEmails').doc(id).delete();
     return NextResponse.json({ success: true, id });
   } catch (error) {
     return NextResponse.json(

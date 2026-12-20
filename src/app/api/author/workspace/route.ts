@@ -82,14 +82,22 @@ export async function GET(request: Request) {
     const { actor } = authResult;
     const email = actor.email;
 
-    // Link Pawan Prajapati's accounts strictly when email is verified
-    const isPawan =
-      actor.emailVerified === true &&
-      (email === 'diplomawithbtech@gmail.com' ||
-        email === 'pavnkumarprajapati2000@gmail.com');
+    const allowlistEmails = (process.env.AUTHOR_WORKSPACE_ALLOWLIST_EMAILS || '')
+      .split(',')
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean);
+    const allowlistUids = (process.env.AUTHOR_WORKSPACE_ALLOWLIST_UIDS || '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter((id) => /^[a-zA-Z0-9_-]{1,128}$/.test(id));
 
-    const authorIds = isPawan
-      ? ['mat5qVV4pdOeYOs3RDRApQuHLfL2', 'NibyHXBy1iUtMNBxxbkpb69TFE32', actor.uid]
+    const isAllowlisted =
+      actor.emailVerified === true &&
+      allowlistEmails.length > 0 &&
+      allowlistEmails.includes(email);
+
+    const authorIds = isAllowlisted
+      ? Array.from(new Set([...allowlistUids, actor.uid]))
       : [actor.uid];
 
     // Fetch posts for target author UIDs
