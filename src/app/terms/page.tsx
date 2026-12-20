@@ -1,7 +1,5 @@
 import type { Metadata } from 'next';
-import type { ReactNode } from 'react';
 import Link from 'next/link';
-import type { LucideIcon } from 'lucide-react';
 import {
   Scale,
   ShieldCheck,
@@ -19,8 +17,6 @@ import {
   Ban,
   Gavel,
   RefreshCw,
-  Clock,
-  ArrowRight,
   Mail,
   Package,
   Server,
@@ -29,10 +25,19 @@ import {
 } from 'lucide-react';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
-import { HeroBlueprintGrid } from '@/components/animations/HeroBlueprintGrid';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { SITE_CONFIG } from '@/config/site';
 import { buildPageSocialMetadata, buildWebPageJsonLd } from '@/lib/seo';
+import {
+  LegalBottomCrossNav,
+  LegalContactBanner,
+  LegalHero,
+  LegalMobileToc,
+  LegalRelatedPoliciesCard,
+  LegalSectionBlock,
+  type LegalTrustHighlight,
+} from '@/components/legal/LegalShell';
+import { LegalTocSidebar, type LegalSectionNavItem } from '@/components/legal/LegalTocSidebar';
 
 const PAGE_TITLE = 'Terms & Conditions | Engineering Innovation House (EI House)';
 const PAGE_DESCRIPTION =
@@ -55,13 +60,7 @@ export const metadata: Metadata = buildPageSocialMetadata({
   ],
 });
 
-interface PolicySectionNavItem {
-  id: string;
-  number: string;
-  label: string;
-}
-
-const POLICY_SECTIONS: PolicySectionNavItem[] = [
+const POLICY_SECTIONS: LegalSectionNavItem[] = [
   { id: 'about', number: '01', label: 'About EI House India' },
   { id: 'accounts', number: '02', label: 'Eligibility & Accounts' },
   { id: 'conduct', number: '03', label: 'Usage & Acceptable Conduct' },
@@ -83,13 +82,7 @@ const POLICY_SECTIONS: PolicySectionNavItem[] = [
   { id: 'contact', number: '19', label: 'Contact Information' },
 ];
 
-interface TrustHighlight {
-  icon: LucideIcon;
-  title: string;
-  detail: string;
-}
-
-const TRUST_HIGHLIGHTS: TrustHighlight[] = [
+const TRUST_HIGHLIGHTS: LegalTrustHighlight[] = [
   {
     icon: UserCheck,
     title: 'Dual-Identifier Accounts',
@@ -112,46 +105,9 @@ const TRUST_HIGHLIGHTS: TrustHighlight[] = [
   },
 ];
 
-const RELATED_POLICIES = [
-  { label: 'Privacy Policy', href: '/privacy-policy' },
-  { label: 'Refund Policy', href: '/refund-policy' },
-  { label: 'Shipping & Delivery', href: '/shipping-policy' },
-  { label: 'Cookie Policy', href: '/cookie-policy' },
-  { label: 'Disclaimer', href: '/disclaimer' },
-  { label: 'Community Standards', href: '/community-guidelines' },
-];
-
-interface PolicySectionBlockProps {
-  id: string;
-  icon: LucideIcon;
-  title: string;
-  children: ReactNode;
-}
-
-function PolicySectionBlock({ id, icon: Icon, title, children }: PolicySectionBlockProps) {
-  return (
-    <section id={id} className="pt-8 first:pt-0 scroll-mt-24 space-y-4">
-      <div className="flex items-center gap-3">
-        <span
-          aria-hidden="true"
-          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#05080F] text-[#F59E0B] border border-slate-800"
-        >
-          <Icon className="h-4 w-4" />
-        </span>
-        <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B1528] tracking-[-0.015em]">
-          {title}
-        </h2>
-      </div>
-      <div className="space-y-4 text-sm sm:text-[15px] text-slate-700 leading-relaxed">
-        {children}
-      </div>
-    </section>
-  );
-}
-
 function SidebarContactCard() {
   return (
-    <div className="rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs space-y-2.5">
+    <div className="rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs space-y-2.5 print:hidden">
       <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
         Legal Contact
       </p>
@@ -169,29 +125,6 @@ function SidebarContactCard() {
         </p>
         <p>Jurisdiction: {SITE_CONFIG.entity.country}</p>
       </div>
-    </div>
-  );
-}
-
-function RelatedPoliciesCard() {
-  return (
-    <div className="rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs space-y-2.5">
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-        Related Legal Pages
-      </p>
-      <ul className="space-y-1 text-xs">
-        {RELATED_POLICIES.map((item) => (
-          <li key={item.href}>
-            <Link
-              href={item.href}
-              className="inline-flex items-center gap-1.5 text-slate-700 hover:text-[#1D4ED8] hover:underline py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] rounded"
-            >
-              <ArrowRight className="h-3 w-3 text-slate-400 shrink-0" />
-              <span>{item.label}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }
@@ -217,118 +150,41 @@ export default function TermsPage() {
       <SiteHeader />
 
       <main className="flex-1">
-        {/* Obsidian Studio Editorial Legal Header */}
-        <section className="relative overflow-hidden border-b border-white/10 bg-[#05080F] text-white py-10 sm:py-12">
-          <HeroBlueprintGrid variant="dark" className="opacity-40" />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#F59E0B]/45 to-transparent"
-          />
-
-          <div className="relative z-10 mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 space-y-7">
-            <div className="max-w-3xl space-y-3.5">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-3 py-1 text-xs font-semibold text-amber-300">
-                  <Scale className="h-3.5 w-3.5 text-[#F59E0B]" />
-                  <span>Terms of Service &amp; Compliance</span>
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] border border-white/15 px-3 py-1 font-mono text-xs text-slate-200">
-                  <Clock className="h-3.5 w-3.5 text-[#F59E0B]" />
-                  {LAST_UPDATED_LABEL}
-                </span>
-              </div>
-
-              <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-[-0.025em]">
-                Terms &amp; Conditions
-              </h1>
-
-              <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
-                Official terms governing <strong className="text-white">{SITE_CONFIG.name}</strong> (
-                {SITE_CONFIG.domain}), our virtual Engineering Lab, 8,880+ datasheets, contributor submissions,
-                courses, store orders, and Indian legal compliance.
-              </p>
-            </div>
-
-            {/* Compact 4-Card Quick Summary Strip */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              {TRUST_HIGHLIGHTS.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <div
-                    key={item.title}
-                    className="rounded-xl border border-white/10 bg-white/[0.04] backdrop-blur-xs p-3.5 space-y-1"
-                  >
-                    <div className="flex items-center gap-2 text-xs font-semibold text-white">
-                      <Icon className="h-4 w-4 text-[#F59E0B] shrink-0" />
-                      <span>{item.title}</span>
-                    </div>
-                    <p className="text-xs text-slate-300 leading-relaxed">{item.detail}</p>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
+        <LegalHero
+          currentPath="/terms"
+          breadcrumbLabel="Terms & Conditions"
+          badgeIcon={Scale}
+          badgeLabel="Terms of Service & Compliance"
+          lastUpdatedLabel={LAST_UPDATED_LABEL}
+          sectionCount={POLICY_SECTIONS.length}
+          title="Terms & Conditions"
+          description={
+            <>
+              Official terms governing <strong className="text-white">{SITE_CONFIG.name}</strong> (
+              {SITE_CONFIG.domain}), our virtual Engineering Lab, 8,880+ datasheets, contributor submissions,
+              courses, store orders, and Indian legal compliance.
+            </>
+          }
+          trustHighlights={TRUST_HIGHLIGHTS}
+        />
 
         {/* Main 2-Column Layout */}
         <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:py-12 sm:px-6 lg:px-8">
-          {/* Mobile Table of Contents */}
-          <nav
-            aria-label="Terms and conditions sections"
-            className="lg:hidden mb-8 rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs"
-          >
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2.5">
-              Table of Contents
-            </p>
-            <div className="flex flex-wrap gap-1.5">
-              {POLICY_SECTIONS.map((sec) => (
-                <a
-                  key={sec.id}
-                  href={`#${sec.id}`}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-[#0B1528] hover:border-[#1D4ED8] hover:text-[#1D4ED8] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
-                >
-                  <span className="font-mono text-[11px] text-slate-500">{sec.number}</span>
-                  <span>{sec.label}</span>
-                </a>
-              ))}
-            </div>
-          </nav>
+          <LegalMobileToc ariaLabel="Terms and conditions sections" sections={POLICY_SECTIONS} />
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-            {/* Desktop Sticky Table of Contents */}
             <aside className="hidden lg:block lg:col-span-4 xl:col-span-3 lg:sticky lg:top-24 space-y-4">
-              <nav
-                aria-label="Terms and conditions table of contents"
-                className="rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs space-y-2.5"
-              >
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 px-2">
-                  Contents (19 Sections)
-                </p>
-                <ul className="space-y-0.5">
-                  {POLICY_SECTIONS.map((sec) => (
-                    <li key={sec.id}>
-                      <a
-                        href={`#${sec.id}`}
-                        className="group flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#1D4ED8] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
-                      >
-                        <span className="font-mono text-[11px] text-slate-400 group-hover:text-[#1D4ED8] shrink-0">
-                          {sec.number}
-                        </span>
-                        <span className="truncate">{sec.label}</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-
+              <LegalTocSidebar
+                ariaLabel="Terms and conditions table of contents"
+                sections={POLICY_SECTIONS}
+              />
               <SidebarContactCard />
-              <RelatedPoliciesCard />
+              <LegalRelatedPoliciesCard currentPath="/terms" />
             </aside>
 
-            {/* Right Clean Reading Column */}
-            <article className="lg:col-span-8 xl:col-span-9 min-w-0 rounded-2xl border border-slate-200/90 bg-white p-6 sm:p-9 shadow-xs divide-y divide-slate-200/80 space-y-8">
+            <article className="lg:col-span-8 xl:col-span-9 min-w-0 rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-xs divide-y divide-slate-200/75">
               {/* 1. About EI House India */}
-              <PolicySectionBlock id="about" icon={BookOpen} title="1. About EI House India">
+              <LegalSectionBlock id="about" icon={BookOpen} title="1. About EI House India">
                 <p>
                   <strong>{SITE_CONFIG.name}</strong> (&ldquo;EI House&rdquo;, &ldquo;we&rdquo;, &ldquo;our&rdquo;,
                   or &ldquo;us&rdquo;) operates{' '}
@@ -343,10 +199,10 @@ export default function TermsPage() {
                   By accessing or using the Platform, you agree to be bound by these Terms &amp; Conditions. Feature
                   availability and platform scope may evolve over time as we add or refine engineering capabilities.
                 </p>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 2. Eligibility & User Accounts (Dual-Identifier Integrity) */}
-              <PolicySectionBlock
+              <LegalSectionBlock
                 id="accounts"
                 icon={UserCheck}
                 title="2. Eligibility & User Accounts (Dual-Identifier Integrity)"
@@ -376,10 +232,10 @@ export default function TermsPage() {
                     Accounts engaged in fraud, abuse, or subscription bypass may be suspended or terminated.
                   </li>
                 </ul>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 3. Website Usage & Acceptable Conduct */}
-              <PolicySectionBlock id="conduct" icon={Ban} title="3. Website Usage & Acceptable Conduct">
+              <LegalSectionBlock id="conduct" icon={Ban} title="3. Website Usage & Acceptable Conduct">
                 <p>You agree to use {SITE_CONFIG.domain} for lawful purposes only. The following are strictly prohibited:</p>
                 <ul className="list-disc pl-5 space-y-1.5 text-slate-700">
                   <li>Introducing malicious code, viruses, trojans, or harmful scripts.</li>
@@ -394,10 +250,10 @@ export default function TermsPage() {
                     comments, or editorial submissions.
                   </li>
                 </ul>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 4. Intellectual Property Rights */}
-              <PolicySectionBlock id="ip" icon={Copyright} title="4. Intellectual Property Rights">
+              <LegalSectionBlock id="ip" icon={Copyright} title="4. Intellectual Property Rights">
                 <p>
                   EI House branding, logos, UI design, source code, original articles, curated datasheet
                   compilations, graphics, and platform assets belong to Engineering Innovation House or are used
@@ -409,10 +265,10 @@ export default function TermsPage() {
                   prior written permission. Third-party component names, trademarks, and manufacturer datasheets remain
                   the property of their respective owners.
                 </p>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 5. Contributor Content & Ownership Rights */}
-              <PolicySectionBlock
+              <LegalSectionBlock
                 id="contributor-content"
                 icon={FileText}
                 title="5. Contributor Content & Ownership Rights"
@@ -454,10 +310,10 @@ export default function TermsPage() {
                     </p>
                   </div>
                 </div>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 6. Editorial Review & Content Moderation */}
-              <PolicySectionBlock
+              <LegalSectionBlock
                 id="moderation"
                 icon={ShieldCheck}
                 title="6. Editorial Review & Content Moderation"
@@ -471,10 +327,10 @@ export default function TermsPage() {
                   Publication on {SITE_CONFIG.shortName} does not constitute independent engineering certification of
                   every user-submitted claim, calculation, or schematic.
                 </p>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 7. Engineering Resources, Virtual Laboratory & Technical Disclaimer */}
-              <PolicySectionBlock
+              <LegalSectionBlock
                 id="engineering-lab"
                 icon={Cpu}
                 title="7. Engineering Resources, Virtual Laboratory & Technical Disclaimer"
@@ -494,10 +350,10 @@ export default function TermsPage() {
                     qualified engineering validation.
                   </p>
                 </div>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 8. Products, Orders & Third-Party Suppliers */}
-              <PolicySectionBlock
+              <LegalSectionBlock
                 id="products-orders"
                 icon={Package}
                 title="8. Products, Orders & Third-Party Suppliers"
@@ -519,10 +375,10 @@ export default function TermsPage() {
                   shipping, return, and warranty policies; EI House is not automatically the seller or warranty
                   provider for third-party listings.
                 </p>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 9. Payments, Refunds & Cancellations */}
-              <PolicySectionBlock
+              <LegalSectionBlock
                 id="payments-refunds"
                 icon={CreditCard}
                 title="9. Payments, Refunds & Cancellations"
@@ -540,10 +396,10 @@ export default function TermsPage() {
                   and any order-specific terms disclosed at checkout. Mandatory consumer rights under applicable
                   Indian law remain unaffected.
                 </p>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 10. Educational Courses, Webinars & Events */}
-              <PolicySectionBlock
+              <LegalSectionBlock
                 id="courses-events"
                 icon={GraduationCap}
                 title="10. Educational Courses, Webinars & Events"
@@ -561,10 +417,10 @@ export default function TermsPage() {
                     Schedules, speakers, or delivery formats may be reasonably adjusted when necessary.
                   </li>
                 </ul>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 11. Third-Party Websites, Advertising & External Links */}
-              <PolicySectionBlock
+              <LegalSectionBlock
                 id="third-party"
                 icon={Megaphone}
                 title="11. Third-Party Websites, Advertising & External Links"
@@ -575,10 +431,10 @@ export default function TermsPage() {
                   external manufacturer or partner links. External websites operate under their own terms and privacy
                   policies; EI House is not responsible for independent third-party operations or content.
                 </p>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 12. Website Availability & Technical Maintenance */}
-              <PolicySectionBlock
+              <LegalSectionBlock
                 id="availability"
                 icon={Server}
                 title="12. Website Availability & Technical Maintenance"
@@ -588,10 +444,10 @@ export default function TermsPage() {
                   guarantee uninterrupted uptime due to scheduled maintenance, hosting or cloud outages, security
                   updates, third-party service failures, or events beyond reasonable control.
                 </p>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 13. Limitation of Liability */}
-              <PolicySectionBlock id="liability" icon={AlertTriangle} title="13. Limitation of Liability">
+              <LegalSectionBlock id="liability" icon={AlertTriangle} title="13. Limitation of Liability">
                 <p>
                   To the extent permitted by applicable law, EI House is not liable for indirect, incidental,
                   special, or consequential losses arising from use of the site, unverified technical content,
@@ -601,19 +457,19 @@ export default function TermsPage() {
                   Where liability applies to a paid direct transaction, total liability is capped at the amount paid
                   for that specific transaction (except where prohibited by applicable law).
                 </p>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 14. Indemnification */}
-              <PolicySectionBlock id="indemnification" icon={ShieldAlert} title="14. Indemnification">
+              <LegalSectionBlock id="indemnification" icon={ShieldAlert} title="14. Indemnification">
                 <p>
                   To the extent permitted by law, users agree to be responsible for claims, losses, and reasonable
                   costs arising directly from their unlawful use, breach of these Terms, third-party intellectual
                   property infringement, or misuse of accounts or systems.
                 </p>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 15. Privacy & Data Protection */}
-              <PolicySectionBlock id="privacy" icon={Lock} title="15. Privacy & Data Protection">
+              <LegalSectionBlock id="privacy" icon={Lock} title="15. Privacy & Data Protection">
                 <p>
                   Use of the site is also governed by our{' '}
                   <Link href="/privacy-policy" className="text-[#1D4ED8] font-medium hover:underline">
@@ -626,10 +482,10 @@ export default function TermsPage() {
                   (including Google AdSense advertising disclosures and Digital Personal Data Protection Act, 2023
                   rights).
                 </p>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 16. Community Standards */}
-              <PolicySectionBlock id="community" icon={Users} title="16. Community Standards">
+              <LegalSectionBlock id="community" icon={Users} title="16. Community Standards">
                 <p>
                   Users participating in comments, discussions, and editorial submissions must follow our{' '}
                   <Link href="/community-guidelines" className="text-[#1D4ED8] font-medium hover:underline">
@@ -638,19 +494,19 @@ export default function TermsPage() {
                   . Harassment, hate speech, spam, impersonation, unlawful content, and abusive conduct are strictly
                   prohibited.
                 </p>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 17. Changes to These Terms */}
-              <PolicySectionBlock id="changes" icon={RefreshCw} title="17. Changes to These Terms">
+              <LegalSectionBlock id="changes" icon={RefreshCw} title="17. Changes to These Terms">
                 <p>
                   Revisions to these Terms &amp; Conditions will be published on this page with an updated &ldquo;Last
                   Updated&rdquo; date. Continued use of the Platform constitutes acknowledgment and acceptance of the
                   revised Terms to the extent permitted by law.
                 </p>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 18. Governing Law & Jurisdiction */}
-              <PolicySectionBlock id="governing-law" icon={Gavel} title="18. Governing Law & Jurisdiction">
+              <LegalSectionBlock id="governing-law" icon={Gavel} title="18. Governing Law & Jurisdiction">
                 <p>
                   These Terms are governed by the laws of the <strong>Republic of India</strong>. Users agree to seek
                   amicable resolution first by contacting{' '}
@@ -663,60 +519,48 @@ export default function TermsPage() {
                   . Any unresolved dispute is subject to the jurisdiction of competent courts in India under
                   applicable law, without limiting mandatory consumer rights.
                 </p>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 19. Contact Information */}
-              <PolicySectionBlock id="contact" icon={Mail} title="19. Contact Information">
-                <div className="rounded-2xl border border-slate-800 bg-[#05080F] text-white p-6 space-y-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                    <div className="space-y-1">
-                      <p className="font-mono text-[11px] uppercase tracking-wider text-[#F59E0B]">
-                        Official Legal &amp; Terms Inquiries
-                      </p>
-                      <h3 className="font-display text-lg font-bold text-white">
-                        Engineering Innovation House (EI House India)
-                      </h3>
-                      <p className="text-xs text-slate-300">
-                        Website:{' '}
-                        <Link href="/" className="text-white underline break-all">
-                          {SITE_CONFIG.canonicalUrl}
-                        </Link>
-                      </p>
-                      <p className="text-xs text-slate-300">
-                        Email:{' '}
-                        <a
-                          href={`mailto:${SITE_CONFIG.emails.info}?subject=Terms%20%26%20Conditions%20Inquiry`}
-                          className="font-mono text-white font-semibold hover:underline break-all"
-                        >
-                          {SITE_CONFIG.emails.info}
-                        </a>
+              <LegalSectionBlock id="contact" icon={Mail} title="19. Contact Information">
+                <LegalContactBanner
+                  eyebrow="Official Legal & Terms Inquiries"
+                  heading="Engineering Innovation House (EI House India)"
+                  footerNote={
+                    <div className="flex items-start gap-2.5">
+                      <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
+                      <p>
+                        Please include the relevant page URL and a clear description of your request so our team can
+                        review and respond promptly.
                       </p>
                     </div>
-                    <Link
-                      href="/contact"
-                      className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#F59E0B] px-4 py-2 text-xs font-semibold text-[#05080F] hover:bg-amber-400 transition-colors shrink-0"
-                    >
-                      <span>Contact Page</span>
-                      <ArrowRight className="h-3.5 w-3.5" />
+                  }
+                >
+                  <p className="text-xs text-slate-300">
+                    Website:{' '}
+                    <Link href="/" className="text-white underline break-all">
+                      {SITE_CONFIG.canonicalUrl}
                     </Link>
-                  </div>
+                  </p>
+                  <p className="text-xs text-slate-300">
+                    Email:{' '}
+                    <a
+                      href={`mailto:${SITE_CONFIG.emails.info}?subject=Terms%20%26%20Conditions%20Inquiry`}
+                      className="font-mono text-white font-semibold hover:underline break-all"
+                    >
+                      {SITE_CONFIG.emails.info}
+                    </a>
+                  </p>
+                </LegalContactBanner>
+              </LegalSectionBlock>
 
-                  <div className="rounded-xl border border-white/10 bg-white/5 p-4 flex items-start gap-2.5 text-xs sm:text-sm text-slate-200">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
-                    <p>
-                      Please include the relevant page URL and a clear description of your request so our team can
-                      review and respond promptly.
-                    </p>
-                  </div>
-                </div>
-              </PolicySectionBlock>
+              <LegalBottomCrossNav currentPath="/terms" />
             </article>
           </div>
 
-          {/* Mobile & Tablet Contact + Related Legal Pages */}
           <div className="lg:hidden grid grid-cols-1 sm:grid-cols-2 gap-4 mt-8">
             <SidebarContactCard />
-            <RelatedPoliciesCard />
+            <LegalRelatedPoliciesCard currentPath="/terms" />
           </div>
         </div>
       </main>

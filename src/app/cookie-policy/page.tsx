@@ -1,7 +1,5 @@
 import type { Metadata } from 'next';
-import type { ReactNode } from 'react';
 import Link from 'next/link';
-import type { LucideIcon } from 'lucide-react';
 import {
   Cookie,
   Lock,
@@ -14,17 +12,25 @@ import {
   Clock,
   RefreshCw,
   Mail,
-  ArrowRight,
   ExternalLink,
   ShieldCheck,
   Monitor,
 } from 'lucide-react';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
-import { HeroBlueprintGrid } from '@/components/animations/HeroBlueprintGrid';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { SITE_CONFIG } from '@/config/site';
 import { buildPageSocialMetadata, buildWebPageJsonLd } from '@/lib/seo';
+import {
+  LegalBottomCrossNav,
+  LegalContactBanner,
+  LegalHero,
+  LegalMobileToc,
+  LegalRelatedPoliciesCard,
+  LegalSectionBlock,
+  type LegalTrustHighlight,
+} from '@/components/legal/LegalShell';
+import { LegalTocSidebar, type LegalSectionNavItem } from '@/components/legal/LegalTocSidebar';
 
 const PAGE_TITLE = 'Cookie Policy | Engineering Innovation House (EI House)';
 const PAGE_DESCRIPTION =
@@ -47,13 +53,7 @@ export const metadata: Metadata = buildPageSocialMetadata({
   ],
 });
 
-interface PolicySectionNavItem {
-  id: string;
-  number: string;
-  label: string;
-}
-
-const POLICY_SECTIONS: PolicySectionNavItem[] = [
+const POLICY_SECTIONS: LegalSectionNavItem[] = [
   { id: 'what-are-cookies', number: '01', label: 'What Are Cookies?' },
   { id: 'essential', number: '02', label: 'Essential & Functional' },
   { id: 'analytics', number: '03', label: 'Analytics & Performance' },
@@ -67,13 +67,7 @@ const POLICY_SECTIONS: PolicySectionNavItem[] = [
   { id: 'contact', number: '11', label: 'Contact & Related Policies' },
 ];
 
-interface TrustHighlight {
-  icon: LucideIcon;
-  title: string;
-  detail: string;
-}
-
-const TRUST_HIGHLIGHTS: TrustHighlight[] = [
+const TRUST_HIGHLIGHTS: LegalTrustHighlight[] = [
   {
     icon: Lock,
     title: 'Essential Sessions',
@@ -130,46 +124,9 @@ const COOKIE_CATEGORIES: CookieCategoryRow[] = [
   },
 ];
 
-const RELATED_POLICIES = [
-  { label: 'Privacy Policy', href: '/privacy-policy' },
-  { label: 'Terms & Conditions', href: '/terms' },
-  { label: 'Disclaimer', href: '/disclaimer' },
-  { label: 'Refund Policy', href: '/refund-policy' },
-  { label: 'Shipping & Delivery', href: '/shipping-policy' },
-  { label: 'Community Standards', href: '/community-guidelines' },
-];
-
-interface PolicySectionBlockProps {
-  id: string;
-  icon: LucideIcon;
-  title: string;
-  children: ReactNode;
-}
-
-function PolicySectionBlock({ id, icon: Icon, title, children }: PolicySectionBlockProps) {
-  return (
-    <section id={id} className="pt-8 first:pt-0 scroll-mt-24 space-y-4">
-      <div className="flex items-center gap-3">
-        <span
-          aria-hidden="true"
-          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#05080F] text-[#F59E0B] border border-slate-800"
-        >
-          <Icon className="h-4 w-4" />
-        </span>
-        <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B1528] tracking-[-0.015em]">
-          {title}
-        </h2>
-      </div>
-      <div className="space-y-4 text-sm sm:text-[15px] text-slate-700 leading-relaxed">
-        {children}
-      </div>
-    </section>
-  );
-}
-
 function SidebarContactCard() {
   return (
-    <div className="rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs space-y-2.5">
+    <div className="rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs space-y-2.5 print:hidden">
       <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
         Cookie &amp; Privacy Desk
       </p>
@@ -196,29 +153,6 @@ function SidebarContactCard() {
   );
 }
 
-function RelatedPoliciesCard() {
-  return (
-    <div className="rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs space-y-2.5">
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-        Related Legal Pages
-      </p>
-      <ul className="space-y-1 text-xs">
-        {RELATED_POLICIES.map((item) => (
-          <li key={item.href}>
-            <Link
-              href={item.href}
-              className="inline-flex items-center gap-1.5 text-slate-700 hover:text-[#1D4ED8] hover:underline py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] rounded"
-            >
-              <ArrowRight className="h-3 w-3 text-slate-400 shrink-0" />
-              <span>{item.label}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
 export default function CookiePolicyPage() {
   const baseJsonLd = buildWebPageJsonLd({
     name: PAGE_TITLE,
@@ -240,118 +174,38 @@ export default function CookiePolicyPage() {
       <SiteHeader />
 
       <main className="flex-1">
-        {/* Obsidian Studio Editorial Legal Header */}
-        <section className="relative overflow-hidden border-b border-white/10 bg-[#05080F] text-white py-10 sm:py-12">
-          <HeroBlueprintGrid variant="dark" className="opacity-40" />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#F59E0B]/45 to-transparent"
-          />
-
-          <div className="relative z-10 mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 space-y-7">
-            <div className="max-w-3xl space-y-3.5">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-3 py-1 text-xs font-semibold text-amber-300">
-                  <Cookie className="h-3.5 w-3.5 text-[#F59E0B]" />
-                  <span>Cookies, Storage &amp; AdSense Controls</span>
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] border border-white/15 px-3 py-1 font-mono text-xs text-slate-200">
-                  <Clock className="h-3.5 w-3.5 text-[#F59E0B]" />
-                  {LAST_UPDATED_LABEL}
-                </span>
-              </div>
-
-              <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-[-0.025em]">
-                Cookie Policy
-              </h1>
-
-              <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
-                How <strong className="text-white">{SITE_CONFIG.name}</strong> ({SITE_CONFIG.domain}) uses
-                essential authentication cookies, Engineering Lab local storage, analytics, and Google AdSense
-                advertising technologies.
-              </p>
-            </div>
-
-            {/* Compact 4-Card Quick Summary Strip */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              {TRUST_HIGHLIGHTS.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <div
-                    key={item.title}
-                    className="rounded-xl border border-white/10 bg-white/[0.04] backdrop-blur-xs p-3.5 space-y-1"
-                  >
-                    <div className="flex items-center gap-2 text-xs font-semibold text-white">
-                      <Icon className="h-4 w-4 text-[#F59E0B] shrink-0" />
-                      <span>{item.title}</span>
-                    </div>
-                    <p className="text-xs text-slate-300 leading-relaxed">{item.detail}</p>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
+        <LegalHero
+          currentPath="/cookie-policy"
+          breadcrumbLabel="Cookie Policy"
+          badgeIcon={Cookie}
+          badgeLabel="Cookies, Storage & AdSense Controls"
+          lastUpdatedLabel={LAST_UPDATED_LABEL}
+          sectionCount={POLICY_SECTIONS.length}
+          title="Cookie Policy"
+          description={
+            <>
+              How <strong className="text-white">{SITE_CONFIG.name}</strong> ({SITE_CONFIG.domain}) uses
+              essential authentication cookies, Engineering Lab local storage, analytics, and Google AdSense
+              advertising technologies.
+            </>
+          }
+          trustHighlights={TRUST_HIGHLIGHTS}
+        />
 
         {/* Main 2-Column Layout */}
         <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:py-12 sm:px-6 lg:px-8">
-          {/* Mobile Table of Contents */}
-          <nav
-            aria-label="Cookie policy sections"
-            className="lg:hidden mb-8 rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs"
-          >
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2.5">
-              Table of Contents
-            </p>
-            <div className="flex flex-wrap gap-1.5">
-              {POLICY_SECTIONS.map((sec) => (
-                <a
-                  key={sec.id}
-                  href={`#${sec.id}`}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-[#0B1528] hover:border-[#1D4ED8] hover:text-[#1D4ED8] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
-                >
-                  <span className="font-mono text-[11px] text-slate-500">{sec.number}</span>
-                  <span>{sec.label}</span>
-                </a>
-              ))}
-            </div>
-          </nav>
+          <LegalMobileToc ariaLabel="Cookie policy sections" sections={POLICY_SECTIONS} />
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-            {/* Desktop Sticky Table of Contents */}
             <aside className="hidden lg:block lg:col-span-4 xl:col-span-3 lg:sticky lg:top-24 space-y-4">
-              <nav
-                aria-label="Cookie policy table of contents"
-                className="rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs space-y-2.5"
-              >
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 px-2">
-                  Contents (11 Sections)
-                </p>
-                <ul className="space-y-0.5">
-                  {POLICY_SECTIONS.map((sec) => (
-                    <li key={sec.id}>
-                      <a
-                        href={`#${sec.id}`}
-                        className="group flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#1D4ED8] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
-                      >
-                        <span className="font-mono text-[11px] text-slate-400 group-hover:text-[#1D4ED8] shrink-0">
-                          {sec.number}
-                        </span>
-                        <span className="truncate">{sec.label}</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-
+              <LegalTocSidebar ariaLabel="Cookie policy table of contents" sections={POLICY_SECTIONS} />
               <SidebarContactCard />
-              <RelatedPoliciesCard />
+              <LegalRelatedPoliciesCard currentPath="/cookie-policy" />
             </aside>
 
-            {/* Right Clean Reading Column */}
-            <article className="lg:col-span-8 xl:col-span-9 min-w-0 rounded-2xl border border-slate-200/90 bg-white p-6 sm:p-9 shadow-xs divide-y divide-slate-200/80 space-y-8">
+            <article className="lg:col-span-8 xl:col-span-9 min-w-0 rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-xs divide-y divide-slate-200/75">
               {/* Compact Summary Table of Cookie Categories */}
-              <div className="space-y-3">
+              <div className="pb-7 space-y-3">
                 <p className="text-xs font-mono uppercase tracking-wider text-[#1D4ED8] font-semibold">
                   Cookie Categories at a Glance
                 </p>
@@ -359,21 +213,23 @@ export default function CookiePolicyPage() {
                   <table className="w-full min-w-[540px] text-left text-xs sm:text-sm">
                     <thead className="bg-[#05080F] text-white font-display">
                       <tr>
-                        <th className="px-4 py-3 font-semibold">Category</th>
-                        <th className="px-4 py-3 font-semibold">Purpose</th>
-                        <th className="px-4 py-3 font-semibold">Examples</th>
-                        <th className="px-4 py-3 font-semibold">Retention</th>
+                        <th className="px-5 py-3.5 font-semibold">Category</th>
+                        <th className="px-5 py-3.5 font-semibold">Purpose</th>
+                        <th className="px-5 py-3.5 font-semibold">Examples</th>
+                        <th className="px-5 py-3.5 font-semibold">Retention</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-200 bg-white text-slate-700">
                       {COOKIE_CATEGORIES.map((row) => (
                         <tr key={row.category} className="align-top hover:bg-slate-50/70">
-                          <td className="px-4 py-3 font-semibold text-[#0B1528] whitespace-nowrap">
+                          <td className="px-5 py-3.5 align-top leading-relaxed whitespace-nowrap font-medium text-slate-900">
                             {row.category}
                           </td>
-                          <td className="px-4 py-3">{row.purpose}</td>
-                          <td className="px-4 py-3 font-mono text-xs text-slate-600">{row.examples}</td>
-                          <td className="px-4 py-3 text-slate-600">{row.retention}</td>
+                          <td className="px-5 py-3.5 align-top leading-relaxed">{row.purpose}</td>
+                          <td className="px-5 py-3.5 align-top leading-relaxed font-mono text-[12px] text-slate-700 break-words">
+                            {row.examples}
+                          </td>
+                          <td className="px-5 py-3.5 align-top leading-relaxed text-slate-600">{row.retention}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -382,7 +238,7 @@ export default function CookiePolicyPage() {
               </div>
 
               {/* 1. What Are Cookies & Similar Technologies? */}
-              <PolicySectionBlock
+              <LegalSectionBlock
                 id="what-are-cookies"
                 icon={Cookie}
                 title="1. What Are Cookies & Similar Technologies?"
@@ -398,10 +254,10 @@ export default function CookiePolicyPage() {
                   for authentication, security, analytics, and advertising across our main portal, the 3D Virtual
                   Engineering Lab, and our learning portal.
                 </p>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 2. Essential & Functional Cookies */}
-              <PolicySectionBlock id="essential" icon={Lock} title="2. Essential & Functional Cookies">
+              <LegalSectionBlock id="essential" icon={Lock} title="2. Essential & Functional Cookies">
                 <p>
                   Essential technologies are necessary for core operation and account security, including:
                 </p>
@@ -427,10 +283,10 @@ export default function CookiePolicyPage() {
                   Please note that blocking essential cookies or browser storage may disrupt login persistence and
                   prevent temporary local saving inside the Engineering Lab.
                 </p>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 3. Analytics & Performance Technologies */}
-              <PolicySectionBlock
+              <LegalSectionBlock
                 id="analytics"
                 icon={BarChart3}
                 title="3. Analytics & Performance Technologies"
@@ -445,10 +301,10 @@ export default function CookiePolicyPage() {
                   Data collected is typically aggregated or service-dependent, including pages visited, browser and
                   device type, referring URL, and loading telemetry.
                 </p>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 4. Google AdSense & Third-Party Advertising Cookies */}
-              <PolicySectionBlock
+              <LegalSectionBlock
                 id="adsense"
                 icon={Megaphone}
                 title="4. Google AdSense & Third-Party Advertising Cookies"
@@ -525,10 +381,10 @@ export default function CookiePolicyPage() {
                     </li>
                   </ul>
                 </div>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 5. Third-Party Service Providers */}
-              <PolicySectionBlock id="third-party" icon={Layers} title="5. Third-Party Service Providers">
+              <LegalSectionBlock id="third-party" icon={Layers} title="5. Third-Party Service Providers">
                 <p>
                   Trusted third-party providers that may set or process cookies and technical tokens in connection with
                   our Platform include:
@@ -551,10 +407,10 @@ export default function CookiePolicyPage() {
                   </li>
                 </ul>
                 <p>Each third-party provider operates under its own independent privacy and cookie policies.</p>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 6. Cookie Preferences & User Choices */}
-              <PolicySectionBlock
+              <LegalSectionBlock
                 id="preferences"
                 icon={SlidersHorizontal}
                 title="6. Cookie Preferences & User Choices"
@@ -565,10 +421,10 @@ export default function CookiePolicyPage() {
                   cookies and storage strictly necessary for account security or requested features remain active where
                   permitted by law.
                 </p>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 7. Managing & Disabling Cookies in Your Browser */}
-              <PolicySectionBlock
+              <LegalSectionBlock
                 id="browser-controls"
                 icon={Monitor}
                 title="7. Managing & Disabling Cookies in Your Browser"
@@ -579,10 +435,10 @@ export default function CookiePolicyPage() {
                   and site-settings menus. Disabling essential cookies or clearing site storage may sign you out,
                   reset saved preferences, or remove unsynced local drafts in the Engineering Lab.
                 </p>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 8. International Visitors & Consent Requirements */}
-              <PolicySectionBlock
+              <LegalSectionBlock
                 id="international"
                 icon={Globe}
                 title="8. International Visitors & Consent Requirements"
@@ -593,10 +449,10 @@ export default function CookiePolicyPage() {
                   required for Google advertising services, user consent is collected and managed through a
                   Google-certified Consent Management Platform (CMP).
                 </p>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 9. Data Retention & Cookie Duration */}
-              <PolicySectionBlock id="retention" icon={Clock} title="9. Data Retention & Cookie Duration">
+              <LegalSectionBlock id="retention" icon={Clock} title="9. Data Retention & Cookie Duration">
                 <ul className="list-disc pl-5 space-y-1.5 text-slate-700">
                   <li>
                     <strong>Session Cookies:</strong> Temporary cookies cleared automatically when you close your
@@ -612,77 +468,65 @@ export default function CookiePolicyPage() {
                     expiration windows are determined by each respective provider.
                   </li>
                 </ul>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 10. Updates to This Cookie Policy */}
-              <PolicySectionBlock id="updates" icon={RefreshCw} title="10. Updates to This Cookie Policy">
+              <LegalSectionBlock id="updates" icon={RefreshCw} title="10. Updates to This Cookie Policy">
                 <p>
                   We may update this Cookie Policy as our platform features, analytics integrations, advertising
                   partners, or legal obligations evolve. Any updates will be published on this page with a revised
                   &ldquo;Last Updated&rdquo; date; please review it periodically.
                 </p>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 11. Contact Information & Related Policies */}
-              <PolicySectionBlock
+              <LegalSectionBlock
                 id="contact"
                 icon={Mail}
                 title="11. Contact Information & Related Policies"
               >
-                <div className="rounded-2xl border border-slate-800 bg-[#05080F] text-white p-6 space-y-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                    <div className="space-y-1">
-                      <p className="font-mono text-[11px] uppercase tracking-wider text-[#F59E0B]">
-                        Cookie &amp; Privacy Inquiries
-                      </p>
-                      <h3 className="font-display text-lg font-bold text-white">
-                        Engineering Innovation House (EI House India)
-                      </h3>
-                      <p className="text-xs text-slate-300">
-                        Website:{' '}
-                        <Link href="/" className="text-white underline break-all">
-                          {SITE_CONFIG.canonicalUrl}
-                        </Link>
-                      </p>
-                      <p className="text-xs text-slate-300">
-                        Email:{' '}
-                        <a
-                          href={`mailto:${SITE_CONFIG.emails.info}?subject=Cookie%20Policy%20Inquiry`}
-                          className="font-mono text-white font-semibold hover:underline break-all"
-                        >
-                          {SITE_CONFIG.emails.info}
-                        </a>
-                      </p>
+                <LegalContactBanner
+                  eyebrow="Cookie & Privacy Inquiries"
+                  heading="Engineering Innovation House (EI House India)"
+                  footerNote={
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                      <ShieldCheck className="h-4 w-4 text-emerald-400 shrink-0" />
+                      <span>Read related policies:</span>
+                      <Link href="/privacy-policy" className="text-amber-300 hover:underline font-medium">
+                        Privacy Policy
+                      </Link>
+                      <span className="text-slate-500">&middot;</span>
+                      <Link href="/terms" className="text-amber-300 hover:underline font-medium">
+                        Terms &amp; Conditions
+                      </Link>
                     </div>
-                    <Link
-                      href="/contact"
-                      className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#F59E0B] px-4 py-2 text-xs font-semibold text-[#05080F] hover:bg-amber-400 transition-colors shrink-0"
+                  }
+                >
+                  <p className="text-xs text-slate-300">
+                    Website:{' '}
+                    <Link href="/" className="text-white underline break-all">
+                      {SITE_CONFIG.canonicalUrl}
+                    </Link>
+                  </p>
+                  <p className="text-xs text-slate-300">
+                    Email:{' '}
+                    <a
+                      href={`mailto:${SITE_CONFIG.emails.info}?subject=Cookie%20Policy%20Inquiry`}
+                      className="font-mono text-white font-semibold hover:underline break-all"
                     >
-                      <span>Contact Page</span>
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </Link>
-                  </div>
+                      {SITE_CONFIG.emails.info}
+                    </a>
+                  </p>
+                </LegalContactBanner>
+              </LegalSectionBlock>
 
-                  <div className="rounded-xl border border-white/10 bg-white/5 p-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs sm:text-sm text-slate-200">
-                    <ShieldCheck className="h-4 w-4 text-emerald-400 shrink-0" />
-                    <span>Read related policies:</span>
-                    <Link href="/privacy-policy" className="text-amber-300 hover:underline font-medium">
-                      Privacy Policy
-                    </Link>
-                    <span className="text-slate-500">&middot;</span>
-                    <Link href="/terms" className="text-amber-300 hover:underline font-medium">
-                      Terms &amp; Conditions
-                    </Link>
-                  </div>
-                </div>
-              </PolicySectionBlock>
+              <LegalBottomCrossNav currentPath="/cookie-policy" />
             </article>
           </div>
 
-          {/* Mobile & Tablet Contact + Related Legal Pages */}
           <div className="lg:hidden grid grid-cols-1 sm:grid-cols-2 gap-4 mt-8">
             <SidebarContactCard />
-            <RelatedPoliciesCard />
+            <LegalRelatedPoliciesCard currentPath="/cookie-policy" />
           </div>
         </div>
       </main>

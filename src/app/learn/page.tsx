@@ -31,7 +31,15 @@ const WebinarFormSection = dynamic(
 
 const CredentialVerificationSection = dynamic(
   () => import('@/components/learn/CredentialVerificationSection').then((m) => m.CredentialVerificationSection),
-  { loading: () => <div className="h-48 w-full rounded-2xl bg-slate-100 animate-pulse" /> }
+  {
+    loading: () => (
+      <div className="py-14 sm:py-16 bg-slate-50 border-b border-slate-200">
+        <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+          <div className="h-32 w-full rounded-2xl border border-slate-200 bg-white animate-pulse" />
+        </div>
+      </div>
+    ),
+  }
 );
 
 export const revalidate = 300;
