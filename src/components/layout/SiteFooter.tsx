@@ -35,20 +35,30 @@ const LEGAL_POLICY_LINKS = [
   { label: 'Contact Us', href: '/contact' },
 ] as const;
 
+const FOOTER_HEADING_CLASS =
+  'font-mono text-[11px] font-semibold tracking-[0.16em] uppercase text-slate-400';
+const FOOTER_LINK_CLASS =
+  'inline-block py-1 text-sm text-slate-300/85 hover:text-white transition-colors duration-150';
+
 export function SiteFooter() {
   const primaryCategories = INITIAL_CATEGORIES.slice(0, 6);
 
   return (
-    <footer className="relative border-t border-white/10 bg-[#05080F] text-slate-300">
-      {/* Subtle 1px Top Gradient Hairline */}
+    <footer className="relative overflow-hidden border-t border-white/10 bg-[#05080F] text-slate-300">
+      {/* Top 1px Gradient Accent Line */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#1D4ED8]/50 to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#1D4ED8]/60 to-transparent"
+      />
+      {/* Subtle Dark Architectural Radial Glow Behind Brand Column */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(29,78,216,0.14)_0%,transparent_70%)] blur-2xl"
       />
 
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12">
-          {/* 1. Brand Column */}
+      <div className="relative z-10 mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
+          {/* 1. Brand & Institutional Identity */}
           <div className="sm:col-span-2 lg:col-span-4 space-y-4 min-w-0">
             <Link
               href="/"
@@ -66,52 +76,48 @@ export function SiteFooter() {
               <div className="flex flex-col min-w-0">
                 <span className="leading-tight text-white font-extrabold text-lg">EI HOUSE</span>
                 <span className="text-[10px] tracking-wider font-semibold text-[#F59E0B] uppercase">
-                  Engineering Innovation House
+                  ENGINEERING INNOVATION HOUSE
                 </span>
               </div>
             </Link>
 
             <p className="text-sm font-semibold text-[#F59E0B] tracking-wide">{SITE_CONFIG.tagline}</p>
             <p className="text-xs text-slate-400 font-mono">{SITE_CONFIG.subtitle}</p>
-            <p className="text-sm leading-relaxed text-slate-300 max-w-md">
+            <p className="text-sm leading-relaxed text-slate-300/85 max-w-md">
               A global engineering education, hardware R&amp;D, and innovation platform offering a free online
               virtual electronics lab, 8,880+ component datasheets, hardware kits, R&amp;D services, and an
               international makers community.
             </p>
 
-            <div className="pt-3 text-xs text-slate-300 space-y-2 border-t border-white/10">
-              <p className="text-slate-300">
-                {SITE_CONFIG.entity.legalType} &middot; {SITE_CONFIG.entity.country}
-              </p>
+            {/* Compact Dark Pill / Card Block */}
+            <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3.5 text-xs space-y-2 max-w-sm">
+              <div className="inline-flex items-center gap-2 font-mono text-[11px] text-emerald-300">
+                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-emerald-400 shrink-0" />
+                <span>8,880+ Datasheets Online</span>
+              </div>
+              <p className="text-slate-300">India &middot; Global Engineering Platform</p>
               <p>
-                Email:{' '}
                 <a
                   href={`mailto:${SITE_CONFIG.contactEmail}`}
-                  className="font-mono text-slate-200 hover:text-white underline py-0.5 inline-block break-all"
+                  className="font-mono text-slate-200 hover:text-white underline transition-colors duration-150 break-all"
                 >
                   {SITE_CONFIG.contactEmail}
                 </a>
               </p>
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] font-mono text-slate-200">
-                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-emerald-400 shrink-0" />
-                <span>8,880+ Datasheets Online</span>
-              </div>
             </div>
           </div>
 
           {/* 2. ECOSYSTEM */}
           <div className="lg:col-span-3 min-w-0">
-            <h3 className="font-mono text-[11px] font-semibold tracking-[0.16em] uppercase text-slate-400 mb-4">
-              Ecosystem
-            </h3>
-            <ul className="space-y-1.5 text-sm">
+            <h3 className={`${FOOTER_HEADING_CLASS} mb-4`}>Ecosystem</h3>
+            <ul className="space-y-1">
               <li>
                 <Link
                   href="/engineering-lab"
                   prefetch={false}
-                  className="inline-flex flex-wrap items-center gap-1.5 py-1 text-[#F59E0B] font-semibold hover:text-white transition-colors"
+                  className="inline-flex flex-wrap items-center gap-1.5 py-1 text-sm text-[#F59E0B] font-semibold hover:text-white transition-colors duration-150"
                 >
-                  <span>EI HOUSE Engineering Lab</span>
+                  <span>EI House Engineering Lab</span>
                   <span className="text-[10px] bg-blue-600/35 text-blue-200 border border-blue-400/40 px-1.5 py-0.5 rounded font-mono">
                     Online EDA
                   </span>
@@ -119,11 +125,7 @@ export function SiteFooter() {
               </li>
               {ECOSYSTEM_LINKS.map((item) => (
                 <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    prefetch={false}
-                    className="inline-block py-1 text-slate-300 hover:text-white transition-colors"
-                  >
+                  <Link href={item.href} prefetch={false} className={FOOTER_LINK_CLASS}>
                     {item.label}
                   </Link>
                 </li>
@@ -134,36 +136,22 @@ export function SiteFooter() {
           {/* 3. KNOWLEDGE & COMPANY */}
           <div className="lg:col-span-3 space-y-6 min-w-0">
             <div>
-              <h3 className="font-mono text-[11px] font-semibold tracking-[0.16em] uppercase text-slate-400 mb-3">
-                Knowledge
-              </h3>
-              <ul className="space-y-1 text-sm">
+              <h3 className={`${FOOTER_HEADING_CLASS} mb-3`}>Knowledge</h3>
+              <ul className="space-y-1">
                 <li>
-                  <Link
-                    href="/articles"
-                    prefetch={false}
-                    className="inline-block py-1 text-slate-300 hover:text-white transition-colors"
-                  >
+                  <Link href="/articles" prefetch={false} className={FOOTER_LINK_CLASS}>
                     Technical Blog
                   </Link>
                 </li>
                 {primaryCategories.map((cat) => (
                   <li key={cat.id}>
-                    <Link
-                      href={`/category/${cat.slug}`}
-                      prefetch={false}
-                      className="inline-block py-1 text-slate-300 hover:text-white transition-colors"
-                    >
+                    <Link href={`/category/${cat.slug}`} prefetch={false} className={FOOTER_LINK_CLASS}>
                       {cat.name}
                     </Link>
                   </li>
                 ))}
                 <li>
-                  <Link
-                    href="/search"
-                    prefetch={false}
-                    className="inline-block py-1 text-slate-300 hover:text-white transition-colors"
-                  >
+                  <Link href="/search" prefetch={false} className={FOOTER_LINK_CLASS}>
                     Universal Search
                   </Link>
                 </li>
@@ -171,17 +159,15 @@ export function SiteFooter() {
             </div>
 
             <div className="pt-4 border-t border-white/10">
-              <h3 className="font-mono text-[11px] font-semibold tracking-[0.16em] uppercase text-slate-400 mb-3">
-                Company
-              </h3>
-              <ul className="space-y-1 text-sm">
+              <h3 className={`${FOOTER_HEADING_CLASS} mb-3`}>Company</h3>
+              <ul className="space-y-1">
                 {COMPANY_LINKS.map((item) => (
                   <li key={`${item.href}-${item.label}`}>
                     <Link
                       href={item.href}
                       rel={item.nofollow ? 'nofollow' : undefined}
                       prefetch={false}
-                      className="inline-block py-1 text-slate-300 hover:text-white transition-colors"
+                      className={FOOTER_LINK_CLASS}
                     >
                       {item.label}
                     </Link>
@@ -193,18 +179,12 @@ export function SiteFooter() {
 
           {/* 4. LEGAL & POLICIES */}
           <div className="lg:col-span-2 min-w-0">
-            <h3 className="font-mono text-[11px] font-semibold tracking-[0.16em] uppercase text-slate-400 mb-4">
-              Legal &amp; Policies
-            </h3>
+            <h3 className={`${FOOTER_HEADING_CLASS} mb-4`}>Legal &amp; Policies</h3>
             <nav aria-label="Legal and policies">
-              <ul className="space-y-1.5 text-sm">
+              <ul className="space-y-1">
                 {LEGAL_POLICY_LINKS.map((item) => (
                   <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      prefetch={false}
-                      className="inline-block py-1 text-slate-300 hover:text-white transition-colors"
-                    >
+                    <Link href={item.href} prefetch={false} className={FOOTER_LINK_CLASS}>
                       {item.label}
                     </Link>
                   </li>
