@@ -1,7 +1,5 @@
 import { NextResponse } from 'next/server';
 import { getAdminDb } from '@/config/firebase-admin';
-import { db } from '@/config/firebase';
-import { collection, getDocs, query, orderBy, limit } from 'firebase/firestore';
 import { requireEditorOrAdmin } from '@/lib/access-control';
 import { checkDistributedRateLimit } from '@/lib/rate-limit';
 import type { UserFeedbackItem } from '@/types';
@@ -33,26 +31,21 @@ export async function GET(request: Request) {
     const feedbacks: UserFeedbackItem[] = [];
     const adminDb = getAdminDb();
 
-    if (adminDb) {
-      let q = adminDb.collection('userFeedbacks').orderBy('createdAt', 'desc').limit(limitCount);
-      if (category && category !== 'ALL') {
-        q = adminDb.collection('userFeedbacks').where('category', '==', category).orderBy('createdAt', 'desc').limit(limitCount);
-      }
-      const snapshot = await q.get();
-      snapshot.forEach((doc) => {
-        feedbacks.push({ id: doc.id, ...doc.data() } as UserFeedbackItem);
-      });
-    } else {
-      const snap = await getDocs(
-        query(collection(db, 'userFeedbacks'), orderBy('createdAt', 'desc'), limit(limitCount))
+    if (!adminDb) {
+      return NextResponse.json(
+        { error: 'Service Unavailable: Admin database is not configured.' },
+        { status: 503 }
       );
-      snap.forEach((doc) => {
-        const item = { id: doc.id, ...doc.data() } as UserFeedbackItem;
-        if (!category || category === 'ALL' || item.category === category) {
-          feedbacks.push(item);
-        }
-      });
     }
+
+    let q = adminDb.collection('userFeedbacks').orderBy('createdAt', 'desc').limit(limitCount);
+    if (category && category !== 'ALL') {
+      q = adminDb.collection('userFeedbacks').where('category', '==', category).orderBy('createdAt', 'desc').limit(limitCount);
+    }
+    const snapshot = await q.get();
+    snapshot.forEach((doc) => {
+      feedbacks.push({ id: doc.id, ...doc.data() } as UserFeedbackItem);
+    });
 
     return NextResponse.json({
       success: true,

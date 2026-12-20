@@ -211,13 +211,16 @@ service cloud.firestore {
     match /siteVisits/{visitId} {
       allow create: if isValidId(visitId)
         && incoming().keys().hasAll(['path', 'visitorId'])
-        && incoming().keys().size() <= 12
+        && incoming().keys().size() <= 10
         && incoming().path is string
         && incoming().path.size() >= 1
         && incoming().path.size() <= 500
         && incoming().visitorId is string
         && incoming().visitorId.size() >= 1
-        && incoming().visitorId.size() <= 128;
+        && incoming().visitorId.size() <= 128
+        && incoming().get('userEmail', null) == null
+        && incoming().get('userName', null) == null
+        && (incoming().get('userId', null) == null || (isSignedIn() && incoming().userId == request.auth.uid));
       allow read, delete: if isAdmin();
     }
 
@@ -249,7 +252,10 @@ service cloud.firestore {
       allow create: if isActiveUser()
         && isValidId(commentId)
         && incoming().id == commentId
-        && incoming().authorId == request.auth.uid;
+        && incoming().authorId == request.auth.uid
+        && incoming().content is string
+        && incoming().content.size() > 0
+        && incoming().content.size() <= 4000;
       allow update: if isActiveUser()
         && isValidId(commentId)
         && (
@@ -268,7 +274,7 @@ service cloud.firestore {
 
     // 8. Media Library & Uploads
     match /media/{mediaId} {
-      allow get, list: if isSignedIn();
+      allow get, list: if isSignedIn() && (resource.data.uploaderId == request.auth.uid || isEditor());
       allow create: if isActiveUser()
         && isValidId(mediaId)
         && incoming().uploaderId == request.auth.uid;
@@ -293,8 +299,11 @@ service cloud.firestore {
     match /notifications/{notificationId} {
       allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
       allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
-      allow create: if isActiveUser() && isValidId(notificationId) && (isEditor() || incoming().userId == request.auth.uid);
-      allow update: if isActiveUser() && resource.data.userId == request.auth.uid;
+      allow create: if isEditor() && isValidId(notificationId);
+      allow update: if isActiveUser()
+        && resource.data.userId == request.auth.uid
+        && incoming().diff(existing()).affectedKeys().hasOnly(['read'])
+        && incoming().read is bool;
       allow delete: if isActiveUser() && (resource.data.userId == request.auth.uid || isAdmin());
     }
 
@@ -348,16 +357,13 @@ service cloud.firestore {
 
     // 11. Public Engagement (Newsletter & Contact Inquiries)
     match /newsletterSubscribers/{subId} {
-      allow create: if isValidId(subId)
-        && incoming().keys().size() <= 6
-        && incoming().email is string
-        && incoming().email.size() >= 3
-        && incoming().email.size() <= 160;
+      allow create: if false;
       allow read, update, delete: if isAdmin();
     }
 
     match /contactMessages/{msgId} {
-      allow create: if isValidId(msgId)
+      allow create: if isActiveUser()
+        && isValidId(msgId)
         && incoming().keys().size() <= 10
         && incoming().email is string
         && incoming().email.size() >= 3
@@ -370,7 +376,7 @@ service cloud.firestore {
 
     // 12. Admin & Inbound Emails (Resend Inbox)
     match /adminEmails/{emailId} {
-      allow read, create, update, delete: if isEditor();
+      allow read, create, update, delete: if isAdmin();
     }
 
     // 13. Immutable Audit & Moderation Logs
@@ -409,20 +415,7 @@ service cloud.firestore {
     }
 
     match /webinarRegistrations/{regId} {
-      allow create: if isValidId(regId)
-        && incoming().webinarId is string
-        && incoming().webinarId.size() >= 2
-        && incoming().webinarId.size() <= 128
-        && incoming().name is string
-        && incoming().name.size() >= 2
-        && incoming().name.size() <= 120
-        && incoming().email is string
-        && incoming().email.size() >= 5
-        && incoming().email.size() <= 160
-        && incoming().organization is string
-        && incoming().organization.size() >= 1
-        && incoming().organization.size() <= 160
-        && incoming().createdAt is string;
+      allow create: if false;
       allow read, update, delete: if isAdmin();
     }
   }

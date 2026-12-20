@@ -6,7 +6,7 @@ import { useAuth } from '@/modules/auth/auth-context';
 
 export function SiteTrafficTracker() {
   const pathname = usePathname();
-  const { firebaseUser, profile } = useAuth();
+  const { firebaseUser } = useAuth();
   const lastRecordedRef = useRef<{ path: string; time: number }>({ path: '', time: 0 });
 
   useEffect(() => {
@@ -48,8 +48,6 @@ export function SiteTrafficTracker() {
     const userInfo = firebaseUser
       ? {
           uid: firebaseUser.uid,
-          email: firebaseUser.email || null,
-          displayName: profile?.displayName || null,
         }
       : null;
 
@@ -79,7 +77,7 @@ export function SiteTrafficTracker() {
       clearTimeout(timer);
       events.forEach((ev) => window.removeEventListener(ev, onInteract));
     };
-  }, [pathname, firebaseUser, profile]);
+  }, [pathname, firebaseUser]);
 
   return null;
 }

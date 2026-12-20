@@ -100,7 +100,7 @@ let lastLoggedTime = 0;
 
 export async function recordSiteVisit(
   path: string,
-  user?: { uid: string; email?: string | null; displayName?: string | null } | null
+  user?: { uid: string } | null
 ): Promise<void> {
   if (typeof window === 'undefined') return;
 
@@ -141,8 +141,6 @@ export async function recordSiteVisit(
       path: path.slice(0, 180),
       visitorId,
       userId: user?.uid || null,
-      userEmail: user?.email ? user.email.slice(0, 120) : null,
-      userName: user?.displayName ? user.displayName.slice(0, 80) : null,
       device,
       timestamp: now,
       visitedAt: serverTimestamp(),

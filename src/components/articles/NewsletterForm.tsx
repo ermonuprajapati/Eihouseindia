@@ -12,19 +12,23 @@ export function NewsletterForm({ source = 'homepage' }: { source?: string }) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const cleanEmail = email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) || cleanEmail.length > 160) {
+      toast.error('Please enter a valid email address');
+      return;
+    }
+
     setSubmitting(true);
     try {
-      const [{ newsletterSchema }, { subscribeToNewsletter }] = await Promise.all([
-        import('@/lib/validation'),
-        import('@/modules/posts/post-service'),
-      ]);
-      const parsed = newsletterSchema.safeParse({ email });
-      if (!parsed.success) {
-        toast.error(parsed.error.issues[0]?.message || 'Enter a valid email address');
-        return;
+      const res = await fetch('/api/newsletter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: cleanEmail, source }),
+      });
+      const data = (await res.json().catch(() => null)) as { error?: string } | null;
+      if (!res.ok) {
+        throw new Error(data?.error || 'Could not complete subscription right now.');
       }
-
-      await subscribeToNewsletter(parsed.data.email, source);
       setSubscribed(true);
       setEmail('');
       toast.success('Subscribed to the EIHOUSE INDIA technical briefing.');

@@ -262,6 +262,7 @@ describe('Zero-Leakage Unified Identity & Strict Registration Enforcement', () =
 
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.stubEnv('FIREBASE_WEB_API_KEY', 'test-firebase-web-api-key');
     resetRateLimitStore();
     clearStoredRedirectTarget();
     mockStore = {};
@@ -282,6 +283,7 @@ describe('Zero-Leakage Unified Identity & Strict Registration Enforcement', () =
 
   afterEach(() => {
     cleanup();
+    vi.unstubAllEnvs();
     clearStoredRedirectTarget();
     globalThis.fetch = originalFetch;
     window.history.replaceState({}, '', '/');

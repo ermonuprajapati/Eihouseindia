@@ -69,11 +69,11 @@ export function getIdentityToolkitApiKey(): string {
     ''
   ).trim();
 
-  if (!configuredKey && process.env.NODE_ENV === 'production') {
-    throw new Error('Firebase Web API key is not configured in production.');
+  if (!configuredKey) {
+    throw new Error('Firebase Web API key is not configured on the server.');
   }
 
-  return configuredKey || 'AIzaSyC2lJt0ATzGnHhA8mPk1Y_sBs6Zob2EsNY';
+  return configuredKey;
 }
 
 export function maskEmail(email: string): string {

@@ -21,9 +21,7 @@ import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { captureReturnUrl, useAuth } from '@/modules/auth/auth-context';
 import { buildAuthHref } from '@/lib/redirect';
-import { contactSchema } from '@/lib/validation';
 import { getAuthenticatedJsonHeaders } from '@/lib/client-auth';
-import { submitContactInquiry } from '@/modules/posts/post-service';
 import { cn } from '@/lib/utils';
 
 const QUICK_SUBJECT_PRESETS = [
@@ -71,30 +69,45 @@ export function ContactForm() {
       return;
     }
 
-    const parsed = contactSchema.safeParse({ name, email, subject, message });
-    if (!parsed.success) {
-      toast.error(parsed.error.issues[0]?.message || 'Please check the form fields.');
+    const cleanName = name.trim();
+    const cleanEmail = email.trim();
+    const cleanSubject = subject.trim();
+    const cleanMessage = message.trim();
+
+    if (cleanName.length < 2 || cleanName.length > 100) {
+      toast.error('Name is required (2–100 characters).');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) || cleanEmail.length > 160) {
+      toast.error('Please enter a valid email address.');
+      return;
+    }
+    if (cleanSubject.length < 4 || cleanSubject.length > 150) {
+      toast.error('Subject is required (4–150 characters).');
+      return;
+    }
+    if (cleanMessage.length < 20 || cleanMessage.length > 3000) {
+      toast.error('Message must be between 20 and 3000 characters.');
       return;
     }
 
     setSending(true);
     try {
-      await submitContactInquiry(parsed.data);
-
-      // Non-blocking email dispatch to Founder & Administrator desk
       const authHeaders = await getAuthenticatedJsonHeaders();
-      fetch('/api/notifications/email', {
+      const res = await fetch('/api/contact', {
         method: 'POST',
         headers: authHeaders,
         body: JSON.stringify({
-          event: 'ADMIN_CONTACT_INQUIRY',
-          recipientName: 'Monu Prajapati',
-          senderName: parsed.data.name,
-          senderEmail: parsed.data.email,
-          subject: parsed.data.subject,
-          message: parsed.data.message,
+          name: cleanName,
+          email: cleanEmail,
+          subject: cleanSubject,
+          message: cleanMessage,
         }),
-      }).catch((err) => console.warn('Inquiry notification email dispatch:', err));
+      });
+      const data = (await res.json().catch(() => null)) as { error?: string } | null;
+      if (!res.ok) {
+        throw new Error(data?.error || 'Unable to send message.');
+      }
 
       setSent(true);
       setMessage('');

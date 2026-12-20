@@ -22,7 +22,7 @@ function getCatalogDatasheetPaths(): string[] {
 
 export const revalidate = 3600; // Revalidate at most every hour
 
-const STATIC_LAST_MODIFIED = new Date('2026-12-18T00:00:00.000Z');
+const STATIC_LAST_MODIFIED = new Date('2026-12-20T00:00:00.000Z');
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = getCanonicalBaseUrl();
