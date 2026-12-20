@@ -159,11 +159,11 @@ export function CredentialVerificationSection() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="rounded-2xl border border-slate-200 bg-white p-2 shadow-sm focus-within:border-[#1D4ED8]/50 focus-within:ring-2 focus-within:ring-[#1D4ED8]/10 transition-all">
-            <div className="flex flex-col sm:flex-row gap-2">
-              <div className="relative flex-1 flex items-center">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+              <div className="relative flex-1 min-w-0">
                 <KeyRound
                   aria-hidden="true"
-                  className="pointer-events-none absolute left-3.5 h-4 w-4 text-slate-400"
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400"
                 />
                 <Input
                   type="text"
@@ -171,7 +171,7 @@ export function CredentialVerificationSection() {
                   onChange={(e) => setInputValue(e.target.value)}
                   placeholder="Paste verification link or Certificate ID"
                   aria-label="Credential verification link or token"
-                  className="h-11 flex-1 border-0 bg-transparent pl-10 pr-8 font-mono text-xs sm:text-sm shadow-none focus-visible:ring-0"
+                  className="h-11 w-full border-0 bg-transparent pl-10 pr-9 font-mono placeholder:font-sans text-xs sm:text-sm shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
                 />
                 {inputValue && (
                   <button
@@ -183,7 +183,7 @@ export function CredentialVerificationSection() {
                       setVerifiedToken(null);
                     }}
                     aria-label="Clear verification input"
-                    className="absolute right-2 rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
