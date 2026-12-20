@@ -210,7 +210,7 @@ export default function CookiePolicyPage() {
                   Cookie Categories at a Glance
                 </p>
                 <div className="overflow-x-auto rounded-xl border border-slate-200">
-                  <table className="w-full min-w-[540px] text-left text-xs sm:text-sm">
+                  <table className="w-full min-w-[560px] text-left text-xs sm:text-sm">
                     <thead className="bg-[#05080F] text-white font-display">
                       <tr>
                         <th className="px-5 py-3.5 font-semibold">Category</th>
@@ -226,7 +226,7 @@ export default function CookiePolicyPage() {
                             {row.category}
                           </td>
                           <td className="px-5 py-3.5 align-top leading-relaxed">{row.purpose}</td>
-                          <td className="px-5 py-3.5 align-top leading-relaxed font-mono text-[12px] text-slate-700 break-words">
+                          <td className="px-5 py-3.5 align-top leading-relaxed font-mono text-[12px] text-slate-700 break-words [overflow-wrap:anywhere]">
                             {row.examples}
                           </td>
                           <td className="px-5 py-3.5 align-top leading-relaxed text-slate-600">{row.retention}</td>

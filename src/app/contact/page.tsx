@@ -1,6 +1,5 @@
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
-import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { LucideIcon } from 'lucide-react';
@@ -31,12 +30,8 @@ import {
 } from '@/lib/seo';
 import { SITE_CONFIG } from '@/config/site';
 import { ContactRadarAnimation } from '@/components/animations/ContactRadarAnimation';
+import { ContactForm } from '@/components/contact/ContactForm';
 import { ScrollReveal } from '@/components/ui/ScrollReveal';
-
-const ContactForm = dynamic(
-  () => import('@/components/contact/ContactForm').then((m) => m.ContactForm),
-  { loading: () => <div className="h-96 w-full rounded-2xl border border-slate-200 bg-white animate-pulse" /> }
-);
 
 const PAGE_TITLE = 'Contact Engineering Innovation House (EI House) | Technical & Executive Desk';
 const PAGE_DESCRIPTION =

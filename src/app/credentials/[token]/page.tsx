@@ -18,6 +18,7 @@ import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { Button } from '@/components/ui/button';
 import { CredentialSharePanel } from '@/components/credentials/CredentialSharePanel';
+import { HeroBlueprintGrid } from '@/components/animations/HeroBlueprintGrid';
 import { checkDistributedRateLimit } from '@/lib/rate-limit';
 import { getCanonicalBaseUrl } from '@/lib/seo';
 import {
@@ -183,15 +184,16 @@ export default async function BrandedCredentialPage({
 
       <main className="flex-1 py-12 sm:py-16">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 space-y-6">
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-4">
             <Button asChild variant="ghost" size="sm" className="text-slate-600 hover:text-[#0B1528] -ml-2">
-              <Link href="/learn">
+              <Link href="/learn#verify-certificate">
                 <ArrowLeft className="h-4 w-4 mr-1.5" />
                 <span>Back to EI House Learn</span>
               </Link>
             </Button>
-            <span className="text-[11px] font-mono uppercase tracking-wider text-slate-500">
-              Official Credential Verification
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-[11px] font-mono uppercase tracking-wider text-slate-600 shadow-2xs">
+              <ShieldCheck className="h-3.5 w-3.5 text-[#1D4ED8]" />
+              <span>Official Credential Verification</span>
             </span>
           </div>
 
@@ -301,10 +303,15 @@ export default async function BrandedCredentialPage({
             <>
               {/* Branded Verified Credential Card */}
               <section className="rounded-2xl border border-slate-200/80 bg-white overflow-hidden shadow-lg">
-                <div className="bg-gradient-to-r from-[#0B1528] via-[#172D4D] to-[#0B1528] text-white px-6 py-6 sm:px-8 sm:py-7 border-b-4 border-[#F59E0B]">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div className="flex items-center gap-3.5">
-                      <div className="h-12 w-12 rounded-xl bg-white p-1.5 shrink-0 shadow-sm">
+                <div className="relative overflow-hidden bg-[#05080F] text-white px-6 py-6 sm:px-8 sm:py-7 border-b border-[#F59E0B]/70">
+                  <HeroBlueprintGrid variant="dark" className="opacity-35" />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -top-20 -right-20 h-60 w-60 rounded-full bg-[radial-gradient(circle,rgba(29,78,216,0.20)_0%,transparent_70%)] blur-2xl"
+                  />
+                  <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <div className="h-12 w-12 rounded-xl bg-white p-1.5 shrink-0 shadow-sm ring-1 ring-white/20">
                         <Image
                           src="/images/logo.png"
                           alt="EI HOUSE Logo"
@@ -313,8 +320,8 @@ export default async function BrandedCredentialPage({
                           className="h-full w-full object-contain"
                         />
                       </div>
-                      <div>
-                        <p className="text-[11px] font-bold uppercase tracking-widest text-[#F59E0B]">
+                      <div className="min-w-0">
+                        <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#F59E0B]">
                           {outcome.data.issuerName || DEFAULT_ISSUER_NAME}
                         </p>
                         <p className="text-xs text-slate-300 mt-0.5">
@@ -325,8 +332,9 @@ export default async function BrandedCredentialPage({
                       </div>
                     </div>
 
-                    <div className="inline-flex items-center gap-2 self-start sm:self-auto rounded-full bg-emerald-500/20 border border-emerald-400/50 px-3.5 py-1.5 text-xs font-bold text-emerald-200">
-                      <ShieldCheck className="h-4 w-4 text-emerald-300" />
+                    <div className="inline-flex items-center gap-2 self-start sm:self-auto shrink-0 rounded-full bg-emerald-500/15 border border-emerald-400/50 px-3.5 py-1.5 text-xs font-bold text-emerald-200 backdrop-blur-xs">
+                      <span aria-hidden="true" className="h-2 w-2 rounded-full bg-emerald-400 shrink-0" />
+                      <ShieldCheck className="h-4 w-4 text-emerald-300 shrink-0" />
                       <span>VERIFIED &amp; VALID</span>
                     </div>
                   </div>
@@ -349,20 +357,20 @@ export default async function BrandedCredentialPage({
                     </h1>
                   </div>
 
-                  <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-xl border border-slate-200 bg-slate-50/80 p-5">
-                    <div className="space-y-1">
+                  <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-xl border border-slate-200/80 bg-slate-50/80 p-5">
+                    <div className="space-y-1 min-w-0">
                       <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                        <UserCheck className="h-3.5 w-3.5 text-[#172D4D]" />
+                        <UserCheck className="h-3.5 w-3.5 text-[#172D4D] shrink-0" />
                         <span>Awarded To</span>
                       </dt>
-                      <dd className="text-base font-bold text-[#0B1528]">
+                      <dd className="text-base font-bold text-[#0B1528] break-words">
                         {outcome.data.participantName || 'Verified Recipient'}
                       </dd>
                     </div>
 
-                    <div className="space-y-1">
+                    <div className="space-y-1 min-w-0">
                       <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                        <Calendar className="h-3.5 w-3.5 text-[#172D4D]" />
+                        <Calendar className="h-3.5 w-3.5 text-[#172D4D] shrink-0" />
                         <span>Issue Date</span>
                       </dt>
                       <dd className="text-base font-semibold text-[#0B1528]">
@@ -370,22 +378,22 @@ export default async function BrandedCredentialPage({
                       </dd>
                     </div>
 
-                    <div className="space-y-1">
+                    <div className="space-y-1 min-w-0">
                       <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                        <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+                        <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
                         <span>Credential ID</span>
                       </dt>
-                      <dd className="text-sm font-mono font-bold text-[#0B1528] break-all">
+                      <dd className="text-sm font-mono font-bold tracking-wide text-slate-900 break-all">
                         {outcome.data.certificateId || 'Verified'}
                       </dd>
                     </div>
 
-                    <div className="space-y-1">
+                    <div className="space-y-1 min-w-0">
                       <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                        <Building2 className="h-3.5 w-3.5 text-[#172D4D]" />
+                        <Building2 className="h-3.5 w-3.5 text-[#172D4D] shrink-0" />
                         <span>Issuing Organization</span>
                       </dt>
-                      <dd className="text-sm font-semibold text-[#0B1528]">
+                      <dd className="text-sm font-semibold text-[#0B1528] break-words">
                         {outcome.data.issuerName || DEFAULT_ISSUER_NAME}
                       </dd>
                     </div>

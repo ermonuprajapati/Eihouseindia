@@ -204,35 +204,24 @@ export function ContactForm() {
           </ul>
         </div>
 
-        <div className="relative z-10 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
-          <Button
-            asChild
-            size="default"
-            className="w-full sm:w-auto bg-[#F59E0B] hover:bg-amber-400 text-[#05080F] font-semibold ei-btn-glow"
+        <div className="relative z-10 flex flex-wrap items-center gap-3 pt-1">
+          <Link
+            href={buildAuthHref('/auth/login', returnUrl)}
+            onClick={() => captureReturnUrl(returnUrl)}
+            className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-[#F59E0B] px-5 py-2.5 text-sm font-semibold text-[#05080F] hover:bg-amber-400 transition-colors ei-btn-glow"
           >
-            <Link
-              href={buildAuthHref('/auth/login', returnUrl)}
-              onClick={() => captureReturnUrl(returnUrl)}
-            >
-              <LogIn className="h-4 w-4 mr-1.5" />
-              <span>Sign In to Submit an Inquiry</span>
-              <ArrowRight className="h-4 w-4 ml-1.5" />
-            </Link>
-          </Button>
-          <Button
-            asChild
-            variant="outline"
-            size="default"
-            className="w-full sm:w-auto border-white/20 bg-white/[0.04] text-white hover:bg-white/10 hover:text-white"
+            <LogIn className="h-4 w-4 shrink-0" />
+            <span>Sign In to Submit an Inquiry</span>
+            <ArrowRight className="h-4 w-4 shrink-0" />
+          </Link>
+          <Link
+            href={buildAuthHref('/auth/register', returnUrl)}
+            onClick={() => captureReturnUrl(returnUrl)}
+            className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-white/25 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/10 transition-colors"
           >
-            <Link
-              href={buildAuthHref('/auth/register', returnUrl)}
-              onClick={() => captureReturnUrl(returnUrl)}
-            >
-              <UserPlus className="h-4 w-4 mr-1.5 text-slate-300" />
-              <span>Create Free Account</span>
-            </Link>
-          </Button>
+            <UserPlus className="h-4 w-4 text-slate-300 shrink-0" />
+            <span>Create Free Account</span>
+          </Link>
         </div>
       </div>
     );

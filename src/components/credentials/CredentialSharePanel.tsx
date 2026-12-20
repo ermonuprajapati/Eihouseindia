@@ -103,58 +103,47 @@ export function CredentialSharePanel({ credential, credentialUrl }: CredentialSh
           </Button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-          <Button
-            asChild
-            size="sm"
-            className="bg-[#0A66C2] hover:bg-[#004182] text-white font-semibold justify-center"
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <a
+            href={shareUrls.linkedInAddToProfileUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#0A66C2] hover:bg-[#004182] px-4 text-xs sm:text-sm font-semibold text-white transition-colors shadow-2xs"
           >
-            <a
-              href={shareUrls.linkedInAddToProfileUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Linkedin className="h-4 w-4 mr-1.5 shrink-0" />
-              <span>Add to LinkedIn</span>
-              <ExternalLink className="h-3 w-3 ml-1.5 shrink-0 opacity-80" />
-            </a>
-          </Button>
+            <Linkedin className="h-4 w-4 shrink-0" />
+            <span>Add to LinkedIn</span>
+            <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-80" />
+          </a>
 
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="border-slate-300 hover:bg-slate-50 text-slate-800 font-semibold justify-center"
+          <a
+            href={shareUrls.linkedInShareUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 px-4 text-xs sm:text-sm font-semibold text-slate-800 transition-colors"
           >
-            <a href={shareUrls.linkedInShareUrl} target="_blank" rel="noopener noreferrer">
-              <Linkedin className="h-4 w-4 mr-1.5 text-[#0A66C2] shrink-0" />
-              <span>Share on LinkedIn</span>
-            </a>
-          </Button>
+            <Linkedin className="h-4 w-4 text-[#0A66C2] shrink-0" />
+            <span>Share on LinkedIn</span>
+          </a>
 
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="border-emerald-300 bg-emerald-50/50 hover:bg-emerald-50 text-emerald-900 font-semibold justify-center"
+          <a
+            href={customWhatsAppShareUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-emerald-300 bg-emerald-50/70 hover:bg-emerald-50 px-4 text-xs sm:text-sm font-semibold text-emerald-900 transition-colors"
           >
-            <a href={customWhatsAppShareUrl} target="_blank" rel="noopener noreferrer">
-              <MessageCircle className="h-4 w-4 mr-1.5 text-emerald-600 shrink-0" />
-              <span>Share on WhatsApp</span>
-            </a>
-          </Button>
+            <MessageCircle className="h-4 w-4 text-emerald-600 shrink-0" />
+            <span>Share on WhatsApp</span>
+          </a>
 
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="border-blue-200 bg-blue-50/40 hover:bg-blue-50 text-blue-900 font-semibold justify-center"
+          <a
+            href={shareUrls.facebookShareUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-blue-200 bg-blue-50/60 hover:bg-blue-50 px-4 text-xs sm:text-sm font-semibold text-blue-900 transition-colors"
           >
-            <a href={shareUrls.facebookShareUrl} target="_blank" rel="noopener noreferrer">
-              <Share2 className="h-4 w-4 mr-1.5 text-blue-600 shrink-0" />
-              <span>Share on Facebook</span>
-            </a>
-          </Button>
+            <Share2 className="h-4 w-4 text-blue-600 shrink-0" />
+            <span>Share on Facebook</span>
+          </a>
         </div>
         <p className="text-[11px] text-slate-500">
           Each button opens the platform&apos;s standard share composer so you can review and publish manually.

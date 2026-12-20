@@ -40,25 +40,25 @@ export function SpecIndexBadge({
 const PIPELINE_STAGES = [
   {
     code: '01',
-    title: '01 Ideation & Spec',
+    title: 'Ideation & Spec',
     spec: 'ARCH · BOM · POWER BUDGET',
     nodeColor: '#1D4ED8',
   },
   {
     code: '02',
-    title: '02 Schematic & PCB',
+    title: 'Schematic & PCB',
     spec: 'KICAD · DFM · IMPEDANCE',
     nodeColor: '#1D4ED8',
   },
   {
     code: '03',
-    title: '03 Prototyping & Firmware',
+    title: 'Prototyping & Firmware',
     spec: 'SMT · STM32/ESP32 · RTOS',
     nodeColor: '#F59E0B',
   },
   {
     code: '04',
-    title: '04 Validation & Deploy',
+    title: 'Validation & Deploy',
     spec: 'SCOPE · THERMAL · HANDOFF',
     nodeColor: '#10B981',
   },
