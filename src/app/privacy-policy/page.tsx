@@ -1,7 +1,5 @@
 import type { Metadata } from 'next';
-import type { ReactNode } from 'react';
 import Link from 'next/link';
-import type { LucideIcon } from 'lucide-react';
 import {
   ShieldCheck,
   Lock,
@@ -12,7 +10,6 @@ import {
   Mail,
   Scale,
   ExternalLink,
-  ArrowRight,
   Clock,
   Globe,
   Megaphone,
@@ -28,10 +25,19 @@ import {
 } from 'lucide-react';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
-import { HeroBlueprintGrid } from '@/components/animations/HeroBlueprintGrid';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { SITE_CONFIG } from '@/config/site';
 import { buildPageSocialMetadata, buildWebPageJsonLd } from '@/lib/seo';
+import {
+  LegalBottomCrossNav,
+  LegalContactBanner,
+  LegalHero,
+  LegalMobileToc,
+  LegalRelatedPoliciesCard,
+  LegalSectionBlock,
+  type LegalTrustHighlight,
+} from '@/components/legal/LegalShell';
+import { LegalTocSidebar, type LegalSectionNavItem } from '@/components/legal/LegalTocSidebar';
 
 const PAGE_TITLE = 'Privacy Policy | Engineering Innovation House (EI House)';
 const PAGE_DESCRIPTION =
@@ -54,13 +60,7 @@ export const metadata: Metadata = buildPageSocialMetadata({
   ],
 });
 
-interface PolicySectionNavItem {
-  id: string;
-  number: string;
-  label: string;
-}
-
-const POLICY_SECTIONS: PolicySectionNavItem[] = [
+const POLICY_SECTIONS: LegalSectionNavItem[] = [
   { id: 'overview', number: '01', label: 'Overview & Scope' },
   { id: 'data-collected', number: '02', label: 'Information We Collect' },
   { id: 'engineering-lab', number: '03', label: 'Engineering Lab & Workspace' },
@@ -78,13 +78,7 @@ const POLICY_SECTIONS: PolicySectionNavItem[] = [
   { id: 'grievance', number: '15', label: 'Grievance Officer & Contact' },
 ];
 
-interface TrustHighlight {
-  icon: LucideIcon;
-  title: string;
-  detail: string;
-}
-
-const TRUST_HIGHLIGHTS: TrustHighlight[] = [
+const TRUST_HIGHLIGHTS: LegalTrustHighlight[] = [
   {
     icon: UserCheck,
     title: 'No Data Selling',
@@ -205,49 +199,9 @@ const SHARING_CASES: { code: string; text: string }[] = [
   { code: 'f', text: 'During a lawful business restructuring, merger, acquisition, or asset transfer.' },
 ];
 
-const RELATED_POLICIES = [
-  { label: 'Cookie Policy', href: '/cookie-policy' },
-  { label: 'Terms & Conditions', href: '/terms' },
-  { label: 'Disclaimer', href: '/disclaimer' },
-  { label: 'Refund Policy', href: '/refund-policy' },
-  { label: 'Shipping & Delivery', href: '/shipping-policy' },
-  { label: 'Community Standards', href: '/community-guidelines' },
-];
-
-interface PolicySectionBlockProps {
-  id: string;
-  icon: LucideIcon;
-  title: string;
-  children: ReactNode;
-}
-
-/**
- * Editorial reading section with hairline divider, icon badge, and sticky-header scroll offset.
- */
-function PolicySectionBlock({ id, icon: Icon, title, children }: PolicySectionBlockProps) {
-  return (
-    <section id={id} className="pt-8 first:pt-0 scroll-mt-24 space-y-4">
-      <div className="flex items-center gap-3">
-        <span
-          aria-hidden="true"
-          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#05080F] text-[#F59E0B] border border-slate-800"
-        >
-          <Icon className="h-4 w-4" />
-        </span>
-        <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B1528] tracking-[-0.015em]">
-          {title}
-        </h2>
-      </div>
-      <div className="space-y-4 text-sm sm:text-[15px] text-slate-700 leading-relaxed">
-        {children}
-      </div>
-    </section>
-  );
-}
-
 function SidebarGrievanceCard() {
   return (
-    <div className="rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs space-y-2.5">
+    <div className="rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs space-y-2.5 print:hidden">
       <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
         Grievance Contact
       </p>
@@ -265,29 +219,6 @@ function SidebarGrievanceCard() {
         </p>
         <p>Location: {SITE_CONFIG.entity.country}</p>
       </div>
-    </div>
-  );
-}
-
-function RelatedPoliciesCard() {
-  return (
-    <div className="rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs space-y-2.5">
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-        Related Legal Pages
-      </p>
-      <ul className="space-y-1 text-xs">
-        {RELATED_POLICIES.map((item) => (
-          <li key={item.href}>
-            <Link
-              href={item.href}
-              className="inline-flex items-center gap-1.5 text-slate-700 hover:text-[#1D4ED8] hover:underline py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] rounded"
-            >
-              <ArrowRight className="h-3 w-3 text-slate-400 shrink-0" />
-              <span>{item.label}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }
@@ -313,118 +244,38 @@ export default function PrivacyPolicyPage() {
       <SiteHeader />
 
       <main className="flex-1">
-        {/* Obsidian Editorial Legal Header */}
-        <section className="relative overflow-hidden border-b border-white/10 bg-[#05080F] text-white py-10 sm:py-12">
-          <HeroBlueprintGrid variant="dark" className="opacity-40" />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#F59E0B]/45 to-transparent"
-          />
-
-          <div className="relative z-10 mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 space-y-7">
-            <div className="max-w-3xl space-y-3.5">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-3 py-1 text-xs font-semibold text-amber-300">
-                  <ShieldCheck className="h-3.5 w-3.5 text-[#F59E0B]" />
-                  <span>Legal &amp; Data Governance</span>
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] border border-white/15 px-3 py-1 font-mono text-xs text-slate-200">
-                  <Clock className="h-3.5 w-3.5 text-[#F59E0B]" />
-                  {LAST_UPDATED_LABEL}
-                </span>
-              </div>
-
-              <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-[-0.025em]">
-                Privacy Policy
-              </h1>
-
-              <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
-                How <strong className="text-white">{SITE_CONFIG.name}</strong> ({SITE_CONFIG.domain}) collects,
-                protects, and governs personal data across our Engineering Lab, datasheets, courses, store, and
-                AdSense-supported knowledge portal.
-              </p>
-            </div>
-
-            {/* Compact 4-Card Trust Summary Strip */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              {TRUST_HIGHLIGHTS.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <div
-                    key={item.title}
-                    className="rounded-xl border border-white/10 bg-white/[0.04] backdrop-blur-xs p-3.5 space-y-1"
-                  >
-                    <div className="flex items-center gap-2 text-xs font-semibold text-white">
-                      <Icon className="h-4 w-4 text-[#F59E0B] shrink-0" />
-                      <span>{item.title}</span>
-                    </div>
-                    <p className="text-xs text-slate-300 leading-relaxed">{item.detail}</p>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
+        <LegalHero
+          currentPath="/privacy-policy"
+          breadcrumbLabel="Privacy Policy"
+          badgeIcon={ShieldCheck}
+          badgeLabel="Legal & Data Governance"
+          lastUpdatedLabel={LAST_UPDATED_LABEL}
+          sectionCount={POLICY_SECTIONS.length}
+          title="Privacy Policy"
+          description={
+            <>
+              How <strong className="text-white">{SITE_CONFIG.name}</strong> ({SITE_CONFIG.domain}) collects,
+              protects, and governs personal data across our Engineering Lab, datasheets, courses, store, and
+              AdSense-supported knowledge portal.
+            </>
+          }
+          trustHighlights={TRUST_HIGHLIGHTS}
+        />
 
         {/* Main 2-Column Reading Layout */}
         <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:py-12 sm:px-6 lg:px-8">
-          {/* Mobile Quick Jump Index */}
-          <nav
-            aria-label="Privacy policy sections"
-            className="lg:hidden mb-8 rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs"
-          >
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2.5">
-              Table of Contents
-            </p>
-            <div className="flex flex-wrap gap-1.5">
-              {POLICY_SECTIONS.map((sec) => (
-                <a
-                  key={sec.id}
-                  href={`#${sec.id}`}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-[#0B1528] hover:border-[#1D4ED8] hover:text-[#1D4ED8] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
-                >
-                  <span className="font-mono text-[11px] text-slate-500">{sec.number}</span>
-                  <span>{sec.label}</span>
-                </a>
-              ))}
-            </div>
-          </nav>
+          <LegalMobileToc ariaLabel="Privacy policy sections" sections={POLICY_SECTIONS} />
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-            {/* Desktop Sticky Table of Contents */}
             <aside className="hidden lg:block lg:col-span-4 xl:col-span-3 lg:sticky lg:top-24 space-y-4">
-              <nav
-                aria-label="Privacy policy table of contents"
-                className="rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs space-y-2.5"
-              >
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 px-2">
-                  Contents (15 Sections)
-                </p>
-                <ul className="space-y-0.5">
-                  {POLICY_SECTIONS.map((sec) => (
-                    <li key={sec.id}>
-                      <a
-                        href={`#${sec.id}`}
-                        className="group flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#1D4ED8] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
-                      >
-                        <span className="font-mono text-[11px] text-slate-400 group-hover:text-[#1D4ED8] shrink-0">
-                          {sec.number}
-                        </span>
-                        <span className="truncate">{sec.label}</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-
+              <LegalTocSidebar ariaLabel="Privacy policy table of contents" sections={POLICY_SECTIONS} />
               <SidebarGrievanceCard />
-              <RelatedPoliciesCard />
+              <LegalRelatedPoliciesCard currentPath="/privacy-policy" />
             </aside>
 
-            {/* Right Clean Reading Column */}
-            <article className="lg:col-span-8 xl:col-span-9 min-w-0 rounded-2xl border border-slate-200/90 bg-white p-6 sm:p-9 shadow-xs divide-y divide-slate-200/80 space-y-8">
+            <article className="lg:col-span-8 xl:col-span-9 min-w-0 rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-xs divide-y divide-slate-200/75">
               {/* 1. Overview & Scope */}
-              <PolicySectionBlock id="overview" icon={BookOpen} title="1. Overview & Scope">
+              <LegalSectionBlock id="overview" icon={BookOpen} title="1. Overview & Scope">
                 <p>
                   <strong>{SITE_CONFIG.name}</strong> (&ldquo;EI House&rdquo;, &ldquo;we&rdquo;, &ldquo;our&rdquo;, or
                   &ldquo;us&rdquo;) operates{' '}
@@ -440,10 +291,10 @@ export default function PrivacyPolicyPage() {
                   required under applicable law for specific processing activities, we obtain it clearly before
                   processing.
                 </p>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 2. Information We Collect */}
-              <PolicySectionBlock id="data-collected" icon={FileText} title="2. Information We Collect">
+              <LegalSectionBlock id="data-collected" icon={FileText} title="2. Information We Collect">
                 <div className="space-y-3.5">
                   {COLLECTION_SUBSECTIONS.map((sub) => (
                     <div
@@ -457,10 +308,10 @@ export default function PrivacyPolicyPage() {
                     </div>
                   ))}
                 </div>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 3. EI House Engineering Lab & Virtual Workspace */}
-              <PolicySectionBlock
+              <LegalSectionBlock
                 id="engineering-lab"
                 icon={Cpu}
                 title="3. EI House Engineering Lab & Virtual Workspace"
@@ -478,10 +329,10 @@ export default function PrivacyPolicyPage() {
                   regulated personal data, or confidential client intellectual property into shared or public
                   workspaces.
                 </p>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 4. How We Use Your Information */}
-              <PolicySectionBlock id="how-we-use" icon={Database} title="4. How We Use Your Information">
+              <LegalSectionBlock id="how-we-use" icon={Database} title="4. How We Use Your Information">
                 <p>
                   We process personal and operational data strictly for legitimate platform, educational, security,
                   and compliance purposes:
@@ -497,10 +348,10 @@ export default function PrivacyPolicyPage() {
                     </li>
                   ))}
                 </ul>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 5. Public Profiles & User-Generated Content */}
-              <PolicySectionBlock
+              <LegalSectionBlock
                 id="profiles-content"
                 icon={Users}
                 title="5. Public Profiles & User-Generated Content"
@@ -523,10 +374,10 @@ export default function PrivacyPolicyPage() {
                     content.
                   </li>
                 </ul>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 6. Cookies & Similar Technologies */}
-              <PolicySectionBlock id="cookies" icon={Cookie} title="6. Cookies & Similar Technologies">
+              <LegalSectionBlock id="cookies" icon={Cookie} title="6. Cookies & Similar Technologies">
                 <p>
                   We use essential session cookies, preference storage, security and fraud-prevention cookies,
                   analytics cookies, and advertising cookies to keep authentication reliable, preserve Engineering Lab
@@ -540,10 +391,10 @@ export default function PrivacyPolicyPage() {
                   </Link>{' '}
                   (<span className="font-mono text-xs break-all">https://eihouseindia.in/cookie-policy</span>).
                 </p>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 7. Google AdSense & Third-Party Advertising */}
-              <PolicySectionBlock
+              <LegalSectionBlock
                 id="adsense"
                 icon={Megaphone}
                 title="7. Google AdSense & Third-Party Advertising"
@@ -608,10 +459,10 @@ export default function PrivacyPolicyPage() {
                     </li>
                   </ul>
                 </div>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 8. Third-Party Service Providers & External Links */}
-              <PolicySectionBlock
+              <LegalSectionBlock
                 id="third-party"
                 icon={Layers}
                 title="8. Third-Party Service Providers & External Links"
@@ -643,10 +494,10 @@ export default function PrivacyPolicyPage() {
                   External component datasheets, manufacturer pages, and partner links referenced on EI House are
                   governed by their own independent privacy policies.
                 </p>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 9. Data Sharing & Disclosure */}
-              <PolicySectionBlock id="sharing" icon={Share2} title="9. Data Sharing & Disclosure">
+              <LegalSectionBlock id="sharing" icon={Share2} title="9. Data Sharing & Disclosure">
                 <p>
                   EI House does <strong>not</strong> sell personal information to third parties. We disclose data
                   only in the limited situations below:
@@ -664,10 +515,10 @@ export default function PrivacyPolicyPage() {
                     </div>
                   ))}
                 </div>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 10. Data Retention & Security Safeguards */}
-              <PolicySectionBlock id="security" icon={Server} title="10. Data Retention & Security Safeguards">
+              <LegalSectionBlock id="security" icon={Server} title="10. Data Retention & Security Safeguards">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="rounded-xl border border-slate-200 bg-[#FAFBFD] p-4 space-y-2">
                     <div className="flex items-center gap-2 font-display font-semibold text-[#0B1528]">
@@ -691,19 +542,19 @@ export default function PrivacyPolicyPage() {
                     </p>
                   </div>
                 </div>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 11. International Data Transfers */}
-              <PolicySectionBlock id="transfers" icon={Globe} title="11. International Data Transfers">
+              <LegalSectionBlock id="transfers" icon={Globe} title="11. International Data Transfers">
                 <p>
                   Core infrastructure providers (including Google/Firebase, Vercel, and Cloudinary) may process and
                   store data on servers located outside India. Where cross-border processing occurs, it is subject
                   to applicable contractual safeguards and industry-standard security controls.
                 </p>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 12. Your Privacy Rights (DPDP Act 2023 & Global Visitors) */}
-              <PolicySectionBlock
+              <LegalSectionBlock
                 id="rights"
                 icon={UserCheck}
                 title="12. Your Privacy Rights (DPDP Act 2023 & Global Visitors)"
@@ -729,10 +580,10 @@ export default function PrivacyPolicyPage() {
                   with the subject line <strong>&ldquo;Privacy Request&rdquo;</strong>. Identity verification may be
                   requested before fulfilling account-level requests.
                 </p>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 13. Children's Privacy */}
-              <PolicySectionBlock id="children" icon={Baby} title="13. Children's Privacy">
+              <LegalSectionBlock id="children" icon={Baby} title="13. Children's Privacy">
                 <p>
                   Our educational resources serve engineering students and learners. EI House does not knowingly
                   collect personal data from children in violation of applicable law without required parental or
@@ -745,81 +596,69 @@ export default function PrivacyPolicyPage() {
                   </a>{' '}
                   for prompt review or removal of a child&apos;s information.
                 </p>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 14. Changes to This Policy */}
-              <PolicySectionBlock id="changes" icon={RefreshCw} title="14. Changes to This Policy">
+              <LegalSectionBlock id="changes" icon={RefreshCw} title="14. Changes to This Policy">
                 <p>
                   We may update this Privacy Policy periodically as our engineering tools, courses, hardware store,
                   or legal requirements evolve. Updates are posted on this page with an updated{' '}
                   &ldquo;Last Updated&rdquo; date; continued use of the Platform constitutes acknowledgment of the
                   updated policy.
                 </p>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 15. Grievance Redressal Officer & Contact */}
-              <PolicySectionBlock
+              <LegalSectionBlock
                 id="grievance"
                 icon={Scale}
                 title="15. Grievance Redressal Officer & Contact"
               >
-                <div className="rounded-2xl border border-slate-800 bg-[#05080F] text-white p-6 space-y-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                    <div className="space-y-1">
-                      <p className="font-mono text-[11px] uppercase tracking-wider text-[#F59E0B]">
-                        Designated Grievance Contact
+                <LegalContactBanner
+                  eyebrow="Designated Grievance Contact"
+                  heading={`Grievance Officer, ${SITE_CONFIG.name}`}
+                  footerNote={
+                    <div className="space-y-2">
+                      <p>
+                        Email:{' '}
+                        <a
+                          href={`mailto:${SITE_CONFIG.emails.info}?subject=Privacy%20Request`}
+                          className="inline-flex items-center gap-1.5 font-mono text-white font-semibold hover:underline break-all"
+                        >
+                          <Mail className="h-3.5 w-3.5 text-[#F59E0B] shrink-0" />
+                          <span>{SITE_CONFIG.emails.info}</span>
+                        </a>
                       </p>
-                      <h3 className="font-display text-lg font-bold text-white">
-                        Grievance Officer, {SITE_CONFIG.name}
-                      </h3>
-                      <p className="text-xs text-slate-300">
-                        Organization: {SITE_CONFIG.name} ({SITE_CONFIG.shortName}) &middot; Location:{' '}
-                        {SITE_CONFIG.entity.country}
-                      </p>
-                      <p className="text-xs text-slate-300">
-                        Website:{' '}
-                        <Link href="/" className="text-white underline break-all">
-                          {SITE_CONFIG.canonicalUrl}
-                        </Link>
+                      <p className="text-slate-300">
+                        Subject: <strong className="text-white">&ldquo;Privacy Request&rdquo;</strong> or{' '}
+                        <strong className="text-white">&ldquo;Grievance Redressal&rdquo;</strong>. Grievances are
+                        typically acknowledged within <strong>24&ndash;72 hours</strong> and resolved within the
+                        timelines prescribed under applicable Indian law (Information Technology Rules, 2021 and DPDP
+                        Act, 2023).
                       </p>
                     </div>
-                    <Link
-                      href="/contact"
-                      className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#F59E0B] px-4 py-2 text-xs font-semibold text-[#05080F] hover:bg-amber-400 transition-colors shrink-0"
-                    >
-                      <span>Contact Page</span>
-                      <ArrowRight className="h-3.5 w-3.5" />
+                  }
+                >
+                  <p className="text-xs text-slate-300">
+                    Organization: {SITE_CONFIG.name} ({SITE_CONFIG.shortName}) &middot; Location:{' '}
+                    {SITE_CONFIG.entity.country}
+                  </p>
+                  <p className="text-xs text-slate-300">
+                    Website:{' '}
+                    <Link href="/" className="text-white underline break-all">
+                      {SITE_CONFIG.canonicalUrl}
                     </Link>
-                  </div>
+                  </p>
+                </LegalContactBanner>
+              </LegalSectionBlock>
 
-                  <div className="rounded-xl border border-white/10 bg-white/5 p-4 text-xs sm:text-sm text-slate-200 space-y-2">
-                    <p>
-                      Email:{' '}
-                      <a
-                        href={`mailto:${SITE_CONFIG.emails.info}?subject=Privacy%20Request`}
-                        className="inline-flex items-center gap-1.5 font-mono text-white font-semibold hover:underline break-all"
-                      >
-                        <Mail className="h-3.5 w-3.5 text-[#F59E0B] shrink-0" />
-                        <span>{SITE_CONFIG.emails.info}</span>
-                      </a>
-                    </p>
-                    <p className="text-slate-300">
-                      Subject: <strong className="text-white">&ldquo;Privacy Request&rdquo;</strong> or{' '}
-                      <strong className="text-white">&ldquo;Grievance Redressal&rdquo;</strong>. Grievances are
-                      typically acknowledged within <strong>24&ndash;72 hours</strong> and resolved within the
-                      timelines prescribed under applicable Indian law (Information Technology Rules, 2021 and DPDP
-                      Act, 2023).
-                    </p>
-                  </div>
-                </div>
-              </PolicySectionBlock>
+              <LegalBottomCrossNav currentPath="/privacy-policy" />
             </article>
           </div>
 
-          {/* Mobile & Tablet Contact + Related Legal Pages */}
           <div className="lg:hidden grid grid-cols-1 sm:grid-cols-2 gap-4 mt-8">
             <SidebarGrievanceCard />
-            <RelatedPoliciesCard />
+            <LegalRelatedPoliciesCard currentPath="/privacy-policy" />
           </div>
         </div>
       </main>

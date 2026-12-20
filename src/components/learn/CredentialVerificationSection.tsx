@@ -8,10 +8,12 @@ import {
   ArrowRight,
   Award,
   CheckCircle2,
+  KeyRound,
   Loader2,
   ShieldAlert,
   ShieldCheck,
   ShieldX,
+  X,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -138,9 +140,9 @@ export function CredentialVerificationSection() {
       id="verify-certificate"
       ref={sectionRef}
       aria-label="Verify EI House Digital Credential"
-      className="scroll-mt-20 py-14 sm:py-16 border-b border-slate-200 bg-slate-50"
+      className="scroll-mt-20 py-14 sm:py-16 border-b border-slate-200 bg-slate-50 ei-grid-surface"
     >
-      <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 space-y-6">
+      <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 space-y-6">
         <div className="text-center space-y-2.5">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 border border-amber-300/80 px-3 py-0.5 text-xs font-bold text-[#B45309]">
             <Award className="h-3.5 w-3.5" />
@@ -155,42 +157,62 @@ export function CredentialVerificationSection() {
           </p>
         </div>
 
-        <form
-          onSubmit={handleSubmit}
-          className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs space-y-4"
-        >
-          <div className="flex flex-col sm:flex-row gap-3">
-            <Input
-              type="text"
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
-              placeholder="Paste credential verification link (https://eihouseindia.in/credentials/...) or token"
-              aria-label="Credential verification link or token"
-              className="flex-1 font-mono text-xs sm:text-sm"
-            />
-            <Button
-              type="submit"
-              disabled={loading}
-              className="bg-[#172D4D] hover:bg-[#0B1528] text-white font-semibold shrink-0"
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />
-                  <span>Verifying...</span>
-                </>
-              ) : (
-                <>
-                  <ShieldCheck className="h-4 w-4 mr-1.5 text-[#F59E0B]" />
-                  <span>Verify Credential</span>
-                </>
-              )}
-            </Button>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="rounded-2xl border border-slate-200 bg-white p-2 shadow-sm focus-within:border-[#1D4ED8]/50 focus-within:ring-2 focus-within:ring-[#1D4ED8]/10 transition-all">
+            <div className="flex flex-col sm:flex-row gap-2">
+              <div className="relative flex-1 flex items-center">
+                <KeyRound
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-3.5 h-4 w-4 text-slate-400"
+                />
+                <Input
+                  type="text"
+                  value={inputValue}
+                  onChange={(e) => setInputValue(e.target.value)}
+                  placeholder="Paste verification link or Certificate ID"
+                  aria-label="Credential verification link or token"
+                  className="h-11 flex-1 border-0 bg-transparent pl-10 pr-8 font-mono text-xs sm:text-sm shadow-none focus-visible:ring-0"
+                />
+                {inputValue && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setInputValue('');
+                      setErrorNotice(null);
+                      setResult(null);
+                      setVerifiedToken(null);
+                    }}
+                    aria-label="Clear verification input"
+                    className="absolute right-2 rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+              <Button
+                type="submit"
+                disabled={loading}
+                className="h-11 w-full sm:w-auto rounded-xl bg-[#05080F] hover:bg-[#172D4D] text-white font-semibold px-5 shrink-0 ei-btn-glow"
+              >
+                {loading ? (
+                  <>
+                    <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />
+                    <span>Verifying...</span>
+                  </>
+                ) : (
+                  <>
+                    <ShieldCheck className="h-4 w-4 mr-1.5 text-[#F59E0B]" />
+                    <span>Verify Credential</span>
+                  </>
+                )}
+              </Button>
+            </div>
           </div>
 
           {errorNotice && (
             <div
               role="alert"
-              className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs sm:text-sm text-amber-900 flex items-start gap-2.5"
+              className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs sm:text-sm text-amber-900 flex items-start gap-2.5 shadow-2xs"
             >
               <AlertCircle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
               <span>{errorNotice}</span>
@@ -200,7 +222,7 @@ export function CredentialVerificationSection() {
           {result && result.status === 'INVALID' && (
             <div
               role="status"
-              className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3.5 text-xs sm:text-sm text-rose-900 flex items-start gap-2.5"
+              className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3.5 text-xs sm:text-sm text-rose-900 flex items-start gap-2.5 shadow-2xs"
             >
               <ShieldX className="h-5 w-5 text-rose-600 shrink-0 mt-0.5" />
               <div>
@@ -215,7 +237,7 @@ export function CredentialVerificationSection() {
           {result && result.status === 'REVOKED' && (
             <div
               role="status"
-              className="rounded-xl border border-amber-300 bg-amber-50 p-4 space-y-3"
+              className="rounded-xl border border-amber-300 bg-amber-50 p-4 sm:p-5 space-y-3 shadow-xs"
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-amber-900 font-bold text-sm">
@@ -251,9 +273,9 @@ export function CredentialVerificationSection() {
           {result && result.status === 'VALID' && result.valid && (
             <div
               role="status"
-              className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 sm:p-5 space-y-4"
+              className="rounded-2xl border border-emerald-200 bg-white overflow-hidden shadow-sm"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="bg-emerald-50/90 border-b border-emerald-200 px-4 py-3 sm:px-5 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-emerald-900 font-bold text-sm">
                   <CheckCircle2 className="h-5 w-5 text-emerald-600" />
                   <span>Verified Authentic Credential</span>
@@ -263,53 +285,55 @@ export function CredentialVerificationSection() {
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm text-slate-800">
-                <div>
-                  <span className="text-slate-500 block text-[11px] uppercase font-semibold">
-                    Recipient
-                  </span>
-                  <span className="font-bold text-[#0B1528]">{result.participantName}</span>
+              <div className="p-4 sm:p-5 space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm text-slate-800">
+                  <div>
+                    <span className="text-slate-500 block text-[11px] uppercase font-semibold">
+                      Recipient
+                    </span>
+                    <span className="font-bold text-[#0B1528]">{result.participantName}</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-500 block text-[11px] uppercase font-semibold">
+                      Credential ID
+                    </span>
+                    <span className="font-mono font-bold text-[#0B1528] break-all">
+                      {result.certificateId}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-slate-500 block text-[11px] uppercase font-semibold">
+                      Program / Category
+                    </span>
+                    <span className="font-semibold text-[#0B1528]">
+                      {result.credentialTitle || result.webinarTitle}
+                      {result.category
+                        ? ` (${CREDENTIAL_CATEGORY_LABELS[result.category]})`
+                        : ''}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-slate-500 block text-[11px] uppercase font-semibold">
+                      Issued By &amp; Date
+                    </span>
+                    <span className="font-medium text-slate-700">
+                      {result.issuerName || DEFAULT_ISSUER_NAME} &middot;{' '}
+                      {formatCredentialDisplayDate(result.issueDate)}
+                    </span>
+                  </div>
                 </div>
-                <div>
-                  <span className="text-slate-500 block text-[11px] uppercase font-semibold">
-                    Credential ID
-                  </span>
-                  <span className="font-mono font-bold text-[#0B1528] break-all">
-                    {result.certificateId}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-slate-500 block text-[11px] uppercase font-semibold">
-                    Program / Category
-                  </span>
-                  <span className="font-semibold text-[#0B1528]">
-                    {result.credentialTitle || result.webinarTitle}
-                    {result.category
-                      ? ` (${CREDENTIAL_CATEGORY_LABELS[result.category]})`
-                      : ''}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-slate-500 block text-[11px] uppercase font-semibold">
-                    Issued By &amp; Date
-                  </span>
-                  <span className="font-medium text-slate-700">
-                    {result.issuerName || DEFAULT_ISSUER_NAME} ·{' '}
-                    {formatCredentialDisplayDate(result.issueDate)}
-                  </span>
-                </div>
-              </div>
 
-              {verifiedToken && (
-                <div className="pt-1">
-                  <Button asChild size="sm" className="bg-[#172D4D] hover:bg-[#0B1528] text-white">
-                    <Link href={`/credentials/${verifiedToken}`}>
-                      <span>Open Branded Credential &amp; Share Options</span>
-                      <ArrowRight className="h-3.5 w-3.5 ml-1.5" />
-                    </Link>
-                  </Button>
-                </div>
-              )}
+                {verifiedToken && (
+                  <div className="pt-1">
+                    <Button asChild size="sm" className="bg-[#172D4D] hover:bg-[#0B1528] text-white">
+                      <Link href={`/credentials/${verifiedToken}`}>
+                        <span>Open Branded Credential &amp; Share Options</span>
+                        <ArrowRight className="h-3.5 w-3.5 ml-1.5" />
+                      </Link>
+                    </Button>
+                  </div>
+                )}
+              </div>
             </div>
           )}
         </form>

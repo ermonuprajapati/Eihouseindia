@@ -1,7 +1,5 @@
 import type { Metadata } from 'next';
-import type { ReactNode } from 'react';
 import Link from 'next/link';
-import type { LucideIcon } from 'lucide-react';
 import {
   Truck,
   Zap,
@@ -16,15 +14,23 @@ import {
   Mail,
   FileText,
   RefreshCw,
-  ArrowRight,
   Laptop,
 } from 'lucide-react';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
-import { HeroBlueprintGrid } from '@/components/animations/HeroBlueprintGrid';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { SITE_CONFIG } from '@/config/site';
 import { buildPageSocialMetadata, buildWebPageJsonLd } from '@/lib/seo';
+import {
+  LegalBottomCrossNav,
+  LegalContactBanner,
+  LegalHero,
+  LegalMobileToc,
+  LegalRelatedPoliciesCard,
+  LegalSectionBlock,
+  type LegalTrustHighlight,
+} from '@/components/legal/LegalShell';
+import { LegalTocSidebar, type LegalSectionNavItem } from '@/components/legal/LegalTocSidebar';
 
 const PAGE_TITLE = 'Shipping & Digital Delivery Policy | Engineering Innovation House (EI House)';
 const PAGE_DESCRIPTION =
@@ -47,13 +53,7 @@ export const metadata: Metadata = buildPageSocialMetadata({
   ],
 });
 
-interface PolicySectionNavItem {
-  id: string;
-  number: string;
-  label: string;
-}
-
-const POLICY_SECTIONS: PolicySectionNavItem[] = [
+const POLICY_SECTIONS: LegalSectionNavItem[] = [
   { id: 'digital-delivery', number: '01', label: 'Digital Products & Access' },
   { id: 'physical-shipping', number: '02', label: 'Hardware Shipping (India)' },
   { id: 'charges-locations', number: '03', label: 'Charges & Serviceable PINs' },
@@ -68,13 +68,7 @@ const POLICY_SECTIONS: PolicySectionNavItem[] = [
   { id: 'updates', number: '12', label: 'Policy Updates' },
 ];
 
-interface TrustHighlight {
-  icon: LucideIcon;
-  title: string;
-  detail: string;
-}
-
-const TRUST_HIGHLIGHTS: TrustHighlight[] = [
+const TRUST_HIGHLIGHTS: LegalTrustHighlight[] = [
   {
     icon: Zap,
     title: 'Instant Digital Access',
@@ -97,46 +91,9 @@ const TRUST_HIGHLIGHTS: TrustHighlight[] = [
   },
 ];
 
-const RELATED_POLICIES = [
-  { label: 'Terms & Conditions', href: '/terms' },
-  { label: 'Refund & Cancellation', href: '/refund-policy' },
-  { label: 'Privacy Policy', href: '/privacy-policy' },
-  { label: 'Cookie Policy', href: '/cookie-policy' },
-  { label: 'Disclaimer', href: '/disclaimer' },
-  { label: 'Community Standards', href: '/community-guidelines' },
-];
-
-interface PolicySectionBlockProps {
-  id: string;
-  icon: LucideIcon;
-  title: string;
-  children: ReactNode;
-}
-
-function PolicySectionBlock({ id, icon: Icon, title, children }: PolicySectionBlockProps) {
-  return (
-    <section id={id} className="pt-8 first:pt-0 scroll-mt-24 space-y-4">
-      <div className="flex items-center gap-3">
-        <span
-          aria-hidden="true"
-          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#05080F] text-[#F59E0B] border border-slate-800"
-        >
-          <Icon className="h-4 w-4" />
-        </span>
-        <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B1528] tracking-[-0.015em]">
-          {title}
-        </h2>
-      </div>
-      <div className="space-y-4 text-sm sm:text-[15px] text-slate-700 leading-relaxed">
-        {children}
-      </div>
-    </section>
-  );
-}
-
 function SidebarDispatchCard() {
   return (
-    <div className="rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs space-y-2.5">
+    <div className="rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs space-y-2.5 print:hidden">
       <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
         Dispatch &amp; Access Desk
       </p>
@@ -166,29 +123,6 @@ function SidebarDispatchCard() {
   );
 }
 
-function RelatedPoliciesCard() {
-  return (
-    <div className="rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs space-y-2.5">
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-        Related Legal Pages
-      </p>
-      <ul className="space-y-1 text-xs">
-        {RELATED_POLICIES.map((item) => (
-          <li key={item.href}>
-            <Link
-              href={item.href}
-              className="inline-flex items-center gap-1.5 text-slate-700 hover:text-[#1D4ED8] hover:underline py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] rounded"
-            >
-              <ArrowRight className="h-3 w-3 text-slate-400 shrink-0" />
-              <span>{item.label}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
 export default function ShippingPolicyPage() {
   const baseJsonLd = buildWebPageJsonLd({
     name: PAGE_TITLE,
@@ -210,118 +144,41 @@ export default function ShippingPolicyPage() {
       <SiteHeader />
 
       <main className="flex-1">
-        {/* Obsidian Studio Editorial Legal Header */}
-        <section className="relative overflow-hidden border-b border-white/10 bg-[#05080F] text-white py-10 sm:py-12">
-          <HeroBlueprintGrid variant="dark" className="opacity-40" />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#F59E0B]/45 to-transparent"
-          />
-
-          <div className="relative z-10 mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 space-y-7">
-            <div className="max-w-3xl space-y-3.5">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-3 py-1 text-xs font-semibold text-amber-300">
-                  <Truck className="h-3.5 w-3.5 text-[#F59E0B]" />
-                  <span>Digital Fulfilment &amp; Pan-India Logistics</span>
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] border border-white/15 px-3 py-1 font-mono text-xs text-slate-200">
-                  <Clock className="h-3.5 w-3.5 text-[#F59E0B]" />
-                  {LAST_UPDATED_LABEL}
-                </span>
-              </div>
-
-              <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-[-0.025em]">
-                Shipping &amp; Digital Delivery Policy
-              </h1>
-
-              <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
-                Transparent fulfilment standards for instant digital course/lab activation and ESD-safe hardware kit
-                shipping across India from <strong className="text-white">{SITE_CONFIG.name}</strong> (
-                {SITE_CONFIG.domain}).
-              </p>
-            </div>
-
-            {/* Compact 4-Card Quick Summary Strip */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              {TRUST_HIGHLIGHTS.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <div
-                    key={item.title}
-                    className="rounded-xl border border-white/10 bg-white/[0.04] backdrop-blur-xs p-3.5 space-y-1"
-                  >
-                    <div className="flex items-center gap-2 text-xs font-semibold text-white">
-                      <Icon className="h-4 w-4 text-[#F59E0B] shrink-0" />
-                      <span>{item.title}</span>
-                    </div>
-                    <p className="text-xs text-slate-300 leading-relaxed">{item.detail}</p>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
+        <LegalHero
+          currentPath="/shipping-policy"
+          breadcrumbLabel="Shipping & Digital Delivery Policy"
+          badgeIcon={Truck}
+          badgeLabel="Digital Fulfilment & Pan-India Logistics"
+          lastUpdatedLabel={LAST_UPDATED_LABEL}
+          sectionCount={POLICY_SECTIONS.length}
+          title="Shipping & Digital Delivery Policy"
+          description={
+            <>
+              Transparent fulfilment standards for instant digital course/lab activation and ESD-safe hardware kit
+              shipping across India from <strong className="text-white">{SITE_CONFIG.name}</strong> (
+              {SITE_CONFIG.domain}).
+            </>
+          }
+          trustHighlights={TRUST_HIGHLIGHTS}
+        />
 
         {/* Main 2-Column Layout */}
         <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:py-12 sm:px-6 lg:px-8">
-          {/* Mobile Table of Contents */}
-          <nav
-            aria-label="Shipping and digital delivery sections"
-            className="lg:hidden mb-8 rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs"
-          >
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2.5">
-              Table of Contents
-            </p>
-            <div className="flex flex-wrap gap-1.5">
-              {POLICY_SECTIONS.map((sec) => (
-                <a
-                  key={sec.id}
-                  href={`#${sec.id}`}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-[#0B1528] hover:border-[#1D4ED8] hover:text-[#1D4ED8] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
-                >
-                  <span className="font-mono text-[11px] text-slate-500">{sec.number}</span>
-                  <span>{sec.label}</span>
-                </a>
-              ))}
-            </div>
-          </nav>
+          <LegalMobileToc ariaLabel="Shipping and digital delivery sections" sections={POLICY_SECTIONS} />
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-            {/* Desktop Sticky Table of Contents */}
             <aside className="hidden lg:block lg:col-span-4 xl:col-span-3 lg:sticky lg:top-24 space-y-4">
-              <nav
-                aria-label="Shipping and digital delivery table of contents"
-                className="rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs space-y-2.5"
-              >
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 px-2">
-                  Contents (12 Sections)
-                </p>
-                <ul className="space-y-0.5">
-                  {POLICY_SECTIONS.map((sec) => (
-                    <li key={sec.id}>
-                      <a
-                        href={`#${sec.id}`}
-                        className="group flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#1D4ED8] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
-                      >
-                        <span className="font-mono text-[11px] text-slate-400 group-hover:text-[#1D4ED8] shrink-0">
-                          {sec.number}
-                        </span>
-                        <span className="truncate">{sec.label}</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-
+              <LegalTocSidebar
+                ariaLabel="Shipping and digital delivery table of contents"
+                sections={POLICY_SECTIONS}
+              />
               <SidebarDispatchCard />
-              <RelatedPoliciesCard />
+              <LegalRelatedPoliciesCard currentPath="/shipping-policy" />
             </aside>
 
-            {/* Right Clean Reading Column */}
-            <article className="lg:col-span-8 xl:col-span-9 min-w-0 rounded-2xl border border-slate-200/90 bg-white p-6 sm:p-9 shadow-xs divide-y divide-slate-200/80 space-y-8">
+            <article className="lg:col-span-8 xl:col-span-9 min-w-0 rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-xs divide-y divide-slate-200/75">
               {/* 1. Digital Products & Online Service Delivery */}
-              <PolicySectionBlock
+              <LegalSectionBlock
                 id="digital-delivery"
                 icon={Laptop}
                 title="1. Digital Products & Online Service Delivery"
@@ -397,10 +254,10 @@ export default function ShippingPolicyPage() {
                     </div>
                   </div>
                 </div>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 2. Physical Products & Hardware Shipping Within India */}
-              <PolicySectionBlock
+              <LegalSectionBlock
                 id="physical-shipping"
                 icon={Package}
                 title="2. Physical Products & Hardware Shipping Within India"
@@ -443,10 +300,10 @@ export default function ShippingPolicyPage() {
                     </p>
                   </div>
                 </div>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 3. Shipping Charges & Serviceable Locations */}
-              <PolicySectionBlock
+              <LegalSectionBlock
                 id="charges-locations"
                 icon={MapPin}
                 title="3. Shipping Charges & Serviceable Locations"
@@ -461,10 +318,10 @@ export default function ShippingPolicyPage() {
                   unserviceable, we will contact the customer promptly to arrange an alternative delivery address or a
                   cancellation and full refund.
                 </p>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 4. Order Tracking & Shipment Updates */}
-              <PolicySectionBlock id="tracking" icon={Search} title="4. Order Tracking & Shipment Updates">
+              <LegalSectionBlock id="tracking" icon={Search} title="4. Order Tracking & Shipment Updates">
                 <p>
                   Tracking and AWB links are shared via email upon dispatch; courier tracking portals may take a short
                   period to activate after physical pickup. Please contact{' '}
@@ -476,10 +333,10 @@ export default function ShippingPolicyPage() {
                   </a>{' '}
                   if tracking remains inactive for an unusually long period.
                 </p>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 5. Customer Responsibilities & Delivery Address */}
-              <PolicySectionBlock
+              <LegalSectionBlock
                 id="address"
                 icon={UserCheck}
                 title="5. Customer Responsibilities & Delivery Address"
@@ -490,10 +347,10 @@ export default function ShippingPolicyPage() {
                   House&apos;s control. Post-dispatch address modifications depend on courier feasibility and may
                   incur carrier re-delivery charges.
                 </p>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 6. Delivery Attempts & Undelivered Shipments */}
-              <PolicySectionBlock
+              <LegalSectionBlock
                 id="undelivered"
                 icon={RotateCcw}
                 title="6. Delivery Attempts & Undelivered Shipments"
@@ -504,10 +361,10 @@ export default function ShippingPolicyPage() {
                   re-dispatched after confirming applicable re-shipping charges; fulfilment errors attributable to EI
                   House are resolved appropriately at no extra cost.
                 </p>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 7. Damaged, Missing or Incorrect Shipments */}
-              <PolicySectionBlock
+              <LegalSectionBlock
                 id="damaged-shipments"
                 icon={AlertTriangle}
                 title="7. Damaged, Missing or Incorrect Shipments"
@@ -525,10 +382,10 @@ export default function ShippingPolicyPage() {
                   </Link>{' '}
                   for full claim and replacement details.
                 </p>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 8. Shipping Delays & Exceptional Circumstances */}
-              <PolicySectionBlock
+              <LegalSectionBlock
                 id="delays"
                 icon={Clock}
                 title="8. Shipping Delays & Exceptional Circumstances"
@@ -538,10 +395,10 @@ export default function ShippingPolicyPage() {
                   holidays, government restrictions, or regional closures—may affect transit timelines. Significant
                   shipment delays will be communicated reasonably.
                 </p>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 9. Third-Party Supplier & External Marketplace Orders */}
-              <PolicySectionBlock
+              <LegalSectionBlock
                 id="third-party"
                 icon={ExternalLink}
                 title="9. Third-Party Supplier & External Marketplace Orders"
@@ -551,63 +408,50 @@ export default function ShippingPolicyPage() {
                   fulfilled under that seller&apos;s shipping, tracking, and return policies; EI House does not control
                   external logistics or carrier operations.
                 </p>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 10. Contact & Delivery Assistance */}
-              <PolicySectionBlock id="contact" icon={Mail} title="10. Contact & Delivery Assistance">
-                <div className="rounded-2xl border border-slate-800 bg-[#05080F] text-white p-6 space-y-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                    <div className="space-y-1">
-                      <p className="font-mono text-[11px] uppercase tracking-wider text-[#F59E0B]">
-                        Fulfilment &amp; Logistics Support
-                      </p>
-                      <h3 className="font-display text-lg font-bold text-white">
-                        Engineering Innovation House (EI House India)
-                      </h3>
-                      <p className="text-xs text-slate-300">
-                        Website:{' '}
-                        <Link href="/" className="text-white underline break-all">
-                          {SITE_CONFIG.canonicalUrl}
-                        </Link>
-                      </p>
-                      <p className="text-xs text-slate-300">
-                        Orders, Dispatch &amp; Digital Access:{' '}
-                        <a
-                          href={`mailto:${SITE_CONFIG.emails.admin}?subject=Order%20Delivery%20Support`}
-                          className="font-mono text-white font-semibold hover:underline break-all"
-                        >
-                          {SITE_CONFIG.emails.admin}
-                        </a>
-                      </p>
-                      <p className="text-xs text-slate-300">
-                        General Support &amp; Onboarding:{' '}
-                        <a
-                          href={`mailto:${SITE_CONFIG.emails.info}?subject=Onboarding%20Support`}
-                          className="font-mono text-white font-semibold hover:underline break-all"
-                        >
-                          {SITE_CONFIG.emails.info}
-                        </a>
-                      </p>
-                    </div>
-                    <Link
-                      href="/contact"
-                      className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#F59E0B] px-4 py-2 text-xs font-semibold text-[#05080F] hover:bg-amber-400 transition-colors shrink-0"
-                    >
-                      <span>Contact Page</span>
-                      <ArrowRight className="h-3.5 w-3.5" />
+              <LegalSectionBlock id="contact" icon={Mail} title="10. Contact & Delivery Assistance">
+                <LegalContactBanner
+                  eyebrow="Fulfilment & Logistics Support"
+                  heading="Engineering Innovation House (EI House India)"
+                  footerNote={
+                    <p>
+                      Please include your <strong>Full Name</strong>, <strong>Order ID / Transaction Reference</strong>,{' '}
+                      <strong>registered email or mobile</strong>, <strong>AWB tracking number</strong> (if physical),
+                      and a clear description of the issue.
+                    </p>
+                  }
+                >
+                  <p className="text-xs text-slate-300">
+                    Website:{' '}
+                    <Link href="/" className="text-white underline break-all">
+                      {SITE_CONFIG.canonicalUrl}
                     </Link>
-                  </div>
-
-                  <div className="rounded-xl border border-white/10 bg-white/5 p-4 text-xs sm:text-sm text-slate-200">
-                    Please include your <strong>Full Name</strong>, <strong>Order ID / Transaction Reference</strong>,{' '}
-                    <strong>registered email or mobile</strong>, <strong>AWB tracking number</strong> (if physical),
-                    and a clear description of the issue.
-                  </div>
-                </div>
-              </PolicySectionBlock>
+                  </p>
+                  <p className="text-xs text-slate-300">
+                    Orders, Dispatch &amp; Digital Access:{' '}
+                    <a
+                      href={`mailto:${SITE_CONFIG.emails.admin}?subject=Order%20Delivery%20Support`}
+                      className="font-mono text-white font-semibold hover:underline break-all"
+                    >
+                      {SITE_CONFIG.emails.admin}
+                    </a>
+                  </p>
+                  <p className="text-xs text-slate-300">
+                    General Support &amp; Onboarding:{' '}
+                    <a
+                      href={`mailto:${SITE_CONFIG.emails.info}?subject=Onboarding%20Support`}
+                      className="font-mono text-white font-semibold hover:underline break-all"
+                    >
+                      {SITE_CONFIG.emails.info}
+                    </a>
+                  </p>
+                </LegalContactBanner>
+              </LegalSectionBlock>
 
               {/* 11. Relationship With Other Policies */}
-              <PolicySectionBlock
+              <LegalSectionBlock
                 id="related-policies"
                 icon={FileText}
                 title="11. Relationship With Other Policies"
@@ -631,22 +475,23 @@ export default function ShippingPolicyPage() {
                   </Link>
                   . Applicable law and transaction-specific checkout terms prevail in case of any inconsistency.
                 </p>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
 
               {/* 12. Policy Updates */}
-              <PolicySectionBlock id="updates" icon={RefreshCw} title="12. Policy Updates">
+              <LegalSectionBlock id="updates" icon={RefreshCw} title="12. Policy Updates">
                 <p>
                   Revisions to this Shipping &amp; Digital Delivery Policy are published on this page with an updated
                   &ldquo;Last Updated&rdquo; date. Please check back periodically for operational or courier updates.
                 </p>
-              </PolicySectionBlock>
+              </LegalSectionBlock>
+
+              <LegalBottomCrossNav currentPath="/shipping-policy" />
             </article>
           </div>
 
-          {/* Mobile & Tablet Contact + Related Legal Pages */}
           <div className="lg:hidden grid grid-cols-1 sm:grid-cols-2 gap-4 mt-8">
             <SidebarDispatchCard />
-            <RelatedPoliciesCard />
+            <LegalRelatedPoliciesCard currentPath="/shipping-policy" />
           </div>
         </div>
       </main>
