@@ -820,6 +820,25 @@ function credActionVerify_(payload) {
  * live spreadsheet headers. Never sets `EIH_LEGACY_ELIGIBILITY_VERIFIED` in code.
  * Non-webinar credential categories remain independent of legacy webinar attendance rules.
  */
+function credFindMissingHeaders_(sheet, requiredHeaders) {
+  if (!sheet || sheet.getLastRow() < 1 || sheet.getLastColumn() < 1) {
+    return requiredHeaders.slice();
+  }
+  var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  var headerSet = {};
+  for (var i = 0; i < headers.length; i++) {
+    var key = String(headers[i] || '').trim();
+    if (key) headerSet[key] = true;
+  }
+  var missing = [];
+  for (var j = 0; j < requiredHeaders.length; j++) {
+    if (!headerSet[requiredHeaders[j]]) {
+      missing.push(requiredHeaders[j]);
+    }
+  }
+  return missing;
+}
+
 function credActionGetEligible_(payload) {
   var ss = credOpenSpreadsheet_();
   var settingsMap = credReadSettingsMap_(ss);
@@ -827,12 +846,50 @@ function credActionGetEligible_(payload) {
     .trim()
     .toUpperCase();
   var approvedTemplateConfigured = credGetApprovedTemplateId_() !== CRED_MASTER_TEMPLATE_ID;
+  var allowDisabledPreview = Boolean(payload && payload.includeDisabledPreview === true);
   var legacySchemaVerified =
     String(
       PropertiesService.getScriptProperties().getProperty('EIH_LEGACY_ELIGIBILITY_VERIFIED') || ''
     )
       .trim()
       .toLowerCase() === 'true';
+
+  if (!legacySchemaVerified && allowDisabledPreview) {
+    var regCheckSheet = ss.getSheetByName(CRED_REGISTRATIONS_TAB);
+    var attCheckSheet = ss.getSheetByName(CRED_ATTENDANCE_TAB);
+    var missingReg = credFindMissingHeaders_(regCheckSheet, [
+      'Registration ID',
+      'Email Address',
+      'Full Name',
+      'Registration Status',
+    ]);
+    var missingAtt = credFindMissingHeaders_(attCheckSheet, [
+      'Registration ID',
+      'Email Address',
+      'Full Name',
+      'Attendance Status',
+      'Duration (Minutes)',
+      'Certificate Eligibility',
+      'Verified By',
+    ]);
+    if (missingReg.length === 0 && missingAtt.length === 0) {
+      legacySchemaVerified = true;
+    } else {
+      return {
+        success: false,
+        code: 'ELIGIBILITY_SCHEMA_NOT_VERIFIED',
+        systemStatus: systemStatus,
+        approvedTemplateConfigured: approvedTemplateConfigured,
+        totalScanned: 0,
+        eligible: [],
+        unverifiedConditions: [
+          missingReg.length > 0 ? 'Missing Registrations headers: ' + missingReg.join(', ') : '',
+          missingAtt.length > 0 ? 'Missing Attendance headers: ' + missingAtt.join(', ') : '',
+        ].filter(Boolean),
+        message: 'Live Registrations or Attendance headers do not match required schema.',
+      };
+    }
+  }
 
   if (!legacySchemaVerified) {
     return {
@@ -855,15 +912,27 @@ function credActionGetEligible_(payload) {
   var referenceNow = payload && payload._referenceNow ? new Date(payload._referenceNow) : new Date();
   var webinarDateStr = credNormalizeWebinarDateStr_(settingsMap['Webinar Date'], timeZone);
   var webinarFinished = credIsWebinarFinished_(settingsMap['Webinar Date'], timeZone, referenceNow);
+  if (!webinarFinished && allowDisabledPreview && typeof parseWebinarEndTimestamp_ === 'function') {
+    var endWindow = parseWebinarEndTimestamp_(settingsMap);
+    if (
+      endWindow &&
+      endWindow.ok &&
+      !isNaN(referenceNow.getTime()) &&
+      referenceNow.getTime() >= endWindow.endMs
+    ) {
+      webinarFinished = true;
+    }
+  }
+  var systemGatePassed = systemStatus === 'ENABLED' || allowDisabledPreview;
   var webinarDurationMinutes = credParseStrictPositiveNumber_(settingsMap['Duration']);
   var minPctResult = credParseAttendanceMinPercentage_(
     settingsMap['Attendance Minimum Percentage']
   );
 
-  // Conditions 1, 2, 9, 10: fail closed if system DISABLED, webinar not completely finished,
-  // Webinar Name missing, Settings Duration invalid/non-positive, or min percentage invalid.
+  // Conditions 1, 2, 9, 10: fail closed if system DISABLED (unless Universal Admin preview),
+  // webinar not finished, Webinar Name missing, Settings Duration invalid, or min percentage invalid.
   if (
-    systemStatus !== 'ENABLED' ||
+    !systemGatePassed ||
     !webinarFinished ||
     !webinarName ||
     isNaN(webinarDurationMinutes) ||

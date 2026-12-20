@@ -5171,17 +5171,23 @@ describe('Phase 3 & Phase 4: GAS Reminder Post-Webinar Cutoff, Dry-Run, Retry & 
     expect(lockBusyVm.sentPayloads).toHaveLength(0);
 
     // 5. Trigger migration preserves registration + cert edit triggers and SENT markers while installing recurring dispatcher
-    const migVm = loadGasVm();
-    migVm.propsStore.set('EI_REMINDER_SENT_3_DAYS_EXISTING', 'SENT');
-    (migVm.ctx.setupWebinarReminderTriggers as () => void)();
-    const handlers = migVm.projectTriggers.map((t) => t.getHandlerFunction());
-    expect(handlers).toContain('handleNewRegistration');
-    expect(handlers).toContain('handleCertificateAutomationEdit');
-    expect(handlers).toContain('dispatchWebinarReminders_');
-    expect(handlers).not.toContain('sendWebinarReminder3Days_');
-    expect(handlers).not.toContain('sendWebinarReminder1Day_');
-    expect(handlers).not.toContain('sendWebinarReminder1Hour_');
-    expect(migVm.propsStore.get('EI_REMINDER_SENT_3_DAYS_EXISTING')).toBe('SENT');
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-17T12:00:00Z'));
+    try {
+      const migVm = loadGasVm();
+      migVm.propsStore.set('EI_REMINDER_SENT_3_DAYS_EXISTING', 'SENT');
+      (migVm.ctx.setupWebinarReminderTriggers as () => void)();
+      const handlers = migVm.projectTriggers.map((t) => t.getHandlerFunction());
+      expect(handlers).toContain('handleNewRegistration');
+      expect(handlers).toContain('handleCertificateAutomationEdit');
+      expect(handlers).toContain('dispatchWebinarReminders_');
+      expect(handlers).not.toContain('sendWebinarReminder3Days_');
+      expect(handlers).not.toContain('sendWebinarReminder1Day_');
+      expect(handlers).not.toContain('sendWebinarReminder1Hour_');
+      expect(migVm.propsStore.get('EI_REMINDER_SENT_3_DAYS_EXISTING')).toBe('SENT');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('Section D: proves handleCertificateAutomationEdit, runCertificateAutomation, and credActionGetEligible_ fail closed while gates are DISABLED / unset', () => {
@@ -5270,5 +5276,84 @@ describe('Phase 3 & Phase 4: GAS Reminder Post-Webinar Cutoff, Dry-Run, Retry & 
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('allows includeDisabledPreview getEligible after webinar end timestamp while Certificate System Status remains DISABLED', () => {
+    const vmRun = loadGasVm(
+      undefined,
+      [
+        ['Registration ID', 'Email Address', 'Full Name', 'Registration Status'],
+        ['EIH-PCB-20261220-0001', 'alice@example.com', 'Alice Learner', 'REGISTERED'],
+      ],
+      {
+        customAttendance: [
+          [
+            'Registration ID',
+            'Email Address',
+            'Full Name',
+            'Attendance Status',
+            'Join Time',
+            'Leave Time',
+            'Duration (Minutes)',
+            'Certificate Eligibility',
+            'Verified By',
+            'Remarks',
+          ],
+          [
+            'EIH-PCB-20261220-0001',
+            'alice@example.com',
+            'Alice Learner',
+            'PRESENT',
+            '5:00 PM',
+            '6:00 PM',
+            60,
+            'VERIFIED ATTENDANCE',
+            'Monu Prajapati',
+            'Verified',
+          ],
+        ],
+      }
+    );
+
+    const utilities = vmRun.ctx.Utilities as Record<string, unknown>;
+    utilities.DigestAlgorithm = { SHA_256: 'SHA_256' };
+    utilities.Charset = { UTF_8: 'UTF_8' };
+    utilities.computeDigest = (_alg: unknown, val: string) =>
+      Array.from(crypto.createHash('sha256').update(val, 'utf8').digest()).map((b) =>
+        b > 127 ? b - 256 : b
+      );
+
+    const getEligible = vmRun.ctx.credActionGetEligible_ as (p: Record<string, unknown>) => Record<string, unknown>;
+
+    // Before webinar end (17:30 IST): still fails closed even with includeDisabledPreview
+    const beforeEnd = getEligible({
+      includeDisabledPreview: true,
+      _referenceNow: '2026-12-20T17:30:00+05:30',
+    });
+    expect(beforeEnd.webinarFinished).toBe(false);
+    expect(beforeEnd.eligible).toEqual([]);
+
+    // Without includeDisabledPreview: still fails closed on unverified schema
+    const withoutPreview = getEligible({
+      _referenceNow: '2026-12-20T19:30:00+05:30',
+    });
+    expect(withoutPreview.code).toBe('ELIGIBILITY_SCHEMA_NOT_VERIFIED');
+    expect(withoutPreview.eligible).toEqual([]);
+
+    // With includeDisabledPreview after webinar end (18:00 IST) & verified headers: returns verified candidate safely while DISABLED
+    const afterEnd = getEligible({
+      includeDisabledPreview: true,
+      _referenceNow: '2026-12-20T19:30:00+05:30',
+    });
+    expect(afterEnd.success).toBe(true);
+    expect(afterEnd.systemStatus).toBe('DISABLED');
+    expect(afterEnd.webinarFinished).toBe(true);
+    expect(afterEnd.eligible).toHaveLength(1);
+    expect((afterEnd.eligible as Array<Record<string, unknown>>)[0]).toMatchObject({
+      registrationId: 'EIH-PCB-20261220-0001',
+      participantName: 'Alice Learner',
+      recipientEmail: 'alice@example.com',
+      attendancePercent: 100,
+    });
   });
 });
