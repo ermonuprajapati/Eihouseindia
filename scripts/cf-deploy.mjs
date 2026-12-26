@@ -59,21 +59,15 @@ function populateKvCache() {
   for (const fullPath of files) {
     const rel = path.relative(baseCacheDir, fullPath).split(path.sep).join('/');
     if (rel.startsWith('__fetch/')) {
-      const [, buildId, ...keyParts] = rel.split('/');
-      if (!buildId || keyParts.length === 0) continue;
-      entries.push({
-        key: computeKvCacheKey(`/${keyParts.join('/')}`, {
-          prefix: process.env.NEXT_INC_CACHE_KV_PREFIX || 'incremental-cache',
-          buildId,
-          cacheType: 'fetch',
-        }),
-        value: fs.readFileSync(fullPath, 'utf8'),
-      });
-    } else if (rel.endsWith('.cache')) {
+      continue;
+    }
+    if (rel.endsWith('.cache')) {
       const [buildId, ...keyParts] = rel.slice(0, -'.cache'.length).split('/');
       if (!buildId || keyParts.length === 0) continue;
+      const cacheKey = `/${keyParts.join('/')}`;
+      if (cacheKey.includes('/datasheets/')) continue;
       entries.push({
-        key: computeKvCacheKey(`/${keyParts.join('/')}`, {
+        key: computeKvCacheKey(cacheKey, {
           prefix: process.env.NEXT_INC_CACHE_KV_PREFIX || 'incremental-cache',
           buildId,
           cacheType: 'cache',
@@ -113,5 +107,9 @@ function populateKvCache() {
   }
 }
 
-populateKvCache();
+if (process.env.POPULATE_KV_CACHE === 'true') {
+  populateKvCache();
+} else {
+  console.log('[cf-deploy] Skipping bulk KV cache upload (Cloudflare Cache API + on-demand KV warm active).');
+}
 runWrangler(['deploy', ...process.argv.slice(2)], { OPEN_NEXT_DEPLOY: 'true' });
