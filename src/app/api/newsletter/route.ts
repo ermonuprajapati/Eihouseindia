@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import { NextResponse } from 'next/server';
-import { FieldValue } from 'firebase-admin/firestore';
+import { FieldValue } from '@/config/firestore-field-value';
 import { z } from 'zod';
 import { getAdminDb } from '@/config/firebase-admin';
 import { checkDistributedRateLimit, getClientIp } from '@/lib/rate-limit';

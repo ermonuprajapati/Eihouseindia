@@ -10,6 +10,8 @@ const MAX_BUCKETS = 5000;
  * Extracts a normalized client IP string from common proxy headers for rate limiting.
  */
 export function getClientIp(request: Request): string {
+  const cfConnectingIp = request.headers.get('cf-connecting-ip')?.trim();
+  if (cfConnectingIp) return cfConnectingIp.slice(0, 64);
   const forwardedFor = request.headers.get('x-forwarded-for');
   if (forwardedFor) {
     const first = forwardedFor.split(',')[0]?.trim();

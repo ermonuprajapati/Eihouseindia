@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
-import { FieldValue } from 'firebase-admin/firestore';
-import { getAdminAuth, getAdminDb } from '@/config/firebase-admin';
+import { FieldValue } from '@/config/firestore-field-value';
+import { getAdminAuth, getAdminDb, type Firestore } from '@/config/firebase-admin';
 import { hashEmailKey, hashPhoneKey } from '@/lib/auth-server';
 import { normalizePhoneNumber } from '@/lib/phone';
 import { checkDistributedRateLimit, getClientIp } from '@/lib/rate-limit';
@@ -36,7 +36,7 @@ function phoneRequiredResponse(uid: string) {
 }
 
 async function backfillIdentityIndexes(
-  adminDb: FirebaseFirestore.Firestore,
+  adminDb: Firestore,
   uid: string,
   email: string,
   userData: Record<string, unknown> | undefined

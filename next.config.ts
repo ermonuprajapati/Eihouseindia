@@ -1,3 +1,4 @@
+import path from 'node:path';
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
@@ -38,6 +39,7 @@ const nextConfig: NextConfig = {
   },
   turbopack: {},
   images: {
+    unoptimized: true,
     formats: ['image/avif', 'image/webp'],
     minimumCacheTTL: 86400,
     remotePatterns: [
@@ -188,9 +190,46 @@ const nextConfig: NextConfig = {
       },
     ];
   },
-  webpack: (config, { dev }) => {
+  webpack: (config, { dev, isServer }) => {
     if (!dev) {
       config.cache = false;
+      if (isServer) {
+        // Use the pure ESM/Fetch build of @firebase/firestore on the server so
+        // @grpc/grpc-js and protobufjs are excluded from Cloudflare Workers bundles.
+        config.resolve = config.resolve || {};
+        config.resolve.alias = {
+          ...(config.resolve.alias || {}),
+          '@firebase/firestore': path.resolve(
+            process.cwd(),
+            'node_modules/@firebase/firestore/dist/index.esm.js'
+          ),
+        };
+      }
+      if (!isServer && config.optimization) {
+        // Keep large circuit taxonomy modules split below Cloudflare Workers' 25 MiB per-asset limit.
+        config.optimization.concatenateModules = false;
+        const existingSplitChunks =
+          config.optimization.splitChunks && typeof config.optimization.splitChunks === 'object'
+            ? config.optimization.splitChunks
+            : {};
+        const existingCacheGroups =
+          existingSplitChunks.cacheGroups && typeof existingSplitChunks.cacheGroups === 'object'
+            ? existingSplitChunks.cacheGroups
+            : {};
+        config.optimization.splitChunks = {
+          ...existingSplitChunks,
+          cacheGroups: {
+            ...existingCacheGroups,
+            circuitTaxonomy: {
+              test: /[\\/]circuit-engine[\\/]taxonomy[\\/]/,
+              chunks: 'all',
+              maxSize: 10 * 1024 * 1024,
+              priority: 30,
+              enforce: true,
+            },
+          },
+        };
+      }
     }
     if (dev && process.env.DISABLE_HMR === 'true') {
       config.watchOptions = {

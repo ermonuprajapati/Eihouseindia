@@ -490,7 +490,7 @@ export const DEFAULT_LIBRARY_ITEMS: LibraryItem[] = [
   },
 ];
 
-function mergeLibraryWithDefaults(firestoreList: LibraryItem[]): LibraryItem[] {
+export function mergeLibraryWithDefaults(firestoreList: LibraryItem[]): LibraryItem[] {
   if (firestoreList.length === 0) return DEFAULT_LIBRARY_ITEMS;
 
   const seenIds = new Set<string>();
@@ -514,6 +514,36 @@ function mergeLibraryWithDefaults(firestoreList: LibraryItem[]): LibraryItem[] {
   return merged.sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
 }
 
+export function mapLibraryDoc(id: string, data: Record<string, unknown>): LibraryItem {
+  const defMatch = DEFAULT_LIBRARY_ITEMS.find((def) => def.id === id || def.slug === data.slug);
+  return {
+    id,
+    title: String(data.title || defMatch?.title || ''),
+    slug: String(data.slug || defMatch?.slug || ''),
+    domain: (data.domain as EngineeringDomain) || defMatch?.domain || 'General Engineering',
+    category: (data.category as LibraryCategory) || defMatch?.category || 'Datasheet & Pinout',
+    badge: data.badge ? String(data.badge) : defMatch?.badge,
+    summary: String(data.summary || defMatch?.summary || ''),
+    description: data.description ? String(data.description) : defMatch?.description,
+    imageUrl: data.imageUrl ? String(data.imageUrl) : undefined,
+    iconUrl: data.iconUrl ? String(data.iconUrl) : undefined,
+    imageAlt: data.imageAlt ? String(data.imageAlt) : undefined,
+    imageSource: data.imageSource ? String(data.imageSource) : undefined,
+    fileUrl: data.fileUrl ? String(data.fileUrl) : defMatch?.fileUrl,
+    externalUrl: data.externalUrl ? String(data.externalUrl) : defMatch?.externalUrl,
+    fileFormat: data.fileFormat ? String(data.fileFormat) : defMatch?.fileFormat,
+    fileSize: data.fileSize ? String(data.fileSize) : defMatch?.fileSize,
+    version: data.version ? String(data.version) : defMatch?.version,
+    authorOrSource: data.authorOrSource ? String(data.authorOrSource) : defMatch?.authorOrSource,
+    featured: Boolean(data.featured ?? defMatch?.featured),
+    downloadCount: typeof data.downloadCount === 'number' ? data.downloadCount : 0,
+    order: typeof data.order === 'number' ? data.order : defMatch?.order ?? 0,
+    tags: Array.isArray(data.tags) && data.tags.length > 0 ? data.tags.map(String) : defMatch?.tags || [],
+    createdAt: toIso(data.createdAt),
+    updatedAt: toIso(data.updatedAt),
+  };
+}
+
 export async function fetchLibraryItems(): Promise<LibraryItem[]> {
   try {
     const q = query(collection(db, 'library'), orderBy('order', 'asc'));
@@ -521,36 +551,7 @@ export async function fetchLibraryItems(): Promise<LibraryItem[]> {
     if (snap.empty) {
       return DEFAULT_LIBRARY_ITEMS;
     }
-    const list = snap.docs.map((d) => {
-      const data = d.data();
-      const defMatch = DEFAULT_LIBRARY_ITEMS.find((def) => def.id === d.id || def.slug === data.slug);
-      return {
-        id: d.id,
-        title: String(data.title || defMatch?.title || ''),
-        slug: String(data.slug || defMatch?.slug || ''),
-        domain: (data.domain as EngineeringDomain) || defMatch?.domain || 'General Engineering',
-        category: (data.category as LibraryCategory) || defMatch?.category || 'Datasheet & Pinout',
-        badge: data.badge ? String(data.badge) : defMatch?.badge,
-        summary: String(data.summary || defMatch?.summary || ''),
-        description: data.description ? String(data.description) : defMatch?.description,
-        imageUrl: data.imageUrl ? String(data.imageUrl) : undefined,
-        iconUrl: data.iconUrl ? String(data.iconUrl) : undefined,
-        imageAlt: data.imageAlt ? String(data.imageAlt) : undefined,
-        imageSource: data.imageSource ? String(data.imageSource) : undefined,
-        fileUrl: data.fileUrl ? String(data.fileUrl) : defMatch?.fileUrl,
-        externalUrl: data.externalUrl ? String(data.externalUrl) : defMatch?.externalUrl,
-        fileFormat: data.fileFormat ? String(data.fileFormat) : defMatch?.fileFormat,
-        fileSize: data.fileSize ? String(data.fileSize) : defMatch?.fileSize,
-        version: data.version ? String(data.version) : defMatch?.version,
-        authorOrSource: data.authorOrSource ? String(data.authorOrSource) : defMatch?.authorOrSource,
-        featured: Boolean(data.featured ?? defMatch?.featured),
-        downloadCount: typeof data.downloadCount === 'number' ? data.downloadCount : 0,
-        order: typeof data.order === 'number' ? data.order : defMatch?.order ?? 0,
-        tags: Array.isArray(data.tags) && data.tags.length > 0 ? data.tags.map(String) : defMatch?.tags || [],
-        createdAt: toIso(data.createdAt),
-        updatedAt: toIso(data.updatedAt),
-      };
-    });
+    const list = snap.docs.map((d) => mapLibraryDoc(d.id, d.data() as Record<string, unknown>));
     return mergeLibraryWithDefaults(list);
   } catch {
     return DEFAULT_LIBRARY_ITEMS;

@@ -24,11 +24,17 @@ import {
 import {
   getPublicAuthorByUsername,
   getPublishedPostBySlug,
+  getPublishedPosts,
   getRelatedPublishedPosts,
   getVisibleCommentsForPost,
 } from '@/modules/posts/public-queries';
 
-export const revalidate = 300;
+export const revalidate = 86400;
+
+export async function generateStaticParams() {
+  const posts = await getPublishedPosts({ limitCount: 200 });
+  return posts.filter((p) => Boolean(p.slug)).map((p) => ({ slug: p.slug }));
+}
 
 export async function generateMetadata({
   params,

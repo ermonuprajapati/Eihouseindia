@@ -124,6 +124,18 @@ export default function robots(): MetadataRoute.Robots {
           '/api/engineering-lab/*',
         ],
       },
+      {
+        userAgent: [
+          'AhrefsBot',
+          'SemrushBot',
+          'MJ12bot',
+          'DotBot',
+          'BLEXBot',
+          'Bytespider',
+          'PetalBot',
+        ],
+        disallow: ['/'],
+      },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,
   };

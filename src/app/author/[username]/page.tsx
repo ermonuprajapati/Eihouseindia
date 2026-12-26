@@ -10,10 +10,19 @@ import { SITE_CONFIG } from '@/config/site';
 import { buildPersonJsonLd, getCanonicalBaseUrl } from '@/lib/seo';
 import {
   getPublicAuthorByUsername,
+  getPublishedPosts,
   getPublishedPostsByAuthorId,
 } from '@/modules/posts/public-queries';
 
-export const revalidate = 300;
+export const revalidate = 86400;
+
+export async function generateStaticParams() {
+  const posts = await getPublishedPosts({ limitCount: 200 });
+  const usernames = Array.from(
+    new Set(posts.map((p) => p.authorUsername?.trim()).filter((u): u is string => Boolean(u)))
+  );
+  return usernames.map((username) => ({ username }));
+}
 
 export async function generateMetadata({
   params,

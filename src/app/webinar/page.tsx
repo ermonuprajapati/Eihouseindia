@@ -8,7 +8,7 @@ import { sanitizeGoogleFormUrl } from '@/modules/webinar/webinar-config';
 import { getPublicWebinarConfig } from '@/modules/webinar/webinar-server';
 import { getPublicSymposiumEvents } from '@/modules/webinar/symposium-server';
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 export const metadata: Metadata = buildPageSocialMetadata({
   title: 'Engineering Symposium, Live Webinars & R&D Colloquiums | EI House',

@@ -41,6 +41,7 @@ import type {
   CatalogDatasheetPageResult,
   CatalogDatasheetSummary,
 } from '@/modules/datasheets/catalog-index';
+import { queryCatalogDatasheetsClient } from '@/modules/datasheets/catalog-client-query';
 import type { ComponentDatasheet } from '@/types';
 
 const POPULAR_SEARCH_CHIPS = [
@@ -139,17 +140,15 @@ export function DatasheetsPortalClient({
     const runFetch = () => {
       if (cancelled) return;
       setCatalogLoading(true);
-      const params = new URLSearchParams({
+      queryCatalogDatasheetsClient({
         q: searchQuery.trim(),
         cat25: catalogCat25,
         family: catalogFamily,
         subType: catalogSubType,
         subSubType: catalogSubSubType,
-        page: String(catalogPage),
-        limit: '24',
-      });
-      fetch(`/api/datasheets/catalog?${params.toString()}`)
-        .then((res) => (res.ok ? res.json() : null))
+        page: catalogPage,
+        limit: 24,
+      })
         .then((data) => {
           if (!cancelled && data && Array.isArray(data.items)) {
             setCatalogData(data);

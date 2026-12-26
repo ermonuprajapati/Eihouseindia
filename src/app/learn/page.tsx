@@ -42,7 +42,7 @@ const CredentialVerificationSection = dynamic(
   }
 );
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 export const metadata: Metadata = buildPageSocialMetadata({
   title: 'Engineering & STEM Courses — Embedded Systems, IoT, Robotics & PCB Design',

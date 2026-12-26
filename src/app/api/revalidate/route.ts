@@ -47,6 +47,8 @@ export async function POST(request: Request) {
     revalidatePath('/');
     revalidatePath('/articles');
     revalidatePath('/engineering-lab');
+    revalidatePath('/sitemap.xml');
+    revalidatePath('/feed.xml');
     if (body?.path && typeof body.path === 'string' && ALLOWED_PATHS.has(body.path)) {
       revalidatePath(body.path);
     }

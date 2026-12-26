@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import {
-  getCatalogDatasheetPage,
-  getSingleCatalogDatasheet,
-} from '@/modules/datasheets/catalog-index';
+  getCatalogDatasheetPageAsync,
+  getSingleCatalogDatasheetAsync,
+} from '@/modules/datasheets/catalog-runtime';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
   const singleId = searchParams.get('id')?.trim();
 
   if (singleId) {
-    const item = getSingleCatalogDatasheet(singleId);
+    const item = await getSingleCatalogDatasheetAsync(singleId);
     if (!item) {
       return NextResponse.json({ error: 'Component datasheet not found' }, { status: 404 });
     }
@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
       { item },
       {
         headers: {
-          'Cache-Control': 'public, s-maxage=120, stale-while-revalidate=600',
+          'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=604800',
         },
       }
     );
@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
   const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10) || 1);
   const limit = Math.min(60, Math.max(1, parseInt(searchParams.get('limit') || '24', 10) || 24));
 
-  const payload = getCatalogDatasheetPage({
+  const payload = await getCatalogDatasheetPageAsync({
     q: searchParams.get('q') || '',
     cat25: searchParams.get('cat25') || 'all',
     family: searchParams.get('family') || 'all',
@@ -40,7 +40,7 @@ export async function GET(request: NextRequest) {
 
   return NextResponse.json(payload, {
     headers: {
-      'Cache-Control': 'public, s-maxage=120, stale-while-revalidate=600',
+      'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=604800',
     },
   });
 }

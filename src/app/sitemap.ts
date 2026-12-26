@@ -1,28 +1,33 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import type { MetadataRoute } from 'next';
 import { getCanonicalBaseUrl, normalizeCanonicalUrl } from '@/lib/seo';
 import { getPublicCategories, getPublishedPosts } from '@/modules/posts/public-queries';
+import catalogSitemapPaths from '@/modules/datasheets/catalog-sitemap-paths.json';
 
 let cachedDatasheetPaths: string[] | null = null;
 function getCatalogDatasheetPaths(): string[] {
   if (cachedDatasheetPaths) return cachedDatasheetPaths;
-  try {
-    const filePath = path.join(process.cwd(), 'src/modules/datasheets/catalog-sitemap-paths.json');
-    const raw = fs.readFileSync(filePath, 'utf8');
-    const parsed = JSON.parse(raw);
-    cachedDatasheetPaths = Array.isArray(parsed)
-      ? parsed.filter((item): item is string => typeof item === 'string' && item.length > 0)
-      : [];
-  } catch {
-    cachedDatasheetPaths = [];
-  }
+  cachedDatasheetPaths = Array.isArray(catalogSitemapPaths)
+    ? catalogSitemapPaths.filter((item): item is string => typeof item === 'string' && item.length > 0)
+    : [];
   return cachedDatasheetPaths;
 }
 
-export const revalidate = 3600; // Revalidate at most every hour
+export const revalidate = 604800; // Revalidate at most weekly (also purged on-demand via /api/revalidate)
 
 const STATIC_LAST_MODIFIED = new Date('2026-12-20T00:00:00.000Z');
+
+let cachedDatasheetRoutes: MetadataRoute.Sitemap | null = null;
+function getStaticDatasheetRoutes(baseUrl: string): MetadataRoute.Sitemap {
+  if (cachedDatasheetRoutes) return cachedDatasheetRoutes;
+  cachedDatasheetRoutes = getCatalogDatasheetPaths().map((urlPath, index) => ({
+    url: `${baseUrl}${urlPath.startsWith('/') ? '' : '/'}${urlPath}`,
+    lastModified: STATIC_LAST_MODIFIED,
+    changeFrequency: 'monthly' as const,
+    priority: index < 22 ? 0.75 : 0.7,
+    ...(index < 22 ? { images: [`${baseUrl}/images/og/datasheets.png`] } : {}),
+  }));
+  return cachedDatasheetRoutes;
+}
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = getCanonicalBaseUrl();
@@ -286,15 +291,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   );
 
   // 6. High-Value Electronic Component Datasheet Pages (8,899 Curated + Catalog Index URLs)
-  const datasheetRoutes: MetadataRoute.Sitemap = getCatalogDatasheetPaths().map(
-    (urlPath, index) => ({
-      url: `${baseUrl}${urlPath.startsWith('/') ? '' : '/'}${urlPath}`,
-      lastModified: STATIC_LAST_MODIFIED,
-      changeFrequency: 'monthly',
-      priority: index < 22 ? 0.75 : 0.7,
-      ...(index < 22 ? { images: [`${baseUrl}/images/og/datasheets.png`] } : {}),
-    })
-  );
+  const datasheetRoutes = getStaticDatasheetRoutes(baseUrl);
 
   return [...staticRoutes, ...categoryRoutes, ...articleRoutes, ...authorRoutes, ...datasheetRoutes];
 }

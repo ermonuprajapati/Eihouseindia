@@ -32,3 +32,11 @@ yarn-error.log*
 
 # Vercel deployment folder
 .vercel/
+
+# Cloudflare / OpenNext build & local state
+.open-next/
+.wrangler/
+.dev.vars*
+
+# Generated static catalog shards (rebuilt automatically in next-build.mjs)
+public/data/catalog/

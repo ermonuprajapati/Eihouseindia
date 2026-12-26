@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { FieldValue } from 'firebase-admin/firestore';
+import { FieldValue } from '@/config/firestore-field-value';
 import { getAdminDb } from '@/config/firebase-admin';
 import { cloudinary, isCloudinaryConfigured } from '@/config/cloudinary';
 import { requireAuth } from '@/lib/access-control';

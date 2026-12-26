@@ -78,6 +78,9 @@ interface MathSegment {
 }
 
 function parseMathSegments(rawText: string): MathSegment[] {
+  if (!rawText.includes('$') && !rawText.includes('\\') && !rawText.includes('&')) {
+    return rawText ? [{ type: 'text', content: rawText }] : [];
+  }
   const decoded = decodeCommonEntities(rawText);
   // Matches:
   // 1. $$ ... $$ (block math)

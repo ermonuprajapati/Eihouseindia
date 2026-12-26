@@ -4,7 +4,7 @@ import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { DatasheetsPortalClient } from '@/components/datasheets/DatasheetsPortalClient';
 import { JsonLd } from '@/components/seo/JsonLd';
-import { getCatalogDatasheetPage } from '@/modules/datasheets/catalog-index';
+import { getCatalogDatasheetPageAsync } from '@/modules/datasheets/catalog-runtime';
 
 export const dynamic = 'force-dynamic';
 
@@ -84,7 +84,7 @@ export default async function DatasheetsPage({
     typeof sp?.category === 'string' && sp.category.trim() ? sp.category.trim() : 'all';
   const requestedQuery = typeof sp?.q === 'string' ? sp.q.trim() : '';
 
-  const initialCatalogData = getCatalogDatasheetPage({
+  const initialCatalogData = await getCatalogDatasheetPageAsync({
     page: requestedPage,
     cat25: requestedCategory,
     q: requestedQuery,

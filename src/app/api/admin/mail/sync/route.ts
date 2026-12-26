@@ -1,8 +1,6 @@
 import { NextResponse } from 'next/server';
 import { Resend } from 'resend';
 import { getAdminDb } from '@/config/firebase-admin';
-import { db } from '@/config/firebase';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { requireEditorOrAdmin } from '@/lib/access-control';
 import { logAdminAudit } from '@/lib/email-guard';
 import { checkDistributedRateLimit } from '@/lib/rate-limit';
@@ -64,19 +62,19 @@ export async function POST(request: Request) {
     const items = listRes.data?.data || [];
     let syncedCount = 0;
     const adminDb = getAdminDb();
+    if (!adminDb) {
+      return NextResponse.json(
+        { error: 'Firebase Admin not configured', syncedCount: 0 },
+        { status: 503 }
+      );
+    }
 
     for (const item of items) {
       const emailDocId = `inbound_${item.id}`;
 
       // Check if already synced in Firestore
-      let alreadyExists = false;
-      if (adminDb) {
-        const snap = await adminDb.collection('adminEmails').doc(emailDocId).get();
-        alreadyExists = snap.exists;
-      } else {
-        const snap = await getDoc(doc(db, 'adminEmails', emailDocId));
-        alreadyExists = snap.exists();
-      }
+      const snap = await adminDb.collection('adminEmails').doc(emailDocId).get();
+      const alreadyExists = snap.exists;
 
       if (!alreadyExists) {
         // Fetch full email content (HTML, text, headers) from Resend
@@ -124,11 +122,7 @@ export async function POST(request: Request) {
 
         const cleanDoc = stripUndefined(newEmail as unknown as Record<string, unknown>);
 
-        if (adminDb) {
-          await adminDb.collection('adminEmails').doc(emailDocId).set(cleanDoc);
-        } else {
-          await setDoc(doc(db, 'adminEmails', emailDocId), cleanDoc);
-        }
+        await adminDb.collection('adminEmails').doc(emailDocId).set(cleanDoc);
 
         syncedCount++;
       }

@@ -8,7 +8,12 @@ import { SITE_CONFIG } from '@/config/site';
 import { buildBreadcrumbJsonLd, getCanonicalBaseUrl } from '@/lib/seo';
 import { getPublicCategories, getPublishedPostsFeed } from '@/modules/posts/public-queries';
 
-export const revalidate = 300;
+export const revalidate = 86400;
+
+export async function generateStaticParams() {
+  const categories = await getPublicCategories();
+  return categories.map((c) => ({ slug: c.slug }));
+}
 
 export async function generateMetadata({
   params,

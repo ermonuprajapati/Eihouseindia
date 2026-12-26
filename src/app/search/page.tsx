@@ -4,8 +4,8 @@ import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SearchClient } from '@/components/search/SearchClient';
 import { HeroBlueprintGrid } from '@/components/animations/HeroBlueprintGrid';
 import { buildPageSocialMetadata } from '@/lib/seo';
-import { getPublicCategories } from '@/modules/posts/public-queries';
-import { searchProvider } from '@/modules/search/search-service';
+import { getPublicCategories, getPublishedPosts } from '@/modules/posts/public-queries';
+import { filterPublishedPosts } from '@/modules/search/search-filters';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,14 +34,15 @@ export default async function SearchPage({
   const tag = sp.tag || '';
   const category = sp.category || '';
 
-  const [categories, initialResults] = await Promise.all([
+  const [categories, publishedPosts] = await Promise.all([
     getPublicCategories(),
-    searchProvider.searchPublishedPosts({
-      query: q,
-      tag: tag || undefined,
-      categorySlug: category || undefined,
-    }),
+    getPublishedPosts({ limitCount: 100 }),
   ]);
+  const initialResults = filterPublishedPosts(publishedPosts, {
+    query: q,
+    tag: tag || undefined,
+    categorySlug: category || undefined,
+  });
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAFBFD]">

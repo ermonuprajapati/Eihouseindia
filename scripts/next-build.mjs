@@ -37,6 +37,17 @@ function ensureSafeGoogleFontLoader() {
 
 ensureSafeGoogleFontLoader();
 
+// Ensure public/data/catalog static shards exist before Next.js + OpenNext build
+const catalogGenResult = spawnSync(
+  process.execPath,
+  [path.resolve(process.cwd(), 'scripts/generate-catalog-assets.mjs')],
+  { stdio: 'inherit', env: process.env }
+);
+if (catalogGenResult.error || catalogGenResult.status !== 0) {
+  console.error('[next-build] Failed to generate static catalog assets.');
+  process.exit(catalogGenResult.status ?? 1);
+}
+
 const isVercel = Boolean(process.env.VERCEL);
 const VERCEL_SAFE_HEAP_MB = 4096;
 const LOCAL_MIN_HEAP_MB = 5120;

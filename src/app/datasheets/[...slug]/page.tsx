@@ -1,25 +1,40 @@
+import { cache } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { CatalogDatasheetView } from '@/components/datasheets/CatalogDatasheetView';
 import { JsonLd } from '@/components/seo/JsonLd';
-import { findCatalogEntryByDatasheetSlug } from '@/modules/engineering-lab/circuit-engine/component-catalog';
+import {
+  findCatalogEntryByDatasheetSlugAsync,
+  getRelatedDatasheetsByCatAsync,
+} from '@/modules/datasheets/catalog-runtime';
 import { getCategory25ForComponent } from '@/modules/engineering-lab/circuit-engine/component-categories-25';
 import { resolveCatalogDatasheetLinks } from '@/modules/datasheets/catalog-datasheet-resolver';
-import { getCatalogDatasheetPage } from '@/modules/datasheets/catalog-index';
 import { DEFAULT_DATASHEETS } from '@/modules/datasheets/datasheet-service';
 import { SITE_CONFIG } from '@/config/site';
 import { buildDatasheetDetailJsonLd, getCanonicalBaseUrl } from '@/lib/seo';
 
-export const revalidate = 3600;
+export const revalidate = 2592000;
+export const dynamicParams = true;
+
+export function generateStaticParams() {
+  return [
+    { slug: ['ds-lm358'] },
+    { slug: ['ds-ne555'] },
+    { slug: ['ds-esp32_s3'] },
+    { slug: ['ds-irfz44n'] },
+    { slug: ['ds-lm7805'] },
+  ];
+}
 
 interface PageProps {
   params: Promise<{ slug: string[] }>;
 }
 
-function resolveEntryFromSlug(slug: string[]) {
-  const catalogMatch = findCatalogEntryByDatasheetSlug(slug);
+const resolveEntryBySlugKey = cache(async (slugKey: string) => {
+  const slug = slugKey ? slugKey.split('\0') : [];
+  const catalogMatch = await findCatalogEntryByDatasheetSlugAsync(slug);
   if (catalogMatch) {
     return {
       entry: catalogMatch,
@@ -70,11 +85,15 @@ function resolveEntryFromSlug(slug: string[]) {
     };
   }
   return undefined;
+});
+
+function resolveEntryFromSlug(slug: string[]) {
+  return resolveEntryBySlugKey(slug.join('\0'));
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const resolved = resolveEntryFromSlug(slug);
+  const resolved = await resolveEntryFromSlug(slug);
   if (!resolved) {
     return {
       title: 'Datasheet Not Found | EI House',
@@ -161,7 +180,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function CatalogDatasheetDetailPage({ params }: PageProps) {
   const { slug } = await params;
-  const resolved = resolveEntryFromSlug(slug);
+  const resolved = await resolveEntryFromSlug(slug);
   if (!resolved) {
     notFound();
   }
@@ -176,25 +195,11 @@ export default async function CatalogDatasheetDetailPage({ params }: PageProps) 
   const cat25 = getCategory25ForComponent(entry);
   const categoryHref = `/datasheets?category=${encodeURIComponent(cat25.id)}`;
 
-  const relatedByFamily = getCatalogDatasheetPage({
-    cat25: cat25.id,
-    family: entry.familyType,
-    limit: 12,
-  }).items;
-  const relatedPool =
-    relatedByFamily.length > 1
-      ? relatedByFamily
-      : getCatalogDatasheetPage({ cat25: cat25.id, limit: 12 }).items;
-  const relatedComponents = relatedPool
-    .filter((item) => item.localDatasheetUrl !== canonicalPath)
-    .slice(0, 8)
-    .map((item) => ({
-      id: item.id,
-      partNumber: item.partNumber,
-      manufacturer: item.manufacturer,
-      footprint: item.footprint,
-      localDatasheetUrl: item.localDatasheetUrl,
-    }));
+  const relatedComponents = await getRelatedDatasheetsByCatAsync(
+    cat25.id,
+    entry.familyType,
+    canonicalPath
+  );
 
   const jsonLd = buildDatasheetDetailJsonLd({
     partNumber: part,

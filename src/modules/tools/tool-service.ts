@@ -1554,7 +1554,7 @@ export const DEFAULT_ENGINEERING_TOOLS: EngineeringTool[] = [
   },
 ];
 
-function mergeToolsWithDefaults(firestoreList: EngineeringTool[]): EngineeringTool[] {
+export function mergeToolsWithDefaults(firestoreList: EngineeringTool[]): EngineeringTool[] {
   if (firestoreList.length === 0) return DEFAULT_ENGINEERING_TOOLS;
 
   const seenIds = new Set<string>();
@@ -1578,6 +1578,37 @@ function mergeToolsWithDefaults(firestoreList: EngineeringTool[]): EngineeringTo
   return merged.sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
 }
 
+export function mapToolDoc(id: string, data: Record<string, unknown>): EngineeringTool {
+  const defMatch = DEFAULT_ENGINEERING_TOOLS.find((d) => d.id === id || d.slug === data.slug);
+  return {
+    id,
+    name: String(data.name || defMatch?.name || 'Untitled Tool'),
+    slug: String(data.slug || defMatch?.slug || id),
+    domain: (data.domain as EngineeringDomain) || defMatch?.domain || 'General Engineering',
+    category: (data.category as ToolCategory) || defMatch?.category || 'Electronics',
+    mainApplication: data.mainApplication ? String(data.mainApplication) : defMatch?.mainApplication,
+    officialWebsite: data.officialWebsite ? String(data.officialWebsite) : defMatch?.officialWebsite,
+    licenseType: data.licenseType ? String(data.licenseType) : defMatch?.licenseType,
+    platform: data.platform ? String(data.platform) : defMatch?.platform,
+    badge: data.badge ? String(data.badge) : defMatch?.badge,
+    summary: String(data.summary || defMatch?.summary || ''),
+    description: String(data.description || defMatch?.description || ''),
+    icon: data.icon ? String(data.icon) : undefined,
+    imageUrl: data.imageUrl ? String(data.imageUrl) : undefined,
+    officialLogoUrl: data.officialLogoUrl ? String(data.officialLogoUrl) : undefined,
+    screenshotSourceUrl: data.screenshotSourceUrl ? String(data.screenshotSourceUrl) : undefined,
+    imageAlt: data.imageAlt ? String(data.imageAlt) : undefined,
+    toolType: (data.toolType as 'built-in' | 'external' | 'interactive' | 'software') || defMatch?.toolType || 'software',
+    externalUrl: data.externalUrl ? String(data.externalUrl) : defMatch?.externalUrl,
+    calculatorKey: data.calculatorKey ? String(data.calculatorKey) : defMatch?.calculatorKey,
+    featured: Boolean(data.featured ?? defMatch?.featured),
+    order: typeof data.order === 'number' ? data.order : defMatch?.order ?? 0,
+    tags: Array.isArray(data.tags) && data.tags.length > 0 ? data.tags.map(String) : defMatch?.tags || [],
+    createdAt: toIso(data.createdAt),
+    updatedAt: toIso(data.updatedAt),
+  };
+}
+
 export async function fetchTools(): Promise<EngineeringTool[]> {
   try {
     const q = query(collection(db, 'tools'), orderBy('order', 'asc'));
@@ -1587,37 +1618,9 @@ export async function fetchTools(): Promise<EngineeringTool[]> {
       return DEFAULT_ENGINEERING_TOOLS;
     }
 
-    const list = snapshot.docs.map((docSnap) => {
-      const data = docSnap.data();
-      const defMatch = DEFAULT_ENGINEERING_TOOLS.find((d) => d.id === docSnap.id || d.slug === data.slug);
-      return {
-        id: docSnap.id,
-        name: String(data.name || defMatch?.name || 'Untitled Tool'),
-        slug: String(data.slug || defMatch?.slug || docSnap.id),
-        domain: (data.domain as EngineeringDomain) || defMatch?.domain || 'General Engineering',
-        category: (data.category as ToolCategory) || defMatch?.category || 'Electronics',
-        mainApplication: data.mainApplication ? String(data.mainApplication) : defMatch?.mainApplication,
-        officialWebsite: data.officialWebsite ? String(data.officialWebsite) : defMatch?.officialWebsite,
-        licenseType: data.licenseType ? String(data.licenseType) : defMatch?.licenseType,
-        platform: data.platform ? String(data.platform) : defMatch?.platform,
-        badge: data.badge ? String(data.badge) : defMatch?.badge,
-        summary: String(data.summary || defMatch?.summary || ''),
-        description: String(data.description || defMatch?.description || ''),
-        icon: data.icon ? String(data.icon) : undefined,
-        imageUrl: data.imageUrl ? String(data.imageUrl) : undefined,
-        officialLogoUrl: data.officialLogoUrl ? String(data.officialLogoUrl) : undefined,
-        screenshotSourceUrl: data.screenshotSourceUrl ? String(data.screenshotSourceUrl) : undefined,
-        imageAlt: data.imageAlt ? String(data.imageAlt) : undefined,
-        toolType: (data.toolType as 'built-in' | 'external' | 'interactive' | 'software') || defMatch?.toolType || 'software',
-        externalUrl: data.externalUrl ? String(data.externalUrl) : defMatch?.externalUrl,
-        calculatorKey: data.calculatorKey ? String(data.calculatorKey) : defMatch?.calculatorKey,
-        featured: Boolean(data.featured ?? defMatch?.featured),
-        order: typeof data.order === 'number' ? data.order : defMatch?.order ?? 0,
-        tags: Array.isArray(data.tags) && data.tags.length > 0 ? data.tags.map(String) : defMatch?.tags || [],
-        createdAt: toIso(data.createdAt),
-        updatedAt: toIso(data.updatedAt),
-      };
-    });
+    const list = snapshot.docs.map((docSnap) =>
+      mapToolDoc(docSnap.id, docSnap.data() as Record<string, unknown>)
+    );
     return mergeToolsWithDefaults(list);
   } catch {
     return DEFAULT_ENGINEERING_TOOLS;

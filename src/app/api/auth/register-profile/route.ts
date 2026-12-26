@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { FieldValue } from 'firebase-admin/firestore';
+import { FieldValue } from '@/config/firestore-field-value';
 import { z } from 'zod';
 import { getAdminAuth, getAdminDb } from '@/config/firebase-admin';
 import { deriveSafeUsernameServer, hashEmailKey, hashPhoneKey } from '@/lib/auth-server';

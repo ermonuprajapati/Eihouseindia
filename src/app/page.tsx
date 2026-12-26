@@ -31,11 +31,11 @@ import { HardwarePipelineDiagram, SpecIndexBadge } from '@/components/ui/Enginee
 import { SITE_CONFIG } from '@/config/site';
 import { getPublishedPosts } from '@/modules/posts/public-queries';
 import {
-  fetchTools,
   DEFAULT_ENGINEERING_TOOLS,
   getToolLogoUrl,
   getToolHeroImageUrl,
 } from '@/modules/tools/tool-service';
+import { fetchToolsServer } from '@/modules/tools/tools-server';
 import { HeroBlueprintGrid } from '@/components/animations/HeroBlueprintGrid';
 import { CoreEcosystemHub } from '@/components/home/CoreEcosystemHub';
 
@@ -52,7 +52,7 @@ const EngineersFeedbackShowcase = dynamic(
 import { buildCollectionPageJsonLd, buildPageSocialMetadata, buildWebPageJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/JsonLd';
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 export const metadata: Metadata = buildPageSocialMetadata({
   title: `${SITE_CONFIG.name} — Engineering Education, Hardware R&D & Virtual Electronics Lab`,
@@ -98,7 +98,7 @@ const INNOVATION_LOOP_STEPS = [
 export default async function HomePage() {
   const [latestPosts, allTools] = await Promise.all([
     getPublishedPosts({ limitCount: 6 }),
-    fetchTools().catch(() => DEFAULT_ENGINEERING_TOOLS),
+    fetchToolsServer().catch(() => DEFAULT_ENGINEERING_TOOLS),
   ]);
 
   const featuredTools = (allTools && allTools.length > 0 ? allTools : DEFAULT_ENGINEERING_TOOLS)

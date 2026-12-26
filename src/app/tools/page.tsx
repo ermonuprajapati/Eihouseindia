@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import { buildCollectionPageJsonLd, buildPageSocialMetadata } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/JsonLd';
-import { fetchTools } from '@/modules/tools/tool-service';
+import { fetchToolsServer } from '@/modules/tools/tools-server';
 import { ToolsCatalogClient } from '@/components/tools/ToolsCatalogClient';
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 export const metadata: Metadata = buildPageSocialMetadata({
   title: 'Online Engineering Calculators & Electronics Software Directory | EI House',
@@ -24,7 +24,7 @@ export const metadata: Metadata = buildPageSocialMetadata({
 });
 
 export default async function ToolsPage() {
-  const tools = await fetchTools();
+  const tools = await fetchToolsServer();
 
   return (
     <>

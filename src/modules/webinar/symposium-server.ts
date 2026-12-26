@@ -1,5 +1,3 @@
-import { collection, getDocs } from 'firebase/firestore';
-import { db } from '@/config/firebase';
 import { getAdminDb } from '@/config/firebase-admin';
 import {
   DEFAULT_SYMPOSIUM_EVENTS,
@@ -30,14 +28,6 @@ export async function getPublicSymposiumEvents(): Promise<{
       for (const docSnap of snap.docs) {
         const normalized = normalizeWebinarEvent(docSnap.data(), docSnap.id);
         mergedMap.set(normalized.id, normalized);
-      }
-    } else {
-      const snap = await getDocs(collection(db, WEBINARS_COLLECTION)).catch(() => null);
-      if (snap) {
-        for (const docSnap of snap.docs) {
-          const normalized = normalizeWebinarEvent(docSnap.data(), docSnap.id);
-          mergedMap.set(normalized.id, normalized);
-        }
       }
     }
   } catch (err) {

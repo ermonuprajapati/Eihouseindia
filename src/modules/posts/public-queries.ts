@@ -1,18 +1,6 @@
 import { cache } from 'react';
-import {
-  collection,
-  doc,
-  getDoc,
-  getDocs,
-  limit,
-  orderBy,
-  query,
-  where,
-  type Timestamp,
-} from 'firebase/firestore';
-import { db } from '@/config/firebase';
 import { getAdminDb } from '@/config/firebase-admin';
-import type { QueryDocumentSnapshot, Query as AdminQuery } from 'firebase-admin/firestore';
+import type { QueryDocumentSnapshot, AdminQuery } from '@/config/firebase-admin';
 import { INITIAL_CATEGORIES } from '@/config/categories';
 import { SITE_CONFIG } from '@/config/site';
 import type { Category, Comment, Post, PublicAuthorProfile, SiteSettings } from '@/types';
@@ -103,7 +91,7 @@ function toIso(value: unknown): string {
   if (!value) return new Date().toISOString();
   if (typeof value === 'string') return value;
   if (typeof (value as { toDate?: () => Date }).toDate === 'function') {
-    return (value as Timestamp).toDate().toISOString();
+    return (value as { toDate: () => Date }).toDate().toISOString();
   }
   return new Date().toISOString();
 }
@@ -155,29 +143,12 @@ export async function getPublicCategories(): Promise<Category[]> {
 
   try {
     const adminDb = getAdminDb();
-    if (adminDb) {
-      const snap = await adminDb.collection('categories').orderBy('order', 'asc').get();
-      if (!snap.empty) {
-        const categories = snap.docs.map((d: QueryDocumentSnapshot) => {
-          const data = d.data();
-          return {
-            id: d.id,
-            name: String(data.name || ''),
-            slug: String(data.slug || d.id),
-            description: String(data.description || ''),
-            order: Number(data.order || 99),
-          };
-        });
-        setInQueryCache('public_categories', categories, 300_000);
-        return categories;
-      }
+    if (!adminDb) {
       return INITIAL_CATEGORIES;
     }
-
-    const q = query(collection(db, 'categories'), orderBy('order', 'asc'));
-    const snap = await getDocs(q);
+    const snap = await adminDb.collection('categories').orderBy('order', 'asc').get();
     if (snap.empty) return INITIAL_CATEGORIES;
-    const categories = snap.docs.map((d) => {
+    const categories = snap.docs.map((d: QueryDocumentSnapshot) => {
       const data = d.data();
       return {
         id: d.id,
@@ -216,52 +187,38 @@ export async function getPublishedPosts(options?: {
 
   try {
     const adminDb = getAdminDb();
-    if (adminDb) {
-      let ref: AdminQuery = adminDb
-        .collection('posts')
-        .where('status', '==', 'PUBLISHED');
-      if (options?.categoryId) {
-        ref = ref.where('categoryId', '==', options.categoryId);
-      }
-      if (options?.featuredOnly) {
-        ref = ref.where('featured', '==', true);
-      }
-      try {
-        const snap = await ref
-          .orderBy('publishedAt', 'desc')
-          .limit(offset + limitCount)
-          .select(...POST_LIST_FIELDS)
-          .get();
-        const posts = snap.docs.map((d: QueryDocumentSnapshot) => mapDocToPost(d.id, d.data(), false));
-        const sliced = posts.slice(offset, offset + limitCount);
-        setInQueryCache(cacheKey, sliced, 60_000);
-        return sliced;
-      } catch {
-        const snap = await ref
-          .limit(Math.max(500, offset + limitCount))
-          .select(...POST_LIST_FIELDS)
-          .get();
-        const posts = snap.docs.map((d: QueryDocumentSnapshot) => mapDocToPost(d.id, d.data(), false));
-        const sorted = sortPostsDescending(posts).slice(offset, offset + limitCount);
-        setInQueryCache(cacheKey, sorted, 60_000);
-        return sorted;
-      }
+    if (!adminDb) {
+      return [];
     }
-
-    // Client SDK fallback
-    const fallbackSnap = await getDocs(
-      query(collection(db, 'posts'), where('status', '==', 'PUBLISHED'))
-    );
-    let posts = fallbackSnap.docs.map((d) => mapDocToPost(d.id, d.data(), false));
+    let ref: AdminQuery = adminDb
+      .collection('posts')
+      .where('status', '==', 'PUBLISHED');
     if (options?.categoryId) {
-      posts = posts.filter((p) => p.categoryId === options.categoryId);
+      ref = ref.where('categoryId', '==', options.categoryId);
     }
     if (options?.featuredOnly) {
-      posts = posts.filter((p) => p.featured);
+      ref = ref.where('featured', '==', true);
     }
-    const sorted = sortPostsDescending(posts).slice(offset, offset + limitCount);
-    setInQueryCache(cacheKey, sorted, 60_000);
-    return sorted;
+    try {
+      const snap = await ref
+        .orderBy('publishedAt', 'desc')
+        .limit(offset + limitCount)
+        .select(...POST_LIST_FIELDS)
+        .get();
+      const posts = snap.docs.map((d: QueryDocumentSnapshot) => mapDocToPost(d.id, d.data(), false));
+      const sliced = posts.slice(offset, offset + limitCount);
+      setInQueryCache(cacheKey, sliced, 60_000);
+      return sliced;
+    } catch {
+      const snap = await ref
+        .limit(Math.max(500, offset + limitCount))
+        .select(...POST_LIST_FIELDS)
+        .get();
+      const posts = snap.docs.map((d: QueryDocumentSnapshot) => mapDocToPost(d.id, d.data(), false));
+      const sorted = sortPostsDescending(posts).slice(offset, offset + limitCount);
+      setInQueryCache(cacheKey, sorted, 60_000);
+      return sorted;
+    }
   } catch (err) {
     console.error('getPublishedPosts failed completely:', err);
     return [];
@@ -281,7 +238,9 @@ export async function getPublishedPostsFeed(options?: {
   if (!allPosts) {
     try {
       const adminDb = getAdminDb();
-      if (adminDb) {
+      if (!adminDb) {
+        allPosts = [];
+      } else {
         let ref: AdminQuery = adminDb
           .collection('posts')
           .where('status', '==', 'PUBLISHED');
@@ -291,17 +250,8 @@ export async function getPublishedPostsFeed(options?: {
         const snap = await ref.select(...POST_LIST_FIELDS).get();
         const posts = snap.docs.map((d: QueryDocumentSnapshot) => mapDocToPost(d.id, d.data(), false));
         allPosts = sortPostsDescending(posts);
-      } else {
-        const fallbackSnap = await getDocs(
-          query(collection(db, 'posts'), where('status', '==', 'PUBLISHED'))
-        );
-        let posts = fallbackSnap.docs.map((d) => mapDocToPost(d.id, d.data(), false));
-        if (options?.categoryId) {
-          posts = posts.filter((p) => p.categoryId === options.categoryId);
-        }
-        allPosts = sortPostsDescending(posts);
+        setInQueryCache(cacheKey, allPosts, 60_000);
       }
-      setInQueryCache(cacheKey, allPosts, 60_000);
     } catch (err) {
       console.error('getPublishedPostsFeed failed:', err);
       allPosts = [];
@@ -326,27 +276,13 @@ export const getPublishedPostBySlug = cache(async (slug: string): Promise<Post |
 
   try {
     const adminDb = getAdminDb();
-    if (adminDb) {
-      const snap = await adminDb
-        .collection('posts')
-        .where('status', '==', 'PUBLISHED')
-        .where('slug', '==', slug)
-        .limit(1)
-        .get();
-      if (snap.empty) return null;
-      const d = snap.docs[0];
-      const post = mapDocToPost(d.id, d.data());
-      setInQueryCache(cacheKey, post, 60_000);
-      return post;
-    }
-
-    const q = query(
-      collection(db, 'posts'),
-      where('status', '==', 'PUBLISHED'),
-      where('slug', '==', slug),
-      limit(1)
-    );
-    const snap = await getDocs(q);
+    if (!adminDb) return null;
+    const snap = await adminDb
+      .collection('posts')
+      .where('status', '==', 'PUBLISHED')
+      .where('slug', '==', slug)
+      .limit(1)
+      .get();
     if (snap.empty) return null;
     const d = snap.docs[0];
     const post = mapDocToPost(d.id, d.data());
@@ -380,35 +316,12 @@ export const getPublicAuthorByUsername = cache(async (
 
   try {
     const adminDb = getAdminDb();
-    if (adminDb) {
-      const snap = await adminDb
-        .collection('publicProfiles')
-        .where('username', '==', cleanUsername)
-        .limit(1)
-        .get();
-      if (snap.empty) return null;
-      const data = snap.docs[0].data();
-      const author: PublicAuthorProfile = {
-        uid: String(data.uid || snap.docs[0].id),
-        username: String(data.username || ''),
-        displayName: String(data.displayName || ''),
-        avatar: String(data.avatar || ''),
-        bio: String(data.bio || ''),
-        website: String(data.website || ''),
-        role: (data.role as PublicAuthorProfile['role']) || 'USER',
-        status: (data.status as PublicAuthorProfile['status']) || 'ACTIVE',
-        createdAt: toIso(data.createdAt),
-      };
-      setInQueryCache(cacheKey, author, 120_000);
-      return author;
-    }
-
-    const q = query(
-      collection(db, 'publicProfiles'),
-      where('username', '==', cleanUsername),
-      limit(1)
-    );
-    const snap = await getDocs(q);
+    if (!adminDb) return null;
+    const snap = await adminDb
+      .collection('publicProfiles')
+      .where('username', '==', cleanUsername)
+      .limit(1)
+      .get();
     if (snap.empty) return null;
     const data = snap.docs[0].data();
     const author: PublicAuthorProfile = {
@@ -435,54 +348,29 @@ export async function getPublishedPostsByAuthorId(
 ): Promise<Post[]> {
   try {
     const adminDb = getAdminDb();
-    if (adminDb) {
-      try {
-        const snap = await adminDb
-          .collection('posts')
-          .where('status', '==', 'PUBLISHED')
-          .where('authorId', '==', authorId)
-          .orderBy('publishedAt', 'desc')
-          .limit(limitCount)
-          .get();
-        if (!snap.empty) {
-          return snap.docs.map((d: QueryDocumentSnapshot) => mapDocToPost(d.id, d.data(), false));
-        }
-      } catch (err) {
-        console.warn('Fallback getPublishedPostsByAuthorId admin:', err);
-      }
-      const fallbackSnap = await adminDb
+    if (!adminDb) return [];
+    try {
+      const snap = await adminDb
         .collection('posts')
         .where('status', '==', 'PUBLISHED')
         .where('authorId', '==', authorId)
+        .orderBy('publishedAt', 'desc')
+        .limit(limitCount)
+        .select(...POST_LIST_FIELDS)
         .get();
-      const posts = fallbackSnap.docs.map((d: QueryDocumentSnapshot) => mapDocToPost(d.id, d.data(), false));
-      return sortPostsDescending(posts).slice(0, limitCount);
-    }
-
-    try {
-      const q = query(
-        collection(db, 'posts'),
-        where('status', '==', 'PUBLISHED'),
-        where('authorId', '==', authorId),
-        orderBy('publishedAt', 'desc'),
-        limit(limitCount)
-      );
-      const snap = await getDocs(q);
       if (!snap.empty) {
-        return snap.docs.map((d) => mapDocToPost(d.id, d.data(), false));
+        return snap.docs.map((d: QueryDocumentSnapshot) => mapDocToPost(d.id, d.data(), false));
       }
     } catch (err) {
-      console.warn('Fallback getPublishedPostsByAuthorId client:', err);
+      console.warn('Fallback getPublishedPostsByAuthorId admin:', err);
     }
-
-    const fallbackSnap = await getDocs(
-      query(
-        collection(db, 'posts'),
-        where('status', '==', 'PUBLISHED'),
-        where('authorId', '==', authorId)
-      )
-    );
-    const posts = fallbackSnap.docs.map((d) => mapDocToPost(d.id, d.data(), false));
+    const fallbackSnap = await adminDb
+      .collection('posts')
+      .where('status', '==', 'PUBLISHED')
+      .where('authorId', '==', authorId)
+      .select(...POST_LIST_FIELDS)
+      .get();
+    const posts = fallbackSnap.docs.map((d: QueryDocumentSnapshot) => mapDocToPost(d.id, d.data(), false));
     return sortPostsDescending(posts).slice(0, limitCount);
   } catch {
     return [];
@@ -492,35 +380,13 @@ export async function getPublishedPostsByAuthorId(
 export async function getFeaturedAuthors(limitCount = 6): Promise<PublicAuthorProfile[]> {
   try {
     const adminDb = getAdminDb();
-    if (adminDb) {
-      const snap = await adminDb
-        .collection('publicProfiles')
-        .where('status', '==', 'ACTIVE')
-        .limit(limitCount)
-        .get();
-      return snap.docs.map((d: QueryDocumentSnapshot) => {
-        const data = d.data();
-        return {
-          uid: String(data.uid || d.id),
-          username: String(data.username || ''),
-          displayName: String(data.displayName || ''),
-          avatar: String(data.avatar || ''),
-          bio: String(data.bio || ''),
-          website: String(data.website || ''),
-          role: (data.role as PublicAuthorProfile['role']) || 'USER',
-          status: (data.status as PublicAuthorProfile['status']) || 'ACTIVE',
-          createdAt: toIso(data.createdAt),
-        };
-      });
-    }
-
-    const q = query(
-      collection(db, 'publicProfiles'),
-      where('status', '==', 'ACTIVE'),
-      limit(limitCount)
-    );
-    const snap = await getDocs(q);
-    return snap.docs.map((d) => {
+    if (!adminDb) return [];
+    const snap = await adminDb
+      .collection('publicProfiles')
+      .where('status', '==', 'ACTIVE')
+      .limit(limitCount)
+      .get();
+    return snap.docs.map((d: QueryDocumentSnapshot) => {
       const data = d.data();
       return {
         uid: String(data.uid || d.id),
@@ -542,40 +408,15 @@ export async function getFeaturedAuthors(limitCount = 6): Promise<PublicAuthorPr
 export async function getVisibleCommentsForPost(postId: string): Promise<Comment[]> {
   try {
     const adminDb = getAdminDb();
-    if (adminDb) {
-      const snap = await adminDb
-        .collection('comments')
-        .where('postId', '==', postId)
-        .where('status', '==', 'VISIBLE')
-        .orderBy('createdAt', 'desc')
-        .limit(50)
-        .get();
-      return snap.docs.map((d: QueryDocumentSnapshot) => {
-        const data = d.data();
-        return {
-          id: d.id,
-          postId: String(data.postId || ''),
-          authorId: String(data.authorId || ''),
-          authorName: String(data.authorName || ''),
-          authorUsername: String(data.authorUsername || ''),
-          authorAvatar: String(data.authorAvatar || ''),
-          content: String(data.content || ''),
-          status: (data.status as Comment['status']) || 'VISIBLE',
-          createdAt: toIso(data.createdAt),
-          updatedAt: toIso(data.updatedAt),
-        };
-      });
-    }
-
-    const q = query(
-      collection(db, 'comments'),
-      where('postId', '==', postId),
-      where('status', '==', 'VISIBLE'),
-      orderBy('createdAt', 'desc'),
-      limit(50)
-    );
-    const snap = await getDocs(q);
-    return snap.docs.map((d) => {
+    if (!adminDb) return [];
+    const snap = await adminDb
+      .collection('comments')
+      .where('postId', '==', postId)
+      .where('status', '==', 'VISIBLE')
+      .orderBy('createdAt', 'desc')
+      .limit(50)
+      .get();
+    return snap.docs.map((d: QueryDocumentSnapshot) => {
       const data = d.data();
       return {
         id: d.id,
@@ -610,26 +451,10 @@ export async function getPublicSiteSettings(): Promise<SiteSettings> {
 
   try {
     const adminDb = getAdminDb();
-    if (adminDb) {
-      const snap = await adminDb.collection('settings').doc('site').get();
-      if (!snap.exists) return defaults;
-      const data = snap.data()!;
-      return {
-        id: snap.id,
-        siteName: String(data.siteName || defaults.siteName),
-        tagline: String(data.tagline || defaults.tagline),
-        description: String(data.description || defaults.description),
-        contactEmail: String(data.contactEmail || defaults.contactEmail),
-        allowRegistrations: Boolean(data.allowRegistrations ?? true),
-        requireEmailVerification: Boolean(data.requireEmailVerification ?? false),
-        maintenanceMode: Boolean(data.maintenanceMode ?? false),
-        updatedAt: toIso(data.updatedAt),
-      };
-    }
-
-    const snap = await getDoc(doc(db, 'settings', 'site'));
-    if (!snap.exists()) return defaults;
-    const data = snap.data();
+    if (!adminDb) return defaults;
+    const snap = await adminDb.collection('settings').doc('site').get();
+    if (!snap.exists) return defaults;
+    const data = snap.data()!;
     return {
       id: snap.id,
       siteName: String(data.siteName || defaults.siteName),

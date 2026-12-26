@@ -39,6 +39,13 @@ export function isSuppressedAnalyticsUrl(rawUrl: string): boolean {
 }
 
 export function SafeAnalytics() {
+  const isVercelDeployment = Boolean(
+    process.env.NEXT_PUBLIC_VERCEL_ENV || process.env.NEXT_PUBLIC_VERCEL_URL
+  );
+  if (!isVercelDeployment) {
+    return null;
+  }
+
   return (
     <Analytics
       beforeSend={(event: BeforeSendEvent) => {

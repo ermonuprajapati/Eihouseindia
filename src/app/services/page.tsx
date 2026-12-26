@@ -22,7 +22,7 @@ import { JsonLd } from '@/components/seo/JsonLd';
 import { HeroBlueprintGrid } from '@/components/animations/HeroBlueprintGrid';
 import { HardwarePipelineDiagram, SpecIndexBadge } from '@/components/ui/EngineeringVisuals';
 
-export const revalidate = 600;
+export const revalidate = 86400;
 
 export const metadata: Metadata = buildPageSocialMetadata({
   title: 'Custom PCB Design, Firmware & Turnkey Hardware R&D Services | EI House',

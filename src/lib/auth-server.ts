@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import type { Firestore } from 'firebase-admin/firestore';
+import type { Firestore } from '@/config/firebase-admin';
 import { isPhoneIdentifier, normalizePhoneNumber } from '@/lib/phone';
 
 export function hashOtp(otp: string, email: string): string {

@@ -232,8 +232,14 @@ export default function AdminPanelPage() {
 
   useEffect(() => {
     if (section === 'engineering-lab' && labCatalog.length === 0) {
-      import('@/modules/engineering-lab/circuit-engine/component-catalog')
-        .then((m) => setLabCatalog(m.COMPONENT_CATALOG))
+      Promise.all(
+        [0, 1, 2, 3].map((i) =>
+          fetch(`/data/catalog/admin-catalog-${i}.json`).then((r) =>
+            r.ok ? (r.json() as Promise<ComponentTemplate[]>) : []
+          )
+        )
+      )
+        .then((shards) => setLabCatalog(shards.flat()))
         .catch(() => undefined);
     }
   }, [section, labCatalog.length]);

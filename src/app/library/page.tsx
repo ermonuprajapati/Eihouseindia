@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import { buildCollectionPageJsonLd, buildPageSocialMetadata } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/JsonLd';
-import { fetchLibraryItems } from '@/modules/library/library-service';
+import { fetchLibraryItemsServer } from '@/modules/library/library-server';
 import { LibraryCatalogClient } from '@/components/library/LibraryCatalogClient';
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 export const metadata: Metadata = buildPageSocialMetadata({
   title: 'Engineering Library — Pinouts, CAD STEP Files & Standards | EI House',
@@ -23,7 +23,7 @@ export const metadata: Metadata = buildPageSocialMetadata({
 });
 
 export default async function LibraryPage() {
-  const items = await fetchLibraryItems();
+  const items = await fetchLibraryItemsServer();
 
   return (
     <>

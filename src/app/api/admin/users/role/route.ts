@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { FieldValue } from 'firebase-admin/firestore';
+import { FieldValue } from '@/config/firestore-field-value';
 import { getAdminAuth, getAdminDb } from '@/config/firebase-admin';
 import { requireAdmin } from '@/lib/access-control';
 import { logAdminAudit } from '@/lib/email-guard';

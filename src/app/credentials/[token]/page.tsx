@@ -137,6 +137,8 @@ const PAGE_RATE_LIMIT_WINDOW_MS = 60 * 1000;
 async function getPageClientIp(): Promise<string> {
   try {
     const hdrs = await headers();
+    const cfIp = hdrs.get('cf-connecting-ip')?.trim();
+    if (cfIp) return cfIp.slice(0, 64);
     const forwardedFor = hdrs.get('x-forwarded-for');
     if (forwardedFor) {
       const first = forwardedFor.split(',')[0]?.trim();

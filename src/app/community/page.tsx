@@ -32,7 +32,7 @@ import { JsonLd } from '@/components/seo/JsonLd';
 import { HeroBlueprintGrid } from '@/components/animations/HeroBlueprintGrid';
 import { ScrollReveal } from '@/components/ui/ScrollReveal';
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 export const metadata: Metadata = buildPageSocialMetadata({
   title: 'Engineering Community, Peer Debug & Hardware Makers Network | EI House',

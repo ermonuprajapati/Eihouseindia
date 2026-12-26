@@ -192,12 +192,6 @@ const EngineeringLabApp = dynamic(
 );
 
 export function EngineeringLabClientWrapper() {
-  // Warm the heavy EngineeringLabApp chunk immediately for public read/explore mode
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    void import('./EngineeringLabApp');
-  }, []);
-
   return (
     <EngineeringLabErrorBoundary>
       <EngineeringLabApp />

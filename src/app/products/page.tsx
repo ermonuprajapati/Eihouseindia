@@ -25,7 +25,7 @@ import { buildCollectionPageJsonLd, buildPageSocialMetadata } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { ProductsCatalogClient } from '@/components/store/ProductsCatalogClient';
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 export const metadata: Metadata = buildPageSocialMetadata({
   title: 'Hardware Store, Development Boards & Sensors | EI House',
