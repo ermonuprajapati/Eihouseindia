@@ -119,7 +119,26 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const title = `${part}${variantHint} Datasheet, Pinout & Specs (${manufacturer}) | EI House`;
   const mountInfo = entry.mountingType || entry.packageType || 'THT';
   const pinCount = entry.pins?.length || 0;
-  const description = `${entry.description} Part: ${part}. Package: ${footprint} (${mountInfo}${pinCount > 0 ? `, ${pinCount}-pin` : ''}). Category: ${familyType} > ${subType} > ${subSubType}.`;
+  const keyRatings = Object.entries(entry.datasheetRatings || {})
+    .filter(
+      ([k, v]) =>
+        k !== 'id' &&
+        k !== 'name' &&
+        k !== 'datasheet_url' &&
+        k !== 'simulation_model_available' &&
+        v !== undefined &&
+        v !== null &&
+        v !== ''
+    )
+    .slice(0, 3)
+    .map(([k, v]) => `${k.replace(/_/g, ' ')}: ${String(v)}`)
+    .join(', ');
+  const tempSuffix =
+    entry.operatingTempMinC !== undefined && entry.operatingTempMaxC !== undefined
+      ? ` Temp: ${entry.operatingTempMinC}°C to ${entry.operatingTempMaxC}°C.`
+      : '';
+  const ratingsSuffix = keyRatings ? ` Key specs: ${keyRatings}.` : '';
+  const description = `${entry.description} Part: ${part} by ${manufacturer}. Package: ${footprint} (${mountInfo}${pinCount > 0 ? `, ${pinCount}-pin` : ''}).${ratingsSuffix}${tempSuffix} Category: ${familyType} > ${subType} > ${subSubType}.`;
   const canonical = `${getCanonicalBaseUrl()}${canonicalPath}`;
   return {
     title,

@@ -40,10 +40,29 @@ export async function generateMetadata({
   if (page > 1) suffixParts.push(`Page ${page}`);
   const titleSuffix = suffixParts.length > 0 ? ` (${suffixParts.join(' · ')})` : '';
 
+  let dynamicDescription =
+    'Search 8,880+ electronic component datasheets worldwide by part number, manufacturer, or taxonomy. Access instant IC pinouts, MOSFET ratings, microcontroller specs, and verified technical sheets.';
+  if (!q && (page > 1 || category !== 'all')) {
+    const pagePreview = await getCatalogDatasheetPageAsync({
+      page,
+      cat25: category,
+      limit: 24,
+    });
+    const sampleParts = pagePreview.items
+      .slice(0, 4)
+      .map((item) => item.partNumber)
+      .filter(Boolean)
+      .join(', ');
+    const scopeLabel =
+      category !== 'all' ? `${category.replace(/_/g, ' ')} datasheets` : 'electronic component datasheets';
+    if (sampleParts) {
+      dynamicDescription = `Browse ${pagePreview.filteredTotal.toLocaleString('en-US')} ${scopeLabel} (Page ${page} of ${pagePreview.totalPages}) featuring ${sampleParts} with pinouts, package dimensions, and verified specs on EI House.`;
+    }
+  }
+
   return buildPageSocialMetadata({
     title: `8,880+ Electronic Component Datasheets, Pinouts & Specs${titleSuffix} | EI House`,
-    description:
-      'Search 8,880+ electronic component datasheets worldwide by part number, manufacturer, or taxonomy. Access instant IC pinouts, MOSFET ratings, microcontroller specs, and verified technical sheets.',
+    description: dynamicDescription,
     path: canonicalPath,
     image: '/images/og/datasheets.png',
     imageAlt: '8,880+ Electronic Component Datasheets, Pinouts & Specs — EI House',

@@ -2632,7 +2632,7 @@ export function PropertiesInspector({
                 <div className="flex items-center justify-between text-[10px] text-slate-400">
                   <span className="font-semibold uppercase font-mono">Datasheet</span>
                   <span className="font-mono text-indigo-400 font-bold text-[9px] truncate max-w-[140px]">
-                    {String(component.datasheetRatings?.datasheet_url || parameters.datasheet_url || 'https://eihouse.in/datasheets/motors')}
+                    {String(component.datasheetRatings?.datasheet_url || parameters.datasheet_url || 'https://eihouseindia.in/datasheets')}
                   </span>
                 </div>
               </div>
