@@ -196,6 +196,7 @@ export function getComponentFootprint(type: string): { halfW: number; halfD: num
     case 'PIR':
       return { halfW: 16.0, halfD: 12.0 };
     case 'MPU6050':
+    case 'SENSOR_MPU6050':
     case 'GY521':
       return { halfW: 11.0, halfD: 8.0 };
     case 'DHT11':
@@ -225,6 +226,8 @@ export function getComponentFootprint(type: string): { halfW: number; halfD: num
     case 'SENSOR_TRANSDUCER':
       return { halfW: 10.0, halfD: 7.0 };
     default:
+      if (t.includes('OLED')) return { halfW: 15.0, halfD: 14.0 };
+      if (t.includes('MPU6050') || t.includes('GY521')) return { halfW: 11.0, halfD: 8.0 };
       return { halfW: 6.0, halfD: 4.0 };
   }
 }
@@ -509,6 +512,8 @@ export function getComponentElevationSpec(
   // 4. Sensor, OLED & Wireless Modules (OLED / LoRa / RF / Header modules use flush -5.6mm seating; HC-SR04/Bluetooth/DHT keep legacy 6.0/-5.7 contract)
   const isFlushHeaderModule =
     rawModuleHint.includes('OLED') ||
+    rawModuleHint.includes('MPU6050') ||
+    rawModuleHint.includes('GY521') ||
     rawModuleHint.includes('LORA') ||
     rawModuleHint.includes('SX127') ||
     rawModuleHint.includes('MODULE_NRF24') ||
@@ -698,9 +703,9 @@ export function getComponentPinOffsets(
     metaT.includes('BLUEPILL') ||
     metaT.includes('PICO') ||
     metaT.includes('RASPBERRY') ||
-    metaT.includes('OLED') ||
+    (metaT.includes('OLED') && (!metaOrComp || !meta?.pins || meta.pins.length === 0)) ||
     metaT.includes('DHT') ||
-    metaT.includes('MPU6050') ||
+    (metaT.includes('MPU6050') && (!metaOrComp || !meta?.pins || meta.pins.length === 0 || meta.pins.length === 8)) ||
     metaT.includes('BLUETOOTH') ||
     metaT.includes('HC05') ||
     metaT === 'SERVO_SG90' ||
@@ -1724,6 +1729,14 @@ export function snapComponentToSurface(
     Math.abs(Math.sin((effectiveRotY * Math.PI) / 180)) < 0.5
   ) {
     effectiveRotY = 90;
+  } else if (
+    isOverBoard &&
+    compOffsets.length >= 3 &&
+    compOffsets.every((o) => Math.abs(o.z) < 0.3) &&
+    Math.abs(Math.sin((effectiveRotY * Math.PI) / 180)) > 0.5
+  ) {
+    // Keep inline single-row header modules (OLED, MPU6050, HC-SR04, HC-05, DHT) horizontal so pins never short in one column
+    effectiveRotY = 0;
   }
 
   const rotYRad = (effectiveRotY * Math.PI) / 180;

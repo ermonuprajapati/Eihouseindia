@@ -13,6 +13,10 @@ import { resolveCatalogDatasheetLinks } from '@/modules/datasheets/catalog-datas
 import { CatalogDatasheetView } from '@/components/datasheets/CatalogDatasheetView';
 import type { ComponentTemplate } from '@/modules/engineering-lab/circuit-engine/taxonomy/types';
 import { Sliders, RotateCw, Trash2, Zap, X, FlipHorizontal, ChevronLeft, ChevronRight, Copy, Cable, Check, Unplug, Cpu, FileText, ExternalLink } from 'lucide-react';
+import {
+  isTaxonomyBehavioralSensor,
+  getTaxonomySensorControlSpec,
+} from '@/modules/engineering-lab/circuit-engine/taxonomy-solver-dispatch';
 
 interface PropertiesInspectorProps {
   component: CircuitComponent | null;
@@ -3040,6 +3044,116 @@ export function PropertiesInspector({
             </div>
           )}
 
+          {/* MPU-6050 6-DoF IMU (Accelerometer + Gyroscope + Die Temp) */}
+          {type === 'SENSOR_MPU6050' && (() => {
+            const ax = Number(parameters.accelX ?? 0);
+            const ay = Number(parameters.accelY ?? 0);
+            const az = Number(parameters.accelZ ?? 1.0);
+            const gx = Number(parameters.gyroX ?? 0);
+            const gy = Number(parameters.gyroY ?? 0);
+            const gz = Number(parameters.gyroZ ?? 0);
+            const tempC = Number(parameters.temperatureC ?? 25);
+            const mpuPresets = [
+              { id: 'flat', label: 'Flat', params: { accelX: 0, accelY: 0, accelZ: 1.0, gyroX: 0, gyroY: 0, gyroZ: 0, temperatureC: 25 } },
+              { id: 'tilt-left', label: 'Tilt Left', params: { accelX: -0.75, accelY: 0, accelZ: 0.66, gyroX: 0, gyroY: -45, gyroZ: 0, temperatureC: 26 } },
+              { id: 'tilt-right', label: 'Tilt Right', params: { accelX: 0.75, accelY: 0, accelZ: 0.66, gyroX: 0, gyroY: 45, gyroZ: 0, temperatureC: 26 } },
+              { id: 'shake', label: 'Shake', params: { accelX: 1.85, accelY: -1.4, accelZ: 1.65, gyroX: 180, gyroY: -165, gyroZ: 210, temperatureC: 28 } },
+            ];
+            return (
+              <div className="space-y-2.5 p-2.5 rounded bg-slate-950 border border-slate-800">
+                <div className="flex flex-wrap items-center justify-between gap-1.5">
+                  <div className="text-[10px] font-mono font-bold uppercase text-sky-400">
+                    MPU-6050 6-DoF IMU (I2C 0x68)
+                  </div>
+                  <span className="text-[9px] font-mono font-semibold text-emerald-400 bg-emerald-950/60 border border-emerald-800/60 px-1.5 py-0.5 rounded">
+                    Test MPU-6050
+                  </span>
+                </div>
+
+                {/* One-click preset test bar + live numeric telemetry summary */}
+                <div className="grid grid-cols-4 gap-1">
+                  {mpuPresets.map((preset) => {
+                    const isMatch =
+                      Math.abs(ax - preset.params.accelX) < 0.01 &&
+                      Math.abs(ay - preset.params.accelY) < 0.01 &&
+                      Math.abs(az - preset.params.accelZ) < 0.01 &&
+                      Math.abs(gx - preset.params.gyroX) < 1 &&
+                      Math.abs(gy - preset.params.gyroY) < 1 &&
+                      Math.abs(gz - preset.params.gyroZ) < 1;
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        onClick={() => {
+                          if (!component) return;
+                          onUpdateComponent({
+                            ...component,
+                            parameters: {
+                              ...parameters,
+                              ...preset.params,
+                            },
+                          });
+                        }}
+                        className={`px-1.5 py-1 rounded text-[9px] font-mono font-bold transition-colors cursor-pointer border ${
+                          isMatch
+                            ? 'bg-sky-600/30 border-sky-400 text-sky-200'
+                            : 'bg-slate-900 border-slate-800 text-slate-300 hover:bg-slate-800 hover:text-white'
+                        }`}
+                      >
+                        {preset.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="grid grid-cols-1 gap-1 p-1.5 rounded bg-slate-900/70 border border-slate-800/80 text-[9px] font-mono text-slate-300">
+                  <div className="flex items-center justify-between">
+                    <span className="text-slate-400">Accel X/Y/Z (g):</span>
+                    <span className="text-sky-300 font-bold">
+                      {ax.toFixed(2)} / {ay.toFixed(2)} / {az.toFixed(2)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-slate-400">Gyro X/Y/Z (°/s):</span>
+                    <span className="text-cyan-300 font-bold">
+                      {gx.toFixed(0)} / {gy.toFixed(0)} / {gz.toFixed(0)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-slate-400">Temp (°C):</span>
+                    <span className="text-amber-300 font-bold">{tempC.toFixed(1)} °C</span>
+                  </div>
+                </div>
+
+                {[
+                  { key: 'accelX', label: 'Accel X (g)', min: -2, max: 2, step: 0.05, def: 0 },
+                  { key: 'accelY', label: 'Accel Y (g)', min: -2, max: 2, step: 0.05, def: 0 },
+                  { key: 'accelZ', label: 'Accel Z (g)', min: -2, max: 2, step: 0.05, def: 1.0 },
+                  { key: 'gyroX', label: 'Gyro X (°/s)', min: -250, max: 250, step: 1, def: 0 },
+                  { key: 'gyroY', label: 'Gyro Y (°/s)', min: -250, max: 250, step: 1, def: 0 },
+                  { key: 'gyroZ', label: 'Gyro Z (°/s)', min: -250, max: 250, step: 1, def: 0 },
+                  { key: 'temperatureC', label: 'Die Temp (°C)', min: -20, max: 85, step: 1, def: 25 },
+                ].map((axis) => (
+                  <div key={axis.key} className="space-y-0.5">
+                    <div className="flex items-center justify-between text-[10px] font-mono text-slate-300">
+                      <span>{axis.label}</span>
+                      <span className="text-sky-400 font-bold">{Number(parameters[axis.key] ?? axis.def)}</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={axis.min}
+                      max={axis.max}
+                      step={axis.step}
+                      value={Number(parameters[axis.key] ?? axis.def)}
+                      onChange={(e) => updateParameter(axis.key, Number(e.target.value))}
+                      className="w-full accent-sky-500 cursor-pointer"
+                    />
+                  </div>
+                ))}
+              </div>
+            );
+          })()}
+
           {/* SG90 Servo Horn Angle Control */}
           {(type === 'ACTUATOR_SERVO_SG90' || type === 'SERVO_SG90' || type.includes('SERVO')) && (
             <div className="space-y-2 p-2.5 rounded bg-slate-950 border border-slate-800">
@@ -3062,6 +3176,51 @@ export function PropertiesInspector({
               </div>
             </div>
           )}
+
+          {/* Auto-Generated Live Sliders for All 17 Taxonomy SENSOR_* Families */}
+          {component && isTaxonomyBehavioralSensor(component) && (() => {
+            const spec = getTaxonomySensorControlSpec(component);
+            const curVal = Number(parameters[spec.paramKey] ?? parameters.value ?? spec.defaultValue);
+            const isTriggered = Boolean(parameters.triggered);
+            const unitSuffix = spec.unit ? ` ${spec.unit}` : '';
+            return (
+              <div className="space-y-2.5 p-2.5 rounded bg-slate-950 border border-slate-800">
+                <div className="flex items-center justify-between text-[10px] font-mono text-slate-300">
+                  <span className="font-semibold uppercase text-cyan-300">{spec.label}</span>
+                  <span className="text-amber-400 font-bold">
+                    {curVal}{unitSuffix}
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={spec.min}
+                  max={spec.max}
+                  step={spec.step}
+                  value={Math.max(spec.min, Math.min(spec.max, Number.isFinite(curVal) ? curVal : spec.defaultValue))}
+                  onChange={(e) => {
+                    const num = Number(e.target.value);
+                    updateParameter(spec.paramKey, num, `${num}${unitSuffix}`);
+                  }}
+                  className="w-full accent-cyan-500 cursor-pointer"
+                />
+                <div className="flex justify-between text-[9px] text-slate-500 font-mono">
+                  <span>{spec.min}{unitSuffix}</span>
+                  <span>{spec.max}{unitSuffix}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => updateParameter('triggered', !isTriggered)}
+                  className={`w-full py-1 px-2.5 rounded font-mono text-[10px] font-bold border transition-all cursor-pointer ${
+                    isTriggered
+                      ? 'bg-emerald-950/70 border-emerald-500 text-emerald-300'
+                      : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-white'
+                  }`}
+                >
+                  {isTriggered ? 'Digital Trigger: ACTIVE (DO HIGH)' : 'Digital Threshold: AUTO'}
+                </button>
+              </div>
+            );
+          })()}
         </div>
 
         {/* SECTION 3: REAL-TIME ELECTRICAL TELEMETRY */}

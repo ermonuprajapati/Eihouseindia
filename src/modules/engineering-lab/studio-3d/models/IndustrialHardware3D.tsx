@@ -18,7 +18,15 @@ export interface IndustrialHardware3DProps {
   pins?: Array<{ id: string; name?: string; label?: string }>;
   isSelected?: boolean;
   isSimulating?: boolean;
-  simState?: { voltage?: number; current?: number; on?: boolean; rpm?: number; phase?: number };
+  simState?: {
+    voltage?: number;
+    current?: number;
+    on?: boolean;
+    rpm?: number;
+    phase?: number;
+    motorAngleDeg?: number;
+    motorDirection?: 1 | -1 | 0;
+  };
   hoveredPin?: string | null;
   onHoverPin?: (pinName: string | null) => void;
   onPinClick?: (pinName: string, worldPos: THREE.Vector3) => void;
@@ -233,16 +241,33 @@ export function IndustrialHardware3D({
           Math.abs(Number(simState?.voltage ?? 0)) > 0.6 ||
           Number(simState?.rpm ?? 0) > 1))
   );
-  const motorDirection = Number(simState?.voltage ?? 1) < 0 ? -1 : 1;
+  const motorDirection =
+    simState?.motorDirection !== undefined
+      ? simState.motorDirection
+      : Number(simState?.voltage ?? 1) < 0
+      ? -1
+      : 1;
 
   useFrame((_, delta) => {
+    if (stepperShaftRef.current && simState?.motorAngleDeg !== undefined) {
+      stepperShaftRef.current.rotation.y = (simState.motorAngleDeg * Math.PI) / 180;
+    }
     if (!isMotorRunning) return;
     const rawRpm = Number(simState?.rpm || parameters?.rpm || parameters?.ratedRpm || 0);
     const radPerSec = rawRpm > 0 ? Math.min(28, Math.max(4, (rawRpm / 120) * Math.PI)) : 14;
-    const step = delta * radPerSec * motorDirection;
+    const dir = motorDirection === 0 ? 1 : motorDirection;
+    const step = delta * radPerSec * dir;
     if (fanRotorRef.current) fanRotorRef.current.rotation.z -= step;
-    if (stepperShaftRef.current) stepperShaftRef.current.rotation.y += step * 0.55;
-    if (motorShaftRef.current) motorShaftRef.current.rotation.x += step;
+    if (stepperShaftRef.current && simState?.motorAngleDeg === undefined) {
+      stepperShaftRef.current.rotation.y += step * 0.55;
+    }
+    if (motorShaftRef.current) {
+      if (simState?.motorAngleDeg !== undefined && rawRpm > 0) {
+        motorShaftRef.current.rotation.x += step;
+      } else {
+        motorShaftRef.current.rotation.x += step;
+      }
+    }
   });
 
   useEffect(() => {

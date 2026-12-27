@@ -7,6 +7,7 @@ import {
   ARDUINO_UNO_CAD_COMPONENTS,
   ARDUINO_UNO_CAD_DIMENSIONS,
 } from '@/modules/engineering-lab/cad/arduino-uno-cad-spec';
+import { McuGpioMap, resolveMcuLedState } from './mcu-led-utils';
 
 export interface ArduinoUno3DProps {
   position?: [number, number, number];
@@ -16,6 +17,11 @@ export interface ArduinoUno3DProps {
   isDcJackPlugged?: boolean;
   onToggleUsb?: () => void;
   isPowered?: boolean;
+  isExternallyPowered?: boolean;
+  isSimulating?: boolean;
+  gpioStates?: McuGpioMap;
+  txActive?: boolean;
+  rxActive?: boolean;
   onPinClick?: (pinName: string, worldPos: THREE.Vector3) => void;
   hoveredPin?: string | null;
   onHoverPin?: (pinName: string | null) => void;
@@ -69,6 +75,11 @@ export function ArduinoUno3D({
   isDcJackPlugged = false,
   onToggleUsb,
   isPowered = true,
+  isExternallyPowered = false,
+  isSimulating = false,
+  gpioStates,
+  txActive = false,
+  rxActive = false,
   onPinClick,
   hoveredPin,
   onHoverPin,
@@ -419,6 +430,9 @@ export function ArduinoUno3D({
         color: '#92400E',
         roughness: 0.45,
       }),
+      ledTxRxActive: new THREE.MeshBasicMaterial({
+        color: '#FBBF24',
+      }),
       ledTxRxInactive: new THREE.MeshStandardMaterial({
         color: '#A16207',
         roughness: 0.45,
@@ -434,6 +448,30 @@ export function ArduinoUno3D({
       materials.pcbTop.needsUpdate = true;
     }
   }, [materials, usbHovered, isSelected, pcbTopTexture]);
+
+  // Sculpted DIP-28 upper molded cap with genuine semicircular Pin-1 indentation on left (-X) edge
+  const atmegaTopCapGeo = useMemo(() => {
+    const hw = 17.5;
+    const hd = 4.1;
+    const notchR = 1.55;
+    const shape = new THREE.Shape();
+    shape.moveTo(-hw, -hd);
+    shape.lineTo(hw, -hd);
+    shape.lineTo(hw, hd);
+    shape.lineTo(-hw, hd);
+    shape.lineTo(-hw, notchR);
+    shape.absarc(-hw, 0, notchR, Math.PI / 2, -Math.PI / 2, true);
+    shape.lineTo(-hw, -hd);
+    shape.closePath();
+    const geo = new THREE.ExtrudeGeometry(shape, {
+      depth: 0.42,
+      bevelEnabled: false,
+      curveSegments: 24,
+    });
+    geo.rotateX(-Math.PI / 2);
+    geo.computeVertexNormals();
+    return geo;
+  }, []);
 
   // Dedicated laser marking texture for ATmega328P DIP-28 top face (matching robotics-lab.si 2.png)
   const atmegaTexture = useMemo(() => {
@@ -518,16 +556,25 @@ export function ArduinoUno3D({
   useEffect(() => {
     return () => {
       usbCableTubeGeo.dispose();
+      atmegaTopCapGeo.dispose();
       Object.values(materials).forEach((m) => m.dispose());
       pcbTopTexture?.dispose();
       atmegaTexture?.dispose();
       capTexture?.dispose();
       crystalTexture?.dispose();
     };
-  }, [usbCableTubeGeo, materials, pcbTopTexture, atmegaTexture, capTexture, crystalTexture]);
+  }, [usbCableTubeGeo, atmegaTopCapGeo, materials, pcbTopTexture, atmegaTexture, capTexture, crystalTexture]);
 
-  // Board is powered whenever USB or DC jack is connected (independent of cable hide flag)
-  const isBoardPowered = isPowered !== false && (isUsbPlugged !== false || isDcJackPlugged === true);
+  // Board is powered whenever USB, DC jack, or valid external 5V/VIN supply is connected
+  const isBoardPowered = isPowered !== false && (isUsbPlugged !== false || isDcJackPlugged === true || isExternallyPowered);
+  const ledState = resolveMcuLedState({
+    isPowered: isBoardPowered,
+    isSimulating,
+    gpioStates,
+    pinKeys: ['13', 'D13', 13],
+    txActive,
+    rxActive,
+  });
 
   return (
     <group position={position} rotation={rotation}>
@@ -560,7 +607,7 @@ export function ArduinoUno3D({
       {ARDUINO_UNO_CAD_HOLES.map((hole) => (
         <group key={hole.id} position={[hole.x3d, 0.8, hole.z3d]}>
           <mesh>
-            <cylinderGeometry args={[1.6, 1.6, 1.62, 20]} />
+            <cylinderGeometry args={[1.6, 1.6, 1.66, 20]} />
             <meshBasicMaterial color="#0B0F19" />
           </mesh>
         </group>
@@ -892,18 +939,29 @@ export function ArduinoUno3D({
         <mesh position={[0, -1.7, 0]} material={materials.headerPlastic}>
           <boxGeometry args={[35.5, 1.8, 9.5]} />
         </mesh>
-        {/* Molded black DIP body */}
-        <mesh material={materials.icPlastic} castShadow>
-          <boxGeometry args={[35.0, 3.2, 8.2]} />
+        {/* Lower molded black DIP body (y = -1.60 to +1.18) */}
+        <mesh position={[0, -0.21, 0]} material={materials.icPlastic} castShadow>
+          <boxGeometry args={[35.0, 2.78, 8.2]} />
         </mesh>
-        {/* Pin 1 orientation notch */}
-        <mesh position={[-17.5, 0.9, 0]} rotation={[0, 0, Math.PI / 2]}>
-          <cylinderGeometry args={[1.3, 1.3, 0.4, 16, 1, false, 0, Math.PI]} />
-          <meshBasicMaterial color="#0B0F19" />
+        {/* Upper molded cap with genuine 3D semicircular Pin-1 notch indentation on left (-X) edge (y = +1.18 to +1.60) */}
+        <mesh position={[0, 1.18, 0]} geometry={atmegaTopCapGeo} material={materials.icPlastic} castShadow />
+        {/* Dark recessed floor inside the semicircular Pin-1 notch */}
+        <mesh position={[-17.5, 1.2, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <circleGeometry args={[1.52, 24, -Math.PI / 2, Math.PI]} />
+          <meshStandardMaterial color="#06090F" roughness={0.85} />
+        </mesh>
+        {/* Crisp Pin-1 circular dimple & chamfer rim on bottom-left corner */}
+        <mesh position={[-14.8, 1.62, 2.6]} rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[0.52, 0.78, 20]} />
+          <meshBasicMaterial color="#94A3B8" />
+        </mesh>
+        <mesh position={[-14.8, 1.62, 2.6]} rotation={[-Math.PI / 2, 0, 0]}>
+          <circleGeometry args={[0.52, 20]} />
+          <meshBasicMaterial color="#090D16" />
         </mesh>
         {/* Laser etched marking: AIMEL 35473D / ATMEGA328P-PU */}
         {atmegaTexture && (
-          <mesh position={[0, 1.62, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <mesh position={[0, 1.63, 0]} rotation={[-Math.PI / 2, 0, 0]}>
             <planeGeometry args={[26, 6.2]} />
             <meshBasicMaterial map={atmegaTexture} transparent opacity={0.88} depthWrite={false} />
           </mesh>
@@ -948,11 +1006,11 @@ export function ArduinoUno3D({
           <boxGeometry args={[0.3, 0.75, 1.0]} />
         </mesh>
         {/* Central Epoxy Body */}
-        <mesh material={isBoardPowered ? materials.ledOnActive : materials.ledOnInactive}>
+        <mesh material={ledState.pwrLedOn ? materials.ledOnActive : materials.ledOnInactive}>
           <boxGeometry args={[1.3, 0.8, 0.96]} />
         </mesh>
         {/* Vibrant Glowing Lens & Halo Bloom */}
-        {isBoardPowered && (
+        {ledState.pwrLedOn && (
           <>
             <mesh position={[0, 0.45, 0]}>
               <sphereGeometry args={[0.85, 16, 16]} />
@@ -963,7 +1021,7 @@ export function ArduinoUno3D({
         )}
       </group>
 
-      {/* Glowing L (Pin 13) LED (CAD L at [-6.35, -15.49]) */}
+      {/* L (Pin 13) Built-in LED (CAD L at [-6.35, -15.49]) — driven strictly by D13 firmware state */}
       <group position={[-6.35, 2.5, -15.49]}>
         {/* SMD 0805 Package End-caps */}
         <mesh position={[-0.8, 0, 0]} material={materials.ledCapSilver}>
@@ -973,21 +1031,21 @@ export function ArduinoUno3D({
           <boxGeometry args={[0.3, 0.75, 1.0]} />
         </mesh>
         {/* Central Epoxy Body */}
-        <mesh material={isBoardPowered ? materials.ledLActive : materials.ledLInactive}>
+        <mesh material={ledState.userLedOn ? materials.ledLActive : materials.ledLInactive}>
           <boxGeometry args={[1.3, 0.8, 0.96]} />
         </mesh>
-        {isBoardPowered && (
+        {ledState.userLedOn && (
           <>
             <mesh position={[0, 0.45, 0]}>
               <sphereGeometry args={[0.75, 16, 16]} />
-              <meshBasicMaterial color="#FFAA00" transparent opacity={0.65} />
+              <meshBasicMaterial color="#FFAA00" transparent opacity={Math.max(0.15, 0.65 * ledState.userLedBrightness)} />
             </mesh>
-            <pointLight position={[0, 1.5, 0]} color="#FFAA00" intensity={6} distance={20} decay={2} />
+            <pointLight position={[0, 1.5, 0]} color="#FFAA00" intensity={6 * ledState.userLedBrightness} distance={20} decay={2} />
           </>
         )}
       </group>
 
-      {/* TX / RX SMD LEDs (CAD TX at [-6.35, -9.91], RX at [-6.35, -7.62]) */}
+      {/* TX / RX SMD LEDs (CAD TX at [-6.35, -9.91], RX at [-6.35, -7.62]) — pulsed by Serial UART TX/RX */}
       <group position={[-6.35, 2.4, -9.91]}>
         <mesh position={[-0.7, 0, 0]} material={materials.ledCapSilver}>
           <boxGeometry args={[0.25, 0.65, 0.85]} />
@@ -995,9 +1053,18 @@ export function ArduinoUno3D({
         <mesh position={[0.7, 0, 0]} material={materials.ledCapSilver}>
           <boxGeometry args={[0.25, 0.65, 0.85]} />
         </mesh>
-        <mesh material={materials.ledTxRxInactive}>
+        <mesh material={ledState.txLedOn ? materials.ledTxRxActive : materials.ledTxRxInactive}>
           <boxGeometry args={[1.15, 0.7, 0.82]} />
         </mesh>
+        {ledState.txLedOn && (
+          <>
+            <mesh position={[0, 0.4, 0]}>
+              <sphereGeometry args={[0.7, 14, 14]} />
+              <meshBasicMaterial color="#FBBF24" transparent opacity={0.75} />
+            </mesh>
+            <pointLight position={[0, 1.4, 0]} color="#FBBF24" intensity={6} distance={18} decay={2} />
+          </>
+        )}
       </group>
 
       <group position={[-6.35, 2.4, -7.62]}>
@@ -1007,9 +1074,18 @@ export function ArduinoUno3D({
         <mesh position={[0.7, 0, 0]} material={materials.ledCapSilver}>
           <boxGeometry args={[0.25, 0.65, 0.85]} />
         </mesh>
-        <mesh material={materials.ledTxRxInactive}>
+        <mesh material={ledState.rxLedOn ? materials.ledTxRxActive : materials.ledTxRxInactive}>
           <boxGeometry args={[1.15, 0.7, 0.82]} />
         </mesh>
+        {ledState.rxLedOn && (
+          <>
+            <mesh position={[0, 0.4, 0]}>
+              <sphereGeometry args={[0.7, 14, 14]} />
+              <meshBasicMaterial color="#FBBF24" transparent opacity={0.75} />
+            </mesh>
+            <pointLight position={[0, 1.4, 0]} color="#FBBF24" intensity={6} distance={18} decay={2} />
+          </>
+        )}
       </group>
 
       {/* Female Pin Header Strips - 4 Authentic Separate Blocks with 160mil Gap from A000066.PDF */}
@@ -1060,7 +1136,7 @@ export function ArduinoUno3D({
 
             {/* Responsive Click & Hover Target */}
             <mesh
-              position={[0, 6.0, 0]}
+              position={[0, 6.1, 0]}
               renderOrder={100}
               onPointerDown={(e) => {
                 e.stopPropagation();
@@ -1077,7 +1153,7 @@ export function ArduinoUno3D({
               }}
               onPointerOut={() => onHoverPin?.(null)}
             >
-              <boxGeometry args={[2.4, 9.0, 2.4]} />
+              <boxGeometry args={[2.4, 8.8, 2.4]} />
               <meshBasicMaterial transparent opacity={0} depthWrite={false} />
             </mesh>
           </group>

@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { CircuitComponent, CircuitWire } from '@/modules/engineering-lab/types';
+import { resolveMcuLedState } from '@/modules/engineering-lab/studio-3d/models/mcu-led-utils';
 
 interface SchematicSymbolProps {
   component: CircuitComponent;
@@ -9,6 +10,9 @@ interface SchematicSymbolProps {
   isSimulating?: boolean;
   wires?: CircuitWire[];
   wireCurrents?: Record<string, number>;
+  gpioStates?: Record<number | string, { mode: 'INPUT' | 'OUTPUT'; value: 0 | 1; analogVal: number }>;
+  txActive?: boolean;
+  rxActive?: boolean;
   simState?: {
     voltage: number;
     current: number;
@@ -118,6 +122,9 @@ export function SchematicSymbol({
   isSimulating,
   wires,
   wireCurrents,
+  gpioStates,
+  txActive = false,
+  rxActive = false,
   simState: incomingSimState,
   simulationState,
 }: SchematicSymbolProps) {
@@ -1037,16 +1044,25 @@ export function SchematicSymbol({
         );
 
       case 'DISPLAY_LCD1602':
-      case 'LCD_1602':
+      case 'LCD_1602': {
+        const lcdLines = simState?.lcdLines as [string, string] | undefined;
+        const line1 =
+          isSimulating && simState?.on && lcdLines && (lcdLines[0] || lcdLines[1])
+            ? lcdLines[0].trimEnd() || ' '
+            : 'EI HOUSE LAB';
+        const line2 =
+          isSimulating && simState?.on && lcdLines && (lcdLines[0] || lcdLines[1])
+            ? lcdLines[1].trimEnd() || ' '
+            : 'LCD 16x2 (HD44780)';
         return (
           <g>
             <rect x="-48" y="-28" width="96" height="56" rx="3" stroke="#047857" strokeWidth="2" fill="#064E3B" />
-            <rect x="-38" y="-14" width="76" height="24" rx="2" fill="#022C22" stroke="#059669" />
-            <text x="0" y="-2" fill="#34D399" fontSize="8" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
-              EI HOUSE LAB
+            <rect x="-38" y="-14" width="76" height="24" rx="2" fill={isSimulating && simState?.on ? '#04382A' : '#022C22'} stroke="#059669" />
+            <text x="0" y="-2" fill="#34D399" fontSize="7.5" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
+              {line1.slice(0, 16)}
             </text>
-            <text x="0" y="6" fill="#6EE7B7" fontSize="6.5" fontFamily="monospace" textAnchor="middle">
-              LCD 16x2 (HD44780)
+            <text x="0" y="7" fill="#6EE7B7" fontSize="6.5" fontFamily="monospace" textAnchor="middle">
+              {line2.slice(0, 16)}
             </text>
             {/* Full 16 Hardware Pins: Left side (Power & Control: VSS, VDD, V0, RS, RW, E, A, K) */}
             <g fontSize="5.5" fontFamily="monospace" fill="#A7F3D0" fontWeight="bold">
@@ -1072,28 +1088,85 @@ export function SchematicSymbol({
             </g>
           </g>
         );
+      }
 
-      case 'DISPLAY_OLED_SSD1306':
+      case 'DISPLAY_OLED_SSD1306': {
+        const oledFrame = simState?.oledFrame as number[] | undefined;
+        const oledInv = Boolean(simState?.oledInverted);
+        const hasLiveOled = Boolean(isSimulating && simState?.on && oledFrame && oledFrame.length >= 1024);
+        let topZonePath = '';
+        let mainZonePath = '';
+        if (hasLiveOled && oledFrame) {
+          for (let py = 0; py < 64; py++) {
+            const page = Math.floor(py / 8);
+            const bit = 1 << (py & 7);
+            let runStart = -1;
+            let rowStr = '';
+            for (let px = 0; px <= 128; px++) {
+              const rawOn = px < 128 ? (oledFrame[page * 128 + px] & bit) !== 0 : false;
+              const pixOn = px < 128 ? (oledInv ? !rawOn : rawOn) : false;
+              if (pixOn && runStart === -1) {
+                runStart = px;
+              } else if (!pixOn && runStart !== -1) {
+                rowStr += `M${runStart} ${py}h${px - runStart}v1h-${px - runStart}z`;
+                runStart = -1;
+              }
+            }
+            if (rowStr) {
+              if (py < 16 && !oledInv) topZonePath += rowStr;
+              else mainZonePath += rowStr;
+            }
+          }
+        }
         return (
           <g>
-            <rect x="-30" y="-25" width="60" height="50" rx="3" stroke="#1E293B" strokeWidth="2" fill="#0F172A" />
-            <rect x="-24" y="-18" width="48" height="32" rx="1" fill="#020617" stroke="#38BDF8" />
-            <text x="0" y="2" fill="#38BDF8" fontSize="8" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
-              OLED 0.96
-            </text>
+            <rect x="-30" y="-25" width="60" height="50" rx="3" stroke="#1E3A8A" strokeWidth="2" fill="#0B1220" />
+            <g fontSize="5" fontFamily="monospace" fontWeight="bold" fill="#CBD5E1" textAnchor="middle">
+              <text x="-20" y="-17">GND</text>
+              <text x="-7" y="-17">VCC</text>
+              <text x="7" y="-17">SCL</text>
+              <text x="20" y="-17">SDA</text>
+            </g>
+            <rect x="-25" y="-13" width="50" height="34" rx="1.5" fill="#000000" stroke="#22D3EE" strokeWidth="1.4" />
+            {hasLiveOled ? (
+              <svg x="-24" y="-12" width="48" height="32" viewBox="0 0 128 64" preserveAspectRatio="none">
+                {topZonePath && <path d={topZonePath} fill="#FFFFFF" />}
+                {mainZonePath && <path d={mainZonePath} fill="#22D3EE" />}
+              </svg>
+            ) : (
+              <g>
+                <text x="0" y="2" fill="#22D3EE" fontSize="7.5" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
+                  OLED 128x64
+                </text>
+                <text x="0" y="13" fill="#FFFFFF" fontSize="5.5" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
+                  {isSimulating && simState?.on ? 'I2C 0x3C ON' : 'SSD1306'}
+                </text>
+              </g>
+            )}
           </g>
         );
+      }
 
       case 'ACTUATOR_SERVO_SG90':
       case 'SERVO_SG90':
-      case 'SERVO':
+      case 'SERVO': {
+        const servoAngle =
+          isSimulating && simState?.servoAngle !== undefined
+            ? Number(simState.servoAngle)
+            : Number(component.parameters?.currentAngle ?? component.parameters?.angleDeg ?? 90);
         return (
           <g>
             <rect x="-30" y="-22" width="60" height="44" rx="4" stroke="#0284C7" strokeWidth="2" fill="#0284C7" />
             <circle cx="12" cy="-4" r="10" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1.5" />
-            <line x1="12" y1="-18" x2="12" y2="10" stroke="#CBD5E1" strokeWidth="3" strokeLinecap="round" />
-            <text x="-12" y="-2" fill="#FFFFFF" fontSize="7" fontWeight="bold" fontFamily="monospace">
+            <g transform={`rotate(${servoAngle - 90} 12 -4)`}>
+              <line x1="12" y1="-18" x2="12" y2="10" stroke="#CBD5E1" strokeWidth="3.5" strokeLinecap="round" />
+              <circle cx="12" cy="-14" r="1.5" fill="#F59E0B" />
+            </g>
+            <text x="-13" y="-4" fill="#FFFFFF" fontSize="7" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
               SG90
+            </text>
+            <text x="-13" y="4" fill="#FDE68A" fontSize="6" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
+              {Math.round(servoAngle)}°
             </text>
             {/* Pin markings along bottom (y=20): GND, 5V, SIG */}
             <g fontSize="6" fontFamily="monospace" fill="#F8FAFC" fontWeight="bold" textAnchor="middle">
@@ -1103,42 +1176,61 @@ export function SchematicSymbol({
             </g>
           </g>
         );
+      }
 
-      case 'ACTUATOR_DC_MOTOR':
+      case 'ACTUATOR_DC_MOTOR': {
+        const running = Boolean(isSimulating && simState?.on);
+        const rotDeg = Number((simState as { motorAngleDeg?: number } | undefined)?.motorAngleDeg ?? 0);
+        const dir = Number((simState as { motorDirection?: number } | undefined)?.motorDirection ?? 1);
+        const rpmVal = Number((simState as { rpm?: number } | undefined)?.rpm ?? 0);
         return (
           <g>
-            <circle cx="0" cy="0" r="19" stroke={isSimulating && simState?.on ? '#10B981' : strokeColor} strokeWidth="2" fill={fillColor} />
+            <circle cx="0" cy="0" r="19" stroke={running ? '#10B981' : strokeColor} strokeWidth="2" fill={fillColor} />
             <line x1="-25" y1="0" x2="-19" y2="0" stroke={strokeColor} strokeWidth="2" />
             <line x1="19" y1="0" x2="25" y2="0" stroke={strokeColor} strokeWidth="2" />
-            <text x="0" y="3" fill={isSimulating && simState?.on ? '#10B981' : '#38BDF8'} fontSize="13" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
+            <g transform={`rotate(${rotDeg} 0 0)`}>
+              <line x1="0" y1="0" x2="0" y2="-15" stroke={running ? '#F59E0B' : '#334155'} strokeWidth="2" strokeLinecap="round" />
+            </g>
+            <text x="0" y="3" fill={running ? '#10B981' : '#38BDF8'} fontSize="13" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
               M
             </text>
-            <text x="0" y="13" fill="#94A3B8" fontSize="6" fontFamily="monospace" textAnchor="middle">
-              {isSimulating && simState?.on ? 'RUN' : 'DC'}
+            <text x="0" y="13" fill="#94A3B8" fontSize="5.5" fontFamily="monospace" textAnchor="middle">
+              {running ? `${dir < 0 ? 'CCW' : 'CW'} ${rpmVal}` : 'DC'}
             </text>
           </g>
         );
+      }
 
-      case 'ACTUATOR_DC_FAN':
+      case 'ACTUATOR_DC_FAN': {
+        const running = Boolean(isSimulating && simState?.on);
+        const rotDeg = Number((simState as { motorAngleDeg?: number } | undefined)?.motorAngleDeg ?? 0);
         return (
           <g>
             <rect x="-20" y="-20" width="40" height="40" rx="4" stroke={strokeColor} strokeWidth="2" fill={fillColor} />
             <circle cx="0" cy="0" r="14" stroke="#38BDF8" strokeWidth="1.5" fill="none" />
-            <path d="M 0,-11 Q 6,-4 0,0 Q -6,4 0,11 M -11,0 Q -4,-6 0,0 Q 4,6 11,0" stroke={isSimulating && simState?.on ? '#10B981' : '#38BDF8'} strokeWidth="2" fill="none" />
+            <g transform={`rotate(${rotDeg} 0 0)`}>
+              <path d="M 0,-11 Q 6,-4 0,0 Q -6,4 0,11 M -11,0 Q -4,-6 0,0 Q 4,6 11,0" stroke={running ? '#10B981' : '#38BDF8'} strokeWidth="2" fill="none" />
+            </g>
             <line x1="-25" y1="0" x2="-20" y2="0" stroke={strokeColor} strokeWidth="2" />
             <line x1="20" y1="0" x2="25" y2="0" stroke={strokeColor} strokeWidth="2" />
           </g>
         );
+      }
 
-      case 'ACTUATOR_STEPPER_NEMA17':
+      case 'ACTUATOR_STEPPER_NEMA17': {
+        const rotDeg = Number((simState as { motorAngleDeg?: number } | undefined)?.motorAngleDeg ?? 0);
         return (
           <g>
-            <circle cx="0" cy="0" r="22" stroke={strokeColor} strokeWidth="2" fill={fillColor} />
-            <text x="0" y="-2" fill="#38BDF8" fontSize="10" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
+            <circle cx="0" cy="0" r="22" stroke={isSimulating && simState?.on ? '#10B981' : strokeColor} strokeWidth="2" fill={fillColor} />
+            <g transform={`rotate(${rotDeg} 0 0)`}>
+              <line x1="0" y1="0" x2="0" y2="-18" stroke="#F59E0B" strokeWidth="2.5" strokeLinecap="round" />
+              <circle cx="0" cy="-15" r="2" fill="#38BDF8" />
+            </g>
+            <text x="0" y="-1" fill="#38BDF8" fontSize="9" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
               M
             </text>
-            <text x="0" y="9" fill="#F59E0B" fontSize="6.5" fontFamily="monospace" textAnchor="middle">
-              STEP
+            <text x="0" y="10" fill="#F59E0B" fontSize="6" fontFamily="monospace" textAnchor="middle">
+              {isSimulating && simState?.on ? `${rotDeg.toFixed(1)}°` : 'STEP'}
             </text>
             <line x1="-30" y1="-15" x2="-20" y2="-10" stroke={strokeColor} strokeWidth="1.8" />
             <line x1="-30" y1="15" x2="-20" y2="10" stroke={strokeColor} strokeWidth="1.8" />
@@ -1146,6 +1238,7 @@ export function SchematicSymbol({
             <line x1="20" y1="10" x2="30" y2="15" stroke={strokeColor} strokeWidth="1.8" />
           </g>
         );
+      }
 
       case 'DC_SUPPLY_12V':
         return (
@@ -1402,21 +1495,39 @@ export function SchematicSymbol({
         );
       }
 
-      case 'DISPLAY_7SEG':
+      case 'DISPLAY_7SEG': {
+        const segs = simState?.segments as Record<string, number> | undefined;
+        const segStyle = (name: string) => {
+          const bri = segs ? (segs[name] ?? 0) : (simState?.on ? 1 : 0);
+          const lit = bri > 0.05;
+          return {
+            stroke: lit ? '#EF4444' : '#451A1A',
+            opacity: lit ? Math.max(0.45, Math.min(1, 0.35 + bri * 0.65)) : 0.35,
+          };
+        };
+        const dpBri = segs ? (segs.dp ?? 0) : (simState?.on ? 1 : 0);
+        const dpLit = dpBri > 0.05;
         return (
           <g>
             <rect x="-24" y="-30" width="48" height="60" rx="3" stroke={strokeColor} strokeWidth="2" fill="#030712" />
-            {/* 7-Segment segments in faint red */}
-            <line x1="-12" y1="-20" x2="12" y2="-20" stroke="#EF4444" strokeWidth="3" strokeLinecap="round" />
-            <line x1="-14" y1="-18" x2="-14" y2="-4" stroke="#EF4444" strokeWidth="3" strokeLinecap="round" />
-            <line x1="14" y1="-18" x2="14" y2="-4" stroke="#EF4444" strokeWidth="3" strokeLinecap="round" />
-            <line x1="-12" y1="-2" x2="12" y2="-2" stroke="#EF4444" strokeWidth="3" strokeLinecap="round" />
-            <line x1="-14" y1="0" x2="-14" y2="14" stroke="#EF4444" strokeWidth="3" strokeLinecap="round" />
-            <line x1="14" y1="0" x2="14" y2="14" stroke="#EF4444" strokeWidth="3" strokeLinecap="round" />
-            <line x1="-12" y1="16" x2="12" y2="16" stroke="#EF4444" strokeWidth="3" strokeLinecap="round" />
-            <circle cx="18" cy="18" r="2" fill="#EF4444" />
+            {/* Individual 7-Segment segments driven by MNA pin voltages (a..g, dp) */}
+            <line x1="-12" y1="-20" x2="12" y2="-20" strokeWidth="3" strokeLinecap="round" {...segStyle('a')} />
+            <line x1="14" y1="-18" x2="14" y2="-4" strokeWidth="3" strokeLinecap="round" {...segStyle('b')} />
+            <line x1="14" y1="0" x2="14" y2="14" strokeWidth="3" strokeLinecap="round" {...segStyle('c')} />
+            <line x1="-12" y1="16" x2="12" y2="16" strokeWidth="3" strokeLinecap="round" {...segStyle('d')} />
+            <line x1="-14" y1="0" x2="-14" y2="14" strokeWidth="3" strokeLinecap="round" {...segStyle('e')} />
+            <line x1="-14" y1="-18" x2="-14" y2="-4" strokeWidth="3" strokeLinecap="round" {...segStyle('f')} />
+            <line x1="-12" y1="-2" x2="12" y2="-2" strokeWidth="3" strokeLinecap="round" {...segStyle('g')} />
+            <circle
+              cx="18"
+              cy="18"
+              r="2"
+              fill={dpLit ? '#EF4444' : '#451A1A'}
+              opacity={dpLit ? Math.max(0.45, Math.min(1, 0.35 + dpBri * 0.65)) : 0.35}
+            />
           </g>
         );
+      }
 
       case 'REGULATOR_7805':
       case 'REGULATOR_7812':
@@ -1439,8 +1550,20 @@ export function SchematicSymbol({
       case 'ARDUINO_UNO': {
         const isUsbPlugged = component.parameters?.usbPlugged !== false;
         const isDcJackPlugged = Boolean(component.parameters?.dcJackPlugged);
-        const isBoardPowered = (isUsbPlugged || isDcJackPlugged) && (simState?.pwrLed ?? (simState?.on ?? isSimulating));
-        const pin13High = isBoardPowered && isSimulating && simState && (simState.on || simState.voltage > 2.5);
+        const isBoardPowered = Boolean(
+          (isUsbPlugged || isDcJackPlugged || Boolean(isSimulating && simState?.on)) &&
+            !simState?.burned &&
+            (isSimulating ? (simState?.on ?? true) : (isUsbPlugged || isDcJackPlugged))
+        );
+        const unoLeds = resolveMcuLedState({
+          isPowered: isBoardPowered,
+          isSimulating,
+          gpioStates,
+          pinKeys: ['13', 'D13', 13],
+          txActive,
+          rxActive,
+        });
+        const pin13High = unoLeds.userLedOn;
         const leftPins = [
           { label: 'RESET', y: -80, type: 'pwr' },
           { label: '3.3V', y: -70, type: 'pwr' },
@@ -1505,19 +1628,33 @@ export function SchematicSymbol({
               </text>
             </g>
 
-            {/* Functional Status LEDs: PWR (Green) and Builtin L / D13 (Amber) */}
+            {/* Functional Status LEDs: PWR (Green), L/D13 (Amber), TX (Amber), RX (Amber) */}
             {/* 1. PWR (ON) LED */}
-            <circle cx="-14" cy="-44" r="2.8" fill={isBoardPowered ? '#10B981' : '#064E3B'} stroke="#047857" strokeWidth="0.8" />
-            {isBoardPowered && <circle cx="-14" cy="-44" r="6.5" fill="rgba(16,185,129,0.45)" filter="blur(1px)" />}
-            <text x="-14" y="-49" fill={isBoardPowered ? '#A7F3D0' : '#4B5563'} fontSize="4" fontFamily="monospace" fontWeight="bold" textAnchor="middle">
-              PWR
+            <circle cx="-27" cy="-44" r="2.6" fill={unoLeds.pwrLedOn ? '#10B981' : '#064E3B'} stroke="#047857" strokeWidth="0.8" />
+            {unoLeds.pwrLedOn && <circle cx="-27" cy="-44" r="6" fill="rgba(16,185,129,0.45)" filter="blur(1px)" />}
+            <text x="-27" y="-49" fill={unoLeds.pwrLedOn ? '#A7F3D0' : '#4B5563'} fontSize="4" fontFamily="monospace" fontWeight="bold" textAnchor="middle">
+              ON
             </text>
 
             {/* 2. L (D13) LED */}
-            <circle cx="14" cy="-44" r="2.8" fill={pin13High ? '#F59E0B' : '#78350F'} stroke="#B45309" strokeWidth="0.8" />
-            {pin13High && <circle cx="14" cy="-44" r="6.5" fill="rgba(245,158,11,0.45)" filter="blur(1px)" />}
-            <text x="14" y="-49" fill={pin13High ? '#FDE68A' : '#4B5563'} fontSize="4" fontFamily="monospace" fontWeight="bold" textAnchor="middle">
-              L (D13)
+            <circle cx="-9" cy="-44" r="2.6" fill={pin13High ? '#F59E0B' : '#78350F'} stroke="#B45309" strokeWidth="0.8" />
+            {pin13High && <circle cx="-9" cy="-44" r="6" fill="rgba(245,158,11,0.45)" filter="blur(1px)" />}
+            <text x="-9" y="-49" fill={pin13High ? '#FDE68A' : '#4B5563'} fontSize="4" fontFamily="monospace" fontWeight="bold" textAnchor="middle">
+              L
+            </text>
+
+            {/* 3. TX LED */}
+            <circle cx="9" cy="-44" r="2.4" fill={unoLeds.txLedOn ? '#FBBF24' : '#78350F'} stroke="#B45309" strokeWidth="0.8" />
+            {unoLeds.txLedOn && <circle cx="9" cy="-44" r="5.5" fill="rgba(251,191,36,0.5)" filter="blur(1px)" />}
+            <text x="9" y="-49" fill={unoLeds.txLedOn ? '#FDE68A' : '#4B5563'} fontSize="4" fontFamily="monospace" fontWeight="bold" textAnchor="middle">
+              TX
+            </text>
+
+            {/* 4. RX LED */}
+            <circle cx="27" cy="-44" r="2.4" fill={unoLeds.rxLedOn ? '#FBBF24' : '#78350F'} stroke="#B45309" strokeWidth="0.8" />
+            {unoLeds.rxLedOn && <circle cx="27" cy="-44" r="5.5" fill="rgba(251,191,36,0.5)" filter="blur(1px)" />}
+            <text x="27" y="-49" fill={unoLeds.rxLedOn ? '#FDE68A' : '#4B5563'} fontSize="4" fontFamily="monospace" fontWeight="bold" textAnchor="middle">
+              RX
             </text>
 
             {/* Section Divider Labels inside block */}
@@ -2223,17 +2360,24 @@ export function SchematicSymbol({
 
 
 
-      case 'SENSOR_MPU6050':
+      case 'SENSOR_MPU6050': {
+        const ax = Number(component.parameters?.accelX ?? 0).toFixed(1);
+        const ay = Number(component.parameters?.accelY ?? 0).toFixed(1);
+        const az = Number(component.parameters?.accelZ ?? 1).toFixed(1);
         return (
           <g>
-            <rect x="-26" y="-22" width="52" height="44" rx="3" stroke={strokeColor} strokeWidth="2" fill="#0F172A" />
-            <path d="M 0,0 L 12,0 M 0,0 L 0,-12 M 0,0 L -8,8" stroke="#38BDF8" strokeWidth="1.8" />
-            <text x="14" y="2" fill="#38BDF8" fontSize="6" fontFamily="monospace">X</text>
-            <text x="2" y="-13" fill="#38BDF8" fontSize="6" fontFamily="monospace">Y</text>
-            <text x="-12" y="10" fill="#38BDF8" fontSize="6" fontFamily="monospace">Z</text>
-            <text x="0" y="16" fill="#E2E8F0" fontSize="6.5" fontFamily="monospace" textAnchor="middle">MPU6050 6-DOF</text>
+            <rect x="-26" y="-22" width="52" height="44" rx="3" stroke={isSimulating && simState?.on ? '#10B981' : strokeColor} strokeWidth="2" fill="#0F172A" />
+            <path d="M 0,-4 L 12,-4 M 0,-4 L 0,-15 M 0,-4 L -8,4" stroke="#38BDF8" strokeWidth="1.8" />
+            <text x="14" y="-2" fill="#38BDF8" fontSize="6" fontFamily="monospace">X</text>
+            <text x="2" y="-16" fill="#38BDF8" fontSize="6" fontFamily="monospace">Y</text>
+            <text x="-12" y="6" fill="#38BDF8" fontSize="6" fontFamily="monospace">Z</text>
+            <text x="0" y="12" fill="#E2E8F0" fontSize="6" fontFamily="monospace" textAnchor="middle">MPU6050</text>
+            <text x="0" y="19" fill="#38BDF8" fontSize="4.8" fontFamily="monospace" textAnchor="middle">
+              {ax},{ay},{az}g
+            </text>
           </g>
         );
+      }
 
       case 'SENSOR_PROXIMITY_INDUCTIVE':
         return (
@@ -2393,13 +2537,18 @@ export function SchematicSymbol({
     'STM32_NUCLEO',
   ].includes(type) || component.category === 'microcontrollers';
 
-  const compW = component.width ? Math.max(isMcu ? 130 : 60, component.width + 10) : (isMcu ? 130 : 60);
-  const compH = component.height ? Math.max(isMcu ? 180 : 40, component.height + 10) : (isMcu ? 180 : 40);
+  const isOled = type === 'DISPLAY_OLED_SSD1306' || type === 'OLED_DISPLAY' || type.includes('OLED');
+  const compW = component.width ? Math.max(isMcu ? 130 : isOled ? 70 : 60, component.width + 10) : (isMcu ? 130 : isOled ? 70 : 60);
+  const compH = component.height ? Math.max(isMcu ? 180 : isOled ? 60 : 40, component.height + 10) : (isMcu ? 180 : isOled ? 60 : 40);
   const halfW = compW / 2;
   const halfH = compH / 2;
+  const isQuarterTurn = Math.round(((rotation % 180) + 180) % 180) === 90;
+  const uprightHalfH = isQuarterTurn ? halfW : halfH;
+  const frameClearHalfH = isOled ? Math.max(uprightHalfH, isQuarterTurn ? 35 : 30) : uprightHalfH;
+  const uprightCounterTransform = `${mirrored ? 'scaleX(-1) ' : ''}rotate(${-rotation}deg)`;
 
   // Professional EDA standard label clearance: never overlaps component body or terminal pins
-  const labelOffsetY = isMcu ? -(halfH + 12) : -(Math.max(halfH, 18) + 9);
+  const labelOffsetY = isMcu ? -(uprightHalfH + 12) : -(Math.max(frameClearHalfH, 18) + 9);
 
   return (
     <div
@@ -2438,7 +2587,7 @@ export function SchematicSymbol({
       <div
         className="absolute left-1/2 top-1/2 flex items-center justify-center pointer-events-none whitespace-nowrap z-20"
         style={{
-          transform: `translate(-50%, calc(-50% - ${halfH + 12}px)) rotate(${-rotation}deg)`,
+          transform: `${uprightCounterTransform} translate(-50%, calc(-50% - ${frameClearHalfH + 12}px))`,
         }}
       >
         <span className="font-mono text-[11px] font-bold text-emerald-400 tracking-wide drop-shadow-sm leading-tight bg-slate-950/80 px-1.5 py-0.5 rounded border border-slate-800">
@@ -2450,7 +2599,7 @@ export function SchematicSymbol({
       <div
         className="absolute left-1/2 top-1/2 flex items-center justify-center pointer-events-none whitespace-nowrap z-20"
         style={{
-          transform: `translate(-50%, calc(-50% + ${halfH + 14}px)) rotate(${-rotation}deg)`,
+          transform: `${uprightCounterTransform} translate(-50%, calc(-50% + ${frameClearHalfH + 14}px))`,
         }}
       >
         <span className="font-mono text-[10px] text-slate-200 font-semibold bg-slate-950/90 px-1.5 py-0.5 rounded border border-slate-800 shadow-sm leading-tight">
@@ -2458,12 +2607,16 @@ export function SchematicSymbol({
         </span>
       </div>
 
-      {/* Live Electrical Telemetry Badge (Displayed when actively simulating) */}
+      {/* Live Electrical Telemetry Badge (Displayed cleanly outside display frame & below nominal value) */}
       {isSimulating && simState && (
         <div
-          className="absolute left-1/2 top-1/2 flex items-center gap-1 font-mono text-[9px] font-bold text-cyan-300 bg-slate-950/90 px-1.5 py-0.5 rounded border border-cyan-800/60 shadow-lg pointer-events-none whitespace-nowrap z-20"
+          className="absolute left-1/2 top-1/2 flex items-center gap-1 font-mono text-[9px] font-bold text-cyan-300 bg-slate-950/95 px-1.5 py-0.5 rounded border border-cyan-700/70 shadow-lg pointer-events-none whitespace-nowrap z-20"
           style={{
-            transform: `translate(-50%, calc(-50% + ${Math.abs(labelOffsetY)}px)) rotate(${-rotation}deg)`,
+            transform: `${uprightCounterTransform} translate(-50%, calc(-50% + ${
+              isMcu
+                ? Math.abs(labelOffsetY)
+                : frameClearHalfH + (value && value !== '0V' ? 38 : 22)
+            }px))`,
           }}
         >
           <span>{simState.voltage.toFixed(2)}V</span>

@@ -79,7 +79,21 @@ export interface SharedComponent3DProps {
     rLevel?: number;
     gLevel?: number;
     bLevel?: number;
+    servoAngle?: number;
+    servoPulseUs?: number;
+    toneHz?: number;
+    lcdLines?: [string, string];
+    lcdBacklight?: boolean;
+    oledFrame?: number[];
+    oledInverted?: boolean;
+    oledRevision?: number;
+    segments?: Record<string, number>;
+    motorAngleDeg?: number;
+    motorDirection?: 1 | -1 | 0;
   };
+  gpioStates?: Record<number | string, { mode: 'INPUT' | 'OUTPUT'; value: 0 | 1; analogVal: number }>;
+  txActive?: boolean;
+  rxActive?: boolean;
   hoveredPin?: string | null;
   onHoverPin?: (pinName: string | null) => void;
   onPinClick?: (pinName: string, worldPos: THREE.Vector3) => void;
@@ -105,6 +119,9 @@ export function SharedComponent3D({
   isSelected = false,
   isSimulating = false,
   simState,
+  gpioStates,
+  txActive = false,
+  rxActive = false,
   hoveredPin,
   onHoverPin,
   onPinClick,
@@ -239,6 +256,11 @@ export function SharedComponent3D({
           rotation={rotation}
           isSelected={isSelected}
           isPowered={!isBurned}
+          isExternallyPowered={Boolean(isSimulating && simState?.on)}
+          isSimulating={isSimulating}
+          gpioStates={gpioStates}
+          txActive={txActive}
+          rxActive={rxActive}
           isUsbPlugged={parameters.usbPlugged !== false}
           isDcJackPlugged={parameters.dcJackPlugged === true}
           hideExternalCables={suppressCables}
@@ -257,6 +279,10 @@ export function SharedComponent3D({
           rotation={rotation}
           isSelected={isSelected}
           isPowered={!isBurned}
+          isSimulating={isSimulating}
+          gpioStates={gpioStates}
+          txActive={txActive}
+          rxActive={rxActive}
           isUsbPlugged={parameters.usbPlugged !== false}
           isDcJackPlugged={parameters.dcJackPlugged === true}
           hideExternalCables={suppressCables}
@@ -275,6 +301,10 @@ export function SharedComponent3D({
           rotation={rotation}
           isSelected={isSelected}
           isPowered={!isBurned}
+          isSimulating={isSimulating}
+          gpioStates={gpioStates}
+          txActive={txActive}
+          rxActive={rxActive}
           isUsbPlugged={parameters.usbPlugged !== false}
           hideExternalCables={suppressCables}
           isPcbAssemblyMode={isPcbMode}
@@ -292,6 +322,10 @@ export function SharedComponent3D({
           rotation={rotation}
           isSelected={isSelected}
           isPowered={!isBurned}
+          isSimulating={isSimulating}
+          gpioStates={gpioStates}
+          txActive={txActive}
+          rxActive={rxActive}
           isUsbPlugged={parameters.usbPlugged !== false}
           hideExternalCables={suppressCables}
           isPcbAssemblyMode={isPcbMode}
@@ -309,6 +343,10 @@ export function SharedComponent3D({
           rotation={rotation}
           isSelected={isSelected}
           isPowered={!isBurned}
+          isSimulating={isSimulating}
+          gpioStates={gpioStates}
+          txActive={txActive}
+          rxActive={rxActive}
           isUsbPlugged={parameters.usbPlugged !== false}
           hideExternalCables={suppressCables}
           isPcbAssemblyMode={isPcbMode}
@@ -326,6 +364,10 @@ export function SharedComponent3D({
           rotation={rotation}
           isSelected={isSelected}
           isPowered={!isBurned}
+          isSimulating={isSimulating}
+          gpioStates={gpioStates}
+          txActive={txActive}
+          rxActive={rxActive}
           isUsbPlugged={parameters.usbPlugged !== false}
           hideExternalCables={suppressCables}
           isPcbAssemblyMode={isPcbMode}
@@ -343,6 +385,10 @@ export function SharedComponent3D({
           rotation={rotation}
           isSelected={isSelected}
           isPowered={!isBurned}
+          isSimulating={isSimulating}
+          gpioStates={gpioStates}
+          txActive={txActive}
+          rxActive={rxActive}
           isUsbPlugged={parameters.usbPlugged !== false}
           hideExternalCables={suppressCables}
           isPcbAssemblyMode={isPcbMode}
@@ -360,6 +406,10 @@ export function SharedComponent3D({
           rotation={rotation}
           isSelected={isSelected}
           isPowered={!isBurned}
+          isSimulating={isSimulating}
+          gpioStates={gpioStates}
+          txActive={txActive}
+          rxActive={rxActive}
           isUsbPlugged={parameters.usbPlugged !== false}
           hideExternalCables={suppressCables}
           isPcbAssemblyMode={isPcbMode}
@@ -1039,7 +1089,11 @@ export function SharedComponent3D({
           position={position}
           rotation={rotation}
           isSelected={isSelected}
-          angle={Number(parameters.currentAngle ?? 90)}
+          angle={
+            isSimulating && simState?.servoAngle !== undefined
+              ? Number(simState.servoAngle)
+              : Number(parameters.currentAngle ?? parameters.angleDeg ?? 90)
+          }
           hoveredPin={hoveredPin}
           onHoverPin={onHoverPin}
           onPinClick={onPinClick}
@@ -1080,6 +1134,10 @@ export function SharedComponent3D({
             pins={catalogPins}
             isSelected={isSelected}
             isSimulating={displayPowered}
+            segments={simState?.segments}
+            oledFrame={simState?.oledFrame}
+            oledInverted={simState?.oledInverted}
+            oledRevision={simState?.oledRevision}
             hoveredPin={hoveredPin}
             onHoverPin={onHoverPin}
             onPinClick={onPinClick}
@@ -1092,7 +1150,11 @@ export function SharedComponent3D({
           rotation={rotation}
           isSelected={isSelected}
           isPowered={displayPowered}
-          displayText={String(parameters.text || 'EI HOUSE LAB 16x2\nSYSTEM READY OK')}
+          displayText={
+            isSimulating && simState?.lcdLines && (simState.lcdLines[0] || simState.lcdLines[1])
+              ? `${simState.lcdLines[0]}\n${simState.lcdLines[1]}`
+              : String(parameters.text || 'EI HOUSE LAB 16x2\nSYSTEM READY OK')
+          }
           hoveredPin={hoveredPin}
           onHoverPin={onHoverPin}
           onPinClick={onPinClick}

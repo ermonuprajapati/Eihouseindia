@@ -100,9 +100,22 @@ export interface SchematicCanvasProps {
       redBrightness?: number;
       greenBrightness?: number;
       blueBrightness?: number;
+      servoAngle?: number;
+      servoPulseUs?: number;
+      toneHz?: number;
+      lcdLines?: [string, string];
+      lcdBacklight?: boolean;
+      oledFrame?: number[];
+      oledInverted?: boolean;
+      oledRevision?: number;
+      motorAngleDeg?: number;
+      motorDirection?: 1 | -1 | 0;
     }
   >;
   wireCurrents?: Record<string, number>;
+  gpioStates?: Record<number | string, { mode: 'INPUT' | 'OUTPUT'; value: 0 | 1; analogVal: number }>;
+  txActive?: boolean;
+  rxActive?: boolean;
   projectTitle?: string;
   onAddComponent?: (comp: CircuitComponent) => void;
   onBatchUpdatePositions?: (updates: { id: string; x: number; y: number }[]) => void;
@@ -225,6 +238,9 @@ export function SchematicCanvas({
   isSimulating,
   simulationStates,
   wireCurrents,
+  gpioStates,
+  txActive = false,
+  rxActive = false,
   projectTitle = 'EI House India Schematic',
   onBatchUpdatePositions,
   onBeforeDragMove,
@@ -2165,6 +2181,9 @@ export function SchematicCanvas({
                 wires={wires}
                 wireCurrents={wireCurrents}
                 simState={state}
+                gpioStates={gpioStates}
+                txActive={txActive}
+                rxActive={rxActive}
               />
 
               {/* Exact Terminal Pin Interactive Circles */}

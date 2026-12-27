@@ -39,6 +39,237 @@ interface FirmwareEditorProps {
   onRequireAuth?: (actionLabel?: string) => void;
 }
 
+const VERIFIED_FIRMWARE_EXAMPLES: Array<{ id: string; label: string; code: string }> = [
+  {
+    id: 'blink',
+    label: 'Blink Built-in LED (D13 / LED_BUILTIN)',
+    code: `// Blink Onboard LED (Code-Driven)
+void setup() {
+  pinMode(LED_BUILTIN, OUTPUT);
+  Serial.begin(9600);
+  Serial.println("Blink Firmware Ready");
+}
+
+void loop() {
+  digitalWrite(LED_BUILTIN, HIGH);
+  Serial.println("LED: ON");
+  delay(500);
+  digitalWrite(LED_BUILTIN, LOW);
+  Serial.println("LED: OFF");
+  delay(500);
+}`,
+  },
+  {
+    id: 'servo-sweep',
+    label: 'SG90 Servo Sweep (Pin 9)',
+    code: `#include <Servo.h>
+
+Servo myservo;
+int pos = 0;
+
+void setup() {
+  myservo.attach(9);
+  Serial.begin(9600);
+  Serial.println("SG90 Servo Sweep Initialized on Pin 9");
+}
+
+void loop() {
+  for (pos = 0; pos <= 180; pos += 5) {
+    myservo.write(pos);
+    Serial.print("Angle:");
+    Serial.println(pos);
+    delay(30);
+  }
+  for (pos = 180; pos >= 0; pos -= 5) {
+    myservo.write(pos);
+    Serial.print("Angle:");
+    Serial.println(pos);
+    delay(30);
+  }
+}`,
+  },
+  {
+    id: 'ultrasonic',
+    label: 'HC-SR04 Ultrasonic Distance (TRIG=9, ECHO=10)',
+    code: `const int trigPin = 9;
+const int echoPin = 10;
+
+void setup() {
+  pinMode(trigPin, OUTPUT);
+  pinMode(echoPin, INPUT);
+  Serial.begin(9600);
+  Serial.println("HC-SR04 Distance Monitor Ready");
+}
+
+void loop() {
+  digitalWrite(trigPin, LOW);
+  delayMicroseconds(2);
+  digitalWrite(trigPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trigPin, LOW);
+
+  long duration = pulseIn(echoPin, HIGH);
+  float distanceCm = duration * 0.034 / 2;
+  Serial.print("Distance_cm:");
+  Serial.println(distanceCm);
+  delay(250);
+}`,
+  },
+  {
+    id: 'serial-rx-tx',
+    label: 'Serial UART RX/TX Interactive Command',
+    code: `// Type 1 (ON), 0 (OFF), or angle 0..180 in Serial Monitor
+#include <Servo.h>
+Servo myservo;
+
+void setup() {
+  pinMode(LED_BUILTIN, OUTPUT);
+  myservo.attach(9);
+  Serial.begin(9600);
+  Serial.println("Send '1', '0', or servo angle (0-180)");
+}
+
+void loop() {
+  if (Serial.available() > 0) {
+    String cmd = Serial.readStringUntil('\\n');
+    cmd.trim();
+    if (cmd == "1") {
+      digitalWrite(LED_BUILTIN, HIGH);
+      Serial.println("TX: Built-in LED HIGH");
+    } else if (cmd == "0") {
+      digitalWrite(LED_BUILTIN, LOW);
+      Serial.println("TX: Built-in LED LOW");
+    } else {
+      int ang = constrain(cmd.toInt(), 0, 180);
+      myservo.write(ang);
+      Serial.print("Servo moved to: ");
+      Serial.println(ang);
+    }
+  }
+  delay(50);
+}`,
+  },
+  {
+    id: 'lm35-plotter',
+    label: 'LM35 Temperature + Serial Plotter (A0)',
+    code: `// Wire LM35 VCC->5V, GND->GND, VOUT->A0
+void setup() {
+  Serial.begin(9600);
+  Serial.println("LM35 Temperature Telemetry Ready");
+}
+
+void loop() {
+  int raw = analogRead(A0);
+  float tempC = (raw * 5.0 / 1023.0) * 100.0;
+  Serial.print("Temp_C:");
+  Serial.println(tempC);
+  delay(200);
+}`,
+  },
+  {
+    id: 'lcd1602',
+    label: 'LCD 16x2 Alphanumeric Display',
+    code: `#include <LiquidCrystal.h>
+
+LiquidCrystal lcd(12, 11, 5, 4, 3, 2);
+int counter = 0;
+
+void setup() {
+  lcd.begin(16, 2);
+  Serial.begin(9600);
+  lcd.setCursor(0, 0);
+  lcd.print("EI HOUSE LAB");
+}
+
+void loop() {
+  lcd.setCursor(0, 1);
+  lcd.print("Count: ");
+  lcd.print(counter++);
+  Serial.print("Count:");
+  Serial.println(counter);
+  delay(500);
+}`,
+  },
+  {
+    id: 'oled-ssd1306',
+    label: 'OLED SSD1306 128x64 Graphics (I2C 0x3C)',
+    code: `#include <Wire.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
+
+Adafruit_SSD1306 display(128, 64, &Wire, -1);
+int tick = 0;
+
+void setup() {
+  Serial.begin(9600);
+  display.begin(SSD1306_SWITCHCAPVCC, 0x3C);
+}
+
+void loop() {
+  display.clearDisplay();
+  display.setTextSize(1);
+  display.setTextColor(WHITE);
+  display.setCursor(0, 0);
+  display.println("EI HOUSE LAB");
+  display.drawRect(0, 18, 128, 44, WHITE);
+  display.setCursor(8, 28);
+  display.print("Frame: ");
+  display.println(tick++);
+  display.display();
+  delay(250);
+}`,
+  },
+  {
+    id: 'mpu6050-imu',
+    label: 'MPU-6050 6-DoF IMU (Wire I2C 0x68)',
+    code: `#include <Wire.h>
+#include <Adafruit_MPU6050.h>
+
+Adafruit_MPU6050 mpu;
+sensors_event_t a, g, temp;
+
+void setup() {
+  Serial.begin(9600);
+  Wire.begin();
+  if (!mpu.begin()) {
+    Serial.println("MPU6050 NOT FOUND on I2C 0x68");
+  } else {
+    Serial.println("MPU6050 Online (I2C 0x68)");
+  }
+}
+
+void loop() {
+  if (mpu.getEvent(&a, &g, &temp)) {
+    Serial.print("ax:");
+    Serial.print(a.acceleration.x);
+    Serial.print(",az:");
+    Serial.println(a.acceleration.z);
+  }
+  delay(200);
+}`,
+  },
+  {
+    id: 'stepper-4pin',
+    label: 'NEMA-17 Bipolar Stepper (Pins 4,5,6,7)',
+    code: `// Wire Stepper A+->D4, A-->D5, B+->D6, B-->D7
+void setup() {
+  for (int p = 4; p <= 7; p++) pinMode(p, OUTPUT);
+  Serial.begin(9600);
+  Serial.println("Stepper Driver Sequence Ready");
+}
+
+void loop() {
+  for (int s = 0; s < 4; s++) {
+    digitalWrite(4, s == 0 ? HIGH : LOW);
+    digitalWrite(5, s == 2 ? HIGH : LOW);
+    digitalWrite(6, s == 1 ? HIGH : LOW);
+    digitalWrite(7, s == 3 ? HIGH : LOW);
+    delay(40);
+  }
+}`,
+  },
+];
+
 export function FirmwareEditor({
   firmware,
   onUpdateFirmware,
@@ -516,8 +747,39 @@ export function FirmwareEditor({
             </button>
           </div>
 
-          <div className="text-[11px] font-mono text-slate-500 pr-2">
-            Compiler: <span className="text-slate-400">{currentBoard.supportedCompiler.split(' ')[0]}</span>
+          <div className="flex items-center gap-3 text-[11px] font-mono text-slate-500 pr-2 shrink-0">
+            <select
+              aria-label="Load verified firmware example"
+              value=""
+              onChange={(e) => {
+                const ex = VERIFIED_FIRMWARE_EXAMPLES.find((item) => item.id === e.target.value);
+                if (!ex) return;
+                if (!isAuthenticated) {
+                  onRequireAuth?.('load verified example sketch');
+                  return;
+                }
+                const updatedFiles = projectFiles.map((f) =>
+                  f.name === activeFileName ? { ...f, content: ex.code } : f
+                );
+                onUpdateFirmware({
+                  ...firmware,
+                  code: activeFileName.endsWith('.ino') ? ex.code : ex.code,
+                  projectFiles: updatedFiles,
+                });
+                toast.success(`Loaded example: ${ex.label}`);
+              }}
+              className="bg-slate-950 border border-slate-800 text-[11px] text-sky-400 px-2 py-0.5 rounded focus:outline-none focus:border-sky-500"
+            >
+              <option value="">Examples...</option>
+              {VERIFIED_FIRMWARE_EXAMPLES.map((ex) => (
+                <option key={ex.id} value={ex.id}>
+                  {ex.label}
+                </option>
+              ))}
+            </select>
+            <span>
+              Compiler: <span className="text-slate-400">{currentBoard.supportedCompiler.split(' ')[0]}</span>
+            </span>
           </div>
         </div>
 

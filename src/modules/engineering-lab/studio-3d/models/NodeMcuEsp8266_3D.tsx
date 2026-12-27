@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState, useEffect } from 'react';
 import * as THREE from 'three';
+import { McuGpioMap, resolveMcuLedState } from './mcu-led-utils';
 
 export interface NodeMcuEsp8266_3DProps {
   position?: [number, number, number];
@@ -10,6 +11,10 @@ export interface NodeMcuEsp8266_3DProps {
   isUsbPlugged?: boolean;
   onToggleUsb?: () => void;
   isPowered?: boolean;
+  isSimulating?: boolean;
+  gpioStates?: McuGpioMap;
+  txActive?: boolean;
+  rxActive?: boolean;
   onPinClick?: (pinName: string, worldPos: THREE.Vector3) => void;
   hoveredPin?: string | null;
   onHoverPin?: (pinName: string | null) => void;
@@ -67,6 +72,10 @@ export function NodeMcuEsp8266_3D({
   isUsbPlugged = true,
   onToggleUsb,
   isPowered = true,
+  isSimulating = false,
+  gpioStates,
+  txActive = false,
+  rxActive = false,
   onPinClick,
   hoveredPin,
   onHoverPin,
@@ -119,6 +128,15 @@ export function NodeMcuEsp8266_3D({
         color: '#38BDF8',
         emissive: new THREE.Color('#38BDF8'),
         emissiveIntensity: 2.2,
+      }),
+      ledRedActive: new THREE.MeshStandardMaterial({
+        color: '#EF4444',
+        emissive: new THREE.Color('#EF4444'),
+        emissiveIntensity: 2.2,
+      }),
+      ledRedInactive: new THREE.MeshStandardMaterial({
+        color: '#7F1D1D',
+        roughness: 0.8,
       }),
       ledInactive: new THREE.MeshStandardMaterial({
         color: '#1E3A8A',
@@ -181,6 +199,15 @@ export function NodeMcuEsp8266_3D({
   }, [materials, silkscreenTexture]);
 
   const activePowered = !suppressExternalCables && isPowered && isUsbPlugged;
+  const ledState = resolveMcuLedState({
+    isPowered: activePowered,
+    isSimulating,
+    gpioStates,
+    pinKeys: ['2', 'D4', 'GPIO2', 2],
+    activeLow: true,
+    txActive,
+    rxActive,
+  });
 
   return (
     <group position={position} rotation={rotation}>
@@ -306,12 +333,20 @@ export function NodeMcuEsp8266_3D({
         </group>
       ))}
 
-      {/* Onboard User Blue LED on ESP-12E Module */}
-      <mesh position={[12, 3.2, 5]} material={activePowered ? materials.ledBlueActive : materials.ledInactive}>
+      {/* Red Power Indicator LED */}
+      <mesh position={[-12, 2.0, 5.5]} material={ledState.pwrLedOn ? materials.ledRedActive : materials.ledRedInactive}>
+        <boxGeometry args={[1.2, 0.5, 0.8]} />
+      </mesh>
+      {ledState.pwrLedOn && (
+        <pointLight position={[-12, 2.8, 5.5]} color="#EF4444" intensity={1.4} distance={16} />
+      )}
+
+      {/* Onboard User Blue LED on ESP-12E Module (GPIO2 / D4, Active-Low) */}
+      <mesh position={[12, 3.2, 5]} material={ledState.userLedOn ? materials.ledBlueActive : materials.ledInactive}>
         <boxGeometry args={[1.2, 0.6, 0.8]} />
       </mesh>
-      {activePowered && (
-        <pointLight position={[12, 4.0, 5]} color="#38BDF8" intensity={1.5} distance={20} />
+      {ledState.userLedOn && (
+        <pointLight position={[12, 4.0, 5]} color="#38BDF8" intensity={1.5 * ledState.userLedBrightness} distance={20} />
       )}
 
       {/* 30 Male Header Pins extending down for Breadboard insertion */}

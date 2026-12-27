@@ -16,6 +16,10 @@ export interface DisplayOpto3DProps {
   pins?: Array<{ id: string; name?: string; label?: string }>;
   isSelected?: boolean;
   isSimulating?: boolean;
+  segments?: Record<string, number>;
+  oledFrame?: number[];
+  oledInverted?: boolean;
+  oledRevision?: number;
   hoveredPin?: string | null;
   onHoverPin?: (pinName: string | null) => void;
   onPinClick?: (pinName: string, worldPos: THREE.Vector3) => void;
@@ -32,6 +36,10 @@ export function DisplayOpto3D({
   pins,
   isSelected = false,
   isSimulating = false,
+  segments,
+  oledFrame,
+  oledInverted = false,
+  oledRevision = 0,
   hoveredPin,
   onHoverPin,
   onPinClick,
@@ -80,23 +88,24 @@ export function DisplayOpto3D({
     if (variant === '7seg') {
       ctx.fillStyle = '#1E293B';
       ctx.fillRect(0, 0, 512, 512);
-      const digitColor = isSimulating ? '#EF4444' : '#7F1D1D';
-      const drawSeg = (x: number, y: number, w: number, h: number) => {
-        ctx.fillStyle = digitColor;
+      const drawSeg = (id: string, x: number, y: number, w: number, h: number) => {
+        const bri = segments ? (segments[id] ?? 0) : (isSimulating ? 1 : 0);
+        ctx.fillStyle = bri > 0.05 ? '#EF4444' : '#3F1D1D';
         ctx.beginPath();
         ctx.roundRect(x, y, w, h, 8);
         ctx.fill();
       };
-      drawSeg(140, 48, 200, 38);
-      drawSeg(346, 92, 38, 148);
-      drawSeg(346, 272, 38, 148);
-      drawSeg(140, 424, 200, 38);
-      drawSeg(96, 272, 38, 148);
-      drawSeg(96, 92, 38, 148);
-      drawSeg(140, 236, 200, 38);
+      drawSeg('a', 140, 48, 200, 38);
+      drawSeg('b', 346, 92, 38, 148);
+      drawSeg('c', 346, 272, 38, 148);
+      drawSeg('d', 140, 424, 200, 38);
+      drawSeg('e', 96, 272, 38, 148);
+      drawSeg('f', 96, 92, 38, 148);
+      drawSeg('g', 140, 236, 200, 38);
+      const dpBri = segments ? (segments.dp ?? 0) : (isSimulating ? 1 : 0);
       ctx.beginPath();
       ctx.arc(432, 444, 24, 0, Math.PI * 2);
-      ctx.fillStyle = digitColor;
+      ctx.fillStyle = dpBri > 0.05 ? '#EF4444' : '#3F1D1D';
       ctx.fill();
     } else if (variant === '7seg_4') {
       ctx.fillStyle = '#0F172A';
@@ -128,16 +137,48 @@ export function DisplayOpto3D({
           ctx.fill();
         }
       }
+    } else if (variant === 'oled') {
+      if (!isSimulating) {
+        // Strictly unpowered / unwired OLED panel stays pure dark blank glass
+        ctx.fillStyle = '#03060B';
+        ctx.fillRect(0, 0, 512, 512);
+      } else if (oledFrame && oledFrame.length >= 1024) {
+        // Real 128x64 monochrome GDDRAM pixel rendering (8 pages x 128 cols, 4x8 texels per pixel)
+        const bg = oledInverted ? '#22D3EE' : '#000000';
+        const fg = oledInverted ? '#000000' : '#22D3EE';
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, 512, 512);
+        for (let py = 0; py < 64; py++) {
+          const page = Math.floor(py / 8);
+          const bitMask = 1 << (py & 7);
+          const topColor = py < 16 && !oledInverted ? '#FACC15' : fg; // Dual-zone yellow/cyan SSD1306
+          ctx.fillStyle = topColor;
+          for (let px = 0; px < 128; px++) {
+            if ((oledFrame[page * 128 + px] & bitMask) !== 0) {
+              ctx.fillRect(px * 4, py * 8, 4, 8);
+            }
+          }
+        }
+      } else {
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, 512, 512);
+        ctx.fillStyle = '#22D3EE';
+        ctx.font = 'bold 44px monospace';
+        ctx.fillText('OLED 128x64', 36, 96, 440);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 30px monospace';
+        ctx.fillText('I2C 0x3C READY', 36, 178, 440);
+      }
     } else {
       ctx.fillStyle = s.includes('EPAPER') ? '#F1F5F9' : '#020617';
       ctx.fillRect(0, 0, 512, 512);
-      ctx.fillStyle = s.includes('EPAPER') ? '#0F172A' : variant === 'oled' ? '#38BDF8' : '#34D399';
+      ctx.fillStyle = s.includes('EPAPER') ? '#0F172A' : '#34D399';
       ctx.font = 'bold 42px monospace';
-      ctx.fillText(s.includes('EPAPER') ? 'ePAPER DISP' : variant === 'oled' ? 'OLED 128x64' : 'TFT 240x320', 36, 96, 440);
+      ctx.fillText(s.includes('EPAPER') ? 'ePAPER DISP' : 'TFT 240x320', 36, 96, 440);
       ctx.fillStyle = s.includes('EPAPER') ? '#334155' : '#F8FAFC';
       ctx.font = 'bold 34px monospace';
       ctx.fillText(mark.slice(0, 14), 36, 178, 440);
-      ctx.strokeStyle = variant === 'oled' ? '#38BDF8' : '#F59E0B';
+      ctx.strokeStyle = '#F59E0B';
       ctx.lineWidth = 6;
       ctx.beginPath();
       for (let x = 36; x <= 470; x += 12) {
@@ -152,7 +193,7 @@ export function DisplayOpto3D({
     tex.anisotropy = 4;
     tex.needsUpdate = true;
     return tex;
-  }, [variant, isSimulating, mark, s]);
+  }, [variant, isSimulating, mark, s, segments, oledFrame, oledInverted, oledRevision]);
 
   const mats = useMemo(() => {
     return {
@@ -163,11 +204,21 @@ export function DisplayOpto3D({
       faceMat: new THREE.MeshStandardMaterial({
         map: faceTex || undefined,
         color: '#FFFFFF',
-        roughness: 0.25,
+        roughness: 0.22,
+        emissive: variant === 'oled' && isSimulating ? '#FFFFFF' : '#000000',
+        emissiveMap: variant === 'oled' && isSimulating ? faceTex || undefined : undefined,
+        emissiveIntensity: variant === 'oled' && isSimulating ? 0.8 : 0,
+        polygonOffset: true,
+        polygonOffsetFactor: -2,
+        polygonOffsetUnits: -2,
+      }),
+      bezelGlass: new THREE.MeshStandardMaterial({
+        color: '#020617',
+        roughness: 0.18,
       }),
       ribbon: new THREE.MeshStandardMaterial({ color: '#D97706', roughness: 0.4 }),
     };
-  }, [isSelected, variant, faceTex]);
+  }, [isSelected, variant, faceTex, isSimulating]);
 
   useEffect(() => {
     return () => {
@@ -200,12 +251,22 @@ export function DisplayOpto3D({
       <mesh position={[0, dims.H / 2 + 0.5, 0]} material={mats.caseMat} castShadow>
         <boxGeometry args={[dims.W, dims.H, dims.D]} />
       </mesh>
-      <mesh position={[0, dims.H + 0.52, 0]} rotation={[-Math.PI / 2, 0, 0]} material={mats.faceMat}>
-        <planeGeometry args={[dims.W * 0.9, dims.D * 0.82]} />
+      {variant === 'oled' && (
+        <mesh position={[0, dims.H + 0.57, 0]} material={mats.bezelGlass}>
+          <boxGeometry args={[dims.W * 0.94, 0.1, dims.D * 0.86]} />
+        </mesh>
+      )}
+      <mesh
+        position={[0, variant === 'oled' ? dims.H + 0.68 : dims.H + 0.54, 0]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        material={mats.faceMat}
+        renderOrder={2}
+      >
+        <planeGeometry args={[dims.W * 0.88, dims.D * 0.8]} />
       </mesh>
       {variant === 'oled' && (
-        <mesh position={[0, dims.H + 0.51, dims.D * 0.42]} material={mats.ribbon}>
-          <boxGeometry args={[10.0, 0.2, 4.0]} />
+        <mesh position={[0, dims.H + 0.44, dims.D * 0.45]} material={mats.ribbon}>
+          <boxGeometry args={[10.0, 0.1, 2.8]} />
         </mesh>
       )}
       </group>

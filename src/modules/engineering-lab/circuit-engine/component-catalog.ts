@@ -2562,7 +2562,7 @@ export const COMPONENT_CATALOG: ComponentTemplate[] = [
       { id: 'TX', name: 'TX (GPIO1)', x: 50, y: 45, pinType: 'bidirectional' },
     ],
     footprint: 'Module:NodeMCU_ESP8266',
-    model3d: 'esp32_wroom_32',
+    model3d: 'esp8266_nodemcu',
     width: 110,
     height: 150,
     symbolSvg: 'mcu_board',

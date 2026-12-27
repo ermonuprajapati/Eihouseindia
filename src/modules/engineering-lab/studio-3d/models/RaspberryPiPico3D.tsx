@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState, useEffect } from 'react';
 import * as THREE from 'three';
+import { McuGpioMap, resolveMcuLedState } from './mcu-led-utils';
 
 export interface RaspberryPiPico3DProps {
   position?: [number, number, number];
@@ -10,6 +11,10 @@ export interface RaspberryPiPico3DProps {
   isUsbPlugged?: boolean;
   onToggleUsb?: () => void;
   isPowered?: boolean;
+  isSimulating?: boolean;
+  gpioStates?: McuGpioMap;
+  txActive?: boolean;
+  rxActive?: boolean;
   onPinClick?: (pinName: string, worldPos: THREE.Vector3) => void;
   hoveredPin?: string | null;
   onHoverPin?: (pinName: string | null) => void;
@@ -71,6 +76,10 @@ export function RaspberryPiPico3D({
   isUsbPlugged = true,
   onToggleUsb,
   isPowered = true,
+  isSimulating = false,
+  gpioStates,
+  txActive = false,
+  rxActive = false,
   onPinClick,
   hoveredPin,
   onHoverPin,
@@ -184,6 +193,14 @@ export function RaspberryPiPico3D({
   }, [silkscreenTexture]);
 
   const activePowered = !suppressExternalCables && isPowered && isUsbPlugged;
+  const ledState = resolveMcuLedState({
+    isPowered: activePowered,
+    isSimulating,
+    gpioStates,
+    pinKeys: ['GP25', '25', 'D25', 25],
+    txActive,
+    rxActive,
+  });
 
   return (
     <group position={position} rotation={rotation}>
@@ -334,12 +351,12 @@ export function RaspberryPiPico3D({
         <meshStandardMaterial color="#FFFFFF" />
       </mesh>
 
-      {/* Onboard User LED (GP25) */}
-      <mesh position={[-5, 1.7, -21]} material={activePowered ? materials.ledOnActive : materials.ledOnInactive}>
+      {/* Onboard User LED (GP25) — driven strictly by GP25 firmware state */}
+      <mesh position={[-5, 1.7, -21]} material={ledState.userLedOn ? materials.ledOnActive : materials.ledOnInactive}>
         <boxGeometry args={[1.2, 0.5, 0.8]} />
       </mesh>
-      {activePowered && (
-        <pointLight position={[-5, 2.5, -21]} color="#22C55E" intensity={1.8} distance={25} />
+      {ledState.userLedOn && (
+        <pointLight position={[-5, 2.5, -21]} color="#22C55E" intensity={1.8 * ledState.userLedBrightness} distance={25} />
       )}
 
       {/* Header Receptacles with Recessed Sockets & Cyan Hover (2 x 20 pins) */}

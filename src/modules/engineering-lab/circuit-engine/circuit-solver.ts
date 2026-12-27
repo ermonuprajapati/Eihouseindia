@@ -1,4 +1,48 @@
 import { CircuitComponent, CircuitWire, SimulationWaveformPoint, VirtualInstrumentState } from '../types';
+import {
+  evaluateConnectorComponent,
+  evaluateCrystalResonator,
+  evaluateElectromechanicalMotor,
+  evaluateHoldingOrHapticActuator,
+  evaluateMixedOrDigitalIc,
+  evaluateOpticalEncoder,
+  evaluateOpticalSensor,
+  evaluateOpticalTransceiver,
+  evaluatePeltierModule,
+  evaluateRfAntenna,
+  evaluateTaxonomyDisplay,
+  evaluateTaxonomyProgrammableCore,
+  evaluateTaxonomySensor,
+  evaluateThermalHeatsink,
+  evaluateTouchPanel,
+  evaluateTransistorArray,
+  evaluateVoltageRegulator,
+  evaluateWifiEsp01,
+  findComponentPinNet,
+  isConnectorOrTerminalBlock,
+  isMechanicalMetadataEntry,
+  isMixedOrDigitalIcType,
+  isTaxonomyBehavioralSensor,
+  isTaxonomyDisplay,
+  isTaxonomyMotorOrDrive,
+  isTaxonomyProgrammableCore,
+  isTaxonomyProtectionDevice,
+  isVoltageRegulator,
+  parseNumericParam,
+  resolveConnectorContinuityPairs,
+  resolveDcPowerSourceParams,
+  resolveDiodeParams,
+  resolveDynamicRelayTopology,
+  resolveElectromechanicalMotorConfig,
+  resolveKeypadActivePairs,
+  resolveMotorBrakeInterlock,
+  resolvePotentiometerWiperAlpha,
+  resolveSevenSegmentTopology,
+  resolveSolverFamily,
+  resolveSwitchThrowPairs,
+  resolveTransformerTurnsRatio,
+  SevenSegName,
+} from './taxonomy-solver-dispatch';
 
 export interface SolverStepResult {
   nodeVoltages: Record<string, number>;
@@ -16,6 +60,113 @@ export interface SolverStepResult {
     digitalOut?: number;
     pwrLed?: boolean;
     rpm?: number;
+    servoAngle?: number;
+    servoPulseUs?: number;
+    toneHz?: number;
+    lcdLines?: [string, string];
+    lcdBacklight?: boolean;
+    oledFrame?: number[];
+    oledInverted?: boolean;
+    oledRevision?: number;
+    segments?: Record<string, number>;
+    motorAngleDeg?: number;
+    motorDirection?: 1 | -1 | 0;
+    brakeReleased?: boolean;
+    displayState?: {
+      active: boolean;
+      powered: boolean;
+      busProtocol: 'SPI' | 'I2C' | 'PARALLEL' | 'BACKLIGHT_ONLY' | 'NONE';
+      busConnected: boolean;
+      chipSelected: boolean;
+      framebufferPowered: boolean;
+      backlightOn: boolean;
+      framebufferPowerMw: number;
+      backlightPowerMw: number;
+      inReset?: boolean;
+    };
+    icState?: {
+      family: 'LOGIC' | 'ADC' | 'DAC' | 'MEMORY' | 'INTERFACE' | 'RF' | 'PMIC' | 'DISPLAY_DRIVER' | 'AMPLIFIER' | 'ASIC';
+      mode: string;
+      enabled: boolean;
+      chipSelected?: boolean;
+      outputEnabled?: boolean;
+      writeEnabled?: boolean;
+      addressDataReady?: boolean;
+      biasVoltageV?: number;
+    };
+    opticalState?: {
+      txActive: boolean;
+      rxReady: boolean;
+      los: boolean;
+      wavelengthNm?: number;
+    };
+    regulatorState?: {
+      mode: 'BUCK' | 'BOOST' | 'LINEAR' | 'DISABLED' | 'UVLO' | 'OVLO';
+      inRegulation: boolean;
+      targetVoltageV: number;
+      loadCurrentA: number;
+      efficiencyPercent: number;
+    };
+    encoderState?: {
+      a: 0 | 1;
+      b: 0 | 1;
+      z: 0 | 1;
+      angleDeg: number;
+      ppr: number;
+    };
+    actuatorState?: {
+      kind: 'ELECTROMAGNET' | 'HAPTIC';
+      holdingForceN?: number;
+      vibrationAmplitude?: number;
+    };
+    coreState?: {
+      family: string;
+      executionModel: 'behavioral_power_reset_clock';
+      isPowered: boolean;
+      inReset: boolean;
+      enabled: boolean;
+      clockReady: boolean;
+      clockMhz: number;
+      activeMa: number;
+    };
+    peltierState?: {
+      powerW: number;
+      deltaTC: number;
+      polarity: 'FORWARD' | 'REVERSE';
+    };
+    connectorState?: {
+      kind: 'PAIR_BRIDGE' | 'TERMINAL_BLOCK' | 'MULTI_PIN_INTERFACE' | 'BARREL_JACK';
+      activePins: number;
+      bridgedPairs: number;
+      contactResistanceOhm: number;
+      maxCurrentA: number;
+      currentRatingA: number;
+      overcurrent: boolean;
+      voltageRatingV: number;
+      overvoltage: boolean;
+    };
+    touchState?: {
+      powered: boolean;
+      x: number;
+      y: number;
+      pressed: boolean;
+      protocol: 'RESISTIVE' | 'I2C_PCAP' | 'SPI_PCAP' | 'USB_TOUCH';
+      busConnected: boolean;
+    };
+    passiveMetaState?: {
+      kind: 'HEATSINK' | 'ANTENNA' | 'CRYSTAL' | 'MECHANICAL_SPEC';
+      isMechanicalOnly: boolean;
+      thermalResistanceCw?: number;
+      powerDissipatedW?: number;
+      tempRiseC?: number;
+      sinkTempC?: number;
+      impedanceOhm?: number;
+      vswr?: number;
+      returnLossDb?: number;
+      gainDbi?: number;
+      rfFeedConnected?: boolean;
+      frequencyHz?: number;
+    };
     channels?: { r: number; g: number; b: number };
     onRed?: boolean;
     onGreen?: boolean;
@@ -175,6 +326,8 @@ export class CircuitSolver {
   private thyristorCurrents: Map<string, number> = new Map();
   private timer555State: Map<string, { flipFlop: boolean; outV: number }> = new Map();
   private digitalIcStates: Map<string, { lastClk: boolean; lastClk2: boolean; shiftReg: number; latchReg: number; counter: number; q1: boolean; q2: boolean }> = new Map();
+  private servoAngles: Map<string, number> = new Map();
+  private motorKinematics: Map<string, { angleDeg: number; lastElecDeg?: number; omegaRadS?: number; bemfV?: number }> = new Map();
   private waveformHistory: Map<string, SimulationWaveformPoint[]> = new Map();
   private lastNetSig: string = '';
   private currentTime: number = 0;
@@ -197,6 +350,8 @@ export class CircuitSolver {
     this.thyristorCurrents.clear();
     this.timer555State.clear();
     this.digitalIcStates.clear();
+    this.servoAngles.clear();
+    this.motorKinematics.clear();
     this.waveformHistory.clear();
     this.burnedComponents.clear();
     this.burnFaultReasons.clear();
@@ -845,8 +1000,13 @@ export class CircuitSolver {
     dt: number = 0.0001,
     timeScale: number = 1.0,
     instruments?: VirtualInstrumentState,
-    gpioStates?: Record<string | number, { mode: 'INPUT' | 'OUTPUT'; value: 0 | 1; analogVal: number }>,
-    options?: { skipWireCurrents?: boolean; skipWaveformObj?: boolean }
+    gpioStates?: Record<string | number, { mode: 'INPUT' | 'OUTPUT'; value: 0 | 1; analogVal: number; servoAngle?: number; servoPulseUs?: number; toneHz?: number }>,
+    options?: {
+      skipWireCurrents?: boolean;
+      skipWaveformObj?: boolean;
+      mcuLcdState?: { lines: [string, string]; backlight: boolean };
+      mcuOledState?: { frame: number[]; inverted: boolean; revision: number };
+    }
   ): SolverStepResult {
     this.currentTime = Math.round((this.currentTime + dt * timeScale) * 1e9) / 1e9;
     this.buildNets(components, wires);
@@ -863,6 +1023,10 @@ export class CircuitSolver {
     // 1. Process Independent Fixed DC & AC Voltage Sources & MCU Output Pins
     const dcSources: Array<{ comp: CircuitComponent; pNet: string; nNet: string; vVal: number }> = [];
     const mcuPwmNetMap = new Map<string, { duty: number; logicV: number }>();
+    const netGpioStateMap = new Map<
+      string,
+      { mode: 'INPUT' | 'OUTPUT'; value: 0 | 1; analogVal: number; servoAngle?: number; servoPulseUs?: number; toneHz?: number }
+    >();
 
     const findMcuPowerNets = (c: CircuitComponent) => {
       const p5: string[] = [];
@@ -978,11 +1142,7 @@ export class CircuitSolver {
           this.netMap.get(`${comp.id}:2`) ||
           this.netMap.get(`${comp.id}:neg`) ||
           this.netMap.get(`${comp.id}:v_neg`);
-        const parsedVal =
-          comp.parameters?.voltage !== undefined
-            ? Number(comp.parameters.voltage)
-            : parseFloat(String(comp.value ?? ''));
-        const vVal = Number.isFinite(parsedVal) ? parsedVal : (comp.type.includes('12V') ? 12.0 : 9.0);
+        const { vVal, useThevenin } = resolveDcPowerSourceParams(comp);
 
         if (pNet && nNet && this.isNetExternallyConnected(comp.id, pNet) && this.isNetExternallyConnected(comp.id, nNet)) {
           if (pNet === nNet) {
@@ -996,7 +1156,7 @@ export class CircuitSolver {
                 timestamp: Date.now(),
               });
             }
-          } else {
+          } else if (!useThevenin) {
             dcSources.push({ comp, pNet, nNet, vVal });
           }
         }
@@ -1050,12 +1210,14 @@ export class CircuitSolver {
           }
         }
       } else if (
+        !isTaxonomyProgrammableCore(comp) && (
         comp.type.startsWith('ARDUINO_') ||
         comp.type.startsWith('ESP32') ||
         comp.type.startsWith('STM32') ||
         comp.type.startsWith('RASPBERRY_PI_PICO') ||
         comp.type === 'MCU_ARDUINO_UNO' ||
         comp.type.includes('MCU')
+        )
       ) {
         // Board Power Supply (supports USB 5.0V and DC Barrel Jack 9.0V/12.0V)
         const isDcPowered = comp.parameters?.dcJackPlugged === true;
@@ -1099,23 +1261,26 @@ export class CircuitSolver {
           // Bidirectional Microcontroller Firmware GPIO Pin Driving (supports Uno/Mega/ESP32/Pico + AT89S52 8051 P0..P3)
           if (gpioStates) {
             const logicV =
-              comp.type.includes('ESP32') || comp.type.includes('PICO') || comp.type.includes('STM32')
+              comp.type.includes('ESP32') || comp.type.includes('PICO') || comp.type.includes('STM32') || comp.type.includes('ESP8266') || comp.type.includes('NODEMCU')
                 ? 3.3
                 : 5.0;
             for (const [pinKey, st] of Object.entries(gpioStates)) {
               if (st.mode === 'OUTPUT') {
                 const targetNet = resolveMcuGpioNet(comp, pinKey);
-                if (targetNet && !fixedNodes.has(targetNet)) {
-                  const outVolt =
-                    st.analogVal > 0
-                      ? (st.analogVal / 255) * logicV
-                      : st.value === 1
-                      ? logicV
-                      : 0.0;
-                  nodeVoltages[targetNet] = outVolt;
-                  fixedNodes.add(targetNet);
-                  if (st.analogVal > 0 && st.analogVal < 255) {
-                    mcuPwmNetMap.set(targetNet, { duty: st.analogVal / 255, logicV });
+                if (targetNet) {
+                  netGpioStateMap.set(targetNet, st);
+                  if (!fixedNodes.has(targetNet)) {
+                    const outVolt =
+                      st.analogVal > 0
+                        ? (st.analogVal / 255) * logicV
+                        : st.value === 1
+                        ? logicV
+                        : 0.0;
+                    nodeVoltages[targetNet] = outVolt;
+                    fixedNodes.add(targetNet);
+                    if (st.analogVal > 0 && st.analogVal < 255 && st.servoAngle === undefined) {
+                      mcuPwmNetMap.set(targetNet, { duty: st.analogVal / 255, logicV });
+                    }
                   }
                 }
               }
@@ -1364,13 +1529,9 @@ export class CircuitSolver {
           if (pNet && nNet && pNet !== nNet && this.isNetExternallyConnected(comp.id, pNet) && this.isNetExternallyConnected(comp.id, nNet)) {
             const pFixed = fixedNodes.has(pNet);
             const nFixed = fixedNodes.has(nNet);
+            const { vVal, rInt, useThevenin } = resolveDcPowerSourceParams(comp);
             if (!pFixed || !nFixed) {
-              const parsedVal =
-                comp.parameters?.voltage !== undefined
-                  ? Number(comp.parameters.voltage)
-                  : parseFloat(String(comp.value ?? ''));
-              const vVal = Number.isFinite(parsedVal) ? parsedVal : (comp.type.includes('12V') ? 12.0 : 9.0);
-              const gSrc = 10.0; // 0.1 ohm realistic internal resistance
+              const gSrc = 1.0 / Math.max(0.02, useThevenin ? rInt : 0.1);
               stampBranch(pNet, nNet, gSrc, gSrc * vVal);
             }
           }
@@ -1417,9 +1578,18 @@ export class CircuitSolver {
               stampBranch(pNet, nNet, gSrc, gSrc * instantV);
             }
           }
-        } else if (comp.type === 'RESISTOR') {
-          const pin1 = this.netMap.get(`${comp.id}:1`);
-          const pin2 = this.netMap.get(`${comp.id}:2`);
+        } else if (comp.type === 'RESISTOR' || comp.type === 'SENSOR_LDR') {
+          const pin1 =
+            this.netMap.get(`${comp.id}:1`) ||
+            this.netMap.get(`${comp.id}:a`) ||
+            this.netMap.get(`${comp.id}:p`) ||
+            (comp.pins?.[0]?.id ? this.netMap.get(`${comp.id}:${comp.pins[0].id}`) : undefined);
+          const pin2 =
+            this.netMap.get(`${comp.id}:2`) ||
+            this.netMap.get(`${comp.id}:b`) ||
+            this.netMap.get(`${comp.id}:k`) ||
+            this.netMap.get(`${comp.id}:n`) ||
+            (comp.pins?.[1]?.id ? this.netMap.get(`${comp.id}:${comp.pins[1].id}`) : undefined);
           if (
             pin1 &&
             pin2 &&
@@ -1432,6 +1602,9 @@ export class CircuitSolver {
               const g = 1e-12;
               sumG[pin1] += g;
               sumG[pin2] += g;
+            } else if (comp.type === 'SENSOR_LDR') {
+              const rLdr = Math.max(Number(comp.parameters?.resistance ?? comp.parameters?.lightResistance ?? 5000), 10);
+              stampBranch(pin1, pin2, 1.0 / rLdr);
             } else {
               const v1 = nodeVoltages[pin1] || 0;
               const v2 = nodeVoltages[pin2] || 0;
@@ -1441,22 +1614,7 @@ export class CircuitSolver {
               stampBranch(pin1, pin2, g);
             }
           }
-        } else if (
-          comp.category25Id === 'circuit_protection' ||
-          comp.category25Id === 'protection_devices' ||
-          comp.type.startsWith('FUSE') ||
-          comp.type.startsWith('PPTC') ||
-          comp.type.startsWith('TVS') ||
-          comp.type.startsWith('MOV') ||
-          comp.type.startsWith('GDT') ||
-          comp.type.startsWith('ESD') ||
-          comp.type.startsWith('TCO') ||
-          comp.type.startsWith('INRUSH') ||
-          comp.type.startsWith('EFUSE') ||
-          comp.type.startsWith('CROWBAR') ||
-          comp.type.startsWith('SPD') ||
-          (comp.templateId && comp.templateId.startsWith('prot_'))
-        ) {
+        } else if (isTaxonomyProtectionDevice(comp)) {
           const pin1 = this.netMap.get(`${comp.id}:1`) || this.netMap.get(`${comp.id}:a`) || this.netMap.get(`${comp.id}:in`);
           const pin2 = this.netMap.get(`${comp.id}:2`) || this.netMap.get(`${comp.id}:k`) || this.netMap.get(`${comp.id}:out`);
           if (pin1 && pin2 && pin1 !== pin2) {
@@ -1470,6 +1628,11 @@ export class CircuitSolver {
               const vDiff = Math.abs(v1 - v2);
 
               let r = 0.05;
+              const isThermalTripped =
+                comp.type === 'THERMAL_FUSE' &&
+                comp.parameters?.tempC !== undefined &&
+                parseNumericParam(comp.parameters.tempC, 25) >= parseNumericParam(comp.parameters?.cutoffTempC, 133);
+              const isOpen = comp.parameters?.tripped === true || comp.parameters?.blown === true || comp.parameters?.closed === false || isThermalTripped;
               if (
                 comp.type.startsWith('TVS') ||
                 comp.type.startsWith('MOV') ||
@@ -1480,9 +1643,10 @@ export class CircuitSolver {
               ) {
                 const clampV = Number(comp.parameters?.clampingVoltageV ?? comp.parameters?.breakdownVoltageV ?? 30.0);
                 r = vDiff > clampV ? 0.5 : 1e7;
+              } else if (isOpen) {
+                r = comp.type.startsWith('PPTC') ? 10000 : 1e9;
               } else if (comp.type.startsWith('PPTC')) {
-                const isTripped = comp.parameters?.tripped === true;
-                r = isTripped ? 10000 : 0.1;
+                r = 0.1;
               } else if (comp.type.startsWith('INRUSH')) {
                 r = Number(comp.parameters?.resistance25C ?? 10.0);
               }
@@ -1518,6 +1682,7 @@ export class CircuitSolver {
             }
           }
         } else if (
+          !['RELAY_DYNAMIC', 'VFD_MOTOR_DRIVE', 'SOFT_STARTER_DRIVE', 'POWER_SUPPLY_REG'].includes(resolveSolverFamily(comp) || '') && (
           comp.category25Id === 'switchgear_controlgear' ||
           comp.type.startsWith('CONTACTOR') ||
           comp.type.startsWith('STARTER') ||
@@ -1531,6 +1696,7 @@ export class CircuitSolver {
           comp.type.startsWith('SAFETY_') ||
           comp.type.startsWith('SWITCHGEAR_') ||
           (comp.templateId && comp.templateId.startsWith('swg_'))
+          )
         ) {
           const coilA1 = this.netMap.get(`${comp.id}:a1`);
           const coilA2 = this.netMap.get(`${comp.id}:a2`);
@@ -1561,11 +1727,11 @@ export class CircuitSolver {
             const gCoil = 1.0 / 250.0;
             stampBranch(coilA1, coilA2, gCoil);
           }
-        } else if (comp.type === 'POTENTIOMETER') {
+        } else if (resolveSolverFamily(comp) === 'POTENTIOMETER') {
           // Robust 3-terminal Potentiometer resolution: Terminal A (0%), Wiper, and Terminal B (100%)
           const { pinA, pinWiper, pinB } = getPotentiometerPins(comp, this.netMap);
           const rTotal = Math.max(Number(comp.parameters?.resistance ?? 10000), 1.0);
-          const alpha = Math.max(0.001, Math.min(0.999, Number(comp.parameters?.wiperPosition ?? 0.5)));
+          const alpha = resolvePotentiometerWiperAlpha(comp);
           // Standard convention: alpha = 0.0 is Terminal A (Pin 1), alpha = 1.0 is Terminal B (Pin 3)
           const r1 = Math.max(rTotal * alpha, 0.01);         // Resistance between Terminal A and Wiper
           const r2 = Math.max(rTotal * (1.0 - alpha), 0.01); // Resistance between Wiper and Terminal B
@@ -1598,7 +1764,7 @@ export class CircuitSolver {
 
             stampBranch(pin1, pin2, gEq, -prevIl);
           }
-        } else if (comp.type === 'TRANSFORMER' || comp.type === 'CONTROL_TRANSFORMER') {
+        } else if (resolveSolverFamily(comp) === 'TRANSFORMER') {
           // Primary winding: pin1 and pin2
           const p1 = this.netMap.get(`${comp.id}:1`) || this.netMap.get(`${comp.id}:p1`) || this.netMap.get(`${comp.id}:pri1`);
           const p2 = this.netMap.get(`${comp.id}:2`) || this.netMap.get(`${comp.id}:p2`) || this.netMap.get(`${comp.id}:pri2`);
@@ -1613,7 +1779,7 @@ export class CircuitSolver {
           const rs = Math.max(Number(comp.parameters?.secondaryR ?? 0.5), 0.05);
           const gs = 1.0 / rs;
           const priV = (p1 && p2) ? (nodeVoltages[p1] || 0) - (nodeVoltages[p2] || 0) : 0;
-          const ratio = Number(comp.parameters?.turnsRatio ?? (Number(comp.parameters?.primaryV ?? 230) / Math.max(0.1, Number(comp.parameters?.secondaryV ?? 12)))) || 19.16;
+          const ratio = resolveTransformerTurnsRatio(comp);
           const targetSecV = priV / ratio;
           if (s1 && s2 && s1 !== s2) {
             stampBranch(s1, s2, gs, gs * targetSecV);
@@ -1625,12 +1791,25 @@ export class CircuitSolver {
           if (pin1 && pin2 && pin1 !== pin2 && isClosed) {
             stampBranch(pin1, pin2, 100.0);
           }
+        } else if (resolveSolverFamily(comp) === 'KEYPAD_4X4') {
+          const pairs = resolveKeypadActivePairs(comp, this.netMap);
+          for (const [rNet, cNet] of pairs) {
+            if (rNet !== cNet) {
+              stampBranch(rNet, cNet, 20.0);
+            }
+          }
+        } else if (resolveSolverFamily(comp) === 'SWITCH_MULTI') {
+          const { activePairs } = resolveSwitchThrowPairs(comp, this.netMap);
+          for (const [pA, pB] of activePairs) {
+            if (pA !== pB) {
+              stampBranch(pA, pB, 100.0);
+            }
+          }
         } else if (
           comp.type === 'PUSHBUTTON_NO' ||
           comp.type === 'PUSHBUTTON_NC' ||
           comp.type === 'EMERGENCY_STOP' ||
           comp.type === 'SWITCH_DPST' ||
-          comp.type === 'SWITCH_DPDT' ||
           comp.type === 'SWITCH_LIMIT' ||
           comp.type === 'SWITCH_ISOLATOR' ||
           comp.type === 'SWITCH_KEY' ||
@@ -1667,80 +1846,42 @@ export class CircuitSolver {
               }
             }
           }
-        } else if (
-          comp.type === 'CONTACTOR_MAIN' ||
-          comp.type === 'INDUSTRIAL_RELAY_24V' ||
-          comp.type === 'ACTUATOR_RELAY_5V' ||
-          comp.type === 'RELAY_ELECTROMECHANICAL' ||
-          comp.type === 'RELAY_TIMER' ||
-          comp.type === 'AUXILIARY_CONTACT_BLOCK'
-        ) {
-          // Coil pins A1 and A2 (or 13/14 for DPDT relay)
-          const a1Pin = this.netMap.get(`${comp.id}:a1`) || this.netMap.get(`${comp.id}:13`);
-          const a2Pin = this.netMap.get(`${comp.id}:a2`) || this.netMap.get(`${comp.id}:14`);
-          let isEnergized = comp.parameters?.energized === true;
+        } else if (resolveSolverFamily(comp) === 'RELAY_DYNAMIC') {
+          const topo = resolveDynamicRelayTopology(comp, this.netMap);
+          const isTripped = comp.parameters?.tripped === true;
+          let vCoilEnergized = false;
 
-          if (a1Pin && a2Pin && a1Pin !== a2Pin) {
-            const v1 = nodeVoltages[a1Pin] || 0;
-            const v2 = nodeVoltages[a2Pin] || 0;
-            const vCoil = Math.abs(v1 - v2);
-            const rCoil = Math.max(Number(comp.parameters?.coilResistance ?? 360.0), 10.0);
-            const gCoil = 1.0 / rCoil;
-            stampBranch(a1Pin, a2Pin, gCoil);
-
-            const ratedV = Number(comp.parameters?.coilVoltageV ?? (comp.type === 'ACTUATOR_RELAY_5V' ? 5.0 : 24.0));
-            const pickupV = ratedV * 0.7; // Standard 70% coil pickup threshold
-            if (vCoil >= pickupV) {
-              isEnergized = true;
+          if (topo.coilA && topo.coilB && topo.coilA !== topo.coilB) {
+            const v1 = nodeVoltages[topo.coilA] || 0;
+            const v2 = nodeVoltages[topo.coilB] || 0;
+            const vCoil = topo.isSsr ? Math.max(0, v1 - v2) : Math.abs(v1 - v2);
+            stampBranch(topo.coilA, topo.coilB, 1.0 / topo.rCoil);
+            if (vCoil >= topo.pickupV) {
+              vCoilEnergized = true;
             }
           }
 
-          // Main 3-Phase Power Poles and NO Auxiliary Contacts
-          const noPairs = [
-            ['1', '2'],
-            ['3', '4'],
-            ['5', '6'],
-            ['13', '14'], // NO aux latching contact on contactor or relay
-            ['53', '54'], // NO on auxiliary contact block
-            ['5', '9'],   // NO1 on DPDT relay
-            ['8', '12'],  // NO2 on DPDT relay
-            ['no', 'com'],
-          ];
+          const isEnergized = topo.isOverload
+            ? isTripped || comp.parameters?.energized === true || vCoilEnergized
+            : !isTripped && (
+                comp.parameters?.energized === true ||
+                vCoilEnergized ||
+                ((!topo.coilA || (topo.isManualSwitchgear && !this.isNetExternallyConnected(comp.id, topo.coilA))) && comp.parameters?.closed !== false && (topo.isManualSwitchgear || comp.parameters?.closed === true))
+              );
 
-          if (isEnergized) {
-            const noConductance = 100.0;
-            for (const [pA, pB] of noPairs) {
-              const pinA = this.netMap.get(`${comp.id}:${pA}`);
-              const pinB = this.netMap.get(`${comp.id}:${pB}`);
-              if (pinA && pinB && pinA !== pinB) {
-                stampBranch(pinA, pinB, noConductance);
-              }
+          const closedConductance = 100.0;
+          for (const [pinA, pinB] of topo.noPairs) {
+            if (pinA !== pinB && isEnergized) {
+              stampBranch(pinA, pinB, closedConductance);
             }
           }
-
-          // NC Auxiliary Contacts (open when energized, closed when de-energized)
-          const ncPairs = [
-            ['21', '22'],
-            ['61', '62'],
-            ['1', '9'],
-            ['4', '12'],
-            ['16', '15'],
-            ['nc', 'com'],
-          ];
-          if (!isEnergized) {
-            const ncConductance = 100.0;
-            for (const [pA, pB] of ncPairs) {
-              const pinA = this.netMap.get(`${comp.id}:${pA}`);
-              const pinB = this.netMap.get(`${comp.id}:${pB}`);
-              if (pinA && pinB && pinA !== pinB) {
-                stampBranch(pinA, pinB, ncConductance);
-              }
+          for (const [pinA, pinB] of topo.ncPairs) {
+            if (pinA !== pinB && !isEnergized) {
+              stampBranch(pinA, pinB, closedConductance);
             }
           }
         } else if (
-          comp.type.startsWith('PROTECTION_') ||
-          comp.type === 'DIN_RAIL_TERMINAL' ||
-          comp.type === 'TERMINAL_PE_N'
+          comp.type.startsWith('PROTECTION_')
         ) {
           const isTripped = comp.parameters?.tripped === true;
           const isClosed = !isTripped && comp.parameters?.closed !== false;
@@ -1762,28 +1903,28 @@ export class CircuitSolver {
               }
             }
           }
-        } else if (comp.type === 'POWER_SUPPLY_24V') {
-          const lPin = this.netMap.get(`${comp.id}:l`);
-          const nPin = this.netMap.get(`${comp.id}:n`);
-          const vPosPin = this.netMap.get(`${comp.id}:v_pos`);
-          const vNegPin = this.netMap.get(`${comp.id}:v_neg`);
+        } else if (resolveSolverFamily(comp) === 'POWER_SUPPLY_REG') {
+          const lPin = findComponentPinNet(comp, this.netMap, ['l', 'l1', 'ac1'])?.net;
+          const nPin = findComponentPinNet(comp, this.netMap, ['n', 'l2', 'ac2'])?.net;
+          const vPosPin = findComponentPinNet(comp, this.netMap, ['v_pos', 'v+', 'out+', 'vo+'])?.net;
+          const vNegPin = findComponentPinNet(comp, this.netMap, ['v_neg', 'v-', 'out-', 'vo-'])?.net;
           const acWired = Boolean(lPin && nPin && lPin !== nPin);
           const vAcAbs = acWired ? Math.abs((nodeVoltages[lPin!] || 0) - (nodeVoltages[nPin!] || 0)) : 0;
-          const outV = !acWired || vAcAbs > 10 || comp.parameters?.forceDcOn !== false ? Number(comp.parameters?.voltage ?? 24.0) : 0.0;
+          const outV = !acWired || vAcAbs > 10 || comp.parameters?.forceDcOn !== false ? Number(comp.parameters?.voltage ?? comp.parameters?.voltageRating ?? 24.0) : 0.0;
           const vNeg = vNegPin ? (nodeVoltages[vNegPin] || 0) : 0;
           if (vPosPin) {
             nodeVoltages[vPosPin] = vNeg + outV;
             fixedNodes.add(vPosPin);
           }
-        } else if (comp.type === 'VFD_DRIVE') {
-          const l1 = this.netMap.get(`${comp.id}:l1`);
-          const l2 = this.netMap.get(`${comp.id}:l2`);
-          const l3 = this.netMap.get(`${comp.id}:l3`);
+        } else if (resolveSolverFamily(comp) === 'VFD_MOTOR_DRIVE') {
+          const l1 = findComponentPinNet(comp, this.netMap, ['l1', '1/l1', '1'])?.net;
+          const l2 = findComponentPinNet(comp, this.netMap, ['l2', '3/l2', '3'])?.net;
+          const l3 = findComponentPinNet(comp, this.netMap, ['l3', '5/l3', '5'])?.net;
           const fwd = this.netMap.get(`${comp.id}:fwd`);
           const rev = this.netMap.get(`${comp.id}:rev`);
-          const u = this.netMap.get(`${comp.id}:u`);
-          const v = this.netMap.get(`${comp.id}:v`);
-          const w = this.netMap.get(`${comp.id}:w`);
+          const u = findComponentPinNet(comp, this.netMap, ['u', '2/t1'])?.net;
+          const v = findComponentPinNet(comp, this.netMap, ['v', '4/t2'])?.net;
+          const w = findComponentPinNet(comp, this.netMap, ['w', '6/t3'])?.net;
           const hasAcLine = this.isNetExternallyConnected(comp.id, l1) || this.isNetExternallyConnected(comp.id, l2) || this.isNetExternallyConnected(comp.id, l3);
           const vL = Math.max(
             l1 ? Math.abs(nodeVoltages[l1] || 0) : 0,
@@ -1795,8 +1936,8 @@ export class CircuitSolver {
           const vRev = rev ? (nodeVoltages[rev] || 0) : 0;
           const isRunning = hasAc && (vFwd >= 2.0 || vRev >= 2.0 || comp.parameters?.running !== false);
           if (isRunning) {
-            const freq = Math.max(1, Number(comp.parameters?.targetFreqHz ?? 50.0));
-            const vPeak = Number(comp.parameters?.outputVoltageV ?? 400.0) * 0.816;
+            const freq = Math.max(1, Number(comp.parameters?.targetFreqHz ?? comp.parameters?.frequency ?? 50.0));
+            const vPeak = Number(comp.parameters?.outputVoltageV ?? comp.parameters?.voltageRating ?? 400.0) * 0.816;
             const dir = vRev >= 2.0 && vFwd < 2.0 ? -1 : 1;
             const phases: Array<[string | undefined, number]> = [
               [u, 0],
@@ -1810,11 +1951,14 @@ export class CircuitSolver {
               }
             }
           }
-        } else if (comp.type === 'SOFT_STARTER') {
+        } else if (resolveSolverFamily(comp) === 'SOFT_STARTER_DRIVE') {
           const pairs: Array<[string, string]> = [
             ['1_l1', '2_t1'],
             ['3_l2', '4_t2'],
             ['5_l3', '6_t3'],
+            ['1', '2'],
+            ['3', '4'],
+            ['5', '6'],
           ];
           const rampPct = Math.min(1.0, Math.max(0.4, (Number(comp.parameters?.startVoltagePercent ?? 40) / 100) + this.currentTime * 0.2));
           const gSs = 2.0 * rampPct;
@@ -2091,19 +2235,9 @@ export class CircuitSolver {
 
             stampBranch(ePin, b1Pin, ge);
           }
-        } else if (
-          comp.type === 'SCR' ||
-          comp.type === 'LASCR' ||
-          comp.type === 'SCS' ||
-          comp.type === 'GTO' ||
-          comp.type === 'IGCT' ||
-          comp.type === 'ETO' ||
-          comp.type === 'MCT' ||
-          comp.type === 'SITH' ||
-          comp.type === 'THYRISTOR_MODULE'
-        ) {
-          const aPin = this.netMap.get(`${comp.id}:a`) || this.netMap.get(`${comp.id}:A`) || this.netMap.get(`${comp.id}:1`) || this.netMap.get(`${comp.id}:pos`);
-          const kPin = this.netMap.get(`${comp.id}:k`) || this.netMap.get(`${comp.id}:K`) || this.netMap.get(`${comp.id}:2`) || this.netMap.get(`${comp.id}:neg`);
+        } else if (resolveSolverFamily(comp) === 'THYRISTOR_SCR') {
+          const aPin = this.netMap.get(`${comp.id}:a`) || this.netMap.get(`${comp.id}:A`) || this.netMap.get(`${comp.id}:1`) || this.netMap.get(`${comp.id}:pos`) || this.netMap.get(`${comp.id}:anode`);
+          const kPin = this.netMap.get(`${comp.id}:k`) || this.netMap.get(`${comp.id}:K`) || this.netMap.get(`${comp.id}:2`) || this.netMap.get(`${comp.id}:neg`) || this.netMap.get(`${comp.id}:cathode`);
           const gPin = this.netMap.get(`${comp.id}:g`) || this.netMap.get(`${comp.id}:G`) || this.netMap.get(`${comp.id}:3`) || this.netMap.get(`${comp.id}:gate`);
           if (aPin && kPin) {
             const va = nodeVoltages[aPin] || 0;
@@ -2142,9 +2276,9 @@ export class CircuitSolver {
               sumG[gPin] += 1e-4;
             }
           }
-        } else if (comp.type === 'TRIAC' || comp.type === 'QUADRAC' || comp.type === 'AC_SWITCH') {
-          const t1Pin = this.netMap.get(`${comp.id}:mt1`) || this.netMap.get(`${comp.id}:1`) || this.netMap.get(`${comp.id}:out`);
-          const t2Pin = this.netMap.get(`${comp.id}:mt2`) || this.netMap.get(`${comp.id}:2`) || this.netMap.get(`${comp.id}:com`);
+        } else if (resolveSolverFamily(comp) === 'THYRISTOR_TRIAC') {
+          const t1Pin = this.netMap.get(`${comp.id}:mt1`) || this.netMap.get(`${comp.id}:1`) || this.netMap.get(`${comp.id}:out`) || this.netMap.get(`${comp.id}:t1`);
+          const t2Pin = this.netMap.get(`${comp.id}:mt2`) || this.netMap.get(`${comp.id}:2`) || this.netMap.get(`${comp.id}:com`) || this.netMap.get(`${comp.id}:t2`);
           const gPin = this.netMap.get(`${comp.id}:g`) || this.netMap.get(`${comp.id}:3`) || this.netMap.get(`${comp.id}:gate`);
           if (t1Pin && t2Pin) {
             const v1 = nodeVoltages[t1Pin] || 0;
@@ -2171,14 +2305,14 @@ export class CircuitSolver {
             stampBranch(t1Pin, t2Pin, g12);
             if (gPin) sumG[gPin] += 1e-4;
           }
-        } else if (comp.type === 'DIAC' || comp.type === 'SIDAC' || comp.type === 'SBS') {
-          const p1Pin = this.netMap.get(`${comp.id}:1`);
-          const p2Pin = this.netMap.get(`${comp.id}:2`);
+        } else if (resolveSolverFamily(comp) === 'THYRISTOR_DIAC') {
+          const p1Pin = this.netMap.get(`${comp.id}:1`) || this.netMap.get(`${comp.id}:a`);
+          const p2Pin = this.netMap.get(`${comp.id}:2`) || this.netMap.get(`${comp.id}:k`);
           if (p1Pin && p2Pin) {
             const v1 = nodeVoltages[p1Pin] || 0;
             const v2 = nodeVoltages[p2Pin] || 0;
             const vDiff = v1 - v2;
-            const vbo = Math.abs(Number(comp.parameters?.vDrm ?? (comp.type === 'DIAC' ? 32.0 : comp.type === 'SBS' ? 8.0 : 120.0)));
+            const vbo = Math.abs(Number(comp.parameters?.breakoverVoltageV ?? comp.parameters?.vDrm ?? (comp.type === 'SBS' ? 8.0 : comp.type === 'SIDAC' ? 120.0 : 32.0)));
             const wasLatched = this.thyristorLatched.get(comp.id) ?? false;
             let latched = wasLatched;
             if (Math.abs(vDiff) >= vbo) {
@@ -2196,7 +2330,7 @@ export class CircuitSolver {
         } else if (comp.type === 'SHOCKLEY_DIODE' || comp.type === 'SUS') {
           const aPin = this.netMap.get(`${comp.id}:a`) || this.netMap.get(`${comp.id}:1`);
           const kPin = this.netMap.get(`${comp.id}:k`) || this.netMap.get(`${comp.id}:2`);
-          if (aPin && kPin) {
+          if (aPin && kPin && aPin !== kPin && this.isNetExternallyConnected(comp.id, aPin) && this.isNetExternallyConnected(comp.id, kPin)) {
             const va = nodeVoltages[aPin] || 0;
             const vk = nodeVoltages[kPin] || 0;
             const vak = va - vk;
@@ -2215,26 +2349,37 @@ export class CircuitSolver {
             this.thyristorCurrents.set(comp.id, latched ? (vak - 0.8) * gak : 0);
             stampBranch(aPin, kPin, gak, gak * 0.8);
           }
-        } else if (comp.type.startsWith('REGULATOR_') || comp.type === 'REGULATOR_IC' || comp.type === 'DC_DC_IC') {
-          const inPin = this.netMap.get(`${comp.id}:in`) || this.netMap.get(`${comp.id}:1`) || this.netMap.get(`${comp.id}:VIN`);
-          const outPin = this.netMap.get(`${comp.id}:out`) || this.netMap.get(`${comp.id}:3`) || this.netMap.get(`${comp.id}:VOUT`);
-          const gndPin = this.netMap.get(`${comp.id}:gnd`) || this.netMap.get(`${comp.id}:2`) || this.netMap.get(`${comp.id}:GND`) || this.netMap.get(`${comp.id}:adj`);
-          const inConn = this.isNetExternallyConnected(comp.id, inPin);
-          const gndConn = this.isNetExternallyConnected(comp.id, gndPin);
-          const outConn = this.isNetExternallyConnected(comp.id, outPin);
-          const vIn = inPin && inConn ? (nodeVoltages[inPin] || 0) : 0;
-          const vGnd = gndPin && gndConn ? (nodeVoltages[gndPin] || 0) : 0;
-
-          let targetV = 5.0;
-          if (comp.type === 'REGULATOR_7812') targetV = 12.0;
-          else if (comp.type === 'REGULATOR_LM317') targetV = vGnd + 1.25;
-          else targetV = vGnd + 5.0;
-
-          const hasValidSupply = inConn && gndConn && vIn - vGnd >= 2.0;
-          const regulatedV = hasValidSupply ? Math.max(0, Math.min(targetV, vIn - 1.5)) : 0;
-          if (outPin && outConn) {
-            nodeVoltages[outPin] = regulatedV;
-            fixedNodes.add(outPin);
+        } else if (isVoltageRegulator(comp)) {
+          const outMatch = findComponentPinNet(comp, this.netMap, ['out_pos', 'vout+', 'out', 'vout', '4', '3']);
+          let estLoadA = 0;
+          if (iter >= 1 && outMatch) {
+            for (const other of components) {
+              if (other.id === comp.id) continue;
+              const p1 = this.netMap.get(`${other.id}:1`) || this.netMap.get(`${other.id}:a`) || this.netMap.get(`${other.id}:p`);
+              const p2 = this.netMap.get(`${other.id}:2`) || this.netMap.get(`${other.id}:k`) || this.netMap.get(`${other.id}:n`);
+              if (other.type === 'RESISTOR' && (p1 === outMatch.net || p2 === outMatch.net) && p1 && p2 && p1 !== p2) {
+                const vOther = nodeVoltages[p1 === outMatch.net ? p2 : p1] || 0;
+                const vHere = nodeVoltages[outMatch.net] || 0;
+                estLoadA += Math.abs(vHere - vOther) / computeEffectiveResistorResistance(other, Math.abs(vHere - vOther));
+              }
+            }
+          }
+          const regEval = evaluateVoltageRegulator(
+            comp,
+            this.netMap,
+            nodeVoltages,
+            (net) => this.isNetExternallyConnected(comp.id, net),
+            estLoadA
+          );
+          if (regEval.inNegNet && regEval.outNegNet && regEval.inNegNet !== regEval.outNegNet && this.isNetExternallyConnected(comp.id, regEval.outNegNet)) {
+            stampBranch(regEval.inNegNet, regEval.outNegNet, 100.0);
+          }
+          if (regEval.inNet && regEval.inNegNet && regEval.inputConductance > 0) {
+            stampBranch(regEval.inNet, regEval.inNegNet, regEval.inputConductance);
+          }
+          if (regEval.outNet && this.isNetExternallyConnected(comp.id, regEval.outNet)) {
+            nodeVoltages[regEval.outNet] = regEval.regulatedV;
+            fixedNodes.add(regEval.outNet);
           }
         } else if (comp.type.startsWith('COMPARATOR_')) {
           const inNegPin = this.netMap.get(`${comp.id}:in_neg`);
@@ -2275,6 +2420,200 @@ export class CircuitSolver {
             const g = 1.0 / r;
             stampBranch(pinP, pinN, g);
           }
+        } else if (resolveSolverFamily(comp) === 'SERVO_3PHASE') {
+          const uNet = findComponentPinNet(comp, this.netMap, ['u'])?.net;
+          const vNet = findComponentPinNet(comp, this.netMap, ['v'])?.net;
+          const wNet = findComponentPinNet(comp, this.netMap, ['w'])?.net;
+          const ratedV = Number(comp.parameters?.rated_voltage ?? 220);
+          const ratedI = Math.max(0.5, Number(comp.parameters?.rated_current ?? 5));
+          const rWinding = Math.max(0.5, Number(comp.parameters?.windingResistance ?? ratedV / (ratedI * 2.5)));
+          const gWinding = 1.0 / rWinding;
+          if (uNet && vNet && uNet !== vNet) stampBranch(uNet, vNet, gWinding);
+          if (vNet && wNet && vNet !== wNet) stampBranch(vNet, wNet, gWinding);
+          if (wNet && uNet && wNet !== uNet) stampBranch(wNet, uNet, gWinding);
+        } else if (resolveSolverFamily(comp) === 'SERVO_PWM') {
+          // Real SG90 Micro Servo electrical port model: VCC-GND supply load + 100kOhm CMOS PWM input
+          const vccNet =
+            this.netMap.get(`${comp.id}:vcc`) ||
+            this.netMap.get(`${comp.id}:5v`) ||
+            this.netMap.get(`${comp.id}:VCC`) ||
+            this.netMap.get(`${comp.id}:+`);
+          const gndNet =
+            this.netMap.get(`${comp.id}:gnd`) ||
+            this.netMap.get(`${comp.id}:GND`) ||
+            this.netMap.get(`${comp.id}:-`);
+          const pwmNet =
+            this.netMap.get(`${comp.id}:pwm`) ||
+            this.netMap.get(`${comp.id}:sig`) ||
+            this.netMap.get(`${comp.id}:s`) ||
+            this.netMap.get(`${comp.id}:PWM`);
+          if (
+            !this.burnedComponents.has(comp.id) &&
+            vccNet &&
+            gndNet &&
+            vccNet !== gndNet &&
+            this.isNetExternallyConnected(comp.id, vccNet) &&
+            this.isNetExternallyConnected(comp.id, gndNet)
+          ) {
+            stampBranch(vccNet, gndNet, 1.0 / 350.0);
+            if (pwmNet && pwmNet !== gndNet && this.isNetExternallyConnected(comp.id, pwmNet)) {
+              stampBranch(pwmNet, gndNet, 1.0 / 100000.0);
+            }
+          }
+        } else if (
+          comp.type === 'SENSOR_LM35' ||
+          comp.type === 'SENSOR_SOIL' ||
+          comp.type === 'SENSOR_MQ2' ||
+          comp.type === 'SENSOR_PIR' ||
+          comp.type === 'SENSOR_IR_OBSTACLE' ||
+          comp.type === 'SENSOR_HALL' ||
+          comp.type === 'SENSOR_ACS712'
+        ) {
+          // Powered behavioral analog/digital sensors inject realistic Thevenin output voltages onto signal nets
+          const vccNet =
+            this.netMap.get(`${comp.id}:vcc`) ||
+            this.netMap.get(`${comp.id}:vs`) ||
+            this.netMap.get(`${comp.id}:vdd`) ||
+            this.netMap.get(`${comp.id}:5v`);
+          const gndNet =
+            this.netMap.get(`${comp.id}:gnd`) ||
+            this.netMap.get(`${comp.id}:GND`) ||
+            this.netMap.get(`${comp.id}:vss`);
+          const isPwrConn =
+            vccNet &&
+            gndNet &&
+            vccNet !== gndNet &&
+            this.isNetExternallyConnected(comp.id, vccNet) &&
+            this.isNetExternallyConnected(comp.id, gndNet);
+          const vGnd = gndNet ? (nodeVoltages[gndNet] || 0) : 0;
+          const vVcc = vccNet ? (nodeVoltages[vccNet] || 0) : 0;
+          const vSup = isPwrConn ? vVcc - vGnd : 0;
+
+          if (comp.type === 'SENSOR_ACS712') {
+            const ipP = this.netMap.get(`${comp.id}:ip_pos`);
+            const ipN = this.netMap.get(`${comp.id}:ip_neg`);
+            if (ipP && ipN && ipP !== ipN) {
+              stampBranch(ipP, ipN, 1.0 / 0.002);
+            }
+          }
+
+          if (vSup >= 2.2) {
+            const gOut = 1.0 / 150.0;
+            const injectThevenin = (outNet: string | undefined, targetV: number) => {
+              if (!outNet || fixedNodes.has(outNet)) return;
+              sumGV[outNet] += gOut * targetV;
+              sumG[outNet] += gOut;
+            };
+            if (comp.type === 'SENSOR_LM35') {
+              const tempC = Math.max(0, Math.min(150, Number(comp.parameters?.temperatureC ?? 25.0)));
+              const scaleVPerC = Number(comp.parameters?.scaleMvPerC ?? 10.0) / 1000.0;
+              injectThevenin(this.netMap.get(`${comp.id}:vout`), vGnd + Math.min(vSup - 0.1, tempC * scaleVPerC));
+            } else if (comp.type === 'SENSOR_SOIL') {
+              const pct = Math.max(0, Math.min(100, Number(comp.parameters?.moisturePercent ?? 45.0)));
+              const dryV = Number(comp.parameters?.dryV ?? 3.0);
+              const wetV = Number(comp.parameters?.wetV ?? 1.2);
+              const vOut = dryV - (pct / 100) * (dryV - wetV);
+              injectThevenin(this.netMap.get(`${comp.id}:aout`), vGnd + Math.min(vSup, Math.max(0.1, vOut)));
+            } else if (comp.type === 'SENSOR_MQ2') {
+              const ppm = Math.max(200, Math.min(5000, Number(comp.parameters?.gasPpm ?? 300)));
+              const ratio = (ppm - 200) / 4800;
+              injectThevenin(this.netMap.get(`${comp.id}:ao`), vGnd + Math.min(vSup, 0.4 + ratio * Math.min(vSup - 0.4, 4.1)));
+              injectThevenin(this.netMap.get(`${comp.id}:do`), ppm > 1000 ? vGnd : vVcc);
+            } else if (comp.type === 'SENSOR_PIR') {
+              const motion = Boolean(comp.parameters?.motionDetected);
+              injectThevenin(this.netMap.get(`${comp.id}:out`), motion ? vGnd + Math.min(vSup, 3.3) : vGnd);
+            } else if (comp.type === 'SENSOR_IR_OBSTACLE') {
+              const blocked = Boolean(comp.parameters?.obstacleDetected);
+              injectThevenin(this.netMap.get(`${comp.id}:out`), blocked ? vGnd : vVcc);
+            } else if (comp.type === 'SENSOR_HALL') {
+              const detected =
+                Boolean(comp.parameters?.southPoleDetected) ||
+                Number(comp.parameters?.magneticFieldGauss ?? 0) >= Number(comp.parameters?.operatingPointGauss ?? 180);
+              injectThevenin(this.netMap.get(`${comp.id}:out`), detected ? vGnd : vVcc);
+            } else if (comp.type === 'SENSOR_ACS712') {
+              const ipP = this.netMap.get(`${comp.id}:ip_pos`);
+              const ipN = this.netMap.get(`${comp.id}:ip_neg`);
+              const sensedI =
+                ipP && ipN && this.isNetExternallyConnected(comp.id, ipP) && this.isNetExternallyConnected(comp.id, ipN)
+                  ? ((nodeVoltages[ipP] || 0) - (nodeVoltages[ipN] || 0)) / 0.002
+                  : Number(comp.parameters?.currentA ?? 0);
+              const zeroV = Number(comp.parameters?.zeroCurrentV ?? 2.5);
+              const sensVPerA = Number(comp.parameters?.sensitivityMvA ?? 100) / 1000.0;
+              injectThevenin(this.netMap.get(`${comp.id}:out`), vGnd + Math.max(0.2, Math.min(vSup - 0.2, zeroV + sensedI * sensVPerA)));
+            }
+          }
+        } else if (comp.type === 'SENSOR_DS18B20') {
+          const vddNet = findComponentPinNet(comp, this.netMap, ['vdd', 'vcc'])?.net;
+          const gndNet = findComponentPinNet(comp, this.netMap, ['gnd'])?.net;
+          const dqNet = findComponentPinNet(comp, this.netMap, ['dq', 'data'])?.net;
+          const isPwr =
+            Boolean(vddNet && gndNet && vddNet !== gndNet) &&
+            this.isNetExternallyConnected(comp.id, vddNet) &&
+            this.isNetExternallyConnected(comp.id, gndNet);
+          const vSup = isPwr ? (nodeVoltages[vddNet!] || 0) - (nodeVoltages[gndNet!] || 0) : 0;
+          if (isPwr && vSup >= 2.5) {
+            stampBranch(vddNet, gndNet, 1.0 / 4000.0);
+            if (dqNet && this.isNetExternallyConnected(comp.id, dqNet)) {
+              stampBranch(dqNet, gndNet, 1e-6);
+            }
+          }
+        } else if (comp.type === 'SENSOR_DHT11' || comp.type === 'SENSOR_DHT22') {
+          const vccNet = findComponentPinNet(comp, this.netMap, ['vcc', 'vdd'])?.net;
+          const gndNet = findComponentPinNet(comp, this.netMap, ['gnd'])?.net;
+          const dataNet = findComponentPinNet(comp, this.netMap, ['data', 'out'])?.net;
+          const isPwr =
+            Boolean(vccNet && gndNet && vccNet !== gndNet) &&
+            this.isNetExternallyConnected(comp.id, vccNet) &&
+            this.isNetExternallyConnected(comp.id, gndNet);
+          const vSup = isPwr ? (nodeVoltages[vccNet!] || 0) - (nodeVoltages[gndNet!] || 0) : 0;
+          if (isPwr && vSup >= 2.8) {
+            stampBranch(vccNet, gndNet, 1.0 / 1000.0);
+            if (dataNet && this.isNetExternallyConnected(comp.id, dataNet) && !fixedNodes.has(dataNet)) {
+              const gPullup = 1.0 / 4700.0;
+              sumGV[dataNet] += gPullup * (nodeVoltages[vccNet!] || 0);
+              sumG[dataNet] += gPullup;
+            }
+          }
+        } else if (comp.type === 'SENSOR_LOAD_CELL') {
+          const vccNet = findComponentPinNet(comp, this.netMap, ['vcc', 'vdd', 'e+'])?.net;
+          const gndNet = findComponentPinNet(comp, this.netMap, ['gnd', 'e-'])?.net;
+          const dtNet = findComponentPinNet(comp, this.netMap, ['dt', 'dout', 'data', 's+'])?.net;
+          const isPwr =
+            Boolean(vccNet && gndNet && vccNet !== gndNet) &&
+            this.isNetExternallyConnected(comp.id, vccNet) &&
+            this.isNetExternallyConnected(comp.id, gndNet);
+          const vGnd = gndNet ? (nodeVoltages[gndNet] || 0) : 0;
+          const vVcc = vccNet ? (nodeVoltages[vccNet] || 0) : 0;
+          const vSup = isPwr ? vVcc - vGnd : 0;
+          if (isPwr && vSup >= 2.4) {
+            stampBranch(vccNet, gndNet, 1.0 / 1000.0);
+            if (dtNet && this.isNetExternallyConnected(comp.id, dtNet) && !fixedNodes.has(dtNet)) {
+              const weightKg = Number(comp.parameters?.weightKg ?? 0);
+              const capacityKg = Math.max(0.1, Number(comp.parameters?.ratedCapacityKg ?? 5.0));
+              const ratio = Math.max(-1, Math.min(1, weightKg / capacityKg));
+              const dtTargetV = vGnd + Math.max(0.1, Math.min(vSup - 0.1, vSup * 0.5 + ratio * vSup * 0.45));
+              const gOut = 1.0 / 150.0;
+              sumGV[dtNet] += gOut * dtTargetV;
+              sumG[dtNet] += gOut;
+            }
+          }
+        } else if (isTaxonomyBehavioralSensor(comp)) {
+          const sensorEval = evaluateTaxonomySensor(
+            comp,
+            this.netMap,
+            nodeVoltages,
+            (net) => this.isNetExternallyConnected(comp.id, net)
+          );
+          if (sensorEval.isPwrConn && sensorEval.vccNet && sensorEval.gndNet) {
+            stampBranch(sensorEval.vccNet, sensorEval.gndNet, sensorEval.supplyConductance);
+            const gOut = 1.0 / 150.0;
+            for (const target of [...sensorEval.analogTargets, ...sensorEval.digitalTargets]) {
+              if (!fixedNodes.has(target.net)) {
+                sumGV[target.net] += gOut * target.targetV;
+                sumG[target.net] += gOut;
+              }
+            }
+          }
         } else if (
           comp.type === 'ACTUATOR_DC_MOTOR' ||
           comp.type === 'ACTUATOR_DC_FAN' ||
@@ -2283,7 +2622,6 @@ export class CircuitSolver {
           comp.type === 'MOTOR_3PHASE' ||
           comp.type.startsWith('MOTOR_') ||
           comp.type.startsWith('STEPPER_') ||
-          comp.type.startsWith('SERVO_') ||
           comp.type.startsWith('GEAR_MOTOR') ||
           comp.type.startsWith('BRAKE_MOTOR') ||
           comp.type.startsWith('DRIVE_') ||
@@ -2304,40 +2642,58 @@ export class CircuitSolver {
           } else if (comp.type === 'ACTUATOR_STEPPER_NEMA17' || comp.type.startsWith('STEPPER_')) {
             const rStp = Number(comp.parameters?.coilResistance ?? 6.0);
             stampCoil(
-              this.netMap.get(`${comp.id}:a1`) || this.netMap.get(`${comp.id}:a_pos`) || this.netMap.get(`${comp.id}:1`),
-              this.netMap.get(`${comp.id}:a2`) || this.netMap.get(`${comp.id}:a_neg`) || this.netMap.get(`${comp.id}:2`),
+              findComponentPinNet(comp, this.netMap, ['a1', 'a_pos', 'a+', '1'])?.net,
+              findComponentPinNet(comp, this.netMap, ['a2', 'a_neg', 'a-', '2'])?.net,
               rStp
             );
             stampCoil(
-              this.netMap.get(`${comp.id}:b1`) || this.netMap.get(`${comp.id}:b_pos`) || this.netMap.get(`${comp.id}:3`),
-              this.netMap.get(`${comp.id}:b2`) || this.netMap.get(`${comp.id}:b_neg`) || this.netMap.get(`${comp.id}:4`),
+              findComponentPinNet(comp, this.netMap, ['b1', 'b_pos', 'b+', '3'])?.net,
+              findComponentPinNet(comp, this.netMap, ['b2', 'b_neg', 'b-', '4'])?.net,
               rStp
             );
-          } else if (this.netMap.has(`${comp.id}:u`) && this.netMap.has(`${comp.id}:v`) && this.netMap.has(`${comp.id}:w`)) {
-            // 3-Phase Taxonomy Induction / Synchronous / BLDC Motors (u, v, w, pe -> balanced delta/star stator impedances)
-            const r3 = Number(comp.parameters?.windingResistance ?? 8.0);
-            const uNet = this.netMap.get(`${comp.id}:u`);
-            const vNet = this.netMap.get(`${comp.id}:v`);
-            const wNet = this.netMap.get(`${comp.id}:w`);
-            stampCoil(uNet, vNet, r3);
-            stampCoil(vNet, wNet, r3);
-            stampCoil(wNet, uNet, r3);
           } else {
-            const rWinding = Number(comp.parameters?.coilResistance ?? (comp.type === 'ACTUATOR_DC_FAN' ? 120.0 : comp.type === 'ACTUATOR_DC_MOTOR' ? 25.0 : 8.0));
-            const pinP =
-              this.netMap.get(`${comp.id}:u`) ||
-              this.netMap.get(`${comp.id}:p`) ||
-              this.netMap.get(`${comp.id}:pos`) ||
-              this.netMap.get(`${comp.id}:a_pos`) ||
-              this.netMap.get(`${comp.id}:l`) ||
-              this.netMap.get(`${comp.id}:1`);
-            const pinN =
-              this.netMap.get(`${comp.id}:v`) ||
-              this.netMap.get(`${comp.id}:n`) ||
-              this.netMap.get(`${comp.id}:neg`) ||
-              this.netMap.get(`${comp.id}:a_neg`) ||
-              this.netMap.get(`${comp.id}:2`);
-            stampCoil(pinP, pinN, rWinding);
+            const cfg = resolveElectromechanicalMotorConfig(comp, this.netMap);
+            const brake = resolveMotorBrakeInterlock(
+              comp,
+              this.netMap,
+              nodeVoltages,
+              (net) => this.isNetExternallyConnected(comp.id, net),
+              cfg
+            );
+            if (brake.hasBrakePins && brake.brkPNet && brake.brkNNet) {
+              if (
+                this.isNetExternallyConnected(comp.id, brake.brkPNet) &&
+                this.isNetExternallyConnected(comp.id, brake.brkNNet)
+              ) {
+                stampCoil(brake.brkPNet, brake.brkNNet, cfg.brakeResistance);
+              }
+            }
+            if (cfg.isThreePhase) {
+              const uNet = this.netMap.get(`${comp.id}:u`);
+              const vNet = this.netMap.get(`${comp.id}:v`);
+              const wNet = this.netMap.get(`${comp.id}:w`);
+              stampCoil(uNet, vNet, cfg.windingResistance);
+              stampCoil(vNet, wNet, cfg.windingResistance);
+              stampCoil(wNet, uNet, cfg.windingResistance);
+            } else if (cfg.isSinglePhase) {
+              const lNet = this.netMap.get(`${comp.id}:l`);
+              const nNet = this.netMap.get(`${comp.id}:n`);
+              stampCoil(lNet, nNet, cfg.windingResistance);
+            } else {
+              const pinP = findComponentPinNet(comp, this.netMap, ['pos', 'p', 'a_pos', 'u', 'l', '1', '+'])?.net;
+              const pinN = findComponentPinNet(comp, this.netMap, ['neg', 'n', 'a_neg', 'v', '2', '-'])?.net;
+              if (pinP && pinN && pinP !== pinN) {
+                const prevKin = this.motorKinematics.get(comp.id);
+                const vApplied = (nodeVoltages[pinP] || 0) - (nodeVoltages[pinN] || 0);
+                const rawBemf = brake.brakeReleased ? (prevKin?.bemfV ?? 0) : 0;
+                const vBemf =
+                  Math.abs(vApplied) > 0.1
+                    ? Math.sign(vApplied) * Math.min(Math.abs(rawBemf), Math.abs(vApplied) * 0.88)
+                    : rawBemf * 0.5;
+                const gW = 1.0 / cfg.windingResistance;
+                stampBranch(pinP, pinN, gW, gW * vBemf);
+              }
+            }
           }
         } else if (comp.type === 'CAPACITOR' || comp.type === 'CAPACITOR_ELECTROLYTIC') {
           const pin1 = this.netMap.get(`${comp.id}:1`) || this.netMap.get(`${comp.id}:+`) || this.netMap.get(`${comp.id}:p`) || this.netMap.get(`${comp.id}:pos`);
@@ -2360,22 +2716,54 @@ export class CircuitSolver {
             const iEq = gEq * prevVc;
             stampBranch(pin1, pin2, gEq, iEq);
           }
-        } else if (comp.type === 'ACTUATOR_BUZZER_ACTIVE' || comp.type === 'BUZZER_ACTIVE' || comp.type === 'BUZZER') {
+        } else if (
+          comp.type === 'ACTUATOR_BUZZER_ACTIVE' ||
+          comp.type === 'ACTUATOR_BUZZER_PIEZO' ||
+          comp.type === 'ACTUATOR_SPEAKER_8OHM' ||
+          comp.type === 'SPEAKER_DYNAMIC' ||
+          comp.type === 'BUZZER_ACTIVE' ||
+          comp.type === 'BUZZER'
+        ) {
           const p1 = this.netMap.get(`${comp.id}:p`) || this.netMap.get(`${comp.id}:+`) || this.netMap.get(`${comp.id}:1`);
           const p2 = this.netMap.get(`${comp.id}:n`) || this.netMap.get(`${comp.id}:-`) || this.netMap.get(`${comp.id}:2`);
           if (p1 && p2 && p1 !== p2 && this.isNetExternallyConnected(comp.id, p1) && this.isNetExternallyConnected(comp.id, p2)) {
-            const gBz = 1.0 / 80.0;
-            stampBranch(p1, p2, gBz);
+            const rBz = comp.type === 'SPEAKER_DYNAMIC'
+              ? Math.max(4, parseNumericParam(comp.parameters?.impedanceOhm, 8))
+              : comp.type === 'ACTUATOR_SPEAKER_8OHM'
+                ? 16.0
+                : 80.0;
+            stampBranch(p1, p2, 1.0 / rBz);
           }
-        } else if (comp.type === 'DIODE' || comp.type === 'LED' || comp.type === 'IR_EMITTER' || comp.type === 'LASER_DIODE') {
-          const aPin = this.netMap.get(`${comp.id}:a`) || this.netMap.get(`${comp.id}:1`) || this.netMap.get(`${comp.id}:anode`);
-          const kPin = this.netMap.get(`${comp.id}:k`) || this.netMap.get(`${comp.id}:2`) || this.netMap.get(`${comp.id}:cathode`);
-          const vf = (comp.type === 'LED' || comp.type === 'IR_EMITTER' || comp.type === 'LASER_DIODE')
-            ? getLedForwardVoltage(comp)
-            : Number(comp.parameters?.forwardVoltage ?? comp.parameters?.forwardVoltageV ?? 0.7);
-          const vz = Number(comp.parameters?.zenerVoltage ?? comp.parameters?.zenerVoltageV ?? comp.parameters?.vz ?? 0);
-          const vbr = Number(comp.parameters?.clampingVoltage ?? comp.parameters?.vbr ?? 0);
-          const isBi = Boolean(comp.parameters?.bidirectional);
+        } else if (comp.type === 'ELECTROMAGNET_HOLDING' || comp.type === 'ACTUATOR_HAPTIC_VIBRATION') {
+          const actEval = evaluateHoldingOrHapticActuator(
+            comp,
+            this.netMap,
+            nodeVoltages,
+            (net) => this.isNetExternallyConnected(comp.id, net)
+          );
+          if (actEval.pNet && actEval.nNet && actEval.pNet !== actEval.nNet && this.isNetExternallyConnected(comp.id, actEval.pNet) && this.isNetExternallyConnected(comp.id, actEval.nNet)) {
+            stampBranch(actEval.pNet, actEval.nNet, 1.0 / actEval.rCoil);
+          }
+        } else if (comp.type === 'THERMAL_PELTIER_TEC1') {
+          const pelEval = evaluatePeltierModule(
+            comp,
+            this.netMap,
+            nodeVoltages,
+            (net) => this.isNetExternallyConnected(comp.id, net)
+          );
+          if (pelEval.pNet && pelEval.nNet && pelEval.pNet !== pelEval.nNet && this.isNetExternallyConnected(comp.id, pelEval.pNet) && this.isNetExternallyConnected(comp.id, pelEval.nNet)) {
+            stampBranch(pelEval.pNet, pelEval.nNet, 1.0 / pelEval.rPeltier);
+          }
+        } else if (comp.type === 'LED' || comp.type === 'IR_EMITTER' || comp.type === 'LASER_DIODE' || resolveSolverFamily(comp) === 'DIODE') {
+          const aPin = this.netMap.get(`${comp.id}:a`) || this.netMap.get(`${comp.id}:1`) || this.netMap.get(`${comp.id}:anode`) || this.netMap.get(`${comp.id}:a1`);
+          const kPin = this.netMap.get(`${comp.id}:k`) || this.netMap.get(`${comp.id}:2`) || this.netMap.get(`${comp.id}:cathode`) || this.netMap.get(`${comp.id}:k1`) || this.netMap.get(`${comp.id}:c`);
+          const isLedFamily = comp.type === 'LED' || comp.type === 'IR_EMITTER' || comp.type === 'LASER_DIODE';
+          const diodeParams = isLedFamily ? null : resolveDiodeParams(comp);
+          const vf = isLedFamily ? getLedForwardVoltage(comp) : diodeParams!.vf;
+          const vz = isLedFamily ? Number(comp.parameters?.zenerVoltage ?? comp.parameters?.zenerVoltageV ?? comp.parameters?.vz ?? 0) : diodeParams!.vz;
+          const vbr = isLedFamily ? Number(comp.parameters?.clampingVoltage ?? comp.parameters?.vbr ?? 0) : diodeParams!.vbr;
+          const isBi = isLedFamily ? Boolean(comp.parameters?.bidirectional) : diodeParams!.isBidirectional;
+          const rd = isLedFamily ? 15 : diodeParams!.rForward;
 
           if (
             aPin &&
@@ -2398,7 +2786,6 @@ export class CircuitSolver {
               const isZenerBreakdown = vz > 0 && (-vDiff) > vz;
               const isTvsClamping = vbr > 0 && (isBi ? Math.abs(vDiff) > vbr : (-vDiff) > vbr);
 
-              const rd = 15;
               if (isForwardConducting) {
                 const gDiode = 1.0 / rd;
                 stampBranch(aPin, kPin, gDiode, gDiode * vf);
@@ -2754,6 +3141,16 @@ export class CircuitSolver {
               }
             }
           }
+        } else if (comp.type === 'TRANSISTOR_ARRAY') {
+          const arrEval = evaluateTransistorArray(
+            comp,
+            this.netMap,
+            nodeVoltages,
+            (net) => this.isNetExternallyConnected(comp.id, net)
+          );
+          for (const br of arrEval.branches) {
+            stampBranch(br.a, br.b, br.g, br.iBtoA ?? 0);
+          }
         } else if (comp.type === 'DRIVER_IR2104') {
           const vccPin = this.netMap.get(`${comp.id}:vcc`);
           const comPin = this.netMap.get(`${comp.id}:com`);
@@ -2920,48 +3317,22 @@ export class CircuitSolver {
             nodeVoltages[q1BarNet] = powered && !st.q1 ? vcc : gnd;
             fixedNodes.add(q1BarNet);
           }
-        } else if (comp.type.startsWith('LOGIC_') || comp.type === 'LOGIC_IC') {
-          // Generic 2-input / 1-output Logic Gate symbols (a, b -> out)
-          const aPin = this.netMap.get(`${comp.id}:a`);
-          const bPin = this.netMap.get(`${comp.id}:b`);
-          const outPin = this.netMap.get(`${comp.id}:out`);
-
-          const vA = aPin ? (nodeVoltages[aPin] || 0) : 0;
-          const vB = bPin ? (nodeVoltages[bPin] || 0) : 0;
-          const highThresh = 2.0;
-
-          const isHighA = vA >= highThresh;
-          const isHighB = vB >= highThresh;
-          let logicOutHigh = false;
-
-          switch (comp.type) {
-            case 'LOGIC_AND':
-              logicOutHigh = isHighA && isHighB;
-              break;
-            case 'LOGIC_OR':
-              logicOutHigh = isHighA || isHighB;
-              break;
-            case 'LOGIC_NOT':
-              logicOutHigh = !isHighA;
-              break;
-            case 'LOGIC_NAND':
-              logicOutHigh = !(isHighA && isHighB);
-              break;
-            case 'LOGIC_NOR':
-              logicOutHigh = !(isHighA || isHighB);
-              break;
-            case 'LOGIC_XOR':
-              logicOutHigh = isHighA !== isHighB;
-              break;
-            case 'LOGIC_XNOR':
-              logicOutHigh = isHighA === isHighB;
-              break;
+        } else if (isMixedOrDigitalIcType(comp)) {
+          const icEval = evaluateMixedOrDigitalIc(
+            comp,
+            this.netMap,
+            nodeVoltages,
+            (net) => this.isNetExternallyConnected(comp.id, net)
+          );
+          if (icEval.isPowered && icEval.vccNet && icEval.gndNet && icEval.vccNet !== icEval.gndNet) {
+            stampBranch(icEval.vccNet, icEval.gndNet, Math.max(1.0 / 5000.0, icEval.supplyConductance));
           }
-
-          const outV = logicOutHigh ? 5.0 : 0.0;
-          if (outPin) {
-            nodeVoltages[outPin] = outV;
-            fixedNodes.add(outPin);
+          if (icEval.isPowered && icEval.vccbNet && icEval.gndNet && icEval.vccbNet !== icEval.gndNet) {
+            stampBranch(icEval.vccbNet, icEval.gndNet, 1.0 / 10000.0);
+          }
+          for (const target of icEval.outputTargets) {
+            nodeVoltages[target.net] = target.voltage;
+            fixedNodes.add(target.net);
           }
         } else if (comp.type === 'TIMER_555' || comp.type === 'TIMER_IC') {
           // NE555 Timer Simulation
@@ -3061,6 +3432,16 @@ export class CircuitSolver {
           if (dischPin && !state.flipFlop && !fixedNodes.has(dischPin)) {
             stampBranch(dischPin, gndPin, 0.1, 0.1 * 0.05);
           }
+        } else if (isTaxonomyProgrammableCore(comp)) {
+          const coreEval = evaluateTaxonomyProgrammableCore(
+            comp,
+            this.netMap,
+            nodeVoltages,
+            (net) => this.isNetExternallyConnected(comp.id, net)
+          );
+          if (coreEval.isPowered && coreEval.vccNet && coreEval.gndNet && coreEval.supplyConductance > 0) {
+            stampBranch(coreEval.vccNet, coreEval.gndNet, coreEval.supplyConductance);
+          }
         } else if (comp.category25Id === 'microcontrollers_processors' || comp.type.startsWith('MCU_') || comp.type.startsWith('MPU_') || comp.type === 'WIRELESS_MCU' || comp.type === 'DSC' || comp.type === 'DSP' || comp.type === 'GPU_NPU' || comp.type === 'CPLD' || comp.type === 'FPGA' || comp.type === 'SOC_FPGA') {
           // Safe additive quiescent & power rail bias for MCU/DSP/MPU/FPGA components (fallback after specific handlers)
           const vccPin = this.netMap.get(`${comp.id}:VCC`) || this.netMap.get(`${comp.id}:1`) || this.netMap.get(`${comp.id}:VDD`);
@@ -3068,7 +3449,177 @@ export class CircuitSolver {
           if (vccPin && gndPin && vccPin !== gndPin) {
             stampBranch(vccPin, gndPin, 1.0 / 10000);
           }
+        } else if (resolveSolverFamily(comp) === 'DISPLAY_7SEG') {
+          const topo = resolveSevenSegmentTopology(comp, this.netMap);
+          const connectedComs = topo.comNets.filter((n) => this.isNetExternallyConnected(comp.id, n));
+          for (let ci = 1; ci < connectedComs.length; ci++) {
+            stampBranch(connectedComs[0], connectedComs[ci], 100.0);
+          }
+          const comNet = connectedComs[0];
+          if (comNet) {
+            const vCom = nodeVoltages[comNet] || 0;
+            const rSeg = 30.0;
+            for (const segNet of Object.values(topo.segmentNets)) {
+              if (!segNet || segNet === comNet || !this.isNetExternallyConnected(comp.id, segNet)) continue;
+              const vSeg = nodeVoltages[segNet] || 0;
+              const vDrop = topo.isCommonAnode ? vCom - vSeg : vSeg - vCom;
+              if (vDrop > topo.vf) {
+                const gSeg = 1.0 / rSeg;
+                if (topo.isCommonAnode) {
+                  stampBranch(comNet, segNet, gSeg, gSeg * topo.vf);
+                } else {
+                  stampBranch(segNet, comNet, gSeg, gSeg * topo.vf);
+                }
+              } else {
+                stampBranch(comNet, segNet, 1e-6);
+              }
+            }
+          }
+        } else if (isTaxonomyDisplay(comp)) {
+          const dispEval = evaluateTaxonomyDisplay(
+            comp,
+            this.netMap,
+            nodeVoltages,
+            (net) => this.isNetExternallyConnected(comp.id, net)
+          );
+          if (
+            dispEval.vccNet &&
+            dispEval.gndNet &&
+            dispEval.vccNet !== dispEval.gndNet &&
+            this.isNetExternallyConnected(comp.id, dispEval.vccNet) &&
+            this.isNetExternallyConnected(comp.id, dispEval.gndNet)
+          ) {
+            stampBranch(dispEval.vccNet, dispEval.gndNet, Math.max(1.0 / 20000, dispEval.logicConductance));
+          }
+          if (
+            dispEval.backlightAnodeNet &&
+            dispEval.backlightCathodeNet &&
+            this.isNetExternallyConnected(comp.id, dispEval.backlightAnodeNet) &&
+            this.isNetExternallyConnected(comp.id, dispEval.backlightCathodeNet)
+          ) {
+            if (dispEval.blDropV >= 1.8) {
+              const gBl = 1.0 / 60.0;
+              stampBranch(dispEval.backlightAnodeNet, dispEval.backlightCathodeNet, gBl, gBl * 1.8);
+            } else {
+              stampBranch(dispEval.backlightAnodeNet, dispEval.backlightCathodeNet, 1e-6);
+            }
+          }
+          if (
+            dispEval.blPinNet &&
+            dispEval.gndNet &&
+            dispEval.blPinNet !== dispEval.gndNet &&
+            this.isNetExternallyConnected(comp.id, dispEval.blPinNet)
+          ) {
+            stampBranch(dispEval.blPinNet, dispEval.gndNet, 1.0 / 100000.0);
+          }
+        } else if (isMechanicalMetadataEntry(comp)) {
+          // Purely mechanical/optical/spec metadata entries: never inject active electrical conduction
+        } else if (comp.type === 'TOUCH_PANEL') {
+          const touchEval = evaluateTouchPanel(
+            comp,
+            this.netMap,
+            nodeVoltages,
+            (net) => this.isNetExternallyConnected(comp.id, net)
+          );
+          if (touchEval.vccNet && touchEval.gndNet && touchEval.vccNet !== touchEval.gndNet && this.isNetExternallyConnected(comp.id, touchEval.vccNet) && this.isNetExternallyConnected(comp.id, touchEval.gndNet)) {
+            stampBranch(touchEval.vccNet, touchEval.gndNet, touchEval.supplyConductance);
+          }
+        } else if (comp.type === 'DISPLAY_ACCESSORY' && Number(comp.parameters?.rOhm) > 0) {
+          const rTrim = Math.max(10, Number(comp.parameters!.rOhm));
+          const pA = this.netMap.get(`${comp.id}:1`) || this.netMap.get(`${comp.id}:a`);
+          const pK = this.netMap.get(`${comp.id}:2`) || this.netMap.get(`${comp.id}:k`);
+          if (pA && pK && pA !== pK && this.isNetExternallyConnected(comp.id, pA) && this.isNetExternallyConnected(comp.id, pK)) {
+            stampBranch(pA, pK, 1.0 / rTrim);
+          }
+        } else if (comp.type === 'ANTENNA_24GHZ' || comp.type.startsWith('ANTENNA_')) {
+          const antEval = evaluateRfAntenna(comp, this.netMap, (net) => this.isNetExternallyConnected(comp.id, net));
+          if (antEval.sigNet && antEval.gndNet && antEval.sigNet !== antEval.gndNet && this.isNetExternallyConnected(comp.id, antEval.sigNet) && this.isNetExternallyConnected(comp.id, antEval.gndNet)) {
+            stampBranch(antEval.sigNet, antEval.gndNet, 1e-7);
+          }
+        } else if (comp.type === 'CRYSTAL' || comp.type === 'CRYSTAL_RTC') {
+          const p1 = this.netMap.get(`${comp.id}:1`) || this.netMap.get(`${comp.id}:xtal1`) || this.netMap.get(`${comp.id}:x1`);
+          const p2 = this.netMap.get(`${comp.id}:2`) || this.netMap.get(`${comp.id}:xtal2`) || this.netMap.get(`${comp.id}:x2`);
+          if (p1 && p2 && p1 !== p2 && this.isNetExternallyConnected(comp.id, p1) && this.isNetExternallyConnected(comp.id, p2)) {
+            stampBranch(p1, p2, 1e-8);
+          }
+        } else if (comp.type === 'OPTICAL_SENSOR') {
+          const optSens = evaluateOpticalSensor(
+            comp,
+            this.netMap,
+            nodeVoltages,
+            (net) => this.isNetExternallyConnected(comp.id, net)
+          );
+          if (optSens.vccNet && optSens.gndNet && optSens.vccNet !== optSens.gndNet && this.isNetExternallyConnected(comp.id, optSens.vccNet) && this.isNetExternallyConnected(comp.id, optSens.gndNet)) {
+            stampBranch(optSens.vccNet, optSens.gndNet, 1.0 / 3000.0);
+          }
+          if (optSens.ledANet && optSens.ledKNet && optSens.ledANet !== optSens.ledKNet && this.isNetExternallyConnected(comp.id, optSens.ledANet) && this.isNetExternallyConnected(comp.id, optSens.ledKNet)) {
+            if (optSens.ledForward) {
+              const gLed = 1.0 / 30.0;
+              stampBranch(optSens.ledANet, optSens.ledKNet, gLed, gLed * 1.2);
+            } else {
+              stampBranch(optSens.ledANet, optSens.ledKNet, 1e-7);
+            }
+          }
+          if (optSens.sensCNet && optSens.sensENet && optSens.sensCNet !== optSens.sensENet && this.isNetExternallyConnected(comp.id, optSens.sensCNet) && this.isNetExternallyConnected(comp.id, optSens.sensENet)) {
+            stampBranch(optSens.sensCNet, optSens.sensENet, optSens.sensConductance);
+          }
+          if (optSens.voNet && optSens.voTargetV !== undefined && this.isNetExternallyConnected(comp.id, optSens.voNet)) {
+            nodeVoltages[optSens.voNet] = optSens.voTargetV;
+            fixedNodes.add(optSens.voNet);
+          }
+        } else if (comp.type === 'ENCODER_OPTICAL') {
+          const prevKin = this.motorKinematics.get(comp.id);
+          const enc = evaluateOpticalEncoder(
+            comp,
+            this.netMap,
+            nodeVoltages,
+            (net) => this.isNetExternallyConnected(comp.id, net),
+            prevKin?.angleDeg,
+            dt,
+            timeScale
+          );
+          if (enc.vccNet && enc.gndNet && enc.vccNet !== enc.gndNet && this.isNetExternallyConnected(comp.id, enc.vccNet) && this.isNetExternallyConnected(comp.id, enc.gndNet)) {
+            stampBranch(enc.vccNet, enc.gndNet, 1.0 / 2000.0);
+          }
+          for (const [net, bit] of [[enc.aNet, enc.a], [enc.bNet, enc.b], [enc.zNet, enc.z]] as Array<[string | undefined, 0 | 1]>) {
+            if (net && this.isNetExternallyConnected(comp.id, net)) {
+              nodeVoltages[net] = enc.isPowered ? (bit ? enc.vVcc : enc.vGnd) : 0;
+              fixedNodes.add(net);
+            }
+          }
+        } else if (comp.type === 'OPTICAL_TRANSCEIVER') {
+          const optEval = evaluateOpticalTransceiver(
+            comp,
+            this.netMap,
+            nodeVoltages,
+            (net) => this.isNetExternallyConnected(comp.id, net)
+          );
+          if (optEval.txA && optEval.txK && optEval.txA !== optEval.txK && this.isNetExternallyConnected(comp.id, optEval.txA) && this.isNetExternallyConnected(comp.id, optEval.txK)) {
+            if (optEval.txDropV >= 1.2) {
+              const gTx = 1.0 / 25.0;
+              stampBranch(optEval.txA, optEval.txK, gTx, gTx * 1.2);
+            } else {
+              stampBranch(optEval.txA, optEval.txK, 1e-7);
+            }
+          }
+          if (optEval.vccNet && optEval.gndNet && optEval.vccNet !== optEval.gndNet && this.isNetExternallyConnected(comp.id, optEval.vccNet) && this.isNetExternallyConnected(comp.id, optEval.gndNet)) {
+            stampBranch(optEval.vccNet, optEval.gndNet, 1.0 / 2000.0);
+          }
+          if (optEval.rxC && optEval.rxE && optEval.rxC !== optEval.rxE && this.isNetExternallyConnected(comp.id, optEval.rxC) && this.isNetExternallyConnected(comp.id, optEval.rxE)) {
+            stampBranch(optEval.rxC, optEval.rxE, optEval.txActive ? 1.0 / 50.0 : 1e-8);
+          }
+        } else if (comp.type === 'MODULE_WIFI_ESP01' || comp.type === 'MODULE_ESP01') {
+          const wifiEval = evaluateWifiEsp01(
+            comp,
+            this.netMap,
+            nodeVoltages,
+            (net) => this.isNetExternallyConnected(comp.id, net)
+          );
+          if (wifiEval.vccNet && wifiEval.gndNet && wifiEval.vccNet !== wifiEval.gndNet && this.isNetExternallyConnected(comp.id, wifiEval.vccNet) && this.isNetExternallyConnected(comp.id, wifiEval.gndNet)) {
+            stampBranch(wifiEval.vccNet, wifiEval.gndNet, wifiEval.enabled ? 1.0 / 150.0 : 1.0 / 50000.0);
+          }
         } else if (
+          !isMechanicalMetadataEntry(comp) && (
           comp.category25Id === 'optoelectronics_displays' ||
           comp.type === 'OPTOCOUPLER' ||
           comp.type === 'SOLID_STATE_RELAY' ||
@@ -3082,6 +3633,7 @@ export class CircuitSolver {
           comp.type === 'HC05' ||
           comp.type === 'HC06' ||
           comp.type.startsWith('MODULE_')
+          )
         ) {
           // Safe additive quiescent & power rail bias for displays & RF modules (after LED / LED_RGB / DIODE)
           const matchNetByPin = (names: string[]) => {
@@ -3100,14 +3652,14 @@ export class CircuitSolver {
           if (vccPin && gndPin && vccPin !== gndPin && this.isNetExternallyConnected(comp.id, vccPin) && this.isNetExternallyConnected(comp.id, gndPin)) {
             stampBranch(vccPin, gndPin, 1.0 / 20000);
           }
-        } else if (comp.category25Id === 'sensors_transducers' || comp.type.startsWith('SENSOR_') || comp.type === 'SENSOR') {
+        } else if (!isTaxonomyBehavioralSensor(comp) && (comp.category25Id === 'sensors_transducers' || comp.type.startsWith('SENSOR_') || comp.type === 'SENSOR')) {
           // Safe additive quiescent bias & sensor signal evaluation for sensors and transducers
           const vccPin = this.netMap.get(`${comp.id}:VCC`) || this.netMap.get(`${comp.id}:VDD`) || this.netMap.get(`${comp.id}:E+`) || this.netMap.get(`${comp.id}:1`);
           const gndPin = this.netMap.get(`${comp.id}:GND`) || this.netMap.get(`${comp.id}:VSS`) || this.netMap.get(`${comp.id}:E-`) || this.netMap.get(`${comp.id}:3`) || this.netMap.get(`${comp.id}:2`);
           if (vccPin && gndPin && vccPin !== gndPin) {
             stampBranch(vccPin, gndPin, 1.0 / 25000);
           }
-        } else if (comp.category25Id === 'switches_relays_electromechanical' || comp.type.startsWith('SWITCH_') || comp.type.startsWith('RELAY_') || comp.type.startsWith('SSR_') || comp.type.startsWith('SOLENOID_') || comp.type.startsWith('BUZZER_')) {
+        } else if (!['RELAY_DYNAMIC', 'SWITCH_MULTI', 'KEYPAD_4X4'].includes(resolveSolverFamily(comp) || '') && (comp.category25Id === 'switches_relays_electromechanical' || comp.type.startsWith('SWITCH_') || comp.type.startsWith('RELAY_') || comp.type.startsWith('SSR_') || comp.type.startsWith('SOLENOID_') || comp.type.startsWith('BUZZER_'))) {
           // Safe additive evaluation for electromechanical switches, relays, SSRs, solenoids, buzzers (zero conduction when OPEN)
           const isClosed = comp.parameters?.closed !== false && !comp.parameters?.tripped;
           if (isClosed) {
@@ -3118,8 +3670,20 @@ export class CircuitSolver {
               stampBranch(p1, p2, gSw);
             }
           }
-        } else if (comp.category25Id === 'connectors_wiring' || comp.type.startsWith('CONN_') || comp.type.startsWith('HEADER_') || comp.type.startsWith('TERMINAL_') || comp.type.includes('CONNECTOR')) {
-          // Only bridge 2-pin feedthrough/jumper terminals; NEVER dead-short pins 1 & 2 on multi-pin headers
+        } else if (isConnectorOrTerminalBlock(comp)) {
+          const connEval = evaluateConnectorComponent(
+            comp,
+            this.netMap,
+            nodeVoltages,
+            (net) => this.isNetExternallyConnected(comp.id, net)
+          );
+          const gConn = comp.type === 'TERMINAL_BLOCK_FEEDTHROUGH' || comp.type === 'TERMINAL_BLOCK_MULTITIER'
+            ? 1.0 / 0.015
+            : connEval.conductance;
+          for (const [pA, pB] of connEval.bridgedPairs) {
+            stampBranch(pA, pB, gConn);
+          }
+        } else if (comp.type.startsWith('HEADER_') || comp.type.startsWith('TERMINAL_')) {
           if ((comp.pins?.length || 0) === 2) {
             const p1 = this.netMap.get(`${comp.id}:1`) || this.netMap.get(`${comp.id}:in`);
             const p2 = this.netMap.get(`${comp.id}:2`) || this.netMap.get(`${comp.id}:out`);
@@ -3283,10 +3847,11 @@ export class CircuitSolver {
       if (c.type === 'PUSHBUTTON_NO' && c.parameters?.closed !== true) continue;
       if ((c.type === 'PUSHBUTTON_NC' || c.type === 'EMERGENCY_STOP') && (c.parameters?.closed === false || c.parameters?.latched)) continue;
       if (c.type.startsWith('PROTECTION_') && (c.parameters?.tripped === true || c.parameters?.closed === false)) continue;
-      if ((c.type.startsWith('SWITCH_') || c.type.startsWith('RELAY_')) && (c.parameters?.closed === false || c.parameters?.tripped)) continue;
+      if (c.type.startsWith('SWITCH_') && (c.parameters?.closed === false || c.parameters?.tripped)) continue;
+      const linkFamily = resolveSolverFamily(c);
       if (c.pins.length === 2) {
         linkNets(this.netMap.get(`${c.id}:${c.pins[0].id}`), this.netMap.get(`${c.id}:${c.pins[1].id}`));
-      } else if (c.type === 'POTENTIOMETER') {
+      } else if (linkFamily === 'POTENTIOMETER') {
         const { pinA, pinWiper, pinB } = getPotentiometerPins(c, this.netMap);
         linkNets(pinA, pinWiper);
         linkNets(pinWiper, pinB);
@@ -3318,7 +3883,13 @@ export class CircuitSolver {
         const dP = this.netMap.get(`${c.id}:d`) || this.netMap.get(`${c.id}:D`) || this.netMap.get(`${c.id}:c`) || this.netMap.get(`${c.id}:C`) || this.netMap.get(`${c.id}:2`);
         const sP = this.netMap.get(`${c.id}:s`) || this.netMap.get(`${c.id}:S`) || this.netMap.get(`${c.id}:e`) || this.netMap.get(`${c.id}:E`) || this.netMap.get(`${c.id}:3`);
         linkNets(dP, sP);
-      } else if (c.type === 'TRANSFORMER' || c.type === 'CONTROL_TRANSFORMER') {
+      } else if (linkFamily === 'THYRISTOR_SCR' || linkFamily === 'THYRISTOR_TRIAC') {
+        const p0 = this.netMap.get(`${c.id}:${c.pins[0].id}`);
+        const p1 = this.netMap.get(`${c.id}:${c.pins[1].id}`);
+        const p2 = c.pins[2] ? this.netMap.get(`${c.id}:${c.pins[2].id}`) : undefined;
+        linkNets(p0, p1);
+        linkNets(p1, p2);
+      } else if (linkFamily === 'TRANSFORMER') {
         const p1 = this.netMap.get(`${c.id}:1`) || this.netMap.get(`${c.id}:p1`) || this.netMap.get(`${c.id}:pri1`);
         const p2 = this.netMap.get(`${c.id}:2`) || this.netMap.get(`${c.id}:p2`) || this.netMap.get(`${c.id}:pri2`);
         const s1 = this.netMap.get(`${c.id}:3`) || this.netMap.get(`${c.id}:s1`) || this.netMap.get(`${c.id}:sec1`);
@@ -3328,10 +3899,178 @@ export class CircuitSolver {
         if (this.isNetExternallyConnected(c.id, p1) && this.isNetExternallyConnected(c.id, p2)) {
           linkNets(p1, s1);
         }
-      } else if (c.type === 'ACTUATOR_RELAY_5V' || c.type === 'CONTACTOR_MAIN' || c.type === 'INDUSTRIAL_RELAY_24V' || c.type === 'RELAY_ELECTROMECHANICAL') {
-        const a1 = this.netMap.get(`${c.id}:a1`) || this.netMap.get(`${c.id}:13`);
-        const a2 = this.netMap.get(`${c.id}:a2`) || this.netMap.get(`${c.id}:14`);
-        linkNets(a1, a2);
+      } else if (linkFamily === 'RELAY_DYNAMIC') {
+        const topo = resolveDynamicRelayTopology(c, this.netMap);
+        linkNets(topo.coilA, topo.coilB);
+        for (const [pA, pB] of [...topo.noPairs, ...topo.ncPairs]) {
+          linkNets(pA, pB);
+        }
+      } else if (linkFamily === 'SWITCH_MULTI') {
+        const { activePairs } = resolveSwitchThrowPairs(c, this.netMap);
+        for (const [pA, pB] of activePairs) linkNets(pA, pB);
+      } else if (linkFamily === 'KEYPAD_4X4') {
+        for (const [rNet, cNet] of resolveKeypadActivePairs(c, this.netMap)) linkNets(rNet, cNet);
+      } else if (linkFamily === 'DISPLAY_7SEG') {
+        const topo = resolveSevenSegmentTopology(c, this.netMap);
+        const connectedComs = topo.comNets.filter((n) => this.isNetExternallyConnected(c.id, n));
+        if (connectedComs.length > 0) {
+          for (let ci = 1; ci < connectedComs.length; ci++) linkNets(connectedComs[0], connectedComs[ci]);
+          for (const segNet of Object.values(topo.segmentNets)) {
+            if (segNet) linkNets(connectedComs[0], segNet);
+          }
+        }
+      } else if (linkFamily === 'SERVO_3PHASE') {
+        const uN = findComponentPinNet(c, this.netMap, ['u'])?.net;
+        const vN = findComponentPinNet(c, this.netMap, ['v'])?.net;
+        const wN = findComponentPinNet(c, this.netMap, ['w'])?.net;
+        linkNets(uN, vN);
+        linkNets(vN, wN);
+      } else if (isVoltageRegulator(c)) {
+        const inP = findComponentPinNet(c, this.netMap, ['in_pos', 'vin+', 'in', 'vin', 'vcc', 'in1', '1'])?.net;
+        const gndP = findComponentPinNet(c, this.netMap, ['in_neg', 'vin-', 'gnd', 'vss', 'adj', '2'])?.net;
+        const outP = findComponentPinNet(c, this.netMap, ['out_pos', 'vout+', 'out', 'vout', '4', '3'])?.net;
+        const outNP = findComponentPinNet(c, this.netMap, ['out_neg', 'vout-'])?.net;
+        linkNets(inP, gndP);
+        linkNets(gndP, outP);
+        linkNets(gndP, outNP);
+      } else if (isMechanicalMetadataEntry(c) || c.type === 'THERMAL_HEATSINK') {
+        // Purely mechanical/thermal accessory: no electrical reachability bridge
+      } else if (isConnectorOrTerminalBlock(c)) {
+        for (const [pA, pB] of resolveConnectorContinuityPairs(c, this.netMap)) {
+          linkNets(pA, pB);
+        }
+      } else if (c.type === 'ANTENNA_24GHZ' || c.type.startsWith('ANTENNA_')) {
+        const antSig = findComponentPinNet(c, this.netMap, ['sig', 'rf in', 'rf_in', 'ant', '1'])?.net;
+        const antGnd = findComponentPinNet(c, this.netMap, ['gnd', '2'])?.net;
+        linkNets(antSig, antGnd);
+      } else if (c.type === 'TOUCH_PANEL') {
+        const vccP = findComponentPinNet(c, this.netMap, ['vdd', 'vcc', '5v', '3v3'])?.net;
+        const gndP = findComponentPinNet(c, this.netMap, ['gnd', 'vss'])?.net;
+        if (vccP && gndP && this.isNetExternallyConnected(c.id, vccP) && this.isNetExternallyConnected(c.id, gndP)) {
+          linkNets(vccP, gndP);
+          for (const pin of c.pins || []) {
+            const pNet = this.netMap.get(`${c.id}:${pin.id}`);
+            if (pNet) linkNets(gndP, pNet);
+          }
+        }
+      } else if (c.type === 'TRANSISTOR_ARRAY') {
+        const gndN = findComponentPinNet(c, this.netMap, ['gnd', '8'])?.net;
+        for (let ch = 1; ch <= 7; ch++) {
+          const inN = findComponentPinNet(c, this.netMap, [`i${ch}`, `${ch}`])?.net;
+          const outN = findComponentPinNet(c, this.netMap, [`o${ch}`, `${17 - ch}`])?.net;
+          if (gndN) {
+            linkNets(inN, gndN);
+            linkNets(outN, gndN);
+          }
+        }
+        for (let ch = 1; ch <= 4; ch++) {
+          const bN = findComponentPinNet(c, this.netMap, [`b${ch}`])?.net;
+          const cN = findComponentPinNet(c, this.netMap, [`c${ch}`])?.net;
+          const eN = findComponentPinNet(c, this.netMap, [`e${ch}`])?.net;
+          linkNets(bN, eN);
+          linkNets(cN, eN);
+          const gN = findComponentPinNet(c, this.netMap, [`g${ch}`])?.net;
+          const dN = findComponentPinNet(c, this.netMap, [`d${ch}`])?.net;
+          const sN = findComponentPinNet(c, this.netMap, [`s${ch}`])?.net;
+          linkNets(gN, sN);
+          linkNets(dN, sN);
+        }
+        for (const suffix of ['', '1', '2']) {
+          linkNets(findComponentPinNet(c, this.netMap, [`a${suffix}`])?.net, findComponentPinNet(c, this.netMap, [`k${suffix}`])?.net);
+          linkNets(findComponentPinNet(c, this.netMap, [`c${suffix}`])?.net, findComponentPinNet(c, this.netMap, [`e${suffix}`])?.net);
+        }
+      } else if (isTaxonomyProgrammableCore(c)) {
+        const vccP = findComponentPinNet(c, this.netMap, ['vcc', 'vdd', 'vdd_9', '3v3', '5v', 'vin'])?.net;
+        const gndP = findComponentPinNet(c, this.netMap, ['gnd', 'vss', 'gnd_8'])?.net;
+        if (vccP && gndP && this.isNetExternallyConnected(c.id, vccP) && this.isNetExternallyConnected(c.id, gndP)) {
+          linkNets(vccP, gndP);
+          for (const pin of c.pins || []) {
+            const pNet = this.netMap.get(`${c.id}:${pin.id}`);
+            if (pNet) linkNets(gndP, pNet);
+          }
+        }
+      } else if (c.type === 'OPTICAL_SENSOR' || c.type === 'ENCODER_OPTICAL') {
+        const vccP = findComponentPinNet(c, this.netMap, ['vcc', 'vdd'])?.net;
+        const gndP = findComponentPinNet(c, this.netMap, ['gnd', 'vss'])?.net;
+        linkNets(vccP, gndP);
+        for (const pin of c.pins || []) {
+          const pNet = this.netMap.get(`${c.id}:${pin.id}`);
+          if (gndP && pNet) linkNets(gndP, pNet);
+        }
+        linkNets(findComponentPinNet(c, this.netMap, ['led_a', 'a'])?.net, findComponentPinNet(c, this.netMap, ['led_k', 'k'])?.net);
+        linkNets(findComponentPinNet(c, this.netMap, ['sens_c', 'c'])?.net, findComponentPinNet(c, this.netMap, ['sens_e', 'e'])?.net);
+      } else if (c.type === 'OPTICAL_TRANSCEIVER') {
+        const txA = findComponentPinNet(c, this.netMap, ['led_a', 'lda', 'a', 'a1'])?.net;
+        const txK = findComponentPinNet(c, this.netMap, ['led_k', 'ldc_pda', 'k', 'k1'])?.net;
+        const rxC = findComponentPinNet(c, this.netMap, ['sens_c', 'vo', 'c', 'c1', 'pd_k'])?.net;
+        const rxE = findComponentPinNet(c, this.netMap, ['sens_e', 've', 'e', 'e1', 'gnd'])?.net;
+        const vccP = findComponentPinNet(c, this.netMap, ['vcc', 'vdd'])?.net;
+        const gndP = findComponentPinNet(c, this.netMap, ['gnd', 'vss'])?.net;
+        linkNets(txA, txK);
+        linkNets(rxC, rxE);
+        linkNets(vccP, gndP);
+        linkNets(txK, rxE);
+      } else if (
+        c.type.startsWith('SENSOR_') ||
+        c.type === 'HC_SR04' ||
+        linkFamily === 'SERVO_PWM' ||
+        c.type.startsWith('DISPLAY_') ||
+        c.type === 'LCD_1602' ||
+        c.type === 'MODULE_WIFI_ESP01' ||
+        c.type === 'MODULE_ESP01' ||
+        isTaxonomyDisplay(c)
+      ) {
+        const vccP =
+          findComponentPinNet(c, this.netMap, ['vcc', 'vs', 'vdd', '5v', '3v3', 'vin', 'e+', 'v+'])?.net;
+        const gndP =
+          findComponentPinNet(c, this.netMap, ['gnd', 'vss', '0v', 'e-', 'v-'])?.net;
+        if (vccP && gndP && this.isNetExternallyConnected(c.id, vccP) && this.isNetExternallyConnected(c.id, gndP)) {
+          linkNets(vccP, gndP);
+          for (const pin of c.pins || []) {
+            const pNet = this.netMap.get(`${c.id}:${pin.id}`);
+            if (pNet) linkNets(gndP, pNet);
+          }
+        } else if (isTaxonomyDisplay(c)) {
+          const blA = findComponentPinNet(c, this.netMap, ['a', 'a1'])?.net;
+          const blK = findComponentPinNet(c, this.netMap, ['k', 'k1'])?.net;
+          if (blA && blK && this.isNetExternallyConnected(c.id, blA) && this.isNetExternallyConnected(c.id, blK)) {
+            linkNets(blA, blK);
+          }
+        }
+      } else if (isMixedOrDigitalIcType(c)) {
+        const vccP = findComponentPinNet(c, this.netMap, ['vcc', 'vdd', 'vcca', 'vs', '14', '16', '20', '28'])?.net;
+        const gndP = findComponentPinNet(c, this.netMap, ['gnd', 'vss', 'vssa', '7', '8', '10'])?.net;
+        const vccbP = findComponentPinNet(c, this.netMap, ['vccb', 'hv', 'vcc2', 'vdd2'])?.net;
+        if (vccP && gndP && this.isNetExternallyConnected(c.id, vccP) && this.isNetExternallyConnected(c.id, gndP)) {
+          linkNets(vccP, gndP);
+          if (vccbP && this.isNetExternallyConnected(c.id, vccbP)) linkNets(gndP, vccbP);
+          for (const pin of c.pins || []) {
+            const pNet = this.netMap.get(`${c.id}:${pin.id}`);
+            if (pNet) linkNets(gndP, pNet);
+          }
+        } else if (!vccP && !gndP && c.pins?.length) {
+          const baseNet = this.netMap.get(`${c.id}:${c.pins[0].id}`);
+          for (let pi = 1; pi < c.pins.length; pi++) {
+            linkNets(baseNet, this.netMap.get(`${c.id}:${c.pins[pi].id}`));
+          }
+        }
+      } else if (
+        isTaxonomyMotorOrDrive(c) ||
+        c.type.startsWith('MOTOR_') ||
+        c.type.startsWith('GEAR_MOTOR') ||
+        c.type.startsWith('STEPPER_') ||
+        c.type.startsWith('BRAKE_MOTOR')
+      ) {
+        const aP = findComponentPinNet(c, this.netMap, ['a_pos', 'a1', 'pos', 'p', 'u', 'u1', 'l', '1'])?.net;
+        const aN = findComponentPinNet(c, this.netMap, ['a_neg', 'a2', 'neg', 'n', 'v', 'u2', '2'])?.net;
+        const bP = findComponentPinNet(c, this.netMap, ['b_pos', 'b1', 'w', 'v1', '3'])?.net;
+        const bN = findComponentPinNet(c, this.netMap, ['b_neg', 'b2', 'v2', '4'])?.net;
+        const brkP = findComponentPinNet(c, this.netMap, ['brk_p', 'brk+', 'brake+'])?.net;
+        const brkN = findComponentPinNet(c, this.netMap, ['brk_n', 'brk-', 'brake-'])?.net;
+        linkNets(aP, aN);
+        linkNets(bP, bN);
+        linkNets(aP, bP);
+        linkNets(brkP, brkN);
       }
     }
     while (activeQueue.length > 0) {
@@ -3399,14 +4138,14 @@ export class CircuitSolver {
       let fault = this.burnFaultReasons.get(comp.id);
       let brightness = 0;
 
-      if (comp.type === 'POTENTIOMETER') {
+      if (resolveSolverFamily(comp) === 'POTENTIOMETER') {
         const { pinA, pinWiper, pinB } = getPotentiometerPins(comp, this.netMap);
         const vA = pinA ? (nodeVoltages[pinA] || 0) : 0;
         const vWiper = pinWiper ? (nodeVoltages[pinWiper] || 0) : 0;
         const vB = pinB ? (nodeVoltages[pinB] || 0) : 0;
 
         const rTotal = Math.max(Number(comp.parameters?.resistance ?? 10000), 1.0);
-        const alpha = Math.max(0.001, Math.min(0.999, Number(comp.parameters?.wiperPosition ?? 0.5)));
+        const alpha = resolvePotentiometerWiperAlpha(comp);
         const r1 = Math.max(rTotal * alpha, 0.01);
         const r2 = Math.max(rTotal * (1.0 - alpha), 0.01);
 
@@ -3431,6 +4170,43 @@ export class CircuitSolver {
         continue;
       }
 
+      if (comp.type === 'THERMAL_HEATSINK') {
+        const hsEval = evaluateThermalHeatsink(comp);
+        componentStates[comp.id] = {
+          voltage: 0,
+          current: 0,
+          on: false,
+          pwrLed: false,
+          passiveMetaState: hsEval.passiveMetaState,
+          brightness: 0,
+          status,
+          faultState,
+          burned,
+          isBurnedOut,
+          thermalStress,
+          fault,
+        };
+        continue;
+      }
+
+      if (isMechanicalMetadataEntry(comp)) {
+        componentStates[comp.id] = {
+          voltage: 0,
+          current: 0,
+          on: false,
+          pwrLed: false,
+          passiveMetaState: { kind: 'MECHANICAL_SPEC', isMechanicalOnly: true },
+          brightness: 0,
+          status,
+          faultState,
+          burned,
+          isBurnedOut,
+          thermalStress,
+          fault,
+        };
+        continue;
+      }
+
       if (comp.pins.length >= 2) {
         const netA = this.netMap.get(`${comp.id}:${comp.pins[0].id}`);
         const netB = this.netMap.get(`${comp.id}:${comp.pins[1].id}`);
@@ -3442,7 +4218,31 @@ export class CircuitSolver {
 
         let current = 0;
         let on = false;
+        let digitalOut: number | undefined;
         let rpm: number | undefined;
+        let servoAngle: number | undefined;
+        let servoPulseUs: number | undefined;
+        let toneHz: number | undefined;
+        let lcdLines: [string, string] | undefined;
+        let lcdBacklight: boolean | undefined;
+        let oledFrame: number[] | undefined;
+        let oledInverted: boolean | undefined;
+        let oledRevision: number | undefined;
+        let segments: Record<string, number> | undefined;
+        let motorAngleDeg: number | undefined;
+        let motorDirection: 1 | -1 | 0 | undefined;
+        let brakeReleased: boolean | undefined;
+        let displayState: SolverStepResult['componentStates'][string]['displayState'];
+        let icState: SolverStepResult['componentStates'][string]['icState'];
+        let opticalState: SolverStepResult['componentStates'][string]['opticalState'];
+        let regulatorState: SolverStepResult['componentStates'][string]['regulatorState'];
+        let encoderState: SolverStepResult['componentStates'][string]['encoderState'];
+        let actuatorState: SolverStepResult['componentStates'][string]['actuatorState'];
+        let coreState: SolverStepResult['componentStates'][string]['coreState'];
+        let peltierState: SolverStepResult['componentStates'][string]['peltierState'];
+        let connectorState: SolverStepResult['componentStates'][string]['connectorState'];
+        let touchState: SolverStepResult['componentStates'][string]['touchState'];
+        let passiveMetaState: SolverStepResult['componentStates'][string]['passiveMetaState'];
 
         if (comp.type === 'RESISTOR') {
           if (this.burnedComponents.has(comp.id)) {
@@ -3569,30 +4369,15 @@ export class CircuitSolver {
             current = this.inductorCurrents.get(comp.id) ?? 0;
             on = Math.abs(current) > 0.0001;
           }
-        } else if (comp.type === 'TRANSFORMER' || comp.type === 'CONTROL_TRANSFORMER') {
-          const p1 = this.netMap.get(`${comp.id}:1`) || this.netMap.get(`${comp.id}:p1`);
-          const p2 = this.netMap.get(`${comp.id}:2`) || this.netMap.get(`${comp.id}:p2`);
+        } else if (resolveSolverFamily(comp) === 'TRANSFORMER') {
+          const p1 = this.netMap.get(`${comp.id}:1`) || this.netMap.get(`${comp.id}:p1`) || this.netMap.get(`${comp.id}:pri1`);
+          const p2 = this.netMap.get(`${comp.id}:2`) || this.netMap.get(`${comp.id}:p2`) || this.netMap.get(`${comp.id}:pri2`);
           const priConn = this.isNetExternallyConnected(comp.id, p1) && this.isNetExternallyConnected(comp.id, p2);
           vDiff = priConn && p1 && p2 ? Math.abs((nodeVoltages[p1] || 0) - (nodeVoltages[p2] || 0)) : 0;
           const rp = Math.max(Number(comp.parameters?.primaryR ?? 2.5), 0.1);
           current = priConn ? vDiff / rp : 0;
           on = priConn && vDiff > 0.5;
-        } else if (
-          comp.category25Id === 'circuit_protection' ||
-          comp.category25Id === 'protection_devices' ||
-          comp.type.startsWith('FUSE') ||
-          comp.type.startsWith('PPTC') ||
-          comp.type.startsWith('TVS') ||
-          comp.type.startsWith('MOV') ||
-          comp.type.startsWith('GDT') ||
-          comp.type.startsWith('ESD') ||
-          comp.type.startsWith('TCO') ||
-          comp.type.startsWith('INRUSH') ||
-          comp.type.startsWith('EFUSE') ||
-          comp.type.startsWith('CROWBAR') ||
-          comp.type.startsWith('SPD') ||
-          (comp.templateId && comp.templateId.startsWith('prot_'))
-        ) {
+        } else if (isTaxonomyProtectionDevice(comp)) {
           if (this.burnedComponents.has(comp.id)) {
             current = 0;
             on = false;
@@ -3604,6 +4389,11 @@ export class CircuitSolver {
             fault = this.burnFaultReasons.get(comp.id) || 'Protection Open / Fuse Blown';
           } else {
             let r = 0.05;
+            const isThermalTripped =
+              comp.type === 'THERMAL_FUSE' &&
+              comp.parameters?.tempC !== undefined &&
+              parseNumericParam(comp.parameters.tempC, 25) >= parseNumericParam(comp.parameters?.cutoffTempC, 133);
+            const isOpen = comp.parameters?.tripped === true || comp.parameters?.blown === true || comp.parameters?.closed === false || isThermalTripped;
             if (
               comp.type.startsWith('TVS') ||
               comp.type.startsWith('MOV') ||
@@ -3614,14 +4404,15 @@ export class CircuitSolver {
             ) {
               const clampV = Number(comp.parameters?.clampingVoltageV ?? comp.parameters?.breakdownVoltageV ?? 30.0);
               r = Math.abs(vDiff) > clampV ? 0.5 : 1e7;
+            } else if (isOpen) {
+              r = comp.type.startsWith('PPTC') ? 10000 : 1e9;
             } else if (comp.type.startsWith('PPTC')) {
-              const isTripped = comp.parameters?.tripped === true;
-              r = isTripped ? 10000 : 0.1;
+              r = 0.1;
             } else if (comp.type.startsWith('INRUSH')) {
               r = Number(comp.parameters?.resistance25C ?? 10.0);
             }
-            current = vDiff / Math.max(r, 0.001);
-            on = Math.abs(current) > 1e-4;
+            current = isOpen ? 0 : vDiff / Math.max(r, 0.001);
+            on = !isOpen && Math.abs(current) > 1e-4;
             status = 'NORMAL';
             faultState = 'NORMAL';
           }
@@ -3655,6 +4446,7 @@ export class CircuitSolver {
           on = closed;
           current = closed ? maxDelta / 0.01 : 0;
         } else if (
+          !['RELAY_DYNAMIC', 'VFD_MOTOR_DRIVE', 'SOFT_STARTER_DRIVE', 'POWER_SUPPLY_REG'].includes(resolveSolverFamily(comp) || '') && (
           comp.category25Id === 'switchgear_controlgear' ||
           comp.type.startsWith('CONTACTOR') ||
           comp.type.startsWith('STARTER') ||
@@ -3668,6 +4460,7 @@ export class CircuitSolver {
           comp.type.startsWith('SAFETY_') ||
           comp.type.startsWith('SWITCHGEAR_') ||
           (comp.templateId && comp.templateId.startsWith('swg_'))
+          )
         ) {
           const coilA1 = this.netMap.get(`${comp.id}:a1`);
           const coilA2 = this.netMap.get(`${comp.id}:a2`);
@@ -3683,12 +4476,14 @@ export class CircuitSolver {
           status = 'NORMAL';
           faultState = 'NORMAL';
         } else if (
+          !['RELAY_DYNAMIC', 'SWITCH_MULTI', 'KEYPAD_4X4'].includes(resolveSolverFamily(comp) || '') && (
           comp.type === 'SWITCH_SPST' ||
           comp.type.startsWith('SWITCH_') ||
           comp.type.startsWith('RELAY_') ||
           comp.type.startsWith('SSR_') ||
           comp.type.startsWith('SOLENOID_') ||
           comp.type.startsWith('BUZZER_')
+          )
         ) {
           const isClosed = comp.parameters?.closed !== false && !comp.parameters?.tripped;
           const isWiredBoth = netAConn && netBConn;
@@ -3746,33 +4541,45 @@ export class CircuitSolver {
             }
           }
         } else if (
-          comp.type === 'SCR' ||
-          comp.type === 'TRIAC' ||
-          comp.type === 'DIAC' ||
-          comp.type === 'SIDAC' ||
-          comp.type === 'QUADRAC' ||
-          comp.type === 'GTO' ||
-          comp.type === 'IGCT' ||
-          comp.type === 'ETO' ||
-          comp.type === 'MCT' ||
-          comp.type === 'SITH' ||
-          comp.type === 'LASCR' ||
-          comp.type === 'SCS' ||
+          ['THYRISTOR_SCR', 'THYRISTOR_TRIAC', 'THYRISTOR_DIAC'].includes(resolveSolverFamily(comp) || '') ||
           comp.type === 'SHOCKLEY_DIODE' ||
-          comp.type === 'SBS' ||
-          comp.type === 'AC_SWITCH' ||
-          comp.type === 'THYRISTOR_MODULE'
+          comp.type === 'SUS'
         ) {
           current = this.thyristorCurrents.get(comp.id) ?? 0;
           on = (this.thyristorLatched.get(comp.id) ?? false) || current > 0.0001;
-        } else if (comp.type.startsWith('REGULATOR_')) {
-          const inPin = this.netMap.get(`${comp.id}:in`) || this.netMap.get(`${comp.id}:1`) || this.netMap.get(`${comp.id}:VIN`);
-          const gndPin = this.netMap.get(`${comp.id}:gnd`) || this.netMap.get(`${comp.id}:2`) || this.netMap.get(`${comp.id}:GND`) || this.netMap.get(`${comp.id}:adj`);
-          const regConn = this.isNetExternallyConnected(comp.id, inPin) && this.isNetExternallyConnected(comp.id, gndPin);
-          const vRegSpan = regConn ? Math.abs((nodeVoltages[inPin!] || 0) - (nodeVoltages[gndPin!] || 0)) : 0;
-          vDiff = vRegSpan;
-          current = vRegSpan > 2.0 ? 0.02 : 0;
-          on = vRegSpan > 3.0;
+        } else if (isVoltageRegulator(comp)) {
+          const outMatch = findComponentPinNet(comp, this.netMap, ['out_pos', 'vout+', 'out', 'vout', '4', '3']);
+          let estLoadA = 0;
+          if (outMatch) {
+            for (const other of components) {
+              if (other.id === comp.id) continue;
+              const p1 = this.netMap.get(`${other.id}:1`) || this.netMap.get(`${other.id}:a`) || this.netMap.get(`${other.id}:p`);
+              const p2 = this.netMap.get(`${other.id}:2`) || this.netMap.get(`${other.id}:k`) || this.netMap.get(`${other.id}:n`);
+              if (other.type === 'RESISTOR' && (p1 === outMatch.net || p2 === outMatch.net) && p1 && p2 && p1 !== p2) {
+                const vOther = nodeVoltages[p1 === outMatch.net ? p2 : p1] || 0;
+                const vHere = nodeVoltages[outMatch.net] || 0;
+                estLoadA += Math.abs(vHere - vOther) / computeEffectiveResistorResistance(other, Math.abs(vHere - vOther));
+              }
+            }
+          }
+          const regEval = evaluateVoltageRegulator(
+            comp,
+            this.netMap,
+            nodeVoltages,
+            (net) => this.isNetExternallyConnected(comp.id, net),
+            estLoadA
+          );
+          const vOutNeg = regEval.outNegNet ? (nodeVoltages[regEval.outNegNet] || 0) : regEval.vGnd;
+          vDiff = Math.max(0, regEval.regulatedV - vOutNeg);
+          current = regEval.vIn > 0.5 ? regEval.vIn * regEval.inputConductance : 0;
+          on = regEval.inRegulation;
+          regulatorState = {
+            mode: regEval.mode,
+            inRegulation: regEval.inRegulation,
+            targetVoltageV: regEval.targetV,
+            loadCurrentA: Math.round(estLoadA * 100000) / 100000,
+            efficiencyPercent: Math.round(regEval.efficiency * 100),
+          };
         } else if (
           comp.type === 'METER_VOLTMETER' ||
           comp.type === 'METER_MULTIMETER' ||
@@ -3786,9 +4593,132 @@ export class CircuitSolver {
           vDiff = mConn && mP && mN ? (nodeVoltages[mP] || 0) - (nodeVoltages[mN] || 0) : 0;
           current = mConn ? (isAmmeter ? vDiff / 0.001 : vDiff / 10000000) : 0;
           on = mConn && (Math.abs(current) > 0.0001 || Math.abs(vDiff) > 0.05);
-        } else if (comp.type.startsWith('SERVO_')) {
-          current = netAConn && netBConn ? vDiff / 5.0 : 0;
-          on = netAConn && netBConn && Math.abs(current) > 0.05;
+        } else if (resolveSolverFamily(comp) === 'SERVO_3PHASE') {
+          const uNet = findComponentPinNet(comp, this.netMap, ['u'])?.net;
+          const vNet = findComponentPinNet(comp, this.netMap, ['v'])?.net;
+          const wNet = findComponentPinNet(comp, this.netMap, ['w'])?.net;
+          const vU = uNet && this.isNetExternallyConnected(comp.id, uNet) ? (nodeVoltages[uNet] || 0) : 0;
+          const vV = vNet && this.isNetExternallyConnected(comp.id, vNet) ? (nodeVoltages[vNet] || 0) : 0;
+          const vW = wNet && this.isNetExternallyConnected(comp.id, wNet) ? (nodeVoltages[wNet] || 0) : 0;
+          const vMag = Math.max(Math.abs(vU - vV), Math.abs(vV - vW), Math.abs(vW - vU));
+          const ratedV = Number(comp.parameters?.rated_voltage ?? 220);
+          const ratedI = Math.max(0.5, Number(comp.parameters?.rated_current ?? 5));
+          const ratedRpm = Number(comp.parameters?.rated_speed ?? 3000);
+          const rWinding = Math.max(0.5, Number(comp.parameters?.windingResistance ?? ratedV / (ratedI * 2.5)));
+          vDiff = vMag;
+          current = vMag / rWinding;
+          on = vMag > 5.0;
+          rpm = on ? Math.round((vMag / Math.max(20, ratedV)) * ratedRpm) : 0;
+          const prevKin = this.motorKinematics.get(comp.id) ?? { angleDeg: Number(comp.parameters?.motorAngleDeg ?? 0) };
+          motorDirection = on ? 1 : 0;
+          motorAngleDeg = on
+            ? ((prevKin.angleDeg + (rpm / 60) * 360 * dt * timeScale) % 360 + 360) % 360
+            : prevKin.angleDeg;
+          this.motorKinematics.set(comp.id, { angleDeg: motorAngleDeg });
+          servoAngle = Math.round(motorAngleDeg);
+        } else if (resolveSolverFamily(comp) === 'SERVO_PWM') {
+          const vccNet =
+            this.netMap.get(`${comp.id}:vcc`) ||
+            this.netMap.get(`${comp.id}:5v`) ||
+            this.netMap.get(`${comp.id}:VCC`) ||
+            this.netMap.get(`${comp.id}:+`);
+          const gndNet =
+            this.netMap.get(`${comp.id}:gnd`) ||
+            this.netMap.get(`${comp.id}:GND`) ||
+            this.netMap.get(`${comp.id}:-`);
+          const pwmNet =
+            this.netMap.get(`${comp.id}:pwm`) ||
+            this.netMap.get(`${comp.id}:sig`) ||
+            this.netMap.get(`${comp.id}:s`) ||
+            this.netMap.get(`${comp.id}:PWM`);
+
+          const vccConn = this.isNetExternallyConnected(comp.id, vccNet);
+          const gndConn = this.isNetExternallyConnected(comp.id, gndNet);
+          const pwmConn = this.isNetExternallyConnected(comp.id, pwmNet);
+          const vSupply =
+            vccConn && gndConn && vccNet && gndNet
+              ? (nodeVoltages[vccNet] || 0) - (nodeVoltages[gndNet] || 0)
+              : 0;
+          vDiff = vSupply;
+
+          if (this.burnedComponents.has(comp.id)) {
+            current = 0;
+            on = false;
+            status = 'BURNED';
+            faultState = 'BURNED';
+            burned = true;
+            isBurnedOut = true;
+            thermalStress = 1.5;
+            fault = this.burnFaultReasons.get(comp.id);
+          } else if (vSupply > 7.5) {
+            this.burnedComponents.add(comp.id);
+            burned = true;
+            isBurnedOut = true;
+            status = 'BURNED';
+            faultState = 'BURNED';
+            fault = `FAULT: ${comp.label || 'SG90 Servo'} burned out (Supply ${vSupply.toFixed(1)}V exceeded 6.0V max rating).`;
+            this.burnFaultReasons.set(comp.id, fault);
+            this.recordedFaults.push({
+              compId: comp.id,
+              compLabel: comp.label || 'SG90 Servo',
+              type: 'OVERVOLTAGE',
+              message: fault,
+              timestamp: Date.now(),
+            });
+            current = 0;
+            on = false;
+          } else if (vSupply < -0.3) {
+            this.burnedComponents.add(comp.id);
+            burned = true;
+            isBurnedOut = true;
+            status = 'BURNED';
+            faultState = 'BURNED';
+            fault = `FAULT: ${comp.label || 'SG90 Servo'} damaged by reverse polarity (${vSupply.toFixed(1)}V).`;
+            this.burnFaultReasons.set(comp.id, fault);
+            this.recordedFaults.push({
+              compId: comp.id,
+              compLabel: comp.label || 'SG90 Servo',
+              type: 'REVERSE_POLARITY',
+              message: fault,
+              timestamp: Date.now(),
+            });
+            current = 0;
+            on = false;
+          } else if (vccConn && gndConn && vSupply >= 3.0) {
+            const prevAngle = this.servoAngles.get(comp.id) ?? Number(comp.parameters?.currentAngle ?? comp.parameters?.angleDeg ?? 90);
+            let nextAngle = prevAngle;
+            const pwmFwState = pwmNet ? netGpioStateMap.get(pwmNet) : undefined;
+            const pwmDutyInfo = pwmNet ? mcuPwmNetMap.get(pwmNet) : undefined;
+
+            if (pwmConn && pwmFwState && pwmFwState.servoAngle !== undefined) {
+              nextAngle = Math.max(0, Math.min(180, pwmFwState.servoAngle));
+              servoPulseUs = pwmFwState.servoPulseUs;
+              on = true;
+            } else if (pwmConn && pwmDutyInfo) {
+              nextAngle = Math.max(0, Math.min(180, Math.round(pwmDutyInfo.duty * 180)));
+              servoPulseUs = Math.round(544 + (nextAngle / 180) * (2400 - 544));
+              on = true;
+            } else if (pwmConn && pwmFwState && pwmFwState.mode === 'OUTPUT') {
+              nextAngle = pwmFwState.value === 1 ? 180 : 0;
+              servoPulseUs = pwmFwState.value === 1 ? 2400 : 544;
+              on = true;
+            } else if (pwmConn && pwmNet) {
+              const vSig = Math.max(0, Math.min(5, (nodeVoltages[pwmNet] || 0) - (nodeVoltages[gndNet!] || 0)));
+              if (vSig > 0.5) {
+                nextAngle = Math.max(0, Math.min(180, Math.round((vSig / Math.max(3.3, vSupply)) * 180)));
+                on = true;
+              }
+            }
+
+            const moving = Math.abs(nextAngle - prevAngle) > 0.5;
+            this.servoAngles.set(comp.id, nextAngle);
+            servoAngle = nextAngle;
+            current = vSupply / (moving ? 85.0 : 350.0);
+          } else {
+            on = false;
+            current = 0;
+            servoAngle = this.servoAngles.get(comp.id) ?? Number(comp.parameters?.currentAngle ?? comp.parameters?.angleDeg ?? 90);
+          }
         } else if (comp.type === 'METER_AMMETER') {
           current = netAConn && netBConn ? vDiff / 0.001 : 0;
           on = netAConn && netBConn && Math.abs(current) > 0.0001;
@@ -4020,7 +4950,7 @@ export class CircuitSolver {
           }
           waveHist.push({ time: this.currentTime, value: vDiff });
           continue;
-        } else if (comp.type === 'DIODE') {
+        } else if (resolveSolverFamily(comp) === 'DIODE') {
           if (this.burnedComponents.has(comp.id)) {
             current = 0;
             on = false;
@@ -4031,19 +4961,13 @@ export class CircuitSolver {
             thermalStress = 1.5;
             fault = this.burnFaultReasons.get(comp.id);
           } else {
-            const aPin = this.netMap.get(`${comp.id}:a`) || this.netMap.get(`${comp.id}:1`) || this.netMap.get(`${comp.id}:anode`) || netA;
-            const kPin = this.netMap.get(`${comp.id}:k`) || this.netMap.get(`${comp.id}:2`) || this.netMap.get(`${comp.id}:cathode`) || netB;
+            const aPin = this.netMap.get(`${comp.id}:a`) || this.netMap.get(`${comp.id}:1`) || this.netMap.get(`${comp.id}:anode`) || this.netMap.get(`${comp.id}:a1`) || netA;
+            const kPin = this.netMap.get(`${comp.id}:k`) || this.netMap.get(`${comp.id}:2`) || this.netMap.get(`${comp.id}:cathode`) || this.netMap.get(`${comp.id}:k1`) || this.netMap.get(`${comp.id}:c`) || netB;
             const va = aPin ? (nodeVoltages[aPin] || 0) : 0;
             const vk = kPin ? (nodeVoltages[kPin] || 0) : 0;
             const forwardDrop = va - vk;
             vDiff = forwardDrop;
-            const maxI = Number(comp.parameters?.maxCurrent ?? 1.0);
-            const maxVr = Number(comp.parameters?.maxReverseVoltage ?? 100.0);
-            const vf = Number(comp.parameters?.forwardVoltage ?? comp.parameters?.forwardVoltageV ?? 0.7);
-            const vz = Number(comp.parameters?.zenerVoltage ?? comp.parameters?.zenerVoltageV ?? comp.parameters?.vz ?? 0);
-            const vbr = Number(comp.parameters?.clampingVoltage ?? comp.parameters?.vbr ?? 0);
-            const isBi = Boolean(comp.parameters?.bidirectional);
-            const crdLimitA = comp.parameters?.pinchOffCurrentMa ? Number(comp.parameters.pinchOffCurrentMa) / 1000 : 0;
+            const { vf, vz, vbr, maxI, maxVr, isBidirectional: isBi, crdLimitA, rForward } = resolveDiodeParams(comp);
 
             const isZener = vz > 0;
             const isTvs = vbr > 0;
@@ -4066,7 +4990,7 @@ export class CircuitSolver {
               current = 0;
               on = false;
             } else if (forwardDrop > vf) {
-              current = (forwardDrop - vf) / 15;
+              current = (forwardDrop - vf) / rForward;
               if (crdLimitA > 0 && current > crdLimitA) {
                 current = crdLimitA;
               }
@@ -4097,7 +5021,7 @@ export class CircuitSolver {
               }
             } else if (isZener && -forwardDrop > vz) {
               current = (-forwardDrop - vz) / 10;
-              const maxP = Number(comp.parameters?.maxPowerW ?? 1.0);
+              const maxP = Number(comp.parameters?.maxPowerW ?? comp.parameters?.powerRatingW ?? 1.0);
               thermalStress = (current * vz) / maxP;
               on = true;
               status = 'NORMAL';
@@ -4234,6 +5158,18 @@ export class CircuitSolver {
               on = false;
             }
           }
+        } else if (isTaxonomyProgrammableCore(comp)) {
+          const coreEval = evaluateTaxonomyProgrammableCore(
+            comp,
+            this.netMap,
+            nodeVoltages,
+            (net) => this.isNetExternallyConnected(comp.id, net)
+          );
+          vDiff = coreEval.isPowered ? coreEval.vSup : 0;
+          current = coreEval.isPowered ? coreEval.activeMa / 1000 : 0;
+          on = coreEval.isPowered && !coreEval.inReset && coreEval.enabled;
+          digitalOut = coreEval.clockReady ? 1 : 0;
+          coreState = coreEval.coreState;
         } else if (
           comp.type.startsWith('ARDUINO_') ||
           comp.type.startsWith('ESP32') ||
@@ -4267,7 +5203,7 @@ export class CircuitSolver {
 
             // Board powered either from USB, DC jack, or external source
             on = isPowered || vSpan > 2.8;
-            vDiff = isPowered ? (vSpan > 0.5 ? vSpan : (comp.type.includes('PICO') || comp.type.includes('ESP32') ? 3.3 : 5.0)) : vSpan;
+            vDiff = isPowered ? (vSpan > 0.5 ? vSpan : (comp.type.includes('PICO') || comp.type.includes('ESP32') || comp.type.includes('ESP8266') || comp.type.includes('NODEMCU') ? 3.3 : 5.0)) : vSpan;
             current = on ? 0.045 : 0;
 
             if (vSpan > 6.5) {
@@ -4324,10 +5260,25 @@ export class CircuitSolver {
           vDiff = (vPin ? (nodeVoltages[vPin] || 0) : 0) - (gPin ? (nodeVoltages[gPin] || 0) : 0);
           on = vDiff >= 2.0;
           current = on ? 0.015 : 0;
-        } else if (comp.type.startsWith('LOGIC_') || comp.type === 'LOGIC_IC') {
-          const outPin = this.netMap.get(`${comp.id}:out`);
-          const outV = outPin ? (nodeVoltages[outPin] || 0) : 0;
-          on = outV > 2.0;
+        } else if (isMixedOrDigitalIcType(comp)) {
+          const icEval = evaluateMixedOrDigitalIc(
+            comp,
+            this.netMap,
+            nodeVoltages,
+            (net) => this.isNetExternallyConnected(comp.id, net)
+          );
+          const firstOut = icEval.outputTargets[0];
+          vDiff = firstOut ? firstOut.voltage : (icEval.isPowered ? icEval.vSup : 0);
+          current = icEval.isPowered ? icEval.vSup * icEval.supplyConductance : 0;
+          digitalOut = icEval.digitalOut;
+          icState = icEval.icState;
+          on =
+            comp.type === 'LOGIC_IC' || comp.type === 'ADC_IC' || comp.type === 'DAC_IC'
+              ? icEval.isPowered
+              : icEval.icState
+                ? icEval.isPowered && icEval.icEnabled
+                : icEval.isPowered &&
+                  (icEval.outputTargets.some((t) => Math.abs(t.voltage - icEval.vGnd) > 0.5) || icEval.digitalOut === 1);
         } else if (comp.type === 'MOTOR_3PHASE') {
           const u1 = this.netMap.get(`${comp.id}:u1`);
           const v1 = this.netMap.get(`${comp.id}:v1`);
@@ -4344,70 +5295,318 @@ export class CircuitSolver {
           current = vMag / r3;
           on = vMag > 5.0;
           rpm = on ? Math.round((vMag / Math.max(20, Number(comp.parameters?.ratedVoltageV ?? 400))) * Number(comp.parameters?.ratedRpm ?? 1440)) : 0;
+          const prevKin = this.motorKinematics.get(comp.id) ?? { angleDeg: Number(comp.parameters?.motorAngleDeg ?? 0) };
+          motorDirection = on ? 1 : 0;
+          motorAngleDeg = on
+            ? ((prevKin.angleDeg + (rpm / 60) * 360 * dt * timeScale) % 360 + 360) % 360
+            : prevKin.angleDeg;
+          this.motorKinematics.set(comp.id, { angleDeg: motorAngleDeg });
         } else if (comp.type === 'ACTUATOR_STEPPER_NEMA17' || comp.type.startsWith('STEPPER_')) {
-          const a1 = this.netMap.get(`${comp.id}:a1`) || this.netMap.get(`${comp.id}:a_pos`) || this.netMap.get(`${comp.id}:1`);
-          const a2 = this.netMap.get(`${comp.id}:a2`) || this.netMap.get(`${comp.id}:a_neg`) || this.netMap.get(`${comp.id}:2`);
-          const b1 = this.netMap.get(`${comp.id}:b1`) || this.netMap.get(`${comp.id}:b_pos`) || this.netMap.get(`${comp.id}:3`);
-          const b2 = this.netMap.get(`${comp.id}:b2`) || this.netMap.get(`${comp.id}:b_neg`) || this.netMap.get(`${comp.id}:4`);
+          const a1 = findComponentPinNet(comp, this.netMap, ['a1', 'a_pos', 'a+', '1'])?.net;
+          const a2 = findComponentPinNet(comp, this.netMap, ['a2', 'a_neg', 'a-', '2'])?.net;
+          const b1 = findComponentPinNet(comp, this.netMap, ['b1', 'b_pos', 'b+', '3'])?.net;
+          const b2 = findComponentPinNet(comp, this.netMap, ['b2', 'b_neg', 'b-', '4'])?.net;
           const va = (a1 ? (nodeVoltages[a1] || 0) : 0) - (a2 ? (nodeVoltages[a2] || 0) : 0);
           const vb = (b1 ? (nodeVoltages[b1] || 0) : 0) - (b2 ? (nodeVoltages[b2] || 0) : 0);
           const rStp = Number(comp.parameters?.coilResistance ?? 6.0);
           vDiff = Math.abs(va) >= Math.abs(vb) ? va : vb;
           current = (Math.abs(va) + Math.abs(vb)) / rStp;
           on = Math.abs(va) > 1.0 || Math.abs(vb) > 1.0;
-          rpm = on ? Number(comp.parameters?.rpm ?? 120) : 0;
-        } else if (
-          comp.type === 'ACTUATOR_DC_MOTOR' ||
-          comp.type === 'ACTUATOR_DC_FAN' ||
-          comp.type === 'ACTUATOR_SOLENOID' ||
-          comp.type.startsWith('MOTOR_') ||
-          comp.type.startsWith('GEAR_MOTOR') ||
-          comp.type.startsWith('BRAKE_MOTOR') ||
-          comp.type.startsWith('DRIVE_') ||
-          (comp.templateId && comp.templateId.startsWith('mot_'))
-        ) {
-          const rW = Number(comp.parameters?.coilResistance ?? (comp.type === 'ACTUATOR_DC_FAN' ? 120.0 : comp.type === 'ACTUATOR_DC_MOTOR' ? 25.0 : 8.0));
-          const uNet = this.netMap.get(`${comp.id}:u`);
-          const vNet = this.netMap.get(`${comp.id}:v`);
-          const wNet = this.netMap.get(`${comp.id}:w`);
-          if (uNet && vNet && wNet) {
-            const vuv = (nodeVoltages[uNet] || 0) - (nodeVoltages[vNet] || 0);
-            const vvw = (nodeVoltages[vNet] || 0) - (nodeVoltages[wNet] || 0);
-            const vwu = (nodeVoltages[wNet] || 0) - (nodeVoltages[uNet] || 0);
-            vDiff = Math.max(Math.abs(vuv), Math.abs(vvw), Math.abs(vwu));
+          const prevKin = this.motorKinematics.get(comp.id) ?? { angleDeg: Number(comp.parameters?.motorAngleDeg ?? 0) };
+          if (on) {
+            const elecDeg = (Math.atan2(vb, va) * 180) / Math.PI;
+            let deltaMech = 0;
+            if (prevKin.lastElecDeg !== undefined) {
+              let deltaElec = elecDeg - prevKin.lastElecDeg;
+              if (deltaElec > 180) deltaElec -= 360;
+              if (deltaElec < -180) deltaElec += 360;
+              const stepAngleFallback = parseNumericParam(comp.parameters?.step_angle ?? comp.parameters?.stepAngleDeg, 1.8);
+              const stepsPerRev = Math.max(
+                4,
+                parseNumericParam(
+                  comp.parameters?.stepsPerRev ?? comp.parameters?.steps_per_rev,
+                  stepAngleFallback > 0 ? Math.round(360 / stepAngleFallback) : 200
+                )
+              );
+              const elecCyclesPerRev = stepsPerRev / 4; // 4 full steps per bipolar quadrature electrical cycle
+              deltaMech = deltaElec / elecCyclesPerRev;
+            }
+            const nextDeg = ((prevKin.angleDeg + deltaMech) % 360 + 360) % 360;
+            motorAngleDeg = Math.round(nextDeg * 100) / 100;
+            motorDirection = Math.abs(deltaMech) > 0.001 ? (deltaMech > 0 ? 1 : -1) : 0;
+            rpm = Math.abs(deltaMech) > 0.001
+              ? Math.round((Math.abs(deltaMech) / Math.max(dt * timeScale, 1e-6)) / 6)
+              : 0;
+            this.motorKinematics.set(comp.id, { angleDeg: motorAngleDeg, lastElecDeg: elecDeg });
+          } else {
+            motorAngleDeg = prevKin.angleDeg;
+            motorDirection = 0;
+            rpm = 0;
+            this.motorKinematics.set(comp.id, { angleDeg: prevKin.angleDeg, lastElecDeg: undefined });
           }
-          current = Math.abs(vDiff) > 0.6 ? vDiff / rW : 0;
-          on = Math.abs(vDiff) > 1.2;
-          const ratedV = Number(comp.parameters?.ratedVoltageV ?? (comp.type === 'ACTUATOR_DC_FAN' ? 12.0 : 5.0));
-          const ratedRpm = Number(comp.parameters?.rpm ?? comp.parameters?.ratedRpm ?? (comp.type === 'ACTUATOR_DC_FAN' ? 5000 : 1500));
-          rpm = on ? Math.round((Math.abs(vDiff) / Math.max(1, ratedV)) * ratedRpm) : 0;
+        } else if (isMechanicalMetadataEntry(comp)) {
+          vDiff = 0;
+          current = 0;
+          on = false;
+          passiveMetaState = { kind: 'MECHANICAL_SPEC', isMechanicalOnly: true };
+        } else if (comp.type === 'THERMAL_HEATSINK') {
+          const hsEval = evaluateThermalHeatsink(comp);
+          vDiff = 0;
+          current = 0;
+          on = false;
+          passiveMetaState = hsEval.passiveMetaState;
+        } else if (comp.type === 'ANTENNA_24GHZ' || comp.type.startsWith('ANTENNA_')) {
+          const antEval = evaluateRfAntenna(comp, this.netMap, (net) => this.isNetExternallyConnected(comp.id, net));
+          vDiff = antEval.sigNet && antEval.gndNet ? (nodeVoltages[antEval.sigNet] || 0) - (nodeVoltages[antEval.gndNet] || 0) : 0;
+          current = 0;
+          on = antEval.rfFeedConnected;
+          passiveMetaState = antEval.passiveMetaState;
+        } else if (comp.type === 'CRYSTAL' || comp.type === 'CRYSTAL_RTC') {
+          const xtalEval = evaluateCrystalResonator(comp);
+          on = netAConn && netBConn;
+          current = on ? vDiff * 1e-8 : 0;
+          passiveMetaState = xtalEval.passiveMetaState;
+        } else if (isTaxonomyMotorOrDrive(comp)) {
+          const prevKin = this.motorKinematics.get(comp.id);
+          const motEval = evaluateElectromechanicalMotor(
+            comp,
+            this.netMap,
+            nodeVoltages,
+            (net) => this.isNetExternallyConnected(comp.id, net),
+            prevKin,
+            dt,
+            timeScale
+          );
+          vDiff = motEval.vDiff;
+          on = motEval.on;
+          rpm = motEval.rpm;
+          current = motEval.current;
+          motorDirection = motEval.motorDirection;
+          motorAngleDeg = motEval.motorAngleDeg;
+          brakeReleased = motEval.brakeReleased;
+          this.motorKinematics.set(comp.id, {
+            angleDeg: motEval.motorAngleDeg,
+            omegaRadS: motEval.omegaNext,
+            bemfV: motEval.bemfV,
+          });
         } else if (
           comp.type === 'DC_SUPPLY_12V' ||
           comp.type === 'AC_MAINS_230V' ||
           comp.type.startsWith('AC_MAINS') ||
-          comp.type === 'POWER_SUPPLY_24V' ||
-          comp.type === 'VFD_DRIVE' ||
-          comp.type === 'SOFT_STARTER'
+          resolveSolverFamily(comp) === 'POWER_SUPPLY_REG' ||
+          resolveSolverFamily(comp) === 'VFD_MOTOR_DRIVE' ||
+          resolveSolverFamily(comp) === 'SOFT_STARTER_DRIVE'
         ) {
-          if (comp.type === 'POWER_SUPPLY_24V') {
-            const vp = this.netMap.get(`${comp.id}:v_pos`);
-            const vn = this.netMap.get(`${comp.id}:v_neg`);
+          if (resolveSolverFamily(comp) === 'POWER_SUPPLY_REG') {
+            const vp = findComponentPinNet(comp, this.netMap, ['v_pos', 'v+', 'out+', 'vo+'])?.net;
+            const vn = findComponentPinNet(comp, this.netMap, ['v_neg', 'v-', 'out-', 'vo-'])?.net;
             vDiff = (vp ? (nodeVoltages[vp] || 0) : 0) - (vn ? (nodeVoltages[vn] || 0) : 0);
             on = Math.abs(vDiff) > 1.0;
-          } else if (comp.type === 'VFD_DRIVE') {
-            const l1 = this.netMap.get(`${comp.id}:l1`);
-            const l2 = this.netMap.get(`${comp.id}:l2`);
-            const l3 = this.netMap.get(`${comp.id}:l3`);
+          } else if (resolveSolverFamily(comp) === 'VFD_MOTOR_DRIVE') {
+            const l1 = findComponentPinNet(comp, this.netMap, ['l1', '1/l1', '1'])?.net;
+            const l2 = findComponentPinNet(comp, this.netMap, ['l2', '3/l2', '3'])?.net;
+            const l3 = findComponentPinNet(comp, this.netMap, ['l3', '5/l3', '5'])?.net;
             const hasAc =
               (this.isNetExternallyConnected(comp.id, l1) && Math.abs(nodeVoltages[l1!] || 0) > 15) ||
               (this.isNetExternallyConnected(comp.id, l2) && Math.abs(nodeVoltages[l2!] || 0) > 15) ||
               (this.isNetExternallyConnected(comp.id, l3) && Math.abs(nodeVoltages[l3!] || 0) > 15);
-            const u = this.netMap.get(`${comp.id}:u`);
+            const u = findComponentPinNet(comp, this.netMap, ['u', '2/t1'])?.net;
             vDiff = u && hasAc ? (nodeVoltages[u] || 0) : 0;
             on = hasAc && Math.abs(vDiff) > 1.0;
           } else {
             on = netAConn || netBConn;
           }
+        } else if (resolveSolverFamily(comp) === 'DISPLAY_7SEG') {
+          const topo = resolveSevenSegmentTopology(comp, this.netMap);
+          const comNet = topo.comNets.find((n) => this.isNetExternallyConnected(comp.id, n));
+          const segMap: Record<SevenSegName, number> = { a: 0, b: 0, c: 0, d: 0, e: 0, f: 0, g: 0, dp: 0 };
+          let totalCur = 0;
+          let maxDrop = 0;
+          let anyLit = false;
+
+          if (comNet) {
+            const vCom = nodeVoltages[comNet] || 0;
+            for (const segKey of ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'dp'] as SevenSegName[]) {
+              const segNet = topo.segmentNets[segKey];
+              if (!segNet || segNet === comNet || !this.isNetExternallyConnected(comp.id, segNet)) continue;
+              const vSeg = nodeVoltages[segNet] || 0;
+              const vDrop = topo.isCommonAnode ? vCom - vSeg : vSeg - vCom;
+              maxDrop = Math.max(maxDrop, vDrop);
+              if (vDrop >= topo.vf) {
+                const bri = Math.max(0.25, Math.min(1, (vDrop - topo.vf) / 1.5));
+                segMap[segKey] = Number(bri.toFixed(3));
+                totalCur += (vDrop - topo.vf) / 30.0;
+                anyLit = true;
+              }
+            }
+          }
+
+          segments = segMap;
+          vDiff = maxDrop;
+          current = totalCur;
+          on = anyLit;
+          brightness = Math.max(...Object.values(segMap));
+        } else if (comp.type === 'SENSOR_DS18B20') {
+          const vddNet = findComponentPinNet(comp, this.netMap, ['vdd', 'vcc'])?.net;
+          const gndNet = findComponentPinNet(comp, this.netMap, ['gnd'])?.net;
+          const dqNet = findComponentPinNet(comp, this.netMap, ['dq', 'data'])?.net;
+          const isPwr =
+            Boolean(vddNet && gndNet && vddNet !== gndNet) &&
+            this.isNetExternallyConnected(comp.id, vddNet) &&
+            this.isNetExternallyConnected(comp.id, gndNet);
+          const vGnd = gndNet ? (nodeVoltages[gndNet] || 0) : 0;
+          const vSup = isPwr ? (nodeVoltages[vddNet!] || 0) - vGnd : 0;
+          const dqConn = Boolean(dqNet && this.isNetExternallyConnected(comp.id, dqNet));
+          const hasPullup = dqConn && ((nodeVoltages[dqNet!] || 0) - vGnd >= 1.5);
+          vDiff = isPwr ? vSup : 0;
+          current = isPwr && vSup >= 2.5 ? vSup / 4000.0 : 0;
+          on = isPwr && vSup >= 2.5 && hasPullup;
+          digitalOut = on ? 1 : 0;
+        } else if (comp.type === 'SENSOR_DHT11' || comp.type === 'SENSOR_DHT22') {
+          const vccNet = findComponentPinNet(comp, this.netMap, ['vcc', 'vdd'])?.net;
+          const gndNet = findComponentPinNet(comp, this.netMap, ['gnd'])?.net;
+          const dataNet = findComponentPinNet(comp, this.netMap, ['data', 'out'])?.net;
+          const isPwr =
+            Boolean(vccNet && gndNet && vccNet !== gndNet) &&
+            this.isNetExternallyConnected(comp.id, vccNet) &&
+            this.isNetExternallyConnected(comp.id, gndNet);
+          const vSup = isPwr ? (nodeVoltages[vccNet!] || 0) - (nodeVoltages[gndNet!] || 0) : 0;
+          const dataConn = Boolean(dataNet && this.isNetExternallyConnected(comp.id, dataNet));
+          vDiff = isPwr ? vSup : 0;
+          on = isPwr && vSup >= 2.8 && dataConn;
+          current = on ? vSup / 1000.0 : 0;
+          digitalOut = on ? 1 : 0;
+        } else if (comp.type === 'SENSOR_LOAD_CELL') {
+          const vccNet = findComponentPinNet(comp, this.netMap, ['vcc', 'vdd', 'e+'])?.net;
+          const gndNet = findComponentPinNet(comp, this.netMap, ['gnd', 'e-'])?.net;
+          const dtNet = findComponentPinNet(comp, this.netMap, ['dt', 'dout', 'data', 's+'])?.net;
+          const isPwr =
+            Boolean(vccNet && gndNet && vccNet !== gndNet) &&
+            this.isNetExternallyConnected(comp.id, vccNet) &&
+            this.isNetExternallyConnected(comp.id, gndNet);
+          const vSup = isPwr ? (nodeVoltages[vccNet!] || 0) - (nodeVoltages[gndNet!] || 0) : 0;
+          const dtConn = Boolean(dtNet && this.isNetExternallyConnected(comp.id, dtNet));
+          vDiff = isPwr ? vSup : 0;
+          on = isPwr && vSup >= 2.4 && dtConn;
+          current = isPwr && vSup >= 2.4 ? vSup / 1000.0 : 0;
+          digitalOut = on && Number(comp.parameters?.weightKg ?? 0) > 0 ? 1 : 0;
+        } else if (comp.type === 'TRANSISTOR_ARRAY') {
+          const arrEval = evaluateTransistorArray(
+            comp,
+            this.netMap,
+            nodeVoltages,
+            (net) => this.isNetExternallyConnected(comp.id, net)
+          );
+          vDiff = arrEval.vDiff;
+          current = arrEval.totalCurrent;
+          on = arrEval.activeChannels > 0;
+          digitalOut = on ? 1 : 0;
+        } else if (comp.type === 'OPTICAL_SENSOR') {
+          const optSens = evaluateOpticalSensor(
+            comp,
+            this.netMap,
+            nodeVoltages,
+            (net) => this.isNetExternallyConnected(comp.id, net)
+          );
+          vDiff = optSens.vDiff;
+          current = optSens.current;
+          on = optSens.isPowered;
+          digitalOut = optSens.isTriggered ? 1 : 0;
+        } else if (comp.type === 'ENCODER_OPTICAL') {
+          const prevKin = this.motorKinematics.get(comp.id);
+          const enc = evaluateOpticalEncoder(
+            comp,
+            this.netMap,
+            nodeVoltages,
+            (net) => this.isNetExternallyConnected(comp.id, net),
+            prevKin?.angleDeg,
+            dt,
+            timeScale
+          );
+          vDiff = enc.vSup;
+          current = enc.isPowered ? enc.vSup / 2000.0 : 0;
+          on = enc.isPowered;
+          digitalOut = enc.a;
+          motorAngleDeg = enc.angleDeg;
+          encoderState = { a: enc.a, b: enc.b, z: enc.z, angleDeg: enc.angleDeg, ppr: enc.ppr };
+          this.motorKinematics.set(comp.id, { angleDeg: enc.angleDeg });
+        } else if (comp.type === 'OPTICAL_TRANSCEIVER') {
+          const optEval = evaluateOpticalTransceiver(
+            comp,
+            this.netMap,
+            nodeVoltages,
+            (net) => this.isNetExternallyConnected(comp.id, net)
+          );
+          vDiff = optEval.vDiff;
+          current = optEval.current;
+          on = optEval.txActive || optEval.rxReady;
+          digitalOut = optEval.los ? 0 : 1;
+          opticalState = {
+            txActive: optEval.txActive,
+            rxReady: optEval.rxReady,
+            los: optEval.los,
+            ...(comp.parameters?.wl !== undefined ? { wavelengthNm: Number(comp.parameters.wl) } : {}),
+          };
+        } else if (comp.type === 'MODULE_WIFI_ESP01' || comp.type === 'MODULE_ESP01') {
+          const wifiEval = evaluateWifiEsp01(
+            comp,
+            this.netMap,
+            nodeVoltages,
+            (net) => this.isNetExternallyConnected(comp.id, net)
+          );
+          vDiff = wifiEval.vSup;
+          current = wifiEval.current;
+          on = wifiEval.on;
+          digitalOut = wifiEval.on ? 1 : 0;
+        } else if (isTaxonomyDisplay(comp)) {
+          const dispEval = evaluateTaxonomyDisplay(
+            comp,
+            this.netMap,
+            nodeVoltages,
+            (net) => this.isNetExternallyConnected(comp.id, net)
+          );
+          vDiff = dispEval.vSup;
+          on = dispEval.isPowered && !dispEval.inReset;
+          current = dispEval.totalCurrentA;
+          brightness = dispEval.brightness;
+          lcdBacklight = dispEval.backlightOn;
+          displayState = {
+            active: dispEval.active,
+            powered: dispEval.isPowered,
+            busProtocol: dispEval.busProtocol,
+            busConnected: dispEval.busConnected,
+            chipSelected: dispEval.chipSelected,
+            framebufferPowered: dispEval.framebufferPowered,
+            backlightOn: dispEval.backlightOn,
+            framebufferPowerMw: dispEval.framebufferPowerMw,
+            backlightPowerMw: dispEval.backlightPowerMw,
+            ...(dispEval.inReset ? { inReset: true } : {}),
+          };
+          if (on && options?.mcuLcdState && comp.type === 'LCD_DISPLAY') {
+            lcdLines = options.mcuLcdState.lines;
+            lcdBacklight = options.mcuLcdState.backlight || dispEval.backlightOn;
+          }
+          if (on && options?.mcuOledState && comp.type === 'OLED_DISPLAY') {
+            oledFrame = options.mcuOledState.frame;
+            oledInverted = options.mcuOledState.inverted;
+            oledRevision = options.mcuOledState.revision;
+          }
+        } else if (comp.type === 'TOUCH_PANEL') {
+          const touchEval = evaluateTouchPanel(
+            comp,
+            this.netMap,
+            nodeVoltages,
+            (net) => this.isNetExternallyConnected(comp.id, net)
+          );
+          vDiff = touchEval.vSup;
+          on = touchEval.powered;
+          current = on ? touchEval.vSup * touchEval.supplyConductance : 0;
+          digitalOut = touchEval.touchState.pressed ? 1 : 0;
+          touchState = touchEval.touchState;
+        } else if (comp.type === 'DISPLAY_ACCESSORY' && Number(comp.parameters?.rOhm) > 0) {
+          const rTrim = Math.max(10, Number(comp.parameters!.rOhm));
+          current = netAConn && netBConn ? vDiff / rTrim : 0;
+          on = netAConn && netBConn && Math.abs(vDiff) > 0.05;
         } else if (
           comp.type === 'LCD_1602' ||
           comp.type === 'DISPLAY_LCD1602' ||
@@ -4425,57 +5624,194 @@ export class CircuitSolver {
           comp.type.startsWith('SENSOR_') ||
           comp.type === 'SENSOR'
         ) {
-          const findModNet = (names: string[]) => {
-            for (const key of names) {
-              const kU = key.toUpperCase();
-              const mp = comp.pins.find(
-                (p) => (p.id || '').toUpperCase() === kU || (p.name || '').toUpperCase() === kU || (p.name || '').toUpperCase().startsWith(kU + ' ')
-              );
-              if (mp) {
-                const net = this.netMap.get(`${comp.id}:${mp.id}`);
-                if (net) return net;
+          if (isTaxonomyBehavioralSensor(comp)) {
+            const sensorEval = evaluateTaxonomySensor(
+              comp,
+              this.netMap,
+              nodeVoltages,
+              (net) => this.isNetExternallyConnected(comp.id, net)
+            );
+            vDiff = sensorEval.vSup;
+            on = sensorEval.isPwrConn && sensorEval.vSup >= 1.8;
+            current = on ? sensorEval.vSup * sensorEval.supplyConductance : 0;
+            digitalOut = sensorEval.digitalOut;
+          } else {
+            const findModNet = (names: string[]) => {
+              for (const key of names) {
+                const kU = key.toUpperCase();
+                const mp = comp.pins.find(
+                  (p) => (p.id || '').toUpperCase() === kU || (p.name || '').toUpperCase() === kU || (p.name || '').toUpperCase().startsWith(kU + ' ')
+                );
+                if (mp) {
+                  const net = this.netMap.get(`${comp.id}:${mp.id}`);
+                  if (net) return net;
+                }
+                const direct = this.netMap.get(`${comp.id}:${key}`);
+                if (direct) return direct;
               }
-              const direct = this.netMap.get(`${comp.id}:${key}`);
-              if (direct) return direct;
-            }
-            return undefined;
-          };
-          const pwrPin = findModNet(['VDD', 'VCC', '5V', '3V3', 'E+', 'V+', 'VIN', 'A']);
-          const gndPin = findModNet(['VSS', 'GND', 'E-', 'V-', '0V', 'K', 'COM']);
-          const modConn =
-            Boolean(pwrPin && gndPin && pwrPin !== gndPin) &&
-            this.isNetExternallyConnected(comp.id, pwrPin) &&
-            this.isNetExternallyConnected(comp.id, gndPin);
-          vDiff = modConn && pwrPin && gndPin ? (nodeVoltages[pwrPin] || 0) - (nodeVoltages[gndPin] || 0) : 0;
-          current = modConn && Math.abs(vDiff) > 2.0 ? Math.abs(vDiff) / 250 : 0;
-          on = modConn && Math.abs(vDiff) > 2.0;
-        } else if (comp.type === 'ACTUATOR_BUZZER_ACTIVE' || comp.type === 'BUZZER_ACTIVE' || comp.type === 'BUZZER') {
+              return undefined;
+            };
+            const pwrPin = findModNet(['VDD', 'VCC', '5V', '3V3', 'E+', 'V+', 'VIN', 'A']);
+            const gndPin = findModNet(['VSS', 'GND', 'E-', 'V-', '0V', 'K', 'COM']);
+            const modConn =
+              Boolean(pwrPin && gndPin && pwrPin !== gndPin) &&
+              this.isNetExternallyConnected(comp.id, pwrPin) &&
+              this.isNetExternallyConnected(comp.id, gndPin);
+            vDiff = modConn && pwrPin && gndPin ? (nodeVoltages[pwrPin] || 0) - (nodeVoltages[gndPin] || 0) : 0;
+            current = modConn && Math.abs(vDiff) > 2.0 ? Math.abs(vDiff) / 250 : 0;
+            on = modConn && Math.abs(vDiff) > 2.0;
+          }
+          if (
+            on &&
+            options?.mcuLcdState &&
+            (comp.type === 'LCD_1602' || comp.type === 'DISPLAY_LCD1602')
+          ) {
+            lcdLines = options.mcuLcdState.lines;
+            lcdBacklight = options.mcuLcdState.backlight;
+          }
+          if (
+            on &&
+            options?.mcuOledState &&
+            (comp.type === 'DISPLAY_OLED_SSD1306' || comp.type === 'OLED_DISPLAY')
+          ) {
+            oledFrame = options.mcuOledState.frame;
+            oledInverted = options.mcuOledState.inverted;
+            oledRevision = options.mcuOledState.revision;
+          }
+        } else if (
+          comp.type === 'ACTUATOR_BUZZER_ACTIVE' ||
+          comp.type === 'ACTUATOR_BUZZER_PIEZO' ||
+          comp.type === 'ACTUATOR_SPEAKER_8OHM' ||
+          comp.type === 'SPEAKER_DYNAMIC' ||
+          comp.type === 'BUZZER_ACTIVE' ||
+          comp.type === 'BUZZER'
+        ) {
           const p1 = this.netMap.get(`${comp.id}:p`) || this.netMap.get(`${comp.id}:+`) || this.netMap.get(`${comp.id}:1`);
           const p2 = this.netMap.get(`${comp.id}:n`) || this.netMap.get(`${comp.id}:-`) || this.netMap.get(`${comp.id}:2`);
           const bzConn = this.isNetExternallyConnected(comp.id, p1) && this.isNetExternallyConnected(comp.id, p2);
           vDiff = bzConn && p1 && p2 ? (nodeVoltages[p1] || 0) - (nodeVoltages[p2] || 0) : 0;
-          current = bzConn && Math.abs(vDiff) > 2.0 ? vDiff / 80 : 0;
-          on = bzConn && Math.abs(vDiff) > 2.5;
-        } else if (comp.type === 'ACTUATOR_RELAY_5V' || comp.type === 'CONTACTOR_MAIN' || comp.type === 'INDUSTRIAL_RELAY_24V' || comp.type === 'RELAY_ELECTROMECHANICAL') {
-          const a1 = this.netMap.get(`${comp.id}:a1`) || this.netMap.get(`${comp.id}:13`) || this.netMap.get(`${comp.id}:coil1`);
-          const a2 = this.netMap.get(`${comp.id}:a2`) || this.netMap.get(`${comp.id}:14`) || this.netMap.get(`${comp.id}:coil2`);
-          const coilConn = this.isNetExternallyConnected(comp.id, a1) && this.isNetExternallyConnected(comp.id, a2);
-          const vCoil = coilConn && a1 && a2 ? Math.abs((nodeVoltages[a1] || 0) - (nodeVoltages[a2] || 0)) : 0;
+          const rBz = comp.type === 'SPEAKER_DYNAMIC'
+            ? Math.max(4, parseNumericParam(comp.parameters?.impedanceOhm, 8))
+            : comp.type === 'ACTUATOR_SPEAKER_8OHM'
+              ? 16
+              : 80;
+          const minV = comp.type === 'SPEAKER_DYNAMIC' ? 0.5 : 1.5;
+          current = bzConn && Math.abs(vDiff) > minV ? vDiff / rBz : 0;
+          const fw1 = p1 ? netGpioStateMap.get(p1) : undefined;
+          const fw2 = p2 ? netGpioStateMap.get(p2) : undefined;
+          toneHz = fw1?.toneHz ?? fw2?.toneHz ?? (comp.parameters?.toneHz ? Number(comp.parameters.toneHz) : undefined);
+          on = bzConn && (Math.abs(vDiff) > (comp.type === 'SPEAKER_DYNAMIC' ? 0.5 : 2.0) || Boolean(toneHz && toneHz > 0));
+        } else if (comp.type === 'ELECTROMAGNET_HOLDING' || comp.type === 'ACTUATOR_HAPTIC_VIBRATION') {
+          const actEval = evaluateHoldingOrHapticActuator(
+            comp,
+            this.netMap,
+            nodeVoltages,
+            (net) => this.isNetExternallyConnected(comp.id, net)
+          );
+          vDiff = actEval.vDiff;
+          current = actEval.current;
+          on = actEval.on;
+          rpm = actEval.rpm;
+          actuatorState = actEval.actuatorState;
+        } else if (comp.type === 'THERMAL_PELTIER_TEC1') {
+          const pelEval = evaluatePeltierModule(
+            comp,
+            this.netMap,
+            nodeVoltages,
+            (net) => this.isNetExternallyConnected(comp.id, net)
+          );
+          vDiff = pelEval.vDiff;
+          current = pelEval.current;
+          on = pelEval.on;
+          peltierState = pelEval.peltierState;
+        } else if (isConnectorOrTerminalBlock(comp)) {
+          const connEval = evaluateConnectorComponent(
+            comp,
+            this.netMap,
+            nodeVoltages,
+            (net) => this.isNetExternallyConnected(comp.id, net)
+          );
+          vDiff = connEval.maxInterPinV;
+          current = connEval.totalCurrentA;
+          on = connEval.bridgedPairs.length > 0 || connEval.activePins > 0;
+          connectorState = connEval.connectorState;
+          if (connEval.overcurrent || connEval.overvoltage) {
+            status = 'WARNING';
+            faultState = 'WARNING';
+            thermalStress = Math.max(
+              connEval.maxCurrentA / connEval.currentRatingA,
+              connEval.maxInterPinV / connEval.voltageRatingV
+            );
+            fault = connEval.overcurrent
+              ? `WARNING: ${comp.label || comp.type} contact current (${connEval.maxCurrentA.toFixed(2)}A) exceeded ${connEval.currentRatingA}A rating.`
+              : `WARNING: ${comp.label || comp.type} voltage (${connEval.maxInterPinV.toFixed(1)}V) exceeded ${connEval.voltageRatingV}V rating.`;
+          }
+        } else if (resolveSolverFamily(comp) === 'RELAY_DYNAMIC') {
+          const topo = resolveDynamicRelayTopology(comp, this.netMap);
+          const coilConn = Boolean(topo.coilA && topo.coilB && this.isNetExternallyConnected(comp.id, topo.coilA) && this.isNetExternallyConnected(comp.id, topo.coilB));
+          const vCoil = coilConn && topo.coilA && topo.coilB ? (topo.isSsr ? Math.max(0, (nodeVoltages[topo.coilA] || 0) - (nodeVoltages[topo.coilB] || 0)) : Math.abs((nodeVoltages[topo.coilA] || 0) - (nodeVoltages[topo.coilB] || 0))) : 0;
           vDiff = vCoil;
-          const ratedV = Number(comp.parameters?.coilVoltageV ?? (comp.type === 'ACTUATOR_RELAY_5V' ? 5.0 : 24.0));
-          const isCoilEnergized = coilConn && (vCoil >= ratedV * 0.7 || comp.parameters?.energized === true);
-          current = isCoilEnergized ? vCoil / Math.max(Number(comp.parameters?.coilResistance ?? 360), 10) : 0;
+          const isTripped = comp.parameters?.tripped === true;
+          const isCoilEnergized = topo.isOverload
+            ? isTripped || comp.parameters?.energized === true || (coilConn && vCoil >= topo.pickupV)
+            : !isTripped && (
+                comp.parameters?.energized === true ||
+                (coilConn && vCoil >= topo.pickupV) ||
+                ((!topo.coilA || (topo.isManualSwitchgear && !coilConn)) && comp.parameters?.closed !== false && (topo.isManualSwitchgear || comp.parameters?.closed === true))
+              );
+          current = coilConn && vCoil > 0.1 ? vCoil / topo.rCoil : 0;
           on = isCoilEnergized;
+        } else if (resolveSolverFamily(comp) === 'KEYPAD_4X4') {
+          const pairs = resolveKeypadActivePairs(comp, this.netMap);
+          let maxDelta = 0;
+          for (const [rNet, cNet] of pairs) {
+            maxDelta = Math.max(maxDelta, Math.abs((nodeVoltages[rNet] || 0) - (nodeVoltages[cNet] || 0)));
+          }
+          vDiff = maxDelta;
+          on = pairs.length > 0;
+          current = on ? maxDelta * 20.0 : 0;
+        } else if (resolveSolverFamily(comp) === 'SWITCH_MULTI') {
+          const { activePairs, activeThrow } = resolveSwitchThrowPairs(comp, this.netMap);
+          let maxDelta = 0;
+          for (const [pA, pB] of activePairs) {
+            const pAConn = this.isNetExternallyConnected(comp.id, pA);
+            const pBConn = this.isNetExternallyConnected(comp.id, pB);
+            if (pAConn && pBConn) {
+              maxDelta = Math.max(maxDelta, Math.abs((nodeVoltages[pA] || 0) - (nodeVoltages[pB] || 0)));
+            }
+          }
+          vDiff = maxDelta;
+          on = activeThrow !== 'OFF' && activePairs.length > 0;
+          current = on ? maxDelta / 0.01 : 0;
         } else if (comp.type.startsWith('PUSHBUTTON_') || comp.type === 'EMERGENCY_STOP' || comp.type.startsWith('SWITCH_')) {
           const swClosed = comp.type === 'PUSHBUTTON_NO' ? comp.parameters?.closed === true : comp.parameters?.closed !== false;
           on = swClosed;
           current = swClosed && netAConn && netBConn ? vDiff / 0.01 : 0;
-        } else if (comp.type.startsWith('PROTECTION_')) {
-          const isClosed = !comp.parameters?.tripped && comp.parameters?.closed !== false;
-          on = isClosed;
-          current = isClosed && netAConn && netBConn ? vDiff / 0.01 : 0;
+        } else if (isTaxonomyProtectionDevice(comp)) {
+          const isTripped = comp.parameters?.tripped === true || comp.parameters?.blown === true;
+          const isClamp =
+            comp.type.startsWith('TVS') ||
+            comp.type.startsWith('MOV') ||
+            comp.type.startsWith('GDT') ||
+            comp.type.startsWith('ESD') ||
+            comp.type.startsWith('SPD') ||
+            comp.type.startsWith('CROWBAR');
+          if (isClamp) {
+            const clampV = Number(comp.parameters?.clampingVoltageV ?? comp.parameters?.breakdownVoltageV ?? 30.0);
+            const clamping = netAConn && netBConn && Math.abs(vDiff) > clampV;
+            on = clamping;
+            current = clamping ? (Math.abs(vDiff) - clampV) / 0.5 : 0;
+          } else {
+            const isThermalTripped =
+              comp.type === 'THERMAL_FUSE' &&
+              comp.parameters?.tempC !== undefined &&
+              parseNumericParam(comp.parameters.tempC, 25) >= parseNumericParam(comp.parameters?.cutoffTempC, 133);
+            const isClosed = !isTripped && !isThermalTripped && comp.parameters?.closed !== false;
+            on = isClosed && (netAConn && netBConn);
+            current = isClosed && netAConn && netBConn ? vDiff / (comp.type.startsWith('INRUSH') ? Number(comp.parameters?.resistance25C ?? 10.0) : 0.05) : 0;
+          }
         } else if (comp.type === 'SENSOR_LDR') {
-          const rLdr = Math.max(Number(comp.parameters?.lightResistance ?? 500), 10);
+          const rLdr = Math.max(Number(comp.parameters?.resistance ?? comp.parameters?.lightResistance ?? 5000), 10);
           const ldrConn = netAConn && netBConn;
           current = ldrConn ? vDiff / rLdr : 0;
           on = ldrConn && Math.abs(current) > 0.0001;
@@ -4586,6 +5922,26 @@ export class CircuitSolver {
               on = false;
             }
           }
+        } else if (comp.type === 'FUNCTION_GENERATOR') {
+          const pNet = this.netMap.get(`${comp.id}:p`) || this.netMap.get(`${comp.id}:1`) || this.netMap.get(`${comp.id}:+`);
+          const nNet = this.netMap.get(`${comp.id}:n`) || this.netMap.get(`${comp.id}:2`) || this.netMap.get(`${comp.id}:-`);
+          const conn = Boolean(pNet && nNet && pNet !== nNet && this.isNetExternallyConnected(comp.id, pNet) && this.isNetExternallyConnected(comp.id, nNet));
+          if (conn && pNet && nNet) {
+            const amp = Number(comp.parameters?.amplitude ?? 5.0);
+            const freq = Number(comp.parameters?.frequency ?? 1000);
+            const offset = Number(comp.parameters?.offset ?? 0);
+            const wave = String(comp.parameters?.waveform ?? 'sine');
+            const duty = comp.parameters?.dutyCycle !== undefined ? Number(comp.parameters.dutyCycle) : undefined;
+            const phaseDeg = comp.parameters?.phaseDeg !== undefined ? Number(comp.parameters.phaseDeg) : undefined;
+            const instantV = this.evaluateWaveform(wave, freq, amp, offset, duty, phaseDeg, this.currentTime);
+            vDiff = (nodeVoltages[pNet] || 0) - (nodeVoltages[nNet] || 0);
+            current = (instantV - vDiff) * 10.0;
+            on = true;
+          } else {
+            vDiff = 0;
+            current = 0;
+            on = false;
+          }
         } else if (
           comp.type.includes('BATTERY') ||
           comp.type === 'DC_VOLTAGE' ||
@@ -4605,7 +5961,31 @@ export class CircuitSolver {
           current: Math.round(current * 1000000) / 1000000,
           on,
           pwrLed: on,
+          ...(digitalOut !== undefined ? { digitalOut } : {}),
           ...(rpm !== undefined ? { rpm } : {}),
+          ...(servoAngle !== undefined ? { servoAngle } : {}),
+          ...(servoPulseUs !== undefined ? { servoPulseUs } : {}),
+          ...(toneHz !== undefined ? { toneHz } : {}),
+          ...(lcdLines !== undefined ? { lcdLines } : {}),
+          ...(lcdBacklight !== undefined ? { lcdBacklight } : {}),
+          ...(oledFrame !== undefined ? { oledFrame } : {}),
+          ...(oledInverted !== undefined ? { oledInverted } : {}),
+          ...(oledRevision !== undefined ? { oledRevision } : {}),
+          ...(segments !== undefined ? { segments } : {}),
+          ...(motorAngleDeg !== undefined ? { motorAngleDeg } : {}),
+          ...(motorDirection !== undefined ? { motorDirection } : {}),
+          ...(brakeReleased !== undefined ? { brakeReleased } : {}),
+          ...(displayState !== undefined ? { displayState } : {}),
+          ...(icState !== undefined ? { icState } : {}),
+          ...(opticalState !== undefined ? { opticalState } : {}),
+          ...(regulatorState !== undefined ? { regulatorState } : {}),
+          ...(encoderState !== undefined ? { encoderState } : {}),
+          ...(actuatorState !== undefined ? { actuatorState } : {}),
+          ...(coreState !== undefined ? { coreState } : {}),
+          ...(peltierState !== undefined ? { peltierState } : {}),
+          ...(connectorState !== undefined ? { connectorState } : {}),
+          ...(touchState !== undefined ? { touchState } : {}),
+          ...(passiveMetaState !== undefined ? { passiveMetaState } : {}),
           brightness,
           status,
           faultState,
@@ -4628,12 +6008,14 @@ export class CircuitSolver {
     }
 
     const isMcuComp = (c: CircuitComponent) =>
+      !isTaxonomyProgrammableCore(c) && (
       c.type.startsWith('ARDUINO_') ||
       c.type.startsWith('ESP32') ||
       c.type.startsWith('STM32') ||
       c.type.startsWith('RASPBERRY_PI') ||
       c.type === 'MCU_ARDUINO_UNO' ||
-      c.type.includes('MCU');
+      c.type.includes('MCU')
+      );
 
     const getMcuGpioPinCurrent = (mcuComp: CircuitComponent, mcuPinId: string): number => {
       const targetNet = this.netMap.get(`${mcuComp.id}:${mcuPinId}`);
@@ -4729,8 +6111,35 @@ export class CircuitSolver {
               totalPinCurrent += rgbSt?.blueBrightness ? rgbSt.blueBrightness * 0.015 : (drop > vf ? (drop - vf) / 20 : 0);
             }
           }
-        } else if (other.type === 'POTENTIOMETER') {
+        } else if (resolveSolverFamily(other) === 'POTENTIOMETER') {
           totalPinCurrent += Math.abs(componentStates[other.id]?.current ?? 0);
+        } else if (
+          resolveSolverFamily(other) === 'SERVO_PWM' ||
+          resolveSolverFamily(other) === 'SERVO_3PHASE'
+        ) {
+          // Servo PWM/SIG pin is high-impedance CMOS control input (~50uA); only VCC draw hits GPIO if miswired to VCC
+          const servoPwmNet =
+            this.netMap.get(`${other.id}:pwm`) ||
+            this.netMap.get(`${other.id}:sig`) ||
+            this.netMap.get(`${other.id}:s`) ||
+            this.netMap.get(`${other.id}:PWM`);
+          totalPinCurrent += servoPwmNet === targetNet ? 0.00005 : Math.abs(componentStates[other.id]?.current ?? 0);
+        } else if (
+          other.type.startsWith('SENSOR_') ||
+          other.type === 'HC_SR04' ||
+          other.type.startsWith('DISPLAY_') ||
+          other.type === 'LCD_1602' ||
+          isTaxonomyDisplay(other)
+        ) {
+          // Digital/analog sensor/display pins draw high-impedance CMOS logic current unless powering supply rail
+          const pwrPinMatch = other.pins?.some((p) => {
+            const kU = (p.id || '').toUpperCase();
+            return (
+              ['VCC', 'VDD', '5V', 'VS', '3V3', 'VIN'].includes(kU) &&
+              this.netMap.get(`${other.id}:${p.id}`) === targetNet
+            );
+          });
+          totalPinCurrent += pwrPinMatch ? Math.abs(componentStates[other.id]?.current ?? 0.01) : 0.0001;
         } else {
           totalPinCurrent += Math.abs(componentStates[other.id]?.current ?? 0);
         }
@@ -5088,21 +6497,17 @@ export class CircuitSolver {
         comp.type === 'OPAMP_IC' ||
         comp.type === 'COMPARATOR_IC' ||
         comp.type.startsWith('COMPARATOR_') ||
-        comp.type.startsWith('LOGIC_') ||
-        comp.type === 'LOGIC_IC' ||
-        comp.type.startsWith('REGULATOR_') ||
-        comp.type === 'REGULATOR_IC' ||
-        comp.type === 'DC_DC_IC' ||
+        isMixedOrDigitalIcType(comp) ||
+        isVoltageRegulator(comp) ||
         comp.type === 'IC_L293D' ||
         comp.type === 'DRIVER_L298N' ||
         comp.type === 'IC_ULN2003' ||
         comp.type === 'DRIVER_IR2104' ||
-        comp.type === 'VFD_DRIVE' ||
-        comp.type === 'POWER_SUPPLY_24V' ||
-        comp.type === 'TRANSFORMER' ||
-        comp.type === 'CONTROL_TRANSFORMER'
+        resolveSolverFamily(comp) === 'VFD_MOTOR_DRIVE' ||
+        resolveSolverFamily(comp) === 'POWER_SUPPLY_REG' ||
+        resolveSolverFamily(comp) === 'TRANSFORMER'
       ) {
-        if (comp.type === 'TRANSFORMER' || comp.type === 'CONTROL_TRANSFORMER') {
+        if (resolveSolverFamily(comp) === 'TRANSFORMER') {
           const p1 = comp.pins.find((p) => ['1', 'p1', 'pri1'].includes((p.id || '').toLowerCase())) || comp.pins[0];
           const p2 = comp.pins.find((p) => ['2', 'p2', 'pri2'].includes((p.id || '').toLowerCase())) || comp.pins[1];
           const s1 = comp.pins.find((p) => ['3', 's1', 'sec1'].includes((p.id || '').toLowerCase())) || comp.pins[2];

@@ -15,6 +15,7 @@ import {
   PITCH_X,
   ROW_Z_MAP,
   computeComponentGroundElevation,
+  areAllPinsInBreadboardHoles,
   flipComponent3D,
   getComponentPinOffsets,
   resolveComp3DMeta,
@@ -275,10 +276,22 @@ interface Virtual3dStudioProps {
       onRed?: boolean;
       onGreen?: boolean;
       onBlue?: boolean;
+      servoAngle?: number;
+      servoPulseUs?: number;
+      toneHz?: number;
+      lcdLines?: [string, string];
+      lcdBacklight?: boolean;
+      oledFrame?: number[];
+      oledInverted?: boolean;
+      oledRevision?: number;
+      motorAngleDeg?: number;
+      motorDirection?: 1 | -1 | 0;
     }
   >;
   wireCurrents?: Record<string, number>;
   gpioStates?: Record<number | string, { mode: 'INPUT' | 'OUTPUT'; value: 0 | 1; analogVal: number }>;
+  txActive?: boolean;
+  rxActive?: boolean;
   isInspectorOpen?: boolean;
   onToggleInspector?: () => void;
   onSaveWorkspace?: () => void;
@@ -476,6 +489,9 @@ export function Virtual3dStudio({
   isSimulating,
   simulationStates,
   wireCurrents,
+  gpioStates,
+  txActive = false,
+  rxActive = false,
   isInspectorOpen,
   onToggleInspector,
   onSaveWorkspace,
@@ -553,7 +569,8 @@ export function Virtual3dStudio({
   // Priority 4: Batteries -> Console left (x <= -95, z = 0)
   // Priority 5: Large MCU boards (Uno, Mega) -> Console front (z = 65)
   const getComponentPriority = (type: string, comp?: CircuitComponent): number => {
-    const t = (type || '').toUpperCase();
+    const t = String(comp?.parameters?.originalType || comp?.type || type || '').toUpperCase();
+    const mappedU = (type || '').toUpperCase();
     if (t.includes('UNO') || t.includes('MEGA') || t.includes('STM32')) return 5;
     if (
       t.includes('BATTERY') ||
@@ -566,6 +583,9 @@ export function Virtual3dStudio({
     ) {
       return 4;
     }
+    if (t.includes('OLED') || t.includes('MPU6050')) {
+      return 2;
+    }
     if (
       comp &&
       (isSmdComponent(comp.type, comp.footprint, { ...comp.parameters, packageType: comp.packageType, mountingType: comp.physicalSpec?.mountingType }) ||
@@ -576,15 +596,15 @@ export function Virtual3dStudio({
       return 3;
     }
     if (
-      t.includes('SERVO') ||
-      t.includes('LCD') ||
-      t === 'TRANSFORMER' ||
-      t === 'ELECTRIC_MOTOR' ||
-      t === 'MEASURING_INSTRUMENT' ||
-      t === 'SWITCHGEAR_CONTACTOR' ||
-      t === 'PROTECTION_FUSE_BREAKER' ||
-      t === 'SOLAR_POWER_SOURCE' ||
-      t === 'SMD_CHIP_IC' ||
+      mappedU.includes('SERVO') ||
+      (mappedU.includes('LCD') && !t.includes('OLED')) ||
+      mappedU === 'TRANSFORMER' ||
+      mappedU === 'ELECTRIC_MOTOR' ||
+      mappedU === 'MEASURING_INSTRUMENT' ||
+      mappedU === 'SWITCHGEAR_CONTACTOR' ||
+      mappedU === 'PROTECTION_FUSE_BREAKER' ||
+      mappedU === 'SOLAR_POWER_SOURCE' ||
+      mappedU === 'SMD_CHIP_IC' ||
       t.startsWith('MOTOR_') ||
       t.startsWith('METER_') ||
       t.startsWith('CONTACTOR') ||
@@ -612,14 +632,83 @@ export function Virtual3dStudio({
       (c) => c.type !== 'GROUND' && c.type !== 'VCC' && !c.id.toLowerCase().startsWith('gnd')
     );
 
-    // If not forcing auto-layout, check if all components already have saved valid coordinates
+    // If not forcing auto-layout, check if all components already have saved valid & properly seated coordinates
     if (!forceAutoLayout) {
       const allHaveSavedPos = physicalComponents.length > 0 && physicalComponents.every(
         (c) => c.x3d !== undefined && c.y3d !== undefined && c.z3d !== undefined
       );
       if (allHaveSavedPos) {
-        return physicalComponents.map((comp) => {
+        const occupiedPinHoles = new Set<string>();
+        let hasCollisionOrBrokenSeating = false;
+        const healedResults = physicalComponents.map((comp) => {
           const mappedType = mapCircuitCompTo3DType(comp);
+          let rotY = typeof comp.parameters?.rotY === 'number' ? comp.parameters.rotY : (comp.rot3d !== undefined ? comp.rot3d : (comp.rotation || 0));
+          let x3d = comp.x3d!;
+          let y3d = comp.y3d!;
+          let z3d = comp.z3d!;
+          const isOverBreadboard = breadboardCount > 0 && Math.abs(x3d) <= 83 && z3d <= 28 && z3d >= -(breadboardCount - 1) * 60 - 28;
+          if (isOverBreadboard) {
+            const offsets = getComponentPinOffsets(mappedType, comp as unknown as Component3D);
+            const isInlineMultiPinHeader = offsets.length >= 3 && offsets.every((o) => Math.abs(o.z) < 0.3);
+            if (isInlineMultiPinHeader && Math.abs(Math.sin((rotY * Math.PI) / 180)) > 0.5) {
+              rotY = 0;
+            }
+            const rotYRad = (rotY * Math.PI) / 180;
+            const expectedY = computeComponentGroundElevation(mappedType, x3d, z3d, true, rotYRad, breadboardCount, comp as unknown as Component3D);
+            const pinsSeated = areAllPinsInBreadboardHoles(mappedType, x3d, z3d, rotYRad, breadboardCount, comp as unknown as Component3D);
+            if (!pinsSeated || Math.abs(y3d - expectedY) > 0.5 || rotY !== (typeof comp.parameters?.rotY === 'number' ? comp.parameters.rotY : (comp.rot3d !== undefined ? comp.rot3d : (comp.rotation || 0)))) {
+              const healed = snapComponentToSurface(
+                {
+                  id: comp.id,
+                  type: mappedType,
+                  templateId: comp.templateId,
+                  footprint: comp.footprint,
+                  label: comp.label,
+                  value: comp.value,
+                  pins: comp.pins,
+                  parameters: comp.parameters,
+                  x3d,
+                  y3d,
+                  z3d,
+                  rotY,
+                },
+                true,
+                breadboardCount
+              );
+              x3d = healed.x3d;
+              y3d = healed.y3d;
+              z3d = healed.z3d;
+              rotY = healed.rotY ?? rotY;
+              const healedRotRad = (rotY * Math.PI) / 180;
+              if (!areAllPinsInBreadboardHoles(mappedType, x3d, z3d, healedRotRad, breadboardCount, comp as unknown as Component3D)) {
+                hasCollisionOrBrokenSeating = true;
+              }
+            }
+            const comp3dPreview: Component3D = {
+              id: comp.id,
+              type: mappedType,
+              templateId: comp.templateId,
+              footprint: comp.footprint,
+              label: comp.label,
+              value: comp.value,
+              pins: comp.pins,
+              parameters: comp.parameters,
+              x3d,
+              y3d,
+              z3d,
+              rotY,
+            };
+            const pinIds = comp.pins?.map((p) => p.id) || ['1', '2'];
+            for (const pid of pinIds) {
+              const hId = getComponentPinHole(comp3dPreview, pid);
+              if (hId) {
+                if (occupiedPinHoles.has(hId)) {
+                  hasCollisionOrBrokenSeating = true;
+                }
+                occupiedPinHoles.add(hId);
+              }
+            }
+          }
           return {
             id: comp.id,
             type: mappedType,
@@ -629,14 +718,17 @@ export function Virtual3dStudio({
             value: comp.value,
             pins: comp.pins,
             parameters: cleanParams(comp.parameters, comp.model3d, comp.footprint, comp.packageType, comp.mirrored, comp.type),
-            x3d: comp.x3d!,
-            y3d: comp.y3d!,
-            z3d: comp.z3d!,
-            rotY: typeof comp.parameters?.rotY === 'number' ? comp.parameters.rotY : (comp.rot3d !== undefined ? comp.rot3d : (comp.rotation || 0)),
+            x3d,
+            y3d,
+            z3d,
+            rotY,
             rotX: typeof comp.parameters?.rotX === 'number' ? comp.parameters.rotX : 0,
             rotZ: typeof comp.parameters?.rotZ === 'number' ? comp.parameters.rotZ : 0,
           };
         });
+        if (!hasCollisionOrBrokenSeating) {
+          return healedResults;
+        }
       }
     }
 
@@ -735,36 +827,81 @@ export function Virtual3dStudio({
     if (!forceAutoLayout) {
       for (const comp of sortedComps) {
         if (comp.x3d !== undefined && comp.y3d !== undefined && comp.z3d !== undefined) {
-          posMap.set(comp.id, {
-            x3d: comp.x3d,
-            y3d: comp.y3d,
-            z3d: comp.z3d,
-            rotY: typeof comp.parameters?.rotY === 'number' ? comp.parameters.rotY : (comp.rot3d !== undefined ? comp.rot3d : (comp.rotation || 0)),
-            rotX: typeof comp.parameters?.rotX === 'number' ? comp.parameters.rotX : 0,
-            rotZ: typeof comp.parameters?.rotZ === 'number' ? comp.parameters.rotZ : 0,
-          });
+          const mappedType = mapCircuitCompTo3DType(comp);
+          let rotY = typeof comp.parameters?.rotY === 'number' ? comp.parameters.rotY : (comp.rot3d !== undefined ? comp.rot3d : (comp.rotation || 0));
+          let x3d = comp.x3d;
+          let y3d = comp.y3d;
+          let z3d = comp.z3d;
 
           if (breadboardCount > 0) {
-            const col = Math.round((comp.x3d - START_X) / PITCH_X) + 1;
-            const targetBoard = Math.round(-comp.z3d / 60.0);
+            const col = Math.round((x3d - START_X) / PITCH_X) + 1;
+            const targetBoard = Math.round(-z3d / 60.0);
             if (targetBoard >= 0 && targetBoard < breadboardCount && col >= 1 && col <= 63) {
-              const mappedType = mapCircuitCompTo3DType(comp);
-              if (isRavineStraddler(mappedType, comp)) {
-                boardStraddlerCount[targetBoard]++;
-                const span = getStraddlerSpan(mappedType, comp);
-                const halfSpan = Math.ceil(span / 2);
-                for (let c = Math.max(1, col - halfSpan - 3); c <= Math.min(63, col + halfSpan + 3); c++) {
-                  boardBlockedCols[targetBoard].add(c);
-                }
-              } else {
-                const isTop = (comp.z3d - (-targetBoard * 60.0)) < 0;
-                const targetCols = isTop ? boardTopCols[targetBoard] : boardBottomCols[targetBoard];
-                for (let oc = col - 2; oc <= col + 2; oc++) {
-                  targetCols.add(oc);
+              const savedOffsets = getComponentPinOffsets(mappedType, comp as unknown as Component3D);
+              const isInlineHeaderSaved =
+                savedOffsets.length >= 3 &&
+                savedOffsets.every((o) => Math.abs(o.z) < 0.3);
+              if (isInlineHeaderSaved && Math.abs(Math.sin((rotY * Math.PI) / 180)) > 0.5) {
+                rotY = 0;
+              }
+              const rotYRad = (rotY * Math.PI) / 180;
+              const expectedY = computeComponentGroundElevation(mappedType, x3d, z3d, true, rotYRad, breadboardCount, comp as unknown as Component3D);
+              const pinsSeated = areAllPinsInBreadboardHoles(mappedType, x3d, z3d, rotYRad, breadboardCount, comp as unknown as Component3D);
+              if (!pinsSeated || Math.abs(y3d - expectedY) > 0.5 || rotY !== (typeof comp.parameters?.rotY === 'number' ? comp.parameters.rotY : (comp.rot3d !== undefined ? comp.rot3d : (comp.rotation || 0)))) {
+                const resnapped = snapComponentToSurface(
+                  {
+                    id: comp.id,
+                    type: mappedType,
+                    templateId: comp.templateId,
+                    footprint: comp.footprint,
+                    label: comp.label,
+                    value: comp.value,
+                    pins: comp.pins,
+                    parameters: comp.parameters,
+                    x3d,
+                    y3d,
+                    z3d,
+                    rotY,
+                  },
+                  true,
+                  breadboardCount
+                );
+                x3d = resnapped.x3d;
+                y3d = resnapped.y3d;
+                z3d = resnapped.z3d;
+                rotY = resnapped.rotY ?? rotY;
+              }
+              const finalCol = Math.round((x3d - START_X) / PITCH_X) + 1;
+              const finalBoard = Math.round(-z3d / 60.0);
+              if (finalBoard >= 0 && finalBoard < breadboardCount && finalCol >= 1 && finalCol <= 63) {
+                if (isRavineStraddler(mappedType, comp)) {
+                  boardStraddlerCount[finalBoard]++;
+                  const span = getStraddlerSpan(mappedType, comp);
+                  const halfSpan = Math.ceil(span / 2);
+                  for (let c = Math.max(1, finalCol - halfSpan - 3); c <= Math.min(63, finalCol + halfSpan + 3); c++) {
+                    boardBlockedCols[finalBoard].add(c);
+                  }
+                } else {
+                  const maxAbsXSaved = savedOffsets.length > 0 ? Math.max(...savedOffsets.map((o) => Math.abs(o.x))) : 5.08;
+                  const halfMargin = Math.max(2, Math.ceil(maxAbsXSaved / PITCH_X) + 1);
+                  const isTop = (z3d - (-finalBoard * 60.0)) < 0;
+                  const targetCols = isTop ? boardTopCols[finalBoard] : boardBottomCols[finalBoard];
+                  for (let oc = finalCol - halfMargin; oc <= finalCol + halfMargin; oc++) {
+                    targetCols.add(oc);
+                  }
                 }
               }
             }
           }
+
+          posMap.set(comp.id, {
+            x3d,
+            y3d,
+            z3d,
+            rotY,
+            rotX: typeof comp.parameters?.rotX === 'number' ? comp.parameters.rotX : 0,
+            rotZ: typeof comp.parameters?.rotZ === 'number' ? comp.parameters.rotZ : 0,
+          });
         }
       }
     }
@@ -810,7 +947,8 @@ export function Virtual3dStudio({
       }
 
       // 3. Large Off-Board Modules / Displays / SMD / Chassis (Priority 3) -> Table surface to the right (x >= 95)
-      if (['SERVO_SG90', 'ACTUATOR_SERVO_SG90', 'LCD_1602', 'DISPLAY_LCD1602'].includes(mappedType) || priority === 3) {
+      const isOledComp = String(comp.type || '').toUpperCase().includes('OLED');
+      if ((!isOledComp && ['SERVO_SG90', 'ACTUATOR_SERVO_SG90', 'LCD_1602', 'DISPLAY_LCD1602'].includes(mappedType)) || priority === 3) {
         const x3d = 95 + (offboardModuleIdx % 2) * 45;
         const z3d = -35 + Math.floor(offboardModuleIdx / 2) * 45;
         offboardModuleIdx++;
@@ -827,6 +965,7 @@ export function Virtual3dStudio({
 
       // 4. Breadboard Placement (Priority 1 and Priority 2)
       if (breadboardCount > 0) {
+        const compOffsetsPre = getComponentPinOffsets(mappedType, comp as unknown as Component3D);
         if (isRavineStraddler(mappedType, comp)) {
           const span = getStraddlerSpan(mappedType, comp);
           const halfSpan = Math.ceil(span / 2);
@@ -861,7 +1000,15 @@ export function Virtual3dStudio({
 
           if (targetBoard !== -1 && assignedCol !== -1) {
             boardStraddlerCount[targetBoard]++;
-            const rawRotY = typeof comp.parameters?.rotY === 'number' ? comp.parameters.rotY : (comp.rot3d !== undefined ? comp.rot3d : (comp.rotation || 0));
+            // Enforce real physical breadboard rules: single-row inline header modules (OLED, MPU6050, DHT, HC-SR04, HC-05, etc.)
+            // must span horizontally across distinct vertical 5-hole columns (rotY = 0 or 180), NEVER 90/270 which would short pins in the same strip.
+            let rawRotY = typeof comp.parameters?.rotY === 'number' ? comp.parameters.rotY : (comp.rot3d !== undefined ? comp.rot3d : (comp.rotation || 0));
+            const isInlineMultiPinHeader =
+              compOffsetsPre.length >= 3 &&
+              compOffsetsPre.every((o) => Math.abs(o.z) < 0.3);
+            if (isInlineMultiPinHeader && Math.abs(Math.sin((rawRotY * Math.PI) / 180)) > 0.5) {
+              rawRotY = 0;
+            }
             const rawColX = START_X + (assignedCol - 1) * PITCH_X;
             const rawZ = -targetBoard * 60.0;
             const snapped = snapComponentToSurface(
@@ -906,7 +1053,6 @@ export function Virtual3dStudio({
           let assignedCol = -1;
           let isTopHalf = true;
 
-          const compOffsetsPre = getComponentPinOffsets(mappedType, comp as unknown as Component3D);
           const maxAbsXPre = compOffsetsPre.length > 0 ? Math.max(...compOffsetsPre.map((o) => Math.abs(o.x))) : 5.08;
           const halfColMargin = Math.max(2, Math.ceil(maxAbsXPre / PITCH_X) + 1);
 
@@ -950,7 +1096,15 @@ export function Virtual3dStudio({
               targetCols.add(oc);
             }
 
-            const rawRotY = typeof comp.parameters?.rotY === 'number' ? comp.parameters.rotY : (comp.rot3d !== undefined ? comp.rot3d : (comp.rotation || 0));
+            // Enforce real physical breadboard rules: single-row inline header modules (OLED, MPU6050, DHT, HC-SR04, HC-05, etc.)
+            // must span horizontally across distinct vertical 5-hole columns (rotY = 0 or 180), NEVER 90/270 which would short pins in the same strip.
+            let rawRotY = typeof comp.parameters?.rotY === 'number' ? comp.parameters.rotY : (comp.rot3d !== undefined ? comp.rot3d : (comp.rotation || 0));
+            const isInlineMultiPinHeader =
+              compOffsetsPre.length >= 3 &&
+              compOffsetsPre.every((o) => Math.abs(o.z) < 0.3);
+            if (isInlineMultiPinHeader && Math.abs(Math.sin((rawRotY * Math.PI) / 180)) > 0.5) {
+              rawRotY = 0;
+            }
             const rawColX = START_X + (assignedCol - 1) * PITCH_X;
             const boardCenterZ = -targetBoard * 60.0;
             const rawZ = boardCenterZ + (isTopHalf ? ROW_Z_MAP.C : ROW_Z_MAP.H);
@@ -1163,7 +1317,7 @@ export function Virtual3dStudio({
             x3d: comp.x3d ?? autoPos?.x3d ?? 0,
             y3d: comp.y3d ?? autoPos?.y3d ?? 8.5,
             z3d: comp.z3d ?? autoPos?.z3d ?? ROW_Z_MAP.H,
-            rotY: comp.rot3d !== undefined ? comp.rot3d : (comp.rotation ?? 0),
+            rotY: autoPos ? autoPos.rotY : (comp.rot3d !== undefined ? comp.rot3d : (comp.rotation ?? 0)),
             rotX: typeof comp.parameters?.rotX === 'number' ? comp.parameters.rotX : 0,
             rotZ: typeof comp.parameters?.rotZ === 'number' ? comp.parameters.rotZ : 0,
           };
@@ -1475,6 +1629,8 @@ export function Virtual3dStudio({
 
     if (
       (comp.type.startsWith('SENSOR_') && comp.type !== 'SENSOR_ULTRASONIC' && comp.type !== 'SENSOR_LDR') ||
+      String((comp.parameters as Record<string, unknown> | undefined)?.originalType || '').toUpperCase().includes('OLED') ||
+      comp.type.includes('OLED') ||
       comp.type.includes('LORA') ||
       comp.type.includes('SX127') ||
       comp.type.startsWith('RF_') ||
@@ -1492,7 +1648,10 @@ export function Virtual3dStudio({
         const pLow = pinId.trim().toLowerCase();
         const pinNum = parseInt(pinId, 10);
         const aliasGroup = (s: string): string => {
-          if (s === '3.3v' || s === '3v3' || s === 'vdd') return 'vcc';
+          if (s === '3.3v' || s === '3v3' || s === 'vdd' || s === '5v' || s === '+5v') return 'vcc';
+          if (s === 'ground' || s === 'gnd_1' || s === 'gnd_2' || s === 'gnd_3' || s === '-') return 'gnd';
+          if (s === 'sck' || s === 'scl0') return 'scl';
+          if (s === 'sda0') return 'sda';
           if (s === 'rst' || s === 'res') return 'reset';
           if (s === 'cs' || s === 'csn' || s === 'ss') return 'nss';
           if (s === 'irq' || s === 'g0' || s === 'dio') return 'dio0';
@@ -1552,8 +1711,8 @@ export function Virtual3dStudio({
   }, []);
 
   // Authentic Breadboard Power Rail Routing & Strict Zero-Shared-Holes Allocation
-  const schematicTo3DWires = useCallback((srcWires: CircuitWire[] = wires, srcComps: CircuitComponent[] = components): Wire3D[] => {
-    const comps3d = independentComponents !== null ? independentComponents : schematicTo3DComponents();
+  const schematicTo3DWires = useCallback((srcWires: CircuitWire[] = wires, srcComps: CircuitComponent[] = components, srcComps3d?: Component3D[]): Wire3D[] => {
+    const comps3d = srcComps3d ?? (independentComponents !== null ? independentComponents : schematicTo3DComponents(false, srcComps));
     const lookupBoardHoleById = (holeId?: string): BreadboardHole3D | null => {
       if (!holeId) return null;
       const normHoleId = holeId.replace('rail_bot_', 'rail_bottom_');
@@ -1580,20 +1739,16 @@ export function Virtual3dStudio({
       const customPinHoles = (comp as { pinHoles?: Record<string, string> }).pinHoles ||
         ((comp.parameters as Record<string, unknown> | undefined)?.pinHoles as Record<string, string> | undefined);
       if (customPinHoles && Object.keys(customPinHoles).length > 0) return true;
-      const t = (comp.type || '').toUpperCase();
+      const t = String((comp.parameters as Record<string, unknown> | undefined)?.originalType || comp.type || '').toUpperCase();
       if (
         t === 'ARDUINO_UNO' ||
         t === 'ARDUINO_MEGA' ||
         t === 'BATTERY_9V' ||
         t === 'BATTERY' ||
-        t === 'HC_SR04' ||
-        t === 'SENSOR_ULTRASONIC' ||
         t === 'SERVO_SG90' ||
         t === 'ACTUATOR_SERVO_SG90' ||
         t === 'LCD_1602' ||
-        t === 'DISPLAY_LCD1602' ||
-        t === 'MODULE_BLUETOOTH_HC05' ||
-        t.includes('BLUETOOTH')
+        t === 'DISPLAY_LCD1602'
       ) {
         return false;
       }
@@ -1832,6 +1987,8 @@ export function Virtual3dStudio({
         c3d.type.includes('LORA') ||
         c3d.type.includes('SX127') ||
         c3d.type.startsWith('RF_') ||
+        String((c3d.parameters as Record<string, unknown> | undefined)?.originalType || '').toUpperCase().includes('OLED') ||
+        c3d.type.includes('OLED') ||
         Boolean(c3d.templateId) ||
         (c3d.type.startsWith('SENSOR_') && c3d.type !== 'SENSOR_ULTRASONIC' && c3d.type !== 'SENSOR_LDR')
       ) {
@@ -2769,10 +2926,24 @@ export function Virtual3dStudio({
 
     const validCompIds = new Set(components.map((c) => c.id));
     const prevSourceMap = generatedWireSourceMapRef.current;
-    const synthesizedWires = (addedSchIds.size > 0 || compsMovedOrRotated) ? schematicTo3DWires() : null;
 
-    // Collect currently seated component tie-groups so orphaned breadboard-to-breadboard wires are pruned across moves/edits
-    const activeCompsList = independentComponents !== null ? independentComponents : schematicTo3DComponents();
+    // Collect currently seated component tie-groups (merging newly synced/updated schematic positions so wires never read stale coordinates)
+    const activeCompsList = schematicTo3DComponents(
+      false,
+      components.map((c) => {
+        const ex = independentComponents?.find((c3d) => c3d.id === c.id);
+        return ex
+          ? {
+              ...c,
+              x3d: c.x3d ?? ex.x3d,
+              y3d: c.y3d ?? ex.y3d,
+              z3d: c.z3d ?? ex.z3d,
+              rot3d: c.rot3d ?? ex.rotY,
+            }
+          : c;
+      })
+    );
+    const synthesizedWires = (addedSchIds.size > 0 || compsMovedOrRotated) ? schematicTo3DWires(wires, components, activeCompsList) : null;
     const liveAttachedTgs = new Set<string>();
     for (const c3d of activeCompsList) {
       if (c3d.y3d !== undefined && c3d.y3d < 4.0 && !(c3d as { pinHoles?: Record<string, string> }).pinHoles) continue;
@@ -3007,7 +3178,7 @@ export function Virtual3dStudio({
           const mergedComps = baseGenerated.map((gen) => {
             const saved = savedCompById.get(gen.id);
             if (!saved) return gen;
-            return {
+            const candidate: Component3D = {
               ...saved,
               type: gen.type,
               templateId: gen.templateId,
@@ -3022,6 +3193,22 @@ export function Virtual3dStudio({
                 ...(saved.parameters?.rotZ !== undefined ? { rotZ: saved.parameters.rotZ } : {}),
               },
             };
+            if (breadboardCount > 0 && Math.abs(candidate.x3d) <= 83 && candidate.z3d <= 28 && candidate.z3d >= -(breadboardCount - 1) * 60 - 28) {
+              const offsets = getComponentPinOffsets(candidate.type, candidate);
+              const isInlineHeader = offsets.length >= 3 && offsets.every((o) => Math.abs(o.z) < 0.3);
+              if (isInlineHeader && Math.abs(Math.sin(((candidate.rotY || 0) * Math.PI) / 180)) > 0.5) {
+                candidate.rotY = 0;
+              }
+              const rotRad = ((candidate.rotY || 0) * Math.PI) / 180;
+              const expectedY = computeComponentGroundElevation(candidate.type, candidate.x3d, candidate.z3d, true, rotRad, breadboardCount, candidate);
+              const pinsSeated = areAllPinsInBreadboardHoles(candidate.type, candidate.x3d, candidate.z3d, rotRad, breadboardCount, candidate);
+              if (!pinsSeated || Math.abs(candidate.y3d - expectedY) > 0.5) {
+                const healed = snapComponentToSurface(candidate, true, breadboardCount);
+                const healedSeated = areAllPinsInBreadboardHoles(healed.type, healed.x3d, healed.z3d, ((healed.rotY || 0) * Math.PI) / 180, breadboardCount, healed);
+                return healedSeated ? healed : gen;
+              }
+            }
+            return candidate;
           });
           const mergedCompIdSet = new Set(mergedComps.map((c) => c.id));
 
@@ -3315,55 +3502,116 @@ export function Virtual3dStudio({
     toast.success('Initialized clean 3D Virtual Studio with empty 830-point breadboard.');
   };
 
-  // Top Bar Action: Import from 2D Schematic
-  const handleImportFromSchematic = useCallback(() => {
-    if (!isAuthenticated) {
-      onRequireAuth?.('import schematic into 3D studio');
-      return;
-    }
-    record3DHistory(activeComponents3d, activeWires3d);
-    try {
-      localStorage.removeItem('ei_house_virtual3d_project');
-    } catch {}
+  // Deterministic Force Re-Sync to Breadboard: resets stale saved x3d/y3d/z3d/rotY & re-seats every part cleanly
+  const runDeterministicBreadboardSync = useCallback(
+    (seedStarterIfEmpty: boolean, toastLabel: string) => {
+      if (!isAuthenticated) {
+        onRequireAuth?.('import schematic into 3D studio');
+        return;
+      }
+      record3DHistory(activeComponents3d, activeWires3d);
+      clearUncommittedWires3dCache();
+      try {
+        localStorage.removeItem(VIRTUAL_3D_STORAGE_KEY);
+      } catch {}
 
-    const hasPhysicalComps = components.some(
-      (c) => c.type !== 'GROUND' && c.type !== 'VCC' && !c.id.toLowerCase().startsWith('gnd')
-    );
+      const hasPhysicalComps = components.some(
+        (c) => c.type !== 'GROUND' && c.type !== 'VCC' && !c.id.toLowerCase().startsWith('gnd')
+      );
 
-    let srcComps = components;
-    let srcWires = wires;
+      let srcComps = components;
+      let srcWires = wires;
 
-    // If schematic is blank, seed the starter NE555 astable flasher circuit
-    if (!hasPhysicalComps) {
-      TEMPLATE_555_ASTABLE.components.forEach((c) => onAddComponent(c));
-      TEMPLATE_555_ASTABLE.wires.forEach((w) => onAddWire(w));
-      srcComps = TEMPLATE_555_ASTABLE.components;
-      srcWires = TEMPLATE_555_ASTABLE.wires;
-    }
+      if (seedStarterIfEmpty && !hasPhysicalComps) {
+        TEMPLATE_555_ASTABLE.components.forEach((c) => onAddComponent(c));
+        TEMPLATE_555_ASTABLE.wires.forEach((w) => onAddWire(w));
+        srcComps = TEMPLATE_555_ASTABLE.components;
+        srcWires = TEMPLATE_555_ASTABLE.wires;
+      }
 
-    const comps = schematicTo3DComponents(true, srcComps);
-    const w = schematicTo3DWires(srcWires, srcComps);
+      // Clear stale saved 3D coordinates before running deterministic priority breadboard auto-layout
+      const strippedComps: CircuitComponent[] = srcComps.map((c) => {
+        if (!c.parameters) {
+          return {
+            ...c,
+            x3d: undefined,
+            y3d: undefined,
+            z3d: undefined,
+            rot3d: undefined,
+          };
+        }
+        const { rotY: _ry, rotX: _rx, rotZ: _rz, ...restParams } = c.parameters;
+        return {
+          ...c,
+          x3d: undefined,
+          y3d: undefined,
+          z3d: undefined,
+          rot3d: undefined,
+          parameters: restParams,
+        };
+      });
 
-    // Sync generated 3D coordinates back to schematic components
-    comps.forEach((c3d) => {
-      const orig = srcComps.find((c) => c.id === c3d.id);
-      if (orig && onUpdateComponent) {
-        onUpdateComponent({
+      const comps = schematicTo3DComponents(true, strippedComps);
+      const w = schematicTo3DWires(srcWires, strippedComps, comps);
+
+      const syncedSchComps = srcComps.map((orig) => {
+        const c3d = comps.find((item) => item.id === orig.id);
+        if (!c3d) return orig;
+        return {
           ...orig,
           x3d: c3d.x3d,
           y3d: c3d.y3d,
           z3d: c3d.z3d,
           rot3d: c3d.rotY,
-        });
-      }
-    });
+          parameters: {
+            ...(orig.parameters || {}),
+            rotY: c3d.rotY ?? 0,
+          },
+        };
+      });
 
-    setIndependentComponents(comps);
-    setIndependentWires(w);
-    onSelectComponent(null);
-    onSelectWire(null);
-    toast.success(`Imported ${comps.length} components and ${w.length} wires from Schematic to 3D Breadboard.`);
-  }, [isAuthenticated, onRequireAuth, activeComponents3d, activeWires3d, components, wires, onAddComponent, onAddWire, onSelectComponent, onSelectWire, onUpdateComponent, record3DHistory, schematicTo3DComponents, schematicTo3DWires]);
+      if (onSyncProjectSnapshot) {
+        onSyncProjectSnapshot(syncedSchComps, srcWires, true);
+      } else if (onUpdateComponent) {
+        syncedSchComps.forEach((updated) => onUpdateComponent(updated));
+      }
+
+      setIndependentComponents(comps);
+      setIndependentWires(w);
+      persist3DSnapshot(comps, w, syncedSchComps, srcWires);
+      onSelectComponent(null);
+      onSelectWire(null);
+      toast.success(`${toastLabel}: ${comps.length} components seated and ${w.length} wires routed.`);
+    },
+    [
+      isAuthenticated,
+      onRequireAuth,
+      activeComponents3d,
+      activeWires3d,
+      components,
+      wires,
+      onAddComponent,
+      onAddWire,
+      onSelectComponent,
+      onSelectWire,
+      onUpdateComponent,
+      onSyncProjectSnapshot,
+      persist3DSnapshot,
+      record3DHistory,
+      schematicTo3DComponents,
+      schematicTo3DWires,
+    ]
+  );
+
+  // Top Bar Action: Import from 2D Schematic
+  const handleImportFromSchematic = useCallback(() => {
+    runDeterministicBreadboardSync(true, 'Imported from Schematic');
+  }, [runDeterministicBreadboardSync]);
+
+  // Top Bar Action: Force Re-Sync to Breadboard (heals stale localStorage x3d/y3d/z3d/rotY & floating wires)
+  const handleForceResyncToBreadboard = useCallback(() => {
+    runDeterministicBreadboardSync(false, 'Force Re-Synced to Breadboard');
+  }, [runDeterministicBreadboardSync]);
 
   // Top Bar Action: Save 3D Project / Export JSON
   const handleSave3DProject = () => {
@@ -4229,6 +4477,17 @@ export function Virtual3dStudio({
 
           <button
             type="button"
+            onClick={handleForceResyncToBreadboard}
+            data-testid="3d-force-resync-breadboard"
+            className="flex items-center gap-1.5 px-2 py-1 bg-cyan-950/80 hover:bg-cyan-900 border border-cyan-700/70 text-cyan-200 hover:text-white rounded transition-colors cursor-pointer shrink-0"
+            title="Force Re-Sync to Breadboard: clear stale 3D positions and re-seat all parts & jumpers onto real breadboard holes"
+          >
+            <RotateCcw className="w-3.5 h-3.5 text-cyan-400" />
+            <span className="hidden lg:inline">Force Re-Sync</span>
+          </button>
+
+          <button
+            type="button"
             onClick={handleSave3DProject}
             className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded shadow transition-colors cursor-pointer shrink-0"
             title="Save 3D circuit locally and export as JSON"
@@ -4303,6 +4562,9 @@ export function Virtual3dStudio({
           isSimulating={isSimulating}
           simulationStates={simulationStates}
           wireCurrents={wireCurrents}
+          gpioStates={gpioStates}
+          txActive={txActive}
+          rxActive={rxActive}
           circuitWires={wires}
           circuitComponents={components}
         />

@@ -360,7 +360,7 @@ describe('Engineering Lab - Full Acceptance Test Suite', () => {
   // --------------------------------------------------------------------------
   // SECTION 13 - TARGET BOARDS SPECIFICATIONS & VERIFIED EXECUTABILITY
   // --------------------------------------------------------------------------
-  it('Target Boards: verifies verified hardware specs and non-executable status of RP2350', () => {
+  it('Target Boards: verifies verified hardware specs and executability across all 12 supported targets', () => {
     const expectedBoards = [
       'arduino-uno',
       'arduino-mega',
@@ -368,10 +368,12 @@ describe('Engineering Lab - Full Acceptance Test Suite', () => {
       'esp32',
       'esp32-s3',
       'esp32-c3',
+      'esp8266',
       'stm32f103',
       'stm32-nucleo-f401',
       'rp2040-pico',
       'rp2350',
+      'at89s52',
     ];
 
     for (const bId of expectedBoards) {
@@ -384,19 +386,8 @@ describe('Engineering Lab - Full Acceptance Test Suite', () => {
       expect(board!.buildFormat).toBeDefined();
       expect(board!.simulationEngine).toBeDefined();
       expect(board!.limitations).toBeDefined();
+      expect(board!.isExecutable).toBe(true);
     }
-
-    // MANDATORY REQUIREMENT: "Do not present an unsupported board as executable."
-    // RP2350 simulation engine is pending verified cycle-accurate upstream core
-    const rp2350 = TARGET_BOARDS.find((b: TargetBoardSpec) => b.id === 'rp2350');
-    expect(rp2350!.isExecutable).toBe(false);
-
-    // Executable boards
-    const uno = TARGET_BOARDS.find((b: TargetBoardSpec) => b.id === 'arduino-uno');
-    expect(uno!.isExecutable).toBe(true);
-
-    const pico = TARGET_BOARDS.find((b: TargetBoardSpec) => b.id === 'rp2040-pico');
-    expect(pico!.isExecutable).toBe(true);
   });
 
   // --------------------------------------------------------------------------

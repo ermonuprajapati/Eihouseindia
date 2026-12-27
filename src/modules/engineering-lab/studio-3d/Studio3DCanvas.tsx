@@ -98,6 +98,7 @@ import { CapacitorCeramic3D } from './models/CapacitorCeramic3D';
 import { CapacitorElectrolytic3D } from './models/CapacitorElectrolytic3D';
 import { Wire3DTube, buildWire3DCurvePoints } from './Wire3DTube';
 import { SharedComponent3D, resolve3DModelType, isSmdComponent } from './SharedComponent3D';
+import { getHoleTieGroup, getComponentPinHole } from './breadboard-wire-resolver';
 
 
 // =========================================================================
@@ -1724,9 +1725,22 @@ export interface Studio3DCanvasProps {
       onRed?: boolean;
       onGreen?: boolean;
       onBlue?: boolean;
+      servoAngle?: number;
+      servoPulseUs?: number;
+      toneHz?: number;
+      lcdLines?: [string, string];
+      lcdBacklight?: boolean;
+      oledFrame?: number[];
+      oledInverted?: boolean;
+      oledRevision?: number;
+      motorAngleDeg?: number;
+      motorDirection?: 1 | -1 | 0;
     }
   >;
   wireCurrents?: Record<string, number>;
+  gpioStates?: Record<number | string, { mode: 'INPUT' | 'OUTPUT'; value: 0 | 1; analogVal: number }>;
+  txActive?: boolean;
+  rxActive?: boolean;
   circuitWires?: CircuitWire[];
   circuitComponents?: CircuitComponent[];
   onMirrorComponent?: (id: string) => void;
@@ -1754,6 +1768,9 @@ export function Studio3DCanvas({
   isSimulating = false,
   simulationStates = {},
   wireCurrents = {},
+  gpioStates,
+  txActive = false,
+  rxActive = false,
   circuitWires = [],
 }: Studio3DCanvasProps) {
   const controlsRef = useRef<OrbitControlsImpl>(null);
@@ -2272,12 +2289,41 @@ export function Studio3DCanvas({
         ly = mp.localPos[1] + 4.2;
         lz = mp.localPos[2];
       }
-    } else if (comp.type === 'ARDUINO_UNO') {
-      const ap = ARDUINO_PINS.find((p) => p.name === pinId);
-      if (ap) {
-        lx = ap.localPos[0];
-        ly = ap.localPos[1] + 4.2;
-        lz = ap.localPos[2];
+    } else if (comp.type === 'ARDUINO_UNO' || comp.type === 'MCU_ARDUINO_UNO') {
+      const pClean = (pinId || '').trim().toUpperCase().replace(/^~/, '');
+      const aliasPosMap: Record<string, [number, number, number]> = {
+        SCL: [-24.16, 5, -23],
+        SDA: [-21.62, 5, -23],
+        GND: [-8.92, 5, 23],
+        GROUND: [-8.92, 5, 23],
+        '3.3V': [-14.0, 5, 23],
+        TX1: [18.54, 5, -23],
+        'TX->1': [18.54, 5, -23],
+        D1: [18.54, 5, -23],
+        RX0: [21.08, 5, -23],
+        'RX<-0': [21.08, 5, -23],
+        D0: [21.08, 5, -23],
+        RST: [-16.54, 5, 23],
+        'A4 (SDA)': [13.46, 5, 23],
+        'A5 (SCL)': [16.0, 5, 23],
+      };
+      const normalizedPin = aliasPosMap[pClean]
+        ? null
+        : /^\d+$/.test(pClean)
+        ? Number(pClean) === 0
+          ? 'RX'
+          : Number(pClean) === 1
+          ? 'TX'
+          : `D${pClean}`
+        : pClean;
+      const ap = normalizedPin
+        ? ARDUINO_PINS.find((p) => p.name.toUpperCase() === normalizedPin)
+        : undefined;
+      const exactPos = aliasPosMap[pClean] || ap?.localPos;
+      if (exactPos) {
+        lx = exactPos[0];
+        ly = exactPos[1] + 4.2;
+        lz = exactPos[2];
       }
     } else if (comp.type === 'ARDUINO_NANO') {
       const np = NANO_PINS.find((p) => p.name === pinId);
@@ -2411,15 +2457,27 @@ export function Studio3DCanvas({
     } else if (comp.type.startsWith('SENSOR_') && !comp.type.includes('LDR') && !comp.type.includes('ULTRASONIC')) {
       const sDyn = getDynamicTaxonomyPins3D(effCompType, resolveComp3DMeta(effCompType, comp));
       const pLow = (pinId || '').trim().toLowerCase();
+      const sAlias = (s: string) => {
+        if (s === '3.3v' || s === '3v3' || s === 'vdd' || s === '5v' || s === '+5v') return 'vcc';
+        if (s === 'ground' || s === '-') return 'gnd';
+        if (s === 'sck' || s === 'scl0') return 'scl';
+        if (s === 'sda0') return 'sda';
+        return s;
+      };
+      const pAl = sAlias(pLow);
       const sMatch = sDyn?.find(
-        (d) => d.id.toLowerCase() === pLow || d.label.toLowerCase() === pLow
+        (d) =>
+          d.id.toLowerCase() === pLow ||
+          d.label.toLowerCase() === pLow ||
+          sAlias(d.id.toLowerCase()) === pAl ||
+          sAlias(d.label.toLowerCase()) === pAl
       ) || sDyn?.[Math.max(0, (parseInt(pinId, 10) || 1) - 1)];
       if (sMatch) {
         lx = sMatch.x;
         ly = sMatch.y;
         lz = sMatch.z;
       } else {
-        if (pLow === '1' || pLow === 'vcc') lx = -2.54;
+        if (pLow === '1' || pLow === 'vcc' || pLow === '5v') lx = -2.54;
         else if (pLow === '2' || pLow === 'gnd') lx = 0;
         else lx = 2.54;
         ly = 0;
@@ -2601,10 +2659,14 @@ export function Studio3DCanvas({
       lx = -16.0;
       ly = 5;
       lz = (p === 'GND' || p === '1') ? -2.54 : (p === 'VCC' || p === '5V' || p === '2') ? 0 : 2.54;
-    } else if (comp.type.includes('OLED') || comp.type === 'DISPLAY_OLED_SSD1306' || comp.type === 'MODULE_OLED_I2C') {
+    } else if (
+      effCompTypeU.includes('OLED') ||
+      effCompTypeU === 'DISPLAY_OLED_SSD1306' ||
+      effCompTypeU === 'MODULE_OLED_I2C'
+    ) {
       const p = (pinId || '').trim().toUpperCase();
-      if (p === 'GND' || p === '1' || p === '-') lx = -3.81;
-      else if (p === 'VCC' || p === '2' || p === '5V' || p === '3V3') lx = -1.27;
+      if (p === 'GND' || p === '1' || p === '-' || p === 'GROUND') lx = -3.81;
+      else if (p === 'VCC' || p === '2' || p === '5V' || p === '3V3' || p === 'VDD') lx = -1.27;
       else if (p === 'SCL' || p === '3' || p === 'SCK') lx = 1.27;
       else lx = 3.81; // 'SDA', '4'
       ly = 0;
@@ -2627,7 +2689,7 @@ export function Studio3DCanvas({
         ly = hit.localPos[1];
         lz = hit.localPos[2];
       }
-    } else if (comp.type === 'LCD_1602' || comp.type === 'DISPLAY_LCD1602') {
+    } else if (effCompTypeU === 'LCD_1602' || effCompTypeU === 'DISPLAY_LCD1602') {
       const LCD_PIN_NAMES = [
         'VSS', 'VDD', 'V0', 'RS', 'RW', 'E',
         'D0', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7',
@@ -2687,13 +2749,14 @@ export function Studio3DCanvas({
     });
     components3d.forEach((c) => {
       if (c.id !== draggingCompId && Math.abs(c.x3d) <= 85 && Math.abs(c.z3d) <= 30 * Math.max(1, breadboardCount) + 10 && c.y3d >= 4.0) {
+        const findBbHole = (wx: number, wz: number) => findNearestHole830(wx, wz, 4.0, breadboardCount);
         if (c.templateId) {
           const elev = getComponentElevationSpec(c.type, c);
           if (elev.isThroughHole) {
             const dynPins = getDynamicTaxonomyPins3D(c.type, resolveComp3DMeta(c.type, c));
             dynPins?.forEach((p) => {
               const pw = getPinWorld3D(c.id, p.id);
-              const h = findNearestHole830(pw.x, pw.z);
+              const h = findBbHole(pw.x, pw.z);
               if (h) map.set(h.id, `${c.id}:${p.id}`);
             });
           }
@@ -2702,43 +2765,43 @@ export function Studio3DCanvas({
         if (c.type === 'TIMER_555' || c.type === 'DIP_IC') {
           for (let p = 1; p <= 8; p++) {
             const pw = getPinWorld3D(c.id, String(p));
-            const h = findNearestHole830(pw.x, pw.z);
+            const h = findBbHole(pw.x, pw.z);
             if (h) map.set(h.id, `${c.id}:${p}`);
           }
         } else if (c.type === 'RESISTOR') {
           ['1', '2'].forEach((p) => {
             const pw = getPinWorld3D(c.id, p);
-            const h = findNearestHole830(pw.x, pw.z);
+            const h = findBbHole(pw.x, pw.z);
             if (h) map.set(h.id, `${c.id}:${p}`);
           });
         } else if (c.type === 'LED') {
           ['anode', 'cathode'].forEach((p) => {
             const pw = getPinWorld3D(c.id, p);
-            const h = findNearestHole830(pw.x, pw.z);
+            const h = findBbHole(pw.x, pw.z);
             if (h) map.set(h.id, `${c.id}:${p}`);
           });
         } else if (c.type === 'CAPACITOR' || c.type === 'CAPACITOR_ELECTROLYTIC') {
           ['1', '2', '+', '-'].forEach((p) => {
             const pw = getPinWorld3D(c.id, p);
-            const h = findNearestHole830(pw.x, pw.z);
+            const h = findBbHole(pw.x, pw.z);
             if (h) map.set(h.id, `${c.id}:${p}`);
           });
         } else if (c.type === 'LED_RGB' || c.type === 'ACTUATOR_RGB_LED') {
           ['r', 'cc', 'g', 'b'].forEach((p) => {
             const pw = getPinWorld3D(c.id, p);
-            const h = findNearestHole830(pw.x, pw.z);
+            const h = findBbHole(pw.x, pw.z);
             if (h) map.set(h.id, `${c.id}:${p}`);
           });
         } else if (c.type === 'BUZZER_ACTIVE' || c.type === 'ACTUATOR_BUZZER_ACTIVE' || c.type === 'BUZZER') {
           ['+', '-'].forEach((p) => {
             const pw = getPinWorld3D(c.id, p);
-            const h = findNearestHole830(pw.x, pw.z);
+            const h = findBbHole(pw.x, pw.z);
             if (h) map.set(h.id, `${c.id}:${p}`);
           });
         } else if (c.type === 'HC_SR04' || c.type === 'SENSOR_ULTRASONIC') {
           ['VCC', 'TRIG', 'ECHO', 'GND'].forEach((p) => {
             const pw = getPinWorld3D(c.id, p);
-            const h = findNearestHole830(pw.x, pw.z);
+            const h = findBbHole(pw.x, pw.z);
             if (h) map.set(h.id, `${c.id}:${p}`);
           });
         } else if (
@@ -2749,7 +2812,7 @@ export function Studio3DCanvas({
         ) {
           ['STATE', 'RXD', 'TXD', 'GND', 'VCC', 'EN'].forEach((p) => {
             const pw = getPinWorld3D(c.id, p);
-            const h = findNearestHole830(pw.x, pw.z);
+            const h = findBbHole(pw.x, pw.z);
             if (h) map.set(h.id, `${c.id}:${p}`);
           });
         } else {
@@ -2758,20 +2821,186 @@ export function Studio3DCanvas({
           if (dynPins && dynPins.length >= 2) {
             dynPins.forEach((p) => {
               const pw = getPinWorld3D(c.id, p.id);
-              const h = findNearestHole830(pw.x, pw.z);
+              const h = findBbHole(pw.x, pw.z);
               if (h) map.set(h.id, `${c.id}:${p.id}`);
             });
           } else {
-            const nearest = findNearestHole830(c.x3d, c.z3d);
+            const nearest = findBbHole(c.x3d, c.z3d);
             if (nearest) map.set(nearest.id, c.id);
           }
         }
       }
     });
     return map;
-  }, [wires3d, components3d, draggingCompId, getPinWorld3D]);
+  }, [wires3d, components3d, draggingCompId, getPinWorld3D, breadboardCount]);
 
   const occupiedHoleIds = useMemo(() => new Set(occupiedHoleMap.keys()), [occupiedHoleMap]);
+
+  // Strict 3D Electrical Connectivity Gate for Displays (never leak 2D schematic state into unwired 3D parts)
+  const displayConnectivity3D = useMemo(() => {
+    const parent = new Map<string, string>();
+    const find = (x: string): string => {
+      if (!parent.has(x)) parent.set(x, x);
+      const p = parent.get(x)!;
+      if (p !== x) {
+        const r = find(p);
+        parent.set(x, r);
+        return r;
+      }
+      return x;
+    };
+    const union = (a: string, b: string) => {
+      const ra = find(a);
+      const rb = find(b);
+      if (ra !== rb) parent.set(ra, rb);
+    };
+    const normPin = (pinId: string) => {
+      const u = (pinId || '').trim().toUpperCase();
+      if (u === 'GND_1' || u === 'GND_2' || u === 'GND_3' || u === 'GROUND' || u === 'VSS' || u === '-' || u === 'K') return 'GND';
+      if (u === '5V' || u === '3V3' || u === '3.3V' || u === 'VDD' || u === 'VIN' || u === '+' || u === 'A') return 'VCC';
+      if (u === 'A4' || u === 'A4 (SDA)' || u === 'SDA0' || u === 'D21' || u === 'GPIO21') return 'SDA';
+      if (u === 'A5' || u === 'A5 (SCL)' || u === 'SCL0' || u === 'D22' || u === 'GPIO22') return 'SCL';
+      return u;
+    };
+    const epKey = (end: { compId: string; pinId: string }): string => {
+      if (end.compId === 'breadboard' || end.compId.startsWith('breadboard')) {
+        const tg = getHoleTieGroup(end.pinId);
+        return tg ? `bb:${tg}` : `bb:${end.pinId}`;
+      }
+      return `c:${end.compId}:${normPin(end.pinId)}`;
+    };
+
+    for (const w of wires3d) {
+      if (!w?.fromPin?.compId || !w?.toPin?.compId) continue;
+      union(epKey(w.fromPin), epKey(w.toPin));
+    }
+
+    const vccSupplyNets = new Set<string>();
+    const gndSupplyNets = new Set<string>();
+    const mcuSdaNets = new Set<string>();
+    const mcuSclNets = new Set<string>();
+    const isVccPinName = (raw: string) => {
+      const u = raw.trim().toUpperCase();
+      return ['VCC', '5V', '+5V', '3V3', '3.3V', 'VDD', 'VIN', 'IOREF', '+'].includes(u);
+    };
+    const isGndPinName = (raw: string) => {
+      const u = raw.trim().toUpperCase();
+      return ['GND', 'GND_1', 'GND_2', 'GND_3', 'GROUND', 'VSS', '-'].includes(u);
+    };
+    const isSdaPinName = (raw: string) => {
+      const u = raw.trim().toUpperCase();
+      return ['SDA', 'SDA0', 'A4', 'A4 (SDA)', 'D21', 'GPIO21', 'GP0', 'GP4', 'GP20', 'PB7', 'PB9', 'D2'].includes(u);
+    };
+    const isSclPinName = (raw: string) => {
+      const u = raw.trim().toUpperCase();
+      return ['SCL', 'SCL0', 'A5', 'A5 (SCL)', 'D22', 'GPIO22', 'GP1', 'GP5', 'GP21', 'PB6', 'PB8', 'D1'].includes(u);
+    };
+
+    for (const c of components3d) {
+      const t = String((c.parameters as Record<string, unknown> | undefined)?.originalType || c.type || '').toUpperCase();
+      const isSeatedBb =
+        hasBreadboard &&
+        c.y3d >= 4.0 &&
+        Math.abs(c.x3d) <= 85 &&
+        Math.abs(c.z3d) <= 30 * Math.max(1, breadboardCount) + 10;
+      const pinItems = getComponentPinLabels(c);
+      if (isSeatedBb) {
+        for (const pi of pinItems) {
+          const pw = getPinWorld3D(c.id, pi.id);
+          const h = findNearestHole830(pw.x, pw.z, 4.0, breadboardCount);
+          if (h) {
+            union(`c:${c.id}:${normPin(pi.id)}`, `bb:${h.tieGroup}`);
+            union(`c:${c.id}:${normPin(pi.label)}`, `bb:${h.tieGroup}`);
+          }
+        }
+      }
+      const isMcu =
+        t.includes('ARDUINO') || t.includes('ESP32') || t.includes('NODEMCU') ||
+        t.includes('ESP8266') || t.includes('PICO') || t.includes('STM32') || t.includes('RASPBERRY');
+      const isPoweredBoard = isMcu ? c.parameters?.usbPlugged !== false || c.parameters?.dcJackPlugged === true : false;
+      const isBatteryOrSupply = t.includes('BATTERY') || t.includes('DC_VOLTAGE') || t.includes('SUPPLY');
+      if (isPoweredBoard) {
+        const candidateKeys = new Set<string>();
+        for (const pi of pinItems) {
+          candidateKeys.add(pi.id);
+          candidateKeys.add(pi.label);
+        }
+        // Include dedicated Uno/MCU I2C & power alias keys in case wires target 'SDA'/'SCL'/'5V'/'GND' directly
+        ['VCC', '5V', '3V3', '3.3V', 'GND', 'SDA', 'SCL', 'A4', 'A5'].forEach((k) => candidateKeys.add(k));
+        for (const rawKey of candidateKeys) {
+          const pk = `c:${c.id}:${normPin(rawKey)}`;
+          if (!parent.has(pk)) continue;
+          const root = find(pk);
+          if (isVccPinName(rawKey)) vccSupplyNets.add(root);
+          if (isGndPinName(rawKey)) gndSupplyNets.add(root);
+          if (isSdaPinName(rawKey)) mcuSdaNets.add(root);
+          if (isSclPinName(rawKey)) mcuSclNets.add(root);
+        }
+      } else if (isBatteryOrSupply) {
+        for (const pi of pinItems) {
+          const pk = `c:${c.id}:${normPin(pi.id)}`;
+          if (!parent.has(pk)) continue;
+          const root = find(pk);
+          if (isVccPinName(pi.id) || isVccPinName(pi.label)) vccSupplyNets.add(root);
+          if (isGndPinName(pi.id) || isGndPinName(pi.label)) gndSupplyNets.add(root);
+        }
+      }
+    }
+
+    const result = new Map<string, { powered: boolean; i2cConnected: boolean; isOled: boolean }>();
+    for (const c of components3d) {
+      const t = String((c.parameters as Record<string, unknown> | undefined)?.originalType || c.type || '').toUpperCase();
+      const isOled = t.includes('OLED');
+      if (!isOled && !t.includes('LCD') && !t.includes('DISPLAY')) continue;
+      if (wires3d.length === 0) {
+        result.set(c.id, { powered: false, i2cConnected: false, isOled });
+        continue;
+      }
+      const vccKey = `c:${c.id}:VCC`;
+      const gndKey = `c:${c.id}:GND`;
+      const sdaKey = `c:${c.id}:SDA`;
+      const sclKey = `c:${c.id}:SCL`;
+      const vccRoot = parent.has(vccKey) ? find(vccKey) : null;
+      const gndRoot = parent.has(gndKey) ? find(gndKey) : null;
+      const sdaRoot = parent.has(sdaKey) ? find(sdaKey) : null;
+      const sclRoot = parent.has(sclKey) ? find(sclKey) : null;
+      const powered = Boolean(
+        vccRoot &&
+        gndRoot &&
+        vccRoot !== gndRoot &&
+        vccSupplyNets.has(vccRoot) &&
+        gndSupplyNets.has(gndRoot)
+      );
+      const i2cConnected = Boolean(
+        powered &&
+        sdaRoot &&
+        sclRoot &&
+        sdaRoot !== sclRoot &&
+        sdaRoot !== vccRoot &&
+        sdaRoot !== gndRoot &&
+        sclRoot !== vccRoot &&
+        sclRoot !== gndRoot &&
+        mcuSdaNets.has(sdaRoot) &&
+        mcuSclNets.has(sclRoot)
+      );
+      result.set(c.id, { powered, i2cConnected, isOled });
+    }
+    return result;
+  }, [wires3d, components3d, hasBreadboard, breadboardCount, getPinWorld3D]);
+
+  const gateDisplaySimState = useCallback(
+    <T extends { oledFrame?: number[]; oledRevision?: number }>(comp: Component3D, rawSimState?: T): T | undefined => {
+      const conn = displayConnectivity3D.get(comp.id);
+      if (!conn) return rawSimState;
+      if (!conn.powered) return undefined;
+      if (conn.isOled && !conn.i2cConnected) return undefined;
+      if (!conn.i2cConnected && rawSimState) {
+        return { ...rawSimState, oledFrame: undefined, oledRevision: 0 };
+      }
+      return rawSimState;
+    },
+    [displayConnectivity3D]
+  );
 
   // Terminal Pin Click Handler (Respects tool mode & wire endpoint editing)
   const handlePinClick = (compId: string, pinId: string, worldPos: THREE.Vector3) => {
@@ -3393,7 +3622,10 @@ export function Studio3DCanvas({
                   label={comp.label}
                   isSelected={isSelected}
                   isSimulating={isSimulating}
-                  simState={simState}
+                  simState={gateDisplaySimState(comp, simState)}
+                  gpioStates={gpioStates}
+                  txActive={txActive}
+                  rxActive={rxActive}
                   renderContext="studio"
                   parameters={{
                     ...(comp.parameters || {}),
@@ -3430,7 +3662,11 @@ export function Studio3DCanvas({
                   isUsbPlugged={comp.parameters?.usbPlugged !== false}
                   isDcJackPlugged={comp.parameters?.dcJackPlugged === true}
                   onToggleUsb={() => toggleUsb(comp.id)}
-                  isPowered={!isBurned && (comp.parameters?.usbPlugged !== false || comp.parameters?.dcJackPlugged === true)}
+                  isPowered={!isBurned && (comp.parameters?.usbPlugged !== false || comp.parameters?.dcJackPlugged === true || Boolean(isSimulating && simState?.on))}
+                  isSimulating={isSimulating}
+                  gpioStates={gpioStates}
+                  txActive={txActive}
+                  rxActive={rxActive}
                   hoveredPin={hoveredPinInfo?.compId === comp.id ? hoveredPinInfo.pinName : null}
                   onHoverPin={(pinName) =>
                     setHoveredPinInfo(pinName ? { compId: comp.id, pinName } : null)
@@ -3461,7 +3697,12 @@ export function Studio3DCanvas({
                   isUsbPlugged={comp.parameters?.usbPlugged !== false}
                   isDcJackPlugged={comp.parameters?.dcJackPlugged === true}
                   onToggleUsb={() => toggleUsb(comp.id)}
-                  isPowered={!isBurned && (comp.parameters?.usbPlugged !== false || comp.parameters?.dcJackPlugged === true)}
+                  isPowered={!isBurned && (comp.parameters?.usbPlugged !== false || comp.parameters?.dcJackPlugged === true || Boolean(isSimulating && simState?.on))}
+                  isExternallyPowered={Boolean(isSimulating && simState?.on)}
+                  isSimulating={isSimulating}
+                  gpioStates={gpioStates}
+                  txActive={txActive}
+                  rxActive={rxActive}
                   hoveredPin={hoveredPinInfo?.compId === comp.id ? hoveredPinInfo.pinName : null}
                   onHoverPin={(pinName) =>
                     setHoveredPinInfo(pinName ? { compId: comp.id, pinName } : null)
@@ -3890,7 +4131,11 @@ export function Studio3DCanvas({
                   isSelected={isSelected}
                   isUsbPlugged={comp.parameters?.usbPlugged !== false}
                   onToggleUsb={() => toggleUsb(comp.id)}
-                  isPowered={!isBurned && comp.parameters?.usbPlugged !== false}
+                  isPowered={!isBurned && (comp.parameters?.usbPlugged !== false || Boolean(isSimulating && simState?.on))}
+                  isSimulating={isSimulating}
+                  gpioStates={gpioStates}
+                  txActive={txActive}
+                  rxActive={rxActive}
                   hoveredPin={hoveredPinInfo?.compId === comp.id ? hoveredPinInfo.pinName : null}
                   onHoverPin={(pinName) =>
                     setHoveredPinInfo(pinName ? { compId: comp.id, pinName } : null)
@@ -3920,7 +4165,11 @@ export function Studio3DCanvas({
                   isSelected={isSelected}
                   isUsbPlugged={comp.parameters?.usbPlugged !== false}
                   onToggleUsb={() => toggleUsb(comp.id)}
-                  isPowered={!isBurned && comp.parameters?.usbPlugged !== false}
+                  isPowered={!isBurned && (comp.parameters?.usbPlugged !== false || Boolean(isSimulating && simState?.on))}
+                  isSimulating={isSimulating}
+                  gpioStates={gpioStates}
+                  txActive={txActive}
+                  rxActive={rxActive}
                   hoveredPin={hoveredPinInfo?.compId === comp.id ? hoveredPinInfo.pinName : null}
                   onHoverPin={(pinName) =>
                     setHoveredPinInfo(pinName ? { compId: comp.id, pinName } : null)
@@ -3950,7 +4199,11 @@ export function Studio3DCanvas({
                   isSelected={isSelected}
                   isUsbPlugged={comp.parameters?.usbPlugged !== false}
                   onToggleUsb={() => toggleUsb(comp.id)}
-                  isPowered={!isBurned && comp.parameters?.usbPlugged !== false}
+                  isPowered={!isBurned && (comp.parameters?.usbPlugged !== false || Boolean(isSimulating && simState?.on))}
+                  isSimulating={isSimulating}
+                  gpioStates={gpioStates}
+                  txActive={txActive}
+                  rxActive={rxActive}
                   hoveredPin={hoveredPinInfo?.compId === comp.id ? hoveredPinInfo.pinName : null}
                   onHoverPin={(pinName) =>
                     setHoveredPinInfo(pinName ? { compId: comp.id, pinName } : null)
@@ -3980,7 +4233,11 @@ export function Studio3DCanvas({
                   isSelected={isSelected}
                   isUsbPlugged={comp.parameters?.usbPlugged !== false}
                   onToggleUsb={() => toggleUsb(comp.id)}
-                  isPowered={!isBurned && comp.parameters?.usbPlugged !== false}
+                  isPowered={!isBurned && (comp.parameters?.usbPlugged !== false || Boolean(isSimulating && simState?.on))}
+                  isSimulating={isSimulating}
+                  gpioStates={gpioStates}
+                  txActive={txActive}
+                  rxActive={rxActive}
                   hoveredPin={hoveredPinInfo?.compId === comp.id ? hoveredPinInfo.pinName : null}
                   onHoverPin={(pinName) =>
                     setHoveredPinInfo(pinName ? { compId: comp.id, pinName } : null)
@@ -4010,7 +4267,11 @@ export function Studio3DCanvas({
                   isSelected={isSelected}
                   isUsbPlugged={comp.parameters?.usbPlugged !== false}
                   onToggleUsb={() => toggleUsb(comp.id)}
-                  isPowered={!isBurned && comp.parameters?.usbPlugged !== false}
+                  isPowered={!isBurned && (comp.parameters?.usbPlugged !== false || Boolean(isSimulating && simState?.on))}
+                  isSimulating={isSimulating}
+                  gpioStates={gpioStates}
+                  txActive={txActive}
+                  rxActive={rxActive}
                   hoveredPin={hoveredPinInfo?.compId === comp.id ? hoveredPinInfo.pinName : null}
                   onHoverPin={(pinName) =>
                     setHoveredPinInfo(pinName ? { compId: comp.id, pinName } : null)
@@ -4040,7 +4301,11 @@ export function Studio3DCanvas({
                   isSelected={isSelected}
                   isUsbPlugged={comp.parameters?.usbPlugged !== false}
                   onToggleUsb={() => toggleUsb(comp.id)}
-                  isPowered={!isBurned && comp.parameters?.usbPlugged !== false}
+                  isPowered={!isBurned && (comp.parameters?.usbPlugged !== false || Boolean(isSimulating && simState?.on))}
+                  isSimulating={isSimulating}
+                  gpioStates={gpioStates}
+                  txActive={txActive}
+                  rxActive={rxActive}
                   hoveredPin={hoveredPinInfo?.compId === comp.id ? hoveredPinInfo.pinName : null}
                   onHoverPin={(pinName) =>
                     setHoveredPinInfo(pinName ? { compId: comp.id, pinName } : null)
@@ -4066,7 +4331,11 @@ export function Studio3DCanvas({
                   position={pos}
                   rotation={rot}
                   isSelected={isSelected}
-                  angle={Number(comp.parameters?.currentAngle ?? 90)}
+                  angle={
+                    isSimulating && (simState as { servoAngle?: number } | undefined)?.servoAngle !== undefined
+                      ? Number((simState as { servoAngle?: number }).servoAngle)
+                      : Number(comp.parameters?.currentAngle ?? comp.parameters?.angleDeg ?? 90)
+                  }
                   hoveredPin={hoveredPinInfo?.compId === comp.id ? hoveredPinInfo.pinName : null}
                   onHoverPin={(pinName) =>
                     setHoveredPinInfo(pinName ? { compId: comp.id, pinName } : null)
@@ -4077,14 +4346,20 @@ export function Studio3DCanvas({
             );
           }
 
-          if (effRenderTypeU === 'LCD_1602' || effRenderTypeU === 'DISPLAY_LCD1602') {
-            const isBurned = Boolean(simState?.status === 'BURNED' || simState?.burned);
+          if (
+            (effRenderTypeU === 'LCD_1602' || effRenderTypeU === 'DISPLAY_LCD1602') &&
+            !String(comp.footprint || '').toUpperCase().includes('OLED') &&
+            String(comp.parameters?.model3d || '').toLowerCase() !== 'display_oled' &&
+            (comp.pins?.length ?? 0) !== 4
+          ) {
+            const gatedLcdSim = gateDisplaySimState(comp, simState);
+            const isBurned = Boolean(gatedLcdSim?.status === 'BURNED' || gatedLcdSim?.burned);
             const isLcdPowered = Boolean(
               isSimulating &&
                 !isBurned &&
-                (simState?.on ||
-                  (simState?.current !== undefined && Math.abs(simState.current) > 0.0005) ||
-                  (simState?.voltage !== undefined && Math.abs(simState.voltage) > 2.0))
+                (gatedLcdSim?.on ||
+                  (gatedLcdSim?.current !== undefined && Math.abs(gatedLcdSim.current) > 0.0005) ||
+                  (gatedLcdSim?.voltage !== undefined && Math.abs(gatedLcdSim.voltage) > 2.0))
             );
             return (
               <group
@@ -4101,7 +4376,17 @@ export function Studio3DCanvas({
                   rotation={rot}
                   isSelected={isSelected}
                   isPowered={isLcdPowered}
-                  displayText={String(comp.parameters?.text || 'EI HOUSE LAB 16x2\nSYSTEM READY OK')}
+                  displayText={
+                    isSimulating &&
+                    isLcdPowered &&
+                    (gatedLcdSim as { lcdLines?: [string, string] } | undefined)?.lcdLines &&
+                    ((gatedLcdSim as { lcdLines?: [string, string] }).lcdLines![0] ||
+                      (gatedLcdSim as { lcdLines?: [string, string] }).lcdLines![1])
+                      ? `${(gatedLcdSim as { lcdLines: [string, string] }).lcdLines[0]}\n${(gatedLcdSim as { lcdLines: [string, string] }).lcdLines[1]}`
+                      : isLcdPowered
+                      ? String(comp.parameters?.text || 'EI HOUSE LAB 16x2\nSYSTEM READY OK')
+                      : ''
+                  }
                   hoveredPin={hoveredPinInfo?.compId === comp.id ? hoveredPinInfo.pinName : null}
                   onHoverPin={(pinName) =>
                     setHoveredPinInfo(pinName ? { compId: comp.id, pinName } : null)
@@ -4332,7 +4617,12 @@ export function Studio3DCanvas({
               });
             }
 
-            const frequency = Number(comp.parameters?.frequencyHz || comp.parameters?.frequency || 2300);
+            const frequency = Number(
+              (simState as { toneHz?: number } | undefined)?.toneHz ||
+                comp.parameters?.frequencyHz ||
+                comp.parameters?.frequency ||
+                2300
+            );
             return (
               <group
                 key={comp.id}
@@ -4475,7 +4765,10 @@ export function Studio3DCanvas({
                 label={comp.label}
                 isSelected={isSelected}
                 isSimulating={isSimulating}
-                simState={simState}
+                simState={gateDisplaySimState(comp, simState)}
+                gpioStates={gpioStates}
+                txActive={txActive}
+                rxActive={rxActive}
                 renderContext="studio"
                 parameters={{
                   ...(comp.parameters || {}),
@@ -4603,11 +4896,34 @@ export function Studio3DCanvas({
             if (!comp || !hasBreadboard || Math.abs(comp.x3d) > 85 || Math.abs(comp.z3d) > 30 * Math.max(1, breadboardCount)) {
               return rawPos;
             }
-            const fp = getComponentFootprint(comp.type);
-            const insideBody = Math.abs(rawPos.z - comp.z3d) <= fp.halfD + 0.5 && Math.abs(rawPos.x - comp.x3d) <= fp.halfW + 0.5;
-            if (!insideBody) return rawPos;
-            const hole = findNearestHole830(rawPos.x, rawPos.z, 4.0, breadboardCount);
+            const effAnchorType = String((comp.parameters as Record<string, unknown> | undefined)?.originalType || comp.type);
+            const effAnchorUpper = effAnchorType.toUpperCase();
+            if (
+              effAnchorUpper === 'ARDUINO_UNO' ||
+              effAnchorUpper === 'ARDUINO_MEGA' ||
+              effAnchorUpper === 'BATTERY' ||
+              effAnchorUpper === 'BATTERY_9V' ||
+              effAnchorUpper === 'SERVO_SG90' ||
+              effAnchorUpper === 'ACTUATOR_SERVO_SG90' ||
+              effAnchorUpper === 'LCD_1602' ||
+              effAnchorUpper === 'DISPLAY_LCD1602'
+            ) {
+              return rawPos;
+            }
+            const resolvedPinHoleId = getComponentPinHole(comp, end.pinId);
+            const resolvedPinHole = resolvedPinHoleId ? findNearestHole830(
+              (HOLE_BY_ID.get(resolvedPinHoleId.replace(/^bb[23]_/, 'bb_'))?.x ?? rawPos.x),
+              (HOLE_BY_ID.get(resolvedPinHoleId.replace(/^bb[23]_/, 'bb_'))?.z ?? rawPos.z) +
+                (resolvedPinHoleId.startsWith('bb3_') ? -120 : resolvedPinHoleId.startsWith('bb2_') ? -60 : 0),
+              2.5,
+              breadboardCount
+            ) : null;
+            const fp = getComponentFootprint(effAnchorType);
+            const hole = resolvedPinHole || findNearestHole830(rawPos.x, rawPos.z, 9.0, breadboardCount);
             if (!hole) return rawPos;
+            const insideBody = Math.abs(rawPos.z - comp.z3d) <= fp.halfD + 2.0 && Math.abs(rawPos.x - comp.x3d) <= fp.halfW + 2.0;
+            const isSeatedBreadboardPin = comp.y3d >= 4.0 && Math.abs(rawPos.y - BREADBOARD_TOP_Y) <= 5.5;
+            if (!insideBody && !isSeatedBreadboardPin && !resolvedPinHole) return rawPos;
             const tgHoles = HOLES_BY_TIE_GROUP.get(hole.tieGroup) || [];
             const ordered = hole.section === 'terminal_bottom' ? [...tgHoles].reverse() : tgHoles;
             for (const cand of ordered) {
@@ -4622,7 +4938,20 @@ export function Studio3DCanvas({
                 }
               }
             }
-            return rawPos;
+            // Fallback: never let a breadboard-seated wire endpoint float on top of an IC/module body
+            for (const cand of ordered) {
+              const candFullId = hole.id.startsWith('bb3_') ? `bb3_${cand.id.slice(3)}` : hole.id.startsWith('bb2_') ? `bb2_${cand.id.slice(3)}` : cand.id;
+              const occ = occupiedHoleMap.get(candFullId);
+              if (!occ?.startsWith('wire:')) {
+                const candHole = HOLE_BY_ID.get(cand.id);
+                if (candHole) {
+                  claimedVisualHoles.add(candFullId);
+                  const offZ = hole.id.startsWith('bb3_') ? -120.0 : hole.id.startsWith('bb2_') ? -60.0 : 0.0;
+                  return new THREE.Vector3(candHole.x, BREADBOARD_TOP_Y, candHole.z + offZ);
+                }
+              }
+            }
+            return new THREE.Vector3(hole.x, BREADBOARD_TOP_Y, hole.z);
           };
 
           for (const w of wires3d) {

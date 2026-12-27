@@ -871,6 +871,9 @@ export function Pcb3dViewer({
         metalness: 0.08,
         clearcoat: 0.25,
         clearcoatRoughness: 0.3,
+        polygonOffset: true,
+        polygonOffsetFactor: 2,
+        polygonOffsetUnits: 2,
       }),
       solderMaskTop: new THREE.MeshPhysicalMaterial({
         color: theme.board,
@@ -878,6 +881,9 @@ export function Pcb3dViewer({
         metalness: 0.08,
         clearcoat: 0.25,
         clearcoatRoughness: 0.3,
+        polygonOffset: true,
+        polygonOffsetFactor: 2,
+        polygonOffsetUnits: 2,
       }),
       solderMaskBottom: new THREE.MeshPhysicalMaterial({
         color: theme.board,
@@ -885,6 +891,9 @@ export function Pcb3dViewer({
         metalness: 0.08,
         clearcoat: 0.25,
         clearcoatRoughness: 0.3,
+        polygonOffset: true,
+        polygonOffsetFactor: 2,
+        polygonOffsetUnits: 2,
       }),
       fr4Edge: new THREE.MeshStandardMaterial({
         color: '#9E9368', // realistic tan FR-4 fiberglass core board edge thickness
@@ -1161,7 +1170,7 @@ export function Pcb3dViewer({
 
         {/* 2. Top (F.Cu) Solder Mask Relief & Smooth Copper Tracks */}
         {topCopperTexture && (
-          <mesh position={[0, thickness / 2 + 0.012, 0]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={3}>
+          <mesh position={[0, thickness / 2 + 0.024, 0]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={3}>
             <planeGeometry args={[pcb.widthMm, pcb.heightMm]} />
             <meshPhysicalMaterial
               map={topCopperTexture}
@@ -1171,16 +1180,13 @@ export function Pcb3dViewer({
               roughness={0.32}
               clearcoat={0.35}
               depthWrite={false}
-              polygonOffset
-              polygonOffsetFactor={-1}
-              polygonOffsetUnits={-1}
             />
           </mesh>
         )}
 
         {/* 3. Bottom (B.Cu) Solder Mask Relief, Ground Pour & Smooth Copper Tracks */}
         {bottomCopperTexture && (
-          <mesh position={[0, -thickness / 2 - 0.014, 0]} rotation={[Math.PI / 2, 0, 0]} renderOrder={3}>
+          <mesh position={[0, -thickness / 2 - 0.024, 0]} rotation={[Math.PI / 2, 0, 0]} renderOrder={3}>
             <planeGeometry args={[pcb.widthMm, pcb.heightMm]} />
             <meshPhysicalMaterial
               map={bottomCopperTexture}
@@ -1191,18 +1197,15 @@ export function Pcb3dViewer({
               clearcoat={0.35}
               depthWrite={false}
               side={THREE.DoubleSide}
-              polygonOffset
-              polygonOffsetFactor={-1}
-              polygonOffsetUnits={-1}
             />
           </mesh>
         )}
 
         {/* 4. Crisp White Silkscreen Layer (F.SilkS) strictly ABOVE top copper tracks & solder mask */}
         {silkscreenTexture && (
-          <mesh position={[0, thickness / 2 + 0.024, 0]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={5}>
+          <mesh position={[0, thickness / 2 + 0.044, 0]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={5}>
             <planeGeometry args={[pcb.widthMm, pcb.heightMm]} />
-            <meshBasicMaterial map={silkscreenTexture} transparent opacity={0.98} depthWrite={false} polygonOffset polygonOffsetFactor={-1} />
+            <meshBasicMaterial map={silkscreenTexture} transparent opacity={0.98} depthWrite={false} />
           </mesh>
         )}
 
@@ -1258,7 +1261,7 @@ export function Pcb3dViewer({
               {/* Top Pad / Annular Ring */}
               {isRect ? (
                 <SquarePadMesh
-                  position={[0, thickness / 2 + 0.036, 0]}
+                  position={[0, thickness / 2 + 0.064, 0]}
                   rotation={[-Math.PI / 2, 0, 0]}
                   size={pad.diameterMm}
                   holeR={pad.holeMm / 2}
@@ -1267,7 +1270,7 @@ export function Pcb3dViewer({
                 />
               ) : (
                 <RoundPadMesh
-                  position={[0, thickness / 2 + 0.036, 0]}
+                  position={[0, thickness / 2 + 0.064, 0]}
                   rotation={[-Math.PI / 2, 0, 0]}
                   innerR={pad.holeMm / 2}
                   outerR={r}
@@ -1279,7 +1282,7 @@ export function Pcb3dViewer({
               {/* Bottom Pad / Annular Ring */}
               {isRect ? (
                 <SquarePadMesh
-                  position={[0, -thickness / 2 - 0.036, 0]}
+                  position={[0, -thickness / 2 - 0.064, 0]}
                   rotation={[Math.PI / 2, 0, 0]}
                   size={pad.diameterMm}
                   holeR={pad.holeMm / 2}
@@ -1288,7 +1291,7 @@ export function Pcb3dViewer({
                 />
               ) : (
                 <RoundPadMesh
-                  position={[0, -thickness / 2 - 0.036, 0]}
+                  position={[0, -thickness / 2 - 0.064, 0]}
                   rotation={[Math.PI / 2, 0, 0]}
                   innerR={pad.holeMm / 2}
                   outerR={r}
@@ -1351,7 +1354,7 @@ export function Pcb3dViewer({
             >
               {/* Top Gold Annular Ring */}
               <RoundPadMesh
-                position={[0, thickness / 2 + 0.036, 0]}
+                position={[0, thickness / 2 + 0.064, 0]}
                 rotation={[-Math.PI / 2, 0, 0]}
                 innerR={holeR}
                 outerR={padR}
@@ -1360,7 +1363,7 @@ export function Pcb3dViewer({
               />
               {/* Bottom Gold Annular Ring */}
               <RoundPadMesh
-                position={[0, -thickness / 2 - 0.036, 0]}
+                position={[0, -thickness / 2 - 0.064, 0]}
                 rotation={[Math.PI / 2, 0, 0]}
                 innerR={holeR}
                 outerR={padR}
@@ -1385,7 +1388,8 @@ export function Pcb3dViewer({
             (pComp as { layer?: string; side?: string }).side === 'bottom' ||
             pComp.parameters?.layer === 'bottom' ||
             pComp.parameters?.side === 'bottom';
-          const compY = isBottom ? -thickness / 2 : thickness / 2;
+          const padClearance = 1.6;
+          const compY = isBottom ? -thickness / 2 - padClearance : thickness / 2 + padClearance;
           const compRot: [number, number, number] = isBottom ? [Math.PI, -rotY, 0] : [0, -rotY, 0];
 
           // Lookup matching circuit component for telemetry and values if available

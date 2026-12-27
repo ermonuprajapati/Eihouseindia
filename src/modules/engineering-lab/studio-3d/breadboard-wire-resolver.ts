@@ -388,18 +388,23 @@ export function getComponentPinHole(comp: Component3D, pinId: string): string | 
   }
 
   // Dynamic multi-pin THT fallback using shared 3D geometry offsets (before 2-pin fallback)
+  const rawOrigType = String((comp.parameters as Record<string, unknown> | undefined)?.originalType || comp.type || '');
   const inferredLora =
     !((comp.parameters as Record<string, unknown> | undefined)?.originalType) &&
     `${comp.type} ${comp.footprint || ''} ${comp.value || ''} ${comp.label || ''}`.toUpperCase().includes('LORA')
       ? 'MODULE_LORA_SX1278'
-      : String((comp.parameters as Record<string, unknown> | undefined)?.originalType || comp.type);
+      : rawOrigType;
+  const effTypeUpper = rawOrigType.toUpperCase();
   const metaDyn = resolveComp3DMeta(inferredLora, comp);
   const dynPins = metaDyn ? getDynamicTaxonomyPins3D(inferredLora, metaDyn) : null;
   if (dynPins && dynPins.length >= 2) {
     const pLow = pinId.trim().toLowerCase();
     const pinNum = parseInt(pinId, 10);
     const aliasGroup = (s: string): string => {
-      if (s === '3.3v' || s === '3v3' || s === 'vdd') return 'vcc';
+      if (s === '3.3v' || s === '3v3' || s === 'vdd' || s === '5v' || s === '+5v') return 'vcc';
+      if (s === 'ground' || s === 'gnd_1' || s === 'gnd_2' || s === 'gnd_3' || s === '-') return 'gnd';
+      if (s === 'sck' || s === 'scl0') return 'scl';
+      if (s === 'sda0') return 'sda';
       if (s === 'rst' || s === 'res') return 'reset';
       if (s === 'cs' || s === 'csn' || s === 'ss') return 'nss';
       if (s === 'irq' || s === 'g0' || s === 'dio') return 'dio0';
@@ -447,6 +452,18 @@ export function getComponentPinHole(comp: Component3D, pinId: string): string | 
       return `${boardPrefix}col_${col}_${rowLetter}`;
     }
     return null;
+  }
+
+  if (effTypeUpper.includes('OLED') || effTypeUpper === 'DISPLAY_OLED_SSD1306' || effTypeUpper === 'MODULE_OLED_I2C') {
+    const p = (pinId || '').trim().toLowerCase();
+    let lx = -3.81;
+    if (p === 'gnd' || p === '1' || p === '-' || p === 'ground') lx = -3.81;
+    else if (p === 'vcc' || p === '2' || p === '5v' || p === '3v3' || p === 'vdd') lx = -1.27;
+    else if (p === 'scl' || p === '3' || p === 'sck') lx = 1.27;
+    else lx = 3.81;
+    const wx = comp.x3d + (rotY === 180 ? -lx : lx);
+    const col = Math.max(1, Math.min(63, Math.round((wx - START_X) / PITCH_X) + 1));
+    return `${boardPrefix}col_${col}_${row}`;
   }
 
   // Fallback for 2-pin components
