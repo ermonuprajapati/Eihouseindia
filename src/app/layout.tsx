@@ -193,12 +193,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Toaster position="bottom-right" richColors closeButton />
         </AuthProvider>
         <SafeAnalytics />
-        <Script
-          id="google-adsense-loader"
-          strategy="lazyOnload"
-          dangerouslySetInnerHTML={{
-            __html: `
+        {process.env.NODE_ENV !== 'development' && (
+          <Script
+            id="google-adsense-loader"
+            strategy="lazyOnload"
+            dangerouslySetInnerHTML={{
+              __html: `
               (function() {
+                var h = window.location.hostname || '';
+                if (h === 'localhost' || h === '127.0.0.1' || h === '::1' || h === '[::1]') return;
                 var p = window.location.pathname || '';
                 var s = window.location.search || '';
                 if (p === '/credentials' || p.indexOf('/credentials/') === 0) return;
@@ -210,8 +213,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 document.head.appendChild(el);
               })();
             `,
-          }}
-        />
+            }}
+          />
+        )}
       </body>
     </html>
   );

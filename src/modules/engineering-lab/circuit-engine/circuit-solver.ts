@@ -3370,12 +3370,22 @@ export class CircuitSolver {
 
           const vccConn = this.isNetExternallyConnected(comp.id, vccPin);
           const gndConn = this.isNetExternallyConnected(comp.id, gndPin);
-          if (!vccConn || !gndConn || vSpan < 4.5) {
-            // Unpowered / disconnected NE555: immediately reset flip-flop state and force outputs low
+          if (!vccConn || !gndConn) {
+            // Disconnected NE555 supply/ground: immediately reset flip-flop state and force outputs low
             this.timer555State.set(comp.id, { flipFlop: false, outV: 0 });
             if (outPin && !fixedNodes.has(outPin)) {
               nodeVoltages[outPin] = 0.0;
               fixedNodes.add(outPin);
+            }
+            continue;
+          }
+          if (vSpan < 4.5) {
+            // On iter=0, Norton/Thevenin batteries (e.g. bat1 with internalResistance) have not yet converged vccPin;
+            // wait 1 iteration before evaluating UVLO so flipFlop hysteresis is preserved and outPin is never locked at 0V.
+            if (iter === 0) continue;
+            this.timer555State.set(comp.id, { flipFlop: false, outV: 0 });
+            if (outPin && !fixedNodes.has(outPin)) {
+              sumG[outPin] += 0.1;
             }
             continue;
           }
