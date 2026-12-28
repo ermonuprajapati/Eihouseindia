@@ -793,9 +793,13 @@ export function autoSyncCircuitToBreadboard(
   };
 
   const sortedComps = [...physicalComponents].sort((a, b) => {
-    const pA = getPriority(mapCircuitCompTo3DTypeCanonical(a), a);
-    const pB = getPriority(mapCircuitCompTo3DTypeCanonical(b), b);
-    return pA - pB;
+    const tA = mapCircuitCompTo3DTypeCanonical(a);
+    const tB = mapCircuitCompTo3DTypeCanonical(b);
+    const pA = getPriority(tA, a);
+    const pB = getPriority(tB, b);
+    const effPA = pA === 1 && !isRavineStraddler(tA, a) ? 1.5 : pA;
+    const effPB = pB === 1 && !isRavineStraddler(tB, b) ? 1.5 : pB;
+    return effPA - effPB;
   });
 
   const boardBlockedCols: Array<Set<number>> = Array.from({ length: 3 }, () => new Set<number>());
@@ -954,7 +958,10 @@ export function autoSyncCircuitToBreadboard(
     if (isStraddler) {
       const span = getStraddlerSpan(mappedType, comp);
       const halfSpan = Math.ceil(span / 2);
-      const candidateCols = [16, 30, 44, 8, 22, 36, 50, ...Array.from({ length: 57 }, (_, i) => i + 4)];
+      const candidateCols =
+        span <= 6 && boardBlockedCols[0].size === 0
+          ? [31, 24, 16, 30, 44, 8, 22, 36, 50, ...Array.from({ length: 57 }, (_, i) => i + 4)]
+          : [16, 30, 44, 8, 22, 36, 50, ...Array.from({ length: 57 }, (_, i) => i + 4)];
       for (let b = 0; b < breadboardCount && !placed; b++) {
         for (const col of candidateCols) {
           if (col - halfSpan < 2 || col + halfSpan > 62) continue;
@@ -987,7 +994,7 @@ export function autoSyncCircuitToBreadboard(
     } else {
       const maxAbsX = offsets.length > 0 ? Math.max(...offsets.map((o) => Math.abs(o.x))) : 5.08;
       const halfSpanCols = Math.max(1, Math.ceil(maxAbsX / PITCH_X));
-      const candidateCols = [8, 16, 24, 32, 40, 48, 56, ...Array.from({ length: 59 }, (_, i) => i + 3)];
+      const baseCandidateCols = [8, 16, 24, 32, 40, 48, 56, ...Array.from({ length: 59 }, (_, i) => i + 3)];
       for (let b = 0; b < breadboardCount && !placed; b++) {
         const compU = `${mappedType} ${comp.type} ${comp.footprint || ''} ${comp.model3d || ''}`.toUpperCase();
         const isFrontHeaderNegZ =
@@ -996,9 +1003,98 @@ export function autoSyncCircuitToBreadboard(
           compU.includes('MPU6050') ||
           compU.includes('GY521') ||
           compU.includes('TFT');
-        const tryTopFirst = isFrontHeaderNegZ
+
+        let tryTopFirst = isFrontHeaderNegZ
           ? false
           : boardTopCols[b].size <= boardBottomCols[b].size;
+        let candidateCols = baseCandidateCols;
+
+        // For plain 2-pin passives wired to an already-placed straddler DIP IC (e.g. NE555),
+        // align strip half (top vs bottom) & column proximity to avoid cross-ravine X-tangles.
+        if (!isFrontHeaderNegZ && prio === 1 && boardBlockedCols[b].size > 0) {
+          let topVotes = 0;
+          let bottomVotes = 0;
+          const neighborCols: number[] = [];
+          for (const w of wires) {
+            if (w.fromCompId !== comp.id && w.toCompId !== comp.id) continue;
+            const otherId = w.fromCompId === comp.id ? w.toCompId : w.fromCompId;
+            const otherPin = w.fromCompId === comp.id ? w.toPinId : w.fromPinId;
+            const otherPos = posMap.get(otherId);
+            if (!otherPos) continue;
+            const otherComp = sortedComps.find((c) => c.id === otherId);
+            if (!otherComp) continue;
+            const otherMapped = mapCircuitCompTo3DTypeCanonical(otherComp);
+            const otherTemp: Component3D = {
+              id: otherComp.id,
+              type: otherMapped,
+              templateId: otherComp.templateId,
+              footprint: otherComp.footprint,
+              label: otherComp.label,
+              value: otherComp.value,
+              pins: otherComp.pins,
+              parameters: cleanParams(otherComp),
+              x3d: otherPos.x3d,
+              y3d: otherPos.y3d,
+              z3d: otherPos.z3d,
+              rotY: otherPos.rotY,
+            };
+            const assign = getBreadboardPinAssignment(otherTemp, otherPin, breadboardCount);
+            if (assign) {
+              if (assign.tieGroup.endsWith('_top')) topVotes++;
+              else bottomVotes++;
+              neighborCols.push(assign.col);
+            } else if (Math.abs(otherPos.z3d) <= BB830_DEPTH / 2 + 1) {
+              if (otherPos.z3d < -0.5) topVotes++;
+              else if (otherPos.z3d > 0.5) bottomVotes++;
+              neighborCols.push(Math.round((otherPos.x3d - START_X) / PITCH_X) + 1);
+            }
+          }
+          if (topVotes !== bottomVotes) {
+            tryTopFirst = topVotes > bottomVotes;
+          }
+          if (neighborCols.length > 0) {
+            const targetCol = neighborCols.reduce((a, v) => a + v, 0) / neighborCols.length;
+            const dipMinCol = Math.min(...boardBlockedCols[b]);
+            const dipMaxCol = Math.max(...boardBlockedCols[b]);
+
+            const isDipOutputPin = (cId: string, pId: string): boolean => {
+              const target = sortedComps.find((c) => c.id === cId);
+              if (!target || !isRavineStraddler(mapCircuitCompTo3DTypeCanonical(target), target)) return false;
+              const pObj = target.pins?.find((p) => p.id === pId);
+              const pNameU = (pObj?.name || '').toUpperCase();
+              return pObj?.pinType === 'output' || pNameU === 'OUT' || pNameU.startsWith('OUT');
+            };
+            const isDirectOutput = wires.some(
+              (w) =>
+                (w.fromCompId === comp.id && isDipOutputPin(w.toCompId, w.toPinId)) ||
+                (w.toCompId === comp.id && isDipOutputPin(w.fromCompId, w.fromPinId))
+            );
+            const isDownstreamOutput =
+              !isDirectOutput &&
+              wires.some((w) => {
+                const otherId = w.fromCompId === comp.id ? w.toCompId : w.toCompId === comp.id ? w.fromCompId : null;
+                if (!otherId) return false;
+                return wires.some(
+                  (w2) =>
+                    (w2.fromCompId === otherId && isDipOutputPin(w2.toCompId, w2.toPinId)) ||
+                    (w2.toCompId === otherId && isDipOutputPin(w2.fromCompId, w2.fromPinId))
+                );
+              });
+
+            const allCols = Array.from({ length: 59 }, (_, i) => i + 3).sort(
+              (c1, c2) => Math.abs(c1 - targetCol) - Math.abs(c2 - targetCol)
+            );
+            if (isDirectOutput || isDownstreamOutput) {
+              const rightCols = allCols.filter((c) => c >= dipMaxCol + 2);
+              const otherCols = allCols.filter((c) => c < dipMaxCol + 2);
+              candidateCols = [...rightCols, ...otherCols];
+            } else {
+              const leftCols = allCols.filter((c) => c <= dipMinCol - 2);
+              const otherCols = allCols.filter((c) => c > dipMinCol - 2);
+              candidateCols = [...leftCols, ...otherCols];
+            }
+          }
+        }
         for (const isTopHalf of (tryTopFirst ? [true, false] : [false, true])) {
           const halfCols = isTopHalf ? boardTopCols[b] : boardBottomCols[b];
           for (const col of candidateCols) {
@@ -1113,10 +1209,10 @@ export function autoSyncCircuitToBreadboard(
   };
 
   // Precompute unified rail polarity side ('top' vs 'bottom') per virtual GROUND / VCC net
-  // so an off-board MCU (z3d > 0) and a breadboard-mounted pin on Row A..E share the SAME rail.
+  // so an off-board MCU (z3d > 0) and breadboard-mounted pins share the SAME rail without cross-chip jumps.
   const pickSharedRailSideForVirtual = (isGndNet: boolean): 'top' | 'bottom' => {
-    let hasBottomOrOffboardLower = false;
-    let hasTop = false;
+    let bottomVotes = 0;
+    let topVotes = 0;
     for (const w of wires) {
       const fVirt = isGndNet ? gndIds.has(w.fromCompId) : vccIds.has(w.fromCompId);
       const tVirt = isGndNet ? gndIds.has(w.toCompId) : vccIds.has(w.toCompId);
@@ -1128,16 +1224,15 @@ export function autoSyncCircuitToBreadboard(
       if (!physComp) continue;
       const assign = resolvePinAssignment(physEnd.compId, physEnd.pinId);
       if (assign) {
-        if (assign.tieGroup.includes('_top')) hasTop = true;
-        else hasBottomOrOffboardLower = true;
-      } else if ((physComp.z3d ?? 0) > 0) {
-        hasBottomOrOffboardLower = true;
-      } else {
-        hasTop = true;
+        if (assign.tieGroup.includes('_top')) topVotes++;
+        else bottomVotes++;
+      } else if ((physComp.z3d ?? 0) > 0.5) {
+        bottomVotes++;
+      } else if ((physComp.z3d ?? 0) < -0.5) {
+        topVotes++;
       }
     }
-    if (hasBottomOrOffboardLower) return 'bottom';
-    return hasTop ? 'top' : 'bottom';
+    return topVotes > bottomVotes ? 'top' : 'bottom';
   };
   const sharedGndRailSide = pickSharedRailSideForVirtual(true);
   const sharedVccRailSide = pickSharedRailSideForVirtual(false);
@@ -1178,15 +1273,92 @@ export function autoSyncCircuitToBreadboard(
     return occupancy.findFreeHoleInTieGroup(assign.tieGroup, frontHeaderInnerTgs.has(assign.tieGroup));
   };
 
+  const netSignalColorMap = new Map<string, string>();
+  const hasDipStraddler = components3d.some((c) => {
+    const orig = components.find((sc) => sc.id === c.id);
+    return orig ? isRavineStraddler(c.type, orig) : false;
+  });
+  if (hasDipStraddler) {
+    const ufParent = new Map<string, string>();
+    const findNet = (k: string): string => {
+      if (!ufParent.has(k)) ufParent.set(k, k);
+      if (ufParent.get(k) !== k) ufParent.set(k, findNet(ufParent.get(k)!));
+      return ufParent.get(k)!;
+    };
+    const unionNet = (a: string, b: string) => {
+      const ra = findNet(a);
+      const rb = findNet(b);
+      if (ra !== rb) ufParent.set(ra, rb);
+    };
+    for (const w of wires) {
+      unionNet(`${w.fromCompId}:${w.fromPinId}`, `${w.toCompId}:${w.toPinId}`);
+    }
+    const netDescriptors = new Map<string, { tokens: Set<string>; hasLed: boolean }>();
+    for (const w of wires) {
+      const root = findNet(`${w.fromCompId}:${w.fromPinId}`);
+      if (!netDescriptors.has(root)) {
+        netDescriptors.set(root, { tokens: new Set<string>(), hasLed: false });
+      }
+      const entry = netDescriptors.get(root)!;
+      for (const [cid, pid] of [[w.fromCompId, w.fromPinId], [w.toCompId, w.toPinId]] as const) {
+        const compObj = components.find((c) => c.id === cid);
+        if (!compObj) continue;
+        if ((compObj.type || '').toUpperCase().includes('LED')) entry.hasLed = true;
+        const pinObj = compObj.pins?.find((p) => p.id === pid);
+        if (pinObj?.name) entry.tokens.add(pinObj.name.toUpperCase());
+        if (pinObj?.pinType === 'output') entry.tokens.add('__OUTPUT__');
+      }
+    }
+    let dipSigIdx = 0;
+    for (const w of wires) {
+      const root = findNet(`${w.fromCompId}:${w.fromPinId}`);
+      if (!netSignalColorMap.has(root)) {
+        const desc = netDescriptors.get(root);
+        const toks = desc?.tokens;
+        let semanticColor: string | null = null;
+        if (toks?.has('DISCH') || toks?.has('DIS') || toks?.has('DISCHARGE')) {
+          semanticColor = '#3B82F6';
+        } else if (toks?.has('TRIG') || toks?.has('TRIGGER') || toks?.has('THRESH') || toks?.has('THRES') || toks?.has('THRESHOLD')) {
+          semanticColor = '#EAB308';
+        } else if (toks?.has('CTRL') || toks?.has('CONTROL') || toks?.has('CV')) {
+          semanticColor = '#F97316';
+        } else if (toks?.has('OUT') || toks?.has('__OUTPUT__') || desc?.hasLed) {
+          semanticColor = '#10B981';
+        }
+        netSignalColorMap.set(root, semanticColor || SIGNAL_COLORS[dipSigIdx++ % SIGNAL_COLORS.length]);
+      }
+    }
+    const wireColors = new Map<string, string>();
+    for (const w of wires) {
+      const root = findNet(`${w.fromCompId}:${w.fromPinId}`);
+      wireColors.set(w.id, netSignalColorMap.get(root)!);
+    }
+    netSignalColorMap.clear();
+    wireColors.forEach((col, id) => netSignalColorMap.set(id, col));
+  }
+
   const resolveWireColor = (w: CircuitWire): string => {
     if (w.color) return w.color;
-    const pinsLow = [w.fromPinId, w.toPinId].map((p) => (p || '').trim().toLowerCase());
-    const isGndPin = pinsLow.some((p) => ['gnd', 'gnd_1', 'gnd_2', 'gnd_3', 'ground', 'vss', '0v', '-'].includes(p)) ||
+    const fromComp = components.find((c) => c.id === w.fromCompId);
+    const toComp = components.find((c) => c.id === w.toCompId);
+    const fromPinName = fromComp?.pins?.find((p) => p.id === w.fromPinId)?.name;
+    const toPinName = toComp?.pins?.find((p) => p.id === w.toPinId)?.name;
+    const isSupplyComp = (c?: CircuitComponent) => {
+      const t = (c?.type || '').toUpperCase();
+      return t.includes('BATTERY') || t === 'DC_VOLTAGE' || t.includes('SUPPLY') || t.includes('POWER');
+    };
+    const pinsLow = [w.fromPinId, w.toPinId, fromPinName || '', toPinName || ''].map((p) => (p || '').trim().toLowerCase());
+    const isGndPin = pinsLow.some((p) => ['gnd', 'gnd_1', 'gnd_2', 'gnd_3', 'ground', 'vss', '0v'].includes(p)) ||
+      (pinsLow.includes('-') && (isSupplyComp(fromComp) || isSupplyComp(toComp))) ||
       gndIds.has(w.fromCompId) || gndIds.has(w.toCompId);
-    const isPosPin = pinsLow.some((p) => ['vcc', 'vdd', '5v', '+5v', '3v3', '3.3v', 'vin', '+'].includes(p)) ||
+    const isPosPin = pinsLow.some((p) => ['vcc', 'vdd', '5v', '+5v', '3v3', '3.3v', 'vin'].includes(p)) ||
+      (pinsLow.includes('+') && (isSupplyComp(fromComp) || isSupplyComp(toComp))) ||
       vccIds.has(w.fromCompId) || vccIds.has(w.toCompId);
     if (isGndPin && !isPosPin) return '#1E293B';
     if (isPosPin && !isGndPin) return '#EF4444';
+    if (hasDipStraddler && w.id && netSignalColorMap.has(w.id)) {
+      return netSignalColorMap.get(w.id)!;
+    }
     return SIGNAL_COLORS[sigIdx++ % SIGNAL_COLORS.length];
   };
 
@@ -1204,9 +1376,35 @@ export function autoSyncCircuitToBreadboard(
     ? wires.filter((w) => (w.fromCompId === battery.id && isBatNegPin(w.fromPinId)) || (w.toCompId === battery.id && isBatNegPin(w.toPinId)))
     : [];
 
+  const pickDirectBatRailSide = (batWires: CircuitWire[], fallbackSide: 'top' | 'bottom'): 'top' | 'bottom' => {
+    let topVotes = 0;
+    let bottomVotes = 0;
+    for (const bw of batWires) {
+      const other = bw.fromCompId === battery?.id
+        ? { compId: bw.toCompId, pinId: bw.toPinId }
+        : { compId: bw.fromCompId, pinId: bw.fromPinId };
+      if (gndIds.has(other.compId) || vccIds.has(other.compId)) continue;
+      const assign = resolvePinAssignment(other.compId, other.pinId);
+      if (assign) {
+        if (assign.tieGroup.includes('_top')) topVotes++;
+        else bottomVotes++;
+      }
+    }
+    if (topVotes === 0 && bottomVotes === 0) return fallbackSide;
+    return bottomVotes >= topVotes ? 'bottom' : 'top';
+  };
+
+  const hasVirtVccWire = batPosWires.some((bw) => vccIds.has(bw.fromCompId) || vccIds.has(bw.toCompId));
+  const hasVirtGndWire = batNegWires.some((bw) => gndIds.has(bw.fromCompId) || gndIds.has(bw.toCompId));
+  const unifiedBatPosSide: 'top' | 'bottom' = hasVirtVccWire
+    ? sharedVccRailSide
+    : pickDirectBatRailSide(batPosWires, 'top');
+  const unifiedBatNegSide: 'top' | 'bottom' = hasVirtGndWire
+    ? sharedGndRailSide
+    : pickDirectBatRailSide(batNegWires, 'top');
+
   if (battery && batPosWires.length > 0) {
-    const hasVirtVccWire = batPosWires.some((bw) => vccIds.has(bw.fromCompId) || vccIds.has(bw.toCompId));
-    const hole = hasVirtVccWire ? `bb_rail_${sharedVccRailSide}_pos_1` : 'bb_rail_top_pos_1';
+    const hole = `bb_rail_${unifiedBatPosSide}_pos_1`;
     const wid = makeUniqueWireId(`wire_bat_pos_${battery.id}`);
     occupancy.occupy(hole, { type: 'wire_end', ownerId: wid });
     outWires.push({
@@ -1218,8 +1416,7 @@ export function autoSyncCircuitToBreadboard(
     wireSourceMap.set(wid, batPosWires.map((w) => w.id));
   }
   if (battery && batNegWires.length > 0) {
-    const hasVirtGndWire = batNegWires.some((bw) => gndIds.has(bw.fromCompId) || gndIds.has(bw.toCompId));
-    const hole = hasVirtGndWire ? `bb_rail_${sharedGndRailSide}_neg_1` : 'bb_rail_top_neg_1';
+    const hole = `bb_rail_${unifiedBatNegSide}_neg_1`;
     const wid = makeUniqueWireId(`wire_bat_neg_${battery.id}`);
     occupancy.occupy(hole, { type: 'wire_end', ownerId: wid });
     outWires.push({
@@ -1245,9 +1442,11 @@ export function autoSyncCircuitToBreadboard(
       const isNeg = isBatNegPin(batPin);
       const otherAssign = resolvePinAssignment(otherEnd.compId, otherEnd.pinId);
       if (otherAssign && (isPos || isNeg)) {
-        const isTop = otherAssign.tieGroup.includes('_top');
-        const railType = isPos ? (isTop ? 'rail_top_pos' : 'rail_bottom_pos') : (isTop ? 'rail_top_neg' : 'rail_bottom_neg');
         const prefix = otherAssign.tieGroup.startsWith('bb3_') ? 'bb3_' : otherAssign.tieGroup.startsWith('bb2_') ? 'bb2_' : 'bb_';
+        const isTop = prefix === 'bb_'
+          ? (isPos ? unifiedBatPosSide === 'top' : unifiedBatNegSide === 'top')
+          : otherAssign.tieGroup.includes('_top');
+        const railType = isPos ? (isTop ? 'rail_top_pos' : 'rail_bottom_pos') : (isTop ? 'rail_top_neg' : 'rail_bottom_neg');
         const railHole = occupancy.findFreeRailHole(otherAssign.col, railType, prefix);
         const compHole = pickFreeHoleForAssign(otherAssign, otherEnd.prefHole);
         if (railHole && compHole) {
@@ -1388,16 +1587,62 @@ export function autoSyncCircuitToBreadboard(
     let fromPin: Wire3D['fromPin'] = { compId: w.fromCompId, pinId: w.fromPinId };
     let toPin: Wire3D['toPin'] = { compId: w.toCompId, pinId: w.toPinId };
 
+    const getPinNameU = (cId: string, pId: string) =>
+      (components.find((c) => c.id === cId)?.pins?.find((p) => p.id === pId)?.name || '').toUpperCase();
+    const fromPinNameU = getPinNameU(w.fromCompId, w.fromPinId);
+    const toPinNameU = getPinNameU(w.toCompId, w.toPinId);
+    const isFromDip = (() => {
+      const sc = components.find((c) => c.id === w.fromCompId);
+      const c3 = compMap3d.get(w.fromCompId);
+      return Boolean(sc && c3 && isRavineStraddler(c3.type, sc));
+    })();
+    const isToDip = (() => {
+      const sc = components.find((c) => c.id === w.toCompId);
+      const c3 = compMap3d.get(w.toCompId);
+      return Boolean(sc && c3 && isRavineStraddler(c3.type, sc));
+    })();
+
+    const pickDipLaneHole = (
+      assign: ResolvedBreadboardPin,
+      explicitPref: string | undefined,
+      preferInnerRow: boolean
+    ): BreadboardHole3D | null => {
+      if (explicitPref) return pickFreeHoleForAssign(assign, explicitPref);
+      if (hasDipStraddler && preferInnerRow && assign.tieGroup.startsWith('bb_tie_col_')) {
+        const innerRow = assign.tieGroup.endsWith('_bottom') ? 'I' : 'B';
+        const candId = `bb_col_${assign.col}_${innerRow}`;
+        if (!occupancy.isOccupied(candId)) {
+          return pickFreeHoleForAssign(assign, candId);
+        }
+      }
+      return pickFreeHoleForAssign(assign, undefined);
+    };
+
+    const isSecondaryInnerLane =
+      hasDipStraddler &&
+      ((isFromDip && (fromPinNameU === 'DISCH' || fromPinNameU === 'CTRL' || fromPinNameU === 'THRESH')) ||
+        (isToDip && toPinNameU === 'CTRL'));
+    const preferInnerTop =
+      hasDipStraddler && isFromDip && isToDip && (fromPinNameU === 'THRESH' || toPinNameU === 'TRIG');
+
     const wid = makeUniqueWireId(w.id || `wire_auto_${outWires.length}`);
     if (fromAssign) {
-      const holeA = pickFreeHoleForAssign(fromAssign, w.fromHole3d);
+      const holeA = pickDipLaneHole(
+        fromAssign,
+        w.fromHole3d,
+        fromAssign.tieGroup.endsWith('_bottom') ? isSecondaryInnerLane : preferInnerTop
+      );
       if (holeA) {
         occupancy.occupy(holeA.id, { type: 'wire_end', ownerId: wid });
         fromPin = { compId: 'breadboard', pinId: holeA.id };
       }
     }
     if (toAssign) {
-      const holeB = pickFreeHoleForAssign(toAssign, w.toHole3d);
+      const holeB = pickDipLaneHole(
+        toAssign,
+        w.toHole3d,
+        toAssign.tieGroup.endsWith('_bottom') ? isSecondaryInnerLane : preferInnerTop
+      );
       if (holeB) {
         occupancy.occupy(holeB.id, { type: 'wire_end', ownerId: wid });
         toPin = { compId: 'breadboard', pinId: holeB.id };
