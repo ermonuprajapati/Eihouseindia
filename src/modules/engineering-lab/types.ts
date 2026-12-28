@@ -768,6 +768,8 @@ export interface EngineeringProject {
   title: string;
   description: string;
   version: string;
+  userEdited?: boolean;
+  templateRevision?: string;
   createdAt: string;
   updatedAt: string;
   // Track 1: Schematic + 2D/3D PCB Routing & Gerber
