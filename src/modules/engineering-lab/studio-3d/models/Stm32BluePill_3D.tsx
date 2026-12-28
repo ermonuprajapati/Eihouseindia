@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState, useEffect } from 'react';
 import * as THREE from 'three';
+import { McuGpioMap, resolveMcuLedState } from './mcu-led-utils';
 
 export interface Stm32BluePill_3DProps {
   position?: [number, number, number];
@@ -10,6 +11,10 @@ export interface Stm32BluePill_3DProps {
   isUsbPlugged?: boolean;
   onToggleUsb?: () => void;
   isPowered?: boolean;
+  isSimulating?: boolean;
+  gpioStates?: McuGpioMap;
+  txActive?: boolean;
+  rxActive?: boolean;
   onPinClick?: (pinName: string, worldPos: THREE.Vector3) => void;
   hoveredPin?: string | null;
   onHoverPin?: (pinName: string | null) => void;
@@ -77,6 +82,10 @@ export function Stm32BluePill_3D({
   isUsbPlugged = true,
   onToggleUsb,
   isPowered = true,
+  isSimulating = false,
+  gpioStates,
+  txActive = false,
+  rxActive = false,
   onPinClick,
   hoveredPin,
   onHoverPin,
@@ -186,6 +195,15 @@ export function Stm32BluePill_3D({
   }, [materials, silkscreenTexture]);
 
   const activePowered = !suppressExternalCables && isPowered && isUsbPlugged;
+  const ledState = resolveMcuLedState({
+    isPowered: activePowered,
+    isSimulating,
+    gpioStates,
+    pinKeys: ['PC13', 'C13'],
+    activeLow: true,
+    txActive,
+    rxActive,
+  });
 
   return (
     <group position={position} rotation={rotation}>
@@ -297,19 +315,19 @@ export function Stm32BluePill_3D({
 
       {/* Status LEDs */}
       {/* 1. Red Power LED */}
-      <mesh position={[-14, 2.0, -3.5]} material={activePowered ? materials.ledRedActive : materials.ledInactive}>
+      <mesh position={[-14, 2.0, -3.5]} material={ledState.pwrLedOn ? materials.ledRedActive : materials.ledInactive}>
         <boxGeometry args={[1.2, 0.6, 0.8]} />
       </mesh>
-      {activePowered && (
+      {ledState.pwrLedOn && (
         <pointLight position={[-14, 3.0, -3.5]} color="#EF4444" intensity={1.5} distance={15} />
       )}
 
-      {/* 2. Green User LED (PC13) */}
-      <mesh position={[-14, 2.0, 3.5]} material={activePowered ? materials.ledGreenActive : materials.ledInactive}>
+      {/* 2. Green User LED (PC13, Active-Low) — driven strictly by PC13 firmware state */}
+      <mesh position={[-14, 2.0, 3.5]} material={ledState.userLedOn ? materials.ledGreenActive : materials.ledInactive}>
         <boxGeometry args={[1.2, 0.6, 0.8]} />
       </mesh>
-      {activePowered && (
-        <pointLight position={[-14, 3.0, 3.5]} color="#22C55E" intensity={1.2} distance={15} />
+      {ledState.userLedOn && (
+        <pointLight position={[-14, 3.0, 3.5]} color="#22C55E" intensity={1.2 * ledState.userLedBrightness} distance={15} />
       )}
 
       {/* SWD 4-pin Debug Header on Right Edge */}

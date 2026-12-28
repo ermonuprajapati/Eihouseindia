@@ -23,6 +23,9 @@ interface SchematicVectorSymbolProps {
     bLevel?: number;
     status?: string;
     burned?: boolean;
+    oledFrame?: number[];
+    oledInverted?: boolean;
+    oledRevision?: number;
   };
   onPinClick?: (e: React.MouseEvent, compId: string, pinId: string, worldX: number, worldY: number) => void;
   onPinHover?: (pinId: string | null) => void;
@@ -57,6 +60,7 @@ export function resolveVectorSymbolType(rawType: string, rawSvg?: string): strin
   if (s === 'meter' || t.startsWith('METER_') || t.includes('OSCILLOSCOPE') || t.includes('SIGNAL_GEN')) return 'METER';
   if (s === 'solid_state_relay' || t.startsWith('SSR_') || t === 'SOLID_STATE_RELAY' || t.startsWith('RELAY_') || s === 'contactor' || t.startsWith('CONTACTOR') || t.startsWith('STARTER') || t.startsWith('OVERLOAD_') || t.startsWith('SAFETY_')) return 'RELAY';
   if (s === 'optocoupler' || t === 'OPTOCOUPLER' || s === 'optical_transceiver' || t === 'OPTICAL_TRANSCEIVER') return 'RELAY';
+  if (t === 'DISPLAY_OLED_SSD1306' || t === 'OLED_DISPLAY' || s === 'display_oled' || s === 'oled_display' || t.includes('OLED')) return 'DISPLAY_OLED_SSD1306';
   if (t.endsWith('_DISPLAY') || t === 'TOUCH_PANEL' || t === 'DISPLAY_ACCESSORY' || s.includes('display') || s === 'touch_panel') return 'POWER_UNIT';
   if (t.startsWith('VFD') || t.startsWith('SOFTSTARTER') || t.startsWith('PSU_') || t.startsWith('DCDC_') || t.startsWith('POWER_SUPPLY')) return 'POWER_UNIT';
   if (t.startsWith('BUZZER') || t.startsWith('SPEAKER')) return 'BUZZER';
@@ -120,8 +124,15 @@ export function SchematicVectorSymbol({
     component.label?.toUpperCase().includes('GND') ||
     designator.toUpperCase().startsWith('GND');
 
+  const resolvedVectorType = resolveVectorSymbolType(
+    type,
+    (component as { symbolSvg?: string }).symbolSvg || (component.parameters?.symbolSvg as string | undefined)
+  );
+  const isOledSymbol = resolvedVectorType === 'DISPLAY_OLED_SSD1306';
+
   const isIC =
     !isMcu &&
+    !isOledSymbol &&
     (type.includes('555') ||
       type.includes('IC_') ||
       type.includes('OPAMP') ||
@@ -150,15 +161,16 @@ export function SchematicVectorSymbol({
   const pinSpanY = pinMaxY - pinMinY;
   const hasPins = Boolean(component.pins && component.pins.length >= 2);
 
+  const isQuarterTurn = Math.round(((rot % 180) + 180) % 180) === 90;
   const baseW = component.width
-    ? Math.max(isMcu ? 140 : isIC ? 126 : 60, component.width)
-    : isMcu ? 140 : isIC ? 126 : 60;
+    ? Math.max(isMcu ? 140 : isIC ? 126 : isOledSymbol ? 96 : 60, component.width)
+    : isMcu ? 140 : isIC ? 126 : isOledSymbol ? 96 : 60;
   const baseH = component.height
-    ? Math.max(isMcu ? 180 : isIC ? 90 : 40, component.height)
-    : isMcu ? 180 : isIC ? 90 : 40;
+    ? Math.max(isMcu ? 180 : isIC ? 90 : isOledSymbol ? 68 : 40, component.height)
+    : isMcu ? 180 : isIC ? 90 : isOledSymbol ? 68 : 40;
 
-  const compW = hasPins ? Math.max(baseW, pinSpanX + 24) : baseW;
-  const compH = hasPins ? Math.max(baseH, pinSpanY + 24) : baseH;
+  const compW = hasPins ? Math.max(baseW, pinSpanX + (isOledSymbol ? 44 : 24)) : baseW;
+  const compH = hasPins ? Math.max(baseH, pinSpanY + (isOledSymbol ? 34 : 24)) : baseH;
   const halfW = compW / 2;
   const halfH = compH / 2;
 
@@ -178,7 +190,7 @@ export function SchematicVectorSymbol({
 
     // Symbol-specific vector graphics use module-level resolveVectorSymbolType
 
-    switch (resolveVectorSymbolType(type, (component as { symbolSvg?: string }).symbolSvg || (component.parameters?.symbolSvg as string | undefined))) {
+    switch (resolvedVectorType) {
       case 'RESISTOR': {
         const p1 = component.pins?.[0] || { x: -30, y: 0 };
         const p2 = component.pins?.[1] || { x: 30, y: 0 };
@@ -552,17 +564,235 @@ export function SchematicVectorSymbol({
           </g>
         );
 
-      case 'SENSOR':
+      case 'SENSOR': {
+        const hasSensorPins = Boolean(component.pins && component.pins.length >= 2);
+        const topPinsOnly = hasSensorPins && pinMinY < 0 && pinMaxY <= 0;
+        const bodyTop = topPinsOnly ? Math.max(-halfH + 6, pinMinY + 7) : -18;
+        const bodyBottom = Math.max(18, halfH - 2);
+        const bodyH = bodyBottom - bodyTop;
+        const bHalfW = Math.max(26, compW / 2 - 2);
+        const isMpu = type.includes('MPU6050') || (component.label || '').toUpperCase().includes('MPU') || (value || '').toUpperCase().includes('IMU');
+        const centerLabel = isMpu ? 'MPU6050' : (type.includes('POWER') || type.includes('PSU') || type.includes('VFD') ? 'PWR' : 'SNS');
+        return (
+          <g className="sch-symbol-module">
+            <rect
+              x={-bHalfW}
+              y={bodyTop}
+              width={bHalfW * 2}
+              height={bodyH}
+              rx="4"
+              fill={fillColor}
+              stroke={strokeColor}
+              strokeWidth={strokeWidth}
+            />
+            {component.pins?.map((pin) => (
+              <g key={`sns_pin_${pin.id}`}>
+                <line
+                  x1={pin.x}
+                  y1={pin.y < 0 ? bodyTop : pin.y > bodyBottom ? bodyBottom : pin.y}
+                  x2={pin.x}
+                  y2={pin.y}
+                  stroke={theme === 'dark' ? '#64748B' : '#94A3B8'}
+                  strokeWidth="1.5"
+                />
+                {pin.name && (() => {
+                  const lblY = pin.y < 0 ? bodyTop + 8.5 : bodyBottom - 5;
+                  return (
+                    <g transform={`translate(${pin.x}, ${lblY}) scale(${flipX ? -1 : 1}, ${flipY ? -1 : 1}) rotate(${-rot})`}>
+                      <text
+                        x="0"
+                        y="0"
+                        textAnchor="middle"
+                        dominantBaseline="central"
+                        fill={theme === 'dark' ? '#E2E8F0' : '#334155'}
+                        fontSize={isQuarterTurn ? '5' : '5.5'}
+                        fontFamily="monospace"
+                        fontWeight="bold"
+                      >
+                        {pin.name}
+                      </text>
+                    </g>
+                  );
+                })()}
+              </g>
+            ))}
+            <g transform={`translate(0, ${topPinsOnly ? (bodyTop + bodyBottom) / 2 + 4 : 0}) scale(${flipX ? -1 : 1}, ${flipY ? -1 : 1}) rotate(${-rot})`}>
+              <circle cx="0" cy="-6" r="4.5" fill="none" stroke={pinColor} strokeWidth="1.4" />
+              <text x="0" y="7" textAnchor="middle" fill={strokeColor} fontSize="7" fontFamily="monospace" fontWeight="bold">
+                {centerLabel}
+              </text>
+            </g>
+          </g>
+        );
+      }
+
       case 'POWER_UNIT':
         return (
           <g className="sch-symbol-module">
             <rect x="-24" y="-16" width="48" height="32" rx="4" fill={fillColor} stroke={strokeColor} strokeWidth={strokeWidth} />
             <circle cx="0" cy="-2" r="6" fill="none" stroke={pinColor} strokeWidth="1.6" />
             <text x="0" y="12" textAnchor="middle" fill={strokeColor} fontSize="7.5" fontFamily="monospace" fontWeight="bold">
-              {type.includes('POWER') || type.includes('PSU') || type.includes('VFD') ? 'PWR' : 'SNS'}
+              PWR
             </text>
           </g>
         );
+
+      case 'OLED_DISPLAY':
+      case 'DISPLAY_OLED_SSD1306': {
+        const frameW = Math.max(88, compW - 4);
+        const topPinsOnly = hasPins && pinMinY < 0 && pinMaxY <= 0;
+        const bodyTop = topPinsOnly ? Math.max(-halfH + 4, pinMinY + 6) : -Math.max(26, halfH - 4);
+        const bodyBottom = Math.max(26, halfH - 2);
+        const bodyH = bodyBottom - bodyTop;
+        const fHalfW = frameW / 2;
+        const screenTop = bodyTop + 20;
+        const screenH = Math.max(20, bodyH - 24);
+        const screenCenterY = screenTop + screenH / 2;
+        const oledFrame = simState?.oledFrame;
+        const oledInv = Boolean(simState?.oledInverted);
+        const hasLiveOled = Boolean(isSimulating && simState?.on && oledFrame && oledFrame.length >= 1024);
+        let topZonePath = '';
+        let mainZonePath = '';
+        if (hasLiveOled && oledFrame) {
+          for (let py = 0; py < 64; py++) {
+            const page = Math.floor(py / 8);
+            const bit = 1 << (py & 7);
+            let runStart = -1;
+            let rowStr = '';
+            for (let px = 0; px <= 128; px++) {
+              const rawOn = px < 128 ? (oledFrame[page * 128 + px] & bit) !== 0 : false;
+              const pixOn = px < 128 ? (oledInv ? !rawOn : rawOn) : false;
+              if (pixOn && runStart === -1) {
+                runStart = px;
+              } else if (!pixOn && runStart !== -1) {
+                rowStr += `M${runStart} ${py}h${px - runStart}v1h-${px - runStart}z`;
+                runStart = -1;
+              }
+            }
+            if (rowStr) {
+              if (py < 16 && !oledInv) topZonePath += rowStr;
+              else mainZonePath += rowStr;
+            }
+          }
+        }
+        return (
+          <g className="sch-symbol-oled">
+            <rect
+              x={-fHalfW}
+              y={bodyTop}
+              width={frameW}
+              height={bodyH}
+              rx="4"
+              fill={theme === 'dark' ? '#0B1220' : '#ECE8DC'}
+              stroke={strokeColor}
+              strokeWidth={strokeWidth}
+            />
+            <rect
+              x={-fHalfW + 5}
+              y={screenTop}
+              width={frameW - 10}
+              height={screenH}
+              rx="2"
+              fill="#000000"
+              stroke="#22D3EE"
+              strokeWidth="1.3"
+            />
+            {hasLiveOled ? (
+              <svg
+                x={-fHalfW + 6}
+                y={screenTop + 1}
+                width={Math.max(10, frameW - 12)}
+                height={Math.max(10, screenH - 2)}
+                viewBox="0 0 128 64"
+                preserveAspectRatio="none"
+              >
+                {topZonePath && <path d={topZonePath} fill="#FFFFFF" />}
+                {mainZonePath && <path d={mainZonePath} fill="#22D3EE" />}
+              </svg>
+            ) : (
+              <g transform={`translate(0, ${screenCenterY}) scale(${flipX ? -1 : 1}, ${flipY ? -1 : 1}) rotate(${-rot})`}>
+                {isQuarterTurn ? (
+                  <>
+                    <text
+                      x="0"
+                      y="-3.5"
+                      textAnchor="middle"
+                      dominantBaseline="central"
+                      fill="#22D3EE"
+                      fontSize="6.2"
+                      fontWeight="bold"
+                      fontFamily="monospace"
+                      className="select-none"
+                    >
+                      OLED
+                    </text>
+                    <text
+                      x="0"
+                      y="4.5"
+                      textAnchor="middle"
+                      dominantBaseline="central"
+                      fill="#E2E8F0"
+                      fontSize="5.8"
+                      fontWeight="bold"
+                      fontFamily="monospace"
+                      className="select-none"
+                    >
+                      {isSimulating && simState?.on ? 'ON' : '0.96"'}
+                    </text>
+                  </>
+                ) : (
+                  <text
+                    x="0"
+                    y="0"
+                    textAnchor="middle"
+                    dominantBaseline="central"
+                    fill="#22D3EE"
+                    fontSize="7.5"
+                    fontWeight="bold"
+                    fontFamily="monospace"
+                    className="select-none"
+                  >
+                    {isSimulating && simState?.on ? 'I2C 0x3C ON' : 'OLED 0.96"'}
+                  </text>
+                )}
+              </g>
+            )}
+            {component.pins?.map((pin) => {
+              const labelY = pin.y < 0 ? bodyTop + 10.5 : bodyBottom - 8.5;
+              const anchorX = pin.x;
+              return (
+                <g key={`oled_pin_${pin.id}`}>
+                  <line
+                    x1={pin.x}
+                    y1={pin.y < 0 ? bodyTop : bodyBottom}
+                    x2={pin.x}
+                    y2={pin.y}
+                    stroke={theme === 'dark' ? '#64748B' : '#94A3B8'}
+                    strokeWidth="1.5"
+                  />
+                  {pin.name && (
+                    <g transform={`translate(${anchorX}, ${labelY}) scale(${flipX ? -1 : 1}, ${flipY ? -1 : 1}) rotate(${-rot})`}>
+                      <text
+                        x="0"
+                        y="0"
+                        textAnchor="middle"
+                        dominantBaseline="central"
+                        fill={theme === 'dark' ? '#F1F5F9' : '#1E293B'}
+                        fontSize={isQuarterTurn ? '6.2' : '6.0'}
+                        fontFamily="monospace"
+                        fontWeight="bold"
+                        className="select-none"
+                      >
+                        {pin.name}
+                      </text>
+                    </g>
+                  )}
+                </g>
+              );
+            })}
+          </g>
+        );
+      }
 
       case 'TIMER_555':
       case 'OPAMP_LM358':
@@ -613,19 +843,21 @@ export function SchematicVectorSymbol({
               stroke={strokeColor}
               strokeWidth="1.8"
             />
-            {/* Center Label for IC or MCU */}
-            <text
-              x="0"
-              y="-4"
-              textAnchor="middle"
-              fill={theme === 'dark' ? '#E2E8F0' : '#1E293B'}
-              fontSize={isMcu ? '11' : '10'}
-              fontWeight="bold"
-              fontFamily="monospace"
-              className="select-none"
-            >
-              {isMcu ? component.label?.split(' ')[0] || type.replace('MCU_', '') : value || type.replace('IC_', '')}
-            </text>
+            {/* Center Label for IC or MCU (kept upright & away from top/bottom pin rows) */}
+            <g transform={`rotate(${-rot})`}>
+              <text
+                x="0"
+                y={component.pins?.some((p) => Math.abs(p.y) > 0 && Math.abs(p.x) > 0) ? 4 : -4}
+                textAnchor="middle"
+                fill={theme === 'dark' ? '#E2E8F0' : '#1E293B'}
+                fontSize={isMcu ? '11' : '9.5'}
+                fontWeight="bold"
+                fontFamily="monospace"
+                className="select-none"
+              >
+                {isMcu ? component.label?.split(' ')[0] || type.replace('MCU_', '') : value || type.replace('IC_', '')}
+              </text>
+            </g>
 
             {/* Pin Stubs & Pin Name Labels extending from IC Body */}
             {component.pins?.map((pin) => {
@@ -721,39 +953,68 @@ export function SchematicVectorSymbol({
       {/* Real Vector Schematic Symbol Graphic */}
       {renderSymbolGraphic()}
 
-      {/* Reference Designator (U1, R1, C1, LED1, BT1) - Keep upright & unmirrored */}
-      <g transform={`scale(${flipX ? -1 : 1}, ${flipY ? -1 : 1}) rotate(${-rot})`}>
-        <text
-          data-testid={`sch-designator-${component.id}`}
-          x="0"
-          y={-halfH - 8}
-          textAnchor="middle"
-          fill={theme === 'dark' ? '#34D399' : '#0F5132'}
-          fontSize="11"
-          fontWeight="bold"
-          fontFamily="monospace"
-          className="pointer-events-none drop-shadow-sm select-none"
-        >
-          {designator}
-        </text>
+      {/* Reference Designator (U1, R1, C1, LED1, BT1) - Keep upright, unmirrored & clear of pins/wires at ALL rotations */}
+      {(() => {
+        const uprightHalfH = isQuarterTurn ? halfW : halfH;
+        const hasTopOnlyPins = hasPins && pinMinY < 0 && pinMaxY <= 0;
+        const rad = (rot * Math.PI) / 180;
+        const rotatedPinDirY = -Math.cos(rad);
+        const topPinsExitUp = hasTopOnlyPins && rotatedPinDirY < -0.5;
+        const topPinsExitDown = hasTopOnlyPins && rotatedPinDirY > 0.5;
+        let designatorOffsetY = -uprightHalfH - 8;
+        let valueOffsetY = uprightHalfH + 16;
+        if (isOledSymbol) {
+          designatorOffsetY = -uprightHalfH - (topPinsExitUp ? 20 : 12);
+          valueOffsetY = uprightHalfH + (topPinsExitDown ? 24 : 16);
+        } else if (resolvedVectorType === 'SENSOR' && hasTopOnlyPins) {
+          if (topPinsExitUp) {
+            designatorOffsetY = uprightHalfH + 14;
+            valueOffsetY = uprightHalfH + 27;
+          } else if (topPinsExitDown) {
+            designatorOffsetY = -uprightHalfH - 21;
+            valueOffsetY = -uprightHalfH - 8;
+          } else {
+            designatorOffsetY = -uprightHalfH - 12;
+            valueOffsetY = uprightHalfH + 16;
+          }
+        } else if (isOledSymbol) {
+          designatorOffsetY = -uprightHalfH - 12;
+        }
+        return (
+          <g transform={`scale(${flipX ? -1 : 1}, ${flipY ? -1 : 1}) rotate(${-rot})`}>
+            <text
+              data-testid={`sch-designator-${component.id}`}
+              x="0"
+              y={designatorOffsetY}
+              textAnchor="middle"
+              fill={theme === 'dark' ? '#34D399' : '#0F5132'}
+              fontSize="11"
+              fontWeight="bold"
+              fontFamily="monospace"
+              className="pointer-events-none drop-shadow-sm select-none"
+            >
+              {designator}
+            </text>
 
-        {/* Component Nominal Value (10kΩ, 100nF, NE555) - Placed cleanly below symbol (suppressed for GND/0V) */}
-        {!isGround && value && value !== '0V' && (
-          <text
-            data-testid={`sch-value-${component.id}`}
-            x="0"
-            y={halfH + 16}
-            textAnchor="middle"
-            fill={theme === 'dark' ? '#CBD5E1' : '#1E242B'}
-            fontSize="10"
-            fontWeight="600"
-            fontFamily="monospace"
-            className="pointer-events-none drop-shadow-sm select-none"
-          >
-            {value}
-          </text>
-        )}
-      </g>
+            {/* Component Nominal Value (10kΩ, 100nF, NE555) - Placed cleanly below symbol (suppressed for GND/0V) */}
+            {!isGround && value && value !== '0V' && (
+              <text
+                data-testid={`sch-value-${component.id}`}
+                x="0"
+                y={valueOffsetY}
+                textAnchor="middle"
+                fill={theme === 'dark' ? '#CBD5E1' : '#1E242B'}
+                fontSize="10"
+                fontWeight="600"
+                fontFamily="monospace"
+                className="pointer-events-none drop-shadow-sm select-none"
+              >
+                {value}
+              </text>
+            )}
+          </g>
+        );
+      })()}
 
       {/* Interactive Pin Connection Terminals */}
       {!isGhost &&

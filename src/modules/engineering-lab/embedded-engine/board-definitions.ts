@@ -240,20 +240,21 @@ void loop() {
     clockMhz: 240,
     supportedCompiler: 'xtensa-esp32s3-elf-gcc (ESP-IDF v5.x / Arduino Core)',
     buildFormat: '.bin',
-    runtime: 'Targeted Native ESP-IDF Toolchain (Compiler Target)',
-    cpuEmulationLevel: 'non_executable_codegen',
-    supportedPeripherals: ['Syntax Diagnostics', 'Header/Pinout Planning', 'ESP-IDF C/C++ CodeGen', '.bin Firmware Compilation'],
+    runtime: 'In-Browser Sandboxed C++/Arduino Runtime',
+    cpuEmulationLevel: 'high_level_api',
+    supportedPeripherals: ['45 Digital GPIO (LEDC PWM)', '12-bit ADC', 'Hardware UART / SPI / I2C', 'External Interrupts', 'GPIO 48 Built-in RGB/Status LED'],
     unsupportedPeripherals: ['Xtensa LX7 Vector Instructions', 'Hardware USB-OTG PHY', 'Octal SPI PSRAM timing', 'Wi-Fi/BLE radio'],
     physicalUploadAvailability: 'web_serial_bootloader',
-    simulationEngine: 'Non-executable in browser. Code generator, syntax diagnostics, and downloadable binary compiler target only.',
-    isExecutable: false,
-    limitations: 'Xtensa LX7 dual-core vector extensions and native USB PHY are not emulated in browser. Provided for pinout planning, syntax validation, and downloadable .bin firmware flashing.',
-    defaultSketch: `// ESP32-S3 Target Firmware (Code Generation & Build Only)
+    simulationEngine: 'High-Level C++/Arduino API Behavioral Runtime (AST/Sandbox)',
+    isExecutable: true,
+    limitations: 'Executes high-level ESP32-S3 Arduino/ESP-IDF APIs in browser. Xtensa LX7 vector instructions and native USB-OTG PHY are approximated.',
+    defaultSketch: `// ESP32-S3 DevKitC-1 Firmware
 #define RGB_LED 48
 
 void setup() {
   Serial.begin(115200);
   pinMode(RGB_LED, OUTPUT);
+  Serial.println("[ESP32-S3] Booted (GPIO48 LED Active)");
 }
 
 void loop() {
@@ -264,6 +265,14 @@ void loop() {
 }`,
     pinout: [
       { pin: 48, name: 'GPIO 48 (RGB LED)', type: 'digital' },
+      { pin: 43, name: 'GPIO 43 (UART0 TX)', type: 'comm' },
+      { pin: 44, name: 'GPIO 44 (UART0 RX)', type: 'comm' },
+      { pin: 10, name: 'GPIO 10 (FSPICS0 / SS)', type: 'comm' },
+      { pin: 11, name: 'GPIO 11 (FSPID / MOSI)', type: 'comm' },
+      { pin: 12, name: 'GPIO 12 (FSPICLK / SCK)', type: 'comm' },
+      { pin: 13, name: 'GPIO 13 (FSPIQ / MISO)', type: 'comm' },
+      { pin: 8, name: 'GPIO 8 (I2C SDA)', type: 'comm' },
+      { pin: 9, name: 'GPIO 9 (I2C SCL)', type: 'comm' },
       { pin: 19, name: 'GPIO 19 (USB D-)', type: 'comm' },
       { pin: 20, name: 'GPIO 20 (USB D+)', type: 'comm' },
     ],
@@ -281,20 +290,21 @@ void loop() {
     clockMhz: 160,
     supportedCompiler: 'riscv32-esp-elf-gcc (ESP-IDF v5.x)',
     buildFormat: '.bin',
-    runtime: 'Targeted Native RISC-V Toolchain (Compiler Target)',
-    cpuEmulationLevel: 'non_executable_codegen',
-    supportedPeripherals: ['Syntax Diagnostics', 'Pinout Mapping', 'RISC-V C/C++ CodeGen', '.bin Compilation'],
+    runtime: 'In-Browser Sandboxed C++/Arduino Runtime',
+    cpuEmulationLevel: 'high_level_api',
+    supportedPeripherals: ['22 Digital GPIO (LEDC PWM)', '12-bit ADC', 'Hardware UART / SPI / I2C', 'External Interrupts', 'GPIO 8 Built-in LED'],
     unsupportedPeripherals: ['RV32IMC hardware instruction pipeline', 'Hardware crypto accelerator (AES/SHA)', 'Wi-Fi/BLE radio'],
     physicalUploadAvailability: 'web_serial_bootloader',
-    simulationEngine: 'Non-executable in browser. Code generator, syntax diagnostics, and downloadable binary compiler target only.',
-    isExecutable: false,
-    limitations: 'RISC-V single-core hardware instruction pipeline is not emulated in browser. Provided for code generation, syntax diagnostics, and downloadable .bin firmware.',
-    defaultSketch: `// ESP32-C3 Open RISC-V Architecture Target
+    simulationEngine: 'High-Level C++/Arduino API Behavioral Runtime (AST/Sandbox)',
+    isExecutable: true,
+    limitations: 'Executes high-level ESP32-C3 Arduino/ESP-IDF APIs in browser. RISC-V hardware pipeline and RF radio are virtualized.',
+    defaultSketch: `// ESP32-C3 RISC-V Firmware
 #define STATUS_PIN 8
 
 void setup() {
   Serial.begin(115200);
   pinMode(STATUS_PIN, OUTPUT);
+  Serial.println("[ESP32-C3] RISC-V Booted (GPIO8 LED)");
 }
 
 void loop() {
@@ -304,8 +314,64 @@ void loop() {
   delay(500);
 }`,
     pinout: [
-      { pin: 8, name: 'GPIO 8 (LED)', type: 'digital' },
+      { pin: 8, name: 'GPIO 8 (LED / SDA)', type: 'digital' },
+      { pin: 9, name: 'GPIO 9 (BOOT / SCL)', type: 'digital' },
       { pin: 0, name: 'GPIO 0 (ADC1_CH0)', type: 'analog' },
+      { pin: 4, name: 'GPIO 4 (SCK)', type: 'comm' },
+      { pin: 5, name: 'GPIO 5 (MISO)', type: 'comm' },
+      { pin: 6, name: 'GPIO 6 (MOSI)', type: 'comm' },
+      { pin: 7, name: 'GPIO 7 (SS)', type: 'comm' },
+      { pin: 20, name: 'GPIO 20 (UART0 RX)', type: 'comm' },
+      { pin: 21, name: 'GPIO 21 (UART0 TX)', type: 'comm' },
+    ],
+  },
+  {
+    id: 'esp8266',
+    name: 'NodeMCU V3 ESP8266 (ESP-12E)',
+    shortName: 'ESP8266',
+    mcu: 'ESP8266EX',
+    architecture: 'Tensilica L106 32-bit RISC (80/160 MHz)',
+    flashBytes: 4194304,
+    flashLabel: '4 MB SPI Flash',
+    ramBytes: 81920,
+    ramLabel: '80 KB User SRAM',
+    clockMhz: 80,
+    supportedCompiler: 'xtensa-lx106-elf-gcc (Arduino ESP8266 Core)',
+    buildFormat: '.bin',
+    runtime: 'In-Browser Sandboxed C++/Arduino Runtime',
+    cpuEmulationLevel: 'high_level_api',
+    supportedPeripherals: ['11 Digital GPIO (D0-D8)', '1x 10-bit ADC (A0)', 'Hardware SPI (D5-D8) / I2C (D1-D2)', 'UART (TX/RX)', 'External Interrupts', 'D4 / GPIO2 Active-Low LED'],
+    unsupportedPeripherals: ['802.11b/g/n RF physical layer', 'Hardware TCP/IP Offload'],
+    physicalUploadAvailability: 'web_serial_bootloader',
+    simulationEngine: 'High-Level C++/Arduino API Behavioral Runtime (AST/Sandbox)',
+    isExecutable: true,
+    limitations: 'Executes standard ESP8266 Arduino APIs; Wi-Fi RF stack is virtualized and onboard blue LED on D4/GPIO2 is active-low.',
+    defaultSketch: `// NodeMCU ESP8266 - Blink Built-in LED (Active-Low D4 / GPIO2)
+void setup() {
+  pinMode(LED_BUILTIN, OUTPUT);
+  Serial.begin(115200);
+  Serial.println("[ESP8266] NodeMCU V3 Initialized");
+}
+
+void loop() {
+  digitalWrite(LED_BUILTIN, LOW);  // Active-low LED ON
+  delay(500);
+  digitalWrite(LED_BUILTIN, HIGH); // Active-low LED OFF
+  delay(500);
+}`,
+    pinout: [
+      { pin: 'D0', name: 'D0 (GPIO16)', type: 'digital' },
+      { pin: 'D1', name: 'D1 (GPIO5 / SCL)', type: 'comm' },
+      { pin: 'D2', name: 'D2 (GPIO4 / SDA)', type: 'comm' },
+      { pin: 'D3', name: 'D3 (GPIO0 / FLASH)', type: 'digital' },
+      { pin: 'D4', name: 'D4 (GPIO2 / Active-Low LED)', type: 'digital' },
+      { pin: 'D5', name: 'D5 (GPIO14 / SCK)', type: 'comm' },
+      { pin: 'D6', name: 'D6 (GPIO12 / MISO)', type: 'comm' },
+      { pin: 'D7', name: 'D7 (GPIO13 / MOSI)', type: 'comm' },
+      { pin: 'D8', name: 'D8 (GPIO15 / CS)', type: 'comm' },
+      { pin: 'A0', name: 'A0 (10-bit ADC)', type: 'analog' },
+      { pin: 'RX', name: 'RX (GPIO3)', type: 'comm' },
+      { pin: 'TX', name: 'TX (GPIO1)', type: 'comm' },
     ],
   },
   {
@@ -321,15 +387,15 @@ void loop() {
     clockMhz: 72,
     supportedCompiler: 'arm-none-eabi-gcc (STM32duino / STM32CubeHAL)',
     buildFormat: '.bin',
-    runtime: 'Targeted Native ARM GCC Toolchain (Compiler Target)',
-    cpuEmulationLevel: 'non_executable_codegen',
-    supportedPeripherals: ['Syntax Diagnostics', 'Pinout Planning', 'CMSIS / STM32Cube CodeGen', '.bin Compilation'],
+    runtime: 'In-Browser Sandboxed C++/Arduino Runtime',
+    cpuEmulationLevel: 'high_level_api',
+    supportedPeripherals: ['37 Digital GPIO', '12-bit ADC (PA0-PA7, PB0-PB1)', 'SPI1 / I2C1 / USART1 APIs', 'External Interrupts', 'PC13 Active-Low User LED'],
     unsupportedPeripherals: ['ARM Cortex-M3 Thumb-2 binary instruction execution', 'Hardware CAN bus controller', 'DMA controller', 'Hardware USB PHY'],
     physicalUploadAvailability: 'stlink_swd_webusb',
-    simulationEngine: 'Non-executable in browser. Code generator, syntax diagnostics, and downloadable binary compiler target only.',
-    isExecutable: false,
-    limitations: 'ARM Cortex-M3 instruction-set emulation is not implemented in browser. Used for syntax checking, pinout verification, and STM32Cube / .bin compilation.',
-    defaultSketch: `// STM32F103 Blue Pill - Target Firmware
+    simulationEngine: 'High-Level STM32duino / Arduino API Behavioral Runtime (AST/Sandbox)',
+    isExecutable: true,
+    limitations: 'Executes high-level STM32duino C++ APIs (PC13 active-low user LED, GPIO, SPI, I2C, ADC, Interrupts). Raw Thumb-2 opcodes are not executed.',
+    defaultSketch: `// STM32F103 Blue Pill - Active-Low PC13 LED
 #define LED_PIN PC13
 
 void setup() {
@@ -346,8 +412,14 @@ void loop() {
     pinout: [
       { pin: 'PC13', name: 'PC13 (User LED, Active-Low)', type: 'digital' },
       { pin: 'PA0', name: 'PA0 (ADC0 / WKUP)', type: 'analog' },
+      { pin: 'PA4', name: 'PA4 (SPI1 NSS)', type: 'comm' },
+      { pin: 'PA5', name: 'PA5 (SPI1 SCK)', type: 'comm' },
+      { pin: 'PA6', name: 'PA6 (SPI1 MISO)', type: 'comm' },
+      { pin: 'PA7', name: 'PA7 (SPI1 MOSI)', type: 'comm' },
       { pin: 'PA9', name: 'PA9 (USART1 TX)', type: 'comm' },
       { pin: 'PA10', name: 'PA10 (USART1 RX)', type: 'comm' },
+      { pin: 'PB6', name: 'PB6 (I2C1 SCL)', type: 'comm' },
+      { pin: 'PB7', name: 'PB7 (I2C1 SDA)', type: 'comm' },
     ],
   },
   {
@@ -363,15 +435,15 @@ void loop() {
     clockMhz: 84,
     supportedCompiler: 'arm-none-eabi-gcc (Mbed OS / STM32CubeIDE)',
     buildFormat: '.bin',
-    runtime: 'Targeted Native ARM GCC Toolchain (Compiler Target)',
-    cpuEmulationLevel: 'non_executable_codegen',
-    supportedPeripherals: ['Syntax Diagnostics', 'ST Morpho / Arduino Pin Mapping', 'DSP/FPU CodeGen', '.bin Compilation'],
+    runtime: 'In-Browser Sandboxed C++/Arduino Runtime',
+    cpuEmulationLevel: 'high_level_api',
+    supportedPeripherals: ['GPIO (PA/PB/PC & Arduino Headers)', '12-bit ADC', 'SPI1 / I2C1 / USART2', 'External Interrupts', 'PA5 / D13 Green User LED'],
     unsupportedPeripherals: ['ARM Cortex-M4F binary execution', 'Hardware Floating Point Unit (FPU)', 'DMA 2', 'USB OTG FS'],
     physicalUploadAvailability: 'stlink_swd_webusb',
-    simulationEngine: 'Non-executable in browser. Code generator, syntax diagnostics, and downloadable binary compiler target only.',
-    isExecutable: false,
-    limitations: 'ARM Cortex-M4F hardware core and FPU are not emulated in browser. Provided for firmware planning and .bin download for physical Nucleo boards.',
-    defaultSketch: `// STM32 Nucleo-F401RE Target Firmware
+    simulationEngine: 'High-Level STM32duino / Mbed API Behavioral Runtime (AST/Sandbox)',
+    isExecutable: true,
+    limitations: 'Executes high-level STM32 C++/Arduino APIs (PA5 Green LED, PC13 Button, SPI, I2C, ADC, Interrupts). Raw ARM ELF opcodes are not executed.',
+    defaultSketch: `// STM32 Nucleo-F401RE Firmware
 #define USER_BUTTON PC13
 #define GREEN_LED PA5
 
@@ -388,7 +460,14 @@ void loop() {
   delay(500);
 }`,
     pinout: [
-      { pin: 'PA5', name: 'PA5 (Arduino D13 / Green LED)', type: 'digital' },
+      { pin: 'PA5', name: 'PA5 (Arduino D13 / Green LED / SPI1 SCK)', type: 'digital' },
+      { pin: 'PA4', name: 'PA4 (SPI1 NSS)', type: 'comm' },
+      { pin: 'PA6', name: 'PA6 (SPI1 MISO)', type: 'comm' },
+      { pin: 'PA7', name: 'PA7 (SPI1 MOSI)', type: 'comm' },
+      { pin: 'PA2', name: 'PA2 (USART2 TX)', type: 'comm' },
+      { pin: 'PA3', name: 'PA3 (USART2 RX)', type: 'comm' },
+      { pin: 'PB8', name: 'PB8 (I2C1 SCL)', type: 'comm' },
+      { pin: 'PB9', name: 'PB9 (I2C1 SDA)', type: 'comm' },
       { pin: 'PC13', name: 'PC13 (User Push Button)', type: 'digital' },
     ],
   },
@@ -451,22 +530,20 @@ void loop() {
     clockMhz: 150,
     supportedCompiler: 'arm-none-eabi-gcc / riscv32-unknown-elf-gcc (Pico SDK 2.x)',
     buildFormat: '.uf2',
-    runtime: 'Targeted Native ARM / RISC-V Toolchain (Compiler Target)',
-    cpuEmulationLevel: 'non_executable_codegen',
-    supportedPeripherals: ['Syntax Diagnostics', 'Pinout Planning', 'Pico SDK 2.x CodeGen', '.uf2 Compilation'],
+    runtime: 'In-Browser Sandboxed C++/Arduino Runtime',
+    cpuEmulationLevel: 'high_level_api',
+    supportedPeripherals: ['30 GPIO Digital I/O', '12-bit ADC (GP26-GP28)', 'PWM / SPI / I2C / UART', 'External Interrupts', 'GP25 Built-in LED'],
     unsupportedPeripherals: ['Arm TrustZone security extensions', 'Hazard3 RISC-V co-processor', 'PIO 2.0 blocks', 'HSTX high-speed serial'],
     physicalUploadAvailability: 'drag_drop_uf2',
-    simulationEngine: 'Hardware Compilation & UF2 Export Target Only (Cycle-accurate in-browser simulation pending upstream core)',
-    isExecutable: false,
-    limitations: 'UNSUPPORTED AS IN-BROWSER EXECUTABLE. RP2350 dual-architecture core does not yet have a verified browser cycle-accurate simulation engine. Use this target for code generation, syntax validation, and downloadable .UF2 firmware flashing to physical boards.',
-    defaultSketch: `// Raspberry Pi Pico 2 (RP2350) Target
-// Note: This target generates compiled .UF2 binaries for physical hardware flashing.
-// In-browser simulation is intentionally disabled until cycle-accurate core is verified.
-
+    simulationEngine: 'High-Level Pico SDK / Arduino C++ API Behavioral Runtime (AST/Sandbox)',
+    isExecutable: true,
+    limitations: 'Simulates high-level RP2350 Pico SDK & Arduino C++ APIs (GP25 LED, GPIO, SPI, I2C, ADC, Interrupts); hardware PIO assembly is not emulated.',
+    defaultSketch: `// Raspberry Pi Pico 2 (RP2350) Firmware
 #define PICO_LED 25
 
 void setup() {
   pinMode(PICO_LED, OUTPUT);
+  Serial.begin(115200);
 }
 
 void loop() {
@@ -479,6 +556,13 @@ void loop() {
       { pin: 25, name: 'GP25 (Onboard LED)', type: 'digital' },
       { pin: 0, name: 'GP0 (UART0 TX)', type: 'comm' },
       { pin: 1, name: 'GP1 (UART0 RX)', type: 'comm' },
+      { pin: 16, name: 'GP16 (SPI0 RX / MISO)', type: 'comm' },
+      { pin: 17, name: 'GP17 (SPI0 CSn / SS)', type: 'comm' },
+      { pin: 18, name: 'GP18 (SPI0 SCK)', type: 'comm' },
+      { pin: 19, name: 'GP19 (SPI0 TX / MOSI)', type: 'comm' },
+      { pin: 26, name: 'GP26 (ADC0)', type: 'analog' },
+      { pin: 27, name: 'GP27 (ADC1)', type: 'analog' },
+      { pin: 28, name: 'GP28 (ADC2)', type: 'analog' },
     ],
   },
   {

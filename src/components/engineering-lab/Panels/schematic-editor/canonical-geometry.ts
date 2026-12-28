@@ -3,6 +3,7 @@ import {
   calculateJunctionDots,
   Point,
   getFullWireVertices,
+  simplifyCollinearPoints,
   ElbowOrientation,
 } from '@/modules/engineering-lab/circuit-engine/wire-router';
 
@@ -91,6 +92,96 @@ export function projectPointOntoPolyline(
   return best;
 }
 
+interface ObstacleBox {
+  minX: number;
+  maxX: number;
+  minY: number;
+  maxY: number;
+}
+
+function buildSchematicObstacles(components: CircuitComponent[], excludeCompIds: Set<string>): ObstacleBox[] {
+  return components
+    .filter((c) => {
+      if (excludeCompIds.has(c.id)) return false;
+      const tu = (c.type || '').toUpperCase();
+      if (tu === 'GROUND' || tu === 'GND' || tu === 'VCC' || tu.includes('GROUND')) return false;
+      // Exclude single-point test/stub components with no explicit dimensions and no pin span
+      if (!c.width && !c.height) {
+        const pins = c.pins || [];
+        if (pins.length < 2) return false;
+        const xs = pins.map((p) => p.x);
+        const ys = pins.map((p) => p.y);
+        if (Math.max(...xs) - Math.min(...xs) < 4 && Math.max(...ys) - Math.min(...ys) < 4) {
+          return false;
+        }
+      }
+      return true;
+    })
+    .map((c) => {
+      const isRot90 = Math.round((((c.rotation || 0) % 180) + 180) % 180) === 90;
+      const tu = (c.type || '').toUpperCase();
+      const isModule = tu.includes('DISPLAY') || tu.includes('OLED') || tu.includes('SENSOR') || tu.includes('MPU6050');
+      const rawW = c.width || (isModule ? 76 : 60);
+      const rawH = c.height || (isModule ? 56 : 50);
+      const hw = (isRot90 ? rawH : rawW) / 2 + 8;
+      const hh = (isRot90 ? rawW : rawH) / 2 + 8;
+      const cx = c.x ?? 0;
+      const cy = c.y ?? 0;
+      return { minX: cx - hw, maxX: cx + hw, minY: cy - hh, maxY: cy + hh };
+    });
+}
+
+function segHitsObstacleBox(a: Point, b: Point, box: ObstacleBox): boolean {
+  const minX = Math.min(a.x, b.x);
+  const maxX = Math.max(a.x, b.x);
+  const minY = Math.min(a.y, b.y);
+  const maxY = Math.max(a.y, b.y);
+  if (maxX <= box.minX || minX >= box.maxX || maxY <= box.minY || minY >= box.maxY) return false;
+  if (Math.abs(a.y - b.y) < 0.5) return a.y > box.minY && a.y < box.maxY && maxX > box.minX && minX < box.maxX;
+  if (Math.abs(a.x - b.x) < 0.5) return a.x > box.minX && a.x < box.maxX && maxY > box.minY && minY < box.maxY;
+  return true;
+}
+
+function buildEndpointCoreObstacles(
+  components: CircuitComponent[],
+  endpointIds: Set<string>
+): ObstacleBox[] {
+  const boxes: ObstacleBox[] = [];
+  for (const c of components) {
+    if (!endpointIds.has(c.id)) continue;
+    const tu = (c.type || '').toUpperCase();
+    if (tu === 'GROUND' || tu === 'GND' || tu === 'VCC' || tu.includes('GROUND')) continue;
+    const pins = c.pins || [];
+    if (pins.length < 3) continue;
+    const isRot90 = Math.round((((c.rotation || 0) % 180) + 180) % 180) === 90;
+    const isModule = tu.includes('DISPLAY') || tu.includes('OLED') || tu.includes('SENSOR') || tu.includes('MPU6050');
+    const rawW = c.width || (isModule ? 76 : 60);
+    const rawH = c.height || (isModule ? 56 : 50);
+    const hw = Math.max(10, (isRot90 ? rawH : rawW) / 2 - 4);
+    const hh = Math.max(10, (isRot90 ? rawW : rawH) / 2 - 4);
+    const cx = c.x ?? 0;
+    const cy = c.y ?? 0;
+    boxes.push({ minX: cx - hw, maxX: cx + hw, minY: cy - hh, maxY: cy + hh });
+  }
+  return boxes;
+}
+
+function isPolylineClearOfObstacles(
+  pts: Point[],
+  obstacles: ObstacleBox[],
+  endpointObstacles: ObstacleBox[] = []
+): boolean {
+  for (let i = 0; i < pts.length - 1; i++) {
+    for (const box of obstacles) {
+      if (segHitsObstacleBox(pts[i], pts[i + 1], box)) return false;
+    }
+    for (const box of endpointObstacles) {
+      if (segHitsObstacleBox(pts[i], pts[i + 1], box)) return false;
+    }
+  }
+  return true;
+}
+
 /**
  * Returns canonical wire polyline points [p1, ...interiorWaypoints, p2].
  * Respects wire.points (interior waypoints only) and wire.style ('straight' | 'diagonal45' | 'orthogonal').
@@ -162,6 +253,61 @@ export function getCanonicalWirePoints(
 
   const style: WireRoutingStyle = (wire.style as WireRoutingStyle) || 'orthogonal';
   const elbow: ElbowOrientation = (wire as unknown as { elbow?: ElbowOrientation }).elbow || 'horizontal-first';
+
+  if (
+    style === 'orthogonal' &&
+    !interiorWaypoints &&
+    !wire.tappedWireId &&
+    !wire.junctionPoint &&
+    components.length >= 2
+  ) {
+    const endpointIds = new Set([wire.fromCompId, wire.toCompId]);
+    const obstacles = buildSchematicObstacles(components, endpointIds);
+    const endpointObstacles = buildEndpointCoreObstacles(components, endpointIds);
+    const isClear = (pts: Point[]) => isPolylineClearOfObstacles(pts, obstacles, endpointObstacles);
+
+    const primary = getFullWireVertices(p1, p2, undefined, 'orthogonal', elbow);
+    if (isClear(primary)) return primary;
+
+    const altElbow: ElbowOrientation = elbow === 'horizontal-first' ? 'vertical-first' : 'horizontal-first';
+    const altPath = getFullWireVertices(p1, p2, undefined, 'orthogonal', altElbow);
+    if (isClear(altPath)) return altPath;
+
+    // Try clean orthogonal corridor detours around blocking symbol bodies (e.g. SEN1 MPU-6050)
+    const snap10 = (v: number) => Math.round(v / 10) * 10;
+    const corridorYs = new Set<number>();
+    const corridorXs = new Set<number>();
+    for (const box of [...obstacles, ...endpointObstacles]) {
+      corridorYs.add(snap10(box.minY - 20));
+      corridorYs.add(snap10(box.maxY + 20));
+      corridorXs.add(snap10(box.minX - 20));
+      corridorXs.add(snap10(box.maxX + 20));
+    }
+
+    const detourCandidates: Point[][] = [];
+    for (const cy of corridorYs) {
+      detourCandidates.push(simplifyCollinearPoints([p1, { x: p1.x, y: cy }, { x: p2.x, y: cy }, p2]));
+    }
+    for (const cx of corridorXs) {
+      detourCandidates.push(simplifyCollinearPoints([p1, { x: cx, y: p1.y }, { x: cx, y: p2.y }, p2]));
+    }
+
+    let bestDetour: Point[] | null = null;
+    let bestLen = Infinity;
+    for (const cand of detourCandidates) {
+      if (!isClear(cand)) continue;
+      let len = 0;
+      for (let i = 0; i < cand.length - 1; i++) {
+        len += Math.abs(cand[i + 1].x - cand[i].x) + Math.abs(cand[i + 1].y - cand[i].y);
+      }
+      if (len < bestLen) {
+        bestLen = len;
+        bestDetour = cand;
+      }
+    }
+    if (bestDetour) return bestDetour;
+    return primary;
+  }
 
   return getFullWireVertices(p1, p2, interiorWaypoints, style, elbow);
 }
@@ -765,9 +911,12 @@ export function computeCanonicalSchematicGeometry(
               }
             }
             candBPts = deduplicatePoints(candBPts);
+            const tapEndpointIds = new Set([w.fromCompId, w.toCompId]);
+            const tapObstacles = buildSchematicObstacles(components, tapEndpointIds);
+            const tapEndpointObstacles = buildEndpointCoreObstacles(components, tapEndpointIds);
             const candBLen = polylineManhattanLength(candBPts);
             const walkLen = polylineManhattanLength(walkPts);
-            if (candBLen < walkLen - 10) {
+            if (candBLen < walkLen - 10 && isPolylineClearOfObstacles(candBPts, tapObstacles, tapEndpointObstacles)) {
               candB = {
                 pts: candBPts,
                 len: candBLen,
@@ -984,18 +1133,26 @@ export function computeCanonicalSchematicGeometry(
           if (ry > maxPinY) maxPinY = ry;
         }
       }
+      const isRot90 = Math.round((((c.rotation || 0) % 180) + 180) % 180) === 90;
+      const isModuleBody = t.includes('SENSOR') || t.includes('MPU6050') || t.includes('OLED') || t.includes('DISPLAY') || (c.width ?? 0) >= 40 || (c.height ?? 0) >= 40;
       const spanHalfW = isFinite(maxPinX) ? Math.max(Math.abs(minPinX), Math.abs(maxPinX)) : 0;
       const spanHalfH = isFinite(maxPinY) ? Math.max(Math.abs(minPinY), Math.abs(maxPinY)) : 0;
-      if (!isLarge && pinCount < 6 && spanHalfW < 15 && spanHalfH < 15) {
+      if (!isLarge && !isModuleBody && pinCount < 6 && spanHalfW < 15 && spanHalfH < 15) {
         return null;
       }
+      const rotBodyHalfW = ((isRot90 ? c.height : c.width) || (isModuleBody ? 64 : 0)) / 2;
+      const rotBodyHalfH = ((isRot90 ? c.width : c.height) || (isModuleBody ? 52 : 0)) / 2;
       const halfW = isLarge
-        ? Math.max(32, spanHalfW - 6)
+        ? Math.max(32, rotBodyHalfW, spanHalfW - 4)
+        : isModuleBody
+        ? Math.max(28, rotBodyHalfW, spanHalfW - 2)
         : pinCount >= 6
         ? Math.max(24, spanHalfW - 6)
         : Math.max(8, spanHalfW >= 15 ? Math.min(22, spanHalfW - 8) : 6);
       const halfH = isLarge
-        ? Math.max(28, spanHalfH - 4)
+        ? Math.max(28, rotBodyHalfH, spanHalfH - 4)
+        : isModuleBody
+        ? Math.max(24, rotBodyHalfH, spanHalfH - 2)
         : pinCount >= 6
         ? Math.max(20, Math.ceil(pinCount / 2) * 7, spanHalfH - 4)
         : Math.max(8, spanHalfH >= 15 ? Math.min(18, spanHalfH - 8) : 10);
@@ -1024,7 +1181,7 @@ export function computeCanonicalSchematicGeometry(
       for (const box of compObstacles) {
         const isEndpoint = box.id === fromCompId || box.id === toCompId;
         // For endpoint components, allow stub entry on outer edge while blocking wires cutting across interior symbol body
-        const margin = isEndpoint ? Math.min(10, Math.max(4, Math.min(box.maxX - box.minX, box.maxY - box.minY) * 0.25)) : 0;
+        const margin = isEndpoint ? Math.min(5, Math.max(3, Math.min(box.maxX - box.minX, box.maxY - box.minY) * 0.12)) : 0;
         const bMinX = box.minX + margin;
         const bMaxX = box.maxX - margin;
         const bMinY = box.minY + margin;

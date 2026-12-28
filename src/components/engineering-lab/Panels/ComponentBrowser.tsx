@@ -2,11 +2,11 @@
 
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import {
-  COMPONENT_CATALOG,
+  CORE_COMPONENT_CATALOG,
   ComponentTemplate,
-  createComponentInstance,
-} from '@/modules/engineering-lab/circuit-engine/component-catalog';
-import { CircuitComponent } from '@/modules/engineering-lab/types';
+  createCoreComponentInstance,
+} from '@/modules/engineering-lab/circuit-engine/core-catalog';
+import type { CircuitComponent } from '@/modules/engineering-lab/types';
 import {
   MASTER_25_CATEGORIES,
   getCategory25ForComponent,
@@ -17,8 +17,36 @@ import {
   Plus,
   Layers,
   ChevronDown,
+  RefreshCw,
 } from 'lucide-react';
 import { toast } from 'sonner';
+
+type LoadedCatalogApi = {
+  catalog: ComponentTemplate[];
+  createInstance: typeof createCoreComponentInstance;
+};
+
+let cachedFullCatalogPromise: Promise<LoadedCatalogApi> | null = null;
+let cachedFullCatalogApi: LoadedCatalogApi | null = null;
+
+function loadFullCatalogAsync(): Promise<LoadedCatalogApi> {
+  if (cachedFullCatalogApi) return Promise.resolve(cachedFullCatalogApi);
+  if (!cachedFullCatalogPromise) {
+    cachedFullCatalogPromise = import('@/modules/engineering-lab/circuit-engine/component-catalog')
+      .then((mod) => {
+        cachedFullCatalogApi = {
+          catalog: mod.COMPONENT_CATALOG,
+          createInstance: mod.createComponentInstance,
+        };
+        return cachedFullCatalogApi;
+      })
+      .catch((err) => {
+        cachedFullCatalogPromise = null;
+        throw err;
+      });
+  }
+  return cachedFullCatalogPromise;
+}
 
 interface ComponentBrowserProps {
   onAddComponent: (comp: CircuitComponent) => void;
@@ -164,7 +192,51 @@ export function ComponentBrowser({
   const [selectedSubSubType, setSelectedSubSubType] = useState<string>('all');
   const [displayLimit, setDisplayLimit] = useState<number>(120);
   const [customCatalog, setCustomCatalog] = useState<ComponentTemplate[]>([]);
+  const [fullCatalogApi, setFullCatalogApi] = useState<LoadedCatalogApi | null>(() => cachedFullCatalogApi);
+  const [isLoadingFullCatalog, setIsLoadingFullCatalog] = useState(false);
   const isResizingRef = useRef(false);
+
+  const ensureFullCatalogLoaded = React.useCallback(() => {
+    if (fullCatalogApi || cachedFullCatalogApi) {
+      if (!fullCatalogApi && cachedFullCatalogApi) setFullCatalogApi(cachedFullCatalogApi);
+      return;
+    }
+    setIsLoadingFullCatalog(true);
+    loadFullCatalogAsync()
+      .then((api) => {
+        setFullCatalogApi(api);
+      })
+      .catch(() => {
+        toast.error('Could not load extended component taxonomy.');
+      })
+      .finally(() => {
+        setIsLoadingFullCatalog(false);
+      });
+  }, [fullCatalogApi]);
+
+  // Automatically stream full 8,800+ taxonomy only when user actively searches or filters beyond core 174 parts
+  useEffect(() => {
+    if (fullCatalogApi) return;
+    const needsFullCatalog =
+      search.trim().length >= 2 ||
+      selectedTier !== 'all' ||
+      selectedGroup !== 'all' ||
+      selectedFamilyType !== 'all' ||
+      selectedSubCategory !== 'all' ||
+      selectedSubSubType !== 'all';
+    if (needsFullCatalog) {
+      ensureFullCatalogLoaded();
+    }
+  }, [
+    fullCatalogApi,
+    search,
+    selectedTier,
+    selectedGroup,
+    selectedFamilyType,
+    selectedSubCategory,
+    selectedSubSubType,
+    ensureFullCatalogLoaded,
+  ]);
 
   // Load custom library
   useEffect(() => {
@@ -196,8 +268,9 @@ export function ComponentBrowser({
   }, [onWidthChange]);
 
   const allTemplates = useMemo(() => {
-    return [...COMPONENT_CATALOG, ...customCatalog];
-  }, [customCatalog]);
+    const base = fullCatalogApi ? fullCatalogApi.catalog : CORE_COMPONENT_CATALOG;
+    return [...base, ...customCatalog];
+  }, [fullCatalogApi, customCatalog]);
 
   // Intermediate category + search filtered templates for dynamic subcategory derivation
   const categoryFilteredTemplates = useMemo(() => {
@@ -337,8 +410,26 @@ export function ComponentBrowser({
   );
 
   const handleAdd = (template: ComponentTemplate) => {
-    const randomOffset = () => Math.floor(Math.random() * 60) - 30;
-    const instance = createComponentInstance(template.templateId || template, 350 + randomOffset(), 250 + randomOffset(), existingComponents);
+    let placeX = 340;
+    let placeY = 240;
+    outer: for (let ring = 0; ring <= 8; ring++) {
+      for (let ry = 0; ry <= ring; ry++) {
+        for (let rx = 0; rx <= ring; rx++) {
+          const cx = 340 + rx * 180;
+          const cy = 240 + ry * 150;
+          const overlaps = (existingComponents || []).some(
+            (c) => Math.abs(c.x - cx) < 150 && Math.abs(c.y - cy) < 120
+          );
+          if (!overlaps) {
+            placeX = cx;
+            placeY = cy;
+            break outer;
+          }
+        }
+      }
+    }
+    const createFn = fullCatalogApi?.createInstance || createCoreComponentInstance;
+    const instance = createFn(template.templateId || template, placeX, placeY, existingComponents);
     onAddComponent(instance);
     toast.success(`Placed ${instance.designator || instance.label}`);
   };
@@ -360,6 +451,24 @@ export function ComponentBrowser({
           <span className="bg-emerald-950/80 text-emerald-400 border border-emerald-800/50 text-[10px] px-1.5 py-0.2 rounded font-mono font-semibold">
             {displayTemplates.length}
           </span>
+          {!fullCatalogApi && (
+            <button
+              type="button"
+              onClick={ensureFullCatalogLoaded}
+              disabled={isLoadingFullCatalog}
+              className="text-[9px] px-1.5 py-0.5 rounded border border-cyan-700/60 bg-cyan-950/60 hover:bg-cyan-900/60 text-cyan-300 font-mono transition-colors cursor-pointer flex items-center gap-1"
+              title="Load full 8,800+ extended taxonomy components"
+            >
+              {isLoadingFullCatalog ? (
+                <>
+                  <RefreshCw className="w-2.5 h-2.5 animate-spin" />
+                  <span>Loading 8.8k...</span>
+                </>
+              ) : (
+                <span>+ 8.8k Parts</span>
+              )}
+            </button>
+          )}
         </div>
 
         <button

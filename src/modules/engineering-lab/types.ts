@@ -176,6 +176,7 @@ export interface CircuitComponent {
     fault?: string;
     pwrLed?: boolean;
     channels?: { r: number; g: number; b: number };
+    segments?: Record<string, number>;
   };
 }
 
@@ -221,6 +222,113 @@ export interface ComponentSimTelemetry {
   redBrightness?: number;
   greenBrightness?: number;
   blueBrightness?: number;
+  servoAngle?: number;
+  servoPulseUs?: number;
+  rpm?: number;
+  toneHz?: number;
+  lcdLines?: [string, string];
+  lcdBacklight?: boolean;
+  oledFrame?: number[];
+  oledInverted?: boolean;
+  oledRevision?: number;
+  motorAngleDeg?: number;
+  motorDirection?: 1 | -1 | 0;
+  brakeReleased?: boolean;
+  displayState?: {
+    active: boolean;
+    powered: boolean;
+    busProtocol: 'SPI' | 'I2C' | 'PARALLEL' | 'BACKLIGHT_ONLY' | 'NONE';
+    busConnected: boolean;
+    chipSelected: boolean;
+    framebufferPowered: boolean;
+    backlightOn: boolean;
+    framebufferPowerMw: number;
+    backlightPowerMw: number;
+    inReset?: boolean;
+  };
+  icState?: {
+    family: 'LOGIC' | 'ADC' | 'DAC' | 'MEMORY' | 'INTERFACE' | 'RF' | 'PMIC' | 'DISPLAY_DRIVER' | 'AMPLIFIER' | 'ASIC';
+    mode: string;
+    enabled: boolean;
+    chipSelected?: boolean;
+    outputEnabled?: boolean;
+    writeEnabled?: boolean;
+    addressDataReady?: boolean;
+    biasVoltageV?: number;
+  };
+  opticalState?: {
+    txActive: boolean;
+    rxReady: boolean;
+    los: boolean;
+    wavelengthNm?: number;
+  };
+  regulatorState?: {
+    mode: 'BUCK' | 'BOOST' | 'LINEAR' | 'DISABLED' | 'UVLO' | 'OVLO';
+    inRegulation: boolean;
+    targetVoltageV: number;
+    loadCurrentA: number;
+    efficiencyPercent: number;
+  };
+  encoderState?: {
+    a: 0 | 1;
+    b: 0 | 1;
+    z: 0 | 1;
+    angleDeg: number;
+    ppr: number;
+  };
+  actuatorState?: {
+    kind: 'ELECTROMAGNET' | 'HAPTIC';
+    holdingForceN?: number;
+    vibrationAmplitude?: number;
+  };
+  coreState?: {
+    family: string;
+    executionModel: 'behavioral_power_reset_clock';
+    isPowered: boolean;
+    inReset: boolean;
+    enabled: boolean;
+    clockReady: boolean;
+    clockMhz: number;
+    activeMa: number;
+  };
+  peltierState?: {
+    powerW: number;
+    deltaTC: number;
+    polarity: 'FORWARD' | 'REVERSE';
+  };
+  connectorState?: {
+    kind: 'PAIR_BRIDGE' | 'TERMINAL_BLOCK' | 'MULTI_PIN_INTERFACE' | 'BARREL_JACK';
+    activePins: number;
+    bridgedPairs: number;
+    contactResistanceOhm: number;
+    maxCurrentA: number;
+    currentRatingA: number;
+    overcurrent: boolean;
+    voltageRatingV: number;
+    overvoltage: boolean;
+  };
+  touchState?: {
+    powered: boolean;
+    x: number;
+    y: number;
+    pressed: boolean;
+    protocol: 'RESISTIVE' | 'I2C_PCAP' | 'SPI_PCAP' | 'USB_TOUCH';
+    busConnected: boolean;
+  };
+  passiveMetaState?: {
+    kind: 'HEATSINK' | 'ANTENNA' | 'CRYSTAL' | 'MECHANICAL_SPEC';
+    isMechanicalOnly: boolean;
+    thermalResistanceCw?: number;
+    powerDissipatedW?: number;
+    tempRiseC?: number;
+    sinkTempC?: number;
+    impedanceOhm?: number;
+    vswr?: number;
+    returnLossDb?: number;
+    gainDbi?: number;
+    rfFeedConnected?: boolean;
+    frequencyHz?: number;
+  };
 }
 
 export interface CircuitProbe {
@@ -364,7 +472,24 @@ export interface FirmwareState {
   isPaused?: boolean;
   stepCount?: number;
   baudRate?: number;
-  gpioStates: Record<number | string, { mode: 'INPUT' | 'OUTPUT'; value: 0 | 1; analogVal: number }>;
+  txActive?: boolean;
+  rxActive?: boolean;
+  lcdLines?: [string, string];
+  lcdBacklight?: boolean;
+  oledFrame?: number[];
+  oledInverted?: boolean;
+  oledRevision?: number;
+  gpioStates: Record<
+    number | string,
+    {
+      mode: 'INPUT' | 'OUTPUT';
+      value: 0 | 1;
+      analogVal: number;
+      servoAngle?: number;
+      servoPulseUs?: number;
+      toneHz?: number;
+    }
+  >;
 }
 
 export interface WorkspaceLayoutPrefs {

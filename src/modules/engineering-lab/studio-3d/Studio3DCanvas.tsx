@@ -68,6 +68,11 @@ import {
   flipComponent3D,
   resolveComp3DMeta,
   getComponentPinOffsets,
+  isBreadboardMountableComponent,
+  getBreadboardPinAssignment,
+  resolveBreadboardPinTable,
+  doesFootprintOverlapBreadboard,
+  areAllPinsInBreadboardHoles,
 } from './breadboard-topology';
 import { getDynamicTaxonomyPins3D, isGenuine9VBatteryModel } from './resolve-3d-model';
 import { ArduinoMega3D, MEGA_PINS } from './models/ArduinoMega3D';
@@ -98,6 +103,15 @@ import { CapacitorCeramic3D } from './models/CapacitorCeramic3D';
 import { CapacitorElectrolytic3D } from './models/CapacitorElectrolytic3D';
 import { Wire3DTube, buildWire3DCurvePoints } from './Wire3DTube';
 import { SharedComponent3D, resolve3DModelType, isSmdComponent } from './SharedComponent3D';
+import { getHoleTieGroup, getComponentPinHole } from './breadboard-wire-resolver';
+import {
+  OLED_DISPLAY_SPEC,
+  resolveBoardPinLocalPos,
+  resolveOledPinDescriptors3D,
+  resolveOledPinLocalPos,
+} from './component-pin-descriptors';
+
+export { resolveBoardPinLocalPos };
 
 
 // =========================================================================
@@ -854,7 +868,8 @@ export function getComponentPinLabels(comp: Component3D | CircuitComponent): Pin
     t === 'DISPLAY_LCD1602' ||
     t === 'BATTERY_9V' ||
     (t === 'BATTERY' && !compTemplateId) ||
-    (!compTemplateId && (t === 'RELAY_MODULE' || t === 'MOTOR_DRIVER_L298N' || t.includes('OLED') || t === 'POTENTIOMETER'));
+    t.includes('OLED') ||
+    (!compTemplateId && (t === 'RELAY_MODULE' || t === 'MOTOR_DRIVER_L298N' || t === 'POTENTIOMETER'));
 
   if (effectiveCustomPins && !isSignatureBoard) {
     const dynPins = getDynamicTaxonomyPins3D(effType, {
@@ -1165,12 +1180,18 @@ export function getComponentPinLabels(comp: Component3D | CircuitComponent): Pin
     }));
   }
   if (t.includes('OLED') || t === 'DISPLAY_OLED_SSD1306' || t === 'MODULE_OLED_I2C') {
-    return [
-      { id: 'GND', label: 'GND', localPos: [-3.81, 0, 0] },
-      { id: 'VCC', label: 'VCC', localPos: [-1.27, 0, 0] },
-      { id: 'SCL', label: 'SCL', localPos: [1.27, 0, 0] },
-      { id: 'SDA', label: 'SDA', localPos: [3.81, 0, 0] },
-    ];
+    const resolvedMeta = resolveComp3DMeta(effType, comp);
+    return resolveOledPinDescriptors3D({
+      type: effType,
+      footprint: (comp as { footprint?: string }).footprint || resolvedMeta?.footprint,
+      templateId: compTemplateId || resolvedMeta?.templateId,
+      pins: effectiveCustomPins ?? resolvedMeta?.pins,
+      parameters: (comp as { parameters?: Record<string, unknown> }).parameters ?? resolvedMeta?.parameters,
+    }).map((p) => ({
+      id: p.label || p.id.toUpperCase(),
+      label: p.label || p.id.toUpperCase(),
+      localPos: [p.x, p.y, p.z] as [number, number, number],
+    }));
   }
   if (t.includes('RELAY')) {
     return [
@@ -1420,17 +1441,23 @@ function DragFrameController({
   hasBreadboard,
   breadboardCount = 1,
   touchPointerNdcRef,
+  latestDraggedCompRef,
   onUpdateComponent3D,
-}: DragFrameControllerProps & { touchPointerNdcRef?: React.MutableRefObject<{ x: number; y: number; active: boolean }> }) {
+}: DragFrameControllerProps & {
+  touchPointerNdcRef?: React.MutableRefObject<{ x: number; y: number; active: boolean }>;
+  latestDraggedCompRef?: React.MutableRefObject<Component3D | null>;
+}) {
   const { camera, raycaster, pointer } = useThree();
   const plane = useMemo(() => new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), []);
   const hitPoint = useMemo(() => new THREE.Vector3(), []);
   const touchVec = useMemo(() => new THREE.Vector2(), []);
-  const lastTargetRef = useRef<{ x: number; y: number; z: number } | null>(null);
+  const lastTargetRef = useRef<{ x: number; y: number; z: number; rotY?: number } | null>(null);
+  const dragGrabOffsetRef = useRef<{ dx: number; dz: number } | null>(null);
 
   useFrame(() => {
     if (!draggingCompId) {
       lastTargetRef.current = null;
+      dragGrabOffsetRef.current = null;
       return;
     }
     const comp = components3d.find((c) => c.id === draggingCompId);
@@ -1446,9 +1473,18 @@ function DragFrameController({
       raycaster.setFromCamera(pointer, camera);
     }
     if (raycaster.ray.intersectPlane(plane, hitPoint)) {
-      let targetX = hitPoint.x;
-      let targetZ = hitPoint.z;
+      if (!dragGrabOffsetRef.current) {
+        const rawDx = comp.x3d - hitPoint.x;
+        const rawDz = comp.z3d - hitPoint.z;
+        dragGrabOffsetRef.current = {
+          dx: Math.abs(rawDx) <= 35 ? rawDx : 0,
+          dz: Math.abs(rawDz) <= 35 ? rawDz : 0,
+        };
+      }
+      let targetX = hitPoint.x + dragGrabOffsetRef.current.dx;
+      let targetZ = hitPoint.z + dragGrabOffsetRef.current.dz;
       let targetY = comp.y3d;
+      let targetRotY = comp.rotY ?? 0;
 
       const resolvedDragModel = resolve3DModelType(
         comp.type,
@@ -1546,8 +1582,19 @@ function DragFrameController({
         }
       }
       const boardCenterZ = -bestBoard * 60.0;
-      const isOverBoard = hasBreadboard && Math.abs(targetX) <= 85 && minBoardDist <= 30;
       const elevType = resolvedDragModel || comp.type;
+      const isMountableDrag = isBreadboardMountableComponent({
+        ...comp,
+        type: elevType,
+        parameters: { ...(comp.parameters || {}), originalType: comp.type },
+      });
+      const isOverBoard =
+        hasBreadboard &&
+        ((Math.abs(targetX) <= 85 && minBoardDist <= 30) ||
+          (isMountableDrag &&
+            (isDipPackage || isThroughHole) &&
+            ((Math.abs(targetX) <= 86.5 && minBoardDist <= 32) ||
+              doesFootprintOverlapBreadboard(elevType, targetX, targetZ, breadboardCount))));
 
       if (isOverBoard && (isDipPackage || isThroughHole)) {
         // Unified canonical 2.54mm breadboard snap: seats AT89S52 (±7.62mm row D/H or C/G), LoRa, OLED, DIPs, and all THT pins in exact holes
@@ -1559,15 +1606,25 @@ function DragFrameController({
             z3d: isDipPackage && minBoardDist <= 22 ? (Math.abs(targetZ - boardCenterZ) <= 6 ? targetZ : boardCenterZ) : targetZ,
           },
           true,
-          breadboardCount
+          breadboardCount,
+          isMountableDrag
         );
         targetX = snappedDrag.x3d;
         targetY = snappedDrag.y3d;
         targetZ = snappedDrag.z3d;
+        targetRotY = snappedDrag.rotY ?? targetRotY;
       } else {
         targetX = Math.round(targetX / 2.54) * 2.54;
         targetZ = Math.round(targetZ / 2.54) * 2.54;
-        targetY = computeComponentGroundElevation(elevType, targetX, targetZ, hasBreadboard, 0, breadboardCount, comp);
+        targetY = computeComponentGroundElevation(
+          elevType,
+          targetX,
+          targetZ,
+          hasBreadboard,
+          (targetRotY * Math.PI) / 180,
+          breadboardCount,
+          comp
+        );
       }
 
       targetX = Math.round(targetX * 100) / 100;
@@ -1576,53 +1633,103 @@ function DragFrameController({
 
       // Smooth Sliding 2D AABB Footprint Collision & Stacking Guard
       const myFp = getComponentFootprint(elevType);
+      const getEffectiveBodyBounds = (cx: number, cz: number, t: string, rDeg: number) => {
+        const fp = getComponentFootprint(t);
+        const tU = (t || '').toUpperCase();
+        if (tU === 'DISPLAY_OLED_SSD1306' || tU.includes('OLED')) {
+          const rad = (rDeg * Math.PI) / 180;
+          const offZ = -9.0;
+          const ox = offZ * Math.sin(rad);
+          const oz = offZ * Math.cos(rad);
+          return {
+            minX: cx + ox - 13.0,
+            maxX: cx + ox + 13.0,
+            minZ: cz + oz - 12.0,
+            maxZ: cz + oz + 12.0,
+          };
+        }
+        return {
+          minX: cx - fp.halfW,
+          maxX: cx + fp.halfW,
+          minZ: cz - fp.halfD,
+          maxZ: cz + fp.halfD,
+        };
+      };
 
-      const checkCollisionAt = (tx: number, tz: number) => {
-        const cMinX = tx - myFp.halfW;
-        const cMaxX = tx + myFp.halfW;
-        const cMinZ = tz - myFp.halfD;
-        const cMaxZ = tz + myFp.halfD;
+      const checkCollisionAt = (tx: number, tz: number, ty: number = targetY, rDeg: number = targetRotY) => {
+        const me = getEffectiveBodyBounds(tx, tz, elevType, rDeg);
 
         return components3d.some((other) => {
           if (other.id === comp.id) return false;
-          if (Math.abs(other.y3d - targetY) >= 4) return false;
-          const otherFp = getComponentFootprint(other.type);
-          const oMinX = other.x3d - otherFp.halfW;
-          const oMaxX = other.x3d + otherFp.halfW;
-          const oMinZ = other.z3d - otherFp.halfD;
-          const oMaxZ = other.z3d + otherFp.halfD;
+          if (Math.abs(other.y3d - ty) >= 4) return false;
+          const ob = getEffectiveBodyBounds(other.x3d, other.z3d, other.type, other.rotY || 0);
 
-          return cMinX + 0.2 < oMaxX && cMaxX - 0.2 > oMinX && cMinZ + 0.2 < oMaxZ && cMaxZ - 0.2 > oMinZ;
+          return me.minX + 0.2 < ob.maxX && me.maxX - 0.2 > ob.minX && me.minZ + 0.2 < ob.maxZ && me.maxZ - 0.2 > ob.minZ;
         });
       };
 
       if (checkCollisionAt(targetX, targetZ)) {
-        // Try sliding along X-only (preserve previous Z)
         const prevZ = lastTargetRef.current ? lastTargetRef.current.z : comp.z3d;
-        if (!checkCollisionAt(targetX, prevZ)) {
-          targetZ = prevZ;
+        const prevX = lastTargetRef.current ? lastTargetRef.current.x : comp.x3d;
+        const slideX = isOverBoard && (isDipPackage || isThroughHole)
+          ? snapComponentToSurface({ ...comp, rotY: targetRotY, x3d: targetX, y3d: targetY, z3d: prevZ }, true, breadboardCount, isMountableDrag)
+          : { ...comp, rotY: targetRotY, x3d: targetX, y3d: targetY, z3d: prevZ };
+        if (!checkCollisionAt(slideX.x3d, slideX.z3d, slideX.y3d, slideX.rotY ?? targetRotY)) {
+          targetX = slideX.x3d;
+          targetY = slideX.y3d;
+          targetZ = slideX.z3d;
+          targetRotY = slideX.rotY ?? targetRotY;
         } else {
-          // Try sliding along Z-only (preserve previous X)
-          const prevX = lastTargetRef.current ? lastTargetRef.current.x : comp.x3d;
-          if (!checkCollisionAt(prevX, targetZ)) {
-            targetX = prevX;
+          const slideZ = isOverBoard && (isDipPackage || isThroughHole)
+            ? snapComponentToSurface({ ...comp, rotY: targetRotY, x3d: prevX, y3d: targetY, z3d: targetZ }, true, breadboardCount, isMountableDrag)
+            : { ...comp, rotY: targetRotY, x3d: prevX, y3d: targetY, z3d: targetZ };
+          if (!checkCollisionAt(slideZ.x3d, slideZ.z3d, slideZ.y3d, slideZ.rotY ?? targetRotY)) {
+            targetX = slideZ.x3d;
+            targetY = slideZ.y3d;
+            targetZ = slideZ.z3d;
+            targetRotY = slideZ.rotY ?? targetRotY;
+          } else if (isOverBoard && (isDipPackage || isThroughHole)) {
+            const prevIsOnBoard =
+              Math.abs(prevX) <= 82.5 &&
+              Array.from({ length: breadboardCount }).some((_, b) => Math.abs(prevZ - (-b * 60.0)) <= 27.5);
+            if (prevIsOnBoard && !checkCollisionAt(prevX, prevZ, comp.y3d, targetRotY)) {
+              targetX = prevX;
+              targetZ = prevZ;
+              targetY = lastTargetRef.current ? lastTargetRef.current.y : comp.y3d;
+            } else {
+              // Search nearest collision-free snapped breadboard hole slot
+              let foundSlot = false;
+              const ringDeltas = [0, 1, -1, 2, -2, 3, -3, 4, -4, 6, -6, 8, -8];
+              const rowOrder = [8.89, 6.35, -8.89, -6.35, 11.43, -11.43, 3.81, -3.81, 13.97, -13.97];
+              for (const dzRow of isDipPackage ? [boardCenterZ] : rowOrder.map((rz) => boardCenterZ + rz)) {
+                for (const dxCol of ringDeltas) {
+                  const cand = snapComponentToSurface(
+                    { ...comp, rotY: targetRotY, x3d: targetX + dxCol * PITCH_X, y3d: 8.5, z3d: dzRow },
+                    true,
+                    breadboardCount,
+                    isMountableDrag
+                  );
+                  if (!checkCollisionAt(cand.x3d, cand.z3d, cand.y3d, cand.rotY ?? targetRotY)) {
+                    targetX = cand.x3d;
+                    targetY = cand.y3d;
+                    targetZ = cand.z3d;
+                    targetRotY = cand.rotY ?? targetRotY;
+                    foundSlot = true;
+                    break;
+                  }
+                }
+                if (foundSlot) break;
+              }
+            }
           } else {
-            // Clean stacking prevention: lift cleanly onto top surface so components do not clip inside each other
+            // Clean stacking prevention: lift cleanly onto top surface so off-board components do not clip inside each other
+            const me = getEffectiveBodyBounds(targetX, targetZ, elevType, targetRotY);
             const collidingOthers = components3d.filter((other) => {
               if (other.id === comp.id) return false;
-              const otherFp = getComponentFootprint(other.type);
-              const oMinX = other.x3d - otherFp.halfW;
-              const oMaxX = other.x3d + otherFp.halfW;
-              const oMinZ = other.z3d - otherFp.halfD;
-              const oMaxZ = other.z3d + otherFp.halfD;
-              const cMinX = targetX - myFp.halfW;
-              const cMaxX = targetX + myFp.halfW;
-              const cMinZ = targetZ - myFp.halfD;
-              const cMaxZ = targetZ + myFp.halfD;
-              return cMinX + 0.2 < oMaxX && cMaxX - 0.2 > oMinX && cMinZ + 0.2 < oMaxZ && cMaxZ - 0.2 > oMinZ;
+              const ob = getEffectiveBodyBounds(other.x3d, other.z3d, other.type, other.rotY || 0);
+              return me.minX + 0.2 < ob.maxX && me.maxX - 0.2 > ob.minX && me.minZ + 0.2 < ob.maxZ && me.maxZ - 0.2 > ob.minZ;
             });
-            // Keep through-hole breadboard parts seated in holes; stack prevention applies only off-board
-            if (!(isOverBoard && (isDipPackage || isThroughHole)) && collidingOthers.length > 0) {
+            if (collidingOthers.length > 0) {
               const maxTopY = Math.max(...collidingOthers.map((o) => {
                 const spec = getComponentElevationSpec(o.type, o);
                 return o.y3d + (spec.packageHeight || 8.0);
@@ -1637,15 +1744,29 @@ function DragFrameController({
         !lastTargetRef.current ||
         lastTargetRef.current.x !== targetX ||
         lastTargetRef.current.y !== targetY ||
-        lastTargetRef.current.z !== targetZ
+        lastTargetRef.current.z !== targetZ ||
+        lastTargetRef.current.rotY !== targetRotY
       ) {
-        lastTargetRef.current = { x: targetX, y: targetY, z: targetZ };
-        onUpdateComponent3D({
+        lastTargetRef.current = { x: targetX, y: targetY, z: targetZ, rotY: targetRotY };
+        const cleanParamsDrag = comp.parameters?.manualElevation
+          ? (() => {
+              const rest = { ...comp.parameters };
+              delete rest.manualElevation;
+              return rest;
+            })()
+          : comp.parameters;
+        const nextComp: Component3D = {
           ...comp,
+          ...(cleanParamsDrag ? { parameters: cleanParamsDrag } : {}),
+          rotY: targetRotY,
           x3d: targetX,
           y3d: targetY,
           z3d: targetZ,
-        });
+        };
+        if (latestDraggedCompRef) {
+          latestDraggedCompRef.current = nextComp;
+        }
+        onUpdateComponent3D(nextComp);
       }
     }
   });
@@ -1724,9 +1845,22 @@ export interface Studio3DCanvasProps {
       onRed?: boolean;
       onGreen?: boolean;
       onBlue?: boolean;
+      servoAngle?: number;
+      servoPulseUs?: number;
+      toneHz?: number;
+      lcdLines?: [string, string];
+      lcdBacklight?: boolean;
+      oledFrame?: number[];
+      oledInverted?: boolean;
+      oledRevision?: number;
+      motorAngleDeg?: number;
+      motorDirection?: 1 | -1 | 0;
     }
   >;
   wireCurrents?: Record<string, number>;
+  gpioStates?: Record<number | string, { mode: 'INPUT' | 'OUTPUT'; value: 0 | 1; analogVal: number }>;
+  txActive?: boolean;
+  rxActive?: boolean;
   circuitWires?: CircuitWire[];
   circuitComponents?: CircuitComponent[];
   onMirrorComponent?: (id: string) => void;
@@ -1754,6 +1888,9 @@ export function Studio3DCanvas({
   isSimulating = false,
   simulationStates = {},
   wireCurrents = {},
+  gpioStates,
+  txActive = false,
+  rxActive = false,
   circuitWires = [],
 }: Studio3DCanvasProps) {
   const controlsRef = useRef<OrbitControlsImpl>(null);
@@ -1782,6 +1919,7 @@ export function Studio3DCanvas({
   const onDragStart3DRef = useRef(onDragStart3D);
   onDragStart3DRef.current = onDragStart3D;
   const draggingCompRef = useRef<{ id: string; startPos: [number, number, number] } | null>(null);
+  const latestDraggedCompRef = useRef<Component3D | null>(null);
   const pointerDownPosRef = useRef<{ clientX: number; clientY: number; compId: string } | null>(null);
   const [contextMenu3D, setContextMenu3D] = useState<{
     type: 'component' | 'wire' | 'canvas';
@@ -1841,8 +1979,33 @@ export function Studio3DCanvas({
       pointerDownPosRef.current = null;
       touchPointerNdcRef.current.active = false;
       if (draggingCompRef.current) {
+        const draggedId = draggingCompRef.current.id;
         draggingCompRef.current = null;
         setDraggingCompId(null);
+        const latest = latestDraggedCompRef.current;
+        latestDraggedCompRef.current = null;
+        const droppedComp = latest && latest.id === draggedId
+          ? latest
+          : components3d.find((c) => c.id === draggedId);
+        if (droppedComp) {
+          const isMountableDrop = isBreadboardMountableComponent(droppedComp);
+          const elevDrop = getComponentElevationSpec(droppedComp.type, droppedComp);
+          const forceSeatDrop =
+            hasBreadboard &&
+            isMountableDrop &&
+            elevDrop.isThroughHole &&
+            doesFootprintOverlapBreadboard(droppedComp.type, droppedComp.x3d, droppedComp.z3d, breadboardCount);
+          const snappedDrop = snapComponentToSurface(droppedComp, hasBreadboard, breadboardCount, forceSeatDrop);
+          if (
+            snappedDrop.x3d !== droppedComp.x3d ||
+            snappedDrop.y3d !== droppedComp.y3d ||
+            snappedDrop.z3d !== droppedComp.z3d ||
+            (snappedDrop.rotY ?? 0) !== (droppedComp.rotY ?? 0) ||
+            (latest && latest.id === draggedId)
+          ) {
+            onUpdateComponent3D(snappedDrop);
+          }
+        }
       }
       if (controlsRef.current) controlsRef.current.enabled = true;
     };
@@ -1856,7 +2019,7 @@ export function Studio3DCanvas({
       window.removeEventListener('pointerup', handleGlobalPointerUp);
       window.removeEventListener('pointercancel', handleGlobalPointerUp);
     };
-  }, [components3d]);
+  }, [components3d, hasBreadboard, breadboardCount, onUpdateComponent3D]);
 
   const toggleUsb = useCallback((compId: string) => {
     if (onToggleMcuUsb) {
@@ -1953,6 +2116,37 @@ export function Studio3DCanvas({
     [filteredLibrary, libDisplayLimit]
   );
 
+  const applyYawRotation = useCallback((comp: Component3D, stepDeg: number): Component3D => {
+    const curY = comp.rotY || 0;
+    const isSeatedCandidate =
+      hasBreadboard &&
+      isBreadboardMountableComponent(comp) &&
+      doesFootprintOverlapBreadboard(comp.type, comp.x3d, comp.z3d, breadboardCount);
+    if (isSeatedCandidate) {
+      const offsets = getComponentPinOffsets(comp.type, comp);
+      const isInlineMultiPin = offsets.length >= 3 && offsets.every((o) => Math.abs(o.z) < 0.3);
+      if (isInlineMultiPin) {
+        const nextY = stepAngle45(curY, 180);
+        return snapComponentToSurface({ ...comp, rotY: nextY }, true, breadboardCount, true);
+      }
+      const candY = stepAngle45(curY, stepDeg);
+      const candRad = (candY * Math.PI) / 180;
+      if (areAllPinsInBreadboardHoles(comp.type, comp.x3d, comp.z3d, candRad, breadboardCount, comp)) {
+        return snapComponentToSurface({ ...comp, rotY: candY }, true, breadboardCount, true);
+      }
+      const orthoStep = Math.abs(stepDeg) === 45 ? stepDeg * 2 : stepDeg;
+      const orthoY = stepAngle45(curY, orthoStep);
+      const orthoRad = (orthoY * Math.PI) / 180;
+      if (areAllPinsInBreadboardHoles(comp.type, comp.x3d, comp.z3d, orthoRad, breadboardCount, comp)) {
+        return snapComponentToSurface({ ...comp, rotY: orthoY }, true, breadboardCount, true);
+      }
+    }
+    const nextY = stepAngle45(curY, stepDeg);
+    const nextYRad = (nextY * Math.PI) / 180;
+    const seatedY = computeComponentGroundElevation(comp.type, comp.x3d, comp.z3d, hasBreadboard, nextYRad, breadboardCount, comp);
+    return { ...comp, rotY: nextY, y3d: seatedY };
+  }, [hasBreadboard, breadboardCount]);
+
   // Keyboard shortcut listener (R to rotate 45°, Arrows/Page to nudge, Delete to remove, Esc to cancel wire)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -1965,16 +2159,9 @@ export function Studio3DCanvas({
             e.preventDefault();
             onDragStart3D?.();
             const step = e.shiftKey ? -45 : 45;
-            const curY = comp.rotY || 0;
-            const nextY = stepAngle45(curY, step);
-            const nextYRad = (nextY * Math.PI) / 180;
-            const seatedY = computeComponentGroundElevation(comp.type, comp.x3d, comp.z3d, hasBreadboard, nextYRad, breadboardCount, comp);
-            onUpdateComponent3D({
-              ...comp,
-              rotY: nextY,
-              y3d: seatedY,
-            });
-            toast.info(`Rotated ${comp.label} Yaw to ${nextY}°`);
+            const rotated = applyYawRotation(comp, step);
+            onUpdateComponent3D(rotated);
+            toast.info(`Rotated ${comp.label} Yaw to ${rotated.rotY ?? 0}°`);
           }
         }
       } else if (e.key === 'f' || e.key === 'F') {
@@ -2073,7 +2260,7 @@ export function Studio3DCanvas({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedCompId, selectedWireId, components3d, hasBreadboard, breadboardCount, onUpdateComponent3D, onDeleteWire3D, onDeleteComponent3D, onSelectWire, onSelectComponent, showPinLabels, onMirrorComponent, onDragStart3D]);
+  }, [selectedCompId, selectedWireId, components3d, hasBreadboard, breadboardCount, applyYawRotation, onUpdateComponent3D, onDeleteWire3D, onDeleteComponent3D, onSelectWire, onSelectComponent, showPinLabels, onMirrorComponent, onDragStart3D]);
 
   // Dismiss 3D context menu cleanly when clicking anywhere else on console/viewport or pressing Escape
   useEffect(() => {
@@ -2230,16 +2417,27 @@ export function Studio3DCanvas({
       effCompTypeU === 'PUSHBUTTON' ||
       effCompTypeU === 'BATTERY_9V' ||
       effCompTypeU === 'BATTERY' ||
-      (!comp.templateId && (effCompTypeU === 'RELAY_MODULE' || effCompTypeU === 'MOTOR_DRIVER_L298N' || effCompTypeU.includes('OLED') || effCompTypeU === 'POTENTIOMETER'));
+      effCompTypeU.includes('OLED') ||
+      (!comp.templateId && (effCompTypeU === 'RELAY_MODULE' || effCompTypeU === 'MOTOR_DRIVER_L298N' || effCompTypeU === 'POTENTIOMETER'));
 
     const isSmdCompWorld = isSmdComponent(effCompType, comp.footprint, comp.parameters);
-    if (comp.templateId || isSmdCompWorld || (!isSigLegacyWorld && resolveComp3DMeta(effCompType, comp)?.pins?.length)) {
+    if ((comp.templateId && !isSigLegacyWorld) || isSmdCompWorld || (!isSigLegacyWorld && resolveComp3DMeta(effCompType, comp)?.pins?.length)) {
       const dynPins = getDynamicTaxonomyPins3D(effCompType, resolveComp3DMeta(effCompType, comp));
       const pLow = (pinId || '').trim().toLowerCase();
+      const normDynAlias = (tok: string) => {
+        if (tok === 'vcc' || tok === 'vdd' || tok === '5v' || tok === '+5v' || tok === '3v3' || tok === '3.3v' || tok === 'vin') return 'vcc';
+        if (tok === 'gnd' || tok === 'ground' || tok === 'vss' || tok === '0v') return 'gnd';
+        if (tok === 'scl' || tok === 'sck' || tok === 'scl0') return 'scl';
+        if (tok === 'sda' || tok === 'sda0') return 'sda';
+        return tok;
+      };
+      const pDynAlias = normDynAlias(pLow);
       const matched = dynPins?.find(
         (p) =>
           p.id.toLowerCase() === pLow ||
-          p.label.toLowerCase() === pLow
+          p.label.toLowerCase() === pLow ||
+          normDynAlias(p.id.toLowerCase()) === pDynAlias ||
+          normDynAlias(p.label.toLowerCase()) === pDynAlias
       ) || dynPins?.find((p) => {
         const pid = p.id.toLowerCase();
         if (pLow === '+' || pLow === 'p' || pLow === 'pos' || pLow === '1') {
@@ -2259,68 +2457,19 @@ export function Studio3DCanvas({
         );
         const rotYRad = THREE.MathUtils.degToRad(comp.rotY || 0);
         const safeGroundY = computeComponentGroundElevation(comp.type, comp.x3d, comp.z3d, hasBreadboard, rotYRad, breadboardCount, comp);
-        const effectiveY = comp.templateId ? safeGroundY : Math.max(comp.y3d ?? safeGroundY, safeGroundY);
+        const effectiveY = comp.parameters?.manualElevation
+          ? Math.max(comp.y3d ?? safeGroundY, safeGroundY)
+          : safeGroundY;
         const localVec = new THREE.Vector3(matched.x, matched.y, matched.z).applyEuler(euler);
         return new THREE.Vector3(comp.x3d + localVec.x, effectiveY + localVec.y, comp.z3d + localVec.z);
       }
     }
 
-    if (comp.type === 'ARDUINO_MEGA') {
-      const mp = MEGA_PINS.find((p) => p.name === pinId || p.altNames?.includes(pinId));
-      if (mp) {
-        lx = mp.localPos[0];
-        ly = mp.localPos[1] + 4.2;
-        lz = mp.localPos[2];
-      }
-    } else if (comp.type === 'ARDUINO_UNO') {
-      const ap = ARDUINO_PINS.find((p) => p.name === pinId);
-      if (ap) {
-        lx = ap.localPos[0];
-        ly = ap.localPos[1] + 4.2;
-        lz = ap.localPos[2];
-      }
-    } else if (comp.type === 'ARDUINO_NANO') {
-      const np = NANO_PINS.find((p) => p.name === pinId);
-      if (np) {
-        lx = np.localPos[0];
-        ly = np.localPos[1] + 4.3;
-        lz = np.localPos[2];
-      }
-    } else if (comp.type === 'ESP32_DEVKIT' || comp.type === 'ESP32_S3' || comp.type === 'ESP32_C3') {
-      const ep = ESP32_PINS.find((p) => p.name === pinId);
-      if (ep) {
-        lx = ep.localPos[0];
-        ly = ep.localPos[1] + 4.3;
-        lz = ep.localPos[2];
-      }
-    } else if (comp.type === 'ESP8266_NODEMCU' || comp.type.includes('NODEMCU')) {
-      const np = NODEMCU_PINS.find((p) => p.name === pinId);
-      if (np) {
-        lx = np.localPos[0];
-        ly = np.localPos[1] + 4.3;
-        lz = np.localPos[2];
-      }
-    } else if (comp.type === 'STM32_BLUEPILL' || comp.type === 'STM32F103' || comp.type.includes('BLUEPILL')) {
-      const sp = STM32_BLUEPILL_PINS.find((p) => p.name === pinId);
-      if (sp) {
-        lx = sp.localPos[0];
-        ly = sp.localPos[1] + 4.3;
-        lz = sp.localPos[2];
-      }
-    } else if (comp.type === 'RASPBERRY_PI_4' || comp.type.includes('RPI4')) {
-      const rp = RPI4_PINS.find((p) => p.name === pinId || String(p.pinNumber) === pinId);
-      if (rp) {
-        lx = rp.localPos[0];
-        ly = rp.localPos[1] + 4.3;
-        lz = rp.localPos[2];
-      }
-    } else if (comp.type === 'RASPBERRY_PI_PICO' || comp.type === 'RASPBERRY_PI_PICO2') {
-      const pp = PICO_PINS.find((p) => p.name === pinId || p.altNames?.includes(pinId));
-      if (pp) {
-        lx = pp.localPos[0];
-        ly = pp.localPos[1] + 4.3;
-        lz = pp.localPos[2];
-      }
+    const boardPinLocal = resolveBoardPinLocalPos(comp.type, pinId);
+    if (boardPinLocal) {
+      lx = boardPinLocal[0];
+      ly = boardPinLocal[1];
+      lz = boardPinLocal[2];
     } else if (comp.type === 'LED') {
       const p = (pinId || '').toLowerCase();
       if (p === 'anode' || p === 'a' || p === '1' || p === '+') lx = -2.54;
@@ -2411,15 +2560,27 @@ export function Studio3DCanvas({
     } else if (comp.type.startsWith('SENSOR_') && !comp.type.includes('LDR') && !comp.type.includes('ULTRASONIC')) {
       const sDyn = getDynamicTaxonomyPins3D(effCompType, resolveComp3DMeta(effCompType, comp));
       const pLow = (pinId || '').trim().toLowerCase();
+      const sAlias = (s: string) => {
+        if (s === '3.3v' || s === '3v3' || s === 'vdd' || s === '5v' || s === '+5v') return 'vcc';
+        if (s === 'ground' || s === '-') return 'gnd';
+        if (s === 'sck' || s === 'scl0') return 'scl';
+        if (s === 'sda0') return 'sda';
+        return s;
+      };
+      const pAl = sAlias(pLow);
       const sMatch = sDyn?.find(
-        (d) => d.id.toLowerCase() === pLow || d.label.toLowerCase() === pLow
+        (d) =>
+          d.id.toLowerCase() === pLow ||
+          d.label.toLowerCase() === pLow ||
+          sAlias(d.id.toLowerCase()) === pAl ||
+          sAlias(d.label.toLowerCase()) === pAl
       ) || sDyn?.[Math.max(0, (parseInt(pinId, 10) || 1) - 1)];
       if (sMatch) {
         lx = sMatch.x;
         ly = sMatch.y;
         lz = sMatch.z;
       } else {
-        if (pLow === '1' || pLow === 'vcc') lx = -2.54;
+        if (pLow === '1' || pLow === 'vcc' || pLow === '5v') lx = -2.54;
         else if (pLow === '2' || pLow === 'gnd') lx = 0;
         else lx = 2.54;
         ly = 0;
@@ -2601,14 +2762,15 @@ export function Studio3DCanvas({
       lx = -16.0;
       ly = 5;
       lz = (p === 'GND' || p === '1') ? -2.54 : (p === 'VCC' || p === '5V' || p === '2') ? 0 : 2.54;
-    } else if (comp.type.includes('OLED') || comp.type === 'DISPLAY_OLED_SSD1306' || comp.type === 'MODULE_OLED_I2C') {
-      const p = (pinId || '').trim().toUpperCase();
-      if (p === 'GND' || p === '1' || p === '-') lx = -3.81;
-      else if (p === 'VCC' || p === '2' || p === '5V' || p === '3V3') lx = -1.27;
-      else if (p === 'SCL' || p === '3' || p === 'SCK') lx = 1.27;
-      else lx = 3.81; // 'SDA', '4'
-      ly = 0;
-      lz = 0;
+    } else if (
+      effCompTypeU.includes('OLED') ||
+      effCompTypeU === 'DISPLAY_OLED_SSD1306' ||
+      effCompTypeU === 'MODULE_OLED_I2C'
+    ) {
+      const [ox, oy, oz] = resolveOledPinLocalPos(pinId, comp);
+      lx = ox;
+      ly = oy;
+      lz = oz;
     } else if (comp.type === 'MOTOR_DRIVER_L298N') {
       const l298Pins = getComponentPinLabels(comp);
       const pUp = (pinId || '').trim().toUpperCase();
@@ -2627,7 +2789,7 @@ export function Studio3DCanvas({
         ly = hit.localPos[1];
         lz = hit.localPos[2];
       }
-    } else if (comp.type === 'LCD_1602' || comp.type === 'DISPLAY_LCD1602') {
+    } else if (effCompTypeU === 'LCD_1602' || effCompTypeU === 'DISPLAY_LCD1602') {
       const LCD_PIN_NAMES = [
         'VSS', 'VDD', 'V0', 'RS', 'RW', 'E',
         'D0', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7',
@@ -2671,7 +2833,9 @@ export function Studio3DCanvas({
     );
     const rotYRad = THREE.MathUtils.degToRad(comp.rotY || 0);
     const safeGroundY = computeComponentGroundElevation(comp.type, comp.x3d, comp.z3d, hasBreadboard, rotYRad, breadboardCount, comp);
-    const effectiveY = comp.templateId ? safeGroundY : Math.max(comp.y3d ?? safeGroundY, safeGroundY);
+    const effectiveY = comp.parameters?.manualElevation
+      ? Math.max(comp.y3d ?? safeGroundY, safeGroundY)
+      : safeGroundY;
     const localVec = new THREE.Vector3(lx, ly, lz);
     localVec.applyEuler(euler);
 
@@ -2687,13 +2851,21 @@ export function Studio3DCanvas({
     });
     components3d.forEach((c) => {
       if (c.id !== draggingCompId && Math.abs(c.x3d) <= 85 && Math.abs(c.z3d) <= 30 * Math.max(1, breadboardCount) + 10 && c.y3d >= 4.0) {
+        const canonicalTable = resolveBreadboardPinTable(c, breadboardCount);
+        if (canonicalTable.size > 0) {
+          canonicalTable.forEach((assigned) => {
+            map.set(assigned.holeId, `${c.id}:${assigned.pinId}`);
+          });
+          return;
+        }
+        const findBbHole = (wx: number, wz: number) => findNearestHole830(wx, wz, 4.0, breadboardCount);
         if (c.templateId) {
           const elev = getComponentElevationSpec(c.type, c);
           if (elev.isThroughHole) {
             const dynPins = getDynamicTaxonomyPins3D(c.type, resolveComp3DMeta(c.type, c));
             dynPins?.forEach((p) => {
               const pw = getPinWorld3D(c.id, p.id);
-              const h = findNearestHole830(pw.x, pw.z);
+              const h = findBbHole(pw.x, pw.z);
               if (h) map.set(h.id, `${c.id}:${p.id}`);
             });
           }
@@ -2702,43 +2874,43 @@ export function Studio3DCanvas({
         if (c.type === 'TIMER_555' || c.type === 'DIP_IC') {
           for (let p = 1; p <= 8; p++) {
             const pw = getPinWorld3D(c.id, String(p));
-            const h = findNearestHole830(pw.x, pw.z);
+            const h = findBbHole(pw.x, pw.z);
             if (h) map.set(h.id, `${c.id}:${p}`);
           }
         } else if (c.type === 'RESISTOR') {
           ['1', '2'].forEach((p) => {
             const pw = getPinWorld3D(c.id, p);
-            const h = findNearestHole830(pw.x, pw.z);
+            const h = findBbHole(pw.x, pw.z);
             if (h) map.set(h.id, `${c.id}:${p}`);
           });
         } else if (c.type === 'LED') {
           ['anode', 'cathode'].forEach((p) => {
             const pw = getPinWorld3D(c.id, p);
-            const h = findNearestHole830(pw.x, pw.z);
+            const h = findBbHole(pw.x, pw.z);
             if (h) map.set(h.id, `${c.id}:${p}`);
           });
         } else if (c.type === 'CAPACITOR' || c.type === 'CAPACITOR_ELECTROLYTIC') {
           ['1', '2', '+', '-'].forEach((p) => {
             const pw = getPinWorld3D(c.id, p);
-            const h = findNearestHole830(pw.x, pw.z);
+            const h = findBbHole(pw.x, pw.z);
             if (h) map.set(h.id, `${c.id}:${p}`);
           });
         } else if (c.type === 'LED_RGB' || c.type === 'ACTUATOR_RGB_LED') {
           ['r', 'cc', 'g', 'b'].forEach((p) => {
             const pw = getPinWorld3D(c.id, p);
-            const h = findNearestHole830(pw.x, pw.z);
+            const h = findBbHole(pw.x, pw.z);
             if (h) map.set(h.id, `${c.id}:${p}`);
           });
         } else if (c.type === 'BUZZER_ACTIVE' || c.type === 'ACTUATOR_BUZZER_ACTIVE' || c.type === 'BUZZER') {
           ['+', '-'].forEach((p) => {
             const pw = getPinWorld3D(c.id, p);
-            const h = findNearestHole830(pw.x, pw.z);
+            const h = findBbHole(pw.x, pw.z);
             if (h) map.set(h.id, `${c.id}:${p}`);
           });
         } else if (c.type === 'HC_SR04' || c.type === 'SENSOR_ULTRASONIC') {
           ['VCC', 'TRIG', 'ECHO', 'GND'].forEach((p) => {
             const pw = getPinWorld3D(c.id, p);
-            const h = findNearestHole830(pw.x, pw.z);
+            const h = findBbHole(pw.x, pw.z);
             if (h) map.set(h.id, `${c.id}:${p}`);
           });
         } else if (
@@ -2749,7 +2921,7 @@ export function Studio3DCanvas({
         ) {
           ['STATE', 'RXD', 'TXD', 'GND', 'VCC', 'EN'].forEach((p) => {
             const pw = getPinWorld3D(c.id, p);
-            const h = findNearestHole830(pw.x, pw.z);
+            const h = findBbHole(pw.x, pw.z);
             if (h) map.set(h.id, `${c.id}:${p}`);
           });
         } else {
@@ -2758,20 +2930,194 @@ export function Studio3DCanvas({
           if (dynPins && dynPins.length >= 2) {
             dynPins.forEach((p) => {
               const pw = getPinWorld3D(c.id, p.id);
-              const h = findNearestHole830(pw.x, pw.z);
+              const h = findBbHole(pw.x, pw.z);
               if (h) map.set(h.id, `${c.id}:${p.id}`);
             });
           } else {
-            const nearest = findNearestHole830(c.x3d, c.z3d);
+            const nearest = findBbHole(c.x3d, c.z3d);
             if (nearest) map.set(nearest.id, c.id);
           }
         }
       }
     });
     return map;
-  }, [wires3d, components3d, draggingCompId, getPinWorld3D]);
+  }, [wires3d, components3d, draggingCompId, getPinWorld3D, breadboardCount]);
 
   const occupiedHoleIds = useMemo(() => new Set(occupiedHoleMap.keys()), [occupiedHoleMap]);
+
+  // Strict 3D Electrical Connectivity Gate for Displays (never leak 2D schematic state into unwired 3D parts)
+  const displayConnectivity3D = useMemo(() => {
+    const parent = new Map<string, string>();
+    const find = (x: string): string => {
+      if (!parent.has(x)) parent.set(x, x);
+      const p = parent.get(x)!;
+      if (p !== x) {
+        const r = find(p);
+        parent.set(x, r);
+        return r;
+      }
+      return x;
+    };
+    const union = (a: string, b: string) => {
+      const ra = find(a);
+      const rb = find(b);
+      if (ra !== rb) parent.set(ra, rb);
+    };
+    const normPin = (pinId: string) => {
+      const u = (pinId || '').trim().toUpperCase();
+      if (u === 'GND_1' || u === 'GND_2' || u === 'GND_3' || u === 'GND1' || u === 'GND2' || u === 'GND3' || u === 'GROUND' || u === 'VSS' || u === '-' || u === 'K') return 'GND';
+      if (u === '5V' || u === '+5V' || u === '3V3' || u === '3.3V' || u === 'VDD' || u === 'VIN' || u === '+' || u === 'A') return 'VCC';
+      if (u === 'A4' || u === 'A4 (SDA)' || u === 'SDA0' || u === 'D18' || u === '18' || u === 'D21' || u === 'GPIO21') return 'SDA';
+      if (u === 'A5' || u === 'A5 (SCL)' || u === 'SCL0' || u === 'SCK' || u === 'D19' || u === '19' || u === 'D22' || u === 'GPIO22') return 'SCL';
+      return u;
+    };
+    const epKey = (end: { compId: string; pinId: string }): string => {
+      if (end.compId === 'breadboard' || end.compId.startsWith('breadboard')) {
+        const tg = getHoleTieGroup(end.pinId);
+        return tg ? `bb:${tg}` : `bb:${end.pinId}`;
+      }
+      return `c:${end.compId}:${normPin(end.pinId)}`;
+    };
+
+    for (const w of wires3d) {
+      if (!w?.fromPin?.compId || !w?.toPin?.compId) continue;
+      union(epKey(w.fromPin), epKey(w.toPin));
+    }
+
+    const vccSupplyNets = new Set<string>();
+    const gndSupplyNets = new Set<string>();
+    const mcuSdaNets = new Set<string>();
+    const mcuSclNets = new Set<string>();
+    const isVccPinName = (raw: string) => {
+      const u = raw.trim().toUpperCase();
+      return ['VCC', '5V', '+5V', '3V3', '3.3V', 'VDD', 'VIN', 'IOREF', '+'].includes(u);
+    };
+    const isGndPinName = (raw: string) => {
+      const u = raw.trim().toUpperCase();
+      return ['GND', 'GND_1', 'GND_2', 'GND_3', 'GROUND', 'VSS', '-'].includes(u);
+    };
+    const isSdaPinName = (raw: string) => {
+      const u = raw.trim().toUpperCase();
+      return ['SDA', 'SDA0', 'A4', 'A4 (SDA)', 'D21', 'GPIO21', 'GP0', 'GP4', 'GP20', 'PB7', 'PB9', 'D2'].includes(u);
+    };
+    const isSclPinName = (raw: string) => {
+      const u = raw.trim().toUpperCase();
+      return ['SCL', 'SCL0', 'A5', 'A5 (SCL)', 'D22', 'GPIO22', 'GP1', 'GP5', 'GP21', 'PB6', 'PB8', 'D1'].includes(u);
+    };
+
+    for (const c of components3d) {
+      const t = String((c.parameters as Record<string, unknown> | undefined)?.originalType || c.type || '').toUpperCase();
+      const rotYRad = THREE.MathUtils.degToRad(c.rotY || 0);
+      const safeGroundY = computeComponentGroundElevation(c.type, c.x3d, c.z3d, hasBreadboard, rotYRad, breadboardCount, c);
+      const effectiveY = c.parameters?.manualElevation
+        ? Math.max(c.y3d ?? safeGroundY, safeGroundY)
+        : safeGroundY;
+      const isSeatedBb =
+        hasBreadboard &&
+        effectiveY >= 4.0 &&
+        Math.abs(c.x3d) <= 85 &&
+        Math.abs(c.z3d) <= 30 * Math.max(1, breadboardCount) + 10;
+      const pinItems = getComponentPinLabels(c);
+      for (const pi of pinItems) {
+        union(`c:${c.id}:${normPin(pi.id)}`, `c:${c.id}:${normPin(pi.label)}`);
+      }
+      if (isSeatedBb) {
+        for (const pi of pinItems) {
+          const pw = getPinWorld3D(c.id, pi.id);
+          const h = findNearestHole830(pw.x, pw.z, 4.0, breadboardCount);
+          if (h) {
+            union(`c:${c.id}:${normPin(pi.id)}`, `bb:${h.tieGroup}`);
+            union(`c:${c.id}:${normPin(pi.label)}`, `bb:${h.tieGroup}`);
+          }
+        }
+      }
+      const isMcu =
+        t.includes('ARDUINO') || t.includes('ESP32') || t.includes('NODEMCU') ||
+        t.includes('ESP8266') || t.includes('PICO') || t.includes('STM32') || t.includes('RASPBERRY');
+      const isPoweredBoard = isMcu ? c.parameters?.usbPlugged !== false || c.parameters?.dcJackPlugged === true : false;
+      const isBatteryOrSupply = t.includes('BATTERY') || t.includes('DC_VOLTAGE') || t.includes('SUPPLY');
+      if (isPoweredBoard) {
+        const candidateKeys = new Set<string>();
+        for (const pi of pinItems) {
+          candidateKeys.add(pi.id);
+          candidateKeys.add(pi.label);
+        }
+        // Include dedicated Uno/MCU I2C & power alias keys in case wires target 'SDA'/'SCL'/'5V'/'GND' directly
+        ['VCC', '5V', '3V3', '3.3V', 'GND', 'SDA', 'SCL', 'A4', 'A5'].forEach((k) => candidateKeys.add(k));
+        for (const rawKey of candidateKeys) {
+          const pk = `c:${c.id}:${normPin(rawKey)}`;
+          if (!parent.has(pk)) continue;
+          const root = find(pk);
+          if (isVccPinName(rawKey)) vccSupplyNets.add(root);
+          if (isGndPinName(rawKey)) gndSupplyNets.add(root);
+          if (isSdaPinName(rawKey)) mcuSdaNets.add(root);
+          if (isSclPinName(rawKey)) mcuSclNets.add(root);
+        }
+      } else if (isBatteryOrSupply) {
+        for (const pi of pinItems) {
+          const pk = `c:${c.id}:${normPin(pi.id)}`;
+          if (!parent.has(pk)) continue;
+          const root = find(pk);
+          if (isVccPinName(pi.id) || isVccPinName(pi.label)) vccSupplyNets.add(root);
+          if (isGndPinName(pi.id) || isGndPinName(pi.label)) gndSupplyNets.add(root);
+        }
+      }
+    }
+
+    const result = new Map<string, { powered: boolean; i2cConnected: boolean; isOled: boolean }>();
+    for (const c of components3d) {
+      const t = String((c.parameters as Record<string, unknown> | undefined)?.originalType || c.type || '').toUpperCase();
+      const isOled = t.includes('OLED');
+      if (!isOled && !t.includes('LCD') && !t.includes('DISPLAY')) continue;
+      if (wires3d.length === 0) {
+        result.set(c.id, { powered: false, i2cConnected: false, isOled });
+        continue;
+      }
+      const vccKey = `c:${c.id}:VCC`;
+      const gndKey = `c:${c.id}:GND`;
+      const sdaKey = `c:${c.id}:SDA`;
+      const sclKey = `c:${c.id}:SCL`;
+      const vccRoot = parent.has(vccKey) ? find(vccKey) : null;
+      const gndRoot = parent.has(gndKey) ? find(gndKey) : null;
+      const sdaRoot = parent.has(sdaKey) ? find(sdaKey) : null;
+      const sclRoot = parent.has(sclKey) ? find(sclKey) : null;
+      const powered = Boolean(
+        vccRoot &&
+        gndRoot &&
+        vccRoot !== gndRoot &&
+        vccSupplyNets.has(vccRoot) &&
+        gndSupplyNets.has(gndRoot)
+      );
+      const i2cConnected = Boolean(
+        powered &&
+        sdaRoot &&
+        sclRoot &&
+        sdaRoot !== sclRoot &&
+        sdaRoot !== vccRoot &&
+        sdaRoot !== gndRoot &&
+        sclRoot !== vccRoot &&
+        sclRoot !== gndRoot &&
+        mcuSdaNets.has(sdaRoot) &&
+        mcuSclNets.has(sclRoot)
+      );
+      result.set(c.id, { powered, i2cConnected, isOled });
+    }
+    return result;
+  }, [wires3d, components3d, hasBreadboard, breadboardCount, getPinWorld3D]);
+
+  const gateDisplaySimState = useCallback(
+    <T extends { oledFrame?: number[]; oledRevision?: number }>(comp: Component3D, rawSimState?: T): T | undefined => {
+      const conn = displayConnectivity3D.get(comp.id);
+      if (!conn) return rawSimState;
+      if (!conn.powered) return undefined;
+      if (conn.isOled && !conn.i2cConnected) return undefined;
+      if (!conn.i2cConnected && rawSimState) {
+        return { ...rawSimState, oledFrame: undefined, oledRevision: 0 };
+      }
+      return rawSimState;
+    },
+    [displayConnectivity3D]
+  );
 
   // Terminal Pin Click Handler (Respects tool mode & wire endpoint editing)
   const handlePinClick = (compId: string, pinId: string, worldPos: THREE.Vector3) => {
@@ -3279,6 +3625,7 @@ export function Studio3DCanvas({
           hasBreadboard={hasBreadboard}
           breadboardCount={breadboardCount}
           touchPointerNdcRef={touchPointerNdcRef}
+          latestDraggedCompRef={latestDraggedCompRef}
           onUpdateComponent3D={onUpdateComponent3D}
         />
 
@@ -3304,7 +3651,10 @@ export function Studio3DCanvas({
           // Pick-and-Place dynamic elevation clearance: lifts 3.5mm while dragging, seats flush on release with strict anti-sink safety floor
           const rotYRad = THREE.MathUtils.degToRad(comp.rotY || 0);
           const safeGroundY = computeComponentGroundElevation(comp.type, comp.x3d, comp.z3d, hasBreadboard, rotYRad, breadboardCount, comp);
-          const effectiveY = comp.templateId ? safeGroundY : Math.max(comp.y3d ?? safeGroundY, safeGroundY);
+          const effectiveY =
+            comp.templateId || !comp.parameters?.manualElevation
+              ? safeGroundY
+              : Math.max(comp.y3d ?? safeGroundY, safeGroundY);
           const pos: [number, number, number] = [comp.x3d, isDraggingThis ? effectiveY + 3.5 : effectiveY, comp.z3d];
           const rot: [number, number, number] = [
             THREE.MathUtils.degToRad(comp.rotX || 0),
@@ -3393,7 +3743,10 @@ export function Studio3DCanvas({
                   label={comp.label}
                   isSelected={isSelected}
                   isSimulating={isSimulating}
-                  simState={simState}
+                  simState={gateDisplaySimState(comp, simState)}
+                  gpioStates={gpioStates}
+                  txActive={txActive}
+                  rxActive={rxActive}
                   renderContext="studio"
                   parameters={{
                     ...(comp.parameters || {}),
@@ -3430,7 +3783,11 @@ export function Studio3DCanvas({
                   isUsbPlugged={comp.parameters?.usbPlugged !== false}
                   isDcJackPlugged={comp.parameters?.dcJackPlugged === true}
                   onToggleUsb={() => toggleUsb(comp.id)}
-                  isPowered={!isBurned && (comp.parameters?.usbPlugged !== false || comp.parameters?.dcJackPlugged === true)}
+                  isPowered={!isBurned && (comp.parameters?.usbPlugged !== false || comp.parameters?.dcJackPlugged === true || Boolean(isSimulating && simState?.on))}
+                  isSimulating={isSimulating}
+                  gpioStates={gpioStates}
+                  txActive={txActive}
+                  rxActive={rxActive}
                   hoveredPin={hoveredPinInfo?.compId === comp.id ? hoveredPinInfo.pinName : null}
                   onHoverPin={(pinName) =>
                     setHoveredPinInfo(pinName ? { compId: comp.id, pinName } : null)
@@ -3461,7 +3818,12 @@ export function Studio3DCanvas({
                   isUsbPlugged={comp.parameters?.usbPlugged !== false}
                   isDcJackPlugged={comp.parameters?.dcJackPlugged === true}
                   onToggleUsb={() => toggleUsb(comp.id)}
-                  isPowered={!isBurned && (comp.parameters?.usbPlugged !== false || comp.parameters?.dcJackPlugged === true)}
+                  isPowered={!isBurned && (comp.parameters?.usbPlugged !== false || comp.parameters?.dcJackPlugged === true || Boolean(isSimulating && simState?.on))}
+                  isExternallyPowered={Boolean(isSimulating && simState?.on)}
+                  isSimulating={isSimulating}
+                  gpioStates={gpioStates}
+                  txActive={txActive}
+                  rxActive={rxActive}
                   hoveredPin={hoveredPinInfo?.compId === comp.id ? hoveredPinInfo.pinName : null}
                   onHoverPin={(pinName) =>
                     setHoveredPinInfo(pinName ? { compId: comp.id, pinName } : null)
@@ -3890,7 +4252,11 @@ export function Studio3DCanvas({
                   isSelected={isSelected}
                   isUsbPlugged={comp.parameters?.usbPlugged !== false}
                   onToggleUsb={() => toggleUsb(comp.id)}
-                  isPowered={!isBurned && comp.parameters?.usbPlugged !== false}
+                  isPowered={!isBurned && (comp.parameters?.usbPlugged !== false || Boolean(isSimulating && simState?.on))}
+                  isSimulating={isSimulating}
+                  gpioStates={gpioStates}
+                  txActive={txActive}
+                  rxActive={rxActive}
                   hoveredPin={hoveredPinInfo?.compId === comp.id ? hoveredPinInfo.pinName : null}
                   onHoverPin={(pinName) =>
                     setHoveredPinInfo(pinName ? { compId: comp.id, pinName } : null)
@@ -3920,7 +4286,11 @@ export function Studio3DCanvas({
                   isSelected={isSelected}
                   isUsbPlugged={comp.parameters?.usbPlugged !== false}
                   onToggleUsb={() => toggleUsb(comp.id)}
-                  isPowered={!isBurned && comp.parameters?.usbPlugged !== false}
+                  isPowered={!isBurned && (comp.parameters?.usbPlugged !== false || Boolean(isSimulating && simState?.on))}
+                  isSimulating={isSimulating}
+                  gpioStates={gpioStates}
+                  txActive={txActive}
+                  rxActive={rxActive}
                   hoveredPin={hoveredPinInfo?.compId === comp.id ? hoveredPinInfo.pinName : null}
                   onHoverPin={(pinName) =>
                     setHoveredPinInfo(pinName ? { compId: comp.id, pinName } : null)
@@ -3950,7 +4320,11 @@ export function Studio3DCanvas({
                   isSelected={isSelected}
                   isUsbPlugged={comp.parameters?.usbPlugged !== false}
                   onToggleUsb={() => toggleUsb(comp.id)}
-                  isPowered={!isBurned && comp.parameters?.usbPlugged !== false}
+                  isPowered={!isBurned && (comp.parameters?.usbPlugged !== false || Boolean(isSimulating && simState?.on))}
+                  isSimulating={isSimulating}
+                  gpioStates={gpioStates}
+                  txActive={txActive}
+                  rxActive={rxActive}
                   hoveredPin={hoveredPinInfo?.compId === comp.id ? hoveredPinInfo.pinName : null}
                   onHoverPin={(pinName) =>
                     setHoveredPinInfo(pinName ? { compId: comp.id, pinName } : null)
@@ -3980,7 +4354,11 @@ export function Studio3DCanvas({
                   isSelected={isSelected}
                   isUsbPlugged={comp.parameters?.usbPlugged !== false}
                   onToggleUsb={() => toggleUsb(comp.id)}
-                  isPowered={!isBurned && comp.parameters?.usbPlugged !== false}
+                  isPowered={!isBurned && (comp.parameters?.usbPlugged !== false || Boolean(isSimulating && simState?.on))}
+                  isSimulating={isSimulating}
+                  gpioStates={gpioStates}
+                  txActive={txActive}
+                  rxActive={rxActive}
                   hoveredPin={hoveredPinInfo?.compId === comp.id ? hoveredPinInfo.pinName : null}
                   onHoverPin={(pinName) =>
                     setHoveredPinInfo(pinName ? { compId: comp.id, pinName } : null)
@@ -4010,7 +4388,11 @@ export function Studio3DCanvas({
                   isSelected={isSelected}
                   isUsbPlugged={comp.parameters?.usbPlugged !== false}
                   onToggleUsb={() => toggleUsb(comp.id)}
-                  isPowered={!isBurned && comp.parameters?.usbPlugged !== false}
+                  isPowered={!isBurned && (comp.parameters?.usbPlugged !== false || Boolean(isSimulating && simState?.on))}
+                  isSimulating={isSimulating}
+                  gpioStates={gpioStates}
+                  txActive={txActive}
+                  rxActive={rxActive}
                   hoveredPin={hoveredPinInfo?.compId === comp.id ? hoveredPinInfo.pinName : null}
                   onHoverPin={(pinName) =>
                     setHoveredPinInfo(pinName ? { compId: comp.id, pinName } : null)
@@ -4040,7 +4422,11 @@ export function Studio3DCanvas({
                   isSelected={isSelected}
                   isUsbPlugged={comp.parameters?.usbPlugged !== false}
                   onToggleUsb={() => toggleUsb(comp.id)}
-                  isPowered={!isBurned && comp.parameters?.usbPlugged !== false}
+                  isPowered={!isBurned && (comp.parameters?.usbPlugged !== false || Boolean(isSimulating && simState?.on))}
+                  isSimulating={isSimulating}
+                  gpioStates={gpioStates}
+                  txActive={txActive}
+                  rxActive={rxActive}
                   hoveredPin={hoveredPinInfo?.compId === comp.id ? hoveredPinInfo.pinName : null}
                   onHoverPin={(pinName) =>
                     setHoveredPinInfo(pinName ? { compId: comp.id, pinName } : null)
@@ -4066,7 +4452,11 @@ export function Studio3DCanvas({
                   position={pos}
                   rotation={rot}
                   isSelected={isSelected}
-                  angle={Number(comp.parameters?.currentAngle ?? 90)}
+                  angle={
+                    isSimulating && (simState as { servoAngle?: number } | undefined)?.servoAngle !== undefined
+                      ? Number((simState as { servoAngle?: number }).servoAngle)
+                      : Number(comp.parameters?.currentAngle ?? comp.parameters?.angleDeg ?? 90)
+                  }
                   hoveredPin={hoveredPinInfo?.compId === comp.id ? hoveredPinInfo.pinName : null}
                   onHoverPin={(pinName) =>
                     setHoveredPinInfo(pinName ? { compId: comp.id, pinName } : null)
@@ -4077,14 +4467,20 @@ export function Studio3DCanvas({
             );
           }
 
-          if (effRenderTypeU === 'LCD_1602' || effRenderTypeU === 'DISPLAY_LCD1602') {
-            const isBurned = Boolean(simState?.status === 'BURNED' || simState?.burned);
+          if (
+            (effRenderTypeU === 'LCD_1602' || effRenderTypeU === 'DISPLAY_LCD1602') &&
+            !String(comp.footprint || '').toUpperCase().includes('OLED') &&
+            String(comp.parameters?.model3d || '').toLowerCase() !== 'display_oled' &&
+            (comp.pins?.length ?? 0) !== 4
+          ) {
+            const gatedLcdSim = gateDisplaySimState(comp, simState);
+            const isBurned = Boolean(gatedLcdSim?.status === 'BURNED' || gatedLcdSim?.burned);
             const isLcdPowered = Boolean(
               isSimulating &&
                 !isBurned &&
-                (simState?.on ||
-                  (simState?.current !== undefined && Math.abs(simState.current) > 0.0005) ||
-                  (simState?.voltage !== undefined && Math.abs(simState.voltage) > 2.0))
+                (gatedLcdSim?.on ||
+                  (gatedLcdSim?.current !== undefined && Math.abs(gatedLcdSim.current) > 0.0005) ||
+                  (gatedLcdSim?.voltage !== undefined && Math.abs(gatedLcdSim.voltage) > 2.0))
             );
             return (
               <group
@@ -4101,7 +4497,17 @@ export function Studio3DCanvas({
                   rotation={rot}
                   isSelected={isSelected}
                   isPowered={isLcdPowered}
-                  displayText={String(comp.parameters?.text || 'EI HOUSE LAB 16x2\nSYSTEM READY OK')}
+                  displayText={
+                    isSimulating &&
+                    isLcdPowered &&
+                    (gatedLcdSim as { lcdLines?: [string, string] } | undefined)?.lcdLines &&
+                    ((gatedLcdSim as { lcdLines?: [string, string] }).lcdLines![0] ||
+                      (gatedLcdSim as { lcdLines?: [string, string] }).lcdLines![1])
+                      ? `${(gatedLcdSim as { lcdLines: [string, string] }).lcdLines[0]}\n${(gatedLcdSim as { lcdLines: [string, string] }).lcdLines[1]}`
+                      : isLcdPowered
+                      ? String(comp.parameters?.text || 'EI HOUSE LAB 16x2\nSYSTEM READY OK')
+                      : ''
+                  }
                   hoveredPin={hoveredPinInfo?.compId === comp.id ? hoveredPinInfo.pinName : null}
                   onHoverPin={(pinName) =>
                     setHoveredPinInfo(pinName ? { compId: comp.id, pinName } : null)
@@ -4332,7 +4738,12 @@ export function Studio3DCanvas({
               });
             }
 
-            const frequency = Number(comp.parameters?.frequencyHz || comp.parameters?.frequency || 2300);
+            const frequency = Number(
+              (simState as { toneHz?: number } | undefined)?.toneHz ||
+                comp.parameters?.frequencyHz ||
+                comp.parameters?.frequency ||
+                2300
+            );
             return (
               <group
                 key={comp.id}
@@ -4475,7 +4886,10 @@ export function Studio3DCanvas({
                 label={comp.label}
                 isSelected={isSelected}
                 isSimulating={isSimulating}
-                simState={simState}
+                simState={gateDisplaySimState(comp, simState)}
+                gpioStates={gpioStates}
+                txActive={txActive}
+                rxActive={rxActive}
                 renderContext="studio"
                 parameters={{
                   ...(comp.parameters || {}),
@@ -4603,13 +5017,34 @@ export function Studio3DCanvas({
             if (!comp || !hasBreadboard || Math.abs(comp.x3d) > 85 || Math.abs(comp.z3d) > 30 * Math.max(1, breadboardCount)) {
               return rawPos;
             }
-            const fp = getComponentFootprint(comp.type);
-            const insideBody = Math.abs(rawPos.z - comp.z3d) <= fp.halfD + 0.5 && Math.abs(rawPos.x - comp.x3d) <= fp.halfW + 0.5;
-            if (!insideBody) return rawPos;
-            const hole = findNearestHole830(rawPos.x, rawPos.z, 4.0, breadboardCount);
-            if (!hole) return rawPos;
+            const effAnchorType = String((comp.parameters as Record<string, unknown> | undefined)?.originalType || comp.type);
+            if (!isBreadboardMountableComponent({ ...comp, type: effAnchorType })) {
+              return rawPos;
+            }
+            const resolvedAssign = getBreadboardPinAssignment(comp, end.pinId, breadboardCount);
+            const basePinHole = resolvedAssign
+              ? HOLE_BY_ID.get(resolvedAssign.holeId.replace(/^bb[23]_/, 'bb_')) || null
+              : null;
+            if (!resolvedAssign || !basePinHole) return rawPos;
+            const hole = { ...basePinHole, id: resolvedAssign.holeId };
+            const fp = getComponentFootprint(effAnchorType);
+            const insideBody = Math.abs(rawPos.z - comp.z3d) <= fp.halfD + 2.0 && Math.abs(rawPos.x - comp.x3d) <= fp.halfW + 2.0;
+            const isSeatedBreadboardPin = comp.y3d >= 4.0 && Math.abs(rawPos.y - BREADBOARD_TOP_Y) <= 5.5;
+            if (!insideBody && !isSeatedBreadboardPin && !resolvedAssign) return rawPos;
             const tgHoles = HOLES_BY_TIE_GROUP.get(hole.tieGroup) || [];
-            const ordered = hole.section === 'terminal_bottom' ? [...tgHoles].reverse() : tgHoles;
+            const isFrontHeaderNegZ =
+              effAnchorType.toUpperCase().includes('OLED') ||
+              effAnchorType.toUpperCase().includes('SSD1306') ||
+              effAnchorType.toUpperCase().includes('MPU6050') ||
+              effAnchorType.toUpperCase().includes('GY521') ||
+              effAnchorType.toUpperCase().includes('TFT');
+            const isTopMirroredFront = isFrontHeaderNegZ && Math.cos(((comp.rotY || 0) * Math.PI) / 180) < -0.5;
+            const ordered =
+              hole.section === 'terminal_bottom'
+                ? (isTopMirroredFront ? tgHoles : [...tgHoles].reverse())
+                : isFrontHeaderNegZ && !isTopMirroredFront
+                ? [...tgHoles].reverse()
+                : tgHoles;
             for (const cand of ordered) {
               const candFullId = hole.id.startsWith('bb3_') ? `bb3_${cand.id.slice(3)}` : hole.id.startsWith('bb2_') ? `bb2_${cand.id.slice(3)}` : cand.id;
               const occ = occupiedHoleMap.get(candFullId);
@@ -4622,7 +5057,20 @@ export function Studio3DCanvas({
                 }
               }
             }
-            return rawPos;
+            // Fallback: never let a breadboard-seated wire endpoint float on top of an IC/module body
+            for (const cand of ordered) {
+              const candFullId = hole.id.startsWith('bb3_') ? `bb3_${cand.id.slice(3)}` : hole.id.startsWith('bb2_') ? `bb2_${cand.id.slice(3)}` : cand.id;
+              const occ = occupiedHoleMap.get(candFullId);
+              if (!occ?.startsWith('wire:')) {
+                const candHole = HOLE_BY_ID.get(cand.id);
+                if (candHole) {
+                  claimedVisualHoles.add(candFullId);
+                  const offZ = hole.id.startsWith('bb3_') ? -120.0 : hole.id.startsWith('bb2_') ? -60.0 : 0.0;
+                  return new THREE.Vector3(candHole.x, BREADBOARD_TOP_Y, candHole.z + offZ);
+                }
+              }
+            }
+            return new THREE.Vector3(hole.x, BREADBOARD_TOP_Y, hole.z);
           };
 
           for (const w of wires3d) {
@@ -5340,30 +5788,93 @@ export function Studio3DCanvas({
                         item.type.includes('NODEMCU') ||
                         item.type.includes('BLUEPILL') ||
                         item.type.includes('STM32');
-                      const seedX = (countOfType % 5) * 10.16 - 20.32 + offsetX;
-                      const seedZ = isDipOrMcuRavine ? 0 : -6.35;
-                      const probeComp: Component3D = {
-                        id: 'probe',
-                        type: item.type,
-                        templateId: item.templateId,
-                        footprint: item.footprint,
-                        pins: item.pins,
-                        label: shortName,
-                        value: item.defaultValue || '',
-                        x3d: seedX,
-                        y3d: 8.5,
-                        z3d: seedZ,
-                        rotY: 0,
-                        parameters: {
-                          ...(item.defaultParams || {}),
-                          originalType: item.type,
-                          mountingType: item.mountingType || 'THT',
-                          packageType: item.packageType || 'THT',
-                        },
-                      };
-                      const snapped = snapComponentToSurface(probeComp, hasBreadboard, breadboardCount);
-                      defPos = [snapped.x3d, snapped.y3d, snapped.z3d];
-                      defRotY = snapped.rotY || 0;
+                      const isFrontHeaderNegZ =
+                        ut.includes('OLED') ||
+                        ut.includes('SSD1306') ||
+                        ut.includes('MPU6050') ||
+                        ut.includes('GY521') ||
+                        ut.includes('TFT');
+                      const candidateCols = [8, 14, 20, 26, 32, 38, 44, 50, 56, ...Array.from({ length: 55 }, (_, i) => i + 4)];
+                      const candidateRows = isDipOrMcuRavine
+                        ? [0]
+                        : isFrontHeaderNegZ
+                        ? [8.89, 6.35, -8.89, -6.35]
+                        : [-6.35, 8.89, -8.89, 6.35];
+                      let bestSnapped: Component3D | null = null;
+                      for (let b = 0; b < breadboardCount && !bestSnapped; b++) {
+                        const bZ = -b * 60.0;
+                        for (const rz of candidateRows) {
+                          for (const col of candidateCols) {
+                            const candX = START_X + (col - 1) * PITCH_X;
+                            const probeComp: Component3D = {
+                              id: 'probe',
+                              type: item.type,
+                              templateId: item.templateId,
+                              footprint: item.footprint,
+                              pins: item.pins,
+                              label: shortName,
+                              value: item.defaultValue || '',
+                              x3d: candX,
+                              y3d: 8.5,
+                              z3d: bZ + rz,
+                              rotY: 0,
+                              parameters: {
+                                ...(item.defaultParams || {}),
+                                originalType: item.type,
+                                mountingType: item.mountingType || 'THT',
+                                packageType: item.packageType || 'THT',
+                              },
+                            };
+                            const snapped = snapComponentToSurface(probeComp, hasBreadboard, breadboardCount, true);
+                            const rotRad = ((snapped.rotY || 0) * Math.PI) / 180;
+                            if (!areAllPinsInBreadboardHoles(snapped.type, snapped.x3d, snapped.z3d, rotRad, breadboardCount, snapped)) {
+                              continue;
+                            }
+                            const pinOffs = getComponentPinOffsets(snapped.type, snapped);
+                            const cos = Math.cos(rotRad);
+                            const sin = Math.sin(rotRad);
+                            const hasCollision = pinOffs.some((po) => {
+                              const wx = snapped.x3d + (po.x * cos + po.z * sin);
+                              const wz = snapped.z3d + (-po.x * sin + po.z * cos);
+                              const hole = findNearestHole830(wx, wz, 2.0, breadboardCount);
+                              return Boolean(hole && occupiedHoleIds.has(hole.id));
+                            });
+                            if (!hasCollision) {
+                              bestSnapped = snapped;
+                              break;
+                            }
+                          }
+                          if (bestSnapped) break;
+                        }
+                      }
+                      const fallbackSnapped =
+                        bestSnapped ||
+                        snapComponentToSurface(
+                          {
+                            id: 'probe',
+                            type: item.type,
+                            templateId: item.templateId,
+                            footprint: item.footprint,
+                            pins: item.pins,
+                            label: shortName,
+                            value: item.defaultValue || '',
+                            x3d: -20.32,
+                            y3d: 8.5,
+                            z3d: isDipOrMcuRavine ? 0 : isFrontHeaderNegZ ? 8.89 : -6.35,
+                            rotY: 0,
+                            parameters: {
+                              ...(item.defaultParams || {}),
+                              originalType: item.type,
+                              mountingType: item.mountingType || 'THT',
+                              packageType: item.packageType || 'THT',
+                            },
+                          },
+                          hasBreadboard,
+                          breadboardCount,
+                          true
+                        );
+                      defPos = [fallbackSnapped.x3d, fallbackSnapped.y3d, fallbackSnapped.z3d];
+                      defRotY = fallbackSnapped.rotY || 0;
                     }
 
                     const newComp: Component3D = {
@@ -5600,9 +6111,10 @@ export function Studio3DCanvas({
               <button
                 type="button"
                 onClick={() => {
-                  const updated = rotateComponent45(selectedComp, 'yaw', 1);
+                  onDragStart3D?.();
+                  const updated = applyYawRotation(selectedComp, 45);
                   onUpdateComponent3D(updated);
-                  toast.info(`Rotated ${selectedComp.label} Yaw to ${updated.rotY}° [R]`);
+                  toast.info(`Rotated ${selectedComp.label} Yaw to ${updated.rotY ?? 0}° [R]`);
                 }}
                 className="w-7 h-7 flex items-center justify-center rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 transition-colors cursor-pointer text-[10px] font-bold"
                 title="Rotate +45° Yaw [R]"
@@ -5826,9 +6338,10 @@ export function Studio3DCanvas({
                     <button
                       type="button"
                       onClick={() => {
-                        const updated = rotateComponent45(selectedComp, 'yaw', -1);
+                        onDragStart3D?.();
+                        const updated = applyYawRotation(selectedComp, -45);
                         onUpdateComponent3D(updated);
-                        toast.info(`Rotated Yaw to ${updated.rotY}° [Shift+R]`);
+                        toast.info(`Rotated Yaw to ${updated.rotY ?? 0}° [Shift+R]`);
                       }}
                       className="w-7 h-7 flex items-center justify-center hover:bg-slate-800 text-cyan-300 font-medium text-[10px] rounded cursor-pointer transition-colors"
                       title="Rotate -45° Yaw counter-clockwise around Y [Shift+R]"
@@ -5838,9 +6351,10 @@ export function Studio3DCanvas({
                     <button
                       type="button"
                       onClick={() => {
-                        const updated = rotateComponent45(selectedComp, 'yaw', 1);
+                        onDragStart3D?.();
+                        const updated = applyYawRotation(selectedComp, 45);
                         onUpdateComponent3D(updated);
-                        toast.info(`Rotated Yaw to ${updated.rotY}° [R]`);
+                        toast.info(`Rotated Yaw to ${updated.rotY ?? 0}° [R]`);
                       }}
                       className="w-7 h-7 flex items-center justify-center hover:bg-slate-800 text-cyan-300 font-medium text-[10px] rounded cursor-pointer transition-colors"
                       title="Rotate +45° Yaw clockwise around Y [R] (Two clicks = 90°)"
@@ -6292,10 +6806,8 @@ export function Studio3DCanvas({
                 <button
                   onClick={() => {
                     onDragStart3D?.();
-                    const updated = rotateComponent45(targetComp, 'yaw', 1);
-                    const rotYRad = ((updated.rotY || 0) * Math.PI) / 180;
-                    const seatedY = computeComponentGroundElevation(updated.type, updated.x3d, updated.z3d, hasBreadboard, rotYRad, breadboardCount, updated);
-                    onUpdateComponent3D({ ...updated, y3d: seatedY });
+                    const updated = applyYawRotation(targetComp, 45);
+                    onUpdateComponent3D(updated);
                     setContextMenu3D(null);
                   }}
                   className="w-full text-left px-2 py-1 hover:bg-slate-800 rounded flex items-center gap-1.5 cursor-pointer"

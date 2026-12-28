@@ -23,6 +23,7 @@ export class FirmwareCompiler {
 
     let braceCount = 0;
     let parenCount = 0;
+    let inBlockComment = false;
 
     for (let i = 0; i < lines.length; i++) {
       const lineNum = i + 1;
@@ -30,13 +31,49 @@ export class FirmwareCompiler {
       const trimmed = rawLine.trim();
 
       // Skip comments and preprocessor lines
-      if (trimmed.startsWith('//') || trimmed.startsWith('/*') || trimmed.startsWith('*') || trimmed.startsWith('#')) {
+      if (trimmed.startsWith('//') || trimmed.startsWith('#')) {
         continue;
       }
 
-      // Check bracket nesting
+      // Check bracket nesting while ignoring comments and string/char literals
+      let inString: string | null = null;
+      let inLineComment = false;
       for (let c = 0; c < rawLine.length; c++) {
         const char = rawLine[c];
+        const next = rawLine[c + 1];
+
+        if (inBlockComment) {
+          if (char === '*' && next === '/') {
+            inBlockComment = false;
+            c++;
+          }
+          continue;
+        }
+        if (inLineComment) break;
+
+        if (inString) {
+          if (char === '\\') {
+            c++;
+          } else if (char === inString) {
+            inString = null;
+          }
+          continue;
+        }
+
+        if (char === '/' && next === '/') {
+          inLineComment = true;
+          break;
+        }
+        if (char === '/' && next === '*') {
+          inBlockComment = true;
+          c++;
+          continue;
+        }
+        if (char === '"' || char === "'") {
+          inString = char;
+          continue;
+        }
+
         if (char === '{') braceCount++;
         else if (char === '}') braceCount--;
         else if (char === '(') parenCount++;
@@ -65,28 +102,33 @@ export class FirmwareCompiler {
         }
       }
 
+      if (inBlockComment || trimmed.startsWith('/*') || trimmed.startsWith('*')) {
+        continue;
+      }
+
       // Semicolon check on imperative statements
+      const cleanTrimmed = trimmed.replace(/\/\/.*$/, '').trim();
       if (
-        trimmed.length > 0 &&
-        !trimmed.endsWith('{') &&
-        !trimmed.endsWith('}') &&
-        !trimmed.endsWith(';') &&
-        !trimmed.endsWith(':') &&
-        !trimmed.endsWith(',') &&
-        !trimmed.startsWith('for') &&
-        !trimmed.startsWith('while') &&
-        !trimmed.startsWith('if') &&
-        !trimmed.startsWith('else') &&
-        !trimmed.endsWith('\\')
+        cleanTrimmed.length > 0 &&
+        !cleanTrimmed.endsWith('{') &&
+        !cleanTrimmed.endsWith('}') &&
+        !cleanTrimmed.endsWith(';') &&
+        !cleanTrimmed.endsWith(':') &&
+        !cleanTrimmed.endsWith(',') &&
+        !cleanTrimmed.startsWith('for') &&
+        !cleanTrimmed.startsWith('while') &&
+        !cleanTrimmed.startsWith('if') &&
+        !cleanTrimmed.startsWith('else') &&
+        !cleanTrimmed.endsWith('\\')
       ) {
         // If it looks like a function call or assignment without semicolon
-        if (trimmed.includes('(') || trimmed.includes('=')) {
+        if (cleanTrimmed.includes('(') || cleanTrimmed.includes('=')) {
           diagnostics.push({
             file: fileName,
             line: lineNum,
             column: rawLine.length,
             severity: 'error',
-            message: `Expected ';' before end of line: '${trimmed}'`,
+            message: `Expected ';' before end of line: '${cleanTrimmed}'`,
           });
         }
       }

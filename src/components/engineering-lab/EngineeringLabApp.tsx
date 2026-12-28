@@ -13,19 +13,35 @@ import {
 } from '@/modules/engineering-lab/types';
 import { TEMPLATE_555_ASTABLE } from '@/modules/engineering-lab/templates/starter-templates';
 import { CircuitSolver, SolverStepResult } from '@/modules/engineering-lab/circuit-engine/circuit-solver';
-import { VirtualMcuRuntime, GpioState } from '@/modules/engineering-lab/embedded-engine/virtual-mcu-runtime';
+import { VirtualMcuRuntime, GpioState, VirtualSpiDevice } from '@/modules/engineering-lab/embedded-engine/virtual-mcu-runtime';
+import { TARGET_BOARDS } from '@/modules/engineering-lab/embedded-engine/board-definitions';
+import { FirmwareCompiler } from '@/modules/engineering-lab/embedded-engine/firmware-compiler';
+import { sharedRfAirLink, syncLiveRfAndSpiPeripherals } from '@/modules/engineering-lab/embedded-engine/rf-air-link';
+import { unlockBuzzerAudio, syncBuzzerAudio, stopAllBuzzerAudio } from '@/modules/engineering-lab/audio/buzzer-audio';
 import { PcbGenerator, isVirtualSchematicSymbol } from '@/modules/engineering-lab/pcb-engine/pcb-generator';
 import { autoAnnotateComponents } from '@/modules/engineering-lab/circuit-engine/schematic-erc';
 
 import { LabHeader, ExportFormat } from './Header/LabHeader';
 import { SchematicCanvas } from './Canvas/SchematicCanvas';
-import { ComponentBrowser } from './Panels/ComponentBrowser';
-import { PropertiesInspector } from './Panels/PropertiesInspector';
 import { LabStatusBar } from './StatusBar/LabStatusBar';
 import { MobileLabControlDock } from './Shared/MobileLabControlDock';
 import { toast } from 'sonner';
-import { RefreshCw, Crosshair } from 'lucide-react';
-import { QuickProbeOverlay } from './Panels/VirtualInstruments/QuickProbeOverlay';
+import { RefreshCw, Crosshair, Send, Radio, X } from 'lucide-react';
+
+const ComponentBrowser = dynamic(
+  () => import('./Panels/ComponentBrowser').then((m) => m.ComponentBrowser),
+  { ssr: false }
+);
+
+const PropertiesInspector = dynamic(
+  () => import('./Panels/PropertiesInspector').then((m) => m.PropertiesInspector),
+  { ssr: false }
+);
+
+const QuickProbeOverlay = dynamic(
+  () => import('./Panels/VirtualInstruments/QuickProbeOverlay').then((m) => m.QuickProbeOverlay),
+  { ssr: false }
+);
 import {
   parseEihouseProject,
 } from '@/modules/engineering-lab/utils/export-helpers';
@@ -192,6 +208,8 @@ export function EngineeringLabApp() {
   useEffect(() => {
     projectRef.current = project;
   }, [project]);
+  const activeModeRef = useRef<WorkspaceMode>(activeMode);
+  activeModeRef.current = activeMode;
 
   // Per-User Account Switch Detection & Memory Cleanup (Strict Multi-User Isolation)
   useEffect(() => {
@@ -238,6 +256,56 @@ export function EngineeringLabApp() {
     const normalizedMode: WorkspaceMode =
       newMode === 'studio3d' ? 'virtual3d' :
       newMode === 'mcu' ? 'firmware' : newMode;
+
+    // When returning from MCU IDE to live Schematic / 3D Studio with simulation already active,
+    // auto-compile & run user-edited firmware so valid sketches immediately produce output.
+    const curProj = projectRef.current;
+    const hasMcuInCircuit = curProj.components.some(
+      (c) =>
+        c.type.startsWith('ARDUINO_') ||
+        c.type.startsWith('ESP32') ||
+        c.type.startsWith('STM32') ||
+        c.type.startsWith('RASPBERRY_PI') ||
+        c.type === 'ESP8266_NODEMCU' ||
+        c.type === 'MCU_ARDUINO_UNO' ||
+        c.type.includes('MCU')
+    );
+    if (
+      activeModeRef.current === 'firmware' &&
+      normalizedMode !== 'firmware' &&
+      isSimulatingRef.current &&
+      !isFaultLockedRef.current &&
+      hasMcuInCircuit &&
+      !curProj.firmware.isRunning &&
+      hasEditedFirmwareRef.current
+    ) {
+      const strippedCode = (curProj.firmware.code || '')
+        .replace(/\/\*[\s\S]*?\*\//g, '')
+        .replace(/\/\/[^\n]*/g, '')
+        .replace(/void\s+(?:setup|loop)\s*\(\s*\)\s*\{\s*\}/g, '')
+        .trim();
+      if (strippedCode.length > 0) {
+        const boardSpec = TARGET_BOARDS.find((b) => b.id === curProj.firmware.boardId) || TARGET_BOARDS[0];
+        const files =
+          curProj.firmware.projectFiles && curProj.firmware.projectFiles.length > 0
+            ? curProj.firmware.projectFiles
+            : [{ name: 'sketch.ino', content: curProj.firmware.code || '' }];
+        const compileRes = FirmwareCompiler.compile(boardSpec, files);
+        if (compileRes.success) {
+          hasEditedFirmwareRef.current = false;
+          mcuRef.current.resetGpio();
+          setProject((prev) => ({
+            ...prev,
+            firmware: {
+              ...prev.firmware,
+              compiledOutput: compileRes.output || prev.firmware.compiledOutput,
+              isRunning: true,
+            },
+          }));
+        }
+      }
+    }
+
     setActiveMode(normalizedMode);
 
     if (newMode === 'pcb2d' || newMode === 'pcb3d') {
@@ -307,6 +375,8 @@ export function EngineeringLabApp() {
   // Selection
   const [selectedCompId, setSelectedCompId] = useState<string | null>(null);
   const [selectedWireId, setSelectedWireId] = useState<string | null>(null);
+  const selectedWireIdRef = useRef<string | null>(selectedWireId);
+  selectedWireIdRef.current = selectedWireId;
 
   // SECTION 11: WORKSPACE PERSISTENCE & LAYOUT PREFERENCES
   const [isBrowserOpen, setIsBrowserOpen] = useState(true);
@@ -322,6 +392,9 @@ export function EngineeringLabApp() {
   // Load layout preferences, sync active tab, and restore saved project from localStorage on mount
   useEffect(() => {
     try {
+      if (typeof localStorage !== 'undefined' && localStorage.getItem('ei_house_virtual3d_project') !== null) {
+        localStorage.removeItem('ei_house_virtual3d_project');
+      }
       const saved = localStorage.getItem('ei_lab_workspace_layout_prefs');
       if (saved) {
         const parsed = JSON.parse(saved);
@@ -446,12 +519,17 @@ export function EngineeringLabApp() {
   };
 
   // Simulation State
+  const rfSpiAdaptersRef = useRef<Map<string, VirtualSpiDevice>>(new Map());
   const [isSimulating, setIsSimulating] = useState(true);
+  const isSimulatingRef = useRef(isSimulating);
+  isSimulatingRef.current = isSimulating;
   const [simTime, setSimTime] = useState(0);
   const [simStates, setSimStates] = useState<SolverStepResult['componentStates']>({});
   const [wireCurrents, setWireCurrents] = useState<Record<string, number>>({});
   const [waveformData, setWaveformData] = useState<Record<string, SimulationWaveformPoint[]>>({});
   const [activeFaults, setActiveFaults] = useState<SolverStepResult['faults']>([]);
+  const activeFaultsCountRef = useRef(0);
+  activeFaultsCountRef.current = activeFaults?.length ?? 0;
   const [isFaultLocked, setIsFaultLocked] = useState(false);
 
   // Schematic Editor Interactive Placement Ghost State
@@ -459,11 +537,22 @@ export function EngineeringLabApp() {
 
   // Firmware & MCU State
   const [isFlashing, setIsFlashing] = useState(false);
+  const [quickSerialInput, setQuickSerialInput] = useState('');
+  const [isQuickSerialOpen, setIsQuickSerialOpen] = useState(true);
+  const [serialLedState, setSerialLedState] = useState<{ txActive: boolean; rxActive: boolean }>({
+    txActive: false,
+    rxActive: false,
+  });
+  const lastTxRxRef = useRef<{ txActive: boolean; rxActive: boolean }>({
+    txActive: false,
+    rxActive: false,
+  });
 
   // Engines & References
   const solverRef = useRef<CircuitSolver>(new CircuitSolver());
   const mcuRef = useRef<VirtualMcuRuntime>(new VirtualMcuRuntime());
   const firmwareRef = useRef(project.firmware);
+  const hasEditedFirmwareRef = useRef(false);
   const notifiedFaultsRef = useRef<Set<string>>(new Set());
   const isFaultLockedRef = useRef(false);
 
@@ -543,6 +632,7 @@ export function EngineeringLabApp() {
     setIsSimulating((prev) => {
       const next = !prev;
       if (next) {
+        unlockBuzzerAudio();
         // Automatically reset faultState, isBurnedOut, thermalStress & unlock MCU on simulation restart
         isFaultLockedRef.current = false;
         setIsFaultLocked(false);
@@ -567,24 +657,48 @@ export function EngineeringLabApp() {
           });
           return resetStates;
         });
-        setProject((prev) => ({
-          ...prev,
-          components: prev.components.map((c) => {
-            if (!c.state) return c;
-            return {
-              ...c,
-              state: {
-                ...c.state,
-                faultState: 'NORMAL',
-                status: 'NORMAL',
-                burned: false,
-                isBurnedOut: false,
-                thermalStress: 0,
-                fault: undefined,
-              },
-            };
-          }),
-        }));
+        setProject((prev) => {
+          const hasMcuInCircuit = prev.components.some(
+            (c) =>
+              c.type.startsWith('ARDUINO_') ||
+              c.type.startsWith('ESP32') ||
+              c.type.startsWith('STM32') ||
+              c.type.startsWith('RASPBERRY_PI') ||
+              c.type === 'ESP8266_NODEMCU' ||
+              c.type === 'MCU_ARDUINO_UNO' ||
+              c.type.includes('MCU')
+          );
+          const strippedFirmwareCode = (prev.firmware.code || '')
+            .replace(/\/\*[\s\S]*?\*\//g, '')
+            .replace(/\/\/[^\n]*/g, '')
+            .replace(/void\s+(?:setup|loop)\s*\(\s*\)\s*\{\s*\}/g, '')
+            .trim();
+          const shouldAutoStartFirmware = Boolean(
+            hasMcuInCircuit && !prev.firmware.isRunning && strippedFirmwareCode.length > 0
+          );
+          if (shouldAutoStartFirmware || prev.firmware.isRunning) {
+            mcuRef.current.resetGpio();
+          }
+          return {
+            ...prev,
+            ...(shouldAutoStartFirmware ? { firmware: { ...prev.firmware, isRunning: true } } : {}),
+            components: prev.components.map((c) => {
+              if (!c.state) return c;
+              return {
+                ...c,
+                state: {
+                  ...c.state,
+                  faultState: 'NORMAL',
+                  status: 'NORMAL',
+                  burned: false,
+                  isBurnedOut: false,
+                  thermalStress: 0,
+                  fault: undefined,
+                },
+              };
+            }),
+          };
+        });
       } else {
         // Complete turn-OFF reset on Stop simulation: zero voltage, current, brightness, and ON states
         setSimStates((prevStates) => {
@@ -732,7 +846,6 @@ export function EngineeringLabApp() {
       solverRef.current.reset();
       mcuRef.current.resetGpio();
       clearUserExplicitProject(currentUserId);
-      try { localStorage.removeItem('ei_house_virtual3d_project'); } catch {}
       setHasUnsavedChanges(false);
       toast.success('Started fresh with a new blank project');
     });
@@ -747,7 +860,6 @@ export function EngineeringLabApp() {
       setSelectedWireId(null);
       solverRef.current.reset();
       mcuRef.current.resetGpio();
-      try { localStorage.removeItem('ei_house_virtual3d_project'); } catch {}
       setHasUnsavedChanges(true);
       toast.success('Loaded NE555 Astable Demo Template');
     });
@@ -758,9 +870,14 @@ export function EngineeringLabApp() {
   // ----------------------------------------------------------------
   useEffect(() => {
     if (!isSimulating) {
+      stopAllBuzzerAudio();
       if (!isFaultLockedRef.current) {
         setSimStates({});
         setWireCurrents({});
+        if (lastTxRxRef.current.txActive || lastTxRxRef.current.rxActive) {
+          lastTxRxRef.current = { txActive: false, rxActive: false };
+          setSerialLedState({ txActive: false, rxActive: false });
+        }
       }
       return;
     }
@@ -771,6 +888,9 @@ export function EngineeringLabApp() {
     let lastFrameTime = performance.now();
     let simAccumulator = 0;
     let lastNodeVoltages: Record<string, number> = {};
+    let lastCompStates: SolverStepResult['componentStates'] = {};
+    let prevAnyOledReady = false;
+    let hasAutoResetOled = false;
     const pendingSerialLines: string[] = [];
 
     // Synchronous zero-delay initial re-solve so wire disconnects/rewires cut open-circuit power in 0ms
@@ -784,6 +904,7 @@ export function EngineeringLabApp() {
         mcuRef.current.getGpioState()
       );
       lastNodeVoltages = immRes.nodeVoltages || {};
+      lastCompStates = immRes.componentStates || {};
       setSimStates(immRes.componentStates);
       setWireCurrents(immRes.wireCurrents || {});
       setWaveformData(immRes.waveformData);
@@ -798,11 +919,26 @@ export function EngineeringLabApp() {
       if (isSimulating && !isFaultLockedRef.current && typeof document !== 'undefined' && document.visibilityState !== 'hidden') {
         const curFirmware = firmwareRef.current;
         let currentGpioStates: Record<string | number, GpioState> | undefined = undefined;
+        let currentMcuPowered = false;
 
         // Execute MCU slice if MCU is running
         if (curFirmware.isRunning) {
-          const sonarComp = project.components.find((c) => c.type === 'SENSOR_ULTRASONIC');
-          const dhtComp = project.components.find((c) => c.type === 'SENSOR_DHT11');
+          // Seed initial DC operating point before Tick-0 MCU setup() so I2C displays (OLED/LCD/MPU) see valid 5V/3.3V power immediately
+          if (Object.keys(lastCompStates).length === 0 && project.components.length > 0) {
+            const seedStep = solverRef.current.step(
+              project.components,
+              project.wires,
+              0,
+              1.0,
+              project.instruments,
+              mcuRef.current.getGpioState(),
+              { skipWireCurrents: true, skipWaveformObj: true }
+            );
+            if (seedStep?.nodeVoltages) lastNodeVoltages = seedStep.nodeVoltages;
+            if (seedStep?.componentStates) lastCompStates = seedStep.componentStates;
+          }
+          const sonarComp = project.components.find((c) => c.type === 'SENSOR_ULTRASONIC' || c.type === 'HC_SR04');
+          const dhtComp = project.components.find((c) => c.type === 'SENSOR_DHT11' || c.type === 'SENSOR_DHT22');
           const ldrComp = project.components.find((c) => c.type === 'SENSOR_LDR');
 
           const mcuComp = project.components.find((c) =>
@@ -810,35 +946,187 @@ export function EngineeringLabApp() {
             c.type.startsWith('ESP32') ||
             c.type.startsWith('STM32') ||
             c.type.startsWith('RASPBERRY_PI_PICO') ||
+            c.type.startsWith('RASPBERRY_PI') ||
+            c.type === 'ESP8266_NODEMCU' ||
             c.type === 'MCU_ARDUINO_UNO' ||
             c.type.includes('MCU')
           );
 
           const pinVoltages: Record<string, number> = {};
+          const pinSensors: Record<string, { type: string; distanceCm?: number; temperatureC?: number; humidityPercent?: number; lightLux?: number; isPowered?: boolean }> = {};
+          const i2cDevices: Array<{
+            compId: string;
+            type: string;
+            address: number;
+            isPowered: boolean;
+            isBusConnected: boolean;
+            accelX?: number;
+            accelY?: number;
+            accelZ?: number;
+            gyroX?: number;
+            gyroY?: number;
+            gyroZ?: number;
+            temperatureC?: number;
+          }> = [];
           if (mcuComp && mcuComp.pins && solverRef.current) {
+            const sensorComponents = project.components.filter((sc) => sc.type.startsWith('SENSOR_') || sc.type === 'HC_SR04');
+            const mcuNets = new Set<string>();
             for (const pin of mcuComp.pins) {
-              if (solverRef.current.getNetForPin(mcuComp.id, pin.id)) {
+              const pinNet = solverRef.current.getNetForPin(mcuComp.id, pin.id);
+              if (pinNet) {
+                mcuNets.add(pinNet);
                 const v = solverRef.current.getPinVoltage(mcuComp.id, pin.id, lastNodeVoltages);
                 pinVoltages[pin.id] = v;
                 const stripped = pin.id.replace(/^[D|GP|GPIO]/, '');
                 if (stripped && stripped !== pin.id) {
                   pinVoltages[stripped] = v;
                 }
+                for (const sc of sensorComponents) {
+                  const scMatch = sc.pins?.some((sp) => solverRef.current.getNetForPin(sc.id, sp.id) === pinNet);
+                  if (scMatch) {
+                    const reading = {
+                      type: sc.type,
+                      distanceCm: Number(sc.parameters?.distanceCm ?? 45.0),
+                      temperatureC: Number(sc.parameters?.temperatureC ?? 24.0),
+                      humidityPercent: Number(sc.parameters?.humidityPercent ?? 45.0),
+                      lightLux: Number(sc.parameters?.lux ?? sc.parameters?.lightLux ?? 350.0),
+                      isPowered: lastCompStates[sc.id]?.on ?? true,
+                    };
+                    pinSensors[pin.id] = reading;
+                    if (stripped) pinSensors[stripped] = reading;
+                  }
+                }
+              }
+            }
+
+            const hasI2cBus = (dev: CircuitComponent) => {
+              const sdaPin = dev.pins?.find((p) => /sda/i.test(`${p.id} ${p.name}`));
+              const sclPin = dev.pins?.find((p) => /(?:scl|sck)/i.test(`${p.id} ${p.name}`));
+              const sdaNet = sdaPin ? solverRef.current.getNetForPin(dev.id, sdaPin.id) : undefined;
+              const sclNet = sclPin ? solverRef.current.getNetForPin(dev.id, sclPin.id) : undefined;
+              return Boolean(sdaNet && sclNet && mcuNets.has(sdaNet) && mcuNets.has(sclNet));
+            };
+
+            for (const comp of project.components) {
+              const isOledComp =
+                comp.type === 'DISPLAY_OLED_SSD1306' ||
+                comp.type === 'OLED_DISPLAY' ||
+                comp.type.toUpperCase().includes('OLED') ||
+                String(comp.footprint || '').toUpperCase().includes('OLED');
+              if (isOledComp) {
+                const rawParam = comp.parameters?.i2cAddress;
+                const parsedAddr =
+                  typeof rawParam === 'number'
+                    ? rawParam
+                    : typeof rawParam === 'string' && rawParam.trim()
+                    ? Number(
+                        rawParam.trim().startsWith('0x') || rawParam.trim().startsWith('0X')
+                          ? rawParam.trim()
+                          : `0x${rawParam.trim()}`
+                      )
+                    : 0x3c;
+                const addr = Number.isFinite(parsedAddr) && parsedAddr > 0 ? parsedAddr : 0x3c;
+                i2cDevices.push({
+                  compId: comp.id,
+                  type: comp.type,
+                  address: addr,
+                  isPowered: Boolean(lastCompStates[comp.id]?.on),
+                  isBusConnected: hasI2cBus(comp),
+                });
+              } else if (comp.type === 'SENSOR_MPU6050') {
+                const rawAddr = Number(comp.parameters?.i2cAddress ?? 0x68);
+                i2cDevices.push({
+                  compId: comp.id,
+                  type: comp.type,
+                  address: Number.isFinite(rawAddr) ? rawAddr : 0x68,
+                  isPowered: Boolean(lastCompStates[comp.id]?.on),
+                  isBusConnected: hasI2cBus(comp),
+                  accelX: Number(comp.parameters?.accelX ?? 0),
+                  accelY: Number(comp.parameters?.accelY ?? 0),
+                  accelZ: Number(comp.parameters?.accelZ ?? 1.0),
+                  gyroX: Number(comp.parameters?.gyroX ?? 0),
+                  gyroY: Number(comp.parameters?.gyroY ?? 0),
+                  gyroZ: Number(comp.parameters?.gyroZ ?? 0),
+                  temperatureC: Number(comp.parameters?.temperatureC ?? 25.0),
+                });
+              } else if (comp.type === 'DISPLAY_LCD1602' || comp.type === 'LCD_1602') {
+                i2cDevices.push({
+                  compId: comp.id,
+                  type: comp.type,
+                  address: Number(comp.parameters?.i2cAddress ?? 0x27) || 0x27,
+                  isPowered: Boolean(lastCompStates[comp.id]?.on),
+                  isBusConnected: true,
+                });
               }
             }
           }
+
+          const hasUsbOrJack = Boolean(mcuComp?.parameters?.usbPlugged !== false || mcuComp?.parameters?.dcJackPlugged === true);
+          const hasExtPower = mcuComp ? Boolean(lastCompStates[mcuComp.id]?.on) : true;
+          currentMcuPowered = mcuComp ? (hasUsbOrJack || hasExtPower) : true;
+
+          const { spiDevices, hc05Nodes } = syncLiveRfAndSpiPeripherals({
+            components: project.components,
+            getNetForPin: (compId, pinId) => solverRef.current.getNetForPin(compId, pinId),
+            mcuCompId: mcuComp?.id,
+            mcuPinIds: mcuComp?.pins?.map((p) => p.id) ?? [],
+            compStates: lastCompStates,
+            adapterCache: rfSpiAdaptersRef.current,
+          });
+
+          for (const hc of hc05Nodes) {
+            if (!hc.isConnected) continue;
+            let inbound = sharedRfAirLink.popNextText(hc.compId);
+            while (inbound !== null) {
+              mcuRef.current.pushSerialInput(inbound, true);
+              inbound = sharedRfAirLink.popNextText(hc.compId);
+            }
+          }
+
+          const anyOledReady = i2cDevices.some(
+            (d) =>
+              (d.type.toUpperCase().includes('OLED') || d.address === 0x3c || d.address === 0x3d) &&
+              d.isPowered &&
+              d.isBusConnected
+          );
+          if (anyOledReady && !prevAnyOledReady && !hasAutoResetOled && mcuRef.current.getOledState().revision === 0) {
+            hasAutoResetOled = true;
+            mcuRef.current.resetGpio();
+          }
+          prevAnyOledReady = anyOledReady;
 
           const mcuRes = mcuRef.current.executeCycle(curFirmware, {
             distanceCm: Number(sonarComp?.parameters?.distanceCm ?? 45.0),
             temperatureC: Number(dhtComp?.parameters?.temperatureC ?? 24.0),
             humidityPercent: Number(dhtComp?.parameters?.humidityPercent ?? 45.0),
-            lightLux: Number(ldrComp?.parameters?.lightLux ?? 350.0),
-            isPowered: Boolean(mcuComp?.parameters?.usbPlugged !== false || mcuComp?.parameters?.dcJackPlugged === true),
+            lightLux: Number(ldrComp?.parameters?.lux ?? ldrComp?.parameters?.lightLux ?? 350.0),
+            isPowered: currentMcuPowered,
             isFaultLocked: isFaultLockedRef.current,
             pinVoltages,
+            pinSensors,
+            i2cDevices,
+            spiDevices,
+            baudRate: curFirmware.baudRate,
           });
 
+          if (mcuRes.serialLines.length > 0 && hc05Nodes.length > 0) {
+            for (const hc of hc05Nodes) {
+              if (!hc.isConnected) continue;
+              for (const line of mcuRes.serialLines) {
+                const cleanPayload = line.replace(/^\[\d+ms\]\s*/, '');
+                sharedRfAirLink.transmitPacket(hc.compId, 'HC05_UART', hc.channelKey, cleanPayload);
+              }
+            }
+          }
+
           currentGpioStates = mcuRes.gpioUpdates;
+
+          const nextTx = Boolean(currentMcuPowered && mcuRes.txActive);
+          const nextRx = Boolean(currentMcuPowered && mcuRes.rxActive);
+          if (nextTx !== lastTxRxRef.current.txActive || nextRx !== lastTxRxRef.current.rxActive) {
+            lastTxRxRef.current = { txActive: nextTx, rxActive: nextRx };
+            setSerialLedState({ txActive: nextTx, rxActive: nextRx });
+          }
 
           if (mcuRes.serialLines.length > 0) {
             pendingSerialLines.push(...mcuRes.serialLines);
@@ -849,11 +1137,40 @@ export function EngineeringLabApp() {
             setIsFaultLocked(true);
             mcuRef.current.pause();
             setIsSimulating(false);
+            setActiveFaults([
+              {
+                compId: mcuComp?.id || 'mcu',
+                compLabel: mcuComp?.label || 'MCU',
+                type: 'SHORT_CIRCUIT',
+                message: `MCU Firmware Error: ${mcuRes.executionError}`,
+                timestamp: Date.now(),
+              },
+            ]);
             toast.error(`MCU Fault: ${mcuRes.executionError}`, {
               id: 'mcu-exec-fault',
               duration: 7000,
               action: { label: 'Reset & Unlock', onClick: handleResetFaults },
             });
+          }
+        } else {
+          const mcuComp = project.components.find((c) =>
+            c.type.startsWith('ARDUINO_') ||
+            c.type.startsWith('ESP32') ||
+            c.type.startsWith('STM32') ||
+            c.type.startsWith('RASPBERRY_PI') ||
+            c.type === 'ESP8266_NODEMCU' ||
+            c.type === 'MCU_ARDUINO_UNO' ||
+            c.type.includes('MCU')
+          );
+          const hasUsbOrJack = Boolean(mcuComp?.parameters?.usbPlugged !== false || mcuComp?.parameters?.dcJackPlugged === true);
+          const hasExtPower = mcuComp ? Boolean(lastCompStates[mcuComp.id]?.on) : true;
+          currentMcuPowered = mcuComp ? (hasUsbOrJack || hasExtPower) : true;
+          const idleTxRx = mcuRef.current.getTxRxState();
+          const nextTx = Boolean(currentMcuPowered && idleTxRx.txActive);
+          const nextRx = Boolean(currentMcuPowered && idleTxRx.rxActive);
+          if (nextTx !== lastTxRxRef.current.txActive || nextRx !== lastTxRxRef.current.rxActive) {
+            lastTxRxRef.current = { txActive: nextTx, rxActive: nextRx };
+            setSerialLedState({ txActive: nextTx, rxActive: nextRx });
           }
         }
 
@@ -862,6 +1179,8 @@ export function EngineeringLabApp() {
         simAccumulator += realDt;
         const SUB_STEP = 0.001;
         const plannedSubsteps = Math.min(50, Math.floor(simAccumulator / SUB_STEP));
+        const mcuLcdState = curFirmware.isRunning ? mcuRef.current.getLcdState() : undefined;
+        const mcuOledState = curFirmware.isRunning ? mcuRef.current.getOledState() : undefined;
         let result: SolverStepResult | null = null;
         let stepCount = 0;
 
@@ -874,7 +1193,11 @@ export function EngineeringLabApp() {
             1.0,
             project.instruments,
             currentGpioStates || mcuRef.current.getGpioState(),
-            isIntermediateSubstep ? { skipWireCurrents: true, skipWaveformObj: true } : undefined
+            {
+              ...(isIntermediateSubstep ? { skipWireCurrents: true, skipWaveformObj: true } : {}),
+              ...(mcuLcdState ? { mcuLcdState } : {}),
+              ...(mcuOledState && mcuOledState.revision > 0 ? { mcuOledState } : {}),
+            }
           );
           if (!result) {
             result = stepRes;
@@ -888,6 +1211,9 @@ export function EngineeringLabApp() {
           }
           if (stepRes && stepRes.nodeVoltages) {
             lastNodeVoltages = stepRes.nodeVoltages;
+          }
+          if (stepRes && stepRes.componentStates) {
+            lastCompStates = stepRes.componentStates;
           }
           simAccumulator -= SUB_STEP;
           stepCount++;
@@ -939,6 +1265,31 @@ export function EngineeringLabApp() {
         if (result && (hasLatchedFault || now - lastUiUpdate >= 33)) {
           lastUiUpdate = now;
           setSimStates(result.componentStates);
+          if (hasLatchedFault) {
+            stopAllBuzzerAudio();
+          } else {
+            const buzzerSamples = project.components
+              .filter(
+                (c) =>
+                  c.type === 'ACTUATOR_BUZZER_ACTIVE' ||
+                  c.type === 'ACTUATOR_BUZZER_PIEZO' ||
+                  c.type === 'ACTUATOR_SPEAKER_8OHM' ||
+                  c.type === 'BUZZER_ACTIVE' ||
+                  c.type === 'BUZZER' ||
+                  c.type.startsWith('BUZZER_')
+              )
+              .map((c) => {
+                const st = result!.componentStates[c.id];
+                return {
+                  id: c.id,
+                  type: c.type,
+                  on: Boolean(st?.on),
+                  vDiff: Number(st?.voltage ?? 0),
+                  toneHz: st?.toneHz,
+                };
+              });
+            syncBuzzerAudio(buzzerSamples);
+          }
           if (!hasLatchedFault) {
             setWireCurrents(result.wireCurrents || {});
           }
@@ -951,16 +1302,22 @@ export function EngineeringLabApp() {
           lastSerialFlush = now;
           const linesToCommit = pendingSerialLines.splice(0, pendingSerialLines.length);
           const nextGpio = currentGpioStates || mcuRef.current.getGpioState();
-          const gpioChanged = JSON.stringify(nextGpio) !== JSON.stringify(curFirmware.gpioStates || {});
+          const nextGpioJson = JSON.stringify(nextGpio);
+          const gpioChanged = nextGpioJson !== JSON.stringify(curFirmware.gpioStates || {});
           if (linesToCommit.length > 0 || gpioChanged) {
-            setProject((prev) => ({
-              ...prev,
-              firmware: {
-                ...prev.firmware,
-                serialLog: linesToCommit.length > 0 ? [...prev.firmware.serialLog, ...linesToCommit].slice(-100) : prev.firmware.serialLog,
-                gpioStates: nextGpio,
-              },
-            }));
+            setProject((prev) => {
+              if (linesToCommit.length === 0 && JSON.stringify(prev.firmware.gpioStates || {}) === nextGpioJson) {
+                return prev;
+              }
+              return {
+                ...prev,
+                firmware: {
+                  ...prev.firmware,
+                  serialLog: linesToCommit.length > 0 ? [...prev.firmware.serialLog, ...linesToCommit].slice(-100) : prev.firmware.serialLog,
+                  gpioStates: nextGpio,
+                },
+              };
+            });
           }
         }
       }
@@ -969,7 +1326,10 @@ export function EngineeringLabApp() {
     };
 
     animId = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(animId);
+    return () => {
+      cancelAnimationFrame(animId);
+      stopAllBuzzerAudio();
+    };
   }, [isSimulating, project.components, project.wires, project.instruments, handleResetFaults]);
 
   // Schematic topology signature to only trigger PCB re-sync when schematic netlist truly changes
@@ -1231,10 +1591,10 @@ export function EngineeringLabApp() {
   // ----------------------------------------------------------------
   // Wire Actions (Action-Gated for Guest Explore Mode)
   // ----------------------------------------------------------------
-  const handleAddWire = (wire: Omit<CircuitWire, 'id'> & { id?: string }) => {
+  const handleAddWire = useCallback((wire: Omit<CircuitWire, 'id'> & { id?: string }) => {
     guardAction('wire components together', () => {
       recordHistory();
-      if (isFaultLockedRef.current || (activeFaults?.length ?? 0) > 0) {
+      if (isFaultLockedRef.current || activeFaultsCountRef.current > 0) {
         clearStaleFaultLock(false);
       }
       const newWire: CircuitWire = {
@@ -1246,7 +1606,7 @@ export function EngineeringLabApp() {
         wires: [...prev.wires, newWire],
       }));
     });
-  };
+  }, [guardAction, recordHistory, clearStaleFaultLock]);
 
   const handleUpdateWire = useCallback((updatedWire: CircuitWire, skipHistory = false) => {
     guardAction('edit wire properties', () => {
@@ -1269,15 +1629,14 @@ export function EngineeringLabApp() {
       }));
       setSelectedCompId(null);
       setSelectedWireId(null);
-      try { localStorage.removeItem('ei_house_virtual3d_project'); } catch {}
       toast.success('Schematic sheet cleared (Undo with Ctrl+Z)');
     });
   }, [guardAction, recordHistory]);
 
-  const handleDeleteWire = (wireId: string) => {
+  const handleDeleteWire = useCallback((wireId: string) => {
     guardAction('delete wires', () => {
       recordHistory();
-      if (isFaultLockedRef.current || (activeFaults?.length ?? 0) > 0) {
+      if (isFaultLockedRef.current || activeFaultsCountRef.current > 0) {
         clearStaleFaultLock(false);
       }
       setProject((prev) => ({
@@ -1286,17 +1645,17 @@ export function EngineeringLabApp() {
           .filter((w) => w.id !== wireId)
           .map((w) => (w.tappedWireId === wireId ? { ...w, tappedWireId: undefined, junctionPoint: undefined } : w)),
       }));
-      if (selectedWireId === wireId) {
+      if (selectedWireIdRef.current === wireId) {
         setSelectedWireId(null);
       }
       toast.info('Wire deleted');
     });
-  };
+  }, [guardAction, recordHistory, clearStaleFaultLock]);
 
-  const handleDisconnectWire = (wireId: string) => {
+  const handleDisconnectWire = useCallback((wireId: string) => {
     guardAction('disconnect wires', () => {
       recordHistory();
-      if (isFaultLockedRef.current || (activeFaults?.length ?? 0) > 0) {
+      if (isFaultLockedRef.current || activeFaultsCountRef.current > 0) {
         clearStaleFaultLock(false);
       }
       setProject((prev) => ({
@@ -1305,12 +1664,12 @@ export function EngineeringLabApp() {
           .filter((w) => w.id !== wireId)
           .map((w) => (w.tappedWireId === wireId ? { ...w, tappedWireId: undefined, junctionPoint: undefined } : w)),
       }));
-      if (selectedWireId === wireId) {
+      if (selectedWireIdRef.current === wireId) {
         setSelectedWireId(null);
       }
       toast.info('Wire disconnected');
     });
-  };
+  }, [guardAction, recordHistory, clearStaleFaultLock]);
 
   const handleDisconnectWireEndpoint = (wireId: string, endpoint: 'start' | 'end') => {
     guardAction('disconnect wire pins', () => {
@@ -1372,7 +1731,6 @@ export function EngineeringLabApp() {
           setSelectedWireId(null);
           solverRef.current.reset();
           mcuRef.current.resetGpio();
-          try { localStorage.removeItem('ei_house_virtual3d_project'); } catch {}
           setHasUnsavedChanges(false);
           saveUserExplicitProject(currentUserId, loaded);
           toast.success(`Imported project "${loaded.title || file.name}"`);
@@ -1404,7 +1762,6 @@ export function EngineeringLabApp() {
       return;
     }
     recordHistory();
-    try { localStorage.removeItem('ei_house_virtual3d_project'); } catch {}
     loadedFromExternalRef.current = true;
     setProject(exp.initialProject);
     setSelectedCompId(null);
@@ -1422,6 +1779,9 @@ export function EngineeringLabApp() {
       setTimeout(() => {
         setIsFlashing(false);
         mcuRef.current.resetGpio();
+        if (!isFaultLockedRef.current) {
+          setIsSimulating(true);
+        }
         setProject((prev) => ({
           ...prev,
           firmware: {
@@ -1438,6 +1798,147 @@ export function EngineeringLabApp() {
         toast.success('Firmware compiled & running on Virtual MCU!');
       }, 700);
     });
+  };
+
+  const handleSendSerialCommand = useCallback(
+    (rawCmd: string) => {
+      const cmd = rawCmd.trim();
+      if (!cmd) return;
+      guardAction('send serial commands to the MCU', () => {
+        if (isFaultLockedRef.current) {
+          toast.error('Circuit fault is locked. Click Reset & Unlock to test Serial RX.');
+          return;
+        }
+        if (!isSimulating) {
+          setIsSimulating(true);
+        }
+        mcuRef.current.pushSerialInput(cmd);
+        lastTxRxRef.current = { ...lastTxRxRef.current, rxActive: true };
+        setSerialLedState((s) => ({ ...s, rxActive: true }));
+        setTimeout(() => {
+          const st = mcuRef.current.getTxRxState();
+          if (!st.rxActive && lastTxRxRef.current.rxActive) {
+            lastTxRxRef.current = { ...lastTxRxRef.current, rxActive: false };
+            setSerialLedState((s) => ({ ...s, rxActive: false }));
+          }
+        }, 130);
+        setProject((p) => ({
+          ...p,
+          firmware: {
+            ...p.firmware,
+            serialLog: [...p.firmware.serialLog, `> ${cmd}`].slice(-100),
+          },
+        }));
+      });
+    },
+    [guardAction, isSimulating]
+  );
+
+  const hasMcuComponent = useMemo(
+    () =>
+      project.components.some(
+        (c) =>
+          c.type.startsWith('ARDUINO_') ||
+          c.type.startsWith('ESP32') ||
+          c.type.startsWith('STM32') ||
+          c.type.startsWith('RASPBERRY_PI') ||
+          c.type === 'ESP8266_NODEMCU' ||
+          c.type === 'MCU_ARDUINO_UNO' ||
+          c.type.includes('MCU')
+      ),
+    [project.components]
+  );
+
+  const renderSerialRxQuickBar = () => {
+    if (!hasMcuComponent) return null;
+    if (!isQuickSerialOpen) {
+      return (
+        <button
+          type="button"
+          onClick={() => setIsQuickSerialOpen(true)}
+          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg font-mono text-xs font-bold cursor-pointer transition-all shadow-xl backdrop-blur bg-slate-900/90 text-amber-300 border border-slate-700 hover:bg-slate-800"
+          title="Open Serial RX quick-send bar to test onboard RX/TX LEDs live"
+        >
+          <Radio className="w-3.5 h-3.5 text-amber-400" />
+          <span>Serial RX</span>
+          <span
+            className={`w-2 h-2 rounded-full transition-colors ${
+              serialLedState.rxActive ? 'bg-amber-400 shadow-[0_0_8px_#fbbf24]' : 'bg-slate-600'
+            }`}
+          />
+        </button>
+      );
+    }
+
+    return (
+      <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-mono text-xs shadow-xl backdrop-blur bg-slate-900/95 border border-slate-700/90">
+        <div className="flex items-center gap-1.5 pr-1.5 border-r border-slate-700/80 text-[10px] font-bold">
+          <span className="inline-flex items-center gap-1 text-slate-300" title="Onboard MCU RX LED status">
+            <span
+              className={`w-2 h-2 rounded-full transition-colors ${
+                serialLedState.rxActive ? 'bg-amber-400 shadow-[0_0_8px_#fbbf24]' : 'bg-slate-600'
+              }`}
+            />
+            RX
+          </span>
+          <span className="inline-flex items-center gap-1 text-slate-400" title="Onboard MCU TX LED status">
+            <span
+              className={`w-2 h-2 rounded-full transition-colors ${
+                serialLedState.txActive ? 'bg-amber-400 shadow-[0_0_8px_#fbbf24]' : 'bg-slate-600'
+              }`}
+            />
+            TX
+          </span>
+        </div>
+
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!quickSerialInput.trim()) return;
+            handleSendSerialCommand(quickSerialInput);
+            setQuickSerialInput('');
+          }}
+          className="flex items-center gap-1"
+        >
+          <input
+            type="text"
+            value={quickSerialInput}
+            onChange={(e) => setQuickSerialInput(e.target.value)}
+            placeholder="UART cmd..."
+            aria-label="Serial RX quick-send command"
+            className="w-24 sm:w-32 bg-slate-950/90 border border-slate-700 rounded px-2 py-0.5 text-[11px] font-mono text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400"
+          />
+          <button
+            type="submit"
+            disabled={!quickSerialInput.trim()}
+            className="flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-600/90 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-[11px] font-bold cursor-pointer transition-colors"
+            title="Send UART bytes to MCU Serial RX"
+          >
+            <Send className="w-3 h-3" />
+            <span>Send</span>
+          </button>
+        </form>
+
+        <button
+          type="button"
+          onClick={() => handleSendSerialCommand('PING')}
+          className="px-2 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/50 text-amber-300 font-bold text-[11px] cursor-pointer transition-colors shrink-0"
+          title="Send test UART packet ('PING') to flash onboard RX LED"
+        >
+          Ping RX
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setIsQuickSerialOpen(false)}
+          aria-label="Minimize Serial RX bar"
+          title="Minimize Serial RX bar"
+          className="text-slate-400 hover:text-white p-0.5 rounded hover:bg-slate-800 cursor-pointer"
+        >
+          <X className="w-3 h-3" />
+        </button>
+      </div>
+    );
   };
 
   const handleUpdatePcbDimensions = useCallback((widthMm: number, heightMm: number) => {
@@ -1462,6 +1963,49 @@ export function EngineeringLabApp() {
     if (!requireAuthForAction('move components on the canvas')) return;
     recordHistory();
   }, [requireAuthForAction, recordHistory]);
+
+  const handleSelectComponentStable = useCallback((id: string | null) => {
+    setSelectedCompId(id);
+    if (id) {
+      setSelectedWireId(null);
+    }
+  }, []);
+
+  const handleSelectWireStable = useCallback((id: string | null) => {
+    setSelectedWireId(id);
+    if (id) {
+      setSelectedCompId(null);
+    }
+  }, []);
+
+  const handleRecordHistory3D = useCallback(() => {
+    if (!requireAuthForAction('edit the 3D breadboard circuit')) return;
+    recordHistory();
+  }, [requireAuthForAction, recordHistory]);
+
+  const handleSyncProjectSnapshot3D = useCallback(
+    (nextComps: CircuitComponent[], nextWires: CircuitWire[], skipHistory = false) => {
+      if (!requireAuthForAction('edit the 3D breadboard circuit')) return;
+      if (!skipHistory) {
+        recordHistory();
+      } else {
+        setHasUnsavedChanges(true);
+      }
+      if (isFaultLockedRef.current || activeFaultsCountRef.current > 0 || notifiedFaultsRef.current.size > 0) {
+        clearStaleFaultLock(false);
+      }
+      setProject((prev) => ({
+        ...prev,
+        components: nextComps,
+        wires: nextWires,
+      }));
+    },
+    [requireAuthForAction, recordHistory, clearStaleFaultLock]
+  );
+
+  const handleToggleInspectorStable = useCallback(() => {
+    setIsInspectorOpen((o) => !o);
+  }, []);
 
   // ----------------------------------------------------------------
   // SECTION 11: KEYBOARD SHORTCUTS
@@ -1630,7 +2174,7 @@ export function EngineeringLabApp() {
 
             <main className="flex-1 min-h-0 min-w-0 h-full relative overflow-hidden">
               {/* Circuit Overload / Component Burnout Alert Banner (Positioned Below Floating Toolbar) */}
-              {(isFaultLocked || Object.values(simStates).some((s) => s.status === 'BURNED' || s.burned || s.isBurnedOut)) && (
+              {(isFaultLocked || Object.values(simStates).some((s) => s.status === 'BURNED' || s.burned || s.isBurnedOut) || (activeFaults && activeFaults.length > 0)) && (
                 <div className="absolute top-[72px] left-1/2 -translate-x-1/2 z-40 bg-rose-950/95 border border-rose-500 text-rose-200 px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-3 font-mono text-xs backdrop-blur animate-in fade-in slide-in-from-top-2 duration-200 max-w-2xl w-[calc(100%-1.5rem)]">
                   <span className="font-bold text-rose-400 flex items-center gap-1.5 shrink-0">
                     <span>💥</span>
@@ -1638,10 +2182,13 @@ export function EngineeringLabApp() {
                   </span>
                   <span
                     className="text-rose-100 flex-1 truncate"
-                    title={Object.values(simStates).find((s) => (s.status === 'BURNED' || s.burned || s.isBurnedOut) && s.fault)?.fault}
+                    title={
+                      Object.values(simStates).find((s) => (s.status === 'BURNED' || s.burned || s.isBurnedOut) && s.fault)?.fault ||
+                      (activeFaults && activeFaults.length > 0 ? activeFaults[0].message : undefined)
+                    }
                   >
                     {Object.values(simStates).find((s) => (s.status === 'BURNED' || s.burned || s.isBurnedOut) && s.fault)?.fault ||
-                      'Component burned out due to electrical overload!'}
+                      (activeFaults && activeFaults.length > 0 ? activeFaults[0].message : 'Component burned out due to electrical overload!')}
                   </span>
                   <button
                     type="button"
@@ -1679,6 +2226,9 @@ export function EngineeringLabApp() {
                 isSimulating={isSimulating}
                 simulationStates={simStates}
                 wireCurrents={wireCurrents}
+                gpioStates={project.firmware.gpioStates}
+                txActive={serialLedState.txActive}
+                rxActive={serialLedState.rxActive}
                 onDuplicateComponent={handleDuplicateComponent}
                 onCopyComponent={handleCopyComponent}
                 onPasteComponent={handlePasteComponent}
@@ -1694,20 +2244,23 @@ export function EngineeringLabApp() {
                 onRequireAuth={openAuthModal}
               />
 
-              {/* Quick-Probe Trigger Button & Overlay */}
-              <button
-                type="button"
-                onClick={() => setIsQuickProbeOpen((o) => !o)}
-                className={`hidden lg:flex absolute bottom-4 left-3 sm:left-56 z-20 items-center gap-1.5 px-3 py-1.5 rounded-lg font-mono text-xs font-bold cursor-pointer transition-all shadow-xl backdrop-blur ${
-                  isQuickProbeOpen
-                    ? 'bg-cyan-600 text-white border border-cyan-400'
-                    : 'bg-slate-900/90 text-cyan-300 border border-slate-700 hover:bg-slate-800'
-                }`}
-                title="Toggle Live Circuit Quick-Probe Tool"
-              >
-                <Crosshair className="w-3.5 h-3.5 text-cyan-400" />
-                <span>{isQuickProbeOpen ? 'Close Quick-Probe' : 'Quick-Probe'}</span>
-              </button>
+              {/* Quick-Probe & Live Serial RX Dock */}
+              <div className="flex flex-wrap items-center gap-2 absolute bottom-20 left-3 lg:bottom-4 lg:left-56 z-20 max-w-[calc(100%-1.5rem)]">
+                <button
+                  type="button"
+                  onClick={() => setIsQuickProbeOpen((o) => !o)}
+                  className={`hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-mono text-xs font-bold cursor-pointer transition-all shadow-xl backdrop-blur ${
+                    isQuickProbeOpen
+                      ? 'bg-cyan-600 text-white border border-cyan-400'
+                      : 'bg-slate-900/90 text-cyan-300 border border-slate-700 hover:bg-slate-800'
+                  }`}
+                  title="Toggle Live Circuit Quick-Probe Tool"
+                >
+                  <Crosshair className="w-3.5 h-3.5 text-cyan-400" />
+                  <span>{isQuickProbeOpen ? 'Close Quick-Probe' : 'Quick-Probe'}</span>
+                </button>
+                {renderSerialRxQuickBar()}
+              </div>
 
               <QuickProbeOverlay
                 isOpen={isQuickProbeOpen}
@@ -1756,20 +2309,23 @@ export function EngineeringLabApp() {
         {/* 3D Virtual Electronics Studio (Direct 3D-First Electronics Design) */}
         {activeMode === 'virtual3d' && (
           <div className="flex-1 flex overflow-hidden relative w-full h-full min-w-0">
-            {/* Quick-Probe Trigger Button & Overlay */}
-            <button
-              type="button"
-              onClick={() => setIsQuickProbeOpen((o) => !o)}
-              className={`hidden lg:flex absolute bottom-4 left-3 sm:left-64 z-20 items-center gap-1.5 px-3 py-1.5 rounded-lg font-mono text-xs font-bold cursor-pointer transition-all shadow-xl backdrop-blur ${
-                isQuickProbeOpen
-                  ? 'bg-cyan-600 text-white border border-cyan-400'
-                  : 'bg-slate-900/90 text-cyan-300 border border-slate-700 hover:bg-slate-800'
-              }`}
-              title="Toggle Live Circuit Quick-Probe Tool"
-            >
-              <Crosshair className="w-3.5 h-3.5 text-cyan-400" />
-              <span>{isQuickProbeOpen ? 'Close Quick-Probe' : 'Quick-Probe'}</span>
-            </button>
+            {/* Quick-Probe & Live Serial RX Dock */}
+            <div className="flex flex-wrap items-center gap-2 absolute bottom-16 left-3 lg:bottom-4 lg:left-64 z-20 max-w-[calc(100%-1.5rem)]">
+              <button
+                type="button"
+                onClick={() => setIsQuickProbeOpen((o) => !o)}
+                className={`hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-mono text-xs font-bold cursor-pointer transition-all shadow-xl backdrop-blur ${
+                  isQuickProbeOpen
+                    ? 'bg-cyan-600 text-white border border-cyan-400'
+                    : 'bg-slate-900/90 text-cyan-300 border border-slate-700 hover:bg-slate-800'
+                }`}
+                title="Toggle Live Circuit Quick-Probe Tool"
+              >
+                <Crosshair className="w-3.5 h-3.5 text-cyan-400" />
+                <span>{isQuickProbeOpen ? 'Close Quick-Probe' : 'Quick-Probe'}</span>
+              </button>
+              {renderSerialRxQuickBar()}
+            </div>
 
             <QuickProbeOverlay
               isOpen={isQuickProbeOpen}
@@ -1816,16 +2372,8 @@ export function EngineeringLabApp() {
                 wires={project.wires}
                 selectedCompId={selectedCompId}
                 selectedWireId={selectedWireId}
-                onSelectComponent={(id) => {
-                  setSelectedCompId(id);
-                  if (id) {
-                    setSelectedWireId(null);
-                  }
-                }}
-                onSelectWire={(id) => {
-                  setSelectedWireId(id);
-                  if (id) setSelectedCompId(null);
-                }}
+                onSelectComponent={handleSelectComponentStable}
+                onSelectWire={handleSelectWireStable}
                 onAddComponent={handleAddComponent}
                 onUpdateComponent={handleUpdateComponent}
                 onUpdateComponentPosition={handleUpdateComponentPosition}
@@ -1834,37 +2382,25 @@ export function EngineeringLabApp() {
                 onAddWire={handleAddWire}
                 onDeleteWire={handleDeleteWire}
                 onDisconnectWire={handleDisconnectWire}
-                onRecordHistory={() => {
-                  if (!requireAuthForAction('edit the 3D breadboard circuit')) return;
-                  recordHistory();
-                }}
-                onSyncProjectSnapshot={(nextComps, nextWires, skipHistory = false) => {
-                  if (!requireAuthForAction('edit the 3D breadboard circuit')) return;
-                  if (!skipHistory) {
-                    recordHistory();
-                  } else {
-                    setHasUnsavedChanges(true);
-                  }
-                  if (isFaultLockedRef.current || (activeFaults?.length ?? 0) > 0 || notifiedFaultsRef.current.size > 0) {
-                    clearStaleFaultLock(false);
-                  }
-                  setProject((prev) => ({
-                    ...prev,
-                    components: nextComps,
-                    wires: nextWires,
-                  }));
-                }}
+                onRecordHistory={handleRecordHistory3D}
+                onSyncProjectSnapshot={handleSyncProjectSnapshot3D}
                 isSimulating={isSimulating}
                 simulationStates={simStates}
                 wireCurrents={wireCurrents}
                 gpioStates={project.firmware.gpioStates}
+                txActive={serialLedState.txActive}
+                rxActive={serialLedState.rxActive}
                 isInspectorOpen={isInspectorOpen}
-                onToggleInspector={() => setIsInspectorOpen((o) => !o)}
+                onToggleInspector={handleToggleInspectorStable}
                 onSaveWorkspace={handleSaveProject}
                 onExportProject={handleExportProject}
                 onTriggerImport={triggerProjectImport}
                 isAuthenticated={isAuthenticated}
                 onRequireAuth={openAuthModal}
+                onUndo={handleUndo}
+                onRedo={handleRedo}
+                canUndo={undoStack.length > 0}
+                canRedo={redoStack.length > 0}
               />
             </div>
 
@@ -2072,23 +2608,19 @@ export function EngineeringLabApp() {
             firmware={project.firmware}
             onUpdateFirmware={(firmware) => {
               guardAction('edit embedded firmware code', () => {
+                if (firmware.code !== projectRef.current.firmware.code) {
+                  hasEditedFirmwareRef.current = true;
+                }
+                if (firmware.isRunning) {
+                  hasEditedFirmwareRef.current = false;
+                }
                 setProject((p) => ({ ...p, firmware }));
                 setHasUnsavedChanges(true);
               });
             }}
             onFlashFirmware={handleFlashFirmware}
             isFlashing={isFlashing}
-            onSendSerialCommand={(cmd) => {
-              guardAction('send serial commands to the MCU', () => {
-                setProject((p) => ({
-                  ...p,
-                  firmware: {
-                    ...p.firmware,
-                    serialLog: [...p.firmware.serialLog, `> ${cmd}`, `[ECHO] Received: ${cmd}`],
-                  },
-                }));
-              });
-            }}
+            onSendSerialCommand={handleSendSerialCommand}
             onClearSerial={() => {
               guardAction('clear serial monitor logs', () => {
                 setProject((p) => ({

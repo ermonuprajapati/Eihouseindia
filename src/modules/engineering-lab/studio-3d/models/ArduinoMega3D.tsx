@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState, useEffect } from 'react';
 import * as THREE from 'three';
+import { McuGpioMap, resolveMcuLedState } from './mcu-led-utils';
 
 export interface ArduinoMega3DProps {
   position?: [number, number, number];
@@ -11,6 +12,10 @@ export interface ArduinoMega3DProps {
   isDcJackPlugged?: boolean;
   onToggleUsb?: () => void;
   isPowered?: boolean;
+  isSimulating?: boolean;
+  gpioStates?: McuGpioMap;
+  txActive?: boolean;
+  rxActive?: boolean;
   onPinClick?: (pinName: string, worldPos: THREE.Vector3) => void;
   hoveredPin?: string | null;
   onHoverPin?: (pinName: string | null) => void;
@@ -135,6 +140,10 @@ export function ArduinoMega3D({
   isDcJackPlugged = false,
   onToggleUsb,
   isPowered = true,
+  isSimulating = false,
+  gpioStates,
+  txActive = false,
+  rxActive = false,
   onPinClick,
   hoveredPin,
   onHoverPin,
@@ -303,6 +312,14 @@ export function ArduinoMega3D({
   }, [silkscreenTexture]);
 
   const activePowered = !suppressExternalCables && isPowered && (isUsbPlugged || isDcJackPlugged);
+  const ledState = resolveMcuLedState({
+    isPowered: activePowered,
+    isSimulating,
+    gpioStates,
+    pinKeys: ['13', 'D13', 13],
+    txActive,
+    rxActive,
+  });
 
   return (
     <group position={position} rotation={rotation}>
@@ -492,28 +509,34 @@ export function ArduinoMega3D({
 
       {/* Status LEDs */}
       {/* 1. ON Green Power LED */}
-      <mesh position={[-16, 1.8, 12]} material={activePowered ? materials.ledOnActive : materials.ledOnInactive}>
+      <mesh position={[-16, 1.8, 12]} material={ledState.pwrLedOn ? materials.ledOnActive : materials.ledOnInactive}>
         <boxGeometry args={[1.6, 0.6, 0.8]} />
       </mesh>
-      {activePowered && (
+      {ledState.pwrLedOn && (
         <pointLight position={[-16, 3.0, 12]} color="#22C55E" intensity={1.8} distance={30} />
       )}
 
-      {/* 2. L (Pin 13) Builtin Amber LED */}
-      <mesh position={[1, 1.8, -16]} material={activePowered ? materials.ledLActive : materials.ledLInactive}>
+      {/* 2. L (Pin 13) Builtin Amber LED — driven strictly by D13 firmware state */}
+      <mesh position={[1, 1.8, -16]} material={ledState.userLedOn ? materials.ledLActive : materials.ledLInactive}>
         <boxGeometry args={[1.6, 0.6, 0.8]} />
       </mesh>
-      {activePowered && (
-        <pointLight position={[1, 3.0, -16]} color="#F59E0B" intensity={1.2} distance={25} />
+      {ledState.userLedOn && (
+        <pointLight position={[1, 3.0, -16]} color="#F59E0B" intensity={1.2 * ledState.userLedBrightness} distance={25} />
       )}
 
-      {/* TX / RX SMD LEDs */}
-      <mesh position={[-20, 1.8, -8]} material={materials.ledLInactive}>
+      {/* TX / RX SMD LEDs — driven by Serial TX/RX activity */}
+      <mesh position={[-20, 1.8, -8]} material={ledState.txLedOn ? materials.ledLActive : materials.ledLInactive}>
         <boxGeometry args={[1.2, 0.5, 0.8]} />
       </mesh>
-      <mesh position={[-20, 1.8, -10]} material={materials.ledLInactive}>
+      {ledState.txLedOn && (
+        <pointLight position={[-20, 2.8, -8]} color="#F59E0B" intensity={1.2} distance={20} />
+      )}
+      <mesh position={[-20, 1.8, -10]} material={ledState.rxLedOn ? materials.ledLActive : materials.ledLInactive}>
         <boxGeometry args={[1.2, 0.5, 0.8]} />
       </mesh>
+      {ledState.rxLedOn && (
+        <pointLight position={[-20, 2.8, -10]} color="#F59E0B" intensity={1.2} distance={20} />
+      )}
 
       {/* Reset Pushbutton */}
       <mesh position={[-44, 3, -2]} material={materials.headerPlastic}>

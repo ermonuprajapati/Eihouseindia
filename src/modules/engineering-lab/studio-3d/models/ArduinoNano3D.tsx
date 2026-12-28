@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState, useEffect } from 'react';
 import * as THREE from 'three';
+import { McuGpioMap, resolveMcuLedState } from './mcu-led-utils';
 
 export interface ArduinoNano3DProps {
   position?: [number, number, number];
@@ -10,6 +11,10 @@ export interface ArduinoNano3DProps {
   isUsbPlugged?: boolean;
   onToggleUsb?: () => void;
   isPowered?: boolean;
+  isSimulating?: boolean;
+  gpioStates?: McuGpioMap;
+  txActive?: boolean;
+  rxActive?: boolean;
   onPinClick?: (pinName: string, worldPos: THREE.Vector3) => void;
   hoveredPin?: string | null;
   onHoverPin?: (pinName: string | null) => void;
@@ -43,6 +48,10 @@ export function ArduinoNano3D({
   isUsbPlugged = true,
   onToggleUsb,
   isPowered = true,
+  isSimulating = false,
+  gpioStates,
+  txActive = false,
+  rxActive = false,
   onPinClick,
   hoveredPin,
   onHoverPin,
@@ -94,6 +103,10 @@ export function ArduinoNano3D({
         color: '#F59E0B',
         emissive: new THREE.Color('#F59E0B'),
         emissiveIntensity: 2.0,
+      }),
+      ledLInactive: new THREE.MeshStandardMaterial({
+        color: '#78350F',
+        roughness: 0.8,
       }),
     };
   }, [isSelected, usbHovered]);
@@ -306,28 +319,49 @@ export function ArduinoNano3D({
         </mesh>
       </group>
 
-      {/* Status LEDs: POW (Green), L (Amber), TX (Yellow), RX (Yellow) */}
-      {/* 1. POW Green */}
-      <mesh position={[-5, 1.7, 4.5]} material={activePowered ? materials.ledOnActive : materials.ledOnInactive}>
-        <boxGeometry args={[1.2, 0.4, 0.8]} />
-      </mesh>
-      {activePowered && (
-        <pointLight position={[-5, 2.5, 4.5]} color="#22C55E" intensity={1.8} distance={25} />
-      )}
-      {/* 2. L Amber */}
-      <mesh position={[-5, 1.7, -4.5]} material={activePowered ? materials.ledLActive : materials.ledOnInactive}>
-        <boxGeometry args={[1.2, 0.4, 0.8]} />
-      </mesh>
-      {activePowered && (
-        <pointLight position={[-5, 2.5, -4.5]} color="#F59E0B" intensity={1.2} distance={20} />
-      )}
-      {/* 3. TX/RX Yellow LEDs */}
-      <mesh position={[-3, 1.7, 4.5]} material={materials.ledOnInactive}>
-        <boxGeometry args={[1.0, 0.4, 0.6]} />
-      </mesh>
-      <mesh position={[-1, 1.7, 4.5]} material={materials.ledOnInactive}>
-        <boxGeometry args={[1.0, 0.4, 0.6]} />
-      </mesh>
+      {/* Status LEDs: POW (Green), L (Amber D13), TX (Yellow), RX (Yellow) */}
+      {(() => {
+        const activePowered = !suppressExternalCables && isPowered && isUsbPlugged;
+        const ledState = resolveMcuLedState({
+          isPowered: activePowered,
+          isSimulating,
+          gpioStates,
+          pinKeys: ['13', 'D13', 13],
+          txActive,
+          rxActive,
+        });
+        return (
+          <>
+            {/* 1. POW Green */}
+            <mesh position={[-5, 1.7, 4.5]} material={ledState.pwrLedOn ? materials.ledOnActive : materials.ledOnInactive}>
+              <boxGeometry args={[1.2, 0.4, 0.8]} />
+            </mesh>
+            {ledState.pwrLedOn && (
+              <pointLight position={[-5, 2.5, 4.5]} color="#22C55E" intensity={1.8} distance={25} />
+            )}
+            {/* 2. L Amber (Pin 13) — driven strictly by D13 firmware state */}
+            <mesh position={[-5, 1.7, -4.5]} material={ledState.userLedOn ? materials.ledLActive : materials.ledLInactive}>
+              <boxGeometry args={[1.2, 0.4, 0.8]} />
+            </mesh>
+            {ledState.userLedOn && (
+              <pointLight position={[-5, 2.5, -4.5]} color="#F59E0B" intensity={1.2 * ledState.userLedBrightness} distance={20} />
+            )}
+            {/* 3. TX/RX Yellow LEDs */}
+            <mesh position={[-3, 1.7, 4.5]} material={ledState.txLedOn ? materials.ledLActive : materials.ledLInactive}>
+              <boxGeometry args={[1.0, 0.4, 0.6]} />
+            </mesh>
+            {ledState.txLedOn && (
+              <pointLight position={[-3, 2.4, 4.5]} color="#F59E0B" intensity={1.0} distance={16} />
+            )}
+            <mesh position={[-1, 1.7, 4.5]} material={ledState.rxLedOn ? materials.ledLActive : materials.ledLInactive}>
+              <boxGeometry args={[1.0, 0.4, 0.6]} />
+            </mesh>
+            {ledState.rxLedOn && (
+              <pointLight position={[-1, 2.4, 4.5]} color="#F59E0B" intensity={1.0} distance={16} />
+            )}
+          </>
+        );
+      })()}
 
       {/* 30 DIP Header Pins with Recessed Sockets & Cyan Hover */}
       {NANO_PINS.map((pin) => {

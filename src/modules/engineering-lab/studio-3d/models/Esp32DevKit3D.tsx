@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState, useEffect } from 'react';
 import * as THREE from 'three';
+import { McuGpioMap, resolveMcuLedState } from './mcu-led-utils';
 
 export interface Esp32DevKit3DProps {
   position?: [number, number, number];
@@ -10,6 +11,10 @@ export interface Esp32DevKit3DProps {
   isUsbPlugged?: boolean;
   onToggleUsb?: () => void;
   isPowered?: boolean;
+  isSimulating?: boolean;
+  gpioStates?: McuGpioMap;
+  txActive?: boolean;
+  rxActive?: boolean;
   onPinClick?: (pinName: string, worldPos: THREE.Vector3) => void;
   hoveredPin?: string | null;
   onHoverPin?: (pinName: string | null) => void;
@@ -42,6 +47,10 @@ export function Esp32DevKit3D({
   isUsbPlugged = true,
   onToggleUsb,
   isPowered = true,
+  isSimulating = false,
+  gpioStates,
+  txActive = false,
+  rxActive = false,
   onPinClick,
   hoveredPin,
   onHoverPin,
@@ -160,6 +169,14 @@ export function Esp32DevKit3D({
   }, [silkscreenTexture]);
 
   const activePowered = !suppressExternalCables && isPowered && isUsbPlugged;
+  const ledState = resolveMcuLedState({
+    isPowered: activePowered,
+    isSimulating,
+    gpioStates,
+    pinKeys: ['2', 'D2', 'GPIO2', 2],
+    txActive,
+    rxActive,
+  });
 
   return (
     <group position={position} rotation={rotation}>
@@ -302,22 +319,22 @@ export function Esp32DevKit3D({
       </group>
 
       {/* Red Power LED & Blue GPIO2 User LED */}
-      <mesh position={[-10, 1.8, -5]} material={activePowered ? materials.ledPwrActive : materials.ledInactive}>
+      <mesh position={[-10, 1.8, -5]} material={ledState.pwrLedOn ? materials.ledPwrActive : materials.ledInactive}>
         <boxGeometry args={[1.2, 0.4, 0.8]} />
       </mesh>
-      {activePowered && (
+      {ledState.pwrLedOn && (
         <pointLight position={[-10, 2.8, -5]} color="#EF4444" intensity={1.8} distance={25} />
       )}
       <mesh position={[-10, 1.8, 5]}>
         <boxGeometry args={[1.2, 0.4, 0.8]} />
         <meshStandardMaterial
-          color={activePowered ? '#38BDF8' : '#1E3A8A'}
-          emissive={activePowered ? new THREE.Color('#38BDF8') : new THREE.Color('#000000')}
-          emissiveIntensity={activePowered ? 1.8 : 0}
+          color={ledState.userLedOn ? '#38BDF8' : '#1E3A8A'}
+          emissive={ledState.userLedOn ? new THREE.Color('#38BDF8') : new THREE.Color('#000000')}
+          emissiveIntensity={ledState.userLedOn ? 1.8 * ledState.userLedBrightness : 0}
         />
       </mesh>
-      {activePowered && (
-        <pointLight position={[-10, 2.8, 5]} color="#38BDF8" intensity={1.2} distance={20} />
+      {ledState.userLedOn && (
+        <pointLight position={[-10, 2.8, 5]} color="#38BDF8" intensity={1.2 * ledState.userLedBrightness} distance={20} />
       )}
 
       {/* 30 Header Pins with Recessed Sockets & Cyan Hover */}
