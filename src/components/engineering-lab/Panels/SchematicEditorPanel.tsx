@@ -1476,12 +1476,18 @@ export function SchematicEditorPanel({
     }
   };
 
-  // Canvas Wheel Zoom
-  const handleWheel = (e: React.WheelEvent) => {
-    e.preventDefault();
-    const factor = e.deltaY < 0 ? 1.1 : 0.9;
-    setZoom((prev) => Math.min(2.5, Math.max(0.4, prev * factor)));
-  };
+  // Canvas Wheel Zoom (non-passive native listener so preventDefault prevents page scroll cleanly)
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const onNativeWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.1 : 0.9;
+      setZoom((prev) => Math.min(2.5, Math.max(0.4, prev * factor)));
+    };
+    el.addEventListener('wheel', onNativeWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onNativeWheel);
+  }, []);
 
   // Image Upload handler
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -1835,7 +1841,6 @@ export function SchematicEditorPanel({
             editorTouchDraggingRef.current = false;
             handleMouseUp();
           }}
-          onWheel={handleWheel}
           onContextMenu={(e) => {
             const targetEl = e.target as HTMLElement | null;
             if (targetEl?.closest('button, input, textarea, select, [data-testid="sch-context-menu"]')) {

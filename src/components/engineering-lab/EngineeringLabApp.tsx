@@ -496,14 +496,17 @@ export function EngineeringLabApp() {
     } catch {}
   }, []); // Run initial URL/storage hydration once on mount; account changes handled above
 
-  // Save layout preferences on change
+  // Debounce layout preference persistence so resize drag does not flush localStorage on every mousemove
   useEffect(() => {
-    try {
-      localStorage.setItem(
-        'ei_lab_workspace_layout_prefs',
-        JSON.stringify({ isBrowserOpen, isInspectorOpen, browserWidth, inspectorWidth })
-      );
-    } catch {}
+    const timer = window.setTimeout(() => {
+      try {
+        localStorage.setItem(
+          'ei_lab_workspace_layout_prefs',
+          JSON.stringify({ isBrowserOpen, isInspectorOpen, browserWidth, inspectorWidth })
+        );
+      } catch {}
+    }, 250);
+    return () => window.clearTimeout(timer);
   }, [isBrowserOpen, isInspectorOpen, browserWidth, inspectorWidth]);
 
   // Reset workspace layout
@@ -2003,6 +2006,10 @@ export function EngineeringLabApp() {
     [requireAuthForAction, recordHistory, clearStaleFaultLock]
   );
 
+  const handleToggleBrowserStable = useCallback(() => {
+    setIsBrowserOpen((o) => !o);
+  }, []);
+
   const handleToggleInspectorStable = useCallback(() => {
     setIsInspectorOpen((o) => !o);
   }, []);
@@ -2135,9 +2142,9 @@ export function EngineeringLabApp() {
         onUndo={handleUndo}
         onRedo={handleRedo}
         isBrowserOpen={isBrowserOpen}
-        onToggleBrowser={() => setIsBrowserOpen((o) => !o)}
+        onToggleBrowser={handleToggleBrowserStable}
         isInspectorOpen={isInspectorOpen}
-        onToggleInspector={() => setIsInspectorOpen((o) => !o)}
+        onToggleInspector={handleToggleInspectorStable}
         onResetLayout={handleResetLayout}
         isAuthenticated={isAuthenticated}
         onRequireAuth={openAuthModal}
@@ -2167,7 +2174,7 @@ export function EngineeringLabApp() {
               onAddComponent={handleAddComponent}
               existingComponents={project.components}
               isOpen={isBrowserOpen}
-              onToggleOpen={() => setIsBrowserOpen(!isBrowserOpen)}
+              onToggleOpen={handleToggleBrowserStable}
               width={browserWidth}
               onWidthChange={setBrowserWidth}
             />
@@ -2709,9 +2716,9 @@ export function EngineeringLabApp() {
         canRedo={redoStack.length > 0}
         onRedo={handleRedo}
         isBrowserOpen={isBrowserOpen}
-        onToggleBrowser={() => setIsBrowserOpen((o) => !o)}
+        onToggleBrowser={handleToggleBrowserStable}
         isInspectorOpen={isInspectorOpen}
-        onToggleInspector={() => setIsInspectorOpen((o) => !o)}
+        onToggleInspector={handleToggleInspectorStable}
         selectedCompId={selectedCompId}
         selectedWireId={selectedWireId}
         onRotateComponent={handleRotateComponent}

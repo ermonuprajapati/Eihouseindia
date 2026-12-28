@@ -3469,7 +3469,8 @@ export function Studio3DCanvas({
       {/* 3D WebGL Canvas */}
       <Canvas
         id="virtual-3d-webgl-canvas"
-        shadows
+        dpr={[1, 1.5]}
+        shadows={{ type: THREE.PCFShadowMap }}
         gl={{
           toneMapping: THREE.ACESFilmicToneMapping,
           toneMappingExposure: 1.15,

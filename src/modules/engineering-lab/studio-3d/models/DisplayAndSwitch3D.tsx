@@ -217,11 +217,11 @@ export function DisplayOpto3D({
         roughness: 0.45,
       }),
       faceMat: new THREE.MeshStandardMaterial({
-        map: faceTex || undefined,
+        ...(faceTex ? { map: faceTex } : {}),
         color: '#FFFFFF',
         roughness: 0.22,
         emissive: variant === 'oled' && isSimulating ? '#FFFFFF' : '#000000',
-        emissiveMap: variant === 'oled' && isSimulating ? faceTex || undefined : undefined,
+        ...(variant === 'oled' && isSimulating && faceTex ? { emissiveMap: faceTex } : {}),
         emissiveIntensity: variant === 'oled' && isSimulating ? 0.8 : 0,
         polygonOffset: true,
         polygonOffsetFactor: -2,
@@ -428,7 +428,11 @@ export function SwitchRelayHardware3D({
       yellowBase: new THREE.MeshStandardMaterial({ color: '#FACC15', roughness: 0.45 }),
       darkBody: new THREE.MeshStandardMaterial({ color: isSelected ? '#38BDF8' : '#18181B', roughness: 0.5 }),
       chrome: new THREE.MeshStandardMaterial({ color: '#E2E8F0', metalness: 0.92, roughness: 0.16 }),
-      topMat: new THREE.MeshStandardMaterial({ map: topTex || undefined, color: '#FFFFFF', roughness: 0.35 }),
+      topMat: new THREE.MeshStandardMaterial({
+        ...(topTex ? { map: topTex } : {}),
+        color: '#FFFFFF',
+        roughness: 0.35,
+      }),
       redDip: new THREE.MeshStandardMaterial({ color: isSelected ? '#38BDF8' : '#DC2626', roughness: 0.4 }),
       whiteAct: new THREE.MeshStandardMaterial({ color: '#F8FAFC', roughness: 0.3 }),
     };

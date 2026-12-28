@@ -289,7 +289,11 @@ export function SensorAndPower3D({
       ledGreen: new THREE.MeshStandardMaterial({ color: '#10B981', emissive: '#10B981', emissiveIntensity: 1.2 }),
       amberCap: new THREE.MeshStandardMaterial({ color: '#F59E0B', roughness: 0.35, metalness: 0.1 }),
       sapphireLens: new THREE.MeshPhysicalMaterial({ color: '#1E293B', roughness: 0.1, metalness: 0.3, clearcoat: 1.0 }),
-      badge: new THREE.MeshStandardMaterial({ map: badgeTex || undefined, color: '#FFFFFF', roughness: 0.35 }),
+      badge: new THREE.MeshStandardMaterial({
+        ...(badgeTex ? { map: badgeTex } : {}),
+        color: '#FFFFFF',
+        roughness: 0.35,
+      }),
       frame: new THREE.MeshStandardMaterial({ color: '#CBD5E1', metalness: 0.85, roughness: 0.25 }),
     };
   }, [isSelected, badgeTex]);
