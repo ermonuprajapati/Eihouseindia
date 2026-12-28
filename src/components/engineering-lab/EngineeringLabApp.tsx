@@ -26,7 +26,7 @@ import { SchematicCanvas } from './Canvas/SchematicCanvas';
 import { LabStatusBar } from './StatusBar/LabStatusBar';
 import { MobileLabControlDock } from './Shared/MobileLabControlDock';
 import { toast } from 'sonner';
-import { RefreshCw, Crosshair, Send, Radio, X } from 'lucide-react';
+import { RefreshCw, Crosshair, Send, Radio, X, RotateCcw } from 'lucide-react';
 
 const ComponentBrowser = dynamic(
   () => import('./Panels/ComponentBrowser').then((m) => m.ComponentBrowser),
@@ -203,6 +203,7 @@ export function EngineeringLabApp() {
   const [project, setProject] = useState<EngineeringProject>(TEMPLATE_555_ASTABLE);
   const [activeMode, setActiveMode] = useState<WorkspaceMode>('schematic');
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [showResetWorkspaceModal, setShowResetWorkspaceModal] = useState(false);
   const hasEditedWorkspaceRef = useRef(false);
 
   // Synchronized Project Ref to prevent stale closures in history/save
@@ -876,33 +877,42 @@ export function EngineeringLabApp() {
     });
   }, [guardAction, recordHistory]);
 
-  // Explicitly reset saved workspace slot back to the default NE555 template
+  // Close custom reset confirmation modal cleanly on Escape
+  useEffect(() => {
+    if (!showResetWorkspaceModal) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setShowResetWorkspaceModal(false);
+      }
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [showResetWorkspaceModal]);
+
+  // Explicitly reset saved workspace slot back to the default NE555 template via accessible custom modal
   const handleResetSavedWorkspace = useCallback(() => {
     guardAction('reset your saved workspace', () => {
-      if (
-        typeof window !== 'undefined' &&
-        typeof window.confirm === 'function' &&
-        !window.confirm(
-          'Reset your saved workspace to the default NE555 template? Any unsaved/saved custom changes in this slot will be cleared.'
-        )
-      ) {
-        return;
-      }
-      clearUserExplicitProject(currentUserId);
-      undoStackRef.current = [];
-      redoStackRef.current = [];
-      setUndoStack([]);
-      setRedoStack([]);
-      hasEditedWorkspaceRef.current = false;
-      setHasUnsavedChanges(false);
-      setProject(TEMPLATE_555_ASTABLE);
-      setSelectedCompId(null);
-      setSelectedWireId(null);
-      solverRef.current.reset();
-      mcuRef.current.resetGpio();
-      toast.success('Saved workspace reset to default NE555 template.');
+      setShowResetWorkspaceModal(true);
     });
-  }, [guardAction, currentUserId]);
+  }, [guardAction]);
+
+  const confirmResetSavedWorkspace = useCallback(() => {
+    setShowResetWorkspaceModal(false);
+    clearUserExplicitProject(currentUserId);
+    undoStackRef.current = [];
+    redoStackRef.current = [];
+    setUndoStack([]);
+    setRedoStack([]);
+    hasEditedWorkspaceRef.current = false;
+    setHasUnsavedChanges(false);
+    setProject(TEMPLATE_555_ASTABLE);
+    setSelectedCompId(null);
+    setSelectedWireId(null);
+    solverRef.current.reset();
+    mcuRef.current.resetGpio();
+    toast.success('Saved workspace reset to default NE555 template.');
+  }, [currentUserId]);
 
   // ----------------------------------------------------------------
   // SECTION 12: 1:1 REAL-TIME SIMULATION TIMESTEP ACCUMULATOR
@@ -2093,7 +2103,7 @@ export function EngineeringLabApp() {
   // ----------------------------------------------------------------
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (authModalOpen) {
+      if (authModalOpen || showResetWorkspaceModal) {
         return;
       }
 
@@ -2165,6 +2175,7 @@ export function EngineeringLabApp() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [
     authModalOpen,
+    showResetWorkspaceModal,
     isAuthenticated,
     selectedCompId,
     handleSaveProject,
@@ -2788,6 +2799,74 @@ export function EngineeringLabApp() {
         onAuthSuccess={completeAuthModal}
         actionLabel={pendingActionLabel}
       />
+
+      {/* Custom Accessible Saved-Workspace Reset Confirmation Modal */}
+      {showResetWorkspaceModal && (
+        <div
+          className="fixed inset-0 z-[120] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 select-none animate-in fade-in duration-150"
+          onClick={() => setShowResetWorkspaceModal(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="reset-workspace-modal-title"
+            aria-describedby="reset-workspace-modal-desc"
+            className="w-full max-w-md rounded-2xl border border-slate-700/80 bg-[#0B1528] text-slate-100 shadow-2xl p-6 space-y-5 font-mono"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-500/40 flex items-center justify-center text-rose-400 shrink-0">
+                  <RotateCcw className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2
+                    id="reset-workspace-modal-title"
+                    className="text-base font-bold text-white tracking-tight"
+                  >
+                    Reset Saved Workspace?
+                  </h2>
+                  <p className="text-[11px] text-amber-300/90 mt-0.5">
+                    Restores the default NE555 starter template
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowResetWorkspaceModal(false)}
+                aria-label="Close reset workspace dialog"
+                className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <p
+              id="reset-workspace-modal-desc"
+              className="text-xs text-slate-300 leading-relaxed font-sans"
+            >
+              Only your active saved workspace slot will be cleared and reset to the default NE555 Astable template. Unrelated saved projects in your library stay intact.
+            </p>
+
+            <div className="flex items-center justify-end gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setShowResetWorkspaceModal(false)}
+                className="px-3.5 py-2 rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-200 hover:text-white text-xs font-semibold transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={confirmResetSavedWorkspace}
+                className="px-3.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold shadow-lg shadow-rose-950/40 transition-colors cursor-pointer"
+              >
+                Reset Workspace
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Mobile & Tablet Full Interactive Control Dock (< lg: < 1024px) */}
       <MobileLabControlDock
