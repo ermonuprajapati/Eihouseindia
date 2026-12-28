@@ -354,7 +354,7 @@ export function ArduinoUno3D({
         metalness: 0.10,
       }),
       pcbTop: new THREE.MeshStandardMaterial({
-        map: pcbTopTexture || undefined,
+        ...(pcbTopTexture ? { map: pcbTopTexture } : {}),
         roughness: 0.28,
         metalness: 0.08,
       }),

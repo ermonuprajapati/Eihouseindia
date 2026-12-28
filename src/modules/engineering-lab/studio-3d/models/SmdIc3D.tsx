@@ -119,7 +119,7 @@ export function SmdIc3D({
     return {
       epoxy: new THREE.MeshStandardMaterial({ color: isSelected ? '#1E3A8A' : '#18181B', roughness: 0.45, metalness: 0.1 }),
       topMat: new THREE.MeshStandardMaterial({
-        map: topTex || undefined,
+        ...(topTex ? { map: topTex } : {}),
         color: isSelected ? '#38BDF8' : '#FFFFFF',
         roughness: 0.42,
       }),

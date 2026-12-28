@@ -176,7 +176,7 @@ function LibrarySymbolGlyph({ type }: { type: string; symbolSvg?: string }) {
   }
 }
 
-export function ComponentBrowser({
+export const ComponentBrowser = React.memo(function ComponentBrowser({
   onAddComponent,
   existingComponents,
   isOpen,
@@ -765,4 +765,4 @@ export function ComponentBrowser({
       />
     </aside>
   );
-}
+});

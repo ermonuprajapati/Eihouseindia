@@ -93,7 +93,11 @@ export function getIdentityToolkitApiKey(): string {
     ''
   ).trim();
 
-  if (!configuredKey) {
+  if (
+    !configuredKey ||
+    /^(?:your[_-]|placeholder|replace[_-]|dummy|example|changeme|<your)/i.test(configuredKey) ||
+    /your_.*key|placeholder|changeme/i.test(configuredKey)
+  ) {
     throw new Error('Firebase Web API key is not configured on the server.');
   }
 

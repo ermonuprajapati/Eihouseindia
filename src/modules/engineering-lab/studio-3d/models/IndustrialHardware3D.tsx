@@ -229,7 +229,11 @@ export function IndustrialHardware3D({
       finAlloy: new THREE.MeshStandardMaterial({ color: isSelected ? '#60A5FA' : '#1E293B', metalness: 0.58, roughness: 0.34 }),
       bronze: new THREE.MeshStandardMaterial({ color: '#B45309', metalness: 0.85, roughness: 0.28 }),
       jstWhite: new THREE.MeshStandardMaterial({ color: '#F1F5F9', roughness: 0.4 }),
-      plate: new THREE.MeshStandardMaterial({ map: plateTex || undefined, color: '#FFFFFF', roughness: 0.35 }),
+      plate: new THREE.MeshStandardMaterial({
+        ...(plateTex ? { map: plateTex } : {}),
+        color: '#FFFFFF',
+        roughness: 0.35,
+      }),
     };
   }, [isSelected, plateTex]);
 

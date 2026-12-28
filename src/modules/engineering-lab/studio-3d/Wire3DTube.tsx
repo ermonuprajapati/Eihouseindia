@@ -150,6 +150,7 @@ export function Wire3DTube({
   }, [geometry, haloGeometry]);
 
   const wireMeshRef = useRef<THREE.Mesh>(null);
+  const wasShimmerActiveRef = useRef(false);
   const hasCurrent = Boolean(isSimulating && current !== undefined && Math.abs(current) > 0.0001);
 
   // Immediate material color update when wire color or selection state changes
@@ -163,21 +164,28 @@ export function Wire3DTube({
     }
   }, [color, isSelected]);
 
-  // Dynamic live current flow visual shimmer along jumper wire
+  // Dynamic live current flow visual shimmer along jumper wire (skip per-frame work when idle)
   useFrame((state) => {
+    if (!hasCurrent) {
+      if (wasShimmerActiveRef.current && wireMeshRef.current) {
+        const mat = wireMeshRef.current.material as THREE.MeshStandardMaterial;
+        if (mat) {
+          mat.emissive.set(isSelected ? '#F59E0B' : '#000000');
+          mat.emissiveIntensity = isSelected ? 0.3 : 0;
+        }
+        wasShimmerActiveRef.current = false;
+      }
+      return;
+    }
     if (!wireMeshRef.current) return;
     const mat = wireMeshRef.current.material as THREE.MeshStandardMaterial;
     if (!mat) return;
 
-    if (isSimulating && current !== undefined && Math.abs(current) > 0.0001) {
-      const curAmp = Math.min(1.0, Math.abs(current) * 40);
-      const pulse = 0.25 + 0.35 * Math.sin(state.clock.elapsedTime * 12);
-      mat.emissive.set(isSelected ? '#F59E0B' : color);
-      mat.emissiveIntensity = (0.2 + pulse * 0.45) * curAmp;
-    } else {
-      mat.emissive.set(isSelected ? '#F59E0B' : '#000000');
-      mat.emissiveIntensity = isSelected ? 0.3 : 0;
-    }
+    wasShimmerActiveRef.current = true;
+    const curAmp = Math.min(1.0, Math.abs(current!) * 40);
+    const pulse = 0.25 + 0.35 * Math.sin(state.clock.elapsedTime * 12);
+    mat.emissive.set(isSelected ? '#F59E0B' : color);
+    mat.emissiveIntensity = (0.2 + pulse * 0.45) * curAmp;
   });
 
   const materials = useMemo(() => {

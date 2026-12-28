@@ -7,6 +7,11 @@ import { requireAdmin } from '@/lib/access-control';
 import { logAdminAudit } from '@/lib/email-guard';
 import { checkDistributedRateLimit } from '@/lib/rate-limit';
 
+const NO_STORE_HEADERS = {
+  'Cache-Control': 'no-store, max-age=0',
+  'X-Robots-Tag': 'noindex, nofollow',
+};
+
 const updateRoleSchema = z.object({
   targetUid: z.string().min(1).max(128),
   role: z.enum(['USER', 'EDITOR', 'ADMIN']),
@@ -25,7 +30,7 @@ export async function POST(request: Request) {
   if (!adminAuth || !adminDb) {
     return NextResponse.json(
       { error: 'Firebase Admin SDK is not configured on the server.' },
-      { status: 503 }
+      { status: 503, headers: NO_STORE_HEADERS }
     );
   }
 
@@ -39,14 +44,17 @@ export async function POST(request: Request) {
     if (!rate.allowed) {
       return NextResponse.json(
         { error: 'Too many role modification requests. Please wait and try again.' },
-        { status: 429, headers: { 'Retry-After': String(rate.retryAfterSec) } }
+        { status: 429, headers: { ...NO_STORE_HEADERS, 'Retry-After': String(rate.retryAfterSec) } }
       );
     }
 
     const body = await request.json();
     const parsed = updateRoleSchema.safeParse(body);
     if (!parsed.success) {
-      return NextResponse.json({ error: 'Invalid role assignment payload' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'Invalid role assignment payload' },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
     }
 
     const { targetUid, role, status } = parsed.data;
@@ -105,11 +113,12 @@ export async function POST(request: Request) {
       target: targetUid,
       metadata: { role, status },
     });
-    return NextResponse.json({ ok: true, targetUid, role, status });
+    return NextResponse.json({ ok: true, targetUid, role, status }, { headers: NO_STORE_HEADERS });
   } catch (error) {
+    console.error('[ADMIN] Role update error:', error instanceof Error ? error.name : 'UNKNOWN_ERROR');
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Role update failed' },
-      { status: 500 }
+      { error: 'Role update failed' },
+      { status: 500, headers: NO_STORE_HEADERS }
     );
   }
 }

@@ -409,7 +409,7 @@ export async function POST(request: Request) {
       { status: 200, headers: NO_STORE_HEADERS }
     );
   } catch (err) {
-    console.error('[AUTH] Zero-leakage login error:', err);
+    console.error('[AUTH] Zero-leakage login error:', err instanceof Error ? err.name : 'UNKNOWN_ERROR');
     return NextResponse.json(
       {
         ok: false,
