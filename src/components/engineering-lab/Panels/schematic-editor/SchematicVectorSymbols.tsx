@@ -23,6 +23,9 @@ interface SchematicVectorSymbolProps {
     bLevel?: number;
     status?: string;
     burned?: boolean;
+    oledFrame?: number[];
+    oledInverted?: boolean;
+    oledRevision?: number;
   };
   onPinClick?: (e: React.MouseEvent, compId: string, pinId: string, worldX: number, worldY: number) => void;
   onPinHover?: (pinId: string | null) => void;
@@ -160,14 +163,14 @@ export function SchematicVectorSymbol({
 
   const isQuarterTurn = Math.round(((rot % 180) + 180) % 180) === 90;
   const baseW = component.width
-    ? Math.max(isMcu ? 140 : isIC ? 126 : isOledSymbol ? 76 : 60, component.width)
-    : isMcu ? 140 : isIC ? 126 : isOledSymbol ? 76 : 60;
+    ? Math.max(isMcu ? 140 : isIC ? 126 : isOledSymbol ? 96 : 60, component.width)
+    : isMcu ? 140 : isIC ? 126 : isOledSymbol ? 96 : 60;
   const baseH = component.height
-    ? Math.max(isMcu ? 180 : isIC ? 90 : isOledSymbol ? 56 : 40, component.height)
-    : isMcu ? 180 : isIC ? 90 : isOledSymbol ? 56 : 40;
+    ? Math.max(isMcu ? 180 : isIC ? 90 : isOledSymbol ? 68 : 40, component.height)
+    : isMcu ? 180 : isIC ? 90 : isOledSymbol ? 68 : 40;
 
-  const compW = hasPins ? Math.max(baseW, pinSpanX + (isOledSymbol ? 32 : 24)) : baseW;
-  const compH = hasPins ? Math.max(baseH, pinSpanY + (isOledSymbol ? 28 : 24)) : baseH;
+  const compW = hasPins ? Math.max(baseW, pinSpanX + (isOledSymbol ? 44 : 24)) : baseW;
+  const compH = hasPins ? Math.max(baseH, pinSpanY + (isOledSymbol ? 34 : 24)) : baseH;
   const halfW = compW / 2;
   const halfH = compH / 2;
 
@@ -634,16 +637,44 @@ export function SchematicVectorSymbol({
           </g>
         );
 
+      case 'OLED_DISPLAY':
       case 'DISPLAY_OLED_SSD1306': {
-        const frameW = Math.max(66, compW - 4);
+        const frameW = Math.max(88, compW - 4);
         const topPinsOnly = hasPins && pinMinY < 0 && pinMaxY <= 0;
-        const bodyTop = topPinsOnly ? Math.max(-halfH + 6, pinMinY + 7) : -Math.max(22, halfH - 4);
-        const bodyBottom = Math.max(22, halfH - 2);
+        const bodyTop = topPinsOnly ? Math.max(-halfH + 4, pinMinY + 6) : -Math.max(26, halfH - 4);
+        const bodyBottom = Math.max(26, halfH - 2);
         const bodyH = bodyBottom - bodyTop;
         const fHalfW = frameW / 2;
-        const screenTop = bodyTop + 14;
-        const screenH = Math.max(18, bodyH - 18);
+        const screenTop = bodyTop + 20;
+        const screenH = Math.max(20, bodyH - 24);
         const screenCenterY = screenTop + screenH / 2;
+        const oledFrame = simState?.oledFrame;
+        const oledInv = Boolean(simState?.oledInverted);
+        const hasLiveOled = Boolean(isSimulating && simState?.on && oledFrame && oledFrame.length >= 1024);
+        let topZonePath = '';
+        let mainZonePath = '';
+        if (hasLiveOled && oledFrame) {
+          for (let py = 0; py < 64; py++) {
+            const page = Math.floor(py / 8);
+            const bit = 1 << (py & 7);
+            let runStart = -1;
+            let rowStr = '';
+            for (let px = 0; px <= 128; px++) {
+              const rawOn = px < 128 ? (oledFrame[page * 128 + px] & bit) !== 0 : false;
+              const pixOn = px < 128 ? (oledInv ? !rawOn : rawOn) : false;
+              if (pixOn && runStart === -1) {
+                runStart = px;
+              } else if (!pixOn && runStart !== -1) {
+                rowStr += `M${runStart} ${py}h${px - runStart}v1h-${px - runStart}z`;
+                runStart = -1;
+              }
+            }
+            if (rowStr) {
+              if (py < 16 && !oledInv) topZonePath += rowStr;
+              else mainZonePath += rowStr;
+            }
+          }
+        }
         return (
           <g className="sch-symbol-oled">
             <rect
@@ -657,63 +688,78 @@ export function SchematicVectorSymbol({
               strokeWidth={strokeWidth}
             />
             <rect
-              x={-fHalfW + 4}
+              x={-fHalfW + 5}
               y={screenTop}
-              width={frameW - 8}
+              width={frameW - 10}
               height={screenH}
               rx="2"
               fill="#000000"
               stroke="#22D3EE"
               strokeWidth="1.3"
             />
-            <g transform={`translate(0, ${screenCenterY}) scale(${flipX ? -1 : 1}, ${flipY ? -1 : 1}) rotate(${-rot})`}>
-              {isQuarterTurn ? (
-                <>
+            {hasLiveOled ? (
+              <svg
+                x={-fHalfW + 6}
+                y={screenTop + 1}
+                width={Math.max(10, frameW - 12)}
+                height={Math.max(10, screenH - 2)}
+                viewBox="0 0 128 64"
+                preserveAspectRatio="none"
+              >
+                {topZonePath && <path d={topZonePath} fill="#FFFFFF" />}
+                {mainZonePath && <path d={mainZonePath} fill="#22D3EE" />}
+              </svg>
+            ) : (
+              <g transform={`translate(0, ${screenCenterY}) scale(${flipX ? -1 : 1}, ${flipY ? -1 : 1}) rotate(${-rot})`}>
+                {isQuarterTurn ? (
+                  <>
+                    <text
+                      x="0"
+                      y="-3.5"
+                      textAnchor="middle"
+                      dominantBaseline="central"
+                      fill="#22D3EE"
+                      fontSize="6.2"
+                      fontWeight="bold"
+                      fontFamily="monospace"
+                      className="select-none"
+                    >
+                      OLED
+                    </text>
+                    <text
+                      x="0"
+                      y="4.5"
+                      textAnchor="middle"
+                      dominantBaseline="central"
+                      fill="#E2E8F0"
+                      fontSize="5.8"
+                      fontWeight="bold"
+                      fontFamily="monospace"
+                      className="select-none"
+                    >
+                      {isSimulating && simState?.on ? 'ON' : '0.96"'}
+                    </text>
+                  </>
+                ) : (
                   <text
                     x="0"
-                    y="-3.5"
+                    y="0"
                     textAnchor="middle"
                     dominantBaseline="central"
                     fill="#22D3EE"
-                    fontSize="5.8"
+                    fontSize="7.5"
                     fontWeight="bold"
                     fontFamily="monospace"
                     className="select-none"
                   >
-                    OLED
+                    {isSimulating && simState?.on ? 'I2C 0x3C ON' : 'OLED 0.96"'}
                   </text>
-                  <text
-                    x="0"
-                    y="4.5"
-                    textAnchor="middle"
-                    dominantBaseline="central"
-                    fill="#E2E8F0"
-                    fontSize="5.5"
-                    fontWeight="bold"
-                    fontFamily="monospace"
-                    className="select-none"
-                  >
-                    0.96&quot;
-                  </text>
-                </>
-              ) : (
-                <text
-                  x="0"
-                  y="0"
-                  textAnchor="middle"
-                  dominantBaseline="central"
-                  fill="#22D3EE"
-                  fontSize="7.5"
-                  fontWeight="bold"
-                  fontFamily="monospace"
-                  className="select-none"
-                >
-                  OLED 0.96
-                </text>
-              )}
-            </g>
+                )}
+              </g>
+            )}
             {component.pins?.map((pin) => {
-              const labelY = pin.y < 0 ? bodyTop + 7.5 : bodyBottom - 5;
+              const labelY = pin.y < 0 ? bodyTop + 10.5 : bodyBottom - 8.5;
+              const anchorX = pin.x;
               return (
                 <g key={`oled_pin_${pin.id}`}>
                   <line
@@ -725,16 +771,17 @@ export function SchematicVectorSymbol({
                     strokeWidth="1.5"
                   />
                   {pin.name && (
-                    <g transform={`translate(${pin.x}, ${labelY}) scale(${flipX ? -1 : 1}, ${flipY ? -1 : 1}) rotate(${-rot})`}>
+                    <g transform={`translate(${anchorX}, ${labelY}) scale(${flipX ? -1 : 1}, ${flipY ? -1 : 1}) rotate(${-rot})`}>
                       <text
                         x="0"
                         y="0"
                         textAnchor="middle"
                         dominantBaseline="central"
-                        fill={theme === 'dark' ? '#E2E8F0' : '#334155'}
-                        fontSize={isQuarterTurn ? '4.8' : '5.5'}
+                        fill={theme === 'dark' ? '#F1F5F9' : '#1E293B'}
+                        fontSize={isQuarterTurn ? '6.2' : '6.0'}
                         fontFamily="monospace"
                         fontWeight="bold"
+                        className="select-none"
                       >
                         {pin.name}
                       </text>
@@ -916,7 +963,10 @@ export function SchematicVectorSymbol({
         const topPinsExitDown = hasTopOnlyPins && rotatedPinDirY > 0.5;
         let designatorOffsetY = -uprightHalfH - 8;
         let valueOffsetY = uprightHalfH + 16;
-        if (isOledSymbol || (resolvedVectorType === 'SENSOR' && hasTopOnlyPins)) {
+        if (isOledSymbol) {
+          designatorOffsetY = -uprightHalfH - (topPinsExitUp ? 20 : 12);
+          valueOffsetY = uprightHalfH + (topPinsExitDown ? 24 : 16);
+        } else if (resolvedVectorType === 'SENSOR' && hasTopOnlyPins) {
           if (topPinsExitUp) {
             designatorOffsetY = uprightHalfH + 14;
             valueOffsetY = uprightHalfH + 27;

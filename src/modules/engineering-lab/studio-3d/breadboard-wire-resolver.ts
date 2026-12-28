@@ -1,11 +1,26 @@
 import { CircuitComponent, CircuitWire, Component3D, Wire3D } from '@/modules/engineering-lab/types';
 import {
-  START_X,
+  BB830_DEPTH,
+  BB830_WIDTH,
+  BREADBOARD_SPACING_Z,
+  BreadboardHole3D,
+  BreadboardOccupancyMap,
+  HOLE_BY_ID,
   PITCH_X,
+  ROW_Z_MAP,
+  ResolvedBreadboardPin,
+  START_X,
+  areAllPinsInBreadboardHoles,
+  computeComponentGroundElevation,
+  getBreadboardPinAssignment,
+  getComponentPinOffsets,
   getTieGroupForHole as getTieGroupFromTopology,
+  isBreadboardMountableComponent,
+  resolveBreadboardPinTable,
   resolveComp3DMeta,
+  snapComponentToSurface,
 } from './breadboard-topology';
-import { getDynamicTaxonomyPins3D, isSmdComponent } from './resolve-3d-model';
+import { getDynamicTaxonomyPins3D, isSmdComponent, resolve3DModelType } from './resolve-3d-model';
 import {
   getCanonicalPinWorldPos,
   resolveShortestNetWire,
@@ -105,370 +120,11 @@ interface WireWithHoles extends Wire3D {
 
 /**
  * Resolves the breadboard hole for a component's lead pin based on its 3D position and footprint.
+ * Delegates strictly to the Single Source of Truth in breadboard-topology.ts.
  */
 export function getComponentPinHole(comp: Component3D, pinId: string): string | null {
   if (!comp || !pinId) return null;
-
-  // Direct pinHoles map check if explicitly assigned
-  const customComp = comp as ComponentWithPinHoles & { parameters?: { pinHoles?: Record<string, string> } };
-  const ph = customComp.pinHoles || customComp.parameters?.pinHoles;
-  if (ph) {
-    if (ph[pinId]) return ph[pinId];
-    if (ph[pinId.toLowerCase()]) return ph[pinId.toLowerCase()];
-    if (pinId === 'a' && ph.anode) return ph.anode;
-    if (pinId === 'k' && ph.cathode) return ph.cathode;
-    if (pinId === 'anode' && ph.a) return ph.a;
-    if (pinId === 'cathode' && ph.k) return ph.k;
-    if (pinId === '1' && (ph.a || ph.anode)) return ph.a || ph.anode;
-    if (pinId === '2' && (ph.k || ph.cathode)) return ph.k || ph.cathode;
-  }
-
-  // Non-breadboard components (microcontrollers, motors & standalone power sources)
-  const effectiveTypeUpper = String((comp.parameters as any)?.originalType || comp.type || '').toUpperCase();
-  if (
-    isSmdComponent(comp.type, comp.footprint, comp.parameters) ||
-    comp.type === 'ARDUINO_UNO' ||
-    comp.type === 'ARDUINO_MEGA' ||
-    comp.type === 'BATTERY' ||
-    comp.type === 'BATTERY_9V' ||
-    comp.type === 'POTENTIOMETER' ||
-    effectiveTypeUpper === 'DC_VOLTAGE' ||
-    effectiveTypeUpper === 'DC_SUPPLY_12V' ||
-    effectiveTypeUpper === 'POWER_SUPPLY_24V' ||
-    effectiveTypeUpper.startsWith('AC_MAINS') ||
-    effectiveTypeUpper.startsWith('AC_SOURCE') ||
-    effectiveTypeUpper === 'BATTERY_LEAD_ACID' ||
-    effectiveTypeUpper === 'ELECTRIC_MOTOR' ||
-    effectiveTypeUpper === 'MOTOR_3PHASE' ||
-    effectiveTypeUpper === 'ACTUATOR_DC_MOTOR' ||
-    effectiveTypeUpper === 'ACTUATOR_DC_FAN' ||
-    effectiveTypeUpper === 'ACTUATOR_STEPPER_NEMA17' ||
-    effectiveTypeUpper === 'VFD_DRIVE' ||
-    effectiveTypeUpper === 'SOFT_STARTER' ||
-    comp.id.toLowerCase().startsWith('uno') ||
-    comp.id.toLowerCase().startsWith('ard') ||
-    comp.id.toLowerCase().startsWith('bat')
-  ) {
-    return null;
-  }
-
-  const isBoard3 = comp.z3d !== undefined && comp.z3d < -90;
-  const isBoard2 = comp.z3d !== undefined && comp.z3d < -30 && !isBoard3;
-  const boardPrefix = isBoard3 ? 'bb3_' : isBoard2 ? 'bb2_' : 'bb_';
-  const boardCenterZ = isBoard3 ? -120.0 : isBoard2 ? -60.0 : 0.0;
-
-  const isDip =
-    comp.type === 'TIMER_555' ||
-    comp.type === 'DIP_IC' ||
-    comp.type === 'DIP_PACKAGE' ||
-    comp.type.includes('DIP') ||
-    comp.type.includes('555') ||
-    comp.type.includes('74HC') ||
-    comp.type.includes('358') ||
-    comp.type.includes('324') ||
-    comp.type.includes('741') ||
-    comp.type.includes('393') ||
-    comp.type.includes('595') ||
-    comp.type.includes('4017') ||
-    comp.type.includes('2003') ||
-    comp.type.includes('293') ||
-    comp.type.includes('ATMEGA') ||
-    comp.type.includes('IR2104') ||
-    comp.type.startsWith('LOGIC_') ||
-    comp.type.startsWith('IC_') ||
-    comp.type.endsWith('_IC') ||
-    ((comp.type === 'MCU_8BIT' || comp.type === 'MCU_16BIT') &&
-      ((comp.footprint || '').toUpperCase().includes('DIP') ||
-        (comp.value || '').toUpperCase().includes('AT89') ||
-        (comp.label || '').toUpperCase().includes('AT89') ||
-        (comp.templateId || '').includes('89s52')));
-
-  if (isDip) {
-    // Unified DIP-4..DIP-40 hole resolution (supports 555/LM358, 74HC14/32, L293D/ULN2003/74HC595/CD4017, ATmega328P DIP-28, AT89S52 DIP-40)
-    const meta = resolveComp3DMeta(String((comp.parameters as any)?.originalType || comp.type), comp);
-    const dynPins = meta ? getDynamicTaxonomyPins3D(String((comp.parameters as any)?.originalType || comp.type), meta) : null;
-    if (dynPins && dynPins.length >= 4 && dynPins.length % 2 === 0 && dynPins.some((p) => Math.abs(p.z) >= 3.5)) {
-      const pLower = pinId.trim().toLowerCase();
-      let matched = dynPins.find((p) => p.id.toLowerCase() === pLower || p.label.toLowerCase() === pLower);
-      if (!matched) {
-        const pNum = parseInt(pinId, 10);
-        if (!isNaN(pNum) && pNum >= 1 && pNum <= dynPins.length) {
-          matched = dynPins[pNum - 1];
-        }
-      }
-      if (matched) {
-        const rotRad = ((comp.rotY || 0) * Math.PI) / 180;
-        const cos = Math.cos(rotRad);
-        const sin = Math.sin(rotRad);
-        const rx = matched.x * cos + matched.z * sin;
-        const rz = -matched.x * sin + matched.z * cos;
-        const wx = comp.x3d + rx;
-        const wzRel = (comp.z3d ?? 0) + rz - boardCenterZ;
-        const col = Math.max(1, Math.min(63, Math.round((wx - START_X) / PITCH_X) + 1));
-        const rowLetter =
-          wzRel < -12.7
-            ? 'A'
-            : wzRel < -10.16
-            ? 'B'
-            : wzRel < -7.62
-            ? 'C'
-            : wzRel < -5.08
-            ? 'D'
-            : wzRel < 0
-            ? 'E'
-            : wzRel < 5.08
-            ? 'F'
-            : wzRel < 7.62
-            ? 'G'
-            : wzRel < 10.16
-            ? 'H'
-            : wzRel < 12.7
-            ? 'I'
-            : 'J';
-        return `${boardPrefix}col_${col}_${rowLetter}`;
-      }
-    }
-
-    const hintDip = `${comp.type} ${comp.footprint || ''} ${comp.templateId || ''} ${comp.value || ''} ${comp.label || ''}`.toUpperCase();
-    const isDip16 =
-      hintDip.includes('DIP-16') ||
-      hintDip.includes('DIP_16') ||
-      hintDip.includes('DIP16') ||
-      comp.type.includes('595') ||
-      comp.type.includes('4017') ||
-      comp.type.includes('2003') ||
-      comp.type.includes('293');
-    const isDip14 =
-      !isDip16 &&
-      (hintDip.includes('DIP-14') ||
-        hintDip.includes('DIP_14') ||
-        hintDip.includes('DIP14') ||
-        comp.type.includes('74HC') ||
-        comp.type.includes('324'));
-    const dipMatch = hintDip.match(/DIP[-_]?(\d+)/);
-    const pinTotal = dipMatch ? Number(dipMatch[1]) : isDip16 ? 16 : isDip14 ? 14 : /AT89|89S52|8051/.test(hintDip) ? 40 : /ATMEGA328|328P/.test(hintDip) ? 28 : 8;
-    const halfPins = Math.max(2, Math.floor(pinTotal / 2));
-    const startLocalX = -((halfPins - 1) * PITCH_X) / 2;
-    const isWideDip =
-      hintDip.includes('15.24') ||
-      hintDip.includes('600') ||
-      pinTotal >= 40 ||
-      (hintDip.includes('DIP-28') && !hintDip.includes('7.62') && hintDip.includes('MCU'));
-    const rowZ = isWideDip ? 7.62 : 3.81;
-
-    const pinNum = parseInt(pinId, 10);
-    if (!isNaN(pinNum) && pinNum >= 1 && pinNum <= pinTotal) {
-      // Pin 1..halfPins: Top-Right (+X) -> Top-Left (-X) at -rowZ; halfPins+1..pinTotal: Bottom-Left (-X) -> Bottom-Right (+X) at +rowZ
-      const isTopRow = pinNum <= halfPins;
-      const localX = isTopRow
-        ? -startLocalX - (pinNum - 1) * PITCH_X
-        : startLocalX + (pinNum - halfPins - 1) * PITCH_X;
-      const localZ = isTopRow ? -rowZ : rowZ;
-      const rotRad = ((comp.rotY || 0) * Math.PI) / 180;
-      const cos = Math.cos(rotRad);
-      const sin = Math.sin(rotRad);
-      const wx = comp.x3d + (localX * cos + localZ * sin);
-      const wzRel = (comp.z3d ?? 0) + (-localX * sin + localZ * cos) - boardCenterZ;
-      const col = Math.max(1, Math.min(63, Math.round((wx - START_X) / PITCH_X) + 1));
-      const rowLetter =
-        wzRel < -12.7
-          ? 'A'
-          : wzRel < -10.16
-          ? 'B'
-          : wzRel < -7.62
-          ? 'C'
-          : wzRel < -5.08
-          ? 'D'
-          : wzRel < 0
-          ? 'E'
-          : wzRel < 5.08
-          ? 'F'
-          : wzRel < 7.62
-          ? 'G'
-          : wzRel < 10.16
-          ? 'H'
-          : wzRel < 12.7
-          ? 'I'
-          : 'J';
-      return `${boardPrefix}col_${col}_${rowLetter}`;
-    }
-  }
-
-  const centerCol = Math.round((comp.x3d - START_X) / PITCH_X) + 1;
-  const isTop = (comp.z3d ?? 0) <= boardCenterZ;
-  const row = isTop ? 'C' : 'H';
-  const rotY = comp.rotY !== undefined ? (((Math.round(comp.rotY) % 360) + 360) % 360) : 0;
-
-  if (comp.type === 'RESISTOR') {
-    let colOffset = pinId === '1' ? -2 : 2;
-    let rowLetter = row;
-    if (rotY === 180) {
-      colOffset = -colOffset;
-    } else if (rotY === 90) {
-      colOffset = 0;
-      rowLetter = pinId === '1' ? 'E' : 'F';
-    } else if (rotY === 270) {
-      colOffset = 0;
-      rowLetter = pinId === '1' ? 'F' : 'E';
-    }
-    const col = centerCol + colOffset;
-    return `${boardPrefix}col_${Math.max(1, Math.min(63, col))}_${rowLetter}`;
-  }
-
-  if (comp.type === 'CAPACITOR' || comp.type === 'CAPACITOR_ELECTROLYTIC') {
-    const isPin1 =
-      pinId === '1' ||
-      pinId === '+' ||
-      pinId.toLowerCase().includes('pos') ||
-      pinId.toLowerCase().includes('anode');
-    let colOffset = isPin1 ? -1 : 1;
-    let rowLetter = row;
-    if (rotY === 180) {
-      colOffset = -colOffset;
-    } else if (rotY === 90) {
-      colOffset = 0;
-      rowLetter = isPin1 ? 'E' : 'F';
-    } else if (rotY === 270) {
-      colOffset = 0;
-      rowLetter = isPin1 ? 'F' : 'E';
-    }
-    const col = centerCol + colOffset;
-    return `${boardPrefix}col_${Math.max(1, Math.min(63, col))}_${rowLetter}`;
-  }
-
-  if (comp.type === 'LED') {
-    const p = pinId.toLowerCase();
-    const isAnode = p === 'anode' || p === 'a' || p === '1' || p === '+';
-    let colOffset = isAnode ? -1 : 1;
-    let rowLetter = row;
-    if (rotY === 180) {
-      colOffset = -colOffset;
-    } else if (rotY === 90) {
-      colOffset = 0;
-      rowLetter = isAnode ? 'E' : 'F';
-    } else if (rotY === 270) {
-      colOffset = 0;
-      rowLetter = isAnode ? 'F' : 'E';
-    }
-    const col = centerCol + colOffset;
-    return `${boardPrefix}col_${Math.max(1, Math.min(63, col))}_${rowLetter}`;
-  }
-
-  if (comp.type === 'DIODE' || comp.type === 'DIODE_1N4007') {
-    const isAnode = pinId === '1' || pinId === 'anode' || pinId === 'a';
-    let colOffset = isAnode ? -2 : 2;
-    let rowLetter = row;
-    if (rotY === 180) {
-      colOffset = -colOffset;
-    } else if (rotY === 90) {
-      colOffset = 0;
-      rowLetter = isAnode ? 'E' : 'F';
-    } else if (rotY === 270) {
-      colOffset = 0;
-      rowLetter = isAnode ? 'F' : 'E';
-    }
-    const col = centerCol + colOffset;
-    return `${boardPrefix}col_${Math.max(1, Math.min(63, col))}_${rowLetter}`;
-  }
-
-  if (
-    comp.type === 'LED_RGB' ||
-    comp.type === 'ACTUATOR_RGB_LED' ||
-    comp.parameters?.model3d === 'led_rgb_5mm'
-  ) {
-    const p = (pinId || '').trim().toLowerCase();
-    let colOffset = 0;
-    if (p === 'r' || p === '1' || p === 'red') colOffset = -1;
-    else if (p === 'c' || p === 'cc' || p === 'com' || p === 'gnd' || p === '-' || p === '2')
-      colOffset = 0;
-    else if (p === 'g' || p === '3' || p === 'green') colOffset = 1;
-    else if (p === 'b' || p === '4' || p === 'blue') colOffset = 2;
-    const col = centerCol + colOffset;
-    return `${boardPrefix}col_${Math.max(1, Math.min(63, col))}_${row}`;
-  }
-
-  // Dynamic multi-pin THT fallback using shared 3D geometry offsets (before 2-pin fallback)
-  const rawOrigType = String((comp.parameters as Record<string, unknown> | undefined)?.originalType || comp.type || '');
-  const inferredLora =
-    !((comp.parameters as Record<string, unknown> | undefined)?.originalType) &&
-    `${comp.type} ${comp.footprint || ''} ${comp.value || ''} ${comp.label || ''}`.toUpperCase().includes('LORA')
-      ? 'MODULE_LORA_SX1278'
-      : rawOrigType;
-  const effTypeUpper = rawOrigType.toUpperCase();
-  const metaDyn = resolveComp3DMeta(inferredLora, comp);
-  const dynPins = metaDyn ? getDynamicTaxonomyPins3D(inferredLora, metaDyn) : null;
-  if (dynPins && dynPins.length >= 2) {
-    const pLow = pinId.trim().toLowerCase();
-    const pinNum = parseInt(pinId, 10);
-    const aliasGroup = (s: string): string => {
-      if (s === '3.3v' || s === '3v3' || s === 'vdd' || s === '5v' || s === '+5v') return 'vcc';
-      if (s === 'ground' || s === 'gnd_1' || s === 'gnd_2' || s === 'gnd_3' || s === '-') return 'gnd';
-      if (s === 'sck' || s === 'scl0') return 'scl';
-      if (s === 'sda0') return 'sda';
-      if (s === 'rst' || s === 'res') return 'reset';
-      if (s === 'cs' || s === 'csn' || s === 'ss') return 'nss';
-      if (s === 'irq' || s === 'g0' || s === 'dio') return 'dio0';
-      return s;
-    };
-    const pAlias = aliasGroup(pLow);
-    const matchedDyn =
-      dynPins.find((p) => {
-        const pid = p.id.toLowerCase();
-        const plbl = p.label.toLowerCase();
-        return pid === pLow || plbl === pLow || aliasGroup(pid) === pAlias || aliasGroup(plbl) === pAlias;
-      }) ||
-      (!isNaN(pinNum) && pinNum >= 1 && pinNum <= dynPins.length ? dynPins[pinNum - 1] : undefined);
-    if (matchedDyn) {
-      const rotRad = ((comp.rotY || 0) * Math.PI) / 180;
-      const cos = Math.cos(rotRad);
-      const sin = Math.sin(rotRad);
-      const rx = matchedDyn.x * cos + matchedDyn.z * sin;
-      const rz = -matchedDyn.x * sin + matchedDyn.z * cos;
-      const wx = comp.x3d + rx;
-      const wzRel = (comp.z3d ?? 0) + rz - boardCenterZ;
-      const col = Math.max(1, Math.min(63, Math.round((wx - START_X) / PITCH_X) + 1));
-      const rowLetter =
-        Math.abs(matchedDyn.z) < 0.25 && rotY % 180 === 0
-          ? row
-          : wzRel < -12.7
-          ? 'A'
-          : wzRel < -10.16
-          ? 'B'
-          : wzRel < -7.62
-          ? 'C'
-          : wzRel < -5.08
-          ? 'D'
-          : wzRel < 0
-          ? 'E'
-          : wzRel < 5.08
-          ? 'F'
-          : wzRel < 7.62
-          ? 'G'
-          : wzRel < 10.16
-          ? 'H'
-          : wzRel < 12.7
-          ? 'I'
-          : 'J';
-      return `${boardPrefix}col_${col}_${rowLetter}`;
-    }
-    return null;
-  }
-
-  if (effTypeUpper.includes('OLED') || effTypeUpper === 'DISPLAY_OLED_SSD1306' || effTypeUpper === 'MODULE_OLED_I2C') {
-    const p = (pinId || '').trim().toLowerCase();
-    let lx = -3.81;
-    if (p === 'gnd' || p === '1' || p === '-' || p === 'ground') lx = -3.81;
-    else if (p === 'vcc' || p === '2' || p === '5v' || p === '3v3' || p === 'vdd') lx = -1.27;
-    else if (p === 'scl' || p === '3' || p === 'sck') lx = 1.27;
-    else lx = 3.81;
-    const wx = comp.x3d + (rotY === 180 ? -lx : lx);
-    const col = Math.max(1, Math.min(63, Math.round((wx - START_X) / PITCH_X) + 1));
-    return `${boardPrefix}col_${col}_${row}`;
-  }
-
-  // Fallback for 2-pin components
-  const col = pinId === '1' || pinId.toLowerCase() === 'a' ? centerCol - 1 : centerCol + 1;
-  return `${boardPrefix}col_${Math.max(1, Math.min(63, col))}_${row}`;
+  return getBreadboardPinAssignment(comp, pinId, 3)?.holeId || null;
 }
 
 // Disjoint Set / Union-Find for electrical nets
@@ -594,6 +250,7 @@ export function canonicalizePinIdForSchematic(comp: CircuitComponent | undefined
     ['reset', 'rst', 'res'],
     ['nss', 'cs', 'csn', 'ss'],
     ['dio0', 'irq', 'g0', 'dio'],
+    ['scl', 'sck', 'scl0'],
   ];
   for (const grp of rfAliasGroups) {
     if (grp.includes(rawLower)) {
@@ -975,4 +632,792 @@ export function resolve3DWireToSchematicConnections(
       junctionPoint: resolved.junctionPoint,
     },
   ];
+}
+
+export function mapCircuitCompTo3DTypeCanonical(comp: CircuitComponent): string {
+  const type = comp.type || '';
+  const model3d = comp.model3d || '';
+  const tmplId = comp.templateId || '';
+
+  if (type === 'GROUND' || type === 'EARTH_PE') return type;
+
+  if (!tmplId) {
+    if (type === 'TIMER_555') return 'TIMER_555';
+    if (type === 'BRIDGE_RECTIFIER') return 'BRIDGE_RECTIFIER';
+    if (
+      type.includes('BLUETOOTH') ||
+      type.includes('HC05') ||
+      type.includes('HC06') ||
+      type.includes('RF_BLUETOOTH') ||
+      model3d.includes('bluetooth') ||
+      model3d.includes('hc05')
+    ) {
+      return 'MODULE_BLUETOOTH_HC05';
+    }
+    if (
+      type === 'CAPACITOR' &&
+      !type.includes('ELECTROLYTIC') &&
+      !type.includes('TANTALUM') &&
+      !model3d.includes('can') &&
+      !model3d.includes('radial') &&
+      !comp.parameters?.polarized
+    ) {
+      return 'CAPACITOR';
+    }
+    if (type === 'BJT_NPN' || type === 'TRANSISTOR_NPN') return 'BJT_NPN';
+    if (type === 'BJT_PNP' || type === 'TRANSISTOR_PNP') return 'BJT_PNP';
+    if (type === 'MOSFET_N') return 'MOSFET_N';
+    if (type === 'MOSFET_P') return 'MOSFET_P';
+    if (type === 'JFET_N') return 'JFET_N';
+    if (type === 'JFET_P') return 'JFET_P';
+    if (type === 'IGBT') return 'IGBT';
+    if (type === 'PHOTOTRANSISTOR') return 'PHOTOTRANSISTOR';
+    if (type === 'UJT' || type === 'PUT') return 'UJT';
+    if (type === 'REGULATOR_7805' || type === 'REGULATOR_LM317') return type;
+  }
+
+  return resolve3DModelType(type, comp.footprint || '', {
+    ...(comp.parameters || {}),
+    ...(tmplId ? { templateId: tmplId } : {}),
+    ...(model3d ? { model3d } : {}),
+    ...(comp.packageType ? { packageType: comp.packageType } : {}),
+    ...(comp.physicalSpec?.mountingType ? { mountingType: comp.physicalSpec.mountingType } : {}),
+  });
+}
+
+export interface AutoSyncCircuitResult {
+  components3d: Component3D[];
+  wires3d: Wire3D[];
+  pinTablesByCompId: Map<string, Map<string, ResolvedBreadboardPin>>;
+  wireSourceMap: Map<string, string[]>;
+}
+
+/**
+ * Shared Circuit-to-3D Breadboard Auto-Sync & 1:1 Wire Routing Engine.
+ * Used identically by Virtual3dStudio and Vitest verification suites.
+ */
+export function autoSyncCircuitToBreadboard(
+  components: CircuitComponent[],
+  wires: CircuitWire[],
+  options: { breadboardCount?: number; forceAutoLayout?: boolean } = {}
+): AutoSyncCircuitResult {
+  const rawBbCount = options.breadboardCount !== undefined ? options.breadboardCount : 1;
+  const breadboardCount = Math.max(0, Math.min(3, rawBbCount));
+  const hasBreadboard = breadboardCount > 0;
+  const physicalComponents = components.filter(
+    (c) =>
+      c.type !== 'GROUND' &&
+      c.type !== 'EARTH_PE' &&
+      c.type !== 'VCC' &&
+      c.type !== 'POWER_VCC' &&
+      !c.id.toLowerCase().startsWith('gnd')
+  );
+
+  const cleanParams = (comp: CircuitComponent): Record<string, string | number | boolean> => {
+    const res: Record<string, string | number | boolean> = { ...(comp.parameters || {}) };
+    if (comp.model3d) res.model3d = comp.model3d;
+    if (comp.footprint) res.footprint = comp.footprint;
+    if (comp.packageType) res.packageType = comp.packageType;
+    if (comp.mirrored !== undefined) res.mirrored = comp.mirrored;
+    if (!res.originalType) res.originalType = comp.type;
+    return res;
+  };
+
+  const getPriority = (mappedType: string, comp: CircuitComponent): number => {
+    const t = String(comp.parameters?.originalType || comp.type || mappedType).toUpperCase();
+    if (t.includes('UNO') || t.includes('MEGA') || t.includes('STM32')) return 5;
+    if (
+      t.includes('BATTERY') ||
+      t === 'DC_VOLTAGE' ||
+      t.includes('SUPPLY') ||
+      t.startsWith('AC_MAINS') ||
+      t.startsWith('AC_SOURCE') ||
+      t.startsWith('POWER_SOURCE') ||
+      t.startsWith('SIM_')
+    ) {
+      return 4;
+    }
+    if (!isBreadboardMountableComponent({ ...comp, type: mappedType, parameters: { ...comp.parameters, originalType: comp.type } })) {
+      return 3;
+    }
+    if (t.includes('OLED') || t.includes('MPU6050') || t.includes('NANO') || t.includes('ESP32') || t.includes('PICO') || t === 'HC_SR04' || t === 'SENSOR_ULTRASONIC' || t.includes('BLUETOOTH') || t.includes('HC05')) {
+      return 2;
+    }
+    return 1;
+  };
+
+  const isRavineStraddler = (t: string, comp: CircuitComponent): boolean => {
+    const upper = t.toUpperCase();
+    if (upper === 'SMD_CHIP_IC') return false;
+    const fp = (comp.footprint || '').toUpperCase();
+    const origU = (comp.type || '').toUpperCase();
+    const dipHint = `${upper} ${origU} ${fp} ${comp.templateId || ''} ${comp.value || ''} ${comp.label || ''}`.toUpperCase();
+    if (fp.includes('SOP') || fp.includes('SOIC') || fp.includes('QFP') || fp.includes('QFN') || fp.includes('BGA') || fp.includes('TSSOP')) {
+      return false;
+    }
+    return (
+      dipHint.includes('555') ||
+      dipHint.includes('358') ||
+      dipHint.includes('324') ||
+      dipHint.includes('741') ||
+      dipHint.includes('393') ||
+      dipHint.includes('74HC') ||
+      dipHint.includes('CD40') ||
+      dipHint.includes('2003') ||
+      dipHint.includes('293') ||
+      dipHint.includes('ATMEGA') ||
+      dipHint.includes('AT89') ||
+      dipHint.includes('89S52') ||
+      dipHint.includes('DIP') ||
+      upper === 'DIP_IC' ||
+      upper === 'DIP_PACKAGE' ||
+      upper === 'ARDUINO_NANO' ||
+      upper === 'ESP32_DEVKIT' ||
+      upper === 'ESP32_S3' ||
+      upper === 'ESP32_C3' ||
+      upper === 'ESP8266_NODEMCU' ||
+      upper.includes('NODEMCU') ||
+      upper.includes('BLUEPILL') ||
+      upper.includes('PICO') ||
+      upper.includes('LORA')
+    );
+  };
+
+  const getStraddlerSpan = (t: string, comp: CircuitComponent): number => {
+    const offs = getComponentPinOffsets(t, comp as unknown as Component3D);
+    if (offs.length >= 2) {
+      const spanMm = Math.max(...offs.map((o) => o.x)) - Math.min(...offs.map((o) => o.x));
+      return Math.max(4, Math.round(spanMm / PITCH_X) + 1);
+    }
+    return 4;
+  };
+
+  const sortedComps = [...physicalComponents].sort((a, b) => {
+    const pA = getPriority(mapCircuitCompTo3DTypeCanonical(a), a);
+    const pB = getPriority(mapCircuitCompTo3DTypeCanonical(b), b);
+    return pA - pB;
+  });
+
+  const boardBlockedCols: Array<Set<number>> = Array.from({ length: 3 }, () => new Set<number>());
+  const boardTopCols: Array<Set<number>> = Array.from({ length: 3 }, () => new Set<number>());
+  const boardBottomCols: Array<Set<number>> = Array.from({ length: 3 }, () => new Set<number>());
+  const occupiedHoleIds = new Set<string>();
+  const posMap = new Map<string, { x3d: number; y3d: number; z3d: number; rotY: number; rotX: number; rotZ: number }>();
+
+  let mcuIdx = 0;
+  let batteryIdx = 0;
+  let offboardIdx = 0;
+
+  // Pass 1: Preserve valid existing 3D coordinates stored on EngineeringLabApp components
+  if (!options.forceAutoLayout) {
+    for (const comp of sortedComps) {
+      if (typeof comp.x3d !== 'number' || typeof comp.z3d !== 'number') continue;
+      const mappedType = mapCircuitCompTo3DTypeCanonical(comp);
+      const prio = getPriority(mappedType, comp);
+      const baseTemp: Component3D = {
+        id: comp.id,
+        type: mappedType,
+        templateId: comp.templateId,
+        footprint: comp.footprint,
+        label: comp.label,
+        value: comp.value,
+        pins: comp.pins,
+        parameters: cleanParams(comp),
+        x3d: comp.x3d,
+        y3d: comp.y3d ?? (hasBreadboard ? 8.5 : 0),
+        z3d: comp.z3d,
+        rotY: 0,
+      };
+      const offs = getComponentPinOffsets(mappedType, baseTemp);
+      const isInlineHeader = offs.length >= 3 && offs.every((o) => Math.abs(o.z) < 0.3);
+      let rotY = comp.rot3d !== undefined ? comp.rot3d : (comp.rotation ?? 0);
+      if (comp.rot3d === undefined && isInlineHeader && Math.abs(Math.sin((rotY * Math.PI) / 180)) > 0.1) {
+        rotY = 0;
+      }
+      const rotX = typeof comp.parameters?.rotX === 'number' ? comp.parameters.rotX : 0;
+      const rotZ = typeof comp.parameters?.rotZ === 'number' ? comp.parameters.rotZ : 0;
+      const rotRad = (rotY * Math.PI) / 180;
+
+      if (prio >= 3 || !hasBreadboard) {
+        if (prio === 5) mcuIdx++;
+        else if (prio === 4) batteryIdx++;
+        else if (prio === 3) offboardIdx++;
+        const computedY =
+          comp.parameters?.manualElevation && typeof comp.y3d === 'number'
+            ? comp.y3d
+            : computeComponentGroundElevation(mappedType, comp.x3d, comp.z3d, hasBreadboard, rotRad, breadboardCount, baseTemp);
+        posMap.set(comp.id, { x3d: comp.x3d, y3d: computedY, z3d: comp.z3d, rotY, rotX, rotZ });
+        continue;
+      }
+
+      const isSeatedValid =
+        Math.abs(comp.x3d) <= 82.5 &&
+        areAllPinsInBreadboardHoles(mappedType, comp.x3d, comp.z3d, rotRad, breadboardCount, { ...baseTemp, rotY });
+      if (!isSeatedValid) continue;
+
+      const candComp3d: Component3D = { ...baseTemp, rotY, rotX, rotZ };
+      const table = resolveBreadboardPinTable(candComp3d, breadboardCount);
+      const holes = Array.from(table.values());
+      if (holes.length === 0 || holes.some((h) => occupiedHoleIds.has(h.holeId))) continue;
+
+      const isStraddler = isRavineStraddler(mappedType, comp);
+      holes.forEach((h) => {
+        occupiedHoleIds.add(h.holeId);
+        const bIdx = h.holeId.startsWith('bb3_') ? 2 : h.holeId.startsWith('bb2_') ? 1 : 0;
+        if (isStraddler) {
+          boardBlockedCols[bIdx].add(h.col);
+        } else if (h.tieGroup.endsWith('_top')) {
+          boardTopCols[bIdx].add(h.col);
+        } else {
+          boardBottomCols[bIdx].add(h.col);
+        }
+      });
+      const computedY =
+        comp.parameters?.manualElevation && typeof comp.y3d === 'number'
+          ? comp.y3d
+          : computeComponentGroundElevation(mappedType, comp.x3d, comp.z3d, true, rotRad, breadboardCount, candComp3d);
+      posMap.set(comp.id, { x3d: comp.x3d, y3d: computedY, z3d: comp.z3d, rotY, rotX, rotZ });
+    }
+  }
+
+  // Pass 2: Priority-based collision-free placement for unplaced or invalid/stale components
+  for (const comp of sortedComps) {
+    if (posMap.has(comp.id)) continue;
+    const mappedType = mapCircuitCompTo3DTypeCanonical(comp);
+    const prio = getPriority(mappedType, comp);
+
+    if (prio === 5) {
+      const x3d = mcuIdx * 105;
+      const z3d = 65;
+      mcuIdx++;
+      posMap.set(comp.id, {
+        x3d,
+        y3d: computeComponentGroundElevation(mappedType, x3d, z3d, hasBreadboard, 0, breadboardCount, comp as unknown as Component3D),
+        z3d,
+        rotY: 0,
+        rotX: 0,
+        rotZ: 0,
+      });
+      continue;
+    }
+
+    if (prio === 4) {
+      const x3d = -110 - batteryIdx * 35;
+      const z3d = 0;
+      batteryIdx++;
+      posMap.set(comp.id, {
+        x3d,
+        y3d: computeComponentGroundElevation(mappedType, x3d, z3d, hasBreadboard, 0, breadboardCount, comp as unknown as Component3D),
+        z3d,
+        rotY: 0,
+        rotX: 0,
+        rotZ: 0,
+      });
+      continue;
+    }
+
+    if (prio === 3 || !hasBreadboard) {
+      const col = offboardIdx % 2;
+      const row = Math.floor(offboardIdx / 2);
+      const x3d = hasBreadboard ? 122 + col * 65 : -60 + col * 55;
+      const z3d = hasBreadboard ? -15 + row * 55 : -25 + row * 40;
+      offboardIdx++;
+      posMap.set(comp.id, {
+        x3d,
+        y3d: computeComponentGroundElevation(mappedType, x3d, z3d, hasBreadboard, 0, breadboardCount, comp as unknown as Component3D),
+        z3d,
+        rotY: 0,
+        rotX: 0,
+        rotZ: 0,
+      });
+      continue;
+    }
+
+    const tempComp: Component3D = {
+      id: comp.id,
+      type: mappedType,
+      templateId: comp.templateId,
+      footprint: comp.footprint,
+      label: comp.label,
+      value: comp.value,
+      pins: comp.pins,
+      parameters: cleanParams(comp),
+      x3d: 0,
+      y3d: 8.5,
+      z3d: 0,
+      rotY: 0,
+    };
+    const offsets = getComponentPinOffsets(mappedType, tempComp);
+    const isStraddler = isRavineStraddler(mappedType, comp);
+
+    let placed = false;
+    if (isStraddler) {
+      const span = getStraddlerSpan(mappedType, comp);
+      const halfSpan = Math.ceil(span / 2);
+      const candidateCols = [16, 30, 44, 8, 22, 36, 50, ...Array.from({ length: 57 }, (_, i) => i + 4)];
+      for (let b = 0; b < breadboardCount && !placed; b++) {
+        for (const col of candidateCols) {
+          if (col - halfSpan < 2 || col + halfSpan > 62) continue;
+          let conflict = false;
+          for (let oc = col - halfSpan - 1; oc <= col + halfSpan + 1; oc++) {
+            if (boardBlockedCols[b].has(oc) || boardTopCols[b].has(oc) || boardBottomCols[b].has(oc)) {
+              conflict = true;
+              break;
+            }
+          }
+          if (conflict) continue;
+          const snapped = snapComponentToSurface(
+            { ...tempComp, x3d: START_X + (col - 1) * PITCH_X, z3d: -b * BREADBOARD_SPACING_Z, rotY: 0 },
+            true,
+            breadboardCount,
+            true
+          );
+          const table = resolveBreadboardPinTable(snapped, breadboardCount);
+          const holes = Array.from(table.values());
+          if (holes.length === 0 || holes.some((h) => occupiedHoleIds.has(h.holeId))) continue;
+          holes.forEach((h) => {
+            occupiedHoleIds.add(h.holeId);
+            boardBlockedCols[b].add(h.col);
+          });
+          posMap.set(comp.id, { x3d: snapped.x3d, y3d: snapped.y3d, z3d: snapped.z3d, rotY: snapped.rotY ?? 0, rotX: 0, rotZ: 0 });
+          placed = true;
+          break;
+        }
+      }
+    } else {
+      const maxAbsX = offsets.length > 0 ? Math.max(...offsets.map((o) => Math.abs(o.x))) : 5.08;
+      const halfSpanCols = Math.max(1, Math.ceil(maxAbsX / PITCH_X));
+      const candidateCols = [8, 16, 24, 32, 40, 48, 56, ...Array.from({ length: 59 }, (_, i) => i + 3)];
+      for (let b = 0; b < breadboardCount && !placed; b++) {
+        const compU = `${mappedType} ${comp.type} ${comp.footprint || ''} ${comp.model3d || ''}`.toUpperCase();
+        const isFrontHeaderNegZ =
+          compU.includes('OLED') ||
+          compU.includes('SSD1306') ||
+          compU.includes('MPU6050') ||
+          compU.includes('GY521') ||
+          compU.includes('TFT');
+        const tryTopFirst = isFrontHeaderNegZ
+          ? false
+          : boardTopCols[b].size <= boardBottomCols[b].size;
+        for (const isTopHalf of (tryTopFirst ? [true, false] : [false, true])) {
+          const halfCols = isTopHalf ? boardTopCols[b] : boardBottomCols[b];
+          for (const col of candidateCols) {
+            if (col - halfSpanCols < 1 || col + halfSpanCols > 63) continue;
+            let conflict = false;
+            for (let oc = col - halfSpanCols - 1; oc <= col + halfSpanCols + 1; oc++) {
+              if (boardBlockedCols[b].has(oc) || halfCols.has(oc)) {
+                conflict = true;
+                break;
+              }
+            }
+            if (conflict) continue;
+            const rawZ = -b * BREADBOARD_SPACING_Z + (isTopHalf ? ROW_Z_MAP.C : ROW_Z_MAP.H);
+            const snapped = snapComponentToSurface(
+              { ...tempComp, x3d: START_X + (col - 1) * PITCH_X, z3d: rawZ, rotY: 0 },
+              true,
+              breadboardCount,
+              true
+            );
+            const table = resolveBreadboardPinTable(snapped, breadboardCount);
+            const holes = Array.from(table.values());
+            if (holes.length === 0 || holes.some((h) => occupiedHoleIds.has(h.holeId))) continue;
+            holes.forEach((h) => {
+              occupiedHoleIds.add(h.holeId);
+              halfCols.add(h.col);
+            });
+            posMap.set(comp.id, { x3d: snapped.x3d, y3d: snapped.y3d, z3d: snapped.z3d, rotY: snapped.rotY ?? 0, rotX: 0, rotZ: 0 });
+            placed = true;
+            break;
+          }
+          if (placed) break;
+        }
+      }
+    }
+  }
+
+  const components3d: Component3D[] = physicalComponents.map((comp) => {
+    const mappedType = mapCircuitCompTo3DTypeCanonical(comp);
+    const pos = posMap.get(comp.id) || { x3d: 0, y3d: 8.5, z3d: 0, rotY: 0, rotX: 0, rotZ: 0 };
+    return {
+      id: comp.id,
+      type: mappedType,
+      templateId: comp.templateId,
+      footprint: comp.footprint,
+      label: comp.label,
+      value: comp.value,
+      pins: comp.pins,
+      parameters: cleanParams(comp),
+      ...pos,
+    };
+  });
+
+  const pinTablesByCompId = new Map<string, Map<string, ResolvedBreadboardPin>>();
+  const occupancy = new BreadboardOccupancyMap();
+  const frontHeaderInnerTgs = new Set<string>();
+  for (const c3d of components3d) {
+    const tbl = resolveBreadboardPinTable(c3d, breadboardCount);
+    pinTablesByCompId.set(c3d.id, tbl);
+    const effU = `${String(c3d.parameters?.originalType || '')} ${c3d.type} ${c3d.footprint || ''}`.toUpperCase();
+    const isFrontNegZ = effU.includes('OLED') || effU.includes('SSD1306') || effU.includes('MPU6050') || effU.includes('GY521') || effU.includes('TFT');
+    const isMirrored180 = Math.cos(((c3d.rotY || 0) * Math.PI) / 180) < -0.5;
+    tbl.forEach((assigned) => {
+      occupancy.occupy(assigned.holeId, { type: 'component_pin', ownerId: c3d.id, pinId: assigned.pinId });
+      if (isFrontNegZ) {
+        const onTop = assigned.tieGroup.endsWith('_top');
+        if ((onTop && !isMirrored180) || (!onTop && isMirrored180)) {
+          frontHeaderInnerTgs.add(assigned.tieGroup);
+        }
+      }
+    });
+  }
+
+  const compMap3d = new Map(components3d.map((c) => [c.id, c]));
+  const gndIds = new Set(
+    components
+      .filter((c) => c.type === 'GROUND' || c.type === 'EARTH_PE' || c.id.toLowerCase().startsWith('gnd'))
+      .map((c) => c.id)
+  );
+  const vccIds = new Set(
+    components
+      .filter((c) => c.type === 'VCC' || c.type === 'POWER_VCC')
+      .map((c) => c.id)
+  );
+
+  const resolvePinAssignment = (compId: string, pinId: string): ResolvedBreadboardPin | null => {
+    if (!hasBreadboard) return null;
+    const c3d = compMap3d.get(compId);
+    if (!c3d) return null;
+    if (!isBreadboardMountableComponent(c3d)) return null;
+    const rotRad = ((c3d.rotY || 0) * Math.PI) / 180;
+    if (!areAllPinsInBreadboardHoles(c3d.type, c3d.x3d, c3d.z3d, rotRad, breadboardCount, c3d)) {
+      return null;
+    }
+    return getBreadboardPinAssignment(c3d, pinId, breadboardCount);
+  };
+
+  const outWires: Wire3D[] = [];
+  const wireSourceMap = new Map<string, string[]>();
+  const usedWireIds = new Set<string>();
+  const makeUniqueWireId = (baseId: string): string => {
+    if (!usedWireIds.has(baseId)) {
+      usedWireIds.add(baseId);
+      return baseId;
+    }
+    let suffix = 2;
+    while (usedWireIds.has(`${baseId}_${suffix}`)) {
+      suffix++;
+    }
+    const nextId = `${baseId}_${suffix}`;
+    usedWireIds.add(nextId);
+    return nextId;
+  };
+
+  // Precompute unified rail polarity side ('top' vs 'bottom') per virtual GROUND / VCC net
+  // so an off-board MCU (z3d > 0) and a breadboard-mounted pin on Row A..E share the SAME rail.
+  const pickSharedRailSideForVirtual = (isGndNet: boolean): 'top' | 'bottom' => {
+    let hasBottomOrOffboardLower = false;
+    let hasTop = false;
+    for (const w of wires) {
+      const fVirt = isGndNet ? gndIds.has(w.fromCompId) : vccIds.has(w.fromCompId);
+      const tVirt = isGndNet ? gndIds.has(w.toCompId) : vccIds.has(w.toCompId);
+      if (fVirt === tVirt) continue;
+      const physEnd = fVirt
+        ? { compId: w.toCompId, pinId: w.toPinId }
+        : { compId: w.fromCompId, pinId: w.fromPinId };
+      const physComp = compMap3d.get(physEnd.compId);
+      if (!physComp) continue;
+      const assign = resolvePinAssignment(physEnd.compId, physEnd.pinId);
+      if (assign) {
+        if (assign.tieGroup.includes('_top')) hasTop = true;
+        else hasBottomOrOffboardLower = true;
+      } else if ((physComp.z3d ?? 0) > 0) {
+        hasBottomOrOffboardLower = true;
+      } else {
+        hasTop = true;
+      }
+    }
+    if (hasBottomOrOffboardLower) return 'bottom';
+    return hasTop ? 'top' : 'bottom';
+  };
+  const sharedGndRailSide = pickSharedRailSideForVirtual(true);
+  const sharedVccRailSide = pickSharedRailSideForVirtual(false);
+  const noBbAnchor: {
+    gnd: { compId: string; pinId: string } | null;
+    vcc: { compId: string; pinId: string } | null;
+  } = { gnd: null, vcc: null };
+
+  const SIGNAL_COLORS = ['#3B82F6', '#10B981', '#EAB308', '#F97316'];
+  let sigIdx = 0;
+
+  const lookupHoleById = (holeId?: string): BreadboardHole3D | null => {
+    if (!holeId || !hasBreadboard) return null;
+    const norm = holeId.replace('rail_bot_', 'rail_bottom_');
+    const isB3 = norm.startsWith('bb3_');
+    const isB2 = norm.startsWith('bb2_');
+    if (isB3 && breadboardCount < 3) return null;
+    if (isB2 && breadboardCount < 2) return null;
+    const base = HOLE_BY_ID.get(isB2 || isB3 ? `bb_${norm.slice(4)}` : norm);
+    if (!base) return null;
+    const offsetZ = isB3 ? -120.0 : isB2 ? -60.0 : 0.0;
+    const tgPrefix = isB3 ? 'bb3_' : isB2 ? 'bb2_' : 'bb_';
+    return isB2 || isB3
+      ? {
+          ...base,
+          id: norm,
+          z: base.z + offsetZ,
+          tieGroup: base.tieGroup.replace(/^bb_/, tgPrefix),
+        }
+      : base;
+  };
+
+  const pickFreeHoleForAssign = (assign: ResolvedBreadboardPin, preferredHoleId?: string): BreadboardHole3D | null => {
+    if (preferredHoleId && !occupancy.isOccupied(preferredHoleId)) {
+      const pref = lookupHoleById(preferredHoleId);
+      if (pref && pref.tieGroup === assign.tieGroup) return pref;
+    }
+    return occupancy.findFreeHoleInTieGroup(assign.tieGroup, frontHeaderInnerTgs.has(assign.tieGroup));
+  };
+
+  const resolveWireColor = (w: CircuitWire): string => {
+    if (w.color) return w.color;
+    const pinsLow = [w.fromPinId, w.toPinId].map((p) => (p || '').trim().toLowerCase());
+    const isGndPin = pinsLow.some((p) => ['gnd', 'gnd_1', 'gnd_2', 'gnd_3', 'ground', 'vss', '0v', '-'].includes(p)) ||
+      gndIds.has(w.fromCompId) || gndIds.has(w.toCompId);
+    const isPosPin = pinsLow.some((p) => ['vcc', 'vdd', '5v', '+5v', '3v3', '3.3v', 'vin', '+'].includes(p)) ||
+      vccIds.has(w.fromCompId) || vccIds.has(w.toCompId);
+    if (isGndPin && !isPosPin) return '#1E293B';
+    if (isPosPin && !isGndPin) return '#EF4444';
+    return SIGNAL_COLORS[sigIdx++ % SIGNAL_COLORS.length];
+  };
+
+  const battery = physicalComponents.find((c) => {
+    const t = (c.type || '').toUpperCase();
+    return t === 'BATTERY' || t === 'BATTERY_9V';
+  });
+  const isBatPosPin = (pid: string) => ['p', '+', 'pos', '1', 'v_pos'].includes((pid || '').trim().toLowerCase());
+  const isBatNegPin = (pid: string) => ['n', '-', 'neg', '2', 'v_neg'].includes((pid || '').trim().toLowerCase());
+
+  const batPosWires = battery && hasBreadboard
+    ? wires.filter((w) => (w.fromCompId === battery.id && isBatPosPin(w.fromPinId)) || (w.toCompId === battery.id && isBatPosPin(w.toPinId)))
+    : [];
+  const batNegWires = battery && hasBreadboard
+    ? wires.filter((w) => (w.fromCompId === battery.id && isBatNegPin(w.fromPinId)) || (w.toCompId === battery.id && isBatNegPin(w.toPinId)))
+    : [];
+
+  if (battery && batPosWires.length > 0) {
+    const hasVirtVccWire = batPosWires.some((bw) => vccIds.has(bw.fromCompId) || vccIds.has(bw.toCompId));
+    const hole = hasVirtVccWire ? `bb_rail_${sharedVccRailSide}_pos_1` : 'bb_rail_top_pos_1';
+    const wid = makeUniqueWireId(`wire_bat_pos_${battery.id}`);
+    occupancy.occupy(hole, { type: 'wire_end', ownerId: wid });
+    outWires.push({
+      id: wid,
+      fromPin: { compId: battery.id, pinId: '+' },
+      toPin: { compId: 'breadboard', pinId: hole },
+      color: '#EF4444',
+    });
+    wireSourceMap.set(wid, batPosWires.map((w) => w.id));
+  }
+  if (battery && batNegWires.length > 0) {
+    const hasVirtGndWire = batNegWires.some((bw) => gndIds.has(bw.fromCompId) || gndIds.has(bw.toCompId));
+    const hole = hasVirtGndWire ? `bb_rail_${sharedGndRailSide}_neg_1` : 'bb_rail_top_neg_1';
+    const wid = makeUniqueWireId(`wire_bat_neg_${battery.id}`);
+    occupancy.occupy(hole, { type: 'wire_end', ownerId: wid });
+    outWires.push({
+      id: wid,
+      fromPin: { compId: battery.id, pinId: '-' },
+      toPin: { compId: 'breadboard', pinId: hole },
+      color: '#1E293B',
+    });
+    wireSourceMap.set(wid, batNegWires.map((w) => w.id));
+  }
+
+  // Strict 1:1 Wire Parity: every schematic CircuitWire produces its own dedicated Wire3D segment
+  for (const w of wires) {
+    const fromIsBat = Boolean(battery && hasBreadboard && w.fromCompId === battery.id);
+    const toIsBat = Boolean(battery && hasBreadboard && w.toCompId === battery.id);
+    if (fromIsBat || toIsBat) {
+      const batPin = fromIsBat ? w.fromPinId : w.toPinId;
+      const otherEnd = fromIsBat
+        ? { compId: w.toCompId, pinId: w.toPinId, prefHole: w.toHole3d }
+        : { compId: w.fromCompId, pinId: w.fromPinId, prefHole: w.fromHole3d };
+      if (gndIds.has(otherEnd.compId) || vccIds.has(otherEnd.compId)) continue;
+      const isPos = isBatPosPin(batPin);
+      const isNeg = isBatNegPin(batPin);
+      const otherAssign = resolvePinAssignment(otherEnd.compId, otherEnd.pinId);
+      if (otherAssign && (isPos || isNeg)) {
+        const isTop = otherAssign.tieGroup.includes('_top');
+        const railType = isPos ? (isTop ? 'rail_top_pos' : 'rail_bottom_pos') : (isTop ? 'rail_top_neg' : 'rail_bottom_neg');
+        const prefix = otherAssign.tieGroup.startsWith('bb3_') ? 'bb3_' : otherAssign.tieGroup.startsWith('bb2_') ? 'bb2_' : 'bb_';
+        const railHole = occupancy.findFreeRailHole(otherAssign.col, railType, prefix);
+        const compHole = pickFreeHoleForAssign(otherAssign, otherEnd.prefHole);
+        if (railHole && compHole) {
+          const wid = `wire_drop_${isPos ? 'pos' : 'gnd'}_${w.id}`;
+          occupancy.occupy(railHole.id, { type: 'wire_end', ownerId: wid });
+          occupancy.occupy(compHole.id, { type: 'wire_end', ownerId: wid });
+          outWires.push({
+            id: wid,
+            fromPin: { compId: 'breadboard', pinId: railHole.id },
+            toPin: { compId: 'breadboard', pinId: compHole.id },
+            color: isPos ? '#EF4444' : '#1E293B',
+            current: w.current,
+          });
+          wireSourceMap.set(wid, [w.id]);
+          continue;
+        }
+      }
+      if (compMap3d.has(otherEnd.compId)) {
+        const otherComp = compMap3d.get(otherEnd.compId)!;
+        const col = Math.max(1, Math.min(63, Math.round(((otherComp.x3d ?? 0) - START_X) / PITCH_X) + 1));
+        const railHole = occupancy.findFreeRailHole(col, isPos ? 'rail_top_pos' : 'rail_top_neg', 'bb_');
+        if (railHole) {
+          const wid = `wire_drop_${isPos ? 'pos' : 'gnd'}_${w.id}`;
+          occupancy.occupy(railHole.id, { type: 'wire_end', ownerId: wid });
+          outWires.push({
+            id: wid,
+            fromPin: { compId: 'breadboard', pinId: railHole.id },
+            toPin: { compId: otherEnd.compId, pinId: otherEnd.pinId },
+            color: isPos ? '#EF4444' : '#1E293B',
+            current: w.current,
+          });
+          wireSourceMap.set(wid, [w.id]);
+          continue;
+        }
+      }
+      outWires.push({
+        id: w.id,
+        fromPin: { compId: w.fromCompId, pinId: w.fromPinId },
+        toPin: { compId: w.toCompId, pinId: w.toPinId },
+        color: resolveWireColor(w),
+        current: w.current,
+      });
+      wireSourceMap.set(w.id, [w.id]);
+      continue;
+    }
+
+    const fromIsVirt = gndIds.has(w.fromCompId) || vccIds.has(w.fromCompId);
+    const toIsVirt = gndIds.has(w.toCompId) || vccIds.has(w.toCompId);
+    if (fromIsVirt && toIsVirt) continue;
+
+    if (fromIsVirt || toIsVirt) {
+      const isGndVirt = gndIds.has(w.fromCompId) || gndIds.has(w.toCompId);
+      const phys = fromIsVirt
+        ? { compId: w.toCompId, pinId: w.toPinId, prefHole: w.toHole3d }
+        : { compId: w.fromCompId, pinId: w.fromPinId, prefHole: w.fromHole3d };
+      const physComp = compMap3d.get(phys.compId);
+      if (!physComp) continue;
+      const baseWid = w.id ? `wire_rail_${w.id}` : `wire_rail_idx_${outWires.length}`;
+      const sharedSide = isGndVirt ? sharedGndRailSide : sharedVccRailSide;
+      const assign = resolvePinAssignment(phys.compId, phys.pinId);
+      if (assign) {
+        const prefix = assign.tieGroup.startsWith('bb3_') ? 'bb3_' : assign.tieGroup.startsWith('bb2_') ? 'bb2_' : 'bb_';
+        const isTop = prefix === 'bb_' ? sharedSide === 'top' : assign.tieGroup.includes('_top');
+        const railType = isGndVirt ? (isTop ? 'rail_top_neg' : 'rail_bottom_neg') : (isTop ? 'rail_top_pos' : 'rail_bottom_pos');
+        const railHole = occupancy.findFreeRailHole(assign.col, railType, prefix);
+        const compHole = pickFreeHoleForAssign(assign, phys.prefHole);
+        if (railHole && compHole) {
+          const wid = makeUniqueWireId(baseWid);
+          occupancy.occupy(railHole.id, { type: 'wire_end', ownerId: wid });
+          occupancy.occupy(compHole.id, { type: 'wire_end', ownerId: wid });
+          outWires.push({
+            id: wid,
+            fromPin: { compId: 'breadboard', pinId: compHole.id },
+            toPin: { compId: 'breadboard', pinId: railHole.id },
+            color: isGndVirt ? '#1E293B' : '#EF4444',
+            current: w.current,
+          });
+          wireSourceMap.set(wid, [w.id]);
+          continue;
+        }
+        if (railHole) {
+          const wid = makeUniqueWireId(baseWid);
+          occupancy.occupy(railHole.id, { type: 'wire_end', ownerId: wid });
+          outWires.push({
+            id: wid,
+            fromPin: { compId: phys.compId, pinId: phys.pinId },
+            toPin: { compId: 'breadboard', pinId: railHole.id },
+            color: isGndVirt ? '#1E293B' : '#EF4444',
+            current: w.current,
+          });
+          wireSourceMap.set(wid, [w.id]);
+          continue;
+        }
+      }
+      if (hasBreadboard) {
+        const col = Math.max(1, Math.min(63, Math.round(((physComp.x3d ?? 0) - START_X) / PITCH_X) + 1));
+        const isTop = sharedSide === 'top';
+        const railType = isGndVirt ? (isTop ? 'rail_top_neg' : 'rail_bottom_neg') : (isTop ? 'rail_top_pos' : 'rail_bottom_pos');
+        const railHole = occupancy.findFreeRailHole(col, railType, 'bb_');
+        if (railHole) {
+          const wid = makeUniqueWireId(baseWid);
+          occupancy.occupy(railHole.id, { type: 'wire_end', ownerId: wid });
+          outWires.push({
+            id: wid,
+            fromPin: { compId: phys.compId, pinId: phys.pinId },
+            toPin: { compId: 'breadboard', pinId: railHole.id },
+            color: isGndVirt ? '#1E293B' : '#EF4444',
+            current: w.current,
+          });
+          wireSourceMap.set(wid, [w.id]);
+          continue;
+        }
+      }
+      // No-breadboard fallback: tie physical pins on the same virtual GROUND/VCC net directly together
+      const prevAnchor = isGndVirt ? noBbAnchor.gnd : noBbAnchor.vcc;
+      if (prevAnchor && (prevAnchor.compId !== phys.compId || prevAnchor.pinId !== phys.pinId)) {
+        const wid = makeUniqueWireId(baseWid);
+        outWires.push({
+          id: wid,
+          fromPin: prevAnchor,
+          toPin: { compId: phys.compId, pinId: phys.pinId },
+          color: isGndVirt ? '#1E293B' : '#EF4444',
+          current: w.current,
+        });
+        wireSourceMap.set(wid, [w.id]);
+      }
+      if (isGndVirt) noBbAnchor.gnd = { compId: phys.compId, pinId: phys.pinId };
+      else noBbAnchor.vcc = { compId: phys.compId, pinId: phys.pinId };
+      continue;
+    }
+
+    if (!compMap3d.has(w.fromCompId) || !compMap3d.has(w.toCompId)) continue;
+
+    const color = resolveWireColor(w);
+    const fromAssign = resolvePinAssignment(w.fromCompId, w.fromPinId);
+    const toAssign = resolvePinAssignment(w.toCompId, w.toPinId);
+
+    let fromPin: Wire3D['fromPin'] = { compId: w.fromCompId, pinId: w.fromPinId };
+    let toPin: Wire3D['toPin'] = { compId: w.toCompId, pinId: w.toPinId };
+
+    const wid = makeUniqueWireId(w.id || `wire_auto_${outWires.length}`);
+    if (fromAssign) {
+      const holeA = pickFreeHoleForAssign(fromAssign, w.fromHole3d);
+      if (holeA) {
+        occupancy.occupy(holeA.id, { type: 'wire_end', ownerId: wid });
+        fromPin = { compId: 'breadboard', pinId: holeA.id };
+      }
+    }
+    if (toAssign) {
+      const holeB = pickFreeHoleForAssign(toAssign, w.toHole3d);
+      if (holeB) {
+        occupancy.occupy(holeB.id, { type: 'wire_end', ownerId: wid });
+        toPin = { compId: 'breadboard', pinId: holeB.id };
+      }
+    }
+
+    outWires.push({
+      id: wid,
+      fromPin,
+      toPin,
+      color,
+      current: w.current,
+    });
+    wireSourceMap.set(wid, [w.id]);
+  }
+
+  return {
+    components3d,
+    wires3d: outWires,
+    pinTablesByCompId,
+    wireSourceMap,
+  };
 }

@@ -1,7 +1,6 @@
 'use client';
 
-import React, { Component, ErrorInfo, ReactNode, useState, useEffect } from 'react';
-import dynamic from 'next/dynamic';
+import React, { Component, ErrorInfo, ReactNode, useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 
 interface ErrorBoundaryProps {
@@ -100,15 +99,22 @@ export class EngineeringLabErrorBoundary extends Component<ErrorBoundaryProps, E
   }
 }
 
-function LabLoadingFallback({ errorMessage }: { errorMessage?: string | null }) {
+function LabLoadingFallback({
+  errorMessage,
+  onRetry,
+}: {
+  errorMessage?: string | null;
+  onRetry?: () => void;
+}) {
   const [tookLong, setTookLong] = useState(false);
 
   useEffect(() => {
+    setTookLong(false);
     const timer = setTimeout(() => {
       setTookLong(true);
     }, 8000);
     return () => clearTimeout(timer);
-  }, []);
+  }, [errorMessage]);
 
   const handleReload = () => {
     window.location.reload();
@@ -129,27 +135,73 @@ function LabLoadingFallback({ errorMessage }: { errorMessage?: string | null }) 
   return (
     <div className="flex h-screen h-[100dvh] w-full max-w-full flex-col items-center justify-center bg-[#070D18] text-slate-300 font-mono px-4 select-none">
       <div className="flex flex-col items-center max-w-md w-full text-center">
-        <div className="h-10 w-10 animate-spin rounded-full border-2 border-cyan-500 border-t-transparent" />
+        {errorMessage ? (
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-950/60 border border-rose-500/50 text-rose-400 text-xl font-bold">
+            !
+          </div>
+        ) : (
+          <div className="h-10 w-10 animate-spin rounded-full border-2 border-cyan-500 border-t-transparent" />
+        )}
         <div className="mt-4 text-sm font-semibold tracking-wider text-cyan-400">
-          INITIALIZING UNIVERSAL ENGINEERING LAB...
+          {errorMessage
+            ? 'ENGINEERING LAB FAILED TO INITIALIZE'
+            : 'INITIALIZING UNIVERSAL ENGINEERING LAB...'}
         </div>
         <p className="mt-1 text-xs text-slate-500">
-          Loading SPICE Simulation, 3D WebGL Studio &amp; PCB Engines
+          {errorMessage
+            ? 'A workspace module chunk could not be loaded.'
+            : 'Loading Schematic Workspace & MNA Simulation Engine'}
         </p>
 
         {errorMessage && (
-          <div className="mt-4 p-3 bg-rose-950/40 border border-rose-500/50 rounded-lg text-rose-300 text-xs text-left w-full break-words">
-            <span className="font-bold text-rose-400">Initialization Error: </span>
-            {errorMessage}
+          <div className="mt-4 p-4 bg-rose-950/40 border border-rose-500/50 rounded-xl text-rose-300 text-xs text-left w-full break-words space-y-3">
+            <div>
+              <span className="font-bold text-rose-400">Chunk Load Error: </span>
+              {errorMessage}
+            </div>
+            <div className="flex flex-wrap gap-2 justify-center pt-1">
+              {onRetry && (
+                <button
+                  type="button"
+                  onClick={onRetry}
+                  className="py-1.5 px-3 rounded bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-bold text-xs cursor-pointer transition-colors"
+                >
+                  Retry Loading
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handleReload}
+                className="py-1.5 px-3 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 text-xs cursor-pointer transition-colors"
+              >
+                Reload Page
+              </button>
+              <button
+                type="button"
+                onClick={handleReset}
+                className="py-1.5 px-3 rounded bg-slate-900 hover:bg-slate-800 text-slate-400 border border-slate-700 text-xs cursor-pointer transition-colors"
+              >
+                Reset Cache
+              </button>
+            </div>
           </div>
         )}
 
-        {tookLong && (
+        {!errorMessage && tookLong && (
           <div className="mt-6 p-4 rounded-xl border border-amber-500/30 bg-amber-950/20 text-xs text-amber-200/90 space-y-3 w-full animate-fade-in">
             <p>
               Loading is taking longer than expected. This can happen if network chunks were interrupted or browser cache is stale.
             </p>
             <div className="flex gap-2 justify-center">
+              {onRetry && (
+                <button
+                  type="button"
+                  onClick={onRetry}
+                  className="py-1.5 px-3 rounded bg-amber-600 hover:bg-amber-500 text-slate-950 font-bold text-xs cursor-pointer transition-colors"
+                >
+                  Retry
+                </button>
+              )}
               <button
                 type="button"
                 onClick={handleReload}
@@ -172,29 +224,50 @@ function LabLoadingFallback({ errorMessage }: { errorMessage?: string | null }) 
   );
 }
 
-const EngineeringLabApp = dynamic(
-  () =>
+function EngineeringLabDynamicHost() {
+  const [LoadedApp, setLoadedApp] = useState<React.ComponentType | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [retryToken, setRetryToken] = useState(0);
+
+  const handleRetry = useCallback(() => {
+    setLoadError(null);
+    setRetryToken((n) => n + 1);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoadError(null);
     import('./EngineeringLabApp')
-      .then((mod) => mod.EngineeringLabApp)
-      .catch((err) => {
+      .then((mod) => {
+        if (!cancelled) {
+          setLoadedApp(() => mod.EngineeringLabApp);
+        }
+      })
+      .catch((err: unknown) => {
         console.error('Failed to dynamically load EngineeringLabApp bundle:', err);
-        return function DynamicLoadError() {
-          throw new Error(
-            err?.message ||
-              'Failed to download or initialize Engineering Lab modules. Please check your network and refresh.'
-          );
-        };
-      }),
-  {
-    ssr: false,
-    loading: () => <LabLoadingFallback />,
+        if (!cancelled) {
+          const msg = err instanceof Error ? err.message : String(err || 'Chunk load timeout or network error');
+          setLoadError(msg);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [retryToken]);
+
+  if (loadError) {
+    return <LabLoadingFallback errorMessage={loadError} onRetry={handleRetry} />;
   }
-);
+  if (!LoadedApp) {
+    return <LabLoadingFallback onRetry={handleRetry} />;
+  }
+  return <LoadedApp />;
+}
 
 export function EngineeringLabClientWrapper() {
   return (
     <EngineeringLabErrorBoundary>
-      <EngineeringLabApp />
+      <EngineeringLabDynamicHost />
     </EngineeringLabErrorBoundary>
   );
 }

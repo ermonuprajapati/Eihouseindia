@@ -2187,11 +2187,34 @@ export function SchematicCanvas({
               />
 
               {/* Exact Terminal Pin Interactive Circles */}
-              {comp.pins.map((pin) => {
+              {comp.pins.map((pin, pinIdx) => {
                 const world = getPinWorldCoord(comp, pin);
                 const localX = world.x - comp.x;
                 const localY = world.y - comp.y;
                 const pinLabel = pin.name || (pin as unknown as { label?: string }).label || pin.id;
+
+                // Size hit target strictly smaller than neighbor spacing so dense headers (Uno 10px, OLED 13px) never swallow clicks
+                let minNeighborDist = Infinity;
+                for (let j = 0; j < comp.pins.length; j++) {
+                  if (j === pinIdx) continue;
+                  const otherW = getPinWorldCoord(comp, comp.pins[j]);
+                  const d = Math.hypot(otherW.x - world.x, otherW.y - world.y);
+                  if (d < minNeighborDist) minNeighborDist = d;
+                }
+                const pinSizeCls =
+                  minNeighborDist <= 11
+                    ? 'w-2 h-2'
+                    : minNeighborDist <= 15
+                    ? 'w-2.5 h-2.5'
+                    : minNeighborDist <= 22
+                    ? 'w-3 h-3'
+                    : 'w-3.5 h-3.5';
+                const pinHitInsetCls =
+                  minNeighborDist <= 15
+                    ? 'before:inset-0'
+                    : minNeighborDist <= 22
+                    ? 'before:-inset-0.5'
+                    : 'before:-inset-2';
 
                 // Check if this pin is connected to any wire
                 const isPinConnected = wires.some(
@@ -2221,7 +2244,7 @@ export function SchematicCanvas({
                       }
                     }}
                     onClick={(e) => handlePinClick(e, comp.id, pin.id, world.x, world.y)}
-                    className={`absolute w-3.5 h-3.5 rounded-full border-2 transition-all cursor-pointer z-30 flex items-center justify-center group/pin before:content-[''] before:absolute before:-inset-2.5 before:rounded-full before:z-10 ${
+                    className={`absolute ${pinSizeCls} rounded-full border-2 transition-all cursor-pointer z-30 flex items-center justify-center group/pin before:content-[''] before:absolute ${pinHitInsetCls} before:rounded-full before:z-10 ${
                       isPinConnected
                         ? 'bg-emerald-400 border-white ring-1 ring-emerald-500'
                         : 'bg-slate-900 border-emerald-400 hover:bg-emerald-400 hover:scale-125'

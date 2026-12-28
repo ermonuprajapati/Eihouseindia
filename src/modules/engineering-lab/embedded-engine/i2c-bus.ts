@@ -144,7 +144,7 @@ export class Ssd1306Framebuffer {
     this.inverted = false;
     this.colPtr = 0;
     this.pagePtr = 0;
-    this.revision++;
+    this.revision = 0;
   }
 
   public clearDisplay() {
@@ -266,6 +266,63 @@ export class Ssd1306Framebuffer {
     }
   }
 
+  public drawArc(
+    cx: number,
+    cy: number,
+    r: number,
+    startAngleDeg: number,
+    endAngleDeg: number,
+    color = 1,
+    innerR?: number
+  ) {
+    const outer = Math.max(0, Number(r) || 0);
+    const inner = innerR !== undefined ? Math.max(0, Math.min(outer, Number(innerR) || 0)) : outer;
+    const sDeg = Number(startAngleDeg) || 0;
+    const eDeg = Number(endAngleDeg) || 0;
+    const span = eDeg >= sDeg ? eDeg - sDeg : ((eDeg - sDeg) % 360 + 360) % 360 || 360;
+    const steps = Math.max(12, Math.ceil(span * Math.max(1, outer / 12)));
+    for (let step = 0; step <= steps; step++) {
+      const deg = sDeg + (span * step) / steps;
+      const rad = (deg * Math.PI) / 180;
+      const cos = Math.cos(rad);
+      const sin = Math.sin(rad);
+      if (innerR !== undefined && inner < outer) {
+        for (let rr = inner; rr <= outer; rr += 0.75) {
+          this.drawPixel(Math.round(cx + rr * cos), Math.round(cy + rr * sin), color);
+        }
+      } else {
+        this.drawPixel(Math.round(cx + outer * cos), Math.round(cy + outer * sin), color);
+      }
+    }
+  }
+
+  public fillArc(cx: number, cy: number, r: number, startAngleDeg: number, endAngleDeg: number, color = 1) {
+    this.drawArc(cx, cy, r, startAngleDeg, endAngleDeg, color, 0);
+  }
+
+  public drawEllipse(cx: number, cy: number, rx: number, ry: number, color = 1) {
+    const irx = Math.max(0, Number(rx) || 0);
+    const iry = Math.max(0, Number(ry) || 0);
+    const steps = Math.max(16, Math.ceil(Math.max(irx, iry) * 6));
+    for (let i = 0; i <= steps; i++) {
+      const a = (i / steps) * Math.PI * 2;
+      this.drawPixel(Math.round(cx + irx * Math.cos(a)), Math.round(cy + iry * Math.sin(a)), color);
+    }
+  }
+
+  public fillEllipse(cx: number, cy: number, rx: number, ry: number, color = 1) {
+    const irx = Math.max(0, Math.ceil(Number(rx) || 0));
+    const iry = Math.max(0, Math.ceil(Number(ry) || 0));
+    if (irx === 0 || iry === 0) return;
+    for (let dy = -iry; dy <= iry; dy++) {
+      for (let dx = -irx; dx <= irx; dx++) {
+        if ((dx * dx) / (irx * irx) + (dy * dy) / (iry * iry) <= 1) {
+          this.drawPixel(cx + dx, cy + dy, color);
+        }
+      }
+    }
+  }
+
   public drawChar(x: number, y: number, ch: string, color = 1, size = 1) {
     const code = ch.charCodeAt(0);
     const glyph = FONT_5X7[code] || FONT_5X7[0x20];
@@ -279,6 +336,138 @@ export class Ssd1306Framebuffer {
           } else {
             this.fillRect(x + i * s, y + j * s, s, s, color);
           }
+        }
+      }
+    }
+  }
+
+  public drawFastHLine(x: number, y: number, w: number, color = 1) {
+    const iw = Math.floor(w);
+    if (iw <= 0) return;
+    this.drawLine(x, y, x + iw - 1, y, color);
+  }
+
+  public drawFastVLine(x: number, y: number, h: number, color = 1) {
+    const ih = Math.floor(h);
+    if (ih <= 0) return;
+    this.drawLine(x, y, x, y + ih - 1, color);
+  }
+
+  public drawRoundRect(x: number, y: number, w: number, h: number, r: number, color = 1) {
+    const maxCorner = Math.floor(Math.min(w, h) / 2);
+    const radius = Math.max(0, Math.min(Math.floor(r), maxCorner));
+    if (radius <= 0) {
+      this.drawRect(x, y, w, h, color);
+      return;
+    }
+    this.drawFastHLine(x + radius, y, w - 2 * radius, color);
+    this.drawFastHLine(x + radius, y + h - 1, w - 2 * radius, color);
+    this.drawFastVLine(x, y + radius, h - 2 * radius, color);
+    this.drawFastVLine(x + w - 1, y + radius, h - 2 * radius, color);
+    let f = 1 - radius;
+    let ddF_x = 1;
+    let ddF_y = -2 * radius;
+    let px = 0;
+    let py = radius;
+    while (px < py) {
+      if (f >= 0) {
+        py--;
+        ddF_y += 2;
+        f += ddF_y;
+      }
+      px++;
+      ddF_x += 2;
+      f += ddF_x;
+      this.drawPixel(x + radius - px, y + radius - py, color);
+      this.drawPixel(x + radius - py, y + radius - px, color);
+      this.drawPixel(x + w - radius - 1 + px, y + radius - py, color);
+      this.drawPixel(x + w - radius - 1 + py, y + radius - px, color);
+      this.drawPixel(x + radius - px, y + h - radius - 1 + py, color);
+      this.drawPixel(x + radius - py, y + h - radius - 1 + px, color);
+      this.drawPixel(x + w - radius - 1 + px, y + h - radius - 1 + py, color);
+      this.drawPixel(x + w - radius - 1 + py, y + h - radius - 1 + px, color);
+    }
+  }
+
+  public fillRoundRect(x: number, y: number, w: number, h: number, r: number, color = 1) {
+    const maxCorner = Math.floor(Math.min(w, h) / 2);
+    const radius = Math.max(0, Math.min(Math.floor(r), maxCorner));
+    if (radius <= 0) {
+      this.fillRect(x, y, w, h, color);
+      return;
+    }
+    this.fillRect(x + radius, y, w - 2 * radius, h, color);
+    const ix = Math.floor(x);
+    const iy = Math.floor(y);
+    const iw = Math.floor(w);
+    const ih = Math.floor(h);
+    for (let dy = 0; dy < ih; dy++) {
+      for (let dx = 0; dx < radius; dx++) {
+        const cx = radius - dx;
+        const cyTop = dy < radius ? radius - dy : 0;
+        const cyBot = dy >= ih - radius ? dy - (ih - radius - 1) : 0;
+        const cy = Math.max(cyTop, cyBot);
+        if (cx * cx + cy * cy <= radius * radius) {
+          this.drawPixel(ix + dx, iy + dy, color);
+          this.drawPixel(ix + iw - 1 - dx, iy + dy, color);
+        }
+      }
+    }
+  }
+
+  public drawTriangle(x0: number, y0: number, x1: number, y1: number, x2: number, y2: number, color = 1) {
+    this.drawLine(x0, y0, x1, y1, color);
+    this.drawLine(x1, y1, x2, y2, color);
+    this.drawLine(x2, y2, x0, y0, color);
+  }
+
+  public fillTriangle(x0: number, y0: number, x1: number, y1: number, x2: number, y2: number, color = 1) {
+    const minX = Math.max(0, Math.floor(Math.min(x0, x1, x2)));
+    const maxX = Math.min(127, Math.ceil(Math.max(x0, x1, x2)));
+    const minY = Math.max(0, Math.floor(Math.min(y0, y1, y2)));
+    const maxY = Math.min(63, Math.ceil(Math.max(y0, y1, y2)));
+    const edge = (ax: number, ay: number, bx: number, by: number, px: number, py: number) =>
+      (px - ax) * (by - ay) - (py - ay) * (bx - ax);
+    for (let py = minY; py <= maxY; py++) {
+      for (let px = minX; px <= maxX; px++) {
+        const w0 = edge(x0, y0, x1, y1, px, py);
+        const w1 = edge(x1, y1, x2, y2, px, py);
+        const w2 = edge(x2, y2, x0, y0, px, py);
+        const hasNeg = w0 < 0 || w1 < 0 || w2 < 0;
+        const hasPos = w0 > 0 || w1 > 0 || w2 > 0;
+        if (!(hasNeg && hasPos)) {
+          this.drawPixel(px, py, color);
+        }
+      }
+    }
+  }
+
+  public drawBitmap(
+    x: number,
+    y: number,
+    bitmap: ArrayLike<number>,
+    w: number,
+    h: number,
+    color = 1,
+    bg?: number
+  ) {
+    if (!bitmap || typeof bitmap.length !== 'number') return;
+    const iw = Math.max(0, Math.floor(w));
+    const ih = Math.max(0, Math.floor(h));
+    const byteWidth = Math.ceil(iw / 8);
+    let b = 0;
+    for (let j = 0; j < ih; j++) {
+      for (let i = 0; i < iw; i++) {
+        if ((i & 7) !== 0) {
+          b <<= 1;
+        } else {
+          const idx = j * byteWidth + Math.floor(i / 8);
+          b = idx < bitmap.length ? (Number(bitmap[idx]) || 0) : 0;
+        }
+        if ((b & 0x80) !== 0) {
+          this.drawPixel(x + i, y + j, color);
+        } else if (bg !== undefined) {
+          this.drawPixel(x + i, y + j, bg);
         }
       }
     }
@@ -319,8 +508,10 @@ export class Ssd1306Framebuffer {
         if (cmd >= 0xb0 && cmd <= 0xb7) {
           this.pagePtr = cmd & 0x07;
         } else if (cmd === 0xa7) {
+          if (!this.inverted && this.revision > 0) this.revision++;
           this.inverted = true;
         } else if (cmd === 0xa6) {
+          if (this.inverted && this.revision > 0) this.revision++;
           this.inverted = false;
         } else if (cmd >= 0x00 && cmd <= 0x0f) {
           this.colPtr = (this.colPtr & 0xf0) | (cmd & 0x0f);
@@ -381,6 +572,20 @@ export class VirtualI2cBus {
   private findDevice(addr: number, kind?: 'oled' | 'mpu' | 'lcd'): VirtualI2cDevice | undefined {
     const exact = this.devices.find((d) => d.address === addr);
     if (exact) return exact;
+    // Allow 0x3C / 0x3D fallback when a single OLED device is wired on the virtual I2C bus
+    if (kind === 'oled' || addr === 0x3c || addr === 0x3d) {
+      const oledDevices = this.devices.filter(
+        (d) =>
+          d.type === 'DISPLAY_OLED_SSD1306' ||
+          d.type === 'OLED_DISPLAY' ||
+          d.type.toUpperCase().includes('OLED') ||
+          d.address === 0x3c ||
+          d.address === 0x3d
+      );
+      if (oledDevices.length === 1) return oledDevices[0];
+      const readyOled = oledDevices.find((d) => d.isPowered && d.isBusConnected);
+      if (readyOled) return readyOled;
+    }
     // Standalone fallback when no circuit I2C bus descriptor was passed (e.g., direct firmware unit test)
     if (this.devices.length === 0) {
       if ((kind === 'oled' || addr === 0x3c || addr === 0x3d)) {
@@ -477,7 +682,13 @@ export class VirtualI2cBus {
           if (r === 0x6b) this.mpuPwrMgmt1 = v;
         }
       }
-    } else if (dev.type === 'DISPLAY_OLED_SSD1306' || this.txAddr === 0x3c || this.txAddr === 0x3d) {
+    } else if (
+      dev.type === 'DISPLAY_OLED_SSD1306' ||
+      dev.type === 'OLED_DISPLAY' ||
+      dev.type.toUpperCase().includes('OLED') ||
+      this.txAddr === 0x3c ||
+      this.txAddr === 0x3d
+    ) {
       this.oled.processI2cPayload(this.txBuffer);
     }
 

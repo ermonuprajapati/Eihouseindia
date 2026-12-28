@@ -170,15 +170,19 @@ const nextConfig: NextConfig = {
           },
         ],
       },
-      {
-        source: '/_next/static/:path*',
-        headers: [
-          {
-            key: 'Cache-Control',
-            value: 'public, max-age=31536000, immutable',
-          },
-        ],
-      },
+      ...(process.env.NODE_ENV === 'production'
+        ? [
+            {
+              source: '/_next/static/:path*',
+              headers: [
+                {
+                  key: 'Cache-Control',
+                  value: 'public, max-age=31536000, immutable',
+                },
+              ],
+            },
+          ]
+        : []),
       {
         source: '/images/:path*',
         headers: [
@@ -231,9 +235,13 @@ const nextConfig: NextConfig = {
         };
       }
     }
-    if (dev && process.env.DISABLE_HMR === 'true') {
+    if (dev) {
       config.watchOptions = {
-        ignored: /.*/,
+        ...(config.watchOptions || {}),
+        ignored:
+          process.env.DISABLE_HMR === 'true'
+            ? /.*/
+            : ['**/node_modules/**', '**/.git/**', '**/src/modules/engineering-lab/cad/**'],
       };
     }
     return config;

@@ -2538,13 +2538,13 @@ export function SchematicSymbol({
   ].includes(type) || component.category === 'microcontrollers';
 
   const isOled = type === 'DISPLAY_OLED_SSD1306' || type === 'OLED_DISPLAY' || type.includes('OLED');
-  const compW = component.width ? Math.max(isMcu ? 130 : isOled ? 70 : 60, component.width + 10) : (isMcu ? 130 : isOled ? 70 : 60);
-  const compH = component.height ? Math.max(isMcu ? 180 : isOled ? 60 : 40, component.height + 10) : (isMcu ? 180 : isOled ? 60 : 40);
+  const compW = component.width ? Math.max(isMcu ? 130 : isOled ? 76 : 60, component.width + 10) : (isMcu ? 130 : isOled ? 76 : 60);
+  const compH = component.height ? Math.max(isMcu ? 180 : isOled ? 66 : 40, component.height + 10) : (isMcu ? 180 : isOled ? 66 : 40);
   const halfW = compW / 2;
   const halfH = compH / 2;
   const isQuarterTurn = Math.round(((rotation % 180) + 180) % 180) === 90;
   const uprightHalfH = isQuarterTurn ? halfW : halfH;
-  const frameClearHalfH = isOled ? Math.max(uprightHalfH, isQuarterTurn ? 35 : 30) : uprightHalfH;
+  const frameClearHalfH = isOled ? Math.max(uprightHalfH + 8, 42) : uprightHalfH;
   const uprightCounterTransform = `${mirrored ? 'scaleX(-1) ' : ''}rotate(${-rotation}deg)`;
 
   // Professional EDA standard label clearance: never overlaps component body or terminal pins
@@ -2587,7 +2587,7 @@ export function SchematicSymbol({
       <div
         className="absolute left-1/2 top-1/2 flex items-center justify-center pointer-events-none whitespace-nowrap z-20"
         style={{
-          transform: `${uprightCounterTransform} translate(-50%, calc(-50% - ${frameClearHalfH + 12}px))`,
+          transform: `${uprightCounterTransform} translate(-50%, calc(-50% - ${frameClearHalfH + (isOled ? 16 : 12)}px))`,
         }}
       >
         <span className="font-mono text-[11px] font-bold text-emerald-400 tracking-wide drop-shadow-sm leading-tight bg-slate-950/80 px-1.5 py-0.5 rounded border border-slate-800">

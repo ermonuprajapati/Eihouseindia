@@ -20,6 +20,79 @@ import {
   isSmdComponent,
   resolve3DModelType,
 } from './resolve-3d-model';
+import {
+  OLED_DISPLAY_SPEC,
+  getComponentPinDescriptors3D,
+  resolveOledPinDescriptors3D,
+} from './component-pin-descriptors';
+
+export function isBreadboardMountableComponent(comp: {
+  type: string;
+  footprint?: string;
+  packageType?: string;
+  mountingType?: string;
+  templateId?: string;
+  parameters?: Record<string, unknown>;
+}): boolean {
+  const effOrig = String(comp.parameters?.originalType || comp.type || '').toUpperCase();
+  const mappedU = String(comp.type || '').toUpperCase();
+  const pkg = String(comp.packageType || comp.parameters?.packageType || '').toUpperCase();
+  const mt = String(comp.mountingType || comp.parameters?.mountingType || '').toUpperCase();
+  if (pkg === 'CHASSIS' || mt === 'CHASSIS' || mt === 'PANEL_DIN') return false;
+  if (isSmdComponent(effOrig || mappedU, comp.footprint, comp.parameters)) return false;
+
+  const isOledPart =
+    effOrig.includes('OLED') ||
+    effOrig.includes('SSD1306') ||
+    String(comp.footprint || '').toUpperCase().includes('OLED') ||
+    String(comp.parameters?.model3d || '').toUpperCase().includes('OLED');
+
+  // Explicitly off-board tabletop / chassis equipment
+  if (
+    mappedU === 'ARDUINO_UNO' ||
+    mappedU === 'ARDUINO_MEGA' ||
+    mappedU === 'RASPBERRY_PI_4' ||
+    mappedU === 'RPI4' ||
+    effOrig === 'MCU_ARDUINO_UNO' ||
+    effOrig === 'ARDUINO_UNO' ||
+    effOrig === 'ARDUINO_MEGA' ||
+    effOrig === 'RASPBERRY_PI_4' ||
+    effOrig.includes('UNO') ||
+    effOrig.includes('MEGA') ||
+    (!isOledPart && (mappedU === 'LCD_1602' || mappedU === 'DISPLAY_LCD1602')) ||
+    effOrig === 'LCD_1602' ||
+    effOrig === 'DISPLAY_LCD1602' ||
+    mappedU === 'SERVO_SG90' ||
+    mappedU === 'ACTUATOR_SERVO_SG90' ||
+    effOrig === 'SERVO_SG90' ||
+    effOrig === 'ACTUATOR_SERVO_SG90' ||
+    mappedU === 'BATTERY_9V' ||
+    mappedU === 'BATTERY' ||
+    effOrig.includes('BATTERY') ||
+    effOrig === 'DC_VOLTAGE' ||
+    effOrig.includes('SUPPLY') ||
+    effOrig.startsWith('AC_MAINS') ||
+    effOrig.startsWith('AC_SOURCE') ||
+    effOrig.startsWith('POWER_SOURCE') ||
+    effOrig.startsWith('SIM_') ||
+    mappedU === 'ELECTRIC_MOTOR' ||
+    effOrig.startsWith('MOTOR_') ||
+    effOrig === 'VFD_DRIVE' ||
+    effOrig === 'SOFT_STARTER' ||
+    mappedU === 'MEASURING_INSTRUMENT' ||
+    mappedU === 'SWITCHGEAR_CONTACTOR' ||
+    mappedU === 'PROTECTION_FUSE_BREAKER' ||
+    mappedU === 'SOLAR_POWER_SOURCE' ||
+    effOrig.startsWith('METER_') ||
+    effOrig.startsWith('CONTACTOR') ||
+    effOrig.startsWith('STARTER') ||
+    effOrig.startsWith('VFD') ||
+    effOrig.includes('SOLAR')
+  ) {
+    return false;
+  }
+  return true;
+}
 
 export function resolveComp3DMeta(
   type: string,
@@ -537,11 +610,12 @@ export function getComponentElevationSpec(
   ) {
     const isHc05 = t.includes('HC05') || t.includes('BLUETOOTH') || rawModuleHint.includes('HC05') || rawModuleHint.includes('BLUETOOTH');
     if (isFlushHeaderModule && !isHc05) {
+      const isOledHint = rawModuleHint.includes('OLED') || t.includes('OLED');
       return {
         isThroughHole: true,
-        pinLength: 6.0,
-        localMinY: -5.6,
-        localMinBodyY: 0.4,
+        pinLength: isOledHint ? OLED_DISPLAY_SPEC.pinLength : 5.6,
+        localMinY: isOledHint ? OLED_DISPLAY_SPEC.leadBottomY : -5.6,
+        localMinBodyY: isOledHint ? OLED_DISPLAY_SPEC.localMinBodyY : 0.0,
         packageHeight: 20.0,
       };
     }
@@ -839,7 +913,16 @@ export function getComponentPinOffsets(
       { x: 6.35, z: 0 },
     ];
   }
-  if (t.includes('OLED') || metaT.includes('OLED') || t.includes('DHT11') || t.includes('DHT22') || metaT.includes('DHT11') || metaT.includes('DHT22')) {
+  if (t.includes('OLED') || metaT.includes('OLED')) {
+    return resolveOledPinDescriptors3D({
+      type: metaT || t,
+      footprint: meta?.footprint || metaOrComp?.footprint,
+      templateId: meta?.templateId || metaOrComp?.templateId,
+      pins: meta?.pins || (metaOrComp as { pins?: Array<{ id: string; name?: string }> } | undefined)?.pins,
+      parameters: meta?.parameters || metaOrComp?.parameters,
+    }).map((p) => ({ x: p.x, z: p.z }));
+  }
+  if (t.includes('DHT11') || t.includes('DHT22') || metaT.includes('DHT11') || metaT.includes('DHT22')) {
     return [
       { x: -3.81, z: 0 },
       { x: -1.27, z: 0 },
@@ -1098,7 +1181,7 @@ export function computeComponentGroundElevation(
   if (allPinsInHoles) {
     // DIP ICs & 2.54mm flush header modules sit on lead shoulders (~0.35mm above breadboard top) with >=3.6mm pin insertion.
     const isStandardPinSeat =
-      (spec.pinLength === 5.6 || (spec.pinLength === 6.0 && spec.localMinBodyY > 0 && spec.localMinBodyY <= 0.5)) &&
+      (spec.pinLength === 5.6 || (spec.pinLength === 6.0 && spec.localMinBodyY >= 0 && spec.localMinBodyY <= 0.5)) &&
       spec.localMinY === -5.6 &&
       spec.localMinBodyY <= 0.5;
     const insertionDepth = isStandardPinSeat
@@ -1523,7 +1606,7 @@ export class BreadboardOccupancyMap {
    * Find an unoccupied hole in the given tie group (e.g. bb_tie_col_31_top, or bb2_tie_col_31_top).
    * Preference is given to holes adjacent to the component lead to keep jumper lengths clean.
    */
-  public findFreeHoleInTieGroup(tieGroup: string): BreadboardHole3D | null {
+  public findFreeHoleInTieGroup(tieGroup: string, preferInnerRow: boolean = false): BreadboardHole3D | null {
     const isBoard2 = tieGroup.startsWith('bb2_');
     const isBoard3 = tieGroup.startsWith('bb3_');
     const baseGroup = (isBoard2 || isBoard3) ? 'bb_' + tieGroup.slice(4) : tieGroup;
@@ -1532,8 +1615,11 @@ export class BreadboardOccupancyMap {
 
     const holes = HOLES_BY_TIE_GROUP.get(baseGroup);
     if (!holes || holes.length === 0) return null;
-    // Prefer outermost rail-edge holes first (Row A on top, Row J on bottom) so jumper wires plug cleanly OUTSIDE wide DIP/LoRa bodies
-    const orderedHoles = baseGroup.endsWith('_bottom') ? [...holes].reverse() : holes;
+    // Prefer outermost rail-edge holes by default (Row A on top, Row J on bottom), or inner ravine-facing rows
+    // when a front-header -Z display module (e.g. OLED) sits on top strip (Row E..A clear in front of display PCB)
+    const isBottom = baseGroup.endsWith('_bottom');
+    const useReversed = preferInnerRow ? !isBottom : isBottom;
+    const orderedHoles = useReversed ? [...holes].reverse() : holes;
     for (const h of orderedHoles) {
       const fullId = (isBoard2 || isBoard3) ? idPrefix + h.id.slice(3) : h.id;
       if (!this.occupancy.has(fullId)) {
@@ -1647,7 +1733,13 @@ export function nudgeComponent3D(
   // Y axis
   const floorY = minGroundY !== undefined ? minGroundY : computeComponentGroundElevation(comp.type, comp.x3d, comp.z3d, false);
   const nextY = Math.max(floorY, Math.round((comp.y3d + delta) * 100) / 100);
-  return { ...comp, y3d: nextY };
+  const nextParams = { ...(comp.parameters || {}) };
+  if (nextY > floorY + 0.05) {
+    nextParams.manualElevation = true;
+  } else {
+    delete nextParams.manualElevation;
+  }
+  return { ...comp, y3d: nextY, parameters: nextParams };
 }
 
 /**
@@ -1684,7 +1776,8 @@ export function resetComponentOrientation(comp: Component3D): Component3D {
 export function snapComponentToSurface(
   comp: Component3D,
   hasBreadboard: boolean = true,
-  breadboardCount: number = 1
+  breadboardCount: number = 1,
+  forceSeatOnBoard: boolean = false
 ): Component3D {
   if (!hasBreadboard) {
     const snappedX = Math.round(comp.x3d / PITCH_X) * PITCH_X;
@@ -1712,14 +1805,16 @@ export function snapComponentToSurface(
   }
   const boardCenterZ = -bestBoard * BREADBOARD_SPACING_Z;
 
-  const isOverBoard =
-    Math.abs(comp.x3d) <= (BB830_WIDTH / 2) &&
-    minBoardDist <= (BB830_DEPTH / 2);
-
+  const isMountable = isBreadboardMountableComponent(comp);
   const compMeta = resolveComp3DMeta(comp.type, comp);
   const compOffsets = getComponentPinOffsets(comp.type, compMeta);
   const elevSpec = getComponentElevationSpec(comp.type, compMeta);
   const upper = comp.type.toUpperCase();
+  const isOverBoard =
+    (forceSeatOnBoard && isMountable) ||
+    (Math.abs(comp.x3d) <= BB830_WIDTH / 2 + (isMountable && elevSpec.isThroughHole ? 4.0 : 0) &&
+      minBoardDist <= BB830_DEPTH / 2 + (isMountable && elevSpec.isThroughHole ? 4.0 : 0)) ||
+    (isMountable && elevSpec.isThroughHole && doesFootprintOverlapBreadboard(comp.type, comp.x3d, comp.z3d, breadboardCount));
 
   let effectiveRotY = comp.rotY || 0;
   // Pico's 2x20 header runs 48.26mm along local Z, so auto-orient 90° when placed onto a breadboard
@@ -1733,10 +1828,10 @@ export function snapComponentToSurface(
     isOverBoard &&
     compOffsets.length >= 3 &&
     compOffsets.every((o) => Math.abs(o.z) < 0.3) &&
-    Math.abs(Math.sin((effectiveRotY * Math.PI) / 180)) > 0.5
+    Math.abs(Math.sin((effectiveRotY * Math.PI) / 180)) > 0.1
   ) {
     // Keep inline single-row header modules (OLED, MPU6050, HC-SR04, HC-05, DHT) horizontal so pins never short in one column
-    effectiveRotY = 0;
+    effectiveRotY = Math.cos((effectiveRotY * Math.PI) / 180) < -0.5 ? 180 : 0;
   }
 
   const rotYRad = (effectiveRotY * Math.PI) / 180;
@@ -1858,13 +1953,316 @@ export function snapComponentToSurface(
 
   const groundY = computeComponentGroundElevation(comp.type, snappedX, snappedZ, hasBreadboard, rotYRad, breadboardCount, compMeta);
 
+  // Final sub-0.001mm hole-anchor correction: align anchor pin directly onto its exact HOLE_BY_ID (x, z)
+  let anchoredX = (Math.round(snappedX * 100) / 100) || 0;
+  let anchoredZ = (Math.round(snappedZ * 100) / 100) || 0;
+  if (isOverBoard && rotOffsets.length > 0 && elevSpec.isThroughHole) {
+    const anchorOff = rotOffsets[0];
+    const hole = findNearestHole830(anchoredX + anchorOff.x, anchoredZ + anchorOff.z, 2.0, breadboardCount);
+    if (hole) {
+      const candidateX = (Math.round((hole.x - anchorOff.x) * 100) / 100) || 0;
+      const candidateZ = (Math.round((hole.z - anchorOff.z) * 100) / 100) || 0;
+      if (areAllPinsInBreadboardHoles(comp.type, candidateX, candidateZ, rotYRad, breadboardCount, compMeta)) {
+        anchoredX = candidateX;
+        anchoredZ = candidateZ;
+      }
+    }
+  }
+
+  const cleanedParams = comp.parameters?.manualElevation
+    ? (() => {
+        const rest = { ...comp.parameters };
+        delete rest.manualElevation;
+        return rest;
+      })()
+    : comp.parameters;
+
   return {
     ...comp,
+    ...(cleanedParams ? { parameters: cleanedParams } : {}),
     rotY: effectiveRotY,
-    x3d: (Math.round(snappedX * 100) / 100) || 0,
+    x3d: anchoredX,
     y3d: (Math.round(groundY * 100) / 100) || 0,
-    z3d: (Math.round(snappedZ * 100) / 100) || 0,
+    z3d: anchoredZ,
   };
+}
+
+export interface ResolvedBreadboardPin {
+  pinId: string;
+  holeId: string;
+  tieGroup: string;
+  row: string;
+  col: number;
+  x: number;
+  y: number;
+  z: number;
+}
+
+function normalizePinAliasToken(s: string): string {
+  const low = (s || '').trim().toLowerCase();
+  if (low === '3.3v' || low === '3v3' || low === 'vdd' || low === '5v' || low === '+5v' || low === 'vcc' || low === '+v') return 'vcc';
+  if (low === 'ground' || low === 'gnd_1' || low === 'gnd_2' || low === 'gnd_3' || low === 'vss' || low === 'gnd') return 'gnd';
+  if (low === 'sck' || low === 'scl0' || low === 'scl') return 'scl';
+  if (low === 'sda0' || low === 'sda') return 'sda';
+  if (low === 'rst' || low === 'res' || low === 'reset') return 'reset';
+  if (low === 'cs' || low === 'csn' || low === 'ss' || low === 'nss') return 'nss';
+  if (low === 'irq' || low === 'g0' || low === 'dio' || low === 'dio0') return 'dio0';
+  if (low === 'anode' || low === 'a') return 'anode';
+  if (low === 'cathode' || low === 'k') return 'cathode';
+  return low;
+}
+
+/**
+ * Single Source of Truth: resolves exact local pin offsets + pin IDs/aliases for any breadboard-mountable component.
+ */
+export function resolveComponentPinDescriptors3D(
+  comp: Component3D
+): Array<{ id: string; aliases: string[]; x: number; z: number }> {
+  const rawOrigType = String((comp.parameters as Record<string, unknown> | undefined)?.originalType || comp.type || '');
+  const effType =
+    !((comp.parameters as Record<string, unknown> | undefined)?.originalType) &&
+    `${comp.type} ${comp.footprint || ''} ${comp.value || ''} ${comp.label || ''}`.toUpperCase().includes('LORA')
+      ? 'MODULE_LORA_SX1278'
+      : rawOrigType;
+  const effUpper = effType.toUpperCase();
+  const typeUpper = (comp.type || '').toUpperCase();
+  const meta = resolveComp3DMeta(effType, comp);
+
+  // Unified OLED descriptors (handles both 4-pin I2C DISPLAY_OLED_SSD1306 / OLED_DISPLAY and 8-pin SPI OLED)
+  if (effUpper.includes('OLED') || typeUpper === 'DISPLAY_OLED_SSD1306' || typeUpper === 'MODULE_OLED_I2C') {
+    return resolveOledPinDescriptors3D({
+      type: effType,
+      footprint: meta?.footprint || comp.footprint,
+      templateId: meta?.templateId || comp.templateId,
+      pins: meta?.pins || comp.pins,
+      parameters: meta?.parameters || comp.parameters,
+    }).map((p) => ({
+      id: p.id,
+      aliases: p.aliases,
+      x: p.x,
+      z: p.z,
+    }));
+  }
+
+  // Explicit pin descriptors from catalog/component take priority for multi-pin modules & DIPs
+  if (meta?.pins && meta.pins.length > 0 && !effUpper.includes('ARDUINO_UNO') && !effUpper.includes('ARDUINO_MEGA')) {
+    const offsets = getComponentPinOffsets(comp.type, comp);
+    if (offsets.length === meta.pins.length) {
+      return meta.pins.map((p, idx) => ({
+        id: p.id,
+        aliases: [p.id.toLowerCase(), (p.name || '').toLowerCase(), String(idx + 1)].filter(Boolean),
+        x: offsets[idx].x,
+        z: offsets[idx].z,
+      }));
+    }
+    const dyn = getDynamicTaxonomyPins3D(effType, meta);
+    if (dyn && dyn.length > 0) {
+      return dyn.map((dp, idx) => ({
+        id: dp.id,
+        aliases: [dp.id.toLowerCase(), (dp.label || '').toLowerCase(), String(idx + 1)].filter(Boolean),
+        x: dp.x,
+        z: dp.z,
+      }));
+    }
+  }
+
+  const offsets = getComponentPinOffsets(comp.type, comp);
+  if (typeUpper === 'LED') {
+    return [
+      { id: 'anode', aliases: ['anode', 'a', '1', '+'], x: offsets[0]?.x ?? -2.54, z: offsets[0]?.z ?? 0 },
+      { id: 'cathode', aliases: ['cathode', 'k', '2', '-'], x: offsets[1]?.x ?? 2.54, z: offsets[1]?.z ?? 0 },
+    ];
+  }
+  if (typeUpper === 'DIODE' || typeUpper === 'DIODE_1N4007') {
+    return [
+      { id: '1', aliases: ['1', 'anode', 'a'], x: offsets[0]?.x ?? -5.08, z: offsets[0]?.z ?? 0 },
+      { id: '2', aliases: ['2', 'cathode', 'k'], x: offsets[1]?.x ?? 5.08, z: offsets[1]?.z ?? 0 },
+    ];
+  }
+  if (typeUpper === 'RESISTOR' || typeUpper === 'INDUCTOR') {
+    return [
+      { id: '1', aliases: ['1', 'a'], x: offsets[0]?.x ?? -5.08, z: offsets[0]?.z ?? 0 },
+      { id: '2', aliases: ['2', 'b'], x: offsets[1]?.x ?? 5.08, z: offsets[1]?.z ?? 0 },
+    ];
+  }
+  if (typeUpper === 'CAPACITOR' || typeUpper === 'CAPACITOR_ELECTROLYTIC') {
+    return [
+      { id: '1', aliases: ['1', '+', 'pos', 'anode'], x: offsets[0]?.x ?? -2.54, z: offsets[0]?.z ?? 0 },
+      { id: '2', aliases: ['2', '-', 'neg', 'cathode'], x: offsets[1]?.x ?? 2.54, z: offsets[1]?.z ?? 0 },
+    ];
+  }
+  if (typeUpper === 'LED_RGB' || typeUpper === 'ACTUATOR_RGB_LED' || comp.parameters?.model3d === 'led_rgb_5mm') {
+    return [
+      { id: 'r', aliases: ['r', '1', 'red'], x: offsets[0]?.x ?? -3.81, z: offsets[0]?.z ?? 0 },
+      { id: 'cc', aliases: ['cc', 'c', 'com', 'gnd', 'cathode', '-', '2'], x: offsets[1]?.x ?? -1.27, z: offsets[1]?.z ?? 0 },
+      { id: 'g', aliases: ['g', '3', 'green'], x: offsets[2]?.x ?? 1.27, z: offsets[2]?.z ?? 0 },
+      { id: 'b', aliases: ['b', '4', 'blue'], x: offsets[3]?.x ?? 3.81, z: offsets[3]?.z ?? 0 },
+    ];
+  }
+  if (typeUpper === 'HC_SR04' || typeUpper === 'SENSOR_ULTRASONIC') {
+    return [
+      { id: 'vcc', aliases: ['vcc', '1', '5v'], x: offsets[0]?.x ?? -3.81, z: offsets[0]?.z ?? 0 },
+      { id: 'trig', aliases: ['trig', '2', 'trigger'], x: offsets[1]?.x ?? -1.27, z: offsets[1]?.z ?? 0 },
+      { id: 'echo', aliases: ['echo', '3'], x: offsets[2]?.x ?? 1.27, z: offsets[2]?.z ?? 0 },
+      { id: 'gnd', aliases: ['gnd', '4', 'ground', '-'], x: offsets[3]?.x ?? 3.81, z: offsets[3]?.z ?? 0 },
+    ];
+  }
+  if (effUpper.includes('MPU6050') || effUpper.includes('GY521')) {
+    if (offsets.length === 4) {
+      return [
+        { id: 'vcc', aliases: ['vcc', '1', '5v', '3v3'], x: offsets[0].x, z: offsets[0].z },
+        { id: 'gnd', aliases: ['gnd', '2', '-'], x: offsets[1].x, z: offsets[1].z },
+        { id: 'scl', aliases: ['scl', '3', 'sck'], x: offsets[2].x, z: offsets[2].z },
+        { id: 'sda', aliases: ['sda', '4'], x: offsets[3].x, z: offsets[3].z },
+      ];
+    }
+    return [
+      { id: 'vcc', aliases: ['vcc', '1'], x: offsets[0]?.x ?? -8.89, z: 0 },
+      { id: 'gnd', aliases: ['gnd', '2'], x: offsets[1]?.x ?? -6.35, z: 0 },
+      { id: 'scl', aliases: ['scl', '3'], x: offsets[2]?.x ?? -3.81, z: 0 },
+      { id: 'sda', aliases: ['sda', '4'], x: offsets[3]?.x ?? -1.27, z: 0 },
+      { id: 'xda', aliases: ['xda', '5'], x: offsets[4]?.x ?? 1.27, z: 0 },
+      { id: 'xcl', aliases: ['xcl', '6'], x: offsets[5]?.x ?? 3.81, z: 0 },
+      { id: 'ad0', aliases: ['ad0', '7'], x: offsets[6]?.x ?? 6.35, z: 0 },
+      { id: 'int', aliases: ['int', '8'], x: offsets[7]?.x ?? 8.89, z: 0 },
+    ];
+  }
+  if (typeUpper === 'TIMER_555' || typeUpper === 'OPAMP_LM358' || typeUpper === 'OPAMP_LM741' || typeUpper === 'COMPARATOR_LM393') {
+    const isOpamp = typeUpper !== 'TIMER_555';
+    return offsets.map((off, idx) => {
+      const pNum = idx + 1;
+      const aliases = [String(pNum)];
+      if (!isOpamp) {
+        if (pNum === 1) aliases.push('gnd', 'vss');
+        else if (pNum === 2) aliases.push('trig', 'trigger');
+        else if (pNum === 3) aliases.push('out', 'output');
+        else if (pNum === 4) aliases.push('reset', 'rst');
+        else if (pNum === 5) aliases.push('ctrl', 'control', 'cv');
+        else if (pNum === 6) aliases.push('thres', 'thresh', 'threshold');
+        else if (pNum === 7) aliases.push('disch', 'discharge', 'dis');
+        else if (pNum === 8) aliases.push('vcc', 'vdd', '+v');
+      }
+      return { id: String(pNum), aliases, x: off.x, z: off.z };
+    });
+  }
+
+  return offsets.map((off, idx) => ({
+    id: String(idx + 1),
+    aliases: [String(idx + 1)],
+    x: off.x,
+    z: off.z,
+  }));
+}
+
+/**
+ * Single Source of Truth: returns exact breadboard hole & world (x, y, z) for a seated component pin.
+ * Returns null if off-board or out of valid terminal hole bounds (col 1..63, row A..E / F..J).
+ */
+export function getBreadboardPinAssignment(
+  comp: Component3D | null | undefined,
+  pinId: string,
+  breadboardCount: number = 3
+): ResolvedBreadboardPin | null {
+  if (!comp || !pinId) return null;
+
+  // Explicit pinHoles map override if attached to component
+  const customComp = comp as Component3D & { pinHoles?: Record<string, string>; parameters?: { pinHoles?: Record<string, string> } };
+  const ph = customComp.pinHoles || customComp.parameters?.pinHoles;
+  if (ph) {
+    const rawH =
+      ph[pinId] ||
+      ph[pinId.toLowerCase()] ||
+      (pinId === 'a' ? ph.anode : undefined) ||
+      (pinId === 'k' ? ph.cathode : undefined) ||
+      (pinId === 'anode' ? ph.a : undefined) ||
+      (pinId === 'cathode' ? ph.k : undefined) ||
+      (pinId === '1' ? ph.a || ph.anode : undefined) ||
+      (pinId === '2' ? ph.k || ph.cathode : undefined);
+    if (rawH) {
+      const bPrefix = rawH.startsWith('bb3_') ? 'bb3_' : rawH.startsWith('bb2_') ? 'bb2_' : 'bb_';
+      const baseH = rawH.startsWith('bb2_') || rawH.startsWith('bb3_') ? `bb_${rawH.slice(4)}` : rawH;
+      const hole = HOLE_BY_ID.get(baseH);
+      if (hole) {
+        const offZ = bPrefix === 'bb3_' ? -120.0 : bPrefix === 'bb2_' ? -60.0 : 0.0;
+        const tg = `${bPrefix}${hole.tieGroup.slice(3)}`;
+        return {
+          pinId,
+          holeId: rawH,
+          tieGroup: tg,
+          row: hole.row || '',
+          col: hole.column || 1,
+          x: hole.x,
+          y: hole.y,
+          z: hole.z + offZ,
+        };
+      }
+    }
+  }
+
+  if (!isBreadboardMountableComponent(comp)) return null;
+  if (typeof comp.x3d !== 'number' || typeof comp.z3d !== 'number') return null;
+
+  // Strictly enforce breadboard horizontal/vertical footprint bounds (no silent clamping to col_63!)
+  if (Math.abs(comp.x3d) > BB830_WIDTH / 2 + 1.0) return null;
+  const maxBoardZ = BB830_DEPTH / 2 + 1.0;
+  const minBoardZ = -(Math.max(1, breadboardCount) - 1) * BREADBOARD_SPACING_Z - BB830_DEPTH / 2 - 1.0;
+  if (comp.z3d > maxBoardZ || comp.z3d < minBoardZ) return null;
+
+  const descriptors = resolveComponentPinDescriptors3D(comp);
+  if (descriptors.length === 0) return null;
+
+  const pLow = pinId.trim().toLowerCase();
+  const pAlias = normalizePinAliasToken(pLow);
+  const pNum = parseInt(pinId, 10);
+  const matched =
+    descriptors.find(
+      (d) =>
+        d.id.toLowerCase() === pLow ||
+        d.aliases.includes(pLow) ||
+        normalizePinAliasToken(d.id) === pAlias ||
+        d.aliases.some((a) => normalizePinAliasToken(a) === pAlias)
+    ) || (!isNaN(pNum) && pNum >= 1 && pNum <= descriptors.length ? descriptors[pNum - 1] : undefined);
+
+  if (!matched) return null;
+
+  const rotRad = ((comp.rotY || 0) * Math.PI) / 180;
+  const cos = Math.cos(rotRad);
+  const sin = Math.sin(rotRad);
+  const wx = comp.x3d + (matched.x * cos + matched.z * sin);
+  const wz = comp.z3d + (-matched.x * sin + matched.z * cos);
+
+  const hole = findNearestHole830(wx, wz, 1.35, Math.max(1, breadboardCount));
+  if (!hole || !hole.column || !hole.row) return null;
+
+  return {
+    pinId,
+    holeId: hole.id,
+    tieGroup: hole.tieGroup,
+    row: hole.row,
+    col: hole.column,
+    x: hole.x,
+    y: hole.y,
+    z: hole.z,
+  };
+}
+
+/**
+ * Resolves all breadboard pin hole assignments for a component into a clean lookup table.
+ */
+export function resolveBreadboardPinTable(
+  comp: Component3D,
+  breadboardCount: number = 3
+): Map<string, ResolvedBreadboardPin> {
+  const table = new Map<string, ResolvedBreadboardPin>();
+  if (!isBreadboardMountableComponent(comp)) return table;
+  const descriptors = resolveComponentPinDescriptors3D(comp);
+  for (const d of descriptors) {
+    const res = getBreadboardPinAssignment(comp, d.id, breadboardCount);
+    if (res) {
+      table.set(d.id, res);
+    }
+  }
+  return table;
 }
 
 /**

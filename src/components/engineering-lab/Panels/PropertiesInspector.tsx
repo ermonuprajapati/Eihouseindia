@@ -2,16 +2,17 @@
 
 import React, { useRef, useEffect, useState } from 'react';
 import { CircuitComponent, CircuitWire, WireRoutingStyle, PadSpec } from '@/modules/engineering-lab/types';
-import { COMPONENT_CATALOG, findCatalogTemplate } from '@/modules/engineering-lab/circuit-engine/component-catalog';
+import {
+  findCoreCatalogTemplate,
+  type ComponentTemplate,
+} from '@/modules/engineering-lab/circuit-engine/core-catalog';
 import {
   resolvePhysicalSpec,
   resolveComponentMetadata,
 } from '@/modules/engineering-lab/circuit-engine/component-physical-registry';
 import { getSimulationBadgeInfo } from '@/modules/engineering-lab/circuit-engine/component-categories-25';
-import { getTaxonomyEntryById } from '@/modules/engineering-lab/circuit-engine/taxonomy';
 import { resolveCatalogDatasheetLinks } from '@/modules/datasheets/catalog-datasheet-resolver';
 import { CatalogDatasheetView } from '@/components/datasheets/CatalogDatasheetView';
-import type { ComponentTemplate } from '@/modules/engineering-lab/circuit-engine/taxonomy/types';
 import { Sliders, RotateCw, Trash2, Zap, X, FlipHorizontal, ChevronLeft, ChevronRight, Copy, Cable, Check, Unplug, Cpu, FileText, ExternalLink } from 'lucide-react';
 import {
   isTaxonomyBehavioralSensor,
@@ -461,6 +462,33 @@ export function PropertiesInspector({
   const isResizingRef = useRef(false);
   const [pinFilterMode, setPinFilterMode] = useState<'all' | 'connected'>('all');
   const [datasheetModalOpen, setDatasheetModalOpen] = useState(false);
+  const [extendedCatalogApi, setExtendedCatalogApi] = useState<{
+    findCatalogTemplate: (typeOrId: string, templateId?: string) => ComponentTemplate | undefined;
+    getTaxonomyEntryById: (templateId?: string) => ComponentTemplate | undefined;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!component || extendedCatalogApi) return;
+    const inCore = Boolean(findCoreCatalogTemplate(component.type, component.templateId));
+    if (!inCore || Boolean(component.templateId && !findCoreCatalogTemplate('', component.templateId))) {
+      Promise.all([
+        import('@/modules/engineering-lab/circuit-engine/component-catalog'),
+        import('@/modules/engineering-lab/circuit-engine/taxonomy'),
+      ])
+        .then(([catMod, taxMod]) => {
+          setExtendedCatalogApi({
+            findCatalogTemplate: catMod.findCatalogTemplate,
+            getTaxonomyEntryById: taxMod.getTaxonomyEntryById,
+          });
+        })
+        .catch(() => {
+          // Non-fatal: inspector falls back to component's embedded fields
+        });
+    }
+  }, [component, extendedCatalogApi]);
+
+  const lookupCatalogTemplate = (typeOrId: string, templateId?: string): ComponentTemplate | undefined =>
+    extendedCatalogApi?.findCatalogTemplate(typeOrId, templateId) || findCoreCatalogTemplate(typeOrId, templateId);
 
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
@@ -802,7 +830,7 @@ export function PropertiesInspector({
       <div className="flex-1 overflow-y-auto p-3.5 space-y-4 text-xs scrollbar-thin scrollbar-thumb-slate-800">
         {/* COMPONENT IDENTITY & PHYSICAL CLASSIFICATION CARD */}
         {(() => {
-          const catComp = findCatalogTemplate(component.type, component.templateId);
+          const catComp = lookupCatalogTemplate(component.type, component.templateId);
           const meta = resolveComponentMetadata(component);
           const compName = catComp?.name || component.label || component.type.replace(/_/g, ' ');
           const partNum = meta.partNumber || catComp?.partNumber || component.parameters?.partNumber || component.value || '-';
@@ -3460,7 +3488,7 @@ export function PropertiesInspector({
 
                 {/* 5. Physical Metadata & Accurate Footprint Preview */}
                 {(() => {
-                  const catComp = findCatalogTemplate(component.type, component.templateId);
+                  const catComp = lookupCatalogTemplate(component.type, component.templateId);
                   const spec = component.physicalSpec || catComp?.physicalSpec || resolvePhysicalSpec(component);
                   const isMcu =
                     component.type.startsWith('ARDUINO_') ||
@@ -3664,8 +3692,8 @@ export function PropertiesInspector({
 
                 {/* 6. Datasheet & Package Specifications */}
                 {(() => {
-                  const tax = component.templateId ? getTaxonomyEntryById(component.templateId) : undefined;
-                  const catComp = findCatalogTemplate(component.type, component.templateId);
+                  const tax = component.templateId ? extendedCatalogApi?.getTaxonomyEntryById(component.templateId) : undefined;
+                  const catComp = lookupCatalogTemplate(component.type, component.templateId);
                   const family = component.familyType || tax?.familyType || catComp?.familyType;
                   const subType = component.subType || tax?.subType || catComp?.subType;
                   const subSubType = component.subSubType || tax?.subSubType || catComp?.subSubType;

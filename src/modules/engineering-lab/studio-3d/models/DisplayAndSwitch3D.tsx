@@ -3,6 +3,11 @@
 import React, { useMemo, useEffect } from 'react';
 import * as THREE from 'three';
 import { getDynamicTaxonomyPins3D, isSmdComponent, resolve3DPartMarking } from '../resolve-3d-model';
+import {
+  OLED_DISPLAY_SPEC,
+  isMultiPinSpiOled,
+  resolveOledPinDescriptors3D,
+} from '../component-pin-descriptors';
 import { HardwarePinPost } from './HardwarePinPost';
 
 export interface DisplayOpto3DProps {
@@ -61,6 +66,16 @@ export function DisplayOpto3D({
   const mark = useMemo(() => resolve3DPartMarking(type, value, label, parameters), [type, value, label, parameters]);
 
   const pinList = useMemo(() => {
+    const templateId = typeof parameters?.templateId === 'string' ? parameters.templateId : undefined;
+    if (variant === 'oled' && !isSmd) {
+      return resolveOledPinDescriptors3D({ type, footprint, templateId, pins, parameters }).map((p) => ({
+        id: p.id,
+        label: p.label,
+        x: p.x,
+        y: p.y,
+        z: p.z,
+      }));
+    }
     const dyn = getDynamicTaxonomyPins3D(type, {
       footprint,
       mountingType: isSmd ? 'SMD' : 'THT',
@@ -75,7 +90,7 @@ export function DisplayOpto3D({
       { id: '3', label: '3', x: 1.27, y: 0, z: 0 },
       { id: '4', label: '4', x: 3.81, y: 0, z: 0 },
     ];
-  }, [type, footprint, isSmd, pins, parameters]);
+  }, [variant, type, footprint, isSmd, pins, parameters]);
 
   const faceTex = useMemo(() => {
     if (typeof document === 'undefined') return null;
@@ -235,7 +250,18 @@ export function DisplayOpto3D({
     variant === 'matrix'
       ? { W: 32.0, H: 8.0, D: 32.0 }
       : variant === 'oled'
-      ? { W: 26.0, H: 4.0, D: 24.0 }
+      ? {
+          ...OLED_DISPLAY_SPEC.dims,
+          W: isMultiPinSpiOled({
+            type,
+            footprint,
+            templateId: typeof parameters?.templateId === 'string' ? parameters.templateId : undefined,
+            pins,
+            parameters,
+          })
+            ? Math.max(OLED_DISPLAY_SPEC.dims.W, pinSpanW)
+            : OLED_DISPLAY_SPEC.dims.W,
+        }
       : variant === 'tft'
       ? { W: 40.0, H: 5.5, D: 28.0 }
       : variant === '7seg_4'
@@ -247,7 +273,7 @@ export function DisplayOpto3D({
   const useFrontDisplayHeader = !isSmd && pinList.every((p) => Math.abs(p.z) < 0.8);
   return (
     <group position={position} rotation={rotation}>
-      <group position={[0, useFrontDisplayHeader ? 1.8 : 0, useFrontDisplayHeader ? -(dims.D * 0.45) : 0]}>
+      <group position={[0, 0, useFrontDisplayHeader ? -(dims.D * 0.45) : 0]}>
       <mesh position={[0, dims.H / 2 + 0.5, 0]} material={mats.caseMat} castShadow>
         <boxGeometry args={[dims.W, dims.H, dims.D]} />
       </mesh>
@@ -272,7 +298,7 @@ export function DisplayOpto3D({
       </group>
       {useFrontDisplayHeader && pinList.length >= 2 && (
         <mesh
-          position={[(minX + maxX) / 2, 2.0, pinList[0]?.z ?? 0]}
+          position={[(minX + maxX) / 2, 1.1, pinList[0]?.z ?? 0]}
           material={mats.caseMat}
         >
           <boxGeometry args={[Math.max(8.0, maxX - minX + 2.4), 2.2, 2.4]} />
@@ -283,11 +309,11 @@ export function DisplayOpto3D({
           key={p.id}
           pinId={p.id}
           position={[p.x, p.y, p.z]}
-          leadTopY={isSmd ? 0.6 : 2.8}
-          leadBottomY={isSmd ? 0.0 : -5.6}
+          leadTopY={isSmd ? 0.6 : variant === 'oled' ? OLED_DISPLAY_SPEC.leadTopY : 2.4}
+          leadBottomY={isSmd ? 0.0 : variant === 'oled' ? OLED_DISPLAY_SPEC.leadBottomY : -5.6}
           square={useFrontDisplayHeader}
           lShape={useFrontDisplayHeader}
-          bendZ={-3.0}
+          bendZ={variant === 'oled' ? OLED_DISPLAY_SPEC.bendZ : -3.0}
           radius={0.32}
           hoveredPin={hoveredPin}
           onHoverPin={onHoverPin}
@@ -427,7 +453,7 @@ export function SwitchRelayHardware3D({
 
   return (
     <group position={position} rotation={rotation}>
-      <group position={[0, !isSmd ? 2.0 : 0, isSingleRowSwitch ? -3.4 : 0]}>
+      <group position={[0, 0, isSingleRowSwitch ? -3.4 : 0]}>
       {mode === 'relay' ? (
         <group>
           <mesh position={[0, 7.8, 0]} material={mats.blueRelay} castShadow>

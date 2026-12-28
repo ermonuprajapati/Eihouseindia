@@ -26,6 +26,7 @@ export type Canonical3DModelType =
   | 'RASPBERRY_PI_4'
   | 'RASPBERRY_PI_PICO'
   | 'SERVO_SG90'
+  | 'DISPLAY_OLED_SSD1306'
   | 'LCD_1602'
   | 'BLUETOOTH_HC05'
   | 'TERMINAL_BLOCK'
@@ -156,7 +157,18 @@ export function resolve3DModelType(
     return 'LED_RGB';
   }
 
-  // 1b. Optoelectronic & Graphic Displays (OLED, TFT, LCD, 7-Seg, Dot Matrix, Bargraph) BEFORE HC-SR04 model3d fallback
+  // 1b. Optoelectronic & Graphic Displays (OLED distinct first, then TFT/LCD/7-Seg/Dot Matrix)
+  const isOledGraphicDisplay =
+    !type.endsWith('_IC') &&
+    !type.includes('_IC_') &&
+    !type.startsWith('METER_') &&
+    (type.includes('OLED') ||
+      fp.includes('OLED') ||
+      model3d.includes('oled'));
+  if (isOledGraphicDisplay) {
+    return 'DISPLAY_OLED_SSD1306';
+  }
+
   const isGraphicDisplay =
     !type.endsWith('_IC') &&
     !type.includes('_IC_') &&

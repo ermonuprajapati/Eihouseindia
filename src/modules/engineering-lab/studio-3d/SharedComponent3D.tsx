@@ -1100,6 +1100,7 @@ export function SharedComponent3D({
         />
       );
 
+    case 'DISPLAY_OLED_SSD1306':
     case 'LCD_1602': {
       const displayPowered = Boolean(
         isSimulating &&

@@ -434,6 +434,8 @@ export class VirtualMcuRuntime {
     let code = cCode
       .replace(/#define\s+([A-Za-z0-9_]+)\s+([^\n]+)/g, 'const $1 = $2;')
       .replace(/#include\s+[<"][^>"]+[>"]/g, '// include')
+      .replace(/^\s*#\s*(?:ifdef|ifndef|if|elif|else|endif|pragma)\b[^\n]*/gm, '// preprocessor')
+      .replace(/\bPROGMEM\b/g, '')
       .replace(/\bF\s*\(\s*("[^"]*")\s*\)/g, '$1')
       .replace(/\b(\d+(\.\d+)?)f\b/g, '$1');
 
@@ -473,9 +475,9 @@ export class VirtualMcuRuntime {
       /\bDallasTemperature\s+([A-Za-z_]\w*)\s*\(\s*&?\s*([A-Za-z_]\w*)\s*\)\s*;/g,
       'var $1 = __createDallas($2);'
     );
-    // 6. Adafruit_SSD1306 OLED display: Adafruit_SSD1306 display(128, 64, &Wire, -1);
+    // 6. Adafruit_SSD1306 OLED display: Adafruit_SSD1306 display(128, 64, &Wire, -1); or Adafruit_SSD1306 display = Adafruit_SSD1306(...);
     code = code.replace(
-      /\bAdafruit_SSD1306\s+([A-Za-z_]\w*)\s*(?:\(([^)]*)\))?\s*;/g,
+      /\bAdafruit_SSD1306\s+([A-Za-z_]\w*)\s*(?:=\s*Adafruit_SSD1306\s*)?(?:\(([^)]*)\))?\s*;/g,
       (_, name: string, argsStr?: string) => {
         const cleanArgs = (argsStr || '128, 64').replace(/&\s*Wire/g, 'Wire');
         return `var ${name} = __createSsd1306(${cleanArgs});`;
@@ -510,16 +512,18 @@ export class VirtualMcuRuntime {
       (_, _ret, fnName, params) => `function ${fnName}(${cleanParams(params)}) {`
     );
 
-    // Initialized C++ arrays: int leds[] = {1, 2, 3}; -> var leds = [1, 2, 3];
+    // Initialized C++ arrays (supports static const PROGMEM, multi-line initializers, uint8_t, unsigned char, etc.)
     code = code.replace(
-      /\b(const\s+)?(static\s+)?(unsigned\s+)?(uint8_t|uint16_t|uint32_t|int8_t|int16_t|int32_t|size_t|String|long|int|short|char|byte|word|float|double|bool|boolean)\s+([A-Za-z0-9_]+)\s*\[\s*\d*\s*\]\s*=\s*\{([^}]+)\};/g,
-      (_, isConst, _static, _unsigned, _type, arrName, elements) => `${isConst ? 'const' : 'var'} ${arrName} = [${elements}];`
+      /\b((?:(?:static|const|volatile|unsigned)\s+)*)(uint8_t|uint16_t|uint32_t|int8_t|int16_t|int32_t|size_t|String|long|int|short|char|byte|word|float|double|bool|boolean)\s+([A-Za-z0-9_]+)\s*\[\s*\d*\s*\]\s*=\s*\{([\s\S]*?)\};/g,
+      (_, quals: string, _type: string, arrName: string, elements: string) =>
+        `${/\bconst\b/.test(quals) ? 'const' : 'var'} ${arrName} = [${elements}];`
     );
 
     // Uninitialized C++ arrays: int buf[16]; -> var buf = new Array(16).fill(0);
     code = code.replace(
-      /\b(const\s+)?(static\s+)?(unsigned\s+)?(uint8_t|uint16_t|uint32_t|int8_t|int16_t|int32_t|size_t|String|long|int|short|char|byte|word|float|double|bool|boolean)\s+([A-Za-z0-9_]+)\s*\[\s*(\d+)\s*\]\s*;/g,
-      (_, isConst, _static, _unsigned, _type, arrName, size) => `${isConst ? 'const' : 'var'} ${arrName} = new Array(${size}).fill(0);`
+      /\b((?:(?:static|const|volatile|unsigned)\s+)*)(uint8_t|uint16_t|uint32_t|int8_t|int16_t|int32_t|size_t|String|long|int|short|char|byte|word|float|double|bool|boolean)\s+([A-Za-z0-9_]+)\s*\[\s*(\d+)\s*\]\s*;/g,
+      (_, quals: string, _type: string, arrName: string, size: string) =>
+        `${/\bconst\b/.test(quals) ? 'const' : 'var'} ${arrName} = new Array(${size}).fill(0);`
     );
 
     // C-style type casts: (int)x, (float)x, (unsigned long)x -> Number(x) or String(x)
@@ -535,10 +539,12 @@ export class VirtualMcuRuntime {
       .replace(/([A-Za-z_]\w*)\.length\s*\(\s*\)/g, '(String($1).length)')
       .replace(/([A-Za-z_]\w*)\.equals\s*\(([^)]+)\)/g, '(String($1) === String($2))');
 
-    // Variable declaration types
-    code = code
-      .replace(/\bconst\s+(static\s+)?(volatile\s+)?(unsigned\s+)?(uint8_t|uint16_t|uint32_t|int8_t|int16_t|int32_t|size_t|String|long|int|short|char|byte|word|float|double|bool|boolean)\s+/g, 'const ')
-      .replace(/\b(static\s+)?(volatile\s+)?(unsigned\s+)?(uint8_t|uint16_t|uint32_t|int8_t|int16_t|int32_t|size_t|String|long|int|short|char|byte|word|float|double|bool|boolean)\s+/g, 'var ');
+    // Variable declaration types (never leak C++ 'static' keyword into strict-mode JS)
+    code = code.replace(
+      /\b((?:(?:static|const|volatile|unsigned)\s+)*)(uint8_t|uint16_t|uint32_t|int8_t|int16_t|int32_t|size_t|String|long|int|short|char|byte|word|float|double|bool|boolean)\s+/g,
+      (_, quals: string) => (/\bconst\b/.test(quals) ? 'const ' : 'var ')
+    );
+    code = code.replace(/\b(?:static|inline)\s+(?=(?:const|let|var|function)\b)/g, '');
 
     // Loop watchdog guard injection
     const GUARD_STMT = ' if (++__ops > 50000) throw new Error("Execution halted: Infinite loop or excessive CPU cycles detected"); ';
@@ -1154,12 +1160,16 @@ export class VirtualMcuRuntime {
         this.interruptsEnabled = false;
       },
       SSD1306_SWITCHCAPVCC: 0x02,
+      SSD1306_EXTERNALVCC: 0x01,
       WHITE: 1,
       SSD1306_WHITE: 1,
       BLACK: 0,
       SSD1306_BLACK: 0,
       INVERSE: 2,
       SSD1306_INVERSE: 2,
+      pgm_read_byte: (val: unknown) => Number(val) || 0,
+      pgm_read_word: (val: unknown) => Number(val) || 0,
+      pgm_read_dword: (val: unknown) => Number(val) || 0,
       Math,
       __createServo,
       __createLcd,
@@ -1170,6 +1180,9 @@ export class VirtualMcuRuntime {
         begin: (_vcc = 0x02, addr = 0x3c) => Boolean(this.i2cBus.isDeviceReady(Number(addr) || 0x3c, 'oled')),
         clearDisplay: () => this.i2cBus.oled.clearDisplay(),
         display: () => this.i2cBus.oled.display(),
+        width: () => 128,
+        height: () => 64,
+        cp437: () => {},
         setTextSize: (s: number) => {
           this.i2cBus.oled.textSize = Math.max(1, Math.min(4, Math.floor(Number(s) || 1)));
         },
@@ -1184,13 +1197,56 @@ export class VirtualMcuRuntime {
         println: (v?: unknown) => this.i2cBus.oled.printText(v === undefined ? '' : String(v), true),
         drawPixel: (x: number, y: number, c = 1) => this.i2cBus.oled.drawPixel(x, y, c),
         drawLine: (x0: number, y0: number, x1: number, y1: number, c = 1) => this.i2cBus.oled.drawLine(x0, y0, x1, y1, c),
+        drawFastHLine: (x: number, y: number, w: number, c = 1) => this.i2cBus.oled.drawFastHLine(x, y, w, c),
+        drawFastVLine: (x: number, y: number, h: number, c = 1) => this.i2cBus.oled.drawFastVLine(x, y, h, c),
         drawRect: (x: number, y: number, w: number, h: number, c = 1) => this.i2cBus.oled.drawRect(x, y, w, h, c),
         fillRect: (x: number, y: number, w: number, h: number, c = 1) => this.i2cBus.oled.fillRect(x, y, w, h, c),
+        drawRoundRect: (x: number, y: number, w: number, h: number, r: number, c = 1) => this.i2cBus.oled.drawRoundRect(x, y, w, h, r, c),
+        fillRoundRect: (x: number, y: number, w: number, h: number, r: number, c = 1) => this.i2cBus.oled.fillRoundRect(x, y, w, h, r, c),
         drawCircle: (x: number, y: number, r: number, c = 1) => this.i2cBus.oled.drawCircle(x, y, r, c),
         fillCircle: (x: number, y: number, r: number, c = 1) => this.i2cBus.oled.fillCircle(x, y, r, c),
-        invertDisplay: (inv: boolean) => {
-          this.i2cBus.oled.inverted = Boolean(inv);
+        drawArc: (x: number, y: number, r: number, a1: number, a2: number, a3?: number, a4?: number) => {
+          if (a4 !== undefined) {
+            this.i2cBus.oled.drawArc(x, y, r, a2, a3 ?? 0, a4, a1);
+          } else {
+            this.i2cBus.oled.drawArc(x, y, r, a1, a2, a3 ?? 1);
+          }
         },
+        fillArc: (x: number, y: number, r: number, startAngle: number, endAngle: number, c = 1) =>
+          this.i2cBus.oled.fillArc(x, y, r, startAngle, endAngle, c),
+        drawEllipse: (x: number, y: number, rx: number, ry: number, c = 1) =>
+          this.i2cBus.oled.drawEllipse(x, y, rx, ry, c),
+        fillEllipse: (x: number, y: number, rx: number, ry: number, c = 1) =>
+          this.i2cBus.oled.fillEllipse(x, y, rx, ry, c),
+        drawChar: (x: number, y: number, ch: string | number, c = 1, _bg?: number, size = 1) => {
+          const glyphChar = typeof ch === 'number' ? String.fromCharCode(ch) : String(ch ?? ' ');
+          this.i2cBus.oled.drawChar(x, y, glyphChar, c, size);
+        },
+        drawTriangle: (x0: number, y0: number, x1: number, y1: number, x2: number, y2: number, c = 1) =>
+          this.i2cBus.oled.drawTriangle(x0, y0, x1, y1, x2, y2, c),
+        fillTriangle: (x0: number, y0: number, x1: number, y1: number, x2: number, y2: number, c = 1) =>
+          this.i2cBus.oled.fillTriangle(x0, y0, x1, y1, x2, y2, c),
+        drawBitmap: (x: number, y: number, bitmap: ArrayLike<number>, w: number, h: number, c = 1, bg?: number) =>
+          this.i2cBus.oled.drawBitmap(x, y, bitmap, w, h, c, bg),
+        invertDisplay: (inv: boolean) => {
+          const nextInv = Boolean(inv);
+          if (this.i2cBus.oled.inverted !== nextInv && this.i2cBus.oled.revision > 0) {
+            this.i2cBus.oled.revision++;
+          }
+          this.i2cBus.oled.inverted = nextInv;
+        },
+        setTextWrap: () => {},
+        setRotation: () => {},
+        setFont: () => {},
+        getCursorX: () => this.i2cBus.oled.cursorX,
+        getCursorY: () => this.i2cBus.oled.cursorY,
+        ssd1306_command: (cmd: number) => {
+          this.i2cBus.oled.processI2cPayload([0x00, Number(cmd) & 0xff]);
+        },
+        startscrollright: () => {},
+        startscrollleft: () => {},
+        stopscroll: () => {},
+        dim: () => {},
       }),
       __createMpu6050: (defaultAddr = 0x68) => {
         const addrNum = Number(defaultAddr) || 0x68;
@@ -1314,7 +1370,8 @@ export class VirtualMcuRuntime {
       'RISING', 'FALLING', 'CHANGE', 'digitalPinToInterrupt', 'attachInterrupt', 'detachInterrupt', 'interrupts', 'noInterrupts',
       'HIGH', 'LOW', 'INPUT', 'OUTPUT', 'INPUT_PULLUP', 'INPUT_PULLDOWN', 'OUTPUT_OPEN_DRAIN',
       'LED_BUILTIN', 'DHT11', 'DHT22', 'HEX', 'DEC', 'BIN', 'OCT',
-      'SSD1306_SWITCHCAPVCC', 'WHITE', 'SSD1306_WHITE', 'BLACK', 'SSD1306_BLACK', 'INVERSE', 'SSD1306_INVERSE',
+      'SSD1306_SWITCHCAPVCC', 'SSD1306_EXTERNALVCC', 'WHITE', 'SSD1306_WHITE', 'BLACK', 'SSD1306_BLACK', 'INVERSE', 'SSD1306_INVERSE',
+      'pgm_read_byte', 'pgm_read_word', 'pgm_read_dword',
       'PI', 'TWO_PI', 'HALF_PI', 'DEG_TO_RAD', 'RAD_TO_DEG', 'Math',
       '__createServo', '__createLcd', '__createDht', '__createOneWire', '__createDallas', '__createSsd1306', '__createMpu6050',
       ...PORT8051_PARAMS,
