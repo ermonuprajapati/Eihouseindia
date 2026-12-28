@@ -246,4 +246,56 @@ describe('Workspace persistence stale starter upgrade & custom circuit isolation
     expect(restored?.templateRevision).toBe(CURRENT_NE555_TEMPLATE_REVISION);
     expect(restored?.userEdited).toBe(true);
   });
+
+  it('does NOT wipe an existing saved custom/OLED project when skipping an unmodified starter save', () => {
+    const uid = 'uid_preserve_custom_on_skip';
+    const customOledProject: EngineeringProject = {
+      ...cloneProject(TEMPLATE_555_ASTABLE),
+      id: 'proj_uno_oled_saved',
+      title: 'Saved Uno + OLED Project',
+      components: [
+        {
+          id: 'uno1',
+          type: 'MCU_ARDUINO_UNO',
+          designator: 'U1',
+          label: 'Arduino Uno R3',
+          category: 'active',
+          x: 200,
+          y: 200,
+          rotation: 0,
+          value: 'ATmega328P',
+          parameters: {},
+          pins: [],
+          footprint: 'Module',
+        },
+        {
+          id: 'oled1',
+          type: 'DISPLAY_OLED_SSD1306',
+          designator: 'DISP1',
+          label: 'OLED 128x64',
+          category: 'active',
+          x: 420,
+          y: 200,
+          rotation: 0,
+          value: 'SSD1306',
+          parameters: { address: '0x3C' },
+          pins: [],
+          footprint: 'Module',
+        },
+      ],
+      wires: [{ id: 'w_sda', fromCompId: 'uno1', fromPinId: 'A4', toCompId: 'oled1', toPinId: 'SDA' }],
+    };
+
+    expect(saveUserExplicitProject(uid, customOledProject).saved).toBe(true);
+
+    // User opens NE555 Astable Demo and presses Save without modifying it
+    const freshStock = cloneProject(TEMPLATE_555_ASTABLE);
+    const skipRes = saveUserExplicitProject(uid, freshStock);
+    expect(skipRes).toEqual({ saved: false, skippedReason: 'unmodified-starter' });
+
+    // Stored OLED project remains 100% intact
+    const restored = loadUserExplicitProject(uid);
+    expect(restored?.id).toBe('proj_uno_oled_saved');
+    expect(restored?.title).toBe('Saved Uno + OLED Project');
+  });
 });
