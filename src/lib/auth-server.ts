@@ -2,10 +2,33 @@ import crypto from 'crypto';
 import type { Firestore } from '@/config/firebase-admin';
 import { isPhoneIdentifier, normalizePhoneNumber } from '@/lib/phone';
 
+function getConfiguredFirebasePrivateKey(): string {
+  const direct = (process.env.FIREBASE_PRIVATE_KEY || '').replace(/\\n/g, '\n').trim();
+  if (direct && !direct.includes('YOUR_PRIVATE_KEY_HERE')) {
+    return direct;
+  }
+  const saRaw = (process.env.FIREBASE_SERVICE_ACCOUNT_KEY || '').trim();
+  if (saRaw && !saRaw.includes('"...')) {
+    try {
+      const parsed = JSON.parse(saRaw) as { private_key?: unknown };
+      const saKey =
+        typeof parsed?.private_key === 'string'
+          ? parsed.private_key.replace(/\\n/g, '\n').trim()
+          : '';
+      if (saKey && !saKey.includes('YOUR_PRIVATE_KEY_HERE')) {
+        return saKey;
+      }
+    } catch {
+      return '';
+    }
+  }
+  return '';
+}
+
 export function hashOtp(otp: string, email: string): string {
   const configuredSecret =
     process.env.OTP_HMAC_SECRET ||
-    process.env.FIREBASE_PRIVATE_KEY ||
+    getConfiguredFirebasePrivateKey() ||
     process.env.INTERNAL_TEST_SECRET ||
     '';
 
@@ -24,7 +47,7 @@ function getCanonicalIndexSecret(): string {
   const configuredSecret =
     process.env.AUTH_INDEX_HMAC_SECRET ||
     process.env.OTP_HMAC_SECRET ||
-    process.env.FIREBASE_PRIVATE_KEY ||
+    getConfiguredFirebasePrivateKey() ||
     process.env.INTERNAL_TEST_SECRET ||
     '';
 
@@ -65,6 +88,7 @@ export function deriveSafeUsernameServer(raw: string, uid: string): string {
 export function getIdentityToolkitApiKey(): string {
   const configuredKey = (
     process.env.FIREBASE_WEB_API_KEY ||
+    process.env.FIREBASE_API_KEY ||
     process.env.NEXT_PUBLIC_FIREBASE_API_KEY ||
     ''
   ).trim();

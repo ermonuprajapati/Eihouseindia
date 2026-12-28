@@ -26,6 +26,101 @@ function hasBoundPhone(data: Record<string, unknown> | undefined): boolean {
   return phone.length > 0 && normalizePhoneNumber(phone).valid;
 }
 
+const PRODUCTION_APP_URL = 'https://eihouseindia.in';
+
+function isReferrerBlockedError(
+  status: number,
+  errStatus: string,
+  errMsg: string
+): boolean {
+  return (
+    status === 403 ||
+    errStatus === 'PERMISSION_DENIED' ||
+    errMsg.includes('API_KEY_HTTP_REFERRER_BLOCKED')
+  );
+}
+
+function buildIdentityToolkitReferers(): string[] {
+  const configuredAppUrl = (
+    process.env.APP_URL ||
+    process.env.NEXT_PUBLIC_APP_URL ||
+    PRODUCTION_APP_URL
+  )
+    .trim()
+    .replace(/\/+$/, '');
+
+  const candidates: string[] = [];
+  if (/^https?:\/\//i.test(configuredAppUrl)) {
+    candidates.push(`${configuredAppUrl}/`);
+  }
+  const prodReferer = `${PRODUCTION_APP_URL}/`;
+  if (!candidates.includes(prodReferer)) {
+    candidates.push(prodReferer);
+  }
+  return candidates;
+}
+
+async function verifyPasswordWithIdentityToolkit(
+  apiKey: string,
+  email: string,
+  password: string
+): Promise<
+  | { ok: true }
+  | { ok: false; kind: 'invalid' | 'rate_limited' | 'service_unavailable'; status: number; code: string }
+> {
+  const endpoint = `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(apiKey)}`;
+  const referers = buildIdentityToolkitReferers();
+  const payload = JSON.stringify({
+    email,
+    password,
+    returnSecureToken: false,
+  });
+
+  let lastStatus = 0;
+  let lastCode = '';
+
+  for (const referer of referers) {
+    const verifyRes = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Referer: referer,
+      },
+      body: payload,
+      signal: AbortSignal.timeout(8000),
+    });
+
+    if (verifyRes.ok) {
+      return { ok: true };
+    }
+
+    const errData = (await verifyRes.json().catch(() => null)) as {
+      error?: { message?: string; status?: string };
+    } | null;
+    const errMsg = String(errData?.error?.message || '');
+    const errStatus = String(errData?.error?.status || '');
+
+    if (errMsg.includes('TOO_MANY_ATTEMPTS_TRY_LATER')) {
+      return { ok: false, kind: 'rate_limited', status: verifyRes.status, code: errMsg };
+    }
+
+    if (isReferrerBlockedError(verifyRes.status, errStatus, errMsg)) {
+      lastStatus = verifyRes.status;
+      lastCode = errStatus || errMsg || 'PERMISSION_DENIED';
+      continue;
+    }
+
+    return { ok: false, kind: 'invalid', status: verifyRes.status, code: errMsg };
+  }
+
+  return {
+    ok: false,
+    kind: 'service_unavailable',
+    status: lastStatus || 403,
+    code: lastCode || 'PERMISSION_DENIED',
+  };
+}
+
 function invalidCredentialsResponse() {
   const msg = 'Invalid mobile number, email, or password.';
   return NextResponse.json(
@@ -178,18 +273,20 @@ export async function POST(request: Request) {
       const emailIdxSnap = await adminDb.collection('emailIndex').doc(emailKey).get();
 
       if (emailIdxSnap.exists) {
-        resolvedUid = String(emailIdxSnap.data()?.uid || '');
-        resolvedEmail = cleanEmail;
-        if (resolvedUid) {
-          const userSnap = await adminDb.collection('users').doc(resolvedUid).get();
-          if (!userSnap.exists) {
-            return invalidCredentialsResponse();
+        const idxUid = String(emailIdxSnap.data()?.uid || '');
+        if (idxUid) {
+          const userSnap = await adminDb.collection('users').doc(idxUid).get();
+          if (userSnap.exists) {
+            resolvedUid = idxUid;
+            resolvedEmail = cleanEmail;
+            const userData = userSnap.data() as Record<string, unknown> | undefined;
+            userStatus = String(userData?.status || 'ACTIVE');
+            hasPhoneBound = hasBoundPhone(userData);
           }
-          const userData = userSnap.data() as Record<string, unknown> | undefined;
-          userStatus = String(userData?.status || 'ACTIVE');
-          hasPhoneBound = hasBoundPhone(userData);
         }
-      } else {
+      }
+
+      if (!resolvedUid) {
         const userQuerySnap = await adminDb
           .collection('users')
           .where('email', '==', cleanEmail)
@@ -216,22 +313,48 @@ export async function POST(request: Request) {
               { merge: true }
             )
             .catch(() => undefined);
-        } else if (cleanEmail === getBootstrapAdminEmail()) {
-          try {
-            const bootstrapRecord = await adminAuth.getUserByEmail(cleanEmail);
-            resolvedUid = bootstrapRecord.uid;
-            resolvedEmail = cleanEmail;
-            const bootstrapUserSnap = await adminDb.collection('users').doc(resolvedUid).get().catch(() => null);
-            if (bootstrapUserSnap?.exists) {
-              const userData = bootstrapUserSnap.data() as Record<string, unknown> | undefined;
-              userStatus = String(userData?.status || 'ACTIVE');
-              hasPhoneBound = hasBoundPhone(userData);
-            }
-          } catch {
+        } else {
+          // Fallback to Firebase Auth by email for legacy/mixed-case users or missing emailIndex
+          const authByEmail = await adminAuth.getUserByEmail(cleanEmail).catch(() => null);
+          if (!authByEmail) {
             return invalidCredentialsResponse();
           }
-        } else {
-          return invalidCredentialsResponse();
+          const authUserSnap = await adminDb
+            .collection('users')
+            .doc(authByEmail.uid)
+            .get()
+            .catch(() => null);
+
+          if (authUserSnap?.exists) {
+            const userData = authUserSnap.data() as Record<string, unknown> | undefined;
+            resolvedUid = authByEmail.uid;
+            resolvedEmail = cleanEmail;
+            userStatus = String(userData?.status || 'ACTIVE');
+            hasPhoneBound = hasBoundPhone(userData);
+
+            await adminDb
+              .collection('emailIndex')
+              .doc(emailKey)
+              .set(
+                {
+                  uid: resolvedUid,
+                  email: cleanEmail,
+                  updatedAt: FieldValue.serverTimestamp(),
+                },
+                { merge: true }
+              )
+              .catch(() => undefined);
+          } else {
+            const isBootstrap = cleanEmail === getBootstrapAdminEmail();
+            const adminSnap = isBootstrap
+              ? null
+              : await adminDb.collection('admins').doc(authByEmail.uid).get().catch(() => null);
+            if (!isBootstrap && !adminSnap?.exists) {
+              return invalidCredentialsResponse();
+            }
+            resolvedUid = authByEmail.uid;
+            resolvedEmail = cleanEmail;
+          }
         }
       }
     }
@@ -248,31 +371,28 @@ export async function POST(request: Request) {
 
     // Verify password strictly server-side without ever returning resolved email to the client
     const apiKey = getIdentityToolkitApiKey();
-    const verifyRes = await fetch(
-      `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: resolvedEmail,
-          password,
-          returnSecureToken: false,
-        }),
-        signal: AbortSignal.timeout(8000),
-      }
-    );
+    const authEmail = (userRecord.email || resolvedEmail).trim().toLowerCase();
+    const verifyOutcome = await verifyPasswordWithIdentityToolkit(apiKey, authEmail, password);
 
-    if (!verifyRes.ok) {
-      const errData = (await verifyRes.json().catch(() => null)) as {
-        error?: { message?: string };
-      } | null;
-      const errMsg = String(errData?.error?.message || '');
-
-      if (errMsg.includes('TOO_MANY_ATTEMPTS_TRY_LATER')) {
+    if (!verifyOutcome.ok) {
+      if (verifyOutcome.kind === 'rate_limited') {
         const msg = 'Too many unsuccessful login attempts. Please try again later.';
         return NextResponse.json(
           { ok: false, code: 'auth/too-many-requests', message: msg, error: msg },
           { status: 429, headers: NO_STORE_HEADERS }
+        );
+      }
+
+      if (verifyOutcome.kind === 'service_unavailable') {
+        console.error(
+          '[AUTH] Identity Toolkit API key rejected server request:',
+          verifyOutcome.status,
+          verifyOutcome.code
+        );
+        const msg = 'Authentication service is temporarily unavailable on this server.';
+        return NextResponse.json(
+          { ok: false, code: 'SERVICE_UNAVAILABLE', message: msg, error: msg },
+          { status: 503, headers: NO_STORE_HEADERS }
         );
       }
 

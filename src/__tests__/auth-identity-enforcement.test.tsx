@@ -1716,4 +1716,118 @@ describe('Zero-Leakage Unified Identity & Strict Registration Enforcement', () =
     expect(e164UsersLoginRes.status).toBe(200);
     process.env.NEXT_PUBLIC_FIREBASE_API_KEY = origEnv;
   });
+
+  it('retries Identity Toolkit password verification with production Referer when local/preview Referer gets 403 PERMISSION_DENIED and returns 503 if all fail', async () => {
+    vi.stubEnv('APP_URL', 'http://127.0.0.1:3000');
+    const email = 'referrer.test@eihouse.in';
+    mockStore[`emailIndex/${hashEmailKey(email)}`] = { uid: 'ref_uid_1', email };
+    mockStore['users/ref_uid_1'] = {
+      uid: 'ref_uid_1',
+      email,
+      phoneNormalized: '9876543210',
+      status: 'ACTIVE',
+    };
+    mockGetUser.mockResolvedValue({ uid: 'ref_uid_1', email, disabled: false, emailVerified: true });
+
+    // 1. Initial Referer gets 403 PERMISSION_DENIED, fallback to https://eihouseindia.in/ succeeds
+    (globalThis.fetch as ReturnType<typeof vi.fn>)
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 403,
+        json: async () => ({ error: { status: 'PERMISSION_DENIED', message: 'Permission denied on the service.' } }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ localId: 'ref_uid_1' }),
+      });
+
+    const recoveredRes = await postLoginIdentifier(
+      new Request('http://127.0.0.1:3000/api/auth/login-identifier', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Origin: 'http://127.0.0.1:3000',
+          Referer: 'http://127.0.0.1:3000/auth/login',
+        },
+        body: JSON.stringify({ identifier: email, password: 'ValidPassword123!' }),
+      })
+    );
+    expect(recoveredRes.status).toBe(200);
+    expect(await recoveredRes.json()).toEqual({ ok: true, customToken: 'mock-custom-token' });
+    const fetchCalls = (globalThis.fetch as ReturnType<typeof vi.fn>).mock.calls;
+    expect(fetchCalls).toHaveLength(2);
+    expect((fetchCalls[0][1] as RequestInit).headers).toMatchObject({
+      Referer: 'http://127.0.0.1:3000/',
+    });
+    expect((fetchCalls[1][1] as RequestInit).headers).toMatchObject({
+      Referer: 'https://eihouseindia.in/',
+    });
+
+    // 2. If both Referers return 403 PERMISSION_DENIED, surface 503 SERVICE_UNAVAILABLE instead of false 401 INVALID_CREDENTIALS
+    (globalThis.fetch as ReturnType<typeof vi.fn>)
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 403,
+        json: async () => ({ error: { status: 'PERMISSION_DENIED', message: 'API_KEY_HTTP_REFERRER_BLOCKED' } }),
+      })
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 403,
+        json: async () => ({ error: { status: 'PERMISSION_DENIED', message: 'API_KEY_HTTP_REFERRER_BLOCKED' } }),
+      });
+
+    const blockedRes = await postLoginIdentifier(
+      new Request('http://127.0.0.1:3000/api/auth/login-identifier', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifier: email, password: 'ValidPassword123!' }),
+      })
+    );
+    expect(blockedRes.status).toBe(503);
+    expect((await blockedRes.json()).code).toBe('SERVICE_UNAVAILABLE');
+  });
+
+  it('falls back to Firebase Auth lookup + users/{uid} when emailIndex is stale or missing without breaking uniform 401', async () => {
+    const email = 'mixed.case.user@eihouse.in';
+    // Stale emailIndex points to nonexistent UID, while users/{realUid} stores mixed-case email
+    mockStore[`emailIndex/${hashEmailKey(email)}`] = { uid: 'stale_uid_gone', email };
+    mockStore['users/real_auth_uid'] = {
+      uid: 'real_auth_uid',
+      email: 'Mixed.Case.User@eihouse.in',
+      phoneNormalized: '9876543211',
+      status: 'ACTIVE',
+    };
+    mockGetUserByEmail.mockResolvedValueOnce({
+      uid: 'real_auth_uid',
+      email,
+      disabled: false,
+      emailVerified: true,
+    });
+    mockGetUser.mockResolvedValueOnce({
+      uid: 'real_auth_uid',
+      email,
+      disabled: false,
+      emailVerified: true,
+    });
+    (globalThis.fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => ({ localId: 'real_auth_uid' }),
+    });
+
+    const res = await postLoginIdentifier(
+      new Request('http://localhost:3000/api/auth/login-identifier', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifier: `  ${email}  `, password: 'ResetPassword123!' }),
+      })
+    );
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true, customToken: 'mock-custom-token' });
+    expect(mockStore[`emailIndex/${hashEmailKey(email)}`]).toMatchObject({
+      uid: 'real_auth_uid',
+      email,
+    });
+  });
 });
