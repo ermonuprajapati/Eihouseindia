@@ -52,6 +52,7 @@ import {
   saveUserExplicitProject,
   loadUserExplicitProject,
   clearUserExplicitProject,
+  isUnmodifiedStarter555Snapshot,
 } from '@/modules/engineering-lab/utils/storage-persistence';
 
 // DYNAMIC LAZY-LOADING OF HEAVY MODULES FOR SECTION 12 PERFORMANCE OPTIMIZATION
@@ -202,6 +203,7 @@ export function EngineeringLabApp() {
   const [project, setProject] = useState<EngineeringProject>(TEMPLATE_555_ASTABLE);
   const [activeMode, setActiveMode] = useState<WorkspaceMode>('schematic');
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const hasEditedWorkspaceRef = useRef(false);
 
   // Synchronized Project Ref to prevent stale closures in history/save
   const projectRef = useRef<EngineeringProject>(project);
@@ -243,6 +245,7 @@ export function EngineeringLabApp() {
         setProject(TEMPLATE_555_ASTABLE);
         toast.info('Switched account: loaded fresh default NE555 circuit');
       }
+      hasEditedWorkspaceRef.current = false;
       setHasUnsavedChanges(false);
       setSelectedCompId(null);
       setSelectedWireId(null);
@@ -485,11 +488,13 @@ export function EngineeringLabApp() {
         const savedActive = loadUserExplicitProject(initialUserIdRef.current);
         if (savedActive) {
           setProject(savedActive);
+          hasEditedWorkspaceRef.current = false;
           setHasUnsavedChanges(false);
           toast.success(`Restored saved workspace: "${savedActive.title}"`, { duration: 2500 });
         } else {
           // If never saved or guest, ensure pristine starter presentation circuit
           setProject(TEMPLATE_555_ASTABLE);
+          hasEditedWorkspaceRef.current = false;
           setHasUnsavedChanges(false);
         }
       }
@@ -732,6 +737,7 @@ export function EngineeringLabApp() {
     redoStackRef.current = [];
     setUndoStack(nextUndo);
     setRedoStack([]);
+    hasEditedWorkspaceRef.current = true;
     setHasUnsavedChanges(true);
   }, []);
 
@@ -849,12 +855,13 @@ export function EngineeringLabApp() {
       solverRef.current.reset();
       mcuRef.current.resetGpio();
       clearUserExplicitProject(currentUserId);
+      hasEditedWorkspaceRef.current = false;
       setHasUnsavedChanges(false);
       toast.success('Started fresh with a new blank project');
     });
   }, [guardAction, recordHistory, currentUserId]);
 
-  // Load Sample NE555 Astable Template
+  // Load Sample NE555 Astable Template (never wipes user's saved custom workspace)
   const handleLoadTemplate = useCallback(() => {
     guardAction('load the NE555 demo template', () => {
       recordHistory();
@@ -863,10 +870,39 @@ export function EngineeringLabApp() {
       setSelectedWireId(null);
       solverRef.current.reset();
       mcuRef.current.resetGpio();
+      hasEditedWorkspaceRef.current = false;
       setHasUnsavedChanges(true);
       toast.success('Loaded NE555 Astable Demo Template');
     });
   }, [guardAction, recordHistory]);
+
+  // Explicitly reset saved workspace slot back to the default NE555 template
+  const handleResetSavedWorkspace = useCallback(() => {
+    guardAction('reset your saved workspace', () => {
+      if (
+        typeof window !== 'undefined' &&
+        typeof window.confirm === 'function' &&
+        !window.confirm(
+          'Reset your saved workspace to the default NE555 template? Any unsaved/saved custom changes in this slot will be cleared.'
+        )
+      ) {
+        return;
+      }
+      clearUserExplicitProject(currentUserId);
+      undoStackRef.current = [];
+      redoStackRef.current = [];
+      setUndoStack([]);
+      setRedoStack([]);
+      hasEditedWorkspaceRef.current = false;
+      setHasUnsavedChanges(false);
+      setProject(TEMPLATE_555_ASTABLE);
+      setSelectedCompId(null);
+      setSelectedWireId(null);
+      solverRef.current.reset();
+      mcuRef.current.resetGpio();
+      toast.success('Saved workspace reset to default NE555 template.');
+    });
+  }, [guardAction, currentUserId]);
 
   // ----------------------------------------------------------------
   // SECTION 12: 1:1 REAL-TIME SIMULATION TIMESTEP ACCUMULATOR
@@ -1412,6 +1448,7 @@ export function EngineeringLabApp() {
       requireAuthForAction('move components on the canvas');
       return;
     }
+    hasEditedWorkspaceRef.current = true;
     setProject((prev) => ({
       ...prev,
       components: prev.components.map((c) => (c.id === id ? { ...c, x, y } : c)),
@@ -1423,6 +1460,7 @@ export function EngineeringLabApp() {
       requireAuthForAction('reposition 3D components');
       return;
     }
+    hasEditedWorkspaceRef.current = true;
     setProject((prev) => ({
       ...prev,
       components: prev.components.map((c) => (c.id === id ? { ...c, x3d, y3d, z3d } : c)),
@@ -1549,6 +1587,7 @@ export function EngineeringLabApp() {
       requireAuthForAction('move selected components');
       return;
     }
+    hasEditedWorkspaceRef.current = true;
     const updateMap = new Map(updates.map((u) => [u.id, { x: u.x, y: u.y }]));
     setProject((prev) => ({
       ...prev,
@@ -1614,7 +1653,10 @@ export function EngineeringLabApp() {
   const handleUpdateWire = useCallback((updatedWire: CircuitWire, skipHistory = false) => {
     guardAction('edit wire properties', () => {
       if (!skipHistory) recordHistory();
-      else setHasUnsavedChanges(true);
+      else {
+        hasEditedWorkspaceRef.current = true;
+        setHasUnsavedChanges(true);
+      }
       setProject((prev) => ({
         ...prev,
         wires: prev.wires.map((w) => (w.id === updatedWire.id ? updatedWire : w)),
@@ -1698,9 +1740,28 @@ export function EngineeringLabApp() {
     guardAction('save your project', () => {
       try {
         const curProject = projectRef.current;
-        saveUserExplicitProject(currentUserId, curProject);
+        const shouldMarkUserEdited =
+          curProject.userEdited === true || hasEditedWorkspaceRef.current;
+        const projectToSave: EngineeringProject = shouldMarkUserEdited
+          ? { ...curProject, userEdited: true }
+          : curProject;
+        const saveRes = saveUserExplicitProject(currentUserId, projectToSave);
+        if (!saveRes.saved && saveRes.skippedReason === 'unmodified-starter') {
+          hasEditedWorkspaceRef.current = false;
+          setHasUnsavedChanges(false);
+          toast.info('Already using the latest default NE555 template.');
+          return;
+        }
+        if (!saveRes.saved) {
+          toast.error('Failed to save project locally.');
+          return;
+        }
+        if (projectToSave.userEdited && !curProject.userEdited) {
+          setProject((prev) => ({ ...prev, userEdited: true }));
+        }
+        hasEditedWorkspaceRef.current = false;
         setHasUnsavedChanges(false);
-        toast.success(`Project "${curProject.title}" saved! Changes will persist on refresh.`);
+        toast.success(`Project "${projectToSave.title}" saved! Changes will persist on refresh.`);
       } catch {
         toast.error('Failed to save project locally.');
       }
@@ -1729,14 +1790,16 @@ export function EngineeringLabApp() {
         const loaded = parseEihouseProject(rawText);
         if (loaded && Array.isArray(loaded.components) && Array.isArray(loaded.wires)) {
           recordHistory();
-          setProject(loaded);
+          const importedProject: EngineeringProject = { ...loaded, userEdited: true };
+          setProject(importedProject);
           setSelectedCompId(null);
           setSelectedWireId(null);
           solverRef.current.reset();
           mcuRef.current.resetGpio();
+          hasEditedWorkspaceRef.current = false;
           setHasUnsavedChanges(false);
-          saveUserExplicitProject(currentUserId, loaded);
-          toast.success(`Imported project "${loaded.title || file.name}"`);
+          saveUserExplicitProject(currentUserId, importedProject);
+          toast.success(`Imported project "${importedProject.title || file.name}"`);
         } else {
           toast.error('Invalid file format. Please select a valid .eihouse.json or .json project.');
         }
@@ -1989,10 +2052,21 @@ export function EngineeringLabApp() {
   const handleSyncProjectSnapshot3D = useCallback(
     (nextComps: CircuitComponent[], nextWires: CircuitWire[], skipHistory = false) => {
       if (!requireAuthForAction('edit the 3D breadboard circuit')) return;
-      if (!skipHistory) {
-        recordHistory();
-      } else {
-        setHasUnsavedChanges(true);
+      const isStarterAutoLayoutOnly =
+        !hasEditedWorkspaceRef.current &&
+        isUnmodifiedStarter555Snapshot(projectRef.current) &&
+        isUnmodifiedStarter555Snapshot({
+          ...projectRef.current,
+          components: nextComps,
+          wires: nextWires,
+        });
+      if (!isStarterAutoLayoutOnly) {
+        if (!skipHistory) {
+          recordHistory();
+        } else {
+          hasEditedWorkspaceRef.current = true;
+          setHasUnsavedChanges(true);
+        }
       }
       if (isFaultLockedRef.current || activeFaultsCountRef.current > 0 || notifiedFaultsRef.current.size > 0) {
         clearStaleFaultLock(false);
@@ -2113,6 +2187,7 @@ export function EngineeringLabApp() {
         onTitleChange={(title) => {
           guardAction('rename this project', () => {
             recordHistory();
+            hasEditedWorkspaceRef.current = true;
             setProject((p) => ({ ...p, title }));
             setHasUnsavedChanges(true);
           });
@@ -2130,6 +2205,7 @@ export function EngineeringLabApp() {
         onNewProject={handleNewBlankProject}
         onNewBlankProject={handleNewBlankProject}
         onLoadTemplate={handleLoadTemplate}
+        onResetSavedWorkspace={handleResetSavedWorkspace}
         onSaveProject={handleSaveProject}
         onLoadProject={handleLoadProjectFile}
         onExportProject={handleExportProject}
@@ -2499,13 +2575,19 @@ export function EngineeringLabApp() {
                 onUpdateComponents={(comps, skipHistory = false) => {
                   if (!requireAuthForAction('edit schematic symbols')) return;
                   if (!skipHistory) recordHistory();
-                  else setHasUnsavedChanges(true);
+                  else {
+                    hasEditedWorkspaceRef.current = true;
+                    setHasUnsavedChanges(true);
+                  }
                   setProject((prev) => ({ ...prev, components: comps }));
                 }}
                 onUpdateWires={(wires, skipHistory = false) => {
                   if (!requireAuthForAction('edit schematic wires')) return;
                   if (!skipHistory) recordHistory();
-                  else setHasUnsavedChanges(true);
+                  else {
+                    hasEditedWorkspaceRef.current = true;
+                    setHasUnsavedChanges(true);
+                  }
                   setProject((prev) => ({ ...prev, wires }));
                 }}
                 onBeforeDragMove={handleBeforeDragMoveGuarded}
@@ -2621,6 +2703,7 @@ export function EngineeringLabApp() {
                 if (firmware.isRunning) {
                   hasEditedFirmwareRef.current = false;
                 }
+                hasEditedWorkspaceRef.current = true;
                 setProject((p) => ({ ...p, firmware }));
                 setHasUnsavedChanges(true);
               });

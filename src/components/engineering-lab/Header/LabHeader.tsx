@@ -64,6 +64,7 @@ interface LabHeaderProps {
   onNewProject: () => void;
   onNewBlankProject?: () => void;
   onLoadTemplate?: () => void;
+  onResetSavedWorkspace?: () => void;
   onSaveProject: () => void;
   onLoadProject: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onExportProject: (format: ExportFormat) => void;
@@ -95,6 +96,7 @@ export function LabHeader({
   onNewProject,
   onNewBlankProject,
   onLoadTemplate,
+  onResetSavedWorkspace,
   onSaveProject,
   onLoadProject,
   onExportProject,
@@ -476,6 +478,22 @@ export function LabHeader({
                   <div>
                     <div className="font-semibold text-xs">NE555 Astable Demo</div>
                     <div className="text-[10px] text-slate-400">Load sample 555 pulsing circuit</div>
+                  </div>
+                </button>
+              )}
+
+              {onResetSavedWorkspace && (
+                <button
+                  onClick={() => {
+                    onResetSavedWorkspace();
+                    setShowNewMenu(false);
+                  }}
+                  className="w-full px-2.5 py-2 text-left text-amber-200 hover:bg-slate-800 hover:text-amber-100 rounded-lg flex items-center gap-2 transition-colors border-t border-slate-800/70"
+                >
+                  <RotateCcw className="w-4 h-4 text-amber-400 shrink-0" />
+                  <div>
+                    <div className="font-semibold text-xs">Reset Saved Workspace</div>
+                    <div className="text-[10px] text-slate-400">Clear saved slot &amp; restore default NE555</div>
                   </div>
                 </button>
               )}

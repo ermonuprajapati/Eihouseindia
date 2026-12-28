@@ -37,6 +37,11 @@ export class EngineeringLabErrorBoundary extends Component<ErrorBoundaryProps, E
       localStorage.removeItem('engineering_lab_current_project');
       localStorage.removeItem('ei_lab_workspace_layout_prefs');
       localStorage.removeItem('ei_lab_active_tab');
+      Object.keys(localStorage).forEach((key) => {
+        if (key.startsWith('eihouse_saved_project_')) {
+          localStorage.removeItem(key);
+        }
+      });
     } catch {
       // Ignore
     }
