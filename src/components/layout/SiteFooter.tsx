@@ -21,7 +21,7 @@ const COMPANY_LINKS = [
   { label: 'Founder & Leadership', href: '/about#founder', nofollow: false },
   { label: 'Institutional Partnerships', href: '/partnerships', nofollow: false },
   { label: 'Component Directory', href: '/components', nofollow: false },
-  { label: 'Write for EI House', href: '/dashboard/editor', nofollow: true },
+  { label: 'Write for EI House', href: '/community', nofollow: false },
 ] as const;
 
 const LEGAL_POLICY_LINKS = [
@@ -151,7 +151,7 @@ export function SiteFooter() {
                   </li>
                 ))}
                 <li>
-                  <Link href="/search" prefetch={false} className={FOOTER_LINK_CLASS}>
+                  <Link href="/search" rel="nofollow" prefetch={false} className={FOOTER_LINK_CLASS}>
                     Universal Search
                   </Link>
                 </li>

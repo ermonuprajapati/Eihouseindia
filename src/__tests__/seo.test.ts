@@ -1,7 +1,10 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
 import { render } from '@testing-library/react';
 import { NextRequest } from 'next/server';
+import { findCatalogEntryByDatasheetSlugAsync } from '@/modules/datasheets/catalog-runtime';
 import { JsonLd } from '@/components/seo/JsonLd';
 import {
   buildBlogPostingJsonLd,
@@ -507,5 +510,38 @@ describe('JsonLd Security & Regression Suite (SEC-09)', () => {
     });
     expect(page2DsMeta.alternates?.canonical).toBe('https://eihouseindia.in/datasheets?page=2');
     expect(page2DsMeta.robots).toMatchObject({ index: true, follow: true });
+  });
+
+  it('unblocks public JS-rendered read APIs in robots.txt while enforcing X-Robots-Tag noindex and keeping private routes locked', async () => {
+    const config = robots();
+    const rules = Array.isArray(config.rules) ? config.rules : [config.rules];
+    const googlebotRule = rules.find((r) => r.userAgent === 'Googlebot');
+    expect(googlebotRule).toBeDefined();
+    const disallows = Array.isArray(googlebotRule!.disallow)
+      ? googlebotRule!.disallow
+      : [googlebotRule!.disallow];
+
+    expect(disallows).toContain('/credentials/*');
+    expect(disallows).toContain('/cdn-cgi/');
+    expect(disallows).not.toContain('/api/datasheets/*');
+    expect(disallows).not.toContain('/api/webinars/*');
+    expect(disallows).not.toContain('/api/articles');
+    expect(disallows).not.toContain('/api/engineering-lab/*');
+
+    for (const apiPath of ['/api/datasheets/catalog', '/api/webinars', '/api/articles', '/api/engineering-lab/projects']) {
+      const res = middleware(new NextRequest(`https://eihouseindia.in${apiPath}`));
+      expect(res.headers.get('X-Robots-Tag')).toBe('noindex, nofollow');
+    }
+
+    const entry = await findCatalogEntryByDatasheetSlugAsync(['ind_ww_axial_al0307_1u']);
+    expect(entry).toBeDefined();
+    expect(entry?.templateId).toBe('ind_ww_axial_al0307_1u');
+
+    const footerSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/components/layout/SiteFooter.tsx'),
+      'utf8'
+    );
+    expect(footerSrc).not.toContain("href: '/dashboard/editor'");
+    expect(footerSrc).toContain('href="/search" rel="nofollow"');
   });
 });
