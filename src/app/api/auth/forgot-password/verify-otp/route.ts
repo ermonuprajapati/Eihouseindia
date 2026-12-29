@@ -5,6 +5,11 @@ import { hashEmailKey, hashOtp, maskEmail, resolveEmailFromIdentifier } from '@/
 import { checkDistributedRateLimit, getClientIp } from '@/lib/rate-limit';
 
 const MAX_ATTEMPTS = 5;
+const MAX_BODY_BYTES = 4096;
+const MAX_IDENTIFIER_LEN = 254;
+const MAX_PASSWORD_LEN = 200;
+const UNIFIED_INVALID_OTP_ERROR =
+  'Invalid or expired verification code. Please check the code or request a new OTP.';
 
 export async function POST(request: Request) {
   const rate = await checkDistributedRateLimit(
@@ -19,17 +24,37 @@ export async function POST(request: Request) {
     );
   }
   try {
-    const body = await request.json().catch(() => null);
+    const rawBody = await request.text();
+    if (Buffer.byteLength(rawBody, 'utf8') > MAX_BODY_BYTES) {
+      return NextResponse.json({ error: 'Request payload is too large.' }, { status: 413 });
+    }
+
+    let body: Record<string, unknown> | null = null;
+    try {
+      const parsed = rawBody ? JSON.parse(rawBody) : null;
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        body = parsed as Record<string, unknown>;
+      }
+    } catch {
+      body = null;
+    }
+
     const identifier = typeof body?.identifier === 'string' ? body.identifier.trim() : '';
     const otp = typeof body?.otp === 'string' ? body.otp.trim() : '';
     const newPassword = typeof body?.newPassword === 'string' ? body.newPassword : '';
 
+    if (!identifier || identifier.length > MAX_IDENTIFIER_LEN) {
+      return NextResponse.json(
+        { error: 'Please enter a valid registered email address or mobile number.' },
+        { status: 400 }
+      );
+    }
     if (!/^\d{6}$/.test(otp)) {
       return NextResponse.json({ error: 'Please enter the 6-digit OTP.' }, { status: 400 });
     }
-    if (newPassword.length < 8) {
+    if (newPassword.length < 8 || newPassword.length > MAX_PASSWORD_LEN) {
       return NextResponse.json(
-        { error: 'New password must be at least 8 characters long.' },
+        { error: 'New password must be between 8 and 200 characters long.' },
         { status: 400 }
       );
     }
@@ -38,7 +63,7 @@ export async function POST(request: Request) {
     const adminAuth = getAdminAuth();
     if (!adminDb || !adminAuth) {
       return NextResponse.json(
-        { error: 'Password reset service is not configured on this server.' },
+        { error: 'Password reset service is temporarily unavailable.' },
         { status: 503 }
       );
     }
@@ -47,7 +72,7 @@ export async function POST(request: Request) {
     if ('error' in resolved) {
       if (resolved.status === 404) {
         return NextResponse.json(
-          { error: 'Invalid or expired OTP. Please verify the code or request a new OTP.' },
+          { error: UNIFIED_INVALID_OTP_ERROR },
           { status: 400 }
         );
       }
@@ -70,7 +95,7 @@ export async function POST(request: Request) {
           return {
             ok: false,
             status: 400,
-            error: 'Invalid or expired OTP. Please verify the code or request a new OTP.',
+            error: UNIFIED_INVALID_OTP_ERROR,
           };
         }
 
@@ -85,7 +110,7 @@ export async function POST(request: Request) {
           return {
             ok: false,
             status: 400,
-            error: 'OTP has expired. Please request a new 6-digit OTP.',
+            error: UNIFIED_INVALID_OTP_ERROR,
           };
         }
 
@@ -93,8 +118,8 @@ export async function POST(request: Request) {
           tx.delete(otpRef);
           return {
             ok: false,
-            status: 429,
-            error: 'Too many invalid OTP attempts. Please request a new OTP.',
+            status: 400,
+            error: UNIFIED_INVALID_OTP_ERROR,
           };
         }
 
@@ -106,15 +131,15 @@ export async function POST(request: Request) {
 
         if (!isMatch) {
           const nextAttempts = (data.attempts || 0) + 1;
-          tx.update(otpRef, { attempts: nextAttempts });
-          const remaining = Math.max(0, MAX_ATTEMPTS - nextAttempts);
+          if (nextAttempts >= MAX_ATTEMPTS) {
+            tx.delete(otpRef);
+          } else {
+            tx.update(otpRef, { attempts: nextAttempts });
+          }
           return {
             ok: false,
             status: 400,
-            error:
-              remaining > 0
-                ? `Invalid OTP. ${remaining} attempt(s) remaining.`
-                : 'Too many invalid attempts. Please request a new OTP.',
+            error: UNIFIED_INVALID_OTP_ERROR,
           };
         }
 
@@ -139,7 +164,7 @@ export async function POST(request: Request) {
       message: 'Password updated successfully! You can now sign in with your new password.',
     });
   } catch (error) {
-    console.error('Verify password reset OTP error:', error);
+    console.error('Verify password reset OTP error:', error instanceof Error ? error.name : 'Error');
     return NextResponse.json(
       { error: 'Failed to reset password. Please try again.' },
       { status: 500 }

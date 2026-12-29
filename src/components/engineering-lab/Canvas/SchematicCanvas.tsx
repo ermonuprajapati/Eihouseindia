@@ -355,9 +355,6 @@ export function SchematicCanvas({
   const [editingNetLabelWireId, setEditingNetLabelWireId] = useState<string | null>(null);
   const [tempNetLabel, setTempNetLabel] = useState<string>('');
 
-  // Current flow animation tick
-  const [animOffset, setAnimOffset] = useState(0);
-
   // Selected Wire State & Context Menu
   const [localSelectedWireId, setLocalSelectedWireId] = useState<string | null>(null);
   const selectedWireId = propSelectedWireId !== undefined ? propSelectedWireId : localSelectedWireId;
@@ -682,17 +679,29 @@ export function SchematicCanvas({
     onRequireAuth,
   ]);
 
-  // Simulation current dot flow loop
+  // Simulation current dot flow loop (CSS variable update on container avoids 60 FPS React re-renders)
   useEffect(() => {
     if (!isSimulating) return;
+    const container = containerRef.current;
     let animId: number;
+    let offset = 0;
     const animate = () => {
       // Period matches strokeDasharray="4, 16" (4 + 16 = 20) for seamless zero-jitter current flow
-      setAnimOffset((prev) => (prev + 1.2) % 20);
+      offset = (offset + 1.2) % 20;
+      if (container) {
+        container.style.setProperty('--ei-flow-pos', `${offset}px`);
+        container.style.setProperty('--ei-flow-neg', `${-offset}px`);
+      }
       animId = requestAnimationFrame(animate);
     };
     animId = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(animId);
+    return () => {
+      cancelAnimationFrame(animId);
+      if (container) {
+        container.style.removeProperty('--ei-flow-pos');
+        container.style.removeProperty('--ei-flow-neg');
+      }
+    };
   }, [isSimulating]);
 
   // Handle Mouse Down on Canvas Background
@@ -1890,7 +1899,11 @@ export function SchematicCanvas({
                         stroke="#FBBF24"
                         strokeWidth={3}
                         strokeDasharray="4, 16"
-                        strokeDashoffset={isReverse ? animOffset : -animOffset}
+                        style={{
+                          strokeDashoffset: isReverse
+                            ? 'var(--ei-flow-pos, 0px)'
+                            : 'var(--ei-flow-neg, 0px)',
+                        }}
                         strokeLinecap="round"
                         opacity={0.9}
                         pointerEvents="none"

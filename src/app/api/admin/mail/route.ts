@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { getAdminDb } from '@/config/firebase-admin';
 import { SITE_CONFIG } from '@/config/site';
 import { requireEditorOrAdmin } from '@/lib/access-control';
+import { safeApiError } from '@/lib/api-error';
 import {
   isEmailSuppressed,
   logAdminAudit,
@@ -11,6 +12,7 @@ import {
   normalizeEmailAddress,
   sanitizeHeaderValue,
 } from '@/lib/email-guard';
+import { sanitizeEmailHtml } from '@/lib/html-sanitizer';
 import { checkDistributedRateLimit } from '@/lib/rate-limit';
 import { resolveResendApiKey } from '@/lib/server-secrets';
 import type { AdminEmailMessage, EmailFolder } from '@/types';
@@ -72,6 +74,17 @@ export async function GET(request: Request) {
   if (!authResult.success) {
     return authResult.response;
   }
+  const rate = await checkDistributedRateLimit(
+    `admin-mail-get:${authResult.actor.uid}`,
+    60,
+    10 * 60 * 1000
+  );
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { success: false, error: 'Too many mail list requests. Please wait shortly.', emails: [] },
+      { status: 429, headers: { 'Retry-After': String(rate.retryAfterSec) } }
+    );
+  }
   try {
     const { searchParams } = new URL(request.url);
     const folder = (searchParams.get('folder') || 'all') as EmailFolder | 'all';
@@ -125,15 +138,13 @@ export async function GET(request: Request) {
       resendConfigured: Boolean(getResendClient()),
     });
   } catch (error) {
-    return NextResponse.json(
-      {
+    return safeApiError(error, 'Failed to fetch admin emails.', 'admin/mail/get', 500, {
+      extra: {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to fetch admin emails',
         emails: [],
         resendConfigured: Boolean(getResendClient()),
       },
-      { status: 500 }
-    );
+    });
   }
 }
 
@@ -262,9 +273,11 @@ export async function POST(request: Request) {
 
     let resendId: string | undefined = undefined;
 
+    const sanitizedHtml = bodyHtml ? sanitizeEmailHtml(bodyHtml) : `<p>${bodyText || ''}</p>`;
+
     if (resend) {
-      const emailHtml = bodyHtml || `<p>${bodyText || ''}</p>`;
-      const emailText = bodyText || (bodyHtml ? bodyHtml.replace(/<[^>]*>?/gm, '') : '');
+      const emailHtml = sanitizedHtml;
+      const emailText = bodyText || sanitizedHtml.replace(/<[^>]*>?/gm, '');
 
       const payload: {
         from: string;
@@ -293,7 +306,7 @@ export async function POST(request: Request) {
 
       const sendResponse = await resend.emails.send(payload as Parameters<typeof resend.emails.send>[0]);
       if (sendResponse.error) {
-        return NextResponse.json({ error: sendResponse.error.message }, { status: 502 });
+        return safeApiError(sendResponse.error, 'Email provider rejected the send request.', 'admin/mail/resend', 502);
       }
       resendId = sendResponse.data?.id;
 
@@ -314,8 +327,8 @@ export async function POST(request: Request) {
       from: senderDisplay,
       to: toParsed.emails.join(', '),
       subject: safeSubject,
-      bodyHtml: bodyHtml || `<p>${bodyText}</p>`,
-      bodyText: bodyText || (bodyHtml ? bodyHtml.replace(/<[^>]*>?/gm, '') : ''),
+      bodyHtml: sanitizedHtml,
+      bodyText: bodyText || sanitizedHtml.replace(/<[^>]*>?/gm, ''),
       status: 'read',
       deliveryStatus: resend ? 'sent' : undefined,
       isStarred: false,
@@ -353,9 +366,6 @@ export async function POST(request: Request) {
       resendDispatched: Boolean(resend),
     });
   } catch (error) {
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Internal server error while sending email' },
-      { status: 500 }
-    );
+    return safeApiError(error, 'Internal server error while sending email.', 'admin/mail/post', 500);
   }
 }

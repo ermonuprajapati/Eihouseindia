@@ -10,12 +10,13 @@ export async function GET(request: Request) {
     const rawLimit = parseInt(searchParams.get('limit') || '9', 10);
     const offset = Math.max(0, Number.isFinite(rawOffset) ? rawOffset : 0);
     const limit = Math.min(50, Math.max(1, Number.isFinite(rawLimit) ? rawLimit : 9));
-    const categoryId = searchParams.get('categoryId') || undefined;
+    const rawCat = (searchParams.get('categoryId') || '').trim();
+    const categoryId = rawCat && /^[a-zA-Z0-9_-]{1,128}$/.test(rawCat) ? rawCat : undefined;
 
     const feed = await getPublishedPostsFeed({
       offset,
       limit,
-      categoryId: categoryId && categoryId.trim() !== '' ? categoryId.trim() : undefined,
+      categoryId,
     });
 
     return NextResponse.json(feed, {

@@ -8,6 +8,7 @@ import { ArticleCard } from '@/components/articles/ArticleCard';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { SITE_CONFIG } from '@/config/site';
 import { buildPersonJsonLd, getCanonicalBaseUrl } from '@/lib/seo';
+import { sanitizeExternalHttpUrl } from '@/lib/validation';
 import {
   getPublicAuthorByUsername,
   getPublishedPosts,
@@ -133,17 +134,21 @@ export default async function AuthorProfilePage({
             <p className="text-sm text-slate-600 max-w-2xl leading-relaxed">
               {author.bio || 'Contributing author on EIHOUSE INDIA.'}
             </p>
-            {author.website && (
-              <Link
-                href={author.website}
-                target="_blank"
-                rel="noopener noreferrer nofollow"
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1D4ED8] hover:underline pt-1"
-              >
-                <Globe className="h-3.5 w-3.5" />
-                <span>{author.website}</span>
-              </Link>
-            )}
+            {(() => {
+              const safeWebsiteUrl = sanitizeExternalHttpUrl(author.website);
+              if (!safeWebsiteUrl) return null;
+              return (
+                <Link
+                  href={safeWebsiteUrl}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1D4ED8] hover:underline pt-1"
+                >
+                  <Globe className="h-3.5 w-3.5" />
+                  <span>{safeWebsiteUrl}</span>
+                </Link>
+              );
+            })()}
           </div>
         </section>
 

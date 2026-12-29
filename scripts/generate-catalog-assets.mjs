@@ -8,7 +8,7 @@ const ROOT = process.cwd();
 const OUT_DIR = path.join(ROOT, 'public', 'data', 'catalog');
 const BUCKET_COUNT = 256;
 const ALIAS_BUCKET_COUNT = 64;
-const ADMIN_SHARD_COUNT = 4;
+const MAX_ADMIN_SHARD_BYTES = 8_000_000;
 const DEFAULT_PAGE_SIZE = 24;
 const INTERNAL_RATING_KEYS = new Set([
   'id',
@@ -263,14 +263,51 @@ function main() {
     );
   }
 
-  const shardSize = Math.ceil(COMPONENT_CATALOG.length / ADMIN_SHARD_COUNT);
-  const shardSizes = [];
-  for (let i = 0; i < ADMIN_SHARD_COUNT; i++) {
-    const slice = COMPONENT_CATALOG.slice(i * shardSize, (i + 1) * shardSize);
-    const shardPath = path.join(OUT_DIR, `admin-catalog-${i}.json`);
-    fs.writeFileSync(shardPath, JSON.stringify(slice));
-    shardSizes.push((fs.statSync(shardPath).size / 1024 / 1024).toFixed(2) + 'MB');
+  for (const existingFile of fs.readdirSync(OUT_DIR)) {
+    if (/^admin-catalog-\d+\.json$/.test(existingFile)) {
+      fs.unlinkSync(path.join(OUT_DIR, existingFile));
+    }
   }
+
+  const adminShards = [];
+  let currentShard = [];
+  let currentShardBytes = 2; // '[' and ']'
+
+  for (const item of COMPONENT_CATALOG) {
+    const serializedItem = JSON.stringify(item);
+    const itemBytes = Buffer.byteLength(serializedItem, 'utf8') + (currentShard.length > 0 ? 1 : 0);
+    if (currentShard.length > 0 && currentShardBytes + itemBytes > MAX_ADMIN_SHARD_BYTES) {
+      adminShards.push(currentShard);
+      currentShard = [];
+      currentShardBytes = 2;
+    }
+    currentShard.push(item);
+    currentShardBytes += Buffer.byteLength(serializedItem, 'utf8') + (currentShard.length > 1 ? 1 : 0);
+  }
+  if (currentShard.length > 0) {
+    adminShards.push(currentShard);
+  }
+
+  const shardSizes = [];
+  const manifestShards = [];
+  for (let i = 0; i < adminShards.length; i++) {
+    const file = `admin-catalog-${i}.json`;
+    const shardPath = path.join(OUT_DIR, file);
+    const jsonPayload = JSON.stringify(adminShards[i]);
+    fs.writeFileSync(shardPath, jsonPayload);
+    const bytes = fs.statSync(shardPath).size;
+    shardSizes.push((bytes / 1024 / 1024).toFixed(2) + 'MB');
+    manifestShards.push({ file, count: adminShards[i].length, bytes });
+  }
+
+  fs.writeFileSync(
+    path.join(OUT_DIR, 'admin-catalog-manifest.json'),
+    JSON.stringify({
+      shardCount: manifestShards.length,
+      maxShardBytes: MAX_ADMIN_SHARD_BYTES,
+      shards: manifestShards,
+    })
+  );
 
   const indexSizeMB = (fs.statSync(path.join(OUT_DIR, 'index.json')).size / 1024 / 1024).toFixed(2);
   console.log(

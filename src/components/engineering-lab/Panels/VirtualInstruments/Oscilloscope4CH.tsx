@@ -93,6 +93,44 @@ export function Oscilloscope4CH({
   const [activeTabPanel, setActiveTabPanel] = useState<'channels' | 'trigger' | 'math' | 'cursors'>('channels');
   const [isGenOutDrawerOpen, setIsGenOutDrawerOpen] = useState(false);
 
+  const wheelCtxRef = useRef({ instruments, scopeState, onUpdateInstruments });
+  wheelCtxRef.current = { instruments, scopeState, onUpdateInstruments };
+
+  useEffect(() => {
+    const el = canvasRef.current;
+    if (!el) return;
+    const steps = [0.01, 0.05, 0.1, 0.5, 1, 5, 10, 50, 100, 250, 500, 1000, 2000];
+    const onNativeWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const { instruments: curInst, scopeState: curScope, onUpdateInstruments: updateFn } =
+        wheelCtxRef.current;
+      const cur = curScope.timebaseMs || 50;
+      const idx = steps.findIndex((s) => s >= cur);
+      if (e.deltaY < 0) {
+        // Zoom in (smaller time/div)
+        const nextIdx = idx > 0 ? idx - 1 : 0;
+        updateFn({
+          ...curInst,
+          oscilloscope: { ...curScope, timebaseMs: steps[nextIdx] },
+        });
+      } else {
+        // Zoom out (larger time/div)
+        const nextIdx =
+          idx >= 0 && idx < steps.length - 1
+            ? steps[idx] === cur
+              ? idx + 1
+              : idx
+            : steps.length - 1;
+        updateFn({
+          ...curInst,
+          oscilloscope: { ...curScope, timebaseMs: steps[nextIdx] },
+        });
+      }
+    };
+    el.addEventListener('wheel', onNativeWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onNativeWheel);
+  }, []);
+
   // Build selectable probe points from available components and circuit nodes
   const probeOptions = useMemo(() => {
     const list: { id: string; label: string; group: string }[] = [];
@@ -921,27 +959,6 @@ export function Oscilloscope4CH({
             width={900}
             height={460}
             className="w-full h-full block cursor-ew-resize"
-            onWheel={(e) => {
-              e.preventDefault();
-              const steps = [0.01, 0.05, 0.1, 0.5, 1, 5, 10, 50, 100, 250, 500, 1000, 2000];
-              const cur = scopeState.timebaseMs || 50;
-              const idx = steps.findIndex((s) => s >= cur);
-              if (e.deltaY < 0) {
-                // Zoom in (smaller time/div)
-                const nextIdx = idx > 0 ? idx - 1 : 0;
-                onUpdateInstruments({
-                  ...instruments,
-                  oscilloscope: { ...scopeState, timebaseMs: steps[nextIdx] },
-                });
-              } else {
-                // Zoom out (larger time/div)
-                const nextIdx = idx >= 0 && idx < steps.length - 1 ? (steps[idx] === cur ? idx + 1 : idx) : steps.length - 1;
-                onUpdateInstruments({
-                  ...instruments,
-                  oscilloscope: { ...scopeState, timebaseMs: steps[nextIdx] },
-                });
-              }
-            }}
           />
 
           {/* Graticule Overlay Labels */}

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { requireEditorOrAdmin } from '@/lib/access-control';
+import { safeApiError } from '@/lib/api-error';
 import { checkDistributedRateLimit } from '@/lib/rate-limit';
 import { invalidateServerQueryCache } from '@/modules/posts/public-queries';
 
@@ -57,9 +58,8 @@ export async function POST(request: Request) {
     }
     return NextResponse.json({ revalidated: true, timestamp: Date.now() });
   } catch (err) {
-    return NextResponse.json(
-      { revalidated: false, error: err instanceof Error ? err.message : 'Revalidation error' },
-      { status: 500 }
-    );
+    return safeApiError(err, 'Revalidation failed.', 'revalidate', 500, {
+      extra: { revalidated: false },
+    });
   }
 }

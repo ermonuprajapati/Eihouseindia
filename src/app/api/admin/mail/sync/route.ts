@@ -2,7 +2,9 @@ import { NextResponse } from 'next/server';
 import { Resend } from 'resend';
 import { getAdminDb } from '@/config/firebase-admin';
 import { requireEditorOrAdmin } from '@/lib/access-control';
+import { safeApiError } from '@/lib/api-error';
 import { logAdminAudit } from '@/lib/email-guard';
+import { sanitizeEmailHtml } from '@/lib/html-sanitizer';
 import { checkDistributedRateLimit } from '@/lib/rate-limit';
 import { resolveResendApiKey } from '@/lib/server-secrets';
 import type { AdminEmailMessage } from '@/types';
@@ -52,11 +54,9 @@ export async function POST(request: Request) {
     // List recent inbound emails stored on Resend infrastructure
     const listRes = await resend.emails.receiving.list();
     if (listRes.error) {
-      console.warn('Resend receiving.list error:', listRes.error);
-      return NextResponse.json(
-        { error: listRes.error.message || 'Failed to list emails from Resend', syncedCount: 0 },
-        { status: 400 }
-      );
+      return safeApiError(listRes.error, 'Failed to sync inbound emails from mail provider.', 'admin/mail/sync', 502, {
+        extra: { syncedCount: 0 },
+      });
     }
 
     const items = listRes.data?.data || [];
@@ -104,6 +104,7 @@ export async function POST(request: Request) {
           bodyHtml = '<p>No message content available.</p>';
         }
 
+        const sanitizedBodyHtml = sanitizeEmailHtml(bodyHtml || `<p>${bodyText}</p>`) || '<p>No message content available.</p>';
         const newEmail: AdminEmailMessage = {
           id: emailDocId,
           resendId: item.id,
@@ -111,8 +112,8 @@ export async function POST(request: Request) {
           from: senderEmail,
           to: recipientTo,
           subject,
-          bodyHtml: bodyHtml || `<p>${bodyText}</p>`,
-          bodyText: bodyText || bodyHtml.replace(/<[^>]*>?/gm, ''),
+          bodyHtml: sanitizedBodyHtml,
+          bodyText: bodyText || sanitizedBodyHtml.replace(/<[^>]*>?/gm, ''),
           status: 'unread',
           isStarred: false,
           createdAt: item.created_at || new Date().toISOString(),
@@ -144,10 +145,8 @@ export async function POST(request: Request) {
       message: `Successfully synced ${syncedCount} new email(s) from Resend.`,
     });
   } catch (error) {
-    console.error('Error in Resend mail sync:', error);
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Sync failed', syncedCount: 0 },
-      { status: 500 }
-    );
+    return safeApiError(error, 'Failed to sync inbound emails.', 'admin/mail/sync', 500, {
+      extra: { syncedCount: 0 },
+    });
   }
 }

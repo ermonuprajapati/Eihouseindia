@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { getAdminDb } from '@/config/firebase-admin';
 import { authorizeRequest } from '@/lib/access-control';
+import { safeApiError } from '@/lib/api-error';
 import { logAdminAudit } from '@/lib/email-guard';
 import { checkDistributedRateLimit } from '@/lib/rate-limit';
 import {
@@ -75,14 +76,10 @@ export async function GET(request: Request) {
         { status: 200, headers: NOINDEX_HEADERS }
       );
     } catch (err) {
-      return NextResponse.json(
-        {
-          ok: false,
-          error: err instanceof Error ? err.message : 'Failed to load webinar registrations.',
-          registrations: [],
-        },
-        { status: 500, headers: NOINDEX_HEADERS }
-      );
+      return safeApiError(err, 'Failed to load webinar registrations.', 'webinars/get-registrations', 500, {
+        headers: NOINDEX_HEADERS,
+        extra: { ok: false, registrations: [] },
+      });
     }
   }
 
@@ -147,6 +144,12 @@ export async function POST(request: Request) {
 
   const data = parsed.data;
   const targetId = data.id?.trim() || slugifyWebinarId(data.slug || data.title || 'session');
+  if (!targetId || !/^[a-zA-Z0-9_-]{1,128}$/.test(targetId)) {
+    return NextResponse.json(
+      { error: 'Invalid webinar identifier.' },
+      { status: 400, headers: NOINDEX_HEADERS }
+    );
+  }
 
   if (data.action === 'delete') {
     try {
@@ -163,10 +166,9 @@ export async function POST(request: Request) {
         { status: 200, headers: NOINDEX_HEADERS }
       );
     } catch (err) {
-      return NextResponse.json(
-        { error: err instanceof Error ? err.message : 'Failed to delete webinar.' },
-        { status: 500, headers: NOINDEX_HEADERS }
-      );
+      return safeApiError(err, 'Failed to delete webinar.', 'webinars/delete', 500, {
+        headers: NOINDEX_HEADERS,
+      });
     }
   }
 
@@ -227,10 +229,9 @@ export async function POST(request: Request) {
         { status: 200, headers: NOINDEX_HEADERS }
       );
     } catch (err) {
-      return NextResponse.json(
-        { error: err instanceof Error ? err.message : 'Failed to update featured webinar.' },
-        { status: 500, headers: NOINDEX_HEADERS }
-      );
+      return safeApiError(err, 'Failed to update featured webinar.', 'webinars/toggleFeatured', 500, {
+        headers: NOINDEX_HEADERS,
+      });
     }
   }
 
@@ -285,9 +286,8 @@ export async function POST(request: Request) {
       { status: 200, headers: NOINDEX_HEADERS }
     );
   } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : 'Failed to save webinar event.' },
-      { status: 500, headers: NOINDEX_HEADERS }
-    );
+    return safeApiError(err, 'Failed to save webinar event.', 'webinars/upsert', 500, {
+      headers: NOINDEX_HEADERS,
+    });
   }
 }

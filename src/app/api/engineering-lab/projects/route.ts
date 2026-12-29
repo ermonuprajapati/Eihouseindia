@@ -6,6 +6,7 @@ import {
 } from '@/modules/engineering-lab/community/community-projects';
 import { getAdminDb } from '@/config/firebase-admin';
 import { requireAuth } from '@/lib/access-control';
+import { safeApiError } from '@/lib/api-error';
 import { checkDistributedRateLimit } from '@/lib/rate-limit';
 
 const MAX_CACHED_PROJECTS = 200;
@@ -60,7 +61,8 @@ export async function GET(request: NextRequest) {
           const docRef = firestore.collection('lab_community_projects').doc(projectId);
           const snap = await docRef.get();
           if (snap.exists) {
-            const data = snap.data() as CommunityProject;
+            const { authorUid: _hiddenAuthorUid, ...publicData } = snap.data() as Record<string, unknown>;
+            const data = publicData as unknown as CommunityProject;
             return NextResponse.json(
               { success: true, project: data },
               {
@@ -95,7 +97,8 @@ export async function GET(request: NextRequest) {
 
         const dbProjects: CommunityProject[] = [];
         snap.forEach((doc) => {
-          dbProjects.push({ id: doc.id, ...(doc.data() as Omit<CommunityProject, 'id'>) });
+          const { authorUid: _hiddenAuthorUid, ...publicData } = doc.data() as Record<string, unknown>;
+          dbProjects.push({ id: doc.id, ...(publicData as Omit<CommunityProject, 'id'>) });
         });
 
         // Combine DB projects and curated templates, deduplicating by ID
@@ -138,8 +141,9 @@ export async function GET(request: NextRequest) {
       }
     );
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Failed to retrieve community projects';
-    return NextResponse.json({ success: false, error: message }, { status: 500 });
+    return safeApiError(err, 'Failed to retrieve community projects.', 'engineering-lab/projects/get', 500, {
+      extra: { success: false },
+    });
   }
 }
 
@@ -252,7 +256,8 @@ export async function POST(request: NextRequest) {
       message: 'Project published successfully to EI House Community Hub!',
     });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Failed to publish project';
-    return NextResponse.json({ success: false, error: message }, { status: 500 });
+    return safeApiError(err, 'Failed to publish project.', 'engineering-lab/projects/post', 500, {
+      extra: { success: false },
+    });
   }
 }

@@ -232,13 +232,19 @@ export default function AdminPanelPage() {
 
   useEffect(() => {
     if (section === 'engineering-lab' && labCatalog.length === 0) {
-      Promise.all(
-        [0, 1, 2, 3].map((i) =>
-          fetch(`/data/catalog/admin-catalog-${i}.json`).then((r) =>
-            r.ok ? (r.json() as Promise<ComponentTemplate[]>) : []
-          )
-        )
-      )
+      fetch('/data/catalog/admin-catalog-manifest.json')
+        .then((r) => (r.ok ? (r.json() as Promise<{ shards?: { file: string }[] }>) : null))
+        .then((manifest) => {
+          const urls =
+            manifest?.shards && manifest.shards.length > 0
+              ? manifest.shards.map((s) => `/data/catalog/${s.file}`)
+              : [0, 1, 2, 3].map((i) => `/data/catalog/admin-catalog-${i}.json`);
+          return Promise.all(
+            urls.map((url) =>
+              fetch(url).then((r) => (r.ok ? (r.json() as Promise<ComponentTemplate[]>) : []))
+            )
+          );
+        })
         .then((shards) => setLabCatalog(shards.flat()))
         .catch(() => undefined);
     }

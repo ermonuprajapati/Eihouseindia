@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { FieldValue } from '@/config/firestore-field-value';
 import { authorizeRequest } from '@/lib/access-control';
 import { getAdminDb } from '@/config/firebase-admin';
+import { safeApiError } from '@/lib/api-error';
 import { checkDistributedRateLimit } from '@/lib/rate-limit';
 import {
   DEFAULT_WEBINAR_CONFIG,
@@ -129,9 +130,8 @@ export async function POST(request: Request) {
       { status: 200, headers: NOINDEX_HEADERS }
     );
   } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : 'Failed to save webinar settings.' },
-      { status: 500, headers: NOINDEX_HEADERS }
-    );
+    return safeApiError(err, 'Failed to save webinar settings.', 'admin/webinar', 500, {
+      headers: NOINDEX_HEADERS,
+    });
   }
 }

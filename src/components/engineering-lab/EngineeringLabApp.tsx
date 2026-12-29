@@ -26,7 +26,7 @@ import { SchematicCanvas } from './Canvas/SchematicCanvas';
 import { LabStatusBar } from './StatusBar/LabStatusBar';
 import { MobileLabControlDock } from './Shared/MobileLabControlDock';
 import { toast } from 'sonner';
-import { RefreshCw, Crosshair, Send, Radio, X, RotateCcw } from 'lucide-react';
+import { RefreshCw, Crosshair, Send, Radio, X, RotateCcw, ShieldAlert } from 'lucide-react';
 
 const ComponentBrowser = dynamic(
   () => import('./Panels/ComponentBrowser').then((m) => m.ComponentBrowser),
@@ -44,6 +44,7 @@ const QuickProbeOverlay = dynamic(
 );
 import {
   parseEihouseProject,
+  safeParseProjectJson,
 } from '@/modules/engineering-lab/utils/export-helpers';
 import type { UniversalExportFormat } from '@/modules/engineering-lab/export-engine/universal-exporter';
 import { useLabAuthGuard } from '@/hooks/useLabAuthGuard';
@@ -182,6 +183,33 @@ const MODE_TO_PARAM: Record<WorkspaceMode, string> = {
   'simulation': 'schematic',
 };
 
+function areGpioStatesEqual(
+  a: Record<string | number, GpioState> | undefined,
+  b: Record<string | number, GpioState>
+): boolean {
+  if (a === b) return true;
+  if (!a) return Object.keys(b).length === 0;
+  const keysA = Object.keys(a);
+  const keysB = Object.keys(b);
+  if (keysA.length !== keysB.length) return false;
+  for (const k of keysB) {
+    const va = a[k];
+    const vb = b[k];
+    if (!va) return false;
+    if (
+      va.mode !== vb.mode ||
+      va.value !== vb.value ||
+      va.analogVal !== vb.analogVal ||
+      va.servoAngle !== vb.servoAngle ||
+      va.servoPulseUs !== vb.servoPulseUs ||
+      va.toneHz !== vb.toneHz
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
+
 export function EngineeringLabApp() {
   const {
     isAuthenticated,
@@ -204,6 +232,7 @@ export function EngineeringLabApp() {
   const [activeMode, setActiveMode] = useState<WorkspaceMode>('schematic');
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [showResetWorkspaceModal, setShowResetWorkspaceModal] = useState(false);
+  const [showExternalFirmwareModal, setShowExternalFirmwareModal] = useState(false);
   const hasEditedWorkspaceRef = useRef(false);
 
   // Synchronized Project Ref to prevent stale closures in history/save
@@ -437,6 +466,31 @@ export function EngineeringLabApp() {
         const shareParam = params.get('share') || params.get('data');
         const loadId = params.get('load') || params.get('project');
 
+        const loadExternalProject = (extProj: EngineeringProject, label: string) => {
+          loadedFromExternalRef.current = true;
+          hasEditedWorkspaceRef.current = false;
+          setHasUnsavedChanges(false);
+          const hasUntrustedFirmware =
+            typeof extProj.firmware?.code === 'string' &&
+            extProj.firmware.code.trim().length > 0;
+          if (hasUntrustedFirmware) {
+            mcuRef.current.pause();
+            setIsSimulating(false);
+            setProject({
+              ...extProj,
+              firmware: {
+                ...extProj.firmware,
+                isRunning: false,
+              },
+            });
+            setShowExternalFirmwareModal(true);
+            toast.info(`${label} (simulation paused pending firmware review)`);
+          } else {
+            setProject(extProj);
+            toast.success(label);
+          }
+        };
+
         // Check if direct share payload is in URL
         if (shareParam) {
           try {
@@ -446,11 +500,9 @@ export function EngineeringLabApp() {
             } catch {
               jsonStr = decodeURIComponent(shareParam);
             }
-            const decoded: EngineeringProject = JSON.parse(jsonStr);
+            const decoded = safeParseProjectJson(jsonStr);
             if (decoded && Array.isArray(decoded.components) && Array.isArray(decoded.wires)) {
-              loadedFromExternalRef.current = true;
-              setProject(decoded);
-              toast.success(`Loaded shared project "${decoded.title}"`);
+              loadExternalProject(decoded, `Loaded shared project "${decoded.title}"`);
               return;
             }
           } catch {
@@ -463,10 +515,9 @@ export function EngineeringLabApp() {
           loadedFromExternalRef.current = true;
           const raw = localStorage.getItem(`ei_lab_${loadId}`);
           if (raw) {
-            const parsedProject: EngineeringProject = JSON.parse(raw);
+            const parsedProject = safeParseProjectJson(raw);
             if (parsedProject && Array.isArray(parsedProject.components) && Array.isArray(parsedProject.wires)) {
-              setProject(parsedProject);
-              toast.success(`Loaded project "${parsedProject.title}"`);
+              loadExternalProject(parsedProject, `Loaded project "${parsedProject.title}"`);
               return;
             }
           }
@@ -476,8 +527,10 @@ export function EngineeringLabApp() {
             .then((r) => r.json())
             .then((res) => {
               if (res.project && Array.isArray(res.project.components)) {
-                setProject(res.project);
-                toast.success(`Loaded community project "${res.project.title}"`);
+                const validated = safeParseProjectJson(JSON.stringify(res.project));
+                if (validated) {
+                  loadExternalProject(validated, `Loaded community project "${validated.title}"`);
+                }
               }
             })
             .catch(() => {});
@@ -877,18 +930,19 @@ export function EngineeringLabApp() {
     });
   }, [guardAction, recordHistory]);
 
-  // Close custom reset confirmation modal cleanly on Escape
+  // Close custom confirmation modals cleanly on Escape
   useEffect(() => {
-    if (!showResetWorkspaceModal) return;
+    if (!showResetWorkspaceModal && !showExternalFirmwareModal) return;
     const handleEsc = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
         setShowResetWorkspaceModal(false);
+        setShowExternalFirmwareModal(false);
       }
     };
     window.addEventListener('keydown', handleEsc);
     return () => window.removeEventListener('keydown', handleEsc);
-  }, [showResetWorkspaceModal]);
+  }, [showResetWorkspaceModal, showExternalFirmwareModal]);
 
   // Explicitly reset saved workspace slot back to the default NE555 template via accessible custom modal
   const handleResetSavedWorkspace = useCallback(() => {
@@ -1351,11 +1405,10 @@ export function EngineeringLabApp() {
           lastSerialFlush = now;
           const linesToCommit = pendingSerialLines.splice(0, pendingSerialLines.length);
           const nextGpio = currentGpioStates || mcuRef.current.getGpioState();
-          const nextGpioJson = JSON.stringify(nextGpio);
-          const gpioChanged = nextGpioJson !== JSON.stringify(curFirmware.gpioStates || {});
+          const gpioChanged = !areGpioStatesEqual(curFirmware.gpioStates, nextGpio);
           if (linesToCommit.length > 0 || gpioChanged) {
             setProject((prev) => {
-              if (linesToCommit.length === 0 && JSON.stringify(prev.firmware.gpioStates || {}) === nextGpioJson) {
+              if (linesToCommit.length === 0 && areGpioStatesEqual(prev.firmware.gpioStates, nextGpio)) {
                 return prev;
               }
               return {
@@ -1381,7 +1434,7 @@ export function EngineeringLabApp() {
     };
   }, [isSimulating, project.components, project.wires, project.instruments, handleResetFaults]);
 
-  // Schematic topology signature to only trigger PCB re-sync when schematic netlist truly changes
+  // Schematic topology signature to only trigger PCB re-sync when schematic netlist or active PCB tab updates
   const lastSchematicSigRef = useRef<string>('');
   const currentSchematicSig = useMemo(() => {
     const cSig = project.components
@@ -1394,6 +1447,7 @@ export function EngineeringLabApp() {
   }, [project.components, project.wires]);
 
   useEffect(() => {
+    const isPcbView = activeMode === 'pcb2d' || activeMode === 'pcb3d';
     if (lastSchematicSigRef.current === '') {
       lastSchematicSigRef.current = currentSchematicSig;
       const hasPhysicalComps = project.components.some(
@@ -1405,7 +1459,7 @@ export function EngineeringLabApp() {
       if (!pcbNeedsSync) {
         return;
       }
-    } else if (lastSchematicSigRef.current === currentSchematicSig) {
+    } else if (!isPcbView || lastSchematicSigRef.current === currentSchematicSig) {
       return;
     }
     lastSchematicSigRef.current = currentSchematicSig;
@@ -1420,7 +1474,7 @@ export function EngineeringLabApp() {
       );
       return { ...prev, pcb: updatedPcb };
     });
-  }, [currentSchematicSig]);
+  }, [currentSchematicSig, activeMode]);
 
   // ----------------------------------------------------------------
   // Component Actions (Action-Gated for Guest Explore Mode)
@@ -2103,7 +2157,7 @@ export function EngineeringLabApp() {
   // ----------------------------------------------------------------
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (authModalOpen || showResetWorkspaceModal) {
+      if (authModalOpen || showResetWorkspaceModal || showExternalFirmwareModal) {
         return;
       }
 
@@ -2176,6 +2230,7 @@ export function EngineeringLabApp() {
   }, [
     authModalOpen,
     showResetWorkspaceModal,
+    showExternalFirmwareModal,
     isAuthenticated,
     selectedCompId,
     handleSaveProject,
@@ -2799,6 +2854,77 @@ export function EngineeringLabApp() {
         onAuthSuccess={completeAuthModal}
         actionLabel={pendingActionLabel}
       />
+
+      {/* External Shared URL Untrusted Firmware Consent Modal */}
+      {showExternalFirmwareModal && (
+        <div
+          className="fixed inset-0 z-[120] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 select-none animate-in fade-in duration-150"
+          onClick={() => setShowExternalFirmwareModal(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="external-firmware-modal-title"
+            aria-describedby="external-firmware-modal-desc"
+            className="w-full max-w-md rounded-2xl border border-amber-500/40 bg-[#0B1528] text-slate-100 shadow-2xl p-6 space-y-5 font-mono"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-400 shrink-0">
+                  <ShieldAlert className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2
+                    id="external-firmware-modal-title"
+                    className="text-base font-bold text-white tracking-tight"
+                  >
+                    Untrusted External Firmware
+                  </h2>
+                  <p className="text-[11px] text-amber-300/90 mt-0.5">
+                    Simulation paused until you confirm
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowExternalFirmwareModal(false)}
+                aria-label="Close external firmware warning dialog"
+                className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <p
+              id="external-firmware-modal-desc"
+              className="text-xs text-slate-300 leading-relaxed font-sans"
+            >
+              This externally shared circuit contains embedded MCU firmware code. Inspect the schematic and Firmware IDE first, and only run simulation if you trust the source.
+            </p>
+
+            <div className="flex items-center justify-end gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setShowExternalFirmwareModal(false)}
+                className="px-3.5 py-2 rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-200 hover:text-white text-xs font-semibold transition-colors cursor-pointer"
+              >
+                Keep Paused
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowExternalFirmwareModal(false);
+                  setIsSimulating(true);
+                }}
+                className="px-3.5 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-slate-950 text-xs font-semibold shadow-lg transition-colors cursor-pointer"
+              >
+                Trust &amp; Run Simulation
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Custom Accessible Saved-Workspace Reset Confirmation Modal */}
       {showResetWorkspaceModal && (

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getAdminDb } from '@/config/firebase-admin';
 import { requireAuth } from '@/lib/access-control';
+import { safeApiError } from '@/lib/api-error';
 import { checkDistributedRateLimit } from '@/lib/rate-limit';
 import { formatPaiseToInr } from '@/modules/payments/razorpay-shared';
 import {
@@ -125,8 +126,15 @@ export async function POST(request: Request) {
   });
 
   if (!orderRes.ok) {
+    console.warn('[payments/razorpay/order] Gateway rejected order:', orderRes.statusCode);
+    const clientMsg =
+      orderRes.statusCode === 400
+        ? 'Invalid payment order request.'
+        : orderRes.statusCode === 504
+          ? 'Payment gateway timed out. Please try again.'
+          : 'Unable to initialize payment order with gateway.';
     return NextResponse.json(
-      { error: orderRes.message },
+      { error: clientMsg },
       { status: orderRes.statusCode, headers: NO_STORE_HEADERS }
     );
   }
@@ -151,7 +159,13 @@ export async function POST(request: Request) {
     updatedAt: nowIso,
   };
 
-  await adminDb.collection('storeOrders').doc(orderRes.orderId).set(orderRecord);
+  try {
+    await adminDb.collection('storeOrders').doc(orderRes.orderId).set(orderRecord);
+  } catch (dbErr) {
+    return safeApiError(dbErr, 'Unable to record order. Please try again.', 'payments/razorpay/order', 500, {
+      headers: NO_STORE_HEADERS,
+    });
+  }
 
   return NextResponse.json(
     {

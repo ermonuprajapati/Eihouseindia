@@ -306,25 +306,28 @@ export function SchematicEditorPanel({
     [isAuthenticated, onRequireAuth]
   );
 
-  // Persist complete session state (viewport, config, annotations) to session store on change
+  // Debounce session state persistence (viewport, config, annotations) to avoid sync storage writes on every pan/zoom
   useEffect(() => {
     if (!isAuthenticated) return;
-    saveEditorViewport(
-      {
-        pan,
-        zoom,
-        sheetConfig,
-        shapes,
-        textNotes,
-        images,
-        noConnects,
-        manualJunctions,
-        netLabels,
-        powerPorts,
-        titleBlock,
-      },
-      project.id
-    );
+    const timer = window.setTimeout(() => {
+      saveEditorViewport(
+        {
+          pan,
+          zoom,
+          sheetConfig,
+          shapes,
+          textNotes,
+          images,
+          noConnects,
+          manualJunctions,
+          netLabels,
+          powerPorts,
+          titleBlock,
+        },
+        project.id
+      );
+    }, 250);
+    return () => window.clearTimeout(timer);
   }, [
     pan,
     zoom,

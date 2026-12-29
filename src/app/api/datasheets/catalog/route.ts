@@ -8,7 +8,8 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
-  const singleId = searchParams.get('id')?.trim();
+  const rawSingleId = searchParams.get('id')?.trim() || '';
+  const singleId = rawSingleId.slice(0, 128);
 
   if (singleId) {
     const item = await getSingleCatalogDatasheetAsync(singleId);
@@ -29,11 +30,11 @@ export async function GET(request: NextRequest) {
   const limit = Math.min(60, Math.max(1, parseInt(searchParams.get('limit') || '24', 10) || 24));
 
   const payload = await getCatalogDatasheetPageAsync({
-    q: searchParams.get('q') || '',
-    cat25: searchParams.get('cat25') || 'all',
-    family: searchParams.get('family') || 'all',
-    subType: searchParams.get('subType') || 'all',
-    subSubType: searchParams.get('subSubType') || 'all',
+    q: (searchParams.get('q') || '').slice(0, 120),
+    cat25: (searchParams.get('cat25') || 'all').slice(0, 80),
+    family: (searchParams.get('family') || 'all').slice(0, 80),
+    subType: (searchParams.get('subType') || 'all').slice(0, 80),
+    subSubType: (searchParams.get('subSubType') || 'all').slice(0, 80),
     page,
     limit,
   });

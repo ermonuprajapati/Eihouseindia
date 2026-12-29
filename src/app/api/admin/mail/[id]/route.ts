@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getAdminDb } from '@/config/firebase-admin';
 import { requireEditorOrAdmin } from '@/lib/access-control';
+import { safeApiError } from '@/lib/api-error';
 import { checkDistributedRateLimit } from '@/lib/rate-limit';
 
 const patchMailSchema = z.object({
@@ -63,10 +64,7 @@ export async function PATCH(
 
     return NextResponse.json({ success: true, id, updates: sanitized });
   } catch (error) {
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Failed to update email record' },
-      { status: 500 }
-    );
+    return safeApiError(error, 'Failed to update email record.', 'admin/mail/patch', 500);
   }
 }
 
@@ -104,9 +102,6 @@ export async function DELETE(
     await adminDb.collection('adminEmails').doc(id).delete();
     return NextResponse.json({ success: true, id });
   } catch (error) {
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Failed to delete email record' },
-      { status: 500 }
-    );
+    return safeApiError(error, 'Failed to delete email record.', 'admin/mail/delete', 500);
   }
 }

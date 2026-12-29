@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getAdminDb } from '@/config/firebase-admin';
 import { requireEditorOrAdmin } from '@/lib/access-control';
+import { safeApiError } from '@/lib/api-error';
 import { checkDistributedRateLimit } from '@/lib/rate-limit';
 import type { UserFeedbackItem } from '@/types';
 
@@ -24,7 +25,8 @@ export async function GET(request: Request) {
 
   try {
     const { searchParams } = new URL(request.url);
-    const category = searchParams.get('category');
+    const rawCategory = searchParams.get('category')?.trim() || '';
+    const category = rawCategory && /^[A-Z0-9_]{1,40}$/.test(rawCategory) ? rawCategory : '';
     const parsedLimit = parseInt(searchParams.get('limit') || '100', 10);
     const limitCount = Math.min(Math.max(1, Number.isFinite(parsedLimit) ? parsedLimit : 100), 300);
 
@@ -53,10 +55,6 @@ export async function GET(request: Request) {
       total: feedbacks.length,
     });
   } catch (error) {
-    console.error('[API Admin Feedback] GET error:', error);
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Failed to retrieve feedback entries' },
-      { status: 500 }
-    );
+    return safeApiError(error, 'Failed to retrieve feedback entries.', 'admin/feedback/get', 500);
   }
 }

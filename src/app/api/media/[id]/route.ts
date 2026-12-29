@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getAdminDb } from '@/config/firebase-admin';
 import { cloudinary, isCloudinaryConfigured } from '@/config/cloudinary';
 import { requireAuth } from '@/lib/access-control';
+import { safeApiError } from '@/lib/api-error';
 import { checkDistributedRateLimit } from '@/lib/rate-limit';
 
 const SAFE_RASTER_TYPES = new Set([
@@ -90,11 +91,7 @@ export async function GET(
 
     return NextResponse.json({ error: 'Media not found' }, { status: 404 });
   } catch (error) {
-    console.error('Failed to serve media:', error);
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Error retrieving media' },
-      { status: 500 }
-    );
+    return safeApiError(error, 'Error retrieving media.', 'media/get', 500);
   }
 }
 
@@ -169,10 +166,6 @@ export async function DELETE(
 
     return NextResponse.json({ success: true }, { status: 200 });
   } catch (error) {
-    console.error('Failed to delete media:', error);
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Error deleting media' },
-      { status: 500 }
-    );
+    return safeApiError(error, 'Error deleting media.', 'media/delete', 500);
   }
 }

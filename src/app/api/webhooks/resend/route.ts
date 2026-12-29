@@ -1,9 +1,13 @@
 import { NextResponse } from 'next/server';
 import { Resend } from 'resend';
 import { getAdminDb } from '@/config/firebase-admin';
+import { safeApiError } from '@/lib/api-error';
 import { normalizeEmailAddress, recordEmailSuppression } from '@/lib/email-guard';
+import { sanitizeEmailHtml } from '@/lib/html-sanitizer';
 import { resolveResendApiKey } from '@/lib/server-secrets';
 import type { AdminEmailMessage } from '@/types';
+
+const MAX_WEBHOOK_BYTES = 512 * 1024;
 
 function getResendClient(): Resend | null {
   const apiKey = resolveResendApiKey();
@@ -41,6 +45,9 @@ function extractEmailsFromField(raw: unknown): string[] {
 export async function POST(request: Request) {
   try {
     const rawBody = await request.text();
+    if (Buffer.byteLength(rawBody, 'utf8') > MAX_WEBHOOK_BYTES) {
+      return NextResponse.json({ error: 'Webhook payload exceeds size limit.' }, { status: 413 });
+    }
     const webhookSecret = process.env.RESEND_WEBHOOK_SECRET?.trim() || '';
 
     if (!webhookSecret) {
@@ -88,7 +95,8 @@ export async function POST(request: Request) {
     // Extract event details
     const eventType = String(payload.type || payload.event || 'email.received');
     const eventData = (payload.data || payload) as Record<string, unknown>;
-    const resendEmailId = String(eventData.email_id || eventData.id || '').trim();
+    const rawResendEmailId = String(eventData.email_id || eventData.id || '').trim();
+    const resendEmailId = /^[a-zA-Z0-9_-]{1,128}$/.test(rawResendEmailId) ? rawResendEmailId : '';
 
     // Handle outbound email events (delivered, opened, bounced, complained, suppressed, clicked, sent)
     if (eventType !== 'email.received') {
@@ -221,6 +229,7 @@ export async function POST(request: Request) {
       bodyHtml = `<p>${bodyText}</p>`;
     }
 
+    const sanitizedBodyHtml = sanitizeEmailHtml(bodyHtml || `<p>${bodyText}</p>`) || '<p>No message content provided.</p>';
     const emailId = resendEmailId ? `inbound_${resendEmailId}` : `inbound_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
     const newRecord: AdminEmailMessage = {
       id: emailId,
@@ -228,8 +237,8 @@ export async function POST(request: Request) {
       from,
       to,
       subject,
-      bodyHtml: bodyHtml || `<p>${bodyText}</p>`,
-      bodyText: bodyText || bodyHtml.replace(/<[^>]*>?/gm, ''),
+      bodyHtml: sanitizedBodyHtml,
+      bodyText: bodyText || sanitizedBodyHtml.replace(/<[^>]*>?/gm, ''),
       status: 'unread',
       isStarred: false,
       createdAt: new Date().toISOString(),
@@ -247,11 +256,7 @@ export async function POST(request: Request) {
       message: 'Inbound email received and saved to admin inbox',
     });
   } catch (error) {
-    console.error('Error processing Resend webhook:', error);
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Failed to parse inbound email' },
-      { status: 500 }
-    );
+    return safeApiError(error, 'Failed to process inbound email webhook.', 'webhooks/resend', 500);
   }
 }
 

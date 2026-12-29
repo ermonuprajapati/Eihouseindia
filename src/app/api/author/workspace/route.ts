@@ -1,8 +1,14 @@
 import { NextResponse } from 'next/server';
 import { getAdminDb } from '@/config/firebase-admin';
 import { requireAuth } from '@/lib/access-control';
+import { safeApiError } from '@/lib/api-error';
 import { checkDistributedRateLimit } from '@/lib/rate-limit';
 import type { NotificationItem, Post, PostStatus } from '@/types';
+
+const NO_STORE_HEADERS = {
+  'Cache-Control': 'no-store, max-age=0',
+  'X-Robots-Tag': 'noindex, nofollow',
+};
 
 function toIso(value: unknown): string {
   if (!value) return new Date().toISOString();
@@ -138,17 +144,18 @@ export async function GET(request: Request) {
       (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
     );
 
-    return NextResponse.json({
-      ok: true,
-      authorEmail: email,
-      posts,
-      notifications,
-    });
-  } catch (error) {
-    console.error('Author workspace API error:', error);
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Failed to retrieve workspace data' },
-      { status: 500 }
+      {
+        ok: true,
+        authorEmail: email,
+        posts,
+        notifications,
+      },
+      { headers: NO_STORE_HEADERS }
     );
+  } catch (error) {
+    return safeApiError(error, 'Failed to retrieve workspace data.', 'author/workspace', 500, {
+      headers: NO_STORE_HEADERS,
+    });
   }
 }
