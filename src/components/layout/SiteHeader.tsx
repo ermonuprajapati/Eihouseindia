@@ -611,7 +611,8 @@ export function SiteHeader() {
             {/* Universal Search Button */}
             <Link
               href="/search"
-              prefetch={true}
+              rel="nofollow"
+              prefetch={false}
               className="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-full border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-800 hover:text-blue-700 transition-colors shrink-0 whitespace-nowrap"
               title="Search Platform (⌘K / Ctrl+K)"
             >

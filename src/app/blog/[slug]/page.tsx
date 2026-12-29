@@ -235,6 +235,7 @@ export default async function BlogArticlePage({
                 <Link
                   key={tag}
                   href={`/search?tag=${encodeURIComponent(tag)}`}
+                  rel="nofollow"
                   className="text-[#1D4ED8] hover:underline"
                 >
                   #{tag}

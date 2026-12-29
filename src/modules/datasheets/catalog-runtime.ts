@@ -115,6 +115,18 @@ export async function findCatalogEntryByDatasheetSlugAsync(
   const normPart = noExt.toUpperCase().replace(/[^A-Z0-9]/g, '');
   const slugLower = noExt.toLowerCase();
 
+  // Fast path: 99%+ of canonical datasheet URLs use templateId/catalogId as the direct bucket key,
+  // saving alias shard reads and lowering Cloudflare Worker CPU time on uncached crawls.
+  if (slugLower && !slugLower.startsWith('ds-')) {
+    const directBucketId = getBucketId(slugLower);
+    const directBucket = await readCatalogAssetJson<Record<string, ComponentTemplate>>(
+      `buckets/${directBucketId}.json`
+    );
+    if (directBucket && Object.prototype.hasOwnProperty.call(directBucket, slugLower)) {
+      return directBucket[slugLower];
+    }
+  }
+
   const candidateKeys = [
     `ds:${slugLower}`,
     `tid:${noExt}`,

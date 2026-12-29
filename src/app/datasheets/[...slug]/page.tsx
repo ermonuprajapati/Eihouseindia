@@ -22,7 +22,7 @@ export function generateStaticParams() {
   return [
     { slug: ['ds-lm358'] },
     { slug: ['ds-ne555'] },
-    { slug: ['ds-esp32_s3'] },
+    { slug: ['ds-esp32-s3'] },
     { slug: ['ds-irfz44n'] },
     { slug: ['ds-lm7805'] },
   ];

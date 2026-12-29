@@ -342,10 +342,14 @@ export const getPublicAuthorByUsername = cache(async (
   }
 });
 
-export async function getPublishedPostsByAuthorId(
+export const getPublishedPostsByAuthorId = cache(async (
   authorId: string,
   limitCount = 20
-): Promise<Post[]> {
+): Promise<Post[]> => {
+  const cacheKey = `posts_author_${authorId}_${limitCount}`;
+  const cached = getFromQueryCache<Post[]>(cacheKey);
+  if (cached) return cached;
+
   try {
     const adminDb = getAdminDb();
     if (!adminDb) return [];
@@ -359,7 +363,9 @@ export async function getPublishedPostsByAuthorId(
         .select(...POST_LIST_FIELDS)
         .get();
       if (!snap.empty) {
-        return snap.docs.map((d: QueryDocumentSnapshot) => mapDocToPost(d.id, d.data(), false));
+        const posts = snap.docs.map((d: QueryDocumentSnapshot) => mapDocToPost(d.id, d.data(), false));
+        setInQueryCache(cacheKey, posts, 60_000);
+        return posts;
       }
     } catch (err) {
       console.warn('Fallback getPublishedPostsByAuthorId admin:', err);
@@ -368,14 +374,17 @@ export async function getPublishedPostsByAuthorId(
       .collection('posts')
       .where('status', '==', 'PUBLISHED')
       .where('authorId', '==', authorId)
+      .limit(Math.max(50, limitCount))
       .select(...POST_LIST_FIELDS)
       .get();
     const posts = fallbackSnap.docs.map((d: QueryDocumentSnapshot) => mapDocToPost(d.id, d.data(), false));
-    return sortPostsDescending(posts).slice(0, limitCount);
+    const sorted = sortPostsDescending(posts).slice(0, limitCount);
+    setInQueryCache(cacheKey, sorted, 60_000);
+    return sorted;
   } catch {
     return [];
   }
-}
+});
 
 export async function getFeaturedAuthors(limitCount = 6): Promise<PublicAuthorProfile[]> {
   try {

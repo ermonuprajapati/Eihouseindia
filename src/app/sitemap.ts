@@ -14,7 +14,7 @@ function getCatalogDatasheetPaths(): string[] {
 
 export const revalidate = 604800; // Revalidate at most weekly (also purged on-demand via /api/revalidate)
 
-const STATIC_LAST_MODIFIED = new Date('2026-12-20T00:00:00.000Z');
+const STATIC_LAST_MODIFIED = new Date('2026-12-29T00:00:00.000Z');
 
 let cachedDatasheetRoutes: MetadataRoute.Sitemap | null = null;
 function getStaticDatasheetRoutes(baseUrl: string): MetadataRoute.Sitemap {

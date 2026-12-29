@@ -180,6 +180,7 @@ export function CommentsSection({
               return (
                 <Link
                   href={buildAuthHref('/auth/login', commentReturnUrl)}
+                  rel="nofollow"
                   onClick={() => captureReturnUrl(commentReturnUrl)}
                 >
                   Sign In to Comment
