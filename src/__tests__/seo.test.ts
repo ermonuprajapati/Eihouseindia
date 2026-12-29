@@ -264,6 +264,14 @@ describe('SEO Structured Data Builders', () => {
     const dsCatalog = buildDatasheetCatalogJsonLd({ totalComponents: 8880, categoryCount: 25 });
     expect(dsCatalog['@graph']).toHaveLength(3);
     expect(dsCatalog['@graph'][1]['@type']).toBe('Dataset');
+    const datasetNodes = dsCatalog['@graph'].filter((node) => node['@type'] === 'Dataset');
+    expect(datasetNodes).toHaveLength(1);
+    for (const datasetNode of datasetNodes) {
+      expect(datasetNode).toMatchObject({
+        '@type': 'Dataset',
+        license: expect.stringMatching(/^https:\/\/eihouseindia\.in\/terms$/),
+      });
+    }
 
     const dsDetail = buildDatasheetDetailJsonLd({
       partNumber: 'LM358',

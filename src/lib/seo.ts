@@ -557,6 +557,7 @@ export function buildDatasheetCatalogJsonLd({
         name: 'EI House Global Electronic Component Datasheet & Parametric Index',
         description: `Parametric reference dataset covering ${totalComponents} electronic components organized across ${categoryCount} standardized engineering taxonomy categories with pinouts, packages, and manufacturer links.`,
         url: pageUrl,
+        license: `${baseUrl}/terms`,
         inLanguage: 'en',
         isAccessibleForFree: true,
         creator: {
