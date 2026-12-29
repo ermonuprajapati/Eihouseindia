@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getAdminDb } from '@/config/firebase-admin';
 import { requireEditorOrAdmin } from '@/lib/access-control';
+import { safeApiError } from '@/lib/api-error';
 import { sanitizeEmailHtml } from '@/lib/html-sanitizer';
 import { checkDistributedRateLimit } from '@/lib/rate-limit';
 import type { MailTemplate, SenderAccountType } from '@/modules/admin/mail-service';
@@ -101,14 +102,9 @@ export async function GET(request: Request) {
     const templates = await readTemplatesDoc();
     return NextResponse.json({ success: true, templates });
   } catch (error) {
-    return NextResponse.json(
-      {
-        success: false,
-        templates: [],
-        error: error instanceof Error ? error.message : 'Failed to load custom templates',
-      },
-      { status: 500 }
-    );
+    return safeApiError(error, 'Failed to load custom templates.', 'admin/mail/templates/get', 500, {
+      extra: { success: false, templates: [] },
+    });
   }
 }
 
@@ -179,13 +175,9 @@ export async function POST(request: Request) {
       templates: updated,
     });
   } catch (error) {
-    return NextResponse.json(
-      {
-        success: false,
-        error: error instanceof Error ? error.message : 'Failed to save custom template',
-      },
-      { status: 500 }
-    );
+    return safeApiError(error, 'Failed to save custom template.', 'admin/mail/templates/post', 500, {
+      extra: { success: false },
+    });
   }
 }
 
@@ -228,12 +220,8 @@ export async function DELETE(request: Request) {
 
     return NextResponse.json({ success: true, id, templates: updated });
   } catch (error) {
-    return NextResponse.json(
-      {
-        success: false,
-        error: error instanceof Error ? error.message : 'Failed to delete custom template',
-      },
-      { status: 500 }
-    );
+    return safeApiError(error, 'Failed to delete custom template.', 'admin/mail/templates/delete', 500, {
+      extra: { success: false },
+    });
   }
 }

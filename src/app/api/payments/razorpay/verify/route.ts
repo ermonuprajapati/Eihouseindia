@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getAdminDb } from '@/config/firebase-admin';
 import { requireAuth } from '@/lib/access-control';
+import { safeApiError } from '@/lib/api-error';
 import { checkDistributedRateLimit } from '@/lib/rate-limit';
 import { formatPaiseToInr } from '@/modules/payments/razorpay-shared';
 import {
@@ -86,50 +87,56 @@ export async function POST(request: Request) {
     );
   }
 
-  const orderSnap = await adminDb.collection('storeOrders').doc(razorpayOrderId).get();
-  if (!orderSnap.exists) {
+  try {
+    const orderSnap = await adminDb.collection('storeOrders').doc(razorpayOrderId).get();
+    if (!orderSnap.exists) {
+      return NextResponse.json(
+        { error: 'Store order was not found.' },
+        { status: 404, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    const order = orderSnap.data() as StoreOrderRecord;
+    if (order.userId !== actor.uid && actor.role !== 'ADMIN') {
+      return NextResponse.json(
+        { error: 'Forbidden: Order does not belong to the signed-in account.' },
+        { status: 403, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    const signatureValid = verifyRazorpayPaymentSignature({
+      razorpayOrderId,
+      razorpayPaymentId,
+      razorpaySignature,
+    });
+
+    if (!signatureValid) {
+      return NextResponse.json(
+        { error: 'Payment signature verification failed.' },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    const { alreadyPaid } = await markStoreOrderPaidAndNotify({
+      order,
+      razorpayPaymentId,
+      verifiedVia: 'checkout',
+    });
+
     return NextResponse.json(
-      { error: 'Store order was not found.' },
-      { status: 404, headers: NO_STORE_HEADERS }
+      {
+        ok: true,
+        alreadyVerified: alreadyPaid,
+        orderId: razorpayOrderId,
+        paymentId: razorpayPaymentId,
+        receipt: order.receipt,
+        amountFormatted: formatPaiseToInr(order.amountPaise),
+      },
+      { status: 200, headers: NO_STORE_HEADERS }
     );
+  } catch (dbErr) {
+    return safeApiError(dbErr, 'Failed to verify store payment.', 'payments/razorpay/verify', 500, {
+      headers: NO_STORE_HEADERS,
+    });
   }
-
-  const order = orderSnap.data() as StoreOrderRecord;
-  if (order.userId !== actor.uid && actor.role !== 'ADMIN') {
-    return NextResponse.json(
-      { error: 'Forbidden: Order does not belong to the signed-in account.' },
-      { status: 403, headers: NO_STORE_HEADERS }
-    );
-  }
-
-  const signatureValid = verifyRazorpayPaymentSignature({
-    razorpayOrderId,
-    razorpayPaymentId,
-    razorpaySignature,
-  });
-
-  if (!signatureValid) {
-    return NextResponse.json(
-      { error: 'Payment signature verification failed.' },
-      { status: 400, headers: NO_STORE_HEADERS }
-    );
-  }
-
-  const { alreadyPaid } = await markStoreOrderPaidAndNotify({
-    order,
-    razorpayPaymentId,
-    verifiedVia: 'checkout',
-  });
-
-  return NextResponse.json(
-    {
-      ok: true,
-      alreadyVerified: alreadyPaid,
-      orderId: razorpayOrderId,
-      paymentId: razorpayPaymentId,
-      receipt: order.receipt,
-      amountFormatted: formatPaiseToInr(order.amountPaise),
-    },
-    { status: 200, headers: NO_STORE_HEADERS }
-  );
 }

@@ -57,6 +57,7 @@ export const db: Firestore = (() => {
       firebaseApp,
       {
         localCache: persistentLocalCache({}),
+        experimentalAutoDetectLongPolling: true,
       },
       firestoreDatabaseId && firestoreDatabaseId !== '(default)' ? firestoreDatabaseId : undefined
     );

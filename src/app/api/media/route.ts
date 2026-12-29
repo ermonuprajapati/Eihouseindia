@@ -4,6 +4,7 @@ import { FieldValue } from '@/config/firestore-field-value';
 import { getAdminDb } from '@/config/firebase-admin';
 import { cloudinary, isCloudinaryConfigured } from '@/config/cloudinary';
 import { requireAuth } from '@/lib/access-control';
+import { safeApiError } from '@/lib/api-error';
 import { checkDistributedRateLimit } from '@/lib/rate-limit';
 import type { MediaItem } from '@/types';
 
@@ -194,10 +195,6 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ media: mediaItem }, { status: 201 });
   } catch (error) {
-    console.error('Failed to save media:', error);
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Media upload failed' },
-      { status: 500 }
-    );
+    return safeApiError(error, 'Media upload failed.', 'media/post', 500);
   }
 }

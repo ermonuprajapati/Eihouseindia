@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getAdminDb } from '@/config/firebase-admin';
 import { requireEditorOrAdmin } from '@/lib/access-control';
+import { safeApiError } from '@/lib/api-error';
 import { checkDistributedRateLimit } from '@/lib/rate-limit';
 
 export async function DELETE(
@@ -45,10 +46,6 @@ export async function DELETE(
       id,
     });
   } catch (error) {
-    console.error('[API Admin Feedback] DELETE error:', error);
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Failed to delete feedback entry' },
-      { status: 500 }
-    );
+    return safeApiError(error, 'Failed to delete feedback entry.', 'admin/feedback/delete', 500);
   }
 }

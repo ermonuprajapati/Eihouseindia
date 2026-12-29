@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getAdminAuth, getAdminDb } from '@/config/firebase-admin';
+import { safeApiError } from '@/lib/api-error';
 import { checkDistributedRateLimit, getClientIp } from '@/lib/rate-limit';
 import { getBootstrapAdminEmail } from '@/lib/server-secrets';
 import { sendEditorialEmail } from '@/modules/email/email-service';
@@ -223,20 +224,35 @@ export async function POST(request: Request) {
       process.env.RESEND_FROM_EMAIL ||
       'Engineering Innovation House <info@eihouseindia.in>';
 
-    return NextResponse.json({
-      success: result.sent,
-      sent: result.sent,
-      provider: result.provider,
-      id: result.id,
-      reason: result.reason,
-      recipient: cleanEmail,
-      from: defaultFrom,
-    }, { status: 200 });
-  } catch (error) {
-    console.error('[API welcome-feedback] Safe error handling:', error);
+    if (!result.sent) {
+      console.warn('[API welcome-feedback] Dispatch unsuccessful:', result.reason || 'unknown');
+      return NextResponse.json(
+        {
+          success: false,
+          sent: false,
+          provider: result.provider,
+          recipient: cleanEmail,
+          from: defaultFrom,
+          error: 'Unable to dispatch welcome email right now.',
+        },
+        { status: 502 }
+      );
+    }
+
     return NextResponse.json(
-      { success: false, sent: false, error: error instanceof Error ? error.message : 'Internal error processing email dispatch' },
+      {
+        success: true,
+        sent: true,
+        provider: result.provider,
+        id: result.id,
+        recipient: cleanEmail,
+        from: defaultFrom,
+      },
       { status: 200 }
     );
+  } catch (error) {
+    return safeApiError(error, 'Internal error processing welcome email dispatch.', 'auth/welcome-feedback', 500, {
+      extra: { success: false, sent: false },
+    });
   }
 }

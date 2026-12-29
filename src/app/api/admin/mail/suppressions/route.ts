@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getAdminDb } from '@/config/firebase-admin';
 import { requireAdmin, requireEditorOrAdmin } from '@/lib/access-control';
+import { safeApiError } from '@/lib/api-error';
 import {
   logAdminAudit,
   normalizeEmailAddress,
@@ -194,12 +195,7 @@ export async function GET(request: Request) {
       ...(includeAudits ? { recentAudits } : {}),
     });
   } catch (error) {
-    return NextResponse.json(
-      {
-        error: error instanceof Error ? error.message : 'Failed to load suppressions and metrics',
-      },
-      { status: 500 }
-    );
+    return safeApiError(error, 'Failed to load suppressions and metrics.', 'admin/mail/suppressions/get', 500);
   }
 }
 
@@ -256,9 +252,6 @@ export async function DELETE(request: Request) {
         : `${normalized} was not present on the suppression list.`,
     });
   } catch (error) {
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Failed to remove suppression' },
-      { status: 500 }
-    );
+    return safeApiError(error, 'Failed to remove email suppression.', 'admin/mail/suppressions/delete', 500);
   }
 }

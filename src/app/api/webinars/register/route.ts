@@ -12,6 +12,7 @@ import {
   webinarRegistrationSchema,
 } from '@/modules/webinar/symposium-catalog';
 
+const MAX_BODY_BYTES = 16 * 1024;
 const NOSTORE_HEADERS = {
   'Cache-Control': 'no-store, max-age=0',
 };
@@ -43,9 +44,26 @@ export async function POST(request: Request) {
     );
   }
 
+  let rawBody = '';
+  try {
+    rawBody = await request.text();
+  } catch {
+    return NextResponse.json(
+      { error: 'Unable to read request body.' },
+      { status: 400, headers: NOSTORE_HEADERS }
+    );
+  }
+
+  if (Buffer.byteLength(rawBody, 'utf8') > MAX_BODY_BYTES) {
+    return NextResponse.json(
+      { error: 'Registration payload is too large.' },
+      { status: 413, headers: NOSTORE_HEADERS }
+    );
+  }
+
   let body: unknown;
   try {
-    body = await request.json();
+    body = rawBody ? JSON.parse(rawBody) : null;
   } catch {
     return NextResponse.json(
       { error: 'Invalid JSON request body.' },
@@ -103,7 +121,27 @@ export async function POST(request: Request) {
 
     const result = await adminDb.runTransaction(async (tx) => {
       const existingReg = await tx.get(regRef);
+      if (!isProposal && existingReg.exists) {
+        return { conflict: 'already_registered' as const };
+      }
+
       const freshWebinarSnap = !isProposal ? await tx.get(webinarRef) : null;
+      const capacity =
+        !isProposal && targetEvent
+          ? Number(freshWebinarSnap?.data()?.seatsTotal ?? targetEvent.seatsTotal ?? 0)
+          : 0;
+      const currentSeats =
+        !isProposal && targetEvent
+          ? Number(
+              freshWebinarSnap?.exists
+                ? (freshWebinarSnap.data()?.seatsRegistered ?? targetEvent.seatsRegistered)
+                : targetEvent.seatsRegistered
+            )
+          : 0;
+
+      if (!isProposal && capacity > 0 && currentSeats >= capacity) {
+        return { conflict: 'session_full' as const };
+      }
 
       const record = {
         id: regId,
@@ -115,20 +153,15 @@ export async function POST(request: Request) {
         ...(data.role?.trim() ? { role: data.role.trim() } : {}),
         ...(data.notes?.trim() ? { notes: data.notes.trim() } : {}),
         type: isProposal ? ('speaker_proposal' as const) : ('attendee' as const),
-        createdAt: existingReg.exists
-          ? String(existingReg.data()?.createdAt || now)
-          : now,
+        createdAt: now,
         updatedAt: now,
       };
 
-      tx.set(regRef, record, { merge: true });
+      tx.set(regRef, record);
 
       let nextSeatsRegistered = targetEvent?.seatsRegistered || 0;
-      if (!isProposal && !existingReg.exists && targetEvent) {
-        const currentSeats = freshWebinarSnap?.exists
-          ? Number(freshWebinarSnap.data()?.seatsRegistered ?? targetEvent.seatsRegistered)
-          : targetEvent.seatsRegistered;
-        nextSeatsRegistered = Math.min(targetEvent.seatsTotal, currentSeats + 1);
+      if (!isProposal && targetEvent) {
+        nextSeatsRegistered = currentSeats + 1;
 
         if (freshWebinarSnap?.exists) {
           tx.set(
@@ -146,11 +179,26 @@ export async function POST(request: Request) {
       }
 
       return {
+        conflict: null,
         record,
-        alreadyRegistered: existingReg.exists,
+        alreadyRegistered: false,
         seatsRegistered: nextSeatsRegistered,
       };
     });
+
+    if (result.conflict === 'already_registered') {
+      return NextResponse.json(
+        { error: 'This email is already registered for this webinar.' },
+        { status: 409, headers: NOSTORE_HEADERS }
+      );
+    }
+
+    if (result.conflict === 'session_full') {
+      return NextResponse.json(
+        { error: 'This webinar session is full.' },
+        { status: 409, headers: NOSTORE_HEADERS }
+      );
+    }
 
     safeRevalidateWebinar();
 
@@ -171,12 +219,10 @@ export async function POST(request: Request) {
       { status: 200, headers: NOSTORE_HEADERS }
     );
   } catch (err) {
+    console.error('Webinar registration error:', err instanceof Error ? err.name : 'Error');
     return NextResponse.json(
       {
-        error:
-          err instanceof Error
-            ? err.message
-            : 'Failed to process your symposium registration.',
+        error: 'Failed to process your symposium registration. Please try again.',
       },
       { status: 500, headers: NOSTORE_HEADERS }
     );

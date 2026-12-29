@@ -1,5 +1,72 @@
 import { EngineeringProject } from '../types';
 
+const MAX_PROJECT_JSON_BYTES = 2 * 1024 * 1024;
+const MAX_PROJECT_COMPONENTS = 500;
+const MAX_PROJECT_WIRES = 2000;
+const MAX_FIRMWARE_CODE_CHARS = 200_000;
+const POISON_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+function sanitizeParsedValue(val: unknown): unknown {
+  if (Array.isArray(val)) {
+    return val.map(sanitizeParsedValue);
+  }
+  if (val && typeof val === 'object') {
+    const clean: Record<string, unknown> = {};
+    for (const key of Object.keys(val as Record<string, unknown>)) {
+      if (POISON_KEYS.has(key)) continue;
+      clean[key] = sanitizeParsedValue((val as Record<string, unknown>)[key]);
+    }
+    return clean;
+  }
+  return val;
+}
+
+/**
+ * Safely parses an EngineeringProject JSON payload (direct or `{ project }` wrapper):
+ * - enforces 2 MB raw length limit
+ * - strips `__proto__`, `constructor`, and `prototype` keys recursively
+ * - bounds components (<= 500), wires (<= 2000), and firmware code (<= 200k chars)
+ */
+export function safeParseProjectJson(jsonText: string): EngineeringProject | null {
+  if (typeof jsonText !== 'string' || !jsonText.trim() || jsonText.length > MAX_PROJECT_JSON_BYTES) {
+    return null;
+  }
+  try {
+    const parsedRaw = JSON.parse(jsonText) as unknown;
+    const sanitized = sanitizeParsedValue(parsedRaw) as Record<string, unknown> | null;
+    if (!sanitized || typeof sanitized !== 'object') return null;
+
+    const candidate =
+      sanitized.project && typeof sanitized.project === 'object'
+        ? (sanitized.project as Record<string, unknown>)
+        : sanitized;
+
+    if (!Array.isArray(candidate.components) || !Array.isArray(candidate.wires)) {
+      return null;
+    }
+    if (
+      candidate.components.length > MAX_PROJECT_COMPONENTS ||
+      candidate.wires.length > MAX_PROJECT_WIRES
+    ) {
+      return null;
+    }
+
+    const firmware = candidate.firmware as Record<string, unknown> | undefined;
+    if (
+      firmware &&
+      typeof firmware === 'object' &&
+      typeof firmware.code === 'string' &&
+      firmware.code.length > MAX_FIRMWARE_CODE_CHARS
+    ) {
+      return null;
+    }
+
+    return candidate as unknown as EngineeringProject;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Universal browser file download helper using Blob and URL.createObjectURL
  */
@@ -38,18 +105,7 @@ export function createEihouseProjectPayload(project: EngineeringProject) {
  * Parse and validate either an .eihouse.json payload or legacy raw EngineeringProject
  */
 export function parseEihouseProject(jsonText: string): EngineeringProject | null {
-  try {
-    const parsed = JSON.parse(jsonText);
-    if (parsed && parsed.project && Array.isArray(parsed.project.components) && Array.isArray(parsed.project.wires)) {
-      return parsed.project as EngineeringProject;
-    }
-    if (parsed && Array.isArray(parsed.components) && Array.isArray(parsed.wires)) {
-      return parsed as EngineeringProject;
-    }
-    return null;
-  } catch {
-    return null;
-  }
+  return safeParseProjectJson(jsonText);
 }
 
 /**
@@ -64,74 +120,42 @@ export function exportCanvasToPng(canvas: HTMLCanvasElement, fileName: string): 
     }, 'image/png');
     return true;
   } catch (err) {
-    console.warn('Could not export canvas to PNG:', err);
+    console.error('Canvas PNG export failed:', err);
     return false;
   }
 }
 
 /**
- * Exports an SVG element to high-res PNG using offscreen Canvas
+ * Exports an SVG Element cleanly as an .svg vector graphic
  */
-export function exportSvgElementToPng(
-  svgEl: SVGElement,
-  fileName: string,
-  scale = 2
-): Promise<boolean> {
-  return new Promise((resolve) => {
-    try {
-      const serializer = new XMLSerializer();
-      let svgStr = serializer.serializeToString(svgEl);
-
-      // Ensure proper xmlns attribute
-      if (!svgStr.includes('xmlns="http://www.w3.org/2000/svg"')) {
-        svgStr = svgStr.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
-      }
-
-      const bbox = svgEl.getBoundingClientRect();
-      const width = Math.max(bbox.width, 800);
-      const height = Math.max(bbox.height, 600);
-
-      const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const img = new Image();
-
-      img.onload = () => {
-        try {
-          const canvas = document.createElement('canvas');
-          canvas.width = width * scale;
-          canvas.height = height * scale;
-          const ctx = canvas.getContext('2d');
-          if (ctx) {
-            ctx.scale(scale, scale);
-            ctx.fillStyle = '#070D18';
-            ctx.fillRect(0, 0, width, height);
-            ctx.drawImage(img, 0, 0, width, height);
-            canvas.toBlob((pngBlob) => {
-              if (pngBlob) {
-                downloadBlob(pngBlob, fileName);
-                resolve(true);
-              } else {
-                resolve(false);
-              }
-            }, 'image/png');
-          } else {
-            resolve(false);
-          }
-        } catch {
-          resolve(false);
-        } finally {
-          URL.revokeObjectURL(url);
-        }
-      };
-
-      img.onerror = () => {
-        URL.revokeObjectURL(url);
-        resolve(false);
-      };
-
-      img.src = url;
-    } catch {
-      resolve(false);
+export function exportSvgElement(svgElement: SVGSVGElement, fileName: string): boolean {
+  try {
+    const serializer = new XMLSerializer();
+    let svgString = serializer.serializeToString(svgElement);
+    if (!svgString.match(/^<svg[^>]+xmlns="http\:\/\/www\.w3\.org\/2000\/svg"/)) {
+      svgString = svgString.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
     }
+    const blob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+    downloadBlob(blob, fileName);
+    return true;
+  } catch (err) {
+    console.error('SVG export failed:', err);
+    return false;
+  }
+}
+
+/**
+ * Formats BOM CSV from components array
+ */
+export function generateBomCsv(components: EngineeringProject['components']): string {
+  const header = ['Designator', 'Label', 'Type', 'Value', 'Footprint', 'Quantity'].join(',');
+  const rows = components.map((c) => {
+    const des = `"${(c.designator || c.id).replace(/"/g, '""')}"`;
+    const lbl = `"${(c.label || '').replace(/"/g, '""')}"`;
+    const typ = `"${(c.type || '').replace(/"/g, '""')}"`;
+    const val = `"${(c.value || '').replace(/"/g, '""')}"`;
+    const fp = `"${(c.footprint || '').replace(/"/g, '""')}"`;
+    return [des, lbl, typ, val, fp, '1'].join(',');
   });
+  return [header, ...rows].join('\n');
 }

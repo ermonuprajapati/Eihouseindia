@@ -13,7 +13,12 @@ const NO_STORE_HEADERS = {
 };
 
 const updateRoleSchema = z.object({
-  targetUid: z.string().min(1).max(128),
+  targetUid: z
+    .string()
+    .trim()
+    .min(1)
+    .max(128)
+    .regex(/^[a-zA-Z0-9_-]+$/, 'Invalid target user ID'),
   role: z.enum(['USER', 'EDITOR', 'ADMIN']),
   status: z.enum(['ACTIVE', 'SUSPENDED']),
 });
@@ -48,7 +53,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
     const parsed = updateRoleSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(

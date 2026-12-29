@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getAdminAuth, getAdminDb } from '@/config/firebase-admin';
+import { safeApiError } from '@/lib/api-error';
 import { checkDistributedRateLimit, getClientIp } from '@/lib/rate-limit';
 import type { FeedbackCategory, UserFeedbackItem } from '@/types';
 
@@ -219,10 +220,6 @@ export async function POST(request: Request) {
       id,
     });
   } catch (error) {
-    console.error('[API Feedback] Submission error:', error);
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Failed to submit feedback' },
-      { status: 500 }
-    );
+    return safeApiError(error, 'Failed to submit feedback.', 'feedback/post', 500);
   }
 }

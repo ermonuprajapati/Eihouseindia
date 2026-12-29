@@ -49,6 +49,21 @@ export function DigitalLogicAnalyzer16({
   const [logicThreshold, setLogicThreshold] = useState<number>(2.0); // 2.0V TTL, 1.65V CMOS 3.3V, 0.9V 1.8V
   const [protocolDecoder, setProtocolDecoder] = useState<'none' | 'uart' | 'i2c' | 'spi' | 'pwm'>(la.protocolDecoder || 'none');
   const [zoomLevel, setZoomLevel] = useState<number>(1.0);
+
+  useEffect(() => {
+    const el = canvasRef.current;
+    if (!el) return;
+    const onNativeWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      if (e.deltaY < 0) {
+        setZoomLevel((z) => Math.min(4.0, parseFloat((z + 0.25).toFixed(2))));
+      } else {
+        setZoomLevel((z) => Math.max(0.25, parseFloat((z - 0.25).toFixed(2))));
+      }
+    };
+    el.addEventListener('wheel', onNativeWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onNativeWheel);
+  }, []);
   const [triggerCh, setTriggerCh] = useState<number>(0);
   const [triggerEdge, setTriggerEdge] = useState<'rising' | 'falling'>('rising');
 
@@ -662,14 +677,6 @@ export function DigitalLogicAnalyzer16({
             width={800}
             height={channelCount * 44}
             className="w-full h-full block cursor-ew-resize"
-            onWheel={(e) => {
-              e.preventDefault();
-              if (e.deltaY < 0) {
-                setZoomLevel((z) => Math.min(4.0, parseFloat((z + 0.25).toFixed(2))));
-              } else {
-                setZoomLevel((z) => Math.max(0.25, parseFloat((z - 0.25).toFixed(2))));
-              }
-            }}
           />
         </div>
       </div>

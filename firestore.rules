@@ -64,6 +64,63 @@ service cloud.firestore {
     // -------------------------------------------------------------------------
     // Validation Blueprints
     // -------------------------------------------------------------------------
+    function isSafeUrl(val, maxLen) {
+      return val is string
+        && val.size() <= maxLen
+        && (val == '' || val.matches('^https?://.*') || val.matches('^/[^/].*'));
+    }
+
+    function isValidProfileFields(data) {
+      return data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 80
+        && data.username is string
+        && data.username.size() >= 3
+        && data.username.size() <= 30
+        && data.username.matches('^[a-z0-9_]+$')
+        && data.get('bio', '') is string
+        && data.get('bio', '').size() <= 500
+        && isSafeUrl(data.get('website', ''), 250)
+        && isSafeUrl(data.get('avatar', ''), 1000);
+    }
+
+    function isValidPostPayload(data) {
+      return data.keys().size() <= 32
+        && data.title is string
+        && data.title.size() >= 5
+        && data.title.size() <= 160
+        && data.slug is string
+        && data.slug.size() >= 3
+        && data.slug.size() <= 140
+        && data.slug.matches('^[a-z0-9]+(?:-[a-z0-9]+)*$')
+        && data.excerpt is string
+        && data.excerpt.size() >= 20
+        && data.excerpt.size() <= 400
+        && data.content is map
+        && data.authorName is string
+        && data.authorName.size() >= 1
+        && data.authorName.size() <= 80
+        && data.authorUsername is string
+        && data.authorUsername.size() >= 3
+        && data.authorUsername.size() <= 30
+        && data.tags is list
+        && data.tags.size() <= 10
+        && isSafeUrl(data.get('coverImage', ''), 1000);
+    }
+
+    function isValidMediaPayload(data) {
+      return data.keys().size() <= 10
+        && data.fileName is string
+        && data.fileName.size() >= 1
+        && data.fileName.size() <= 200
+        && data.mimeType is string
+        && data.mimeType.size() <= 80
+        && data.sizeBytes is number
+        && data.sizeBytes > 0
+        && data.sizeBytes <= 10485760
+        && isSafeUrl(data.get('url', ''), 1000);
+    }
+
     function isValidUser(data) {
       return data.keys().hasAll(['uid', 'email', 'username', 'displayName', 'avatar', 'bio', 'website', 'role', 'status', 'createdAt', 'updatedAt'])
         && isValidId(data.uid)
@@ -106,6 +163,7 @@ service cloud.firestore {
             && incoming().get('phone', '') == existing().get('phone', '')
             && incoming().get('phoneNormalized', '') == existing().get('phoneNormalized', '')
             && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'username', 'avatar', 'bio', 'website', 'updatedAt'])
+            && isValidProfileFields(incoming())
           ) ||
           isAdmin()
         );
@@ -127,6 +185,7 @@ service cloud.firestore {
             && incoming().role == existing().role
             && incoming().status == existing().status
             && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'username', 'avatar', 'bio', 'website', 'updatedAt'])
+            && isValidProfileFields(incoming())
           ) ||
           isAdmin()
         );
@@ -168,7 +227,8 @@ service cloud.firestore {
         && isValidId(postId)
         && incoming().id == postId
         && incoming().authorId == request.auth.uid
-        && (incoming().status in ['DRAFT', 'PENDING'] || isEditor());
+        && (incoming().status in ['DRAFT', 'PENDING'] || isEditor())
+        && isValidPostPayload(incoming());
       allow update: if isValidId(postId) && (
         // Allow public view count increment on published posts strictly by +1
         (
@@ -187,6 +247,7 @@ service cloud.firestore {
               existing().authorId == request.auth.uid
               && incoming().authorId == existing().authorId
               && (incoming().status in ['DRAFT', 'PENDING'] || isEditor())
+              && isValidPostPayload(incoming())
             )
           )
         )
@@ -251,8 +312,17 @@ service cloud.firestore {
       allow get, list: if true;
       allow create: if isActiveUser()
         && isValidId(commentId)
+        && incoming().keys().size() <= 14
         && incoming().id == commentId
+        && isValidId(incoming().postId)
         && incoming().authorId == request.auth.uid
+        && incoming().authorName is string
+        && incoming().authorName.size() >= 1
+        && incoming().authorName.size() <= 80
+        && incoming().authorUsername is string
+        && incoming().authorUsername.size() >= 3
+        && incoming().authorUsername.size() <= 30
+        && isSafeUrl(incoming().get('authorAvatar', ''), 1000)
         && incoming().content is string
         && incoming().content.size() > 0
         && incoming().content.size() <= 4000;
@@ -272,26 +342,24 @@ service cloud.firestore {
         && (isAdmin() || existing().authorId == request.auth.uid);
     }
 
-    // 8. Media Library & Uploads
+    // 8. Media Library & Uploads (uploads go via /api/media Admin SDK; schema-locked fallback guards)
     match /media/{mediaId} {
       allow get, list: if isSignedIn() && (resource.data.uploaderId == request.auth.uid || isEditor());
-      allow create: if isActiveUser()
+      allow create: if isEditor()
         && isValidId(mediaId)
-        && incoming().uploaderId == request.auth.uid;
-      allow update: if isActiveUser()
+        && incoming().uploaderId == request.auth.uid
+        && isValidMediaPayload(incoming());
+      allow update: if isEditor()
         && isValidId(mediaId)
         && (existing().uploaderId == request.auth.uid || isAdmin())
-        && incoming().uploaderId == existing().uploaderId;
+        && incoming().uploaderId == existing().uploaderId
+        && isValidMediaPayload(incoming());
       allow delete: if isActiveUser() && (isAdmin() || existing().uploaderId == request.auth.uid);
     }
 
     match /mediaFiles/{mediaId} {
       allow read: if true;
-      allow create: if isActiveUser() && isValidId(mediaId) && incoming().uploaderId == request.auth.uid;
-      allow update: if isActiveUser()
-        && isValidId(mediaId)
-        && (existing().uploaderId == request.auth.uid || isAdmin())
-        && incoming().uploaderId == existing().uploaderId;
+      allow create, update: if false;
       allow delete: if isActiveUser() && isValidId(mediaId) && (existing().uploaderId == request.auth.uid || isAdmin());
     }
 

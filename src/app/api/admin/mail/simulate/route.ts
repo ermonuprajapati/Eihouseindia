@@ -1,9 +1,18 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { getAdminDb } from '@/config/firebase-admin';
 import { requireEditorOrAdmin } from '@/lib/access-control';
+import { safeApiError } from '@/lib/api-error';
 import { escapeHtml, sanitizeHeaderValue } from '@/lib/email-guard';
 import { checkDistributedRateLimit } from '@/lib/rate-limit';
 import type { AdminEmailMessage } from '@/types';
+
+const simulateMailSchema = z.object({
+  senderName: z.string().trim().max(120).optional(),
+  senderEmail: z.string().trim().max(180).optional(),
+  subject: z.string().trim().max(300).optional(),
+  message: z.string().max(20_000).optional(),
+});
 
 function stripUndefined(obj: Record<string, unknown>): Record<string, unknown> {
   const clean: Record<string, unknown> = {};
@@ -34,19 +43,26 @@ export async function POST(request: Request) {
   }
 
   try {
-    const body = await request.json().catch(() => ({}));
-    const rawSenderName = String(body.senderName || 'Dr. Vikram Malhotra');
-    const rawSenderEmail = String(body.senderEmail || 'v.malhotra@iitd.ac.in');
-    const rawSubject = String(
-      body.subject || 'Inquiry: Collaboration on Hardware Engineering Lab & RTOS Research'
-    );
+    const rawBody = await request.json().catch(() => ({}));
+    const parsed = simulateMailSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0]?.message || 'Invalid simulation payload.' },
+        { status: 400 }
+      );
+    }
+
+    const rawSenderName = parsed.data.senderName || 'Dr. Vikram Malhotra';
+    const rawSenderEmail = parsed.data.senderEmail || 'v.malhotra@iitd.ac.in';
+    const rawSubject =
+      parsed.data.subject || 'Inquiry: Collaboration on Hardware Engineering Lab & RTOS Research';
     const senderName = sanitizeHeaderValue(rawSenderName).slice(0, 120) || 'Dr. Vikram Malhotra';
     const senderEmail = sanitizeHeaderValue(rawSenderEmail).slice(0, 180) || 'v.malhotra@iitd.ac.in';
     const subject = rawSubject.replace(/[\r\n]+/g, ' ').trim().slice(0, 300);
     const safeSenderName = escapeHtml(senderName);
     const safeSubject = escapeHtml(subject);
     const message =
-      body.message ||
+      parsed.data.message?.trim() ||
       `Dear EI HOUSE Editorial Team,
 
 I recently explored your Virtual Engineering Lab and Component Taxonomy for STM32 and Power Electronics. The depth of the simulation and technical accuracy is outstanding.
@@ -97,9 +113,6 @@ IIT Delhi`;
       email: newRecord,
     });
   } catch (error) {
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Simulation failed' },
-      { status: 500 }
-    );
+    return safeApiError(error, 'Failed to create simulated email.', 'admin/mail/simulate', 500);
   }
 }

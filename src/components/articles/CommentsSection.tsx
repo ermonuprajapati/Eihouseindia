@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { formatUtcDisplayDate } from '@/lib/date-utils';
@@ -33,8 +33,13 @@ export function CommentsSection({
 }) {
   const pathname = usePathname();
   const { firebaseUser, profile } = useAuth();
+  const [liveSearch, setLiveSearch] = useState('');
   const [comments, setComments] = useState<Comment[]>(initialComments);
   const [content, setContent] = useState('');
+
+  useEffect(() => {
+    setLiveSearch(typeof window !== 'undefined' ? window.location.search : '');
+  }, [pathname]);
   const [posting, setPosting] = useState(false);
 
   const [reportTarget, setReportTarget] = useState<{
@@ -171,7 +176,6 @@ export function CommentsSection({
           </p>
           <Button asChild size="sm">
             {(() => {
-              const liveSearch = typeof window !== 'undefined' ? window.location.search : '';
               const commentReturnUrl = pathname ? `${pathname}${liveSearch}#comments-heading` : '/blog';
               return (
                 <Link

@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { FieldValue } from '@/config/firestore-field-value';
 import { getAdminDb } from '@/config/firebase-admin';
 import { requireEditorOrAdmin } from '@/lib/access-control';
+import { safeApiError } from '@/lib/api-error';
 import { logAdminAudit } from '@/lib/email-guard';
 import { checkDistributedRateLimit } from '@/lib/rate-limit';
 import { moderationDecisionSchema } from '@/lib/validation';
@@ -41,7 +42,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
     const parsed = moderationDecisionSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
@@ -185,9 +186,6 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ ok: true, postId, decision });
   } catch (error) {
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Moderation failed' },
-      { status: 500 }
-    );
+    return safeApiError(error, 'Moderation request failed.', 'admin/moderate', 500);
   }
 }

@@ -1,4 +1,5 @@
 import { EngineeringProject } from '../types';
+import { safeParseProjectJson } from './export-helpers';
 
 export const CURRENT_NE555_TEMPLATE_REVISION = '2026-12-ne555-v2';
 
@@ -318,7 +319,7 @@ export function loadUserExplicitProject(userId: string | null | undefined): Engi
     const raw = localStorage.getItem(storageKey);
     if (!raw) return null;
 
-    const parsed = JSON.parse(raw) as EngineeringProject;
+    const parsed = safeParseProjectJson(raw);
     if (parsed && Array.isArray(parsed.components) && Array.isArray(parsed.wires)) {
       if (isStaleStarter555Snapshot(parsed)) {
         clearUserExplicitProject(userId);

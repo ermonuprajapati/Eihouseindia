@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { sendEditorialEmail } from '@/modules/email/email-service';
 import { getBootstrapAdminEmail } from '@/lib/server-secrets';
 import { requireAuth } from '@/lib/access-control';
+import { safeApiError } from '@/lib/api-error';
 import { checkDistributedRateLimit } from '@/lib/rate-limit';
 
 const emailRequestSchema = z.object({
@@ -150,7 +151,7 @@ export async function POST(request: Request) {
       const normalizedTo = targetTo.trim().toLowerCase();
       if (sentWelcomeCache.has(normalizedTo)) {
         return NextResponse.json(
-          { sent: true, provider: 'resend', reason: 'Welcome email already delivered to this recipient.' },
+          { sent: true, provider: 'resend' },
           { status: 200 }
         );
       }
@@ -177,11 +178,18 @@ export async function POST(request: Request) {
         : {}),
       isLocalhostTest: allowLocalhostSimulation,
     });
-    return NextResponse.json(result, { status: 200 });
-  } catch (error) {
+    if (!result.sent) {
+      console.warn('[notifications/email] Dispatch unsuccessful:', result.reason || 'unknown');
+      return NextResponse.json(
+        { sent: false, provider: result.provider, error: 'Failed to send email notification.' },
+        { status: 502 }
+      );
+    }
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Failed to process email notification' },
-      { status: 500 }
+      { sent: true, provider: result.provider, id: result.id },
+      { status: 200 }
     );
+  } catch (error) {
+    return safeApiError(error, 'Failed to process email notification.', 'notifications/email', 500);
   }
 }
